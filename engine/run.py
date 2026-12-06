@@ -11,7 +11,7 @@ import argparse
 import os
 import random
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime
 
 import numpy as np
@@ -371,11 +371,19 @@ class Engine:
             for l in it.get("links", []):
                 if not l.get("back") and l["id"] in self.c.items:
                     links.append(f"- {it['title']} ↔ {self.c.items[l['id']]['title']} ({l['relation']}): {l['note']}")
-        res = self.nim.chat("understand", "digest", P.DIGEST_SYS,
-                            P.DIGEST_USER.format(date=date, items=lines, links="\n".join(links[:12]) or "(none yet)"),
-                            max_tokens=700, temperature=0.6)
-        d["headline"] = clip(str(res.get("headline", "")), 120)
-        d["narrative"] = str(res.get("narrative", "")).strip()
+        try:
+            res = self.nim.chat("understand", "digest", P.DIGEST_SYS,
+                                P.DIGEST_USER.format(date=date, items=lines, links="\n".join(links[:12]) or "(none yet)"),
+                                max_tokens=1600, temperature=0.6)
+        except ValueError as e:
+            print(f"  digest: {e}; keeping a plain digest")
+            res = {}
+        if res.get("headline") or not d["headline"]:
+            tops = Counter(it["topic"] for it in items).most_common(2)
+            names = {t["id"]: t["name"] for t in self.cfg.get("topics", [])}
+            d["headline"] = clip(str(res.get("headline") or f"{len(items)} discoveries, mostly in {' and '.join(names.get(t, t) for t, _ in tops)}"), 120)
+        if res.get("narrative") or not d["narrative"]:
+            d["narrative"] = str(res.get("narrative") or "\n\n".join(f"{it['title']}. {clip(it['summary'], 220)}" for it in items[-4:])).strip()
         d["updated"] = iso()
         self.c.save_digest(date, d)
 
@@ -483,6 +491,15 @@ class Engine:
             print(f"prediction graded: {p['status']} ({p['confidence']:.0%}) {p['claim']!r}")
 
     # ── the loop ───────────────────────────────────────────────
+    def _stage(self, name, fn, *args):
+        """Later stages are optional: one bad model reply must not lose the run's discoveries."""
+        try:
+            fn(*args)
+        except BudgetExhausted:
+            raise
+        except Exception as e:  # noqa: BLE001 — logged and surfaced as a workflow warning
+            print(f"::warning::{name} skipped this run: {type(e).__name__}: {e}")
+
     def run(self):
         new_items = []
         try:
@@ -510,12 +527,12 @@ class Engine:
                     self.c.add_item(it)
                 self.connect(new_items)
                 self.match_questions(new_items)
-                self.digest(new_items)
-            self.deepen()
+                self._stage("digest", self.digest, new_items)
+            self._stage("deepen", self.deepen)
             if self.reflection_due():
-                self.reflect()
-            self.resolve()
-            self.grade()
+                self._stage("reflect", self.reflect)
+            self._stage("resolve", self.resolve)
+            self._stage("grade", self.grade)
         except BudgetExhausted as e:
             print(f"budget reached ({e}); saving what we have")
             for it in new_items:
