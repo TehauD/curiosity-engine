@@ -1,27 +1,38 @@
 {
- "runs": 5,
+ "runs": 6,
  "models": {
   "triage": "nvidia/nemotron-3.5-bolt-e4b",
   "understand": "nvidia/nemotron-3.5-bolt-e4b",
   "reflect": "nvidia/nemotron-3-ultra-550b-a55b",
-  "embed": "nvidia/nemotron-3.5-embed-1b"
+  "embed": "nvidia/nemotron-3.5-embed-8b"
  },
  "last_run": {
-  "at": "2026-12-06T18:49:02+00:00",
-  "added": 10,
-  "calls": 43,
+  "at": "2026-12-06T19:56:23+00:00",
+  "mode": "full",
+  "cap": 90,
+  "added": 6,
+  "calls": 46,
+  "migrated": 39,
   "proposed": 10,
-  "candidates": 43,
-  "passed_triage": 27,
-  "links": 4,
-  "authority_checked": 39,
-  "authority_found": 38,
-  "started": "2026-12-06T18:29:35+00:00",
+  "question_searches": 5,
+  "candidates": 23,
+  "dup_corpus": 0,
+  "dup_batch": 0,
+  "gated_off": 2,
+  "gated_on": 5,
+  "passed_triage": 7,
+  "read_full_text": 9,
+  "link_pairs": 24,
+  "evidence_judged_yes": 1,
+  "evidence_judged_no": 2,
+  "read_abstract": 1,
+  "authority_checked": 6,
+  "authority_found": 6,
+  "started": "2026-12-06T19:31:18+00:00",
   "retries": 0,
   "budget_hit": false,
   "sources": {
-   "arXiv": 40,
-   "Hacker News": 1,
+   "arXiv": 21,
    "Wikipedia": 2
   },
   "skipped": {},
@@ -29,28 +40,31 @@
    "triage": "nvidia/nemotron-3.5-bolt-e4b",
    "understand": "nvidia/nemotron-3.5-bolt-e4b",
    "reflect": "nvidia/nemotron-3-ultra-550b-a55b",
-   "embed": "nvidia/nemotron-3.5-embed-1b"
+   "embed": "nvidia/nemotron-3.5-embed-8b"
   },
-  "corpus": 39,
+  "corpus": 45,
   "trigger": "manual",
-  "gh_run": 47685570473,
-  "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/47685570473",
+  "gh_run": 47691915813,
+  "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/47691915813",
   "attempt": 1,
-  "policy_events": 6,
+  "policy_events": 12,
   "stages": {
-   "plan": 8.3,
-   "gather": 42.8,
-   "triage": 21.4,
-   "read": 520.5,
-   "connect": 335.3,
-   "digest": 195.1,
-   "deepen": 43.1,
-   "authority": 0.9,
+   "meaning": 0.0,
+   "migrate": 10.2,
+   "judge": 52.1,
+   "plan": 8.8,
+   "gather": 46.1,
+   "triage": 16.2,
+   "read": 410.9,
+   "connect": 349.8,
+   "digest": 135.4,
+   "deepen": 475.6,
+   "authority": 0.3,
    "resolve": 0.0,
    "grade": 0.0,
-   "learn": 0.1
+   "learn": 0.2
   },
-  "secs": 1167
+  "secs": 1506
  },
  "history": [
   {
@@ -129,7 +143,91 @@
     "learn": 0.1
    },
    "secs": 1167
+  },
+  {
+   "at": "2026-12-06T19:56:23+00:00",
+   "mode": "full",
+   "cap": 90,
+   "added": 6,
+   "calls": 46,
+   "migrated": 39,
+   "proposed": 10,
+   "question_searches": 5,
+   "candidates": 23,
+   "dup_corpus": 0,
+   "dup_batch": 0,
+   "gated_off": 2,
+   "gated_on": 5,
+   "passed_triage": 7,
+   "read_full_text": 9,
+   "link_pairs": 24,
+   "evidence_judged_yes": 1,
+   "evidence_judged_no": 2,
+   "read_abstract": 1,
+   "authority_checked": 6,
+   "authority_found": 6,
+   "started": "2026-12-06T19:31:18+00:00",
+   "retries": 0,
+   "budget_hit": false,
+   "sources": {
+    "arXiv": 21,
+    "Wikipedia": 2
+   },
+   "skipped": {},
+   "models": {
+    "triage": "nvidia/nemotron-3.5-bolt-e4b",
+    "understand": "nvidia/nemotron-3.5-bolt-e4b",
+    "reflect": "nvidia/nemotron-3-ultra-550b-a55b",
+    "embed": "nvidia/nemotron-3.5-embed-8b"
+   },
+   "corpus": 45,
+   "trigger": "manual",
+   "gh_run": 47691915813,
+   "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/47691915813",
+   "attempt": 1,
+   "policy_events": 12,
+   "stages": {
+    "meaning": 0.0,
+    "migrate": 10.2,
+    "judge": 52.1,
+    "plan": 8.8,
+    "gather": 46.1,
+    "triage": 16.2,
+    "read": 410.9,
+    "connect": 349.8,
+    "digest": 135.4,
+    "deepen": 475.6,
+    "authority": 0.3,
+    "resolve": 0.0,
+    "grade": 0.0,
+    "learn": 0.2
+   },
+   "secs": 1506
   }
  ],
- "last_reflection": "2026-12-06T15:00:34+00:00"
+ "last_reflection": "2026-12-06T15:00:34+00:00",
+ "migrated_context": "2026-12-06T19:31:18+00:00",
+ "migrated_evidence": "2026-12-06T19:31:18+00:00",
+ "source_gate": {
+  "emergence|hn": [
+   0.0,
+   1.0
+  ],
+  "latent|hn": [
+   0.0,
+   1.0
+  ],
+  "question|hn": [
+   0.0,
+   1.0
+  ],
+  "question|wiki": [
+   0.0,
+   1.0
+  ],
+  "wonder|hn": [
+   0.0,
+   1.0
+  ]
+ }
 }

@@ -96,9 +96,17 @@
   "budget": {
    "requests_per_minute": 30,
    "max_llm_calls_per_run": 90,
-   "max_new_items_per_run": 10,
-   "triage_threshold": 6,
-   "questions_per_run": 2
+   "max_new_items_per_run": 6,
+   "triage_threshold": 7,
+   "questions_per_run": 5,
+   "question_dormant_after": 8,
+   "judge_pairs_per_run": 36,
+   "fulltext_chars": 14000,
+   "dup_corpus": 0.93,
+   "dup_batch": 0.95,
+   "source_gate_min": 0.2,
+   "source_gate_floor": 0.12,
+   "migrate_per_run": 160
   },
   "linking": {
    "min_similarity": 0.3,
@@ -113,11 +121,12 @@
   },
   "learning": {
    "reward_weights": {
-    "links": 0.3,
-    "bridge": 0.2,
+    "links": 0.25,
+    "bridge": 0.15,
     "evidence": 0.2,
-    "answer": 0.1,
-    "novelty": 0.2
+    "answer": 0.2,
+    "prediction": 0.05,
+    "novelty": 0.15
    },
    "maturity_days": 5,
    "matters_threshold": 0.45,
@@ -146,11 +155,24 @@
     "mistralai/mistral-large-4-1t-a52b"
    ],
    "embed": [
+    "nvidia/nemotron-3.5-embed-8b",
     "nvidia/nemotron-3.5-embed-1b",
     "nvidia/llama-3.2-nv-embedqa-1b-v1",
     "nvidia/nv-embedqa-mistral-7b-v2",
     "snowflake/arctic-embed-l"
    ]
+  },
+  "modes": {
+   "full": {
+    "max_new_items_per_run": 6,
+    "questions_per_run": 5,
+    "max_llm_calls_per_run": 90
+   },
+   "light": {
+    "max_new_items_per_run": 4,
+    "questions_per_run": 3,
+    "max_llm_calls_per_run": 60
+   }
   }
  }
 }
