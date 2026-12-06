@@ -14,24 +14,27 @@
  },
  "title": "Continuous Texture-Color Stylization in 3D Latent Space",
  "original_title": "ContiStyle3D: Continuous Reference-Guided 3D Stylization with Texture-Color Control",
- "summary": "The research introduces ContiStyle3D to allow independent and continuous control over texture and color during 3D stylization, addressing issues where these attributes interact in existing methods. The framework uses a structured latent space (TRELLIS) to define four aligned endpoints from source, texture, and color references. This allows for smooth morphing via an interaction-aware bilinear surface, unlike conventional additive interpolation. Quantitative results show the method achieved a content CLIP-I of 0.778 and the lowest MS-SWD of 17.50 among compared methods.",
- "why_it_matters": "This provides a method for disentangled appearance control in 3D assets, which is important for applications requiring precise material or color adjustments without altering underlying geometry. It improves upon methods where color edits inadvertently affect texture details.",
+ "summary": "ContiStyle3D introduces a framework for disentangled texture and color stylization of 3D assets in the TRELLIS structured latent space. It constructs a texture-enhanced carrier while preserving source geometry, then independently fits color transformations to both the original and textured carriers. The four resulting latent endpoints define a bilinear surface with an explicit interaction term, enabling continuous, independent control over texture strength (α) and color strength (β) while exactly preserving all four endpoint states. Experiments on TRELLIS.1, TRELLIS.2, and Hunyuan3D 2.1 backbones show strong content preservation and color fidelity, though quantitative evaluation is limited to a small subset.",
+ "why_it_matters": "Independent control of texture and color in 3D stylization has been difficult because both attributes interact through a shared nonlinear decoder. This work provides a practical method to achieve continuous, disentangled control without retraining the generator, which could benefit artists and designers who need fine-grained appearance editing of 3D assets. The bilinear latent surface formulation also offers a generalizable approach for multi-attribute interpolation in structured latent spaces.",
  "key_claims": [
-  "ContiStyle3D enables smooth, continuous control over texture and color.",
-  "The method explicitly models the interaction between texture and color transformations.",
-  "The framework preserves content structure during appearance editing.",
-  "The four latent endpoints define an interaction-aware bilinear surface."
+  "Texture and color can be independently controlled via separate carrier-conditioned color fits in TRELLIS structured latent space.",
+  "The bilinear surface F(α,β) = F₀₀ + αΔT + βΔCₛ + αβK exactly preserves all four endpoint states and models texture-color interaction.",
+  "The method generalizes across TRELLIS.1, TRELLIS.2, and Hunyuan3D 2.1 backbones without retraining.",
+  "Frequency-selective conditioning (high-pass luminance and chromaticity) enables texture transfer while preserving source geometry."
  ],
  "concepts": [
-  "latent space",
+  "structured latent space",
+  "bilinear latent surface",
+  "carrier-conditioned fitting",
   "texture-color disentanglement",
-  "bilinear surface",
-  "3d stylization"
+  "frequency-selective conditioning",
+  "interaction-aware morphing",
+  "frozen 3d generator"
  ],
  "questions": [
-  "How can the continuous control be verified for cross-attribute drift and monotonicity?",
-  "How does the method compare when directly assigning color versus using shared-residual transfer?",
-  "What are the results when comparing against matched baselines for color attainment?"
+  "How does the method perform on a wider variety of content objects, textures, and color palettes with multiple random seeds?",
+  "Can the bilinear surface formulation be extended to more than two attributes (e.g., adding lighting or material properties)?",
+  "What are the failure modes when texture and color references are highly conflicting or when the source geometry is complex?"
  ],
  "kind": "paper",
  "triage_score": 8.0,
@@ -44,36 +47,39 @@
  "embed_model": "nvidia/nemotron-3.5-embed-8b",
  "novelty": 1.0,
  "schema": 2,
- "research_question": "How can texture and color be continuously and independently controlled in 3D stylization while preserving content structure?",
- "method": "The study used a benchmark involving ten content images, twelve texture references, and fifteen color palettes, generating 480 endpoint outputs using the TRELLIS.1 backbone. The pipeline involves constructing a texture carrier, fitting color transformations independently to carriers, and defining a bilinear latent surface using four fitted endpoints. Experiments were conducted on datasets including TRELLIS.1, TRELLIS.2, and Hunyuan3D 2.1.",
+ "research_question": "How can texture and color be independently and continuously controlled in 3D stylization when both attributes interact through a shared nonlinear decoder in structured latent space?",
+ "method": "The method operates in three stages on a frozen TRELLIS.1 image-large backbone: (1) texture carrier construction using frequency-selective conditioning (high-pass filtering of luminance and chromaticity from a texture reference) to transfer texture details while preserving source structure; (2) carrier-conditioned color fitting that independently optimizes color-only latents for the source and texture carriers using a shared color-residual initialization from paired color-grayscale sampling; (3) two-attribute morphing via a bilinear latent surface F(α,β) = F₀₀ + αΔT + βΔCₛ + αβK, where K = ΔCₜ − ΔCₛ captures the interaction between texture and color transformations. Evaluation uses 120 content-texture-color triplets (10 content images, 12 textures, 15 color palettes) with quantitative…",
  "findings": [
-  "ContiStyle3D achieved the highest content CLIP-I of 0.778 in quantitative comparisons.",
-  "The method obtained the lowest MS-SWD of 17.50 for color fidelity.",
-  "The method achieved the highest VLM-C of 88.64 for color fidelity.",
-  "Color-only editing resulted in the smallest geometry deviation, with Chamfer distance (CD) remaining between 1.30 and 1.44 across editing branches."
+  "ContiStyle3D achieves the highest content CLIP-I (0.778) among compared methods, indicating strong content preservation.",
+  "For color fidelity, it obtains the lowest MS-SWD (17.50) and C-Hist (0.84), and the highest VLM-C (88.64).",
+  "Geometry preservation measured by Chamfer distance (CD) stays within 1.30–1.44 and Hausdorff distance (HD) within 5.95–7.37 across editing branches, with color-only editing showing the smallest deviation.",
+  "Ablation shows removing texture-reference attention reduces texture CLIP-I from 0.6505 to 0.6040 but increases content CLIP-I from 0.7783 to 0.8291, revealing a trade-off between texture transfer and source appearance preservation.",
+  "The bilinear surface with interaction term K produces visually coherent continuous control, while additive composition (K=0) fails to adapt color direction to texture strength."
  ],
  "evidence": {
   "type": "experiment",
-  "strength": "moderate",
-  "rationale": "The results are based on specific quantitative metrics across defined datasets but the scope is limited to one content object and a small subset of comparisons."
+  "strength": "preliminary",
+  "rationale": "Quantitative results are reported on only a 10-triplet subset (one content object) with a single random seed; cross-method comparisons are not fully controlled, and continuous control evaluation covers only two 7×7 grids on single cases."
  },
  "limitations": [
-  "The quantitative evaluation covers only one content object, and broader coverage with repeated seeds is needed.",
-  "The cross-method ranking in Table 1 is not controlled due to different evaluation samples and implementation details.",
-  "Continuous control requires further evaluation regarding cross-attribute drift and monotonicity."
+  "Quantitative evaluation covers only one content object (10 triplets); broader coverage, repeated seeds, and matched baselines are needed.",
+  "Cross-method comparisons use different evaluation samples and incompletely matched implementation details, preventing controlled ranking.",
+  "Continuous control lacks strict-interior evaluation of cross-attribute drift, multiview preservation, and monotonicity separate from joint-endpoint assessment."
  ],
  "novelty_level": "notable",
- "novelty_rationale": "The framework introduces an interaction-aware bilinear surface to explicitly model texture-color interaction, moving beyond simple additive interpolation.",
+ "novelty_rationale": "Introduces a carrier-conditioned color fitting strategy and an interaction-aware bilinear latent surface for continuous texture-color control in structured 3D latent space, moving beyond additive interpolation.",
  "techniques": [
-  "trellis",
-  "gaussian smoothing",
-  "adam"
+  "trellis structured latent space",
+  "gaussian smoothing high-pass filtering",
+  "color-residual initialization",
+  "adam optimization in latent space"
  ],
  "fields": [
   "computer vision",
-  "machine learning"
+  "3d generation",
+  "neural rendering"
  ],
- "eli5": "Imagine changing the style of a 3D object, like making a statue look like it's made of rough stone or smooth gold. This method lets you change the stone texture and the gold color separately and smoothly, without one change messing up the other.",
+ "eli5": "This paper teaches a computer to change the texture (like wood grain or fabric pattern) and color of a 3D object separately, using sliders. It does this by first making a version with only the new texture, then figuring out how to change the color on both the original and textured versions, and finally blending them with a special math formula that knows texture and color affect each other.",
  "biblio": {
   "authors": [
    "Kangneng Zhou",
@@ -96,8 +102,8 @@
   "updated": "2026-12-03"
  },
  "abstract": "Disentangling texture and color in 3D stylization remains challenging, as both attributes interact through a shared nonlinear decoder, making independent control difficult. We propose \\textbf{\\ourmethod}, a novel framework for continuous and disentangled texture-color stylization in TRELLIS structured latent space. Our approach first constructs a texture-enhanced carrier while preserving the source geometry, then independently fits color transformations to the original and textured carriers. The resulting four latent endpoints define an interaction-aware bilinear surface, enabling smooth, continuous control over texture and color while exactly preserving all four endpoint states. Unlike conventional additive interpolation, our formulation explicitly models the interaction between texture and color transformations, allowing the color direction to adapt to varying texture strengths. Extensive experiments across TRELLIS.1, TRELLIS.2, and Hunyuan3D 2.1 demonstrate the generalizability of our approach across different 3D generation backbones, while preserving content structure and enabling flexible two-attribute stylization.",
- "understand_model": "nvidia/nemotron-3.5-bolt-e4b",
- "deepened": "2026-12-06T19:56:02+00:00",
+ "understand_model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "deepened": "2026-12-06T20:13:17+00:00",
  "authority": {
   "found": true,
   "source": "OpenAlex",
@@ -137,5 +143,6 @@
   "topic": "Generative Adversarial Networks and Image Synthesis",
   "citations_by_year": []
  },
- "read_depth": "full text"
+ "read_depth": "full text",
+ "reread_strong": "2026-12-06T20:13:17+00:00"
 }

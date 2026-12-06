@@ -1,70 +1,71 @@
 {
- "runs": 6,
+ "runs": 7,
  "models": {
   "triage": "nvidia/nemotron-3.5-bolt-e4b",
-  "understand": "nvidia/nemotron-3.5-bolt-e4b",
+  "understand": "nvidia/nemotron-3-ultra-550b-a55b",
   "reflect": "nvidia/nemotron-3-ultra-550b-a55b",
   "embed": "nvidia/nemotron-3.5-embed-8b"
  },
  "last_run": {
-  "at": "2026-12-06T19:56:23+00:00",
+  "at": "2026-12-06T20:15:37+00:00",
   "mode": "full",
   "cap": 90,
   "added": 6,
-  "calls": 46,
-  "migrated": 39,
-  "proposed": 10,
+  "calls": 32,
+  "proposed": 4,
   "question_searches": 5,
-  "candidates": 23,
+  "candidates": 44,
   "dup_corpus": 0,
   "dup_batch": 0,
+  "triage_unscored": 0,
+  "triage_rescored": 18,
+  "triage_flipped": 11,
   "gated_off": 2,
   "gated_on": 5,
-  "passed_triage": 7,
-  "read_full_text": 9,
-  "link_pairs": 24,
-  "evidence_judged_yes": 1,
-  "evidence_judged_no": 2,
-  "read_abstract": 1,
+  "passed_triage": 6,
+  "read_full_text": 8,
+  "read_abstract": 2,
+  "links": 1,
+  "link_pairs": 39,
   "authority_checked": 6,
   "authority_found": 6,
-  "started": "2026-12-06T19:31:18+00:00",
+  "started": "2026-12-06T19:58:41+00:00",
   "retries": 0,
   "budget_hit": false,
   "sources": {
-   "arXiv": 21,
-   "Wikipedia": 2
+   "arXiv": 42,
+   "Hacker News": 1,
+   "Wikipedia": 1
   },
   "skipped": {},
   "models": {
    "triage": "nvidia/nemotron-3.5-bolt-e4b",
-   "understand": "nvidia/nemotron-3.5-bolt-e4b",
+   "understand": "nvidia/nemotron-3-ultra-550b-a55b",
    "reflect": "nvidia/nemotron-3-ultra-550b-a55b",
    "embed": "nvidia/nemotron-3.5-embed-8b"
   },
-  "corpus": 45,
+  "corpus": 51,
   "trigger": "manual",
-  "gh_run": 47691915813,
-  "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/47691915813",
+  "gh_run": 47694683960,
+  "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/47694683960",
   "attempt": 1,
-  "policy_events": 12,
+  "policy_events": 18,
   "stages": {
    "meaning": 0.0,
-   "migrate": 10.2,
-   "judge": 52.1,
-   "plan": 8.8,
-   "gather": 46.1,
-   "triage": 16.2,
-   "read": 410.9,
-   "connect": 349.8,
-   "digest": 135.4,
-   "deepen": 475.6,
-   "authority": 0.3,
+   "migrate": 0.0,
+   "plan": 2.2,
+   "gather": 52.3,
+   "triage": 134.5,
+   "read": 322.4,
+   "connect": 257.0,
+   "digest": 42.8,
+   "deepen": 204.8,
+   "authority": 0.4,
    "resolve": 0.0,
    "grade": 0.0,
    "learn": 0.2
   },
-  "secs": 1506
+  "secs": 1017
  },
  "history": [
   {
@@ -203,6 +204,67 @@
     "learn": 0.2
    },
    "secs": 1506
+  },
+  {
+   "at": "2026-12-06T20:15:37+00:00",
+   "mode": "full",
+   "cap": 90,
+   "added": 6,
+   "calls": 32,
+   "proposed": 4,
+   "question_searches": 5,
+   "candidates": 44,
+   "dup_corpus": 0,
+   "dup_batch": 0,
+   "triage_unscored": 0,
+   "triage_rescored": 18,
+   "triage_flipped": 11,
+   "gated_off": 2,
+   "gated_on": 5,
+   "passed_triage": 6,
+   "read_full_text": 8,
+   "read_abstract": 2,
+   "links": 1,
+   "link_pairs": 39,
+   "authority_checked": 6,
+   "authority_found": 6,
+   "started": "2026-12-06T19:58:41+00:00",
+   "retries": 0,
+   "budget_hit": false,
+   "sources": {
+    "arXiv": 42,
+    "Hacker News": 1,
+    "Wikipedia": 1
+   },
+   "skipped": {},
+   "models": {
+    "triage": "nvidia/nemotron-3.5-bolt-e4b",
+    "understand": "nvidia/nemotron-3-ultra-550b-a55b",
+    "reflect": "nvidia/nemotron-3-ultra-550b-a55b",
+    "embed": "nvidia/nemotron-3.5-embed-8b"
+   },
+   "corpus": 51,
+   "trigger": "manual",
+   "gh_run": 47694683960,
+   "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/47694683960",
+   "attempt": 1,
+   "policy_events": 18,
+   "stages": {
+    "meaning": 0.0,
+    "migrate": 0.0,
+    "plan": 2.2,
+    "gather": 52.3,
+    "triage": 134.5,
+    "read": 322.4,
+    "connect": 257.0,
+    "digest": 42.8,
+    "deepen": 204.8,
+    "authority": 0.4,
+    "resolve": 0.0,
+    "grade": 0.0,
+    "learn": 0.2
+   },
+   "secs": 1017
   }
  ],
  "last_reflection": "2026-12-06T15:00:34+00:00",
@@ -219,13 +281,21 @@
   ],
   "question|hn": [
    0.0,
-   1.0
+   1.97
   ],
   "question|wiki": [
    0.0,
-   1.0
+   1.97
   ],
   "wonder|hn": [
+   0.0,
+   1.97
+  ],
+  "sound|hn": [
+   0.0,
+   1.0
+  ],
+  "terrain|hn": [
    0.0,
    1.0
   ]
