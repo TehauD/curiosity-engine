@@ -134,20 +134,38 @@ class NIM:
                     self._no_system = getattr(self, "_no_system", set()) | {self.models[role]}
                     return self.chat(role, task, system, user, max_tokens, temperature, meta)
                 raise
-            text = data["choices"][0]["message"].get("content") or ""
+            choice = data["choices"][0]
+            msg = choice.get("message") or {}
+            text = msg.get("content") or ""
             try:
                 return extract_json(text)
             except (ValueError, json.JSONDecodeError):
-                if attempt == 0:
-                    msgs = msgs + [
-                        {"role": "assistant", "content": strip_think(text)[:2000]},
-                        {"role": "user", "content": "That was not valid JSON. Reply again with ONLY the JSON object."},
-                    ]
+                pass
+            # Some reasoning models put everything in a separate field.
+            for alt in ("reasoning_content", "reasoning"):
+                try:
+                    return extract_json(msg.get(alt) or "")
+                except (ValueError, json.JSONDecodeError):
+                    pass
+            snippet = " ".join(strip_think(text).split())[:160] or "(empty content)"
+            print(f"    ! {self.models[role]} gave no JSON (finish={choice.get('finish_reason')}, "
+                  f"{len(text)} chars): {snippet}")
+            if attempt == 0:
+                msgs = msgs + [
+                    {"role": "assistant", "content": strip_think(text)[:2000] or "(no answer)"},
+                    {"role": "user", "content": "That was not valid JSON. Reply again with ONLY the JSON object."},
+                ]
+        # A model that keeps failing to produce JSON is moved past after two strikes.
+        bad = getattr(self, "_bad_json", {})
+        bad[self.models[role]] = bad.get(self.models[role], 0) + 1
+        self._bad_json = bad
+        if bad[self.models[role]] >= 2 and self._failover(role, RuntimeError("NIM badjson")):
+            return self.chat(role, task, system, user, max_tokens, temperature, meta)
         raise ValueError(f"{task}: model did not return JSON")
 
     def _failover(self, role, err):
         """A listed model can be undeployed for this account (404) or hang: move to the next one."""
-        if not any(k in str(err) for k in ("NIM 404", "NIM timeout")):
+        if not any(k in str(err) for k in ("NIM 404", "NIM timeout", "NIM badjson")):
             return False
         dead = self.models[role]
         self._dead = getattr(self, "_dead", set()) | {dead}

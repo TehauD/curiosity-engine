@@ -150,7 +150,7 @@ class Engine:
             "understand", "understand", P.UNDERSTAND_SYS,
             P.UNDERSTAND_USER.format(topic=topic_line, source=cand["source"], title=cand["title"], text=clip(text, 5000))
             + f'\nAlso include "topic": the best-fitting id from {topic_ids}.',
-            max_tokens=900, temperature=0.3, meta={"title": cand["title"]})
+            max_tokens=2000, temperature=0.3, meta={"title": cand["title"]})
         iid = Corpus.item_id(cand["url"])
         title = clip(str(res.get("title") or cand["title"]), 120)
         topic = res.get("topic") if res.get("topic") in self.topics else (cand.get("topic") if cand.get("topic") in self.topics else topic_ids[0])
@@ -398,6 +398,7 @@ class Engine:
                     it = self.understand(cand)
                 except ValueError as e:
                     print(f"  understand failed: {e}")
+                    self.c.seen.pop(Corpus.item_id(cand["url"]), None)  # retry next run
                     continue
                 new_items.append(it)
                 print(f"  + [{it['topic']}] {it['title']}")
