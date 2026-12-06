@@ -567,7 +567,8 @@ class Engine:
         done, plan = set(), []
         for it in new_items:
             sims = M @ vec_decode(it["vec"])
-            neigh, have = [], {l["id"] for l in it.get("links", [])}
+            # A re-check (an older discovery) puts its existing links back in front of the model, under today's rules.
+            neigh, have = [], (set() if it["id"] not in fresh else {l["id"] for l in it.get("links", [])})
             for k in np.argsort(-sims):
                 oid = ids[k]
                 if oid == it["id"] or (oid, it["id"]) in done or oid in have:
@@ -601,6 +602,15 @@ class Engine:
                 it["linked"] = iso()
                 self.c.touch(it["id"])
             made = set()
+            def unlink(a, b):
+                gone = False
+                for x, y in ((a, b), (b, a)):
+                    n0 = len(x.get("links", []))
+                    x["links"] = [l for l in x.get("links", []) if l["id"] != y["id"]]
+                    if len(x["links"]) != n0:
+                        self.c.touch(x["id"])
+                        gone = True
+                return gone
             for l in res.get("links", []):
                 try:
                     j = int(l.get("p", l.get("j", -1)))
@@ -612,11 +622,18 @@ class Engine:
                 made.add(j)
                 it, oid, score = pairs[j]
                 note = clip(str(l.get("note", "")), 300)
+                unlink(it, self.c.items[oid])  # a re-checked link is replaced, never duplicated
                 it["links"].append({"id": oid, "relation": rel, "note": note, "score": round(score, 3)})
                 other = self.c.items[oid]
                 other.setdefault("links", []).append({"id": it["id"], "relation": rel, "note": note, "score": round(score, 3), "back": True})
                 self.c.touch(oid)
                 self.stats["links"] += 1
+            # Existing links the model no longer confirms (made under older, looser rules) are dropped.
+            for j, (it, oid, _) in enumerate(pairs):
+                if j not in made and it["id"] not in fresh and oid in self.c.items:
+                    other = self.c.items[oid]
+                    if unlink(it, other):
+                        self.stats["links_dropped"] += 1
             self.stats["link_pairs"] += len(pairs)
 
     # ── 7. match items to open questions ───────────────────────
