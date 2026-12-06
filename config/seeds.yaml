@@ -87,24 +87,21 @@ learning:
 # see (GET /v1/models) is used, so the engine keeps working as NVIDIA's
 # catalogue changes. Run `python -m engine.run --check` to see the picks.
 models:
-  triage:          # fast, non-reasoning, good at JSON
-    - google/gemma-3-12b-it
-    - nvidia/nemotron-3.5-lightning-30b-a3b
-    - z-ai/glm-5.3-flash
+  # Ordered by a benchmark with this key (Dec 2026): fast, working models first.
+  triage:          # fast, good at JSON
+    - nvidia/nemotron-3.5-bolt-e4b              # 2.6s
+    - nvidia/nemotron-3.5-lightning-30b-a3b     # 6.6s
     - minimaxai/minimax-m3.1-flash
-    - google/gemma-3-4b-it
-  understand:      # strongest general writer
-    - mistralai/mistral-large-4-1t-a52b
-    - moonshotai/kimi-k3.1-pro
-    - nvidia/nemotron-3.5-lightning-30b-a3b
-    - z-ai/glm-5.3-flash
-    - minimaxai/minimax-m3.1-flash
+  understand:      # clear writer, fast enough for ~20 calls a run
+    - nvidia/nemotron-3.5-lightning-30b-a3b     # 6.6s
+    - nvidia/nemotron-3-ultra-550b-a55b         # 22.5s
+    - stepfun-ai/step-5-preview                 # 30.2s
     - nvidia/nemotron-3.5-bolt-e4b
   reflect:         # deep reasoning, runs every few days
-    - nvidia/nemotron-3-ultra-550b-a55b
-    - moonshotai/kimi-k3.1-pro
+    - nvidia/nemotron-3-ultra-550b-a55b         # 22.5s
     - stepfun-ai/step-5-preview
-    - mistralai/mistral-large-4-1t-a52b
+    - moonshotai/kimi-k3.1-pro
+    - mistralai/mistral-large-4-1t-a52b         # works but ~130s
   embed:
     - nvidia/nemotron-3.5-embed-1b
     - nvidia/llama-3.2-nv-embedqa-1b-v1

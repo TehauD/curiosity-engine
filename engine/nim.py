@@ -78,16 +78,21 @@ class NIM:
             time.sleep(wait)
         self._last = time.monotonic()
 
-    def _post(self, path, payload, timeout=240):
+    def _post(self, path, payload, timeout=180):
         if self.calls >= self.max_calls:
             raise BudgetExhausted(f"used {self.calls} calls")
         self.calls += 1
         delay = 5.0
+        stalls = 0
         for attempt in range(6):
             self._throttle()
             try:
                 r = self.s.post(f"{BASE}{path}", json=payload, timeout=timeout)
             except requests.RequestException as e:
+                # A model that hangs once usually hangs again: give up fast so failover can move on.
+                stalls += isinstance(e, requests.Timeout)
+                if stalls >= 2:
+                    raise RuntimeError(f"NIM timeout: {payload.get('model')} did not answer within {timeout}s")
                 print(f"    ! network error ({e.__class__.__name__}), retrying")
                 time.sleep(delay)
                 delay *= 2
@@ -116,9 +121,9 @@ class NIM:
                 {
                     "model": self.models[role],
                     "messages": msgs,
-                    "max_tokens": max_tokens,
+                    # Floor: models that think before answering need room, or the JSON is cut off.
+                    "max_tokens": max(max_tokens, 1024),
                     "temperature": temperature if attempt == 0 else 0.2,
-                    "top_p": 0.9,
                 },
                 )
             except RuntimeError as e:
@@ -141,8 +146,8 @@ class NIM:
         raise ValueError(f"{task}: model did not return JSON")
 
     def _failover(self, role, err):
-        """A listed model can still be undeployed for this account (404): move to the next one."""
-        if "NIM 404" not in str(err):
+        """A listed model can be undeployed for this account (404) or hang: move to the next one."""
+        if not any(k in str(err) for k in ("NIM 404", "NIM timeout")):
             return False
         dead = self.models[role]
         self._dead = getattr(self, "_dead", set()) | {dead}
@@ -150,7 +155,7 @@ class NIM:
         nxt = next((m for m in self.cfg["models"][role] if m in avail and m not in self._dead), None)
         if not nxt:
             return False
-        print(f"::warning::{dead} is not deployed for this key; '{role}' now uses {nxt}")
+        print(f"::warning::{dead} is unavailable ({str(err)[:60]}); '{role}' now uses {nxt}")
         self.models[role] = nxt
         return True
 
