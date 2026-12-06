@@ -11,13 +11,14 @@ import argparse
 import os
 import random
 import sys
+import time
 from collections import Counter, defaultdict
 from datetime import datetime
 
 import numpy as np
 import yaml
 
-from . import authority, prompts as P
+from . import authority, prompts as P, runlog
 from .learn import Learner
 from .nim import NIM, BudgetExhausted, MockNIM
 from .sources import fetch_page_text, gather
@@ -46,6 +47,9 @@ class Engine:
         self.stats = defaultdict(int)
         self.L = Learner(cfg, corpus)
         self.picks = []
+        self.t0, self.started = time.time(), iso()
+        self.timer = runlog.Timer()
+        self.skipped, self.sources, self.budget_hit = {}, Counter(), False
 
     def reserve_ok(self, need=6):
         return self.nim.calls < self.nim.max_calls - need
@@ -74,6 +78,7 @@ class Engine:
             seen_now.add(u)
             out.append(cand)
         self.stats["candidates"] = len(out)
+        self.sources = Counter(c.get("source") or "other" for c in out)
         return out
 
     # ── 3. triage (small model) ────────────────────────────────
@@ -505,39 +510,48 @@ class Engine:
     def _stage(self, name, fn, *args):
         """Later stages are optional: one bad model reply must not lose the run's discoveries."""
         try:
-            fn(*args)
+            with self.timer(name):
+                fn(*args)
         except BudgetExhausted:
             raise
         except Exception as e:  # noqa: BLE001 — logged and surfaced as a workflow warning
+            self.skipped[name] = runlog.scrub(f"{type(e).__name__}: {e}")[:300]
             print(f"::warning::{name} skipped this run: {type(e).__name__}: {e}")
 
     def run(self):
         new_items = []
         try:
-            queries = self.plan()
+            with self.timer("plan"):
+                queries = self.plan()
             print(f"plan: {len(queries)} queries")
-            cands = self.gather(queries)
+            with self.timer("gather"):
+                cands = self.gather(queries)
             print(f"gather: {len(cands)} new candidates")
-            for cand in self.triage(cands):
-                if not self.reserve_ok(12):
-                    break
-                try:
-                    it = self.understand(cand)
-                except ValueError as e:
-                    print(f"  understand failed: {e}")
-                    self.c.seen.pop(Corpus.item_id(cand["url"]), None)  # retry next run
-                    continue
-                new_items.append(it)
-                print(f"  + [{it['topic']}] {it['title']}")
+            with self.timer("triage"):
+                picked = self.triage(cands)
+            with self.timer("read"):
+                for cand in picked:
+                    if not self.reserve_ok(12):
+                        break
+                    try:
+                        it = self.understand(cand)
+                    except ValueError as e:
+                        print(f"  understand failed: {e}")
+                        self.stats["read_failed"] += 1
+                        self.c.seen.pop(Corpus.item_id(cand["url"]), None)  # retry next run
+                        continue
+                    new_items.append(it)
+                    print(f"  + [{it['topic']}] {it['title']}")
             if new_items:
-                self.embed_items(new_items)
-                ids, M = self.c.vectors(self.nim.models["embed"])
-                for it in new_items:
-                    it["novelty"] = round(1 - float((M @ vec_decode(it["vec"])).max()), 3) if len(ids) else 1.0
-                for it in new_items:
-                    self.c.add_item(it)
-                self.connect(new_items)
-                self.match_questions(new_items)
+                with self.timer("connect"):
+                    self.embed_items(new_items)
+                    ids, M = self.c.vectors(self.nim.models["embed"])
+                    for it in new_items:
+                        it["novelty"] = round(1 - float((M @ vec_decode(it["vec"])).max()), 3) if len(ids) else 1.0
+                    for it in new_items:
+                        self.c.add_item(it)
+                    self.connect(new_items)
+                    self.match_questions(new_items)
                 self._stage("digest", self.digest, new_items)
             self._stage("deepen", self.deepen)
             self._stage("authority", self.authority)
@@ -546,6 +560,7 @@ class Engine:
             self._stage("resolve", self.resolve)
             self._stage("grade", self.grade)
         except BudgetExhausted as e:
+            self.budget_hit = True
             print(f"budget reached ({e}); saving what we have")
             for it in new_items:
                 if it["id"] not in self.c.items and it.get("vec"):
@@ -554,12 +569,19 @@ class Engine:
             st = self.c.state
             st["runs"] = st.get("runs", 0) + 1
             st["models"] = self.nim.models
-            run = {"at": iso(), "added": len([i for i in new_items if i["id"] in self.c.items]), "calls": self.nim.calls, **self.stats}
+            run = {"at": iso(), "added": len([i for i in new_items if i["id"] in self.c.items]), "calls": self.nim.calls, **self.stats,
+                   "started": self.started, "retries": getattr(self.nim, "retries", 0), "budget_hit": self.budget_hit,
+                   "sources": dict(self.sources), "skipped": self.skipped, "models": dict(self.nim.models), "corpus": len(self.c.items),
+                   **runlog.github()}
+            with self.timer("learn"):
+                self.learn(run)
+            run["stages"] = self.timer.secs
+            run["secs"] = round(time.time() - self.t0)
             st["last_run"] = run
             st["history"] = (st.get("history") or [])[-89:] + [run]
-            self.learn(run)
             self.c.save()
-            print(f"done: {run}")
+            print(f"done: {run['added']} added, {run['calls']} calls, {run['secs']}s")
+            runlog.save(self.c.root, run["at"], getattr(self, "tee", None))
 
 
 def check_key_expiry(cfg):
@@ -611,6 +633,7 @@ def main():
     ap.add_argument("--bench", action="store_true", help="time every preferred chat model on this key")
     args = ap.parse_args()
 
+    tee = runlog.start() if not (args.check or args.bench) else None
     cfg = load_cfg()
     if args.max_items is not None:
         cfg["budget"]["max_new_items_per_run"] = args.max_items
@@ -673,7 +696,9 @@ def main():
         sys.exit(1 if failed else 0)
     corpus = Corpus(args.data)
     corpus.write_meta(cfg)
-    Engine(cfg, corpus, nim, mock=args.mock).run()
+    eng = Engine(cfg, corpus, nim, mock=args.mock)
+    eng.tee = tee
+    eng.run()
 
 
 if __name__ == "__main__":

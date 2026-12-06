@@ -95,6 +95,36 @@ def clip(s, n):
     return s if len(s) <= n else s[: n - 1].rsplit(" ", 1)[0] + "…"
 
 
+def cron_schedule():
+    """The engine's schedule, read from its workflow (UTC). Handles minute and hour fields of the forms
+    used there: a number, a comma list, * and */n. Anything fancier is reported as unknown."""
+    path = os.path.join(ROOT, ".github", "workflows", "engine.yml")
+    try:
+        with open(path, encoding="utf-8") as f:
+            m = re.search(r'cron:\s*["\']([^"\']+)["\']', f.read())
+    except OSError:
+        m = None
+    if not m:
+        return None
+    expr = m.group(1).split()
+    if len(expr) != 5 or expr[2:] != ["*", "*", "*"]:
+        return {"cron": m.group(1)}
+
+    def field(f, hi):
+        if f == "*":
+            return list(range(hi))
+        if f.startswith("*/") and f[2:].isdigit() and int(f[2:]) > 0:
+            return list(range(0, hi, int(f[2:])))
+        if all(x.isdigit() and int(x) < hi for x in f.split(",")):
+            return sorted(int(x) for x in f.split(","))
+        return None
+
+    mins, hours = field(expr[0], 60), field(expr[1], 24)
+    if mins is None or hours is None:
+        return {"cron": m.group(1)}
+    return {"cron": m.group(1), "minutes": mins, "hours": hours}
+
+
 def tm(iso, kind="date"):
     """A <time> element; the client reformats it to the reader's date preferences."""
     if not iso:
@@ -148,6 +178,9 @@ class Site:
         self.questions = rj(os.path.join(data, "questions.json"), []) or []
         self.qmap = {q["id"]: q for q in self.questions}
         self.state = rj(os.path.join(data, "state.json"), {}) or {}
+        self.runlog = rj(os.path.join(data, "runlog.json"), []) or []
+        self.schedule = cron_schedule()
+        self.sched_json = jdump(self.run_summary())
         self.digests = sorted((d for d in (rj(p) for p in glob.glob(os.path.join(data, "digests", "*.json"))) if d),
                               key=lambda d: d["date"], reverse=True)
         self.reflections = sorted((r for r in (rj(p) for p in glob.glob(os.path.join(data, "reflections", "*.json"))) if r),
@@ -332,7 +365,8 @@ class Site:
         canon = base + "/" + rel.replace("index.html", "") if base else ""
         footer = (f'<footer class="site"><div class="in"><span>{E(self.site.get("tagline", ""))}</span>'
                   f'<span>Machine-written from public sources — check the originals. <a href="/methods/">Methods</a> · <a href="/data/">Data</a> · '
-                  f'<a href="/settings/">Settings</a> · <a href="/feed.xml">Feed</a></span></div></footer>')
+                  f'<a href="/runs/">Runs</a> · <a href="/settings/">Settings</a> · <a href="/feed.xml">Feed</a>'
+                  f'<span class="nextrun" data-nextrun></span></span></div></footer>')
         main = body if body_class == "mind" else f'<div class="{width}">{body}</div>'
         self.write(rel, f"""<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -351,7 +385,7 @@ class Site:
 <button class="iconbtn" id="themeBtn" title="Toggle theme (t)">{ICONS['moon']}</button>
 <span style="position:relative"><button class="iconbtn" id="prefsBtn" aria-expanded="false" aria-controls="prefsPop" title="Display settings">{ICONS['sliders']}</button><div class="pop" id="prefsPop" hidden></div></span>
 <button class="iconbtn menu-toggle" id="menuBtn" aria-label="Menu">{ICONS['menu']}</button></div></div></header>
-<main id="main">{main}</main>{footer}{scripts}
+<main id="main">{main}</main>{footer}<script type="application/json" id="sched">{self.sched_json}</script>{scripts}
 </body></html>""")
 
     # ── build ──────────────────────────────────────────────────
@@ -377,6 +411,7 @@ class Site:
         self.reflection_pages()
         self.analysis()
         self.observatory()
+        self.runs_page()
         self.methods()
         self.data_page()
         self.saved_page()
@@ -403,7 +438,8 @@ class Site:
 
     def stats_line(self):
         s = self.counts()
-        last = f'<span>last cycle {tm(s["last"], "datetime")}</span>' if s["last"] else ""
+        last = f'<span><a href="/runs/">last cycle</a> {tm(s["last"], "datetime")}</span>' if s["last"] else ""
+        last += '<span class="nextrun" data-nextrun></span>' 
         return (f'<div class="stats"><span><b>{s["nodes"]:,}</b> discoveries</span><span><b>{s["links"]:,}</b> connections</span>'
                 f'<span><b>{s["concepts"]:,}</b> shared concepts</span><span><b>{s["clusters"]}</b> themes</span>'
                 f'<span><b>{s["open"]}</b> open questions</span><span><b>{s["explored"]}</b> explored</span>{last}</div>')
@@ -1314,6 +1350,88 @@ class Site:
             "timelapse": {"days": tl_days, "nodes": tl_nodes, "links": tl_links}, "runs": runs,
         }
 
+    # ── runs: history, logs, the next scheduled turn ───────────
+    @staticmethod
+    def _dt(iso):
+        try:
+            return datetime.fromisoformat(str(iso).replace("Z", "+00:00"))
+        except ValueError:
+            return None
+
+    def _slot_before(self, t):
+        """The scheduled time at or before t (UTC), or None."""
+        sc = self.schedule or {}
+        if not sc.get("hours"):
+            return None
+        for back in range(0, 49):
+            h = t - timedelta(hours=back)
+            if h.hour in sc["hours"]:
+                for mi in sorted(sc["minutes"], reverse=True):
+                    cand = h.replace(minute=mi, second=0, microsecond=0)
+                    if cand <= t:
+                        return cand
+        return None
+
+    def cfg_budget(self):
+        return self.params.get("budget") or {}
+
+    def run_summary(self):
+        """What the client needs to predict the next run: the schedule, plus how late and how long runs usually are."""
+        hist = self.state.get("history") or []
+        delays, secs = [], []
+        for r in hist[-30:]:
+            if r.get("secs"):
+                secs.append(r["secs"])
+            st = self._dt(r.get("started"))
+            if r.get("trigger") == "schedule" and st:
+                sl = self._slot_before(st)
+                if sl:
+                    delays.append((st - sl).total_seconds() / 60)
+        med = lambda v: sorted(v)[len(v) // 2] if v else None
+        last = hist[-1] if hist else {}
+        return {"sched": self.schedule, "last": last.get("at"), "lastAdded": last.get("added"),
+                "delay": round(med(delays)) if delays else None, "nDelay": len(delays), "secs": med(secs)}
+
+    def runs_page(self):
+        hist = self.state.get("history") or []
+        keep = ("at", "started", "secs", "trigger", "gh_url", "added", "candidates", "passed_triage", "links", "calls", "retries",
+                "budget_hit", "resolved", "authority_checked", "authority_found", "read_failed", "corpus", "stages", "skipped", "sources", "models")
+        runs = [{k: r.get(k) for k in keep if r.get(k) not in (None, {}, "")} for r in hist]
+        for r in runs:
+            if r.get("gh_url") and not safe_url(r["gh_url"]).startswith("https://github.com/"):
+                r.pop("gh_url")
+        has_log = {l.get("at") for l in self.runlog}
+        for r in runs:
+            r["log"] = r["at"] in has_log
+        self.write("runs.json", jdump({"summary": self.run_summary(), "runs": runs,
+                                       "cap": self.cfg_budget().get("max_llm_calls_per_run", 90), "max_items": self.cfg_budget().get("max_new_items_per_run", 10)}))
+        self.write("runlog.json", jdump(self.runlog))
+        sc = self.schedule or {}
+        every = ""
+        if sc.get("hours") and len(sc["hours"]) > 1:
+            gaps = {b - a for a, b in zip(sc["hours"], sc["hours"][1:])}
+            every = f"every {gaps.pop()} hours" if len(gaps) == 1 else f"{len(sc['hours'])} times a day"
+        elif sc.get("hours"):
+            every = "once a day"
+        when = (f"{every}, at {', '.join(f':{m:02d}' for m in sc['minutes'])} past the hour (UTC)" if sc.get("minutes") else f"on the schedule <code>{E(sc.get('cron', '?'))}</code>") if sc else "on demand"
+        body = f"""<div class="pagehead"><div class="kicker">Runs</div><h1>Every turn of the loop</h1>
+<p class="lede">The engine runs {when} on GitHub Actions. Each run gathers candidates, reads the best, links them into the corpus and learns from what happened. Here is what each run did, how long it took, its log, and when the next one is due.</p></div>
+<section class="block" id="next"><div class="runstatus" id="runStatus"><p class="muted">Loading…</p></div></section>
+<section class="block" id="overview"><div class="tiles" id="runTiles"></div></section>
+<section class="block" id="trends"><h2>Trends</h2>
+<div class="cols2"><section><h3>Discoveries per run</h3><p class="note">New discoveries added (cap {self.cfg_budget().get('max_new_items_per_run', 10)} per run).</p><div class="chart" id="r-added"></div></section>
+<section><h3>Funnel</h3><p class="note">Candidates found, how many passed triage, and how many were added.</p><div class="chart" id="r-funnel"></div></section>
+<section><h3>Duration</h3><p class="note">Minutes per run, split by stage (stage timings are recorded from December 2026 on).</p><div class="chart" id="r-dur"></div></section>
+<section><h3>Model calls</h3><p class="note">API calls per run against the hard cap of {self.cfg_budget().get('max_llm_calls_per_run', 90)}.</p><div class="chart" id="r-calls"></div></section>
+<section><h3>Where candidates came from</h3><p class="note">New candidates by source, over the runs shown.</p><div class="chart" id="r-src"></div></section>
+<section><h3>Where the time goes</h3><p class="note">Average minutes per stage.</p><div class="chart" id="r-stage"></div></section></div></section>
+<section class="block" id="log"><h2>Run log</h2><p class="note">Newest first. Open a run to read its console log (secrets are scrubbed before saving; the full log is on GitHub Actions).</p>
+<div class="toolbar"><div class="seg" id="runFilter"><button data-v="all" aria-pressed="true">All runs</button><button data-v="warn" aria-pressed="false">With warnings</button><button data-v="schedule" aria-pressed="false">Scheduled</button><button data-v="manual" aria-pressed="false">Manual</button></div>
+<span class="grow"></span><button class="btn ghost sm" id="runCsv">Export CSV</button></div>
+<div id="runList"></div></section>"""
+        self.page("runs/index.html", "Runs", body, desc="Run history, logs and the next scheduled run of the curiosity engine.", active="/observatory/",
+                  head='<script src="/assets/charts.js" defer></script>', scripts='<script src="/assets/runs.js" defer></script>')
+
     def observatory(self):
         d = self.observatory_data()
         self.write("observatory.json", jdump(d))
@@ -1332,7 +1450,8 @@ class Site:
                  f'<div class="tile"><div class="k">Predictions</div><b>{hits}/{len(graded)}</b><span>came true · Brier {fmt(d["brier"])}</span></div>'
                  f'<div class="tile"><div class="k">Yield</div><b>{(tot("add") / tot("cand") * 100 if tot("cand") else 0):.0f}%</b><span>of candidates kept (recent runs)</span></div>')
         body = f"""<div class="pagehead"><div class="kicker">Observatory</div><h1>Watching the engine learn</h1>
-<p class="lede">The language models are frozen; what learns is the engine's judgment: where it looks, what it keeps, and what it expects. These charts show whether that judgment is improving.</p></div>
+<p class="lede">The language models are frozen; what learns is the engine's judgment: where it looks, what it keeps, and what it expects. These charts show whether that judgment is improving.</p>
+<p class="small"><a href="/runs/">Run history, logs and the next scheduled run →</a></p></div>
 <div class="tiles">{tiles}</div>
 
 <section class="obs" id="timelapse-sec"><h2>Time-lapse</h2>
@@ -1432,7 +1551,7 @@ class Site:
 <li><b>Similarity.</b> 20,000 random pairs for the background distribution, compared with linked pairs.</li></ul></section>
 <section id="params"><h2>Parameters</h2><div class="tw"><table><thead><tr><th>Topic</th><th>Seed queries</th><th>Feeds</th></tr></thead><tbody>{topics}</tbody></table></div>
 <details class="data"><summary>All configuration</summary><pre style="white-space:pre-wrap;font-size:.78rem">{E(json.dumps(P, indent=2))}</pre></details></section>
-<section id="runs"><h2>Run log</h2><p class="note">The most recent runs. Calls are model API calls (hard cap {b.get('max_llm_calls_per_run', 90)} per run, ≤{b.get('requests_per_minute', 30)}/min).</p>
+<section id="runs"><h2>Run log</h2><p class="note">The most recent runs. Charts, per-stage timings, console logs and the next scheduled run are on the <a href="/runs/">Runs</a> page. Calls are model API calls (hard cap {b.get('max_llm_calls_per_run', 90)} per run, ≤{b.get('requests_per_minute', 30)}/min).</p>
 <div class="toolbar"><button class="btn ghost sm" data-csv="runlog">Download CSV</button></div>
 <div class="tw" style="max-height:420px;overflow:auto"><table class="sortable" id="runlog"><thead><tr><th data-sort="text">Run</th><th class="n" data-sort="num">Candidates</th><th class="n" data-sort="num">Passed triage</th><th class="n" data-sort="num">Added</th><th class="n" data-sort="num">Links</th><th class="n" data-sort="num">Calls</th></tr></thead><tbody>{run_rows}</tbody></table></div></section>
 <section id="authority"><h2>Authority metadata</h2>

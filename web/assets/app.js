@@ -88,6 +88,50 @@
   }
   function formatDates(r = document) { $$("time[datetime]", r).forEach(t => { t.textContent = fmtDate(t.getAttribute("datetime"), t.dataset.f || "date"); }); }
 
+  // ── schedule: when is the next run? ──
+  // The schedule comes from the workflow's cron (UTC). Typical start delay and duration come from past runs.
+  const two = n => String(n).padStart(2, "0");
+  function clock(d) {
+    const utc = prefs.tz === "utc", g = k => utc ? d[`getUTC${k}`]() : d[`get${k}`]();
+    const day = x => utc ? x.toISOString().slice(0, 10) : x.toDateString();
+    const now = new Date(), tom = new Date(now.getTime() + 864e5);
+    const pre = day(d) === day(now) ? "" : day(d) === day(tom) ? "tomorrow " : `${g("Date")} ${MON[g("Month")]} `;
+    return `${pre}${two(g("Hours"))}:${two(g("Minutes"))}${utc ? " UTC" : ""}`;
+  }
+  function span(ms) {
+    const m = Math.max(0, Math.round(ms / 6e4));
+    return m < 1 ? "under a minute" : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}`;
+  }
+  function schedule() {
+    let S;
+    try { S = JSON.parse(document.getElementById("sched")?.textContent || "null"); } catch { S = null; }
+    if (!S) return null;
+    const now = new Date(), last = S.last ? new Date(S.last) : null;
+    const delay = (S.delay ?? 10) * 6e4, dur = (S.secs ?? 1800) * 1e3, deploy = 4 * 6e4;
+    if (!S.sched?.hours) return { S, now, last, delay, dur, deploy };
+    const slots = [], base = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), now.getUTCHours());
+    for (let h = -30; h <= 50; h++) {
+      const t = base + h * 36e5;
+      if (S.sched.hours.includes(new Date(t).getUTCHours())) for (const m of S.sched.minutes) slots.push(new Date(t + m * 6e4));
+    }
+    slots.sort((a, b) => a - b);
+    const next = slots.find(s => s > now), prev = slots.filter(s => s <= now).pop();
+    // The site only changes when a run commits, so a passed slot newer than the last recorded run is either running or late.
+    const pending = prev && (!last || last < prev) ? prev : null;
+    const running = !!pending && now - pending < delay + dur + deploy + 40 * 6e4;
+    return { S, now, last, delay, dur, deploy, slots, next, prev, pending, running, overdue: !!pending && !running,
+      start: next && new Date(+next + delay), appear: next && new Date(+next + delay + dur + deploy) };
+  }
+  function nextRunText(x = schedule()) {
+    if (!x?.next) return "";
+    if (x.running) return `run in progress (scheduled ${clock(x.pending)})`;
+    return `next run ≈ ${clock(x.start)}, in ${span(x.start - x.now)}`;
+  }
+  function paintNextRun() {
+    const x = schedule(), t = nextRunText(x);
+    $$("[data-nextrun]").forEach(el => { el.innerHTML = t ? `<a href="/runs/#next">${esc(t)}</a>` : ""; el.classList.toggle("live", !!x?.running); });
+  }
+
   // ── saved & read ──
   const saved = () => load(SAVED, {}), readMap = () => load(READ, {});
   function toggleSave(id) {
@@ -318,6 +362,8 @@
     const dz = $(".dossier[data-id]");
     if (dz && prefs.markRead) { const r = readMap(); r[dz.dataset.id] = 1; store(READ, r); }
     apply(); formatDates(); syncStars(); syncControls();
+    paintNextRun(); setInterval(paintNextRun, 30e3);
+    addEventListener("ce:prefs", e => { if (["tz", "*"].includes(e.detail.key)) paintNextRun(); });
     // Settings page actions
     $("#prefsExport")?.addEventListener("click", () => download("discover-settings.json", JSON.stringify({ prefs, saved: saved() }, null, 2), "application/json"));
     $("#prefsImport")?.addEventListener("change", async e => {
@@ -330,5 +376,5 @@
   }
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", wire) : wire();
 
-  window.CE = { get prefs() { return prefs; }, set, tokens, REL, relColor, esc, fmtDate, formatDates, saved, readMap, syncStars, toast, copy, download, openPalette, $, $$ };
+  window.CE = { get prefs() { return prefs; }, set, schedule, clock, span, nextRunText, tokens, REL, relColor, esc, fmtDate, formatDates, saved, readMap, syncStars, toast, copy, download, openPalette, $, $$ };
 })();

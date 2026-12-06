@@ -22,6 +22,7 @@ class NIM:
         self.max_calls = int(b.get("max_llm_calls_per_run", 90))
         self.interval = 60.0 / float(b.get("requests_per_minute", 30))
         self.calls = 0
+        self.retries = 0      # network errors and 429/5xx back-offs, for the run log
         self.models = {}
         self._last = 0.0
         self.s = requests.Session()
@@ -93,12 +94,14 @@ class NIM:
                 stalls += isinstance(e, requests.Timeout)
                 if stalls >= 2:
                     raise RuntimeError(f"NIM timeout: {payload.get('model')} did not answer within {timeout}s")
+                self.retries += 1
                 print(f"    ! network error ({e.__class__.__name__}), retrying")
                 time.sleep(delay)
                 delay *= 2
                 continue
             if r.status_code == 429 or r.status_code >= 500:
                 retry_after = float(r.headers.get("Retry-After", 0) or 0)
+                self.retries += 1
                 print(f"    ! {r.status_code} from NIM, backing off")
                 time.sleep(max(retry_after, delay) + random.random())
                 delay = min(delay * 2, 120)
