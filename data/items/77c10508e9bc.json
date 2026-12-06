@@ -1,0 +1,109 @@
+{
+ "id": "77c10508e9bc",
+ "slug": "chord-feasibility-aware-latent-learning-for-constr-77c105",
+ "url": "https://arxiv.org/abs/2611.31486",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-11-23",
+ "added": "2026-12-06T16:23:30+00:00",
+ "date": "2026-12-06",
+ "topic": "latent",
+ "found_via": {
+  "query": "latent space physics regularizer",
+  "question": "q-15f1f506"
+ },
+ "title": "CHORD: Feasibility-Aware Latent Learning for Constrained Stellarator Design",
+ "original_title": "CHORD: Learning Latent Spaces for Constrained Stellarator Design",
+ "biblio": {
+  "authors": [
+   "Santiago A. Cadena",
+   "Andrea Merlo"
+  ],
+  "arxiv_id": "2611.31486",
+  "primary_category": "cs.LG",
+  "categories": [
+   "cs.LG",
+   "physics.plasm-ph"
+  ],
+  "pdf": "https://arxiv.org/pdf/2611.31486v1",
+  "updated": "2026-11-23"
+ },
+ "abstract": "In high-dimensional, PDE-constrained design, interpolating between known feasible solutions can reveal trade-offs without repeating expensive optimization campaigns. In stellarator design for fusion energy, direct interpolation of plasma boundary parameters can violate physical constraints even when both endpoints are feasible. Learned latent representations can capture nonlinear relationships among design variables, but latent interpolation can still cross infeasible regions, and conditioning on target metrics can become inconsistent with the decoded design. We introduce CHORD, a conditional variational autoencoder that penalizes predicted constraint violations along decoded latent interpolants during training, paired with self-consistent inference that aligns conditioning with the decoded design's predicted metrics. Geometric benchmarks show the benefit of regularizing latent interpolants. In stellarator interpolation between distinct geometry families, CHORD reaches up to 81% simulator-validated mid-segment feasibility, compared with 50% for an unregularized conditional VAE and 28% for direct interpolation of boundary parameters. Ablations show that both ingredients are needed for this gain. Beyond interpolation, latent-space optimization finds simulator-feasible designs, while self-consistent sampling produces more diverse feasible alternatives. On the ConStellaration benchmark, chord-regularized models with linear conditioning reuse data from five optimization campaigns and simulator-labeled rescalings to populate the Pareto front more densely. After low-fidelity screening, 93% of 1.2k generated candidates pass the benchmark's high-fidelity feasibility test. We release code and over 600k designs for stellarator generation, surrogate training, and front-filling evaluation. These results support feasibility-aware latent learning for exploring constrained design trade-offs.",
+ "triage_score": 7.0,
+ "triage_reason": "Shows constraint violation during latent space interpolation in physics design.",
+ "taste_p": null,
+ "arm": null,
+ "cvec": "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",
+ "understand_model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "links": [
+  {
+   "id": "7eb5720f27c6",
+   "relation": "analogy",
+   "note": "Both address the challenge of optimizing physical designs in a generative model's latent space while preserving feasibility, but CHORD uses interpolation regularization and self-consistent conditioning for stellarator geometries, whereas CLVM frames optimization as explicit surface-motion control…",
+   "score": 0.354
+  }
+ ],
+ "answers": [
+  "q-15f1f506"
+ ],
+ "schema": 2,
+ "summary": "CHORD is a conditional variational autoencoder that learns latent representations of stellarator designs while penalizing constraint violations along interpolated paths. By regularizing latent interpolants and enforcing self-consistent inference, it achieves 81% simulator-validated feasibility at mid-segment points when interpolating between distinct geometry families, far exceeding the 50% of an unregularized conditional VAE and 28% of direct parameter interpolation. On the ConStellaration benchmark, 93% of 1,200 generated candidates passed high-fidelity feasibility tests after low-fidelity screening. The method reuses data from five optimization campaigns to populate the Pareto front more densely. Both the interpolation regularization and self-consistent conditioning are necessary for these gains.",
+ "why_it_matters": "Stellarator design requires navigating high-dimensional spaces with strict physical constraints; expensive simulations make trial-and-error impractical. CHORD enables engineers to explore trade-offs between feasible designs without re-running full optimization campaigns, potentially accelerating fusion reactor development. The released dataset of 600,000 designs also provides a resource for surrogate modeling and benchmarking.",
+ "research_question": "How can latent-space interpolation and generation be made to respect physical constraints in high-dimensional, PDE-constrained stellarator design?",
+ "method": "The authors train a conditional variational autoencoder on stellarator boundary parameters and performance metrics, adding a loss term that penalizes predicted constraint violations along decoded latent interpolants. They pair this with self-consistent inference that aligns conditioning targets with the decoded design's predicted metrics. Evaluation uses geometric benchmarks, interpolation between distinct geometry families, and the ConStellaration benchmark with low-fidelity screening followed by high-fidelity simulation validation.",
+ "findings": [
+  "CHORD reaches 81% simulator-validated mid-segment feasibility when interpolating between distinct stellarator geometry families, compared to 50% for an unregularized conditional VAE and 28% for direct interpolation of boundary parameters.",
+  "Ablation experiments confirm that both the interpolation regularization and self-consistent inference are required to achieve the feasibility gain.",
+  "On the ConStellaration benchmark, after low-fidelity screening, 93% of 1,200 generated candidates pass the high-fidelity feasibility test.",
+  "Latent-space optimization with CHORD finds simulator-feasible designs, and self-consistent sampling produces more diverse feasible alternatives.",
+  "The method reuses data from five optimization campaigns and simulator-labeled rescalings to populate the Pareto front more densely."
+ ],
+ "evidence": {
+  "type": "benchmark",
+  "strength": "moderate",
+  "rationale": "Results are demonstrated on established benchmarks (ConStellaration) with simulator validation, but the evidence comes from a single paper's experiments without independent replication."
+ },
+ "limitations": [
+  "Validation relies on a specific simulator and benchmark; generalizability to other stellarator configurations or physics models is not shown.",
+  "The 81% feasibility rate applies to mid-segment interpolation points; endpoint feasibility and full-path feasibility are not quantified.",
+  "Computational cost of training and the surrogate models used for constraint prediction are not discussed."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Introduces a practical combination of interpolation regularization and self-consistent conditioning for constrained design, with strong empirical results on a real fusion engineering benchmark.",
+ "key_claims": [
+  "CHORD achieves 81% mid-segment feasibility in stellarator interpolation versus 50% for unregularized cVAE and 28% for direct interpolation.",
+  "Both interpolation regularization and self-consistent inference are necessary for the feasibility improvement.",
+  "93% of 1,200 generated candidates pass high-fidelity feasibility testing on the ConStellaration benchmark.",
+  "The method enables reuse of data from multiple optimization campaigns to densely populate the Pareto front."
+ ],
+ "concepts": [
+  "conditional variational autoencoder",
+  "latent interpolation",
+  "constraint regularization",
+  "self-consistent inference",
+  "stellarator design",
+  "pareto front",
+  "fusion energy"
+ ],
+ "techniques": [
+  "conditional variational autoencoder",
+  "latent space interpolation",
+  "surrogate modeling",
+  "high-fidelity simulation"
+ ],
+ "fields": [
+  "plasma physics",
+  "machine learning",
+  "fusion energy"
+ ],
+ "eli5": "Scientists designed an AI that learns the 'recipe space' for fusion reactor shapes. It can smoothly blend between two working designs while staying physically possible, and it invents new designs that pass strict simulation tests 93% of the time.",
+ "questions": [
+  "How does CHORD perform when extrapolating beyond the training data distribution rather than interpolating?",
+  "Can the constraint-prediction surrogate be made more accurate without increasing computational cost?",
+  "How well does this approach transfer to other PDE-constrained engineering design problems?"
+ ],
+ "kind": "paper",
+ "vec": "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",
+ "embed_model": "nvidia/nemotron-3.5-embed-1b",
+ "novelty": 0.646
+}

@@ -14,24 +14,23 @@
  },
  "title": "Continuous Texture-Color Stylization in 3D Latent Space",
  "original_title": "ContiStyle3D: Continuous Reference-Guided 3D Stylization with Texture-Color Control",
- "summary": "Disentangling texture and color in 3D stylization is challenging because both attributes interact through a shared nonlinear decoder, making independent control difficult. The authors propose ContiStyle3D, which constructs a texture-enhanced carrier while preserving source geometry, then independently fits color transformations. This defines four latent endpoints that form an interaction-aware bilinear surface, enabling smooth, continuous control over texture and color while exactly preserving all endpoint states.",
- "why_it_matters": "It provides a more intuitive way to independently edit texture and color in AI-generated 3D models, which could improve workflows for artists and designers using generative AI.",
+ "summary": "The work addresses the difficulty of independently controlling texture and color in 3D stylization because they interact within a shared nonlinear decoder. A new framework uses a TRELLIS structured latent space to separate these attributes. This allows for smooth and continuous control over both texture and color while keeping the original 3D content structure intact. The method models the interaction between texture and color transformations explicitly, unlike simple additive methods.",
+ "why_it_matters": "This allows for flexible, independent control over visual style attributes in 3D models. It improves the generalizability of 3D generation across different underlying models.",
  "key_claims": [
-  "ContiStyle3D operates in a TRELLIS structured latent space for 3D stylization",
-  "The framework constructs a texture-enhanced carrier while preserving the source geometry",
-  "Four latent endpoints define an interaction-aware bilinear surface for continuous texture-color control",
-  "The method enables smooth control while exactly preserving all four endpoint states, unlike conventional additive interpolation"
+  "Texture and color can be disentangled in 3D stylization.",
+  "The method allows for smooth, continuous control over both attributes.",
+  "The formulation explicitly models texture-color interaction.",
+  "The approach generalizes across different 3D generation backbones."
  ],
  "concepts": [
   "latent space",
-  "texture carrier",
-  "bilinear surface",
-  "disentanglement",
-  "color transformation"
+  "texture-color disentanglement",
+  "3d stylization",
+  "bilinear surface"
  ],
  "questions": [
-  "How does the bilinear surface interact with higher-level semantic edits in 3D generation?",
-  "Can this framework be extended to control other attribute pairs beyond texture and color?"
+  "What are the specific quantitative improvements over conventional additive interpolation?",
+  "How does the interaction-aware bilinear surface mathematically handle varying texture strengths?"
  ],
  "kind": "paper",
  "triage_score": 8.0,
@@ -49,5 +48,56 @@
  "answers": [],
  "vec": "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",
  "embed_model": "nvidia/nemotron-3.5-embed-1b",
- "novelty": 1.0
+ "novelty": 1.0,
+ "schema": 2,
+ "research_question": "How can texture and color be disentangled for continuous and independent control in 3D stylization?",
+ "method": "The approach constructs a texture-enhanced carrier while keeping the original geometry. It then independently fits color transformations to both the original and textured carriers. These four latent endpoints define an interaction-aware bilinear surface.",
+ "findings": [
+  "The approach enables smooth, continuous control over texture and color while exactly preserving all four endpoint states.",
+  "Experiments across TRELLIS.1, TRELLIS.2, and Hunyuan3D 2.1 demonstrate the generalizability of the approach.",
+  "The method preserves content structure during two-attribute stylization."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "The text reports results across specific datasets but does not provide quantitative performance metrics or detailed validation beyond demonstration of generalizability."
+ },
+ "limitations": [
+  "The specific quantitative performance metrics (e.g., fidelity scores) are not provided in the text.",
+  "The complexity of the interaction-aware bilinear surface is not detailed."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "The framework introduces a specific method (TRELLIS structured latent space and bilinear surface) to explicitly model texture-color interaction, addressing a known challenge.",
+ "techniques": [
+  "neural networks"
+ ],
+ "fields": [
+  "computer vision",
+  "graphics"
+ ],
+ "eli5": "Imagine coloring a 3D object; this method lets you change the texture (like wood grain) and the color (like red) separately and smoothly, without them messing up each other.",
+ "biblio": {
+  "authors": [
+   "Kangneng Zhou",
+   "Tao Wu",
+   "Linxuan Li",
+   "Yang Cheng",
+   "Haixin Liu",
+   "Weikun Liu",
+   "Jie Zhang",
+   "Kai Wang",
+   "Yaxing Wang"
+  ],
+  "arxiv_id": "2612.05511",
+  "primary_category": "cs.CV",
+  "categories": [
+   "cs.CV"
+  ],
+  "comment": "15 pages, 8 figures, 7 tables",
+  "pdf": "https://arxiv.org/pdf/2612.05511v1",
+  "updated": "2026-12-03"
+ },
+ "abstract": "Disentangling texture and color in 3D stylization remains challenging, as both attributes interact through a shared nonlinear decoder, making independent control difficult. We propose \\textbf{\\ourmethod}, a novel framework for continuous and disentangled texture-color stylization in TRELLIS structured latent space. Our approach first constructs a texture-enhanced carrier while preserving the source geometry, then independently fits color transformations to the original and textured carriers. The resulting four latent endpoints define an interaction-aware bilinear surface, enabling smooth, continuous control over texture and color while exactly preserving all four endpoint states. Unlike conventional additive interpolation, our formulation explicitly models the interaction between texture and color transformations, allowing the color direction to adapt to varying texture strengths. Extensive experiments across TRELLIS.1, TRELLIS.2, and Hunyuan3D 2.1 demonstrate the generalizability of our approach across different 3D generation backbones, while preserving content structure and enabling flexible two-attribute stylization.",
+ "understand_model": "nvidia/nemotron-3.5-bolt-e4b",
+ "deepened": "2026-12-06T16:40:53+00:00"
 }

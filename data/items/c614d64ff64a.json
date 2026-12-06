@@ -1,0 +1,108 @@
+{
+ "id": "c614d64ff64a",
+ "slug": "predicting-satellite-observed-avalanche-activity-f-c614d6",
+ "url": "https://arxiv.org/abs/2609.15485",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-09-14",
+ "added": "2026-12-06T16:22:50+00:00",
+ "date": "2026-12-06",
+ "topic": "terrain",
+ "found_via": {
+  "query": "snowpack avalanche",
+  "question": null
+ },
+ "title": "Predicting Satellite-Observed Avalanche Activity from Snowpack Simulations",
+ "original_title": "Data-driven Prediction of Satellite-observed Avalanche Activity from Snowpack Simulations",
+ "biblio": {
+  "authors": [
+   "Jakob Grahn",
+   "Filippo Maria Bianchi",
+   "Bert Kruyt",
+   "Karsten Müller"
+  ],
+  "arxiv_id": "2609.15485",
+  "primary_category": "cs.LG",
+  "categories": [
+   "cs.LG"
+  ],
+  "comment": "Proceedings paper for ISSW2026. 7 pages, 4 figures",
+  "pdf": "https://arxiv.org/pdf/2609.15485v1",
+  "updated": "2026-09-14"
+ },
+ "abstract": "Avalanche forecasting requires knowledge of snowpack conditions and recent avalanche activity, but field observations are sparse across large mountain regions. We explore whether SNOWPACK simulations can predict avalanche activity mapped by synthetic aperture radar (SAR). We compiled five winters of Sentinel-1 avalanche detections across Norway and parts of Sweden, alongside SNOWPACK simulations forced by numerical weather predictions on a 20 x 20 km grid at different elevations and predefined slope angles. A transformer used five days of SNOWPACK outputs to predict the following day's SAR-detected Avalanche Activity Index (SAR-AAI). This index weights larger debris more heavily, spreads detections across possible occurrence dates and normalises by modelled runout area. The model was trained on four winters and evaluated on one validation winter. Regional mean predicted and reference SAR-AAI correlated at r = 0.803 after averaging over complete six-day periods. The model followed broad changes in time and space but produced smoother predictions and underestimated the strongest activity. Agreement at the 20 km cell scale was weaker (r = 0.549) after the same averaging. These results come from a single training run without evaluation on an untouched winter. Satellite observations also contain missed and false detections and uncertain timing. The results therefore do not establish operational forecast skill, but suggest that regional SNOWPACK simulations contain information about broad variations in satellite-observed avalanche activity.",
+ "triage_score": 7.0,
+ "triage_reason": "Links snowpack simulation to satellite avalanche detection.",
+ "taste_p": null,
+ "arm": "terrain|snowpack avalanche",
+ "cvec": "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",
+ "understand_model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "links": [
+  {
+   "id": "f6dcb9a05a9f",
+   "relation": "context",
+   "note": "Item [0] describes alternative avalanche forecasting approaches (SVM, Material Point Method) and ice crystal dynamics that provide background on the broader field of avalanche prediction in which the NEW item's transformer-based, snowpack-simulation method operates.",
+   "score": 0.542
+  }
+ ],
+ "answers": [],
+ "schema": 2,
+ "summary": "Researchers used five winters of Sentinel-1 radar avalanche detections across Norway and Sweden alongside SNOWPACK snowpack simulations on a 20 km grid. A transformer model took five days of simulated snowpack outputs to predict the next day's satellite-derived Avalanche Activity Index. At the regional scale, predicted and observed activity correlated at r = 0.803 when averaged over six-day periods, but the model smoothed peaks and underestimated the strongest events. At the individual 20 km grid cell, correlation dropped to r = 0.549. The work shows snowpack simulations carry signal about broad avalanche patterns but does not yet demonstrate operational forecast skill.",
+ "why_it_matters": "Avalanche forecasting relies on sparse field observations across vast mountain areas. If physics-based snowpack models can reliably predict satellite-observed activity patterns, forecasters could gain spatially continuous guidance where ground data are absent. This could improve regional hazard assessments and resource allocation for warning services.",
+ "research_question": "Can SNOWPACK snowpack simulations driven by weather forecasts predict the spatial and temporal patterns of avalanche activity detected by synthetic aperture radar satellites?",
+ "method": "The study compiled five winters of Sentinel-1 SAR avalanche detections and corresponding SNOWPACK simulations forced by numerical weather predictions on a 20 x 20 km grid with predefined slope angles and elevations. A transformer model was trained on four winters using five-day sequences of SNOWPACK outputs to predict the next day's SAR-derived Avalanche Activity Index, then evaluated on a single held-out winter.",
+ "findings": [
+  "Regional mean predicted and reference SAR-AAI correlated at r = 0.803 after averaging over complete six-day periods.",
+  "At the 20 km grid cell scale, correlation after the same averaging was weaker at r = 0.549.",
+  "The model captured broad spatiotemporal changes but produced smoother predictions and underestimated peak activity.",
+  "Results come from a single training run without evaluation on a completely untouched winter.",
+  "Satellite observations contain missed detections, false detections, and uncertain timing."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "preliminary",
+  "rationale": "The model was trained and validated on a single split of five winters with no independent test set, and satellite labels have known detection errors and timing uncertainty."
+ },
+ "limitations": [
+  "Single training/validation split with no independent test winter; results may not generalize.",
+  "SAR-derived avalanche activity index has missed detections, false positives, and uncertain occurrence dates.",
+  "Model underestimates extreme activity and smooths spatial detail at the grid-cell level."
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "Combines established SNOWPACK simulations with SAR observations and a transformer architecture, but the approach builds on existing data-driven avalanche prediction work and the evaluation is limited.",
+ "key_claims": [
+  "SNOWPACK simulations contain information about broad variations in satellite-observed avalanche activity.",
+  "A transformer can map multi-day snowpack states to next-day SAR-AAI with regional correlation of 0.803.",
+  "Grid-cell scale agreement is substantially lower (r = 0.549) than regional aggregates.",
+  "The results do not establish operational forecast skill."
+ ],
+ "concepts": [
+  "avalanche forecasting",
+  "snowpack simulation",
+  "synthetic aperture radar",
+  "avalanche activity index",
+  "transformer model",
+  "regional validation"
+ ],
+ "techniques": [
+  "snowpack model",
+  "transformer",
+  "sentinel-1 sar",
+  "numerical weather prediction"
+ ],
+ "fields": [
+  "glaciology",
+  "machine learning",
+  "natural hazards"
+ ],
+ "eli5": "Scientists fed computer simulations of snow layers into an AI to predict where satellites would see avalanches the next day. The AI got the big regional patterns mostly right but missed the exact spots and the biggest events.",
+ "questions": [
+  "How would performance change with multiple training runs and a truly independent test winter?",
+  "Can incorporating additional data (e.g., terrain, vegetation) improve grid-cell scale predictions?",
+  "How do SAR detection errors and timing uncertainty affect the true skill of the model?"
+ ],
+ "kind": "paper",
+ "vec": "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",
+ "embed_model": "nvidia/nemotron-3.5-embed-1b",
+ "novelty": 0.698
+}

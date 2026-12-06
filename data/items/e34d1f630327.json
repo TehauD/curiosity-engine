@@ -1,0 +1,106 @@
+{
+ "id": "e34d1f630327",
+ "slug": "stase-llm-guided-spatial-audio-synthesis-with-phys-e34d1f",
+ "url": "https://arxiv.org/abs/2509.11124",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2025-09-14",
+ "added": "2026-12-06T16:24:15+00:00",
+ "date": "2026-12-06",
+ "topic": "sound",
+ "found_via": {
+  "query": "physics informed audio synthesis",
+  "question": null
+ },
+ "title": "STASE: LLM-guided spatial audio synthesis with physics-based rendering",
+ "original_title": "STASE: A spatialized text-to-audio synthesis engine for music generation",
+ "biblio": {
+  "authors": [
+   "Tutti Chi",
+   "Letian Gao",
+   "Yixiao Zhang"
+  ],
+  "arxiv_id": "2509.11124",
+  "primary_category": "cs.SD",
+  "categories": [
+   "cs.SD",
+   "eess.AS"
+  ],
+  "comment": "Accepted to LLM4Music @ ISMIR 2025",
+  "pdf": "https://arxiv.org/pdf/2509.11124v1",
+  "updated": "2025-09-14"
+ },
+ "abstract": "While many text-to-audio systems produce monophonic or fixed-stereo outputs, generating audio with user-defined spatial properties remains a challenge. Existing deep learning-based spatialization methods often rely on latent-space manipulations, which can limit direct control over psychoacoustic parameters critical to spatial perception. To address this, we introduce STASE, a system that leverages a Large Language Model (LLM) as an agent to interpret spatial cues from text. A key feature of STASE is the decoupling of semantic interpretation from a separate, physics-based spatial rendering engine, which facilitates interpretable and user-controllable spatial reasoning. The LLM processes prompts through two main pathways: (i) Description Prompts, for direct mapping of explicit spatial information (e.g., \"place the lead guitar at 45° azimuth, 10 m distance\"), and (ii) Abstract Prompts, where a Retrieval-Augmented Generation (RAG) module retrieves relevant spatial templates to inform the rendering. This paper details the STASE workflow, discusses implementation considerations, and highlights current challenges in evaluating generative spatial audio.",
+ "triage_score": 8.0,
+ "triage_reason": "Enables direct control over spatial audio in music generation.",
+ "taste_p": null,
+ "arm": "sound|physics informed audio synthesis",
+ "cvec": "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",
+ "understand_model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "links": [
+  {
+   "id": "245076ee5b2e",
+   "relation": "analogy",
+   "note": "Both items use physics-based modeling for audio synthesis, but STASE applies a separate physics rendering engine to spatial audio while the PTR model integrates differentiable pulse-train physics into neural engine sound synthesis.",
+   "score": 0.431
+  }
+ ],
+ "answers": [],
+ "schema": 2,
+ "summary": "STASE introduces a text-to-audio system that generates spatially positioned sound by using a large language model to interpret spatial cues from text prompts, then passing those instructions to a separate physics-based rendering engine. The system handles both explicit spatial descriptions (e.g., \"place the lead guitar at 45° azimuth, 10 m distance\") and abstract prompts by retrieving spatial templates via a retrieval-augmented generation module. This decoupling of semantic interpretation from acoustic rendering aims to give users direct, interpretable control over psychoacoustic spatial parameters that latent-space methods typically obscure. The paper outlines the workflow, implementation considerations, and notes that evaluating generative spatial audio remains an open challenge.",
+ "why_it_matters": "Current text-to-audio tools largely output mono or fixed stereo, limiting creative control for musicians, sound designers, and immersive media creators who need precise spatial placement. By separating language understanding from physics-based rendering, STASE offers a pathway to user-controllable spatial audio without requiring expertise in spatial acoustics. If effective, it could lower the barrier to producing spatial music and soundscapes for VR/AR, gaming, and spatial audio streaming.",
+ "research_question": "How can text-to-audio generation be extended to provide user-controllable, psychoacoustically accurate spatial positioning of sound sources?",
+ "method": "The authors propose a system architecture (STASE) where an LLM agent parses text prompts through two pathways—Description Prompts for explicit spatial parameters and Abstract Prompts using a RAG module to retrieve spatial templates—and feeds structured rendering instructions to a physics-based spatial audio engine. The paper describes the workflow design and implementation considerations; no experimental evaluation or benchmark results are reported in the provided text.",
+ "findings": [
+  "STASE decouples semantic interpretation (via LLM) from spatial rendering (via physics-based engine) to enable interpretable control over psychoacoustic parameters.",
+  "The system processes explicit spatial instructions (e.g., azimuth, distance) directly through Description Prompts.",
+  "For abstract prompts, a Retrieval-Augmented Generation module retrieves relevant spatial templates to inform rendering.",
+  "The paper identifies evaluation of generative spatial audio as a current challenge."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "preliminary",
+  "rationale": "The text presents a system design and architectural proposal without experimental validation, user studies, or benchmark comparisons."
+ },
+ "limitations": [
+  "No empirical evaluation, listening tests, or quantitative results are reported.",
+  "Effectiveness of the LLM-to-rendering pipeline and RAG-based template retrieval remains unvalidated.",
+  "Evaluation methodology for generative spatial audio quality and spatial accuracy is acknowledged as an open problem."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "The explicit decoupling of LLM-based spatial reasoning from a physics-based renderer, with dual prompt pathways and RAG for abstract cues, represents a distinct architectural approach compared to latent-space spatialization methods.",
+ "key_claims": [
+  "STASE enables user-defined spatial properties in text-to-audio generation.",
+  "Decoupling semantic interpretation from physics-based rendering yields interpretable, controllable spatial reasoning.",
+  "Description Prompts allow direct mapping of explicit spatial parameters (azimuth, distance).",
+  "Abstract Prompts leverage RAG to retrieve spatial templates for less explicit instructions."
+ ],
+ "concepts": [
+  "spatial audio synthesis",
+  "text-to-audio generation",
+  "physics-based rendering",
+  "retrieval-augmented generation",
+  "psychoacoustic parameters",
+  "spatial perception"
+ ],
+ "techniques": [
+  "large language model",
+  "retrieval-augmented generation",
+  "physics-based spatial rendering"
+ ],
+ "fields": [
+  "computer sound",
+  "audio signal processing",
+  "music technology"
+ ],
+ "eli5": "STASE lets you type where you want instruments to sound like they're coming from—like \"guitar on the left, far away\"—and it figures out the 3D sound using a physics engine, instead of just guessing.",
+ "questions": [
+  "How accurately does the LLM translate diverse natural-language spatial descriptions into rendering parameters?",
+  "What objective and subjective metrics can reliably evaluate generative spatial audio quality?",
+  "How does the RAG module's template retrieval generalize to novel or complex spatial scenes?"
+ ],
+ "kind": "paper",
+ "vec": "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",
+ "embed_model": "nvidia/nemotron-3.5-embed-1b",
+ "novelty": 0.678
+}

@@ -8,27 +8,149 @@
   {
    "id": "sound",
    "name": "Sound, rhythm & synthesis",
-   "description": "Music technology, drum and audio synthesis, AI music generation, harmony, and the science of how we hear."
+   "description": "Music technology, drum and audio synthesis, AI music generation, harmony, and the science of how we hear.",
+   "queries": [
+    "drum synthesis",
+    "neural audio synthesis",
+    "music generation model",
+    "rhythm perception",
+    "computational harmony",
+    "audio signal processing"
+   ],
+   "feeds": [
+    "https://rss.arxiv.org/rss/cs.SD",
+    "https://rss.arxiv.org/rss/eess.AS"
+   ]
   },
   {
    "id": "latent",
    "name": "Latent structures",
-   "description": "What neural networks learn inside: latent spaces, representations, interpretability, and the linear algebra underneath."
+   "description": "What neural networks learn inside: latent spaces, representations, interpretability, and the linear algebra underneath.",
+   "queries": [
+    "latent space geometry",
+    "mechanistic interpretability",
+    "sparse autoencoder features",
+    "representation learning",
+    "matrix factorization"
+   ],
+   "feeds": []
   },
   {
    "id": "terrain",
    "name": "Terrain, snow & Earth systems",
-   "description": "Landscapes and how they are modelled: terrain generation, elevation data, snow and avalanche science, weather and climate."
+   "description": "Landscapes and how they are modelled: terrain generation, elevation data, snow and avalanche science, weather and climate.",
+   "queries": [
+    "terrain generation",
+    "digital elevation model",
+    "snowpack avalanche",
+    "machine learning weather forecasting",
+    "glacier dynamics",
+    "procedural landscape"
+   ],
+   "feeds": []
   },
   {
    "id": "emergence",
    "name": "Emergence & networks",
-   "description": "How simple rules and connections produce surprising collective behaviour: networks, swarms, self-organisation."
+   "description": "How simple rules and connections produce surprising collective behaviour: networks, swarms, self-organisation.",
+   "queries": [
+    "emergent behavior",
+    "network science",
+    "self-organization",
+    "collective intelligence"
+   ],
+   "feeds": []
   },
   {
    "id": "wonder",
    "name": "Wildcard",
-   "description": "Surprising discoveries from anywhere: results that change what seems possible, outside the usual territories."
+   "description": "Surprising discoveries from anywhere: results that change what seems possible, outside the usual territories.",
+   "queries": [
+    "surprising discovery",
+    "unexpected result",
+    "new species discovered",
+    "mystery solved"
+   ],
+   "feeds": []
   }
- ]
+ ],
+ "params": {
+  "sources": {
+   "arxiv": {
+    "enabled": true,
+    "per_query": 6
+   },
+   "hackernews": {
+    "enabled": true,
+    "per_query": 6,
+    "min_points": 20
+   },
+   "wikipedia": {
+    "enabled": true,
+    "per_query": 2
+   },
+   "feeds": {
+    "per_feed": 8
+   }
+  },
+  "budget": {
+   "requests_per_minute": 30,
+   "max_llm_calls_per_run": 90,
+   "max_new_items_per_run": 10,
+   "triage_threshold": 6,
+   "questions_per_run": 2
+  },
+  "linking": {
+   "min_similarity": 0.3,
+   "max_links_per_item": 4,
+   "question_match": 0.35
+  },
+  "reflection": {
+   "every_days": 3,
+   "min_items": 8,
+   "max_open_questions": 12,
+   "evidence_to_resolve": 3
+  },
+  "learning": {
+   "reward_weights": {
+    "links": 0.3,
+    "bridge": 0.2,
+    "evidence": 0.2,
+    "answer": 0.1,
+    "novelty": 0.2
+   },
+   "maturity_days": 5,
+   "matters_threshold": 0.45,
+   "exploit_slots": 1,
+   "rest_after_pulls": 12
+  },
+  "deepen": {
+   "per_run": 4
+  },
+  "models": {
+   "triage": [
+    "nvidia/nemotron-3.5-bolt-e4b",
+    "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "minimaxai/minimax-m3.1-flash"
+   ],
+   "understand": [
+    "nvidia/nemotron-3-ultra-550b-a55b",
+    "stepfun-ai/step-5-preview",
+    "nvidia/nemotron-3.5-bolt-e4b",
+    "nvidia/nemotron-3.5-lightning-30b-a3b"
+   ],
+   "reflect": [
+    "nvidia/nemotron-3-ultra-550b-a55b",
+    "stepfun-ai/step-5-preview",
+    "moonshotai/kimi-k3.1-pro",
+    "mistralai/mistral-large-4-1t-a52b"
+   ],
+   "embed": [
+    "nvidia/nemotron-3.5-embed-1b",
+    "nvidia/llama-3.2-nv-embedqa-1b-v1",
+    "nvidia/nv-embedqa-mistral-7b-v2",
+    "snowflake/arctic-embed-l"
+   ]
+  }
+ }
 }

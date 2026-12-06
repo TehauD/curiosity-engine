@@ -14,25 +14,23 @@
  },
  "title": "How recurrent connections shape learning from sparse rewards",
  "original_title": "A dynamical systems theory of reward-modulated learning in linear recurrent networks",
- "summary": "The study analyzes how recurrent neural networks learn when rewards are rare, using a simplified teacher-student model. Recurrence creates temporal correlations in network activity, which changes the statistics of when rewards occur. Depending on how the student's temporal responses align with the teacher's, recurrence can either make rewards more accessible or harder to find. In regimes where rewards are very scarce, the time to escape learning plateaus grows exponentially with episode length.",
- "why_it_matters": "Many real-world learning problems involve delayed or sparse feedback; understanding how network architecture interacts with reward structure helps explain why some tasks are learnable and others stall indefinitely.",
+ "summary": "The study examines how recurrence in linear recurrent networks influences learning under sparse rewards. Learning behavior is determined by the temporal responses of the student and teacher networks, which define their joint Gaussian statistics. Recurrence creates temporal correlations, framing reward probability as a Gaussian persistence problem. The availability of reward can increase or decrease based on how the teacher and student temporal responses align.",
+ "why_it_matters": "This provides a quantitative framework for understanding the interaction between recurrent connectivity and sparse rewards during learning. It helps explain how learning speed can be accelerated or delayed in complex systems.",
  "key_claims": [
-  "Learning dynamics are governed by the joint Gaussian statistics of teacher and student trajectories",
-  "Recurrence turns reward probability into a Gaussian persistence problem with exponential decay characterized by a transfer operator's dominant eigenvalue",
-  "Alignment of temporal responses between teacher and student determines whether recurrence increases or decreases reward availability",
-  "In reward-limited regimes, plateau-escape times scale exponentially with episode length"
+  "Recurrence introduces temporal correlations in learning.",
+  "Reward availability depends on teacher-student temporal response alignment.",
+  "Plateau-escape times grow exponentially in reward-limited regimes.",
+  "Learning dynamics are governed by joint Gaussian statistics of trajectories."
  ],
  "concepts": [
-  "sparse-reward learning",
   "recurrent networks",
-  "teacher-student framework",
-  "gaussian persistence",
-  "transfer operator",
-  "learning plateaus"
+  "sparse reward",
+  "temporal correlations",
+  "dynamical systems"
  ],
  "questions": [
-  "How do these results extend to nonlinear recurrent networks?",
-  "Can the theory predict optimal recurrent architectures for specific sparse-reward tasks?"
+  "How do non-linearities change the relationship between recurrence and reward availability?",
+  "What are the practical implications of the dominant eigenvalue for real-world learning systems?"
  ],
  "kind": "paper",
  "triage_score": 8.0,
@@ -43,5 +41,55 @@
  "answers": [],
  "vec": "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",
  "embed_model": "nvidia/nemotron-3.5-embed-1b",
- "novelty": 1.0
+ "novelty": 1.0,
+ "schema": 2,
+ "research_question": "How does recurrence shape sparse-reward learning in linear recurrent networks?",
+ "method": "The work used a high-dimensional teacher-student setting with linear recurrent networks trained using a linearized REINFORCE rule. The analysis focused on the temporal responses of both networks to characterize learning dynamics.",
+ "findings": [
+  "Reward probability is characterized by an exponential decay with episode length, determined by the dominant eigenvalue of a transfer operator.",
+  "Recurrence can either increase or decrease reward availability depending on the alignment of temporal responses between teacher and student.",
+  "Changes in trajectory statistics can accelerate or delay escape from sparse-reward plateaus.",
+  "In a reward-limited regime, plateau-escape times grow exponentially with episode length."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "moderate",
+  "rationale": "The text presents a quantitative theory based on dynamical systems analysis, but does not detail specific experimental validation results."
+ },
+ "limitations": [
+  "The study is confined to linear recurrent networks and a linearized REINFORCE rule.",
+  "The specific numerical values for acceleration or delay are described qualitatively rather than quantified."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It offers a quantitative theory linking recurrent connectivity and sparse reward interaction in learning dynamics.",
+ "techniques": [
+  "linear recurrent networks",
+  "reinforce rule"
+ ],
+ "fields": [
+  "machine learning",
+  "statistical physics",
+  "dynamical systems"
+ ],
+ "eli5": "When a system keeps remembering past steps (recurrence) and only gets rewards sometimes (sparse reward), this memory can either help or hurt how quickly it learns to succeed.",
+ "biblio": {
+  "authors": [
+   "Dimitra Maoutsa"
+  ],
+  "arxiv_id": "2612.06281",
+  "primary_category": "q-bio.NC",
+  "categories": [
+   "q-bio.NC",
+   "cond-mat.dis-nn",
+   "cond-mat.stat-mech",
+   "cs.LG",
+   "math.DS"
+  ],
+  "comment": "10 + 57 pages; 5 + 19 figures; Accepted at NeurIPS 2026 (main conference). Project page: https://dimitra-maoutsa.github.io/RL-lRNN-learning-dynamics/ . Contains edits to the camera-ready version.…",
+  "pdf": "https://arxiv.org/pdf/2612.06281v1",
+  "updated": "2026-12-03"
+ },
+ "abstract": "We study how recurrence shapes sparse-reward learning in linear recurrent networks trained with a linearised REINFORCE rule in a high-dimensional teacher-student setting. We show that learning is governed by the temporal responses of the student and teacher, which determine the joint Gaussian statistics of their trajectories. Recurrence introduces temporal correlations, making the probability of receiving a reward a Gaussian persistence problem. We characterise its exponential decay with episode length through the dominant eigenvalue of a transfer operator, and show that recurrence can either increase or decrease reward availability depending on the alignment of temporal responses between teacher and student. These changes in trajectory statistics can accelerate or delay escape from sparse-reward plateaus, while in a reward-limited regime plateau-escape times grow exponentially with episode length. Our results provide a quantitative theory of how recurrent connectivity and sparse reward interact during learning.",
+ "understand_model": "nvidia/nemotron-3.5-bolt-e4b",
+ "deepened": "2026-12-06T16:41:10+00:00"
 }

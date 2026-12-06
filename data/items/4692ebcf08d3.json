@@ -1,0 +1,99 @@
+{
+ "id": "4692ebcf08d3",
+ "slug": "mindi-adds-instance-discrimination-to-visual-found-4692eb",
+ "url": "https://arxiv.org/abs/2612.06304",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-03",
+ "added": "2026-12-06T16:21:18+00:00",
+ "date": "2026-12-06",
+ "topic": "latent",
+ "found_via": {
+  "query": "representation learning",
+  "question": null
+ },
+ "title": "MINDI adds instance discrimination to visual foundation models",
+ "original_title": "MINDI: The Missing Instance Dimension in Visual Foundation Models",
+ "biblio": {
+  "authors": [
+   "Florent Chiaroni",
+   "Ola Ahmad"
+  ],
+  "arxiv_id": "2612.06304",
+  "primary_category": "cs.CV",
+  "categories": [
+   "cs.CV",
+   "cs.AI"
+  ],
+  "pdf": "https://arxiv.org/pdf/2612.06304v1",
+  "updated": "2026-12-03"
+ },
+ "abstract": "Modern visual foundation models have demonstrated remarkable semantic representation capabilities. Yet, their dense features often lack the instance-level discrimination needed to separate individual objects, particularly those belonging to the same category. As a result, extracting instance-level predictions from frozen backbones commonly requires sophisticated task-specific decoders. We challenge this paradigm with MINDI, a representation-learning framework that explicitly incorporates category-agnostic instance discrimination into visual foundation models while preserving their semantic capabilities. By jointly optimizing instance discrimination and semantic knowledge distillation, MINDI learns complementary representations within a single backbone. Extensive experiments across six diverse benchmarks (COCO, PASCAL VOC, Cityscapes, ADE20K, LVIS, and iSAID) demonstrate improved instance separability and successful transfer to unseen categories and visual domains, while retaining competitive semantic quality. MINDI-L/16 substantially improves instance ARI over the original DINOv3-L/16 by 20.7 points on LVIS novel, whose vocabulary comprises 1,124 categories, all unseen during MINDI supervision. Crucially, the resulting frozen features support effective instance segmentation through a non-parametric procedure, without a learned downstream decoder or gradient-based adaptation. This direct usability underscores the value of learning instance-discriminative structure within the backbone itself. Code will be made publicly available.",
+ "triage_score": 8.0,
+ "triage_reason": "Foundation models lack instance-level discrimination in dense features.",
+ "taste_p": null,
+ "arm": "latent|representation learning",
+ "cvec": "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",
+ "understand_model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "Modern visual foundation models excel at semantic understanding but struggle to distinguish individual objects of the same category. MINDI addresses this by jointly training for instance discrimination and semantic knowledge distillation within a single backbone. Across six benchmarks, MINDI improves instance separability and transfers to unseen categories while preserving semantic quality. MINDI-L/16 boosts instance ARI by 20.7 points over DINOv3-L/16 on LVIS novel categories (1,124 unseen classes). Crucially, frozen MINDI features enable instance segmentation through a simple non-parametric method, eliminating the need for learned decoders or fine-tuning.",
+ "why_it_matters": "This work shows that instance-level structure can be baked directly into foundation model representations, simplifying downstream instance segmentation by removing the need for complex task-specific decoders. It matters for computer vision researchers and practitioners building systems that must identify and separate individual objects in open-world settings.",
+ "research_question": "Can visual foundation models learn category-agnostic instance discrimination alongside semantic knowledge without sacrificing either capability, and without requiring downstream decoders?",
+ "method": "The authors introduce MINDI, a representation-learning framework that jointly optimizes instance discrimination and semantic knowledge distillation. They evaluate on six benchmarks (COCO, PASCAL VOC, Cityscapes, ADE20K, LVIS, iSAID), measuring instance separability (ARI), transfer to unseen categories and domains, and semantic quality retention. The key test uses frozen features with a non-parametric segmentation procedure.",
+ "findings": [
+  "MINDI-L/16 improves instance ARI over DINOv3-L/16 by 20.7 points on LVIS novel, whose vocabulary comprises 1,124 categories all unseen during MINDI supervision.",
+  "MINDI achieves improved instance separability across six diverse benchmarks while retaining competitive semantic quality.",
+  "The framework demonstrates successful transfer to unseen categories and visual domains.",
+  "Frozen MINDI features support effective instance segmentation through a non-parametric procedure without a learned downstream decoder or gradient-based adaptation."
+ ],
+ "evidence": {
+  "type": "benchmark",
+  "strength": "moderate",
+  "rationale": "Reports specific metric improvements across six standard benchmarks with a clear comparison to a strong baseline (DINOv3), but evidence comes from a single study without independent replication."
+ },
+ "limitations": [
+  "Results are reported only for the tested benchmarks and model variants; generalization to other architectures or tasks is not shown.",
+  "Training computational cost, data requirements, and hyperparameter sensitivity are not detailed in the abstract.",
+  "Comparison is primarily against DINOv3-L/16; performance relative to other foundation models or decoder-based approaches is not provided."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Proposes a new representation-learning framework that explicitly adds instance discrimination to foundation models while preserving semantics, enabling decoder-free instance segmentation with strong empirical gains on unseen categories.",
+ "key_claims": [
+  "MINDI explicitly incorporates category-agnostic instance discrimination into visual foundation models while preserving semantic capabilities.",
+  "MINDI-L/16 improves instance ARI by 20.7 points over DINOv3-L/16 on LVIS novel categories.",
+  "Frozen MINDI features enable effective instance segmentation through non-parametric procedures without learned decoders.",
+  "MINDI achieves successful transfer to unseen categories and visual domains."
+ ],
+ "concepts": [
+  "visual foundation models",
+  "instance discrimination",
+  "semantic representation",
+  "knowledge distillation",
+  "non-parametric segmentation",
+  "frozen features",
+  "category-agnostic"
+ ],
+ "techniques": [
+  "knowledge distillation",
+  "instance discrimination",
+  "representation learning",
+  "ari metric"
+ ],
+ "fields": [
+  "computer vision",
+  "machine learning",
+  "representation learning"
+ ],
+ "eli5": "Researchers taught an AI to tell individual objects apart — like recognizing two different cats as separate cats — while still knowing they're both cats. The AI can do this for objects it never saw during training, and it doesn't need extra tools to point them out.",
+ "questions": [
+  "How does MINDI's performance scale with model size and training data volume?",
+  "What are the computational trade-offs compared to using task-specific decoders?",
+  "Can this approach extend to video or 3D foundation models?"
+ ],
+ "kind": "paper",
+ "vec": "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",
+ "embed_model": "nvidia/nemotron-3.5-embed-1b",
+ "novelty": 0.736
+}

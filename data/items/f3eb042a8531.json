@@ -1,0 +1,103 @@
+{
+ "id": "f3eb042a8531",
+ "slug": "making-cnns-truly-translation-invariant-with-globa-f3eb04",
+ "url": "https://arxiv.org/abs/2604.27870",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-04-30",
+ "added": "2026-12-06T16:26:20+00:00",
+ "date": "2026-12-06",
+ "topic": "emergence",
+ "found_via": {
+  "query": "residual network discrete depth analysis",
+  "question": null
+ },
+ "title": "Making CNNs Truly Translation-Invariant with Global Average Pooling",
+ "original_title": "Parameter-Efficient Architectural Modifications for Translation-Invariant CNNs",
+ "biblio": {
+  "authors": [
+   "Nuria Alabau-Bosque",
+   "Jorge Vila-Tomas",
+   "Paula Dauden-Oliver",
+   "Valero Laparra",
+   "Jesus Malo"
+  ],
+  "arxiv_id": "2604.27870",
+  "primary_category": "cs.CV",
+  "categories": [
+   "cs.CV"
+  ],
+  "comment": "25 pages, 16 figures",
+  "pdf": "https://arxiv.org/pdf/2604.27870v1",
+  "updated": "2026-04-30"
+ },
+ "abstract": "Convolutional Neural Networks (CNNs) are widely assumed to be translation-invariant, yet standard architectures exhibit a startling fragility: even a single-pixel shift can drastically degrade performance due to their reliance on spatially dependent fully connected layers. In this work, we resolve this vulnerability by proposing a lightweight 'Online Architecture' strategy. By strategically inserting Global Average Pooling (GAP) layers at various network depths, we effectively decouple feature recognition from spatial location. Using VGG-16 as a primary case study, we demonstrate that this architectural modification achieves a massive 98% reduction in trainable parameters (from 5.2M to just 82K) and a 90% reduction in total network size (138M to 14M). Despite this drastic pruning, our variants maintain competitive Top-1 accuracy on ImageNet (66.4%) while doubling translational robustness, reducing average relative loss from 0.09 to 0.05. Furthermore, our analysis identifies a fundamental limit to invariance: while GAP resolves macroscopic sensitivity, discrete pooling operations introduce a residual periodic aliasing that prevents perfect pixel-level stability. Finally, we extend these findings to Perceptual Image Quality Assessment (IQA) by integrating our invariant backbones into the LPIPS framework. The resulting metric significantly outperforms the retrained baseline in generalization across the KADID-10k dataset (Spearman 0.89 vs. 0.75) and achieves a near-perfect alignment with human psychophysical response curves on the RAID dataset (Spearman 0.95). These results confirm that enforcing architectural invariance is a far more efficient and biologically plausible path to robustness than traditional data augmentation. Data and code are publicly available. The data and code are publicly available to facilitate validation and further research.",
+ "triage_score": 7.0,
+ "triage_reason": "Identifies fragility in CNNs regarding translation invariance.",
+ "taste_p": null,
+ "arm": "emergence|residual network discrete depth analysis",
+ "cvec": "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",
+ "understand_model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "Standard CNNs are fragile to tiny image shifts because fully connected layers depend on spatial position. By inserting Global Average Pooling (GAP) layers at multiple depths in VGG-16, the authors decouple feature recognition from location, cutting trainable parameters by 98% (5.2M to 82K) and model size by 90% (138M to 14M) while keeping 66.4% Top-1 ImageNet accuracy. Translational robustness doubles, with average relative loss dropping from 0.09 to 0.05. A fundamental limit remains: discrete pooling causes residual periodic aliasing that prevents perfect pixel-level stability. When used as backbones for the LPIPS perceptual quality metric, the invariant models generalize better on KADID-10k (Spearman 0.89 vs. 0.75) and align nearly perfectly with human judgments on RAID (Spearman 0.95).",
+ "why_it_matters": "This shows architectural invariance is far more parameter-efficient and biologically plausible than relying on massive data augmentation for robustness. It offers a practical path to smaller, more reliable vision models that generalize better to unseen distortions and align with human perception, relevant for anyone deploying CNNs in real-world settings where input alignment cannot be guaranteed.",
+ "research_question": "Can simple architectural changes — specifically inserting Global Average Pooling layers — make CNNs truly translation-invariant without sacrificing accuracy or requiring massive parameter counts?",
+ "method": "The authors modify VGG-16 by inserting GAP layers at various depths (creating 'Online Architecture' variants), then train and evaluate on ImageNet for classification accuracy and translational robustness (measuring performance degradation under pixel shifts). They also plug the invariant backbones into the LPIPS perceptual quality framework and benchmark on KADID-10k and RAID datasets against a retrained baseline.",
+ "findings": [
+  "Trainable parameters reduced by 98% (from 5.2M to 82K) and total network size by 90% (138M to 14M) while maintaining 66.4% Top-1 ImageNet accuracy.",
+  "Translational robustness doubled: average relative loss under pixel shifts dropped from 0.09 to 0.05.",
+  "Discrete pooling operations introduce a residual periodic aliasing that prevents perfect pixel-level invariance, identifying a fundamental architectural limit.",
+  "On KADID-10k, the invariant LPIPS backbone achieves Spearman 0.89 vs. 0.75 for the retrained baseline.",
+  "On RAID, the invariant metric reaches Spearman 0.95, near-perfect alignment with human psychophysical response curves."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "Controlled experiments on standard benchmarks (ImageNet, KADID-10k, RAID) with clear metrics and comparisons, but only one base architecture (VGG-16) is tested and the paper is a preprint without peer review confirmation."
+ },
+ "limitations": [
+  "Only VGG-16 is used as a case study; generalization to modern architectures (ResNet, ViT, etc.) is not demonstrated.",
+  "The residual aliasing limit is identified but not solved; perfect pixel-level invariance remains unachieved.",
+  "Experiments focus on classification and perceptual quality; other tasks (detection, segmentation) are not evaluated."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Demonstrates that a simple, parameter-free architectural change (multi-depth GAP) achieves strong translation invariance with massive parameter reduction, outperforming augmentation-heavy approaches, and reveals a fundamental aliasing limit.",
+ "key_claims": [
+  "Inserting GAP layers at multiple depths yields 98% parameter reduction while preserving ImageNet accuracy.",
+  "Translational robustness doubles (relative loss 0.09 → 0.05) without data augmentation.",
+  "Discrete pooling imposes a fundamental limit: residual periodic aliasing prevents perfect pixel-level stability.",
+  "Invariant backbones improve LPIPS generalization (KADID-10k 0.89 vs 0.75) and human alignment (RAID 0.95)."
+ ],
+ "concepts": [
+  "translation invariance",
+  "global average pooling",
+  "architectural invariance",
+  "periodic aliasing",
+  "perceptual quality assessment",
+  "parameter efficiency",
+  "robustness vs augmentation"
+ ],
+ "techniques": [
+  "global average pooling",
+  "vgg-16",
+  "lpips",
+  "imagenet classification"
+ ],
+ "fields": [
+  "computer vision",
+  "machine learning",
+  "computational neuroscience"
+ ],
+ "eli5": "Computer vision models usually get confused if you shift an image by even one pixel. These researchers fixed that by adding a simple averaging step at several points in the model, which makes it ignore where things are and just recognize what they are. The new model is 50 times smaller, just as accurate, and twice as robust to shifts — and it even matches human judgment of image quality better…",
+ "questions": [
+  "Does the multi-depth GAP strategy work equally well on modern architectures like ResNets or Vision Transformers?",
+  "Can the residual periodic aliasing be mitigated without sacrificing the parameter efficiency gains?",
+  "How does architectural invariance interact with other robustness challenges (e.g., rotation, scale, adversarial perturbations)?"
+ ],
+ "kind": "paper",
+ "vec": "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",
+ "embed_model": "nvidia/nemotron-3.5-embed-1b",
+ "novelty": 0.633
+}

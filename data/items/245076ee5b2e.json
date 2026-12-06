@@ -1,0 +1,115 @@
+{
+ "id": "245076ee5b2e",
+ "slug": "physics-informed-neural-engine-sound-synthesis-via-245076",
+ "url": "https://arxiv.org/abs/2603.09391",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-03-10",
+ "added": "2026-12-06T16:20:14+00:00",
+ "date": "2026-12-06",
+ "topic": "sound",
+ "found_via": {
+  "query": "physics informed audio synthesis",
+  "question": null
+ },
+ "title": "Physics-Informed Neural Engine Sound Synthesis via Differentiable Pulse-Train Modeling",
+ "original_title": "Physics-Informed Neural Engine Sound Modeling with Differentiable Pulse-Train Synthesis",
+ "biblio": {
+  "authors": [
+   "Robin Doerfler",
+   "Lonce Wyse"
+  ],
+  "arxiv_id": "2603.09391",
+  "primary_category": "cs.SD",
+  "categories": [
+   "cs.SD",
+   "cs.AI",
+   "eess.AS"
+  ],
+  "journal_ref": "Proceedings of the 34th European Signal Processing Conference (EUSIPCO 2026), Bruges, Belgium, pp. 76-80",
+  "comment": "Revised version; to appear in the Proceedings of the 34th European Signal Processing Conference (EUSIPCO 2026)",
+  "pdf": "https://arxiv.org/pdf/2603.09391v2",
+  "updated": "2026-06-02"
+ },
+ "abstract": "Engine sounds originate from sequential exhaust pressure pulses rather than sustained harmonic oscillations. While neural synthesis methods typically aim to approximate the resulting spectral characteristics, we propose directly modeling the underlying pulse shapes and temporal structure. We present the Pulse-Train-Resonator (PTR) model, a differentiable synthesis architecture that generates engine audio as parameterized pulse trains aligned to engine firing patterns and propagates them through recursive Karplus-Strong resonators simulating exhaust acoustics. The architecture integrates physics-informed inductive biases including harmonic decay, thermodynamic pitch modulation, valve-dynamics envelopes, exhaust system resonances and derived engine operating modes such as throttle operation and Deceleration Fuel Cutoff (DFCO). Validated on three diverse engine types totaling 7.5 hours of audio, PTR achieves a 21% improvement in harmonic reconstruction and a 5.7% reduction in total loss over a harmonic-plus-noise baseline model, while providing interpretable parameters corresponding to physical phenomena. Complete code, model weights, and audio examples are openly available.",
+ "triage_score": 8.0,
+ "triage_reason": "Models engine sound via pulse trains, not just spectra.",
+ "taste_p": null,
+ "arm": "sound|physics informed audio synthesis",
+ "cvec": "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",
+ "understand_model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "links": [
+  {
+   "id": "e34d1f630327",
+   "relation": "analogy",
+   "note": "Both items use physics-based modeling for audio synthesis, but STASE applies a separate physics rendering engine to spatial audio while the PTR model integrates differentiable pulse-train physics into neural engine sound synthesis.",
+   "score": 0.431,
+   "back": true
+  },
+  {
+   "id": "645cdddb8ee5",
+   "relation": "analogy",
+   "note": "...",
+   "score": 0.33,
+   "back": true
+  }
+ ],
+ "answers": [],
+ "schema": 2,
+ "summary": "The authors introduce the Pulse-Train-Resonator (PTR) model, a differentiable synthesis architecture that generates engine sounds by modeling the underlying exhaust pressure pulses and their propagation through simulated exhaust acoustics. Unlike typical neural synthesis that approximates spectral output, PTR explicitly parameterizes pulse shapes, firing timing, and resonator behavior using physics-informed inductive biases such as harmonic decay, thermodynamic pitch modulation, and valve-dynamics envelopes. Evaluated on three engine types spanning 7.5 hours of audio, PTR outperforms a harmonic-plus-noise baseline with a 21% improvement in harmonic reconstruction and a 5.7% reduction in total loss, while yielding interpretable parameters tied to physical phenomena.",
+ "why_it_matters": "Engine sound design for vehicles, simulators, and media traditionally relies on sample playback or spectral modeling that lacks physical interpretability. PTR offers a compact, controllable synthesis engine grounded in the actual pulse-generating mechanism, enabling realistic variation with throttle, load, and deceleration fuel cutoff. This matters for automotive engineers, sound designers, and researchers building physically plausible audio synthesis systems.",
+ "research_question": "Can a differentiable synthesis architecture that explicitly models exhaust pressure pulses and resonator acoustics achieve higher-fidelity engine sound reconstruction with physically interpretable parameters compared to spectral approximation methods?",
+ "method": "The PTR architecture generates parameterized pulse trains aligned to engine firing order, then passes them through recursive Karplus-Strong resonators that simulate exhaust pipe acoustics. Physics-informed inductive biases encode harmonic decay, thermodynamic pitch modulation, valve-dynamics envelopes, exhaust resonances, and operating modes like throttle and deceleration fuel cutoff. The model is trained and evaluated on recordings from three diverse engine types totaling 7.5 hours, benchmarked against a harmonic-plus-noise baseline.",
+ "findings": [
+  "PTR achieves a 21% improvement in harmonic reconstruction over the harmonic-plus-noise baseline.",
+  "PTR achieves a 5.7% reduction in total loss compared to the baseline.",
+  "The model provides interpretable parameters corresponding to physical phenomena such as valve dynamics and exhaust resonances.",
+  "Validation covers three diverse engine types across 7.5 hours of audio."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "The paper reports quantitative improvements on a held-out dataset of 7.5 hours across three engine types, but the abstract does not detail statistical significance, perceptual evaluation, or generalization to unseen engine configurations."
+ },
+ "limitations": [
+  "Only objective metrics (harmonic reconstruction, total loss) are reported; no perceptual listening tests are mentioned.",
+  "Generalization to engine types or operating conditions not in the training set is not demonstrated.",
+  "The abstract does not specify computational cost or real-time capability of the differentiable synthesis."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "The work combines differentiable pulse-train generation with physics-informed resonator modeling in a single architecture, achieving measurable gains over a strong baseline while providing parameter interpretability — a step beyond typical spectral neural synthesis.",
+ "key_claims": [
+  "Engine sounds originate from sequential exhaust pressure pulses, not sustained harmonic oscillations.",
+  "PTR models pulse shapes and temporal structure directly via differentiable synthesis.",
+  "PTR integrates physics-informed inductive biases including harmonic decay, thermodynamic pitch modulation, valve-dynamics envelopes, and exhaust resonances.",
+  "PTR outperforms a harmonic-plus-noise baseline by 21% in harmonic reconstruction and 5.7% in total loss on 7.5 hours of multi-engine audio."
+ ],
+ "concepts": [
+  "pulse-train synthesis",
+  "differentiable audio synthesis",
+  "physics-informed neural networks",
+  "karplus-strong resonator",
+  "engine sound modeling",
+  "interpretable synthesis parameters"
+ ],
+ "techniques": [
+  "differentiable pulse-train synthesis",
+  "karplus-strong resonator",
+  "harmonic-plus-noise baseline"
+ ],
+ "fields": [
+  "audio signal processing",
+  "sound synthesis",
+  "acoustics"
+ ],
+ "eli5": "Car engines make sound from little explosions pushing air out in pulses. This new computer model copies those pulses and how they bounce inside the exhaust pipe, making realistic engine noises that you can control like a real engine — revving, slowing down, or cutting fuel.",
+ "questions": [
+  "How does PTR perform in perceptual listening tests compared to sample-based or spectral synthesis?",
+  "Can the model generalize to engine configurations or operating conditions not seen during training?",
+  "What is the computational cost, and can PTR run in real time for interactive applications?"
+ ],
+ "kind": "paper",
+ "vec": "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",
+ "embed_model": "nvidia/nemotron-3.5-embed-1b",
+ "novelty": 0.66
+}
