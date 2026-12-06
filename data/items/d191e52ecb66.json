@@ -1,0 +1,117 @@
+{
+ "id": "d191e52ecb66",
+ "slug": "dasheng-audiogen-unified-text-to-audio-scene-gener-d191e5",
+ "url": "https://arxiv.org/abs/2605.27838",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-05-27",
+ "added": "2026-12-06T17:51:04+00:00",
+ "date": "2026-12-06",
+ "topic": "sound",
+ "found_via": {
+  "query": "acoustic latent disentanglement",
+  "question": null
+ },
+ "title": "Dasheng AudioGen: Unified Text-to-Audio Scene Generation",
+ "original_title": "Dasheng AudioGen: A Unified Model for Generating Coherent Audio Scenes from Text",
+ "biblio": {
+  "authors": [
+   "Jiahao Mei",
+   "Heinrich Dinkel",
+   "Yadong Niu",
+   "Xingwei Sun",
+   "Gang Li",
+   "Yifan Liao",
+   "Jiahao Zhou",
+   "Junbo Zhang",
+   "Jian Luan",
+   "Mengyue Wu"
+  ],
+  "arxiv_id": "2605.27838",
+  "primary_category": "cs.SD",
+  "categories": [
+   "cs.SD"
+  ],
+  "pdf": "https://arxiv.org/pdf/2605.27838v1",
+  "updated": "2026-05-27"
+ },
+ "abstract": "Audio generation has long been fragmented, with speech, music, and sound effects produced by domain-specific models that fail to jointly generate coherent audio scenes from a single description. The key obstacles are insufficient fine-grained supervision for real-world mixed audio and limited acoustic representations for modeling concurrent audio components. We present Dasheng AudioGen, a unified framework for generating general mixed-audio scenes from text. Dasheng AudioGen introduces structured multi-view captions, which explicitly decouple complex acoustic scenes into complementary description views, thereby enabling fine-grained control over audio layers. Furthermore, we employ a high-dimensional unified semantic-acoustic representation as the shared latent space. It injects semantic priors that facilitate cross-modal training convergence, while its high-dimensional feature space provides sufficient capacity to disentangle and fuse concurrent audio components effectively. With these designs, a simple flow-matching DiT achieves high-quality end-to-end audio scene generation. We also establish a comprehensive evaluation pipeline for audio scene generation. Experiments demonstrate that Dasheng AudioGen achieves performance approaching real-world recordings in mixed-audio categories, while remaining competitive with specialized models in single-type generation tasks. Demos are available at https://nieeim.github.io/Dasheng-AudioGen-Web/.",
+ "triage_score": 8.0,
+ "triage_reason": "Unifies generation of speech, music, and sound scenes.",
+ "taste_p": null,
+ "arm": "sound|acoustic latent disentanglement",
+ "cvec": "7yyHJrOnWKXNJbIkOppepM6haZm4lrMln6hPJLycaKWAIZMnKpyYHI+kkyITp3On36BkqHgfnhtKkg+dQ6JvGxSlSiHWpYmb+aJdJT8hRyu9KvujLJu1mmOhyqTuKMudbyPYJBinZBnsGTcnw4WkFwsfPqY1qm+c9xhNCoek9Z49nrcn7hh6IamgbyLAoaQhQ6gMqGQkpSLjpQammqWQJZAdsJqLIZuZLxASqEUijKafnSykFZwCqiWfOyToodqmvSjKJNwnh6mJJSkfGKTPlAGljSP6oPalxKEBKASkUyCCKKggyqHEpjSlsSWyHnUkbKMLoo2PXyiKIlSgHyUWoiEoIKQIKCukoCP8J5qq2KUooY8cwiMfHLgWgxhsqEKmAqHKKH8hDCOen4CKDSCVJhKnSygKnPqhJKPTpH0jZyVnKE8lLJ+RE9kbP54TobyNmSoCJTsgtZ8FocwcRyOmpwuke6C+IvIlvhm2Jv4hMqd2HlUmMiJ6pXmpLKAUlOAY4BvSIUMmKI9nn3ClIaZWpiOmcKVjoTWp4x2QniMkG5kSKbSWu6aooQqjZo3Yptoeoh5upDwlTCOoI++T5SLim56egyacnkMmmRzYHnigTZgDGl6i86g7oPieqCObKnMlUiUeqPemIaN0ogeoqiICIS2OACC5JpkjQyZVH6EaqSFgGiEhtaIzHA+lZKYIqx6ofKjRJQ4njaF9HLCheSNbofUiWyIeIombXaKupSGiNJ9cooqgGikepO0khRrFJLIRF6fcGSAkKhNgIDChiCQ7GC4mTqQnpbiWzauwqAwdyaT+JsckRCguI9wq2SdHnzqfziSjoK4p/KTeE0MikJyCpuOhhidOnPimA6cjqhGjmqA/qGuY2SE2nikWNZllIOck55QPqnQmWiZUpJMhvpdIpYunDyUYI1+g9KHeoZEe0yh+pLSiK6KsJEQpAiDRnGon6pUQIlYR+Sgjnbsa8SX1KAEbz58NDtkiiyb7oy8kKCeoo7ImNSggptenKKU7IH4iMSfrnp4o3paSJn2ZmCrUJb2kz536FaWSs5jpIT4mgaESnQIak5+zHukoo6GrIgOku6jsKHYk16FpJVMcgh3ZGwCkW5mWpB6c4iqyoDEl0CDXICcXGReaJBMkvyo4pGMicKlmH5OnsaufnnGjGJwZIT4lvZ1iJMSjSZkJHFYn650KqCkjO6i7JOIimBwEIXYixxaEIKuLVqdDJXQmqJ+uFEwnVaIAFyag8yV2FXEZwaUXqPqkgyOWpKCfWSaxIR6irqbvE62g56URmHEL0xknJUioQRQmpDUXCCQeolAmYiV3JOgfUSc6FzwaQhkLoRCl6ajQFUonnRmqI+EoUSGmo+ATlyUrqXclKCJ8JaiYmqnUJOgjghb5pUsojCKnpagoGaBrpBekeps1jmSavSBSI6mky5uFohmgKKTgKzahdKPUHCopwiQvI1kepSU/pSYaYqEUq4iqQKJPqdcnaRmyjEkj76U+o4yo/KV+oOOphSkGpMOiwRnFnCAkKqqhKeUcryQnoU0qMqj/IjmmEKSwpY0WnA+MHq8njyXgI6QivpyWIq4kRKJkJrQkXRo1nC6hDKlUmJwjfB78nxonZplNIgeiFCQSJDYgxBloKailsye7HV0bTx9uKFsgr6hSmqOa0CCJqy6jApscJjcnUBnRKPaZ/qk7I5ynNqAiFsYjQ6j+oq6ozaj5omcUV6CZJdKmQJdcpSsiGSXCpY2neCVgpaqnAB/0BRekAhz0KRikOCgjKLKoLihYKWOhkiCemtqjwyFwpeIhwB/Snf2d2xR5F4WmIifeI3Al8iWhpggbcSTuKPwnT6czotCmRChWqOEVwic7oM2UDqT1JOwg+x7dIPCgXSQPIM8kXyTRpKKUhx3inRimTaVvqK+cpCHvJxofI6VBJWMc5JryqocYNqVNg1qTEiWvGQYp8Z/yJKImHSQpKVIryJ99JWGboiWBnsAhbBp8GZSlu4JPl3Ocnh1UpSipUoyzo64iOx2NHPun4aK7JrQcNgxPqHmcTibiHJejUCeGo9YmDCSKoQAqVCEXpMKgOKnZpG2fvqUCK8ggeiPon8gnY6CHoTyldqKKoD0fxiEPJ+OoSaRXJN8kUaUCJtecAylbG2+k/KYkqq8f0SJyJYki0x8nKpUa/qdVJnAXepsWIZMStCX3JNChVR0aKK8mM6YmoSwlXx1OJMsjdKhGJggmySTko1GgYigao1qjmZzCJSMfDx4OpZqpcp0hoXGl8qHXpzSgXhk3J0akN599mfcfdiRPpcqUeaQRnqmetSLGGpAlf6SXqaAi56GFnPUgYqUIKe4Z0o25Jb2mMSnhptmhkCQvpYehwKSiHOgp2pNRoPqoeSsWIWIohaQKGNceGRyCKNKdfZ8tpp4p1KD7J7On1x+xo5IZkCXZmUcoRpS0CL0gYJ9epq4YQCbSJXklHiA3nwYqfRYdJfSl4qHCox+iG6izJxkoCiJmqGImpJ2ZJqCVrCSbIlmjtBg3AQ2kj58ZKTuc+xlAARodTSZIm7mrpKaPHBEVOSONo5Im2CnrqKymrCG1JceocSkDIEGqo6X2JFalMyO6JjmmMpgWH9SqcySBoO0fCaIpJx6gC5pJpDKVGifjobwoOqNCnIyq/SL9pbAkzYjypCelPaYSFZcReaS3FOwafKh2IDonmpu3nqKgVaSXpC4aeh5UqaomMKeZpZyofKjiH+Ih1CVAIB4kkx/ToQ8o4iNtJL2Uop6BHx4ssB6LHMsW85tOI+shiR8SJ+6kE5+WnnSU+Cj+IFYgoh+FHGkok6PdnpqkrBxuJrmYqCAYIv0lPiWlHUuoTyTwJe0mhamSoiOhaiKMKFAamil5FxakgyOtpCUdn6DinwOii6foKLsmJp3CITAYNijwJFsm1Z9FIEAoih07qcgjASORIguo8SP7p9AWbKKGlQ+mpSJGpOMmditmpXodHiUMHq8mNCFBJHkm2KVzp+QkaKEpJlykIwjUpg2gKCq8pOmanpzToGGI/SiJHBOUCaRiIbKow6oEoJQNLSTXJD8gzSWcpHuk86Jup+cez5xgIYKo5CfPEyko/CVsIIYlbyiVIwAkdik5jfsqQiPzGJ6lrx7WIp6gaCXmKEknjyckpHkhHR2bmKoXRpkEpfykFKYhohKoW6RGHHAkWB8nKe8lWClJIy4nph2fIQKXcaoIJZmifKU6pyokgSG/pDagHRzCJ0kbOJwGosujxBHRHZGnGpCXmT0htKS+lwOcG6i8KUgmEp+TIOgcR6HPIHUmqx1MojyoDR+loqWk/JvVGRqkHR/CJ+adH6z1oDYkpSg5K4Ski6GepqUmAajKp0ejNStTnL6gsSm4ohWgGyiVJ2mrbJWSHdmblJ5IFCcdaZnmHsYmkSV5IEEeQCNbKXurkCUTnAaRYijNJ02kFag9Iwsg5CPKpyYjwpeUIoMkp6RMHJkpSipupaIgfxggHCyfPaV8h7maVaPgK/Qcbhk3pGkltiA9Kg0ijinvoWwkxqf8p6orXSaQpb8lc6RMnFclaCEAqWyhYKXAFCGjtScMJGanFSLRm94fNCRnlPOTFaYxKfamMJ/uIOGlPRS3JJUe0aqaoZKlCqjdoTUflCSQoRymTyHrHgioxx7fInWjRCozJL4i7SU5qBChEJySGAemKhhFosgcWKClqDmc+yExnQMlPaWnoNGft6ILJfUfi6cGJC4cECaKKtigGyejJVIbKZ0NGJCpq6oaIOgo/CasJcQnbCd+pv4ia6UwF5ao3CNSnkelwqY7pdohXamlpuQkYJ2ZnxOZlZ92JmykcCeMJcQpBSg1IZ+c0ZkrIRiogxteJDQkh5wiKE6kDKXRH+SonCAVJKeieh41KbYpVqRwKdKpJ6qDG4ud/5TmI1QJHKWQKbsmzSeNLFAhBCm8FC+dZKdEH3Gm2aqrGwYpzaAXH6IjDxBuIsoY6yUdoNwUeyMcKTYk8x95JCihThzjGt+g8yQlHtGgnZ1dGc0o/B2LKegh/JR5Hy4Wtai7nacdHCUzn1mmISTomTGqBxv/nKsm9CXZoyeiZp/Fpt+cHyg5k7yg+SHqJOmmsCjFniuncRimJvulVCQQH6Whghn8n44lKycvmTgd3psIJPkjEKQNGuSlj6brJAEhSqDoJTGpnqQTpjAcuZu6KKEgph0Gly8oJp0NpuQdz6NzIrEkSCVqpvcgDyXMmEMloKEaoJmnmyi7KlCa2CF8qLof3pnYqE8ZDSh1K3OgdKTjKKMibRk5KAOjwqUJoDKg1J1AogooLClAoCSe1KS+mI2o2SEdpIgkd6TXpUaoBqWMoC6gI6VIJ4KeYh/npFWgoCV8psckkSRJpWIl/ibEIK8lkiRspgAmv6JeG7Ak4yUACvQpiqD0JK2jkqVUHhyonKjXoUQgk6IBKPgVpQ4JHQeXpqTiI2SnDqnPG6ooE6aDqG6klaW1pL0df6IfKPqeMpm7qKUlwSKxFFqmQCNJIdGY/iAjniQbs6Sap58liyerprUjKSZJpDopFScaLIsnKiT9nu+ZwhOUJNomS6QjHAkkeKVdoIAVVKeBJkycnxY8G4EeMqgkKIyWpqftISQb3ybimIqhg6hGpa+jSKlGqoyg8aRyH+OZo6bFJG4eayhzp/Eh9aYup5aoyZrkGs4ouSX5ngocharPojWrDiVap6glfKmYKhmltKDymjYe4qOQIUoqyZzoqNOlMaY3KCkm4puHqWYmSiYBpEMUZSoxIv8huqiQpWykaQRxoYYYLaAYJcqjLqV5oGCZpKRrBpsh9aOCqGosWCUeJa0oHh8yoWooAiTLmhorFqGgHiAn3SiOpvUoFqNVI3+gMhTqKfamFKMunPUnYaR2KTgd1qmMIFUp3h8ZJZ+mjCQoI5wchCBVJhSaGB4TKrEo5yRPKJGcCil+HlOpBCHAp6csc6UXlggklR+kIa0rf6XGITEiL6c8p3oYACqon+qZbqXKp1GkTqn0JYuj65SjpeSjcStDIokcihqSpJGc3KbgnzCpbyJNn9cmMqMEJGecPKEqH3uotSCzppikz6RzqOWkvCIKEAil2aHwpBcqeCQOIQmcr6lfKoQkBiLCJzukuCQOoDGk0aT4olslzSg7qJSoNCIIqJ+oIKUPle2iPSHfnl0ERRZ2nXijaSJwJXGdO50oJBSfoqQnJmUntxuHJCwnwiWKFp0mIqRkHc8n4CoEH0ql95lyoVyj8yRLKPURoCSpqFioISDBoCcgqJqwJmqjPqhGqLMhYB5dGw8WLSD5oWKjcanFrD4bYaKJp7qD7yEzoWug9yM4JXCiQCAKIN4gOyylKJkfNqZDHcWc3SDEnLKmq6RoKCifLKVyqGcoQKBzIzUfU6kHqoia5SFOnv+eb6VRpggdHyUpJlwojaQPHIUoDyYVH/6jERINqHodiChaoTml46T8GP6aCqePJFMmOyAhHQ4hHKEKHA==",
+ "understand_model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "links": [
+  {
+   "id": "13d10eca8e1b",
+   "relation": "context",
+   "note": "Both Dasheng AudioGen and PlanAudio address unified text-to-audio generation combining speech with non-speech sounds, but Dasheng adds music and uses structured multi-view captions with flow-matching DiT while PlanAudio uses latent planning for layout prediction.",
+   "score": 0.641
+  },
+  {
+   "id": "152e83e688c1",
+   "relation": "supports",
+   "note": "The new item improves speech naturalness within a text-to-speech context, similar to how item [1] generates mixed-audio scenes from a single text description.",
+   "score": 0.359,
+   "back": true
+  }
+ ],
+ "answers": [],
+ "schema": 2,
+ "summary": "Dasheng AudioGen is a unified model that generates coherent mixed-audio scenes — combining speech, music, and sound effects — from a single text description. It introduces structured multi-view captions to decouple complex scenes into complementary description views, enabling fine-grained control over audio layers. A high-dimensional unified semantic-acoustic representation serves as a shared latent space, injecting semantic priors for cross-modal convergence and providing capacity to disentangle and fuse concurrent audio components. A simple flow-matching DiT architecture achieves high-quality end-to-end generation. Experiments show performance approaching real-world recordings for mixed-audio categories while remaining competitive with specialized models on single-type generation tasks.",
+ "why_it_matters": "Audio generation has been fragmented across domain-specific models that cannot jointly produce coherent scenes from one prompt. A unified model simplifies content creation for multimedia, gaming, and virtual environments by allowing a single text description to yield a complete, layered soundscape. If the approach generalizes, it could replace pipelines that stitch together separate speech, music, and effect generators.",
+ "research_question": "How can a single model generate coherent mixed-audio scenes (speech, music, sound effects) from a text description?",
+ "method": "The authors propose a unified framework with two key designs: structured multi-view captions that explicitly break down complex acoustic scenes into complementary description views, and a high-dimensional unified semantic-acoustic representation as a shared latent space. They train a flow-matching diffusion transformer (DiT) end-to-end on this representation. A comprehensive evaluation pipeline compares generated mixed-audio scenes to real-world recordings and benchmarks against specialized single-type models.",
+ "findings": [
+  "Dasheng AudioGen achieves performance approaching real-world recordings in mixed-audio categories.",
+  "It remains competitive with specialized models in single-type generation tasks."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "The abstract reports experimental results comparing to real-world recordings and specialized models, but lacks quantitative metrics, statistical details, or sample sizes."
+ },
+ "limitations": [
+  "No quantitative metrics or statistical significance reported in the abstract.",
+  "Evaluation pipeline details are not provided.",
+  "Generalizability to diverse real-world audio scenes is not demonstrated."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It unifies previously separate audio generation domains into a single model with novel captioning and representation designs that address fine-grained supervision and concurrent component modeling.",
+ "key_claims": [
+  "Dasheng AudioGen generates coherent mixed-audio scenes from a single text description.",
+  "Structured multi-view captions enable fine-grained control over audio layers.",
+  "High-dimensional unified semantic-acoustic representation disentangles and fuses concurrent audio components.",
+  "The model achieves quality approaching real-world recordings for mixed audio and competes with specialized models for single-type tasks."
+ ],
+ "concepts": [
+  "audio scene generation",
+  "multi-view captions",
+  "semantic-acoustic representation",
+  "flow-matching dit",
+  "cross-modal training",
+  "mixed-audio synthesis"
+ ],
+ "techniques": [
+  "flow-matching dit",
+  "structured multi-view captions",
+  "unified semantic-acoustic representation",
+  "cross-modal training"
+ ],
+ "fields": [
+  "audio signal processing",
+  "machine learning",
+  "multimedia generation"
+ ],
+ "eli5": "This AI can create a complete soundscape — like a busy street with people talking, music playing, and cars honking — just from a text description, instead of needing separate tools for each sound.",
+ "questions": [
+  "How does the model handle complex temporal interactions between audio layers?",
+  "What are the computational requirements for real-time generation?",
+  "Can the approach scale to longer or more diverse audio scenes?"
+ ],
+ "kind": "paper",
+ "vec": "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",
+ "embed_model": "nvidia/nemotron-3.5-embed-1b",
+ "novelty": 0.528
+}

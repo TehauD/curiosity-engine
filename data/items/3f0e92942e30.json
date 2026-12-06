@@ -14,24 +14,23 @@
  },
  "title": "AI agents that write custom code to solve 3D vision tasks per sample",
  "original_title": "Agentic Geometric Perception",
- "summary": "Researchers introduced Agentic Geometric Perception, where an off-the-shelf coding agent writes and executes a custom program for each image or video to recover 3D structure and motion. Unlike fixed pipelines, the agent dynamically selects and combines existing geometric tools, inspects intermediate results, and adapts its strategy. Across 12 tasks and 16 benchmark settings, this approach outperformed the best prior method in 15 cases, with accuracy gains up to 5.8×. The generated programs also reveal novel combinations of geometric reasoning.",
- "why_it_matters": "It shows that letting an agent search over inference procedures at test time — rather than relying on a single pre-designed pipeline — can dramatically improve 3D vision without any task-specific training.",
+ "summary": "The work introduces Agentic Geometric Perception, allowing AI agents to dynamically compose tools and adapt strategies for 3D structure recovery from visual data. Unlike fixed methods, this approach uses test-time computation to search for the best inference procedure for each sample. This minimal setup, using an off-the-shelf coding agent, performed better than existing strong methods across many tests. The resulting programs also reveal useful combinations of geometric reasoning.",
+ "why_it_matters": "This changes how AI handles unexpected visual inputs in 3D perception tasks. It suggests a path toward more robust and adaptable geometric reasoning systems.",
  "key_claims": [
-  "The agentic approach outperforms the strongest existing method in 15 of 16 benchmark settings across 12 geometric perception tasks.",
-  "Accuracy improvements reach up to 5.8× over prior state-of-the-art.",
-  "The agent uses an off-the-shelf coding model with no task-specific training, only natural language task descriptions and existing methods as tools.",
-  "The programs written by the agent reveal useful combinations of information and geometric reasoning strategies."
+  "AI agents can dynamically compose tools for problem-solving.",
+  "Agentic Geometric Perception searches over the inference procedure at test time.",
+  "The minimal agent setup outperformed the strongest existing method in 15 of 16 tasks.",
+  "The constructed programs reveal useful geometric reasoning combinations."
  ],
  "concepts": [
   "agentic perception",
-  "test-time inference search",
-  "geometric reasoning",
-  "dynamic tool composition",
-  "3d vision"
+  "dynamic composition",
+  "test-time computation",
+  "geometric reasoning"
  ],
  "questions": [
-  "How well does this approach generalize to entirely new geometric tasks not seen during the agent's pretraining?",
-  "Can the reasoning patterns discovered by the agent be distilled into more efficient fixed pipelines?"
+  "How scalable is this minimal instantiation to more complex, real-world geometric problems?",
+  "What specific combinations of information do the agent-built programs reveal about geometric reasoning?"
  ],
  "kind": "paper",
  "triage_score": 7.0,
@@ -50,5 +49,63 @@
  "answers": [],
  "vec": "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",
  "embed_model": "nvidia/nemotron-3.5-embed-1b",
- "novelty": 1.0
+ "novelty": 1.0,
+ "schema": 2,
+ "research_question": "How can geometric perception handle unexpected visual inputs by adapting its own reasoning procedure rather than following a fixed plan?",
+ "method": "The study used a minimal instantiation of Agentic Geometric Perception, employing an off-the-shelf coding agent. This agent was given images/videos, a natural language task, and existing methods as tools, allowing it to write and execute a tailored program for each sample.",
+ "findings": [
+  "The minimal instantiation outperformed the strongest existing method in 15 of 16 benchmark settings.",
+  "Accuracy improvements reached up to 5.8x across the tested tasks."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "The results are based on testing across 12 specific tasks, but the study describes a minimal instantiation rather than a comprehensive validation."
+ },
+ "limitations": [
+  "The study uses a minimal instantiation rather than a fully developed system.",
+  "The text does not detail the scope or difficulty of the 12 tasks beyond naming categories like camera and object pose estimation."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "The shift from fixed inference procedures to searching the procedure itself represents a notable paradigm change in the field.",
+ "techniques": [
+  "coding agent"
+ ],
+ "fields": [
+  "computer vision",
+  "artificial intelligence"
+ ],
+ "eli5": "Instead of following a single, pre-set recipe to figure out 3D shapes from pictures, this AI agent writes and runs its own custom recipe for every new picture it sees, leading to better results.",
+ "biblio": {
+  "authors": [
+   "Seokju Cho",
+   "Chan Hee Song",
+   "Abhishek Badki",
+   "Hang Su",
+   "Bowen Wen",
+   "Ryo Hachiuma",
+   "Byung-Kwan Lee",
+   "Siyi Chen",
+   "Valts Blukis",
+   "Chiao-An Yang",
+   "Sifei Liu",
+   "Stan Birchfield",
+   "Jan Kautz",
+   "Seungryong Kim",
+   "Yu-Chiang Frank Wang",
+   "Min-Hung Chen"
+  ],
+  "arxiv_id": "2612.06322",
+  "primary_category": "cs.CV",
+  "categories": [
+   "cs.CV",
+   "cs.AI"
+  ],
+  "comment": "Project page: https://agentic-geometric-perception.github.io",
+  "pdf": "https://arxiv.org/pdf/2612.06322v1",
+  "updated": "2026-12-03"
+ },
+ "abstract": "AI agents enable a new paradigm of problem solving in which they dynamically compose tools, inspect intermediate results, and adapt their strategies rather than following a fixed procedure. We explore this capability in geometric perception, the recovery of 3D structure and motion from visual observations, where images and videos captured in the wild may require different sources of evidence and reasoning strategies. Existing methods, whether feed-forward, optimization-based, or their combination, follow inference procedures designed in advance, limiting their ability to handle unexpected inputs and to correct errors. We introduce Agentic Geometric Perception, a formulation in which an agent uses test-time computation to search over the inference procedure itself. We instantiate this formulation with an off-the-shelf coding agent that, given images or video, a natural language task description, and existing methods as tools, writes and executes a program tailored to each sample without task-specific training. Across 12 tasks spanning camera and object pose estimation, point tracking, and view synthesis, this minimal instantiation outperforms the strongest existing method in 15 of 16 benchmark settings, with accuracy improvements of up to 5.8x. Beyond improving accuracy, the programs constructed by the agent reveal useful combinations of information and geometric reasoning, suggesting directions for future geometric perception methods.",
+ "understand_model": "nvidia/nemotron-3.5-bolt-e4b",
+ "deepened": "2026-12-06T18:10:09+00:00"
 }

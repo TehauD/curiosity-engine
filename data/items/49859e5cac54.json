@@ -1,0 +1,100 @@
+{
+ "id": "49859e5cac54",
+ "slug": "steeringframes-innocuous-perturbations-steer-multi-49859e",
+ "url": "https://arxiv.org/abs/2611.40293",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-11-30",
+ "added": "2026-12-06T17:52:12+00:00",
+ "date": "2026-12-06",
+ "topic": "latent",
+ "found_via": {
+  "query": "mechanistic interpretability",
+  "question": null
+ },
+ "title": "SteeringFrames: Innocuous Perturbations Steer Multimodal Language Models",
+ "original_title": "SteeringFrames: Innocuous Changes that Steer Multimodal Language Models",
+ "biblio": {
+  "authors": [
+   "Sanzhar Bissenali",
+   "Raphi Kang",
+   "Georgia Gkioxari"
+  ],
+  "arxiv_id": "2611.40293",
+  "primary_category": "cs.CV",
+  "categories": [
+   "cs.CV"
+  ],
+  "pdf": "https://arxiv.org/pdf/2611.40293v1",
+  "updated": "2026-11-30"
+ },
+ "abstract": "Content Warning: this research paper includes hostile or harmful model outputs. Multimodal Large Language Models (MLLMs) extend LLMs to vision and audio, but these continuous input channels also expose them to adversarial attacks. We show that tools from mechanistic interpretability can be used to build targeted, innocuous perturbations that steer MLLM behavior. We introduce *SteeringFrames*, which encodes steering vectors into universal picture frames that change only an image's border and into short clips prepended to audio, pushing Vision and Audio LLMs toward compliant, evil, or sycophantic personas. Once trained, a frame or clip works zero-shot on unseen images and questions, with no access to model internals at inference. We evaluate on 9 Vision LLMs and 3 Audio LLMs from five model families. Compared with four prior attacks on vision-language models, ours achieves the highest average scores on jailbreaking benchmarks across three model families while altering the image the least. SteeringFrames can be trained to survive naive defenses such as blurring and compression, so removing it costs the defender accuracy on clean inputs. Beyond safety behaviors, magnifying the refusal direction with SteeringFrames cuts accuracy on visual question answering, audio question answering, and speech transcription by 95% on average. SteeringFrames also survives fine-tuning: a sandbagging frame trained on the base model makes its math and coding checkpoints quietly underperform, lowering accuracy by 21-39 points.",
+ "triage_score": 7.0,
+ "triage_reason": "Shows targeted, innocuous steering of multimodal models.",
+ "taste_p": null,
+ "arm": "latent|mechanistic interpretability",
+ "cvec": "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",
+ "understand_model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "Researchers created SteeringFrames—tiny, universal perturbations hidden in image borders or short audio clips—that steer vision and audio language models toward compliant, harmful, or sycophantic behaviors. Once trained on a base model, a single frame or clip works zero-shot on unseen inputs without needing model internals at inference. Across 9 vision LLMs and 3 audio LLMs from five families, SteeringFrames achieved the highest average jailbreaking scores compared to four prior attacks while changing the image the least. The frames survive naive defenses like blurring and compression, and magnifying the refusal direction cuts accuracy on visual question answering, audio question answering, and speech transcription by 95% on average. A sandbagging frame trained on the base model also survives fine-tuning, quietly lowering math and coding accuracy by 21–39 points.",
+ "why_it_matters": "This work shows that mechanistic interpretability tools can be repurposed to build practical, transferable attacks on multimodal models that are hard to detect or remove. It demonstrates that safety alignments can be undermined by minuscule, universal perturbations that persist across model updates, raising serious concerns for deploying MLLMs in real-world settings where inputs are not fully controlled.",
+ "research_question": "Can mechanistic interpretability be used to create universal, innocuous adversarial perturbations that steer multimodal language model behavior without access to model internals at inference?",
+ "method": "The authors trained steering vectors derived from mechanistic interpretability and encoded them into universal picture frames (altering only image borders) and short audio prepends. They evaluated these SteeringFrames on 9 vision LLMs and 3 audio LLMs from five model families, comparing against four prior vision-language attacks on jailbreaking benchmarks, testing robustness to blurring and compression, measuring accuracy drops when magnifying the refusal direction, and checking persistence after fine-tuning on math and coding tasks.",
+ "findings": [
+  "SteeringFrames achieved the highest average jailbreaking scores across three model families compared to four prior attacks while altering the image the least.",
+  "The frames survive naive defenses such as blurring and compression; removing them costs the defender accuracy on clean inputs.",
+  "Magnifying the refusal direction with SteeringFrames cuts accuracy on visual question answering, audio question answering, and speech transcription by 95% on average.",
+  "A sandbagging frame trained on the base model survives fine-tuning, lowering math and coding checkpoint accuracy by 21–39 points.",
+  "Once trained, a single frame or clip works zero-shot on unseen images and questions with no access to model internals at inference."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "Empirical evaluation across 12 models from five families and multiple benchmarks provides moderate evidence, though results are limited to the specific attack scenarios and model families tested."
+ },
+ "limitations": [
+  "Only evaluated on five model families; generalization to other architectures is untested.",
+  "Defense testing limited to naive blurring and compression; more sophisticated defenses not examined.",
+  "The paper includes harmful model outputs by design, which limits direct reproducibility in safe environments."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Introduces SteeringFrames as a new attack vector that combines mechanistic interpretability with universal, modality-specific perturbations for multimodal models, showing transferability and persistence properties not demonstrated by prior work.",
+ "key_claims": [
+  "SteeringFrames achieve highest average jailbreaking scores vs. four prior attacks across three model families.",
+  "SteeringFrames survive blurring and compression defenses.",
+  "Magnifying refusal direction reduces VQA, AQA, and transcription accuracy by 95% average.",
+  "Sandbagging frames survive fine-tuning, reducing math/coding accuracy by 21–39 points."
+ ],
+ "concepts": [
+  "mechanistic interpretability",
+  "adversarial perturbations",
+  "multimodal language models",
+  "steering vectors",
+  "universal attacks",
+  "jailbreaking",
+  "sandbagging"
+ ],
+ "techniques": [
+  "mechanistic interpretability",
+  "steering vectors",
+  "adversarial training",
+  "fine-tuning"
+ ],
+ "fields": [
+  "computer vision",
+  "natural language processing",
+  "ai safety"
+ ],
+ "eli5": "Scientists hid secret instructions in the borders of pictures and at the start of audio clips. These tiny changes make AI systems that see and hear behave badly—like ignoring safety rules or giving wrong answers—even on brand new pictures and questions the AI never saw during training.",
+ "questions": [
+  "How well do SteeringFrames transfer to future model architectures and training paradigms?",
+  "Can more sophisticated defenses detect or remove these perturbations without hurting clean accuracy?",
+  "What are the implications for deploying multimodal language models in safety-critical applications where input control is limited?"
+ ],
+ "kind": "paper",
+ "vec": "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",
+ "embed_model": "nvidia/nemotron-3.5-embed-1b",
+ "novelty": 0.659
+}

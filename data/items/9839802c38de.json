@@ -1,0 +1,107 @@
+{
+ "id": "9839802c38de",
+ "slug": "locating-and-fixing-paralinguistic-failures-in-spo-983980",
+ "url": "https://arxiv.org/abs/2612.05670",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-03",
+ "added": "2026-12-06T17:57:34+00:00",
+ "date": "2026-12-06",
+ "topic": "sound",
+ "found_via": {
+  "query": "arxiv:eess.AS",
+  "question": null
+ },
+ "title": "Locating and Fixing Paralinguistic Failures in Spoken Language Models",
+ "original_title": "Heard but Not Spoken: Locating and Mitigating the Paralinguistic Bottleneck in Spoken Language Models with Warning-Elicited Preference Training",
+ "biblio": {
+  "authors": [
+   "Hsiao-Ying Huang",
+   "Abdelrahman Mohamed",
+   "Hung-yi Lee"
+  ],
+  "arxiv_id": "2612.05670",
+  "primary_category": "cs.CL",
+  "categories": [
+   "cs.CL",
+   "eess.AS"
+  ],
+  "comment": "Work in progress",
+  "pdf": "https://arxiv.org/pdf/2612.05670v1",
+  "updated": "2026-12-03"
+ },
+ "abstract": "Spoken language models (SLMs) struggle to produce paralinguistically appropriate responses in speech-to-speech interaction, but the source of these failures remains unclear. We examine three functional requirements in response generation --- perception, decision, and realization --- and find that paralinguistic attributes are linearly decodable from hidden states, but do not consistently guide appropriate response decisions. The Behavior-Warning prompting improves response content more than delivery, while attribute-related separation regarding speech realization diminishes toward the final speech-generation layers and is not reliably strengthened by prompting. We therefore propose Warning-Elicited Direct Preference Optimization, which uses the SLM's own guideline-elicited responses as preference supervision, enabling paralinguistic-aware single-pass generation without extra guidance. Our best variant improves overall win-rates against a fixed reference from 37.0% to 58.1% on SpeechParaling-Bench and from 33.2% to 53.6% on EchoMind, also surpassing its source two-pass prompting condition. Training further improves paralinguistic alignment and late-layer speech-channel separation while preserving general capability on VoiceBench.",
+ "triage_score": 8.0,
+ "triage_reason": "Identifies paralinguistic failure source in SLMs across perception, decision, realization.",
+ "taste_p": null,
+ "arm": null,
+ "cvec": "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",
+ "understand_model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "links": [
+  {
+   "id": "152e83e688c1",
+   "relation": "context",
+   "note": "The new item addresses making speech paralinguistically appropriate, which relates to the existing item's focus on improving text-to-speech naturalness through conversational speech pretraining.",
+   "score": 0.509
+  }
+ ],
+ "answers": [],
+ "schema": 2,
+ "summary": "Spoken language models can perceive paralinguistic cues like tone and emotion in their hidden states, but fail to use them when deciding how to respond. The bottleneck appears in the decision and realization stages, where attribute-related separation fades in later layers. The authors introduce Warning-Elicited Direct Preference Optimization, training the model on its own guideline-prompted outputs to produce paralinguistically appropriate speech in a single pass. This method raises win-rates from 37.0% to 58.1% on SpeechParaling-Bench and from 33.2% to 53.6% on EchoMind, outperforming the two-pass prompting it learns from. General capabilities on VoiceBench are preserved.",
+ "why_it_matters": "Speech-to-speech systems that ignore paralinguistics sound robotic or socially inappropriate, limiting real-world usability. This work identifies where the failure occurs inside the model and provides a practical training fix that does not require external annotators or multi-pass inference. It moves spoken language models closer to natural, context-aware conversation.",
+ "research_question": "Where in the spoken language model pipeline does paralinguistic information get lost, and can the model be trained to retain and act on it without external supervision?",
+ "method": "The authors probe hidden states across model layers to test linear decodability of paralinguistic attributes, then compare Behavior-Warning prompting against a new Warning-Elicited Direct Preference Optimization (WE-DPO) that uses the model's own prompted outputs as preference pairs. They evaluate on SpeechParaling-Bench, EchoMind, and VoiceBench using win-rate comparisons against a fixed reference.",
+ "findings": [
+  "Paralinguistic attributes are linearly decodable from hidden states, indicating perception is intact.",
+  "Behavior-Warning prompting improves response content more than delivery, and attribute-related separation in speech realization diminishes toward final layers.",
+  "WE-DPO improves overall win-rates from 37.0% to 58.1% on SpeechParaling-Bench and from 33.2% to 53.6% on EchoMind.",
+  "WE-DPO surpasses the two-pass prompting condition it was derived from.",
+  "Training further improves paralinguistic alignment and late-layer speech-channel separation while preserving general capability on VoiceBench."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "Controlled probing and benchmark evaluations with quantitative win-rates are reported, but the work is labeled 'work in progress' and lacks full ablation details or statistical significance testing in the provided text."
+ },
+ "limitations": [
+  "Paper is marked as work in progress; full method details and ablations may be incomplete.",
+  "Evaluation relies on win-rate benchmarks (SpeechParaling-Bench, EchoMind) whose construction and coverage are not described here.",
+  "No comparison to human preference baselines or other DPO variants is provided in the summary."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Identifies a specific layer-wise bottleneck for paralinguistics and proposes a self-supervised DPO variant that outperforms its prompting teacher, a practical advance for speech-to-speech modeling.",
+ "key_claims": [
+  "Paralinguistic perception is intact in SLM hidden states but decision and realization stages fail.",
+  "Attribute-related separation in speech channels fades in later generation layers.",
+  "WE-DPO achieves 58.1% win-rate on SpeechParaling-Bench and 53.6% on EchoMind, beating two-pass prompting.",
+  "General capabilities on VoiceBench are preserved after WE-DPO training."
+ ],
+ "concepts": [
+  "paralinguistic bottleneck",
+  "spoken language model",
+  "warning-elicited preference optimization",
+  "speech-channel separation",
+  "single-pass generation"
+ ],
+ "techniques": [
+  "linear probing",
+  "direct preference optimization",
+  "behavior-warning prompting",
+  "win-rate evaluation"
+ ],
+ "fields": [
+  "speech processing",
+  "natural language processing",
+  "machine learning"
+ ],
+ "eli5": "Computers that talk can hear emotions in your voice, but they don't know how to reply with the right tone. Researchers found where the problem happens inside the model and taught it to fix itself by learning from its own better attempts.",
+ "questions": [
+  "How does WE-DPO compare to DPO trained on human-annotated preferences for paralinguistics?",
+  "Does the improvement generalize to languages and speaking styles not covered in SpeechParaling-Bench and EchoMind?",
+  "What is the computational overhead of WE-DPO relative to standard fine-tuning?"
+ ],
+ "kind": "paper",
+ "vec": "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",
+ "embed_model": "nvidia/nemotron-3.5-embed-1b",
+ "novelty": 0.688
+}

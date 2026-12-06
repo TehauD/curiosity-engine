@@ -1,0 +1,107 @@
+{
+ "id": "57468860ca61",
+ "slug": "probing-disentanglement-in-neural-audio-codecs-for-574688",
+ "url": "https://arxiv.org/abs/2606.31365",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-06-30",
+ "added": "2026-12-06T17:47:27+00:00",
+ "date": "2026-12-06",
+ "topic": "sound",
+ "found_via": {
+  "query": "acoustic latent disentanglement",
+  "question": null
+ },
+ "title": "Probing Disentanglement in Neural Audio Codecs for Acoustic Teleportation",
+ "original_title": "Beyond Cross-Reconstruction: Probing-Based Disentanglement Evaluation for Acoustic Teleportation Codecs",
+ "biblio": {
+  "authors": [
+   "Philipp Grundhuber",
+   "Emanuël A. P. Habets"
+  ],
+  "arxiv_id": "2606.31365",
+  "primary_category": "eess.AS",
+  "categories": [
+   "eess.AS",
+   "cs.SD"
+  ],
+  "comment": "Accepted for Interspeech 2026",
+  "pdf": "https://arxiv.org/pdf/2606.31365v1",
+  "updated": "2026-06-30"
+ },
+ "abstract": "Some neural audio codecs disentangle speech into latent subspaces encoding content, speaker identity, and acoustics, enabling acoustic teleportation and voice conversion. Existing evaluations rely on cross-reconstruction quality, which cannot reliably detect leakage across partitions. We extend a probing based framework to assess disentanglement by regressing room-acoustic parameters (reverberation time, clarity, and direct-to-reverberant ratio) and classifying speaker identity, using the gap between intended and unintended partitions as the disentanglement measure. Applied to an acoustic teleportation codec, we find speaker identity is largely confined to its partition, while acoustics leak into the speech embeddings due to the training objective. Acoustic embeddings blindly estimate room parameters within 0.02 s of supervised baselines, indicating physically meaningful structure emerges without explicit supervision.",
+ "triage_score": 8.0,
+ "triage_reason": "New evaluation method for disentangling audio features.",
+ "taste_p": null,
+ "arm": "sound|acoustic latent disentanglement",
+ "cvec": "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",
+ "understand_model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "links": [
+  {
+   "id": "152e83e688c1",
+   "relation": "context",
+   "note": "The new item uses a speech language model operating on Mimi codec tokens, which relates to the topic of neural audio codecs discussed in item [2].",
+   "score": 0.33,
+   "back": true
+  }
+ ],
+ "answers": [],
+ "schema": 2,
+ "summary": "Neural audio codecs can separate speech into content, speaker identity, and acoustic environment components, enabling tasks like voice conversion. Standard evaluations using cross-reconstruction cannot detect when information leaks between these components. The authors introduce a probing framework that measures disentanglement by testing how well each latent partition predicts room acoustics (reverberation time, clarity, direct-to-reverberant ratio) and speaker identity. Applied to an acoustic teleportation codec, they find speaker identity stays mostly in its own partition, but acoustic information leaks into the speech content embeddings due to the training objective. Notably, the acoustic embeddings estimate room parameters almost as accurately as supervised baselines (within 0.02 seconds), showing physically meaningful structure emerges without explicit supervision.",
+ "why_it_matters": "This work provides a more reliable way to evaluate disentanglement in audio codecs, which is crucial for applications like voice conversion and acoustic teleportation where clean separation of speaker and environment matters. The finding that acoustic leakage occurs due to training objectives highlights a design flaw that could be fixed. The emergence of physically meaningful acoustic representations without supervision suggests these models learn useful structure implicitly.",
+ "research_question": "How well do neural audio codecs disentangle speech into content, speaker identity, and acoustic environment latent subspaces, and can probing-based evaluation reveal leakage that cross-reconstruction misses?",
+ "method": "The authors extend a probing-based framework to evaluate disentanglement in an acoustic teleportation codec. They train probes to regress room-acoustic parameters (reverberation time, clarity, direct-to-reverberant ratio) and classify speaker identity from each latent partition. The gap between intended and unintended partition performance serves as the disentanglement measure. Experiments are conducted on an existing acoustic teleportation codec architecture.",
+ "findings": [
+  "Speaker identity is largely confined to its designated partition with minimal leakage to other partitions.",
+  "Acoustic information leaks into the speech content embeddings due to the training objective.",
+  "Acoustic embeddings estimate reverberation time within 0.02 seconds of supervised baselines.",
+  "Acoustic embeddings estimate clarity and direct-to-reverberant ratio with similar accuracy to supervised baselines.",
+  "Physically meaningful acoustic structure emerges in the latent space without explicit supervision."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "The work presents controlled probing experiments on a specific codec architecture with quantitative comparisons to supervised baselines, but evaluates only one model and the results are from a conference paper not yet peer-reviewed in final form."
+ },
+ "limitations": [
+  "Evaluation limited to a single acoustic teleportation codec architecture.",
+  "Probing framework assumes linear separability; nonlinear leakage might go undetected.",
+  "Results may not generalize to other codec designs or training objectives."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Introduces a probing-based disentanglement evaluation framework for audio codecs that detects leakage cross-reconstruction misses, and reveals emergent physical structure in acoustic embeddings.",
+ "key_claims": [
+  "Cross-reconstruction quality cannot reliably detect leakage across latent partitions in audio codecs.",
+  "Probing-based evaluation using the gap between intended and unintended partitions measures disentanglement effectively.",
+  "Speaker identity remains well-disentangled in the tested codec.",
+  "Acoustic embeddings learn physically meaningful room parameter estimates without explicit supervision."
+ ],
+ "concepts": [
+  "acoustic teleportation",
+  "latent disentanglement",
+  "probing evaluation",
+  "neural audio codec",
+  "room acoustics",
+  "voice conversion"
+ ],
+ "techniques": [
+  "probing classifier",
+  "regression probe",
+  "latent space analysis"
+ ],
+ "fields": [
+  "audio signal processing",
+  "machine learning",
+  "acoustics"
+ ],
+ "eli5": "Scientists built a way to check if an AI that separates voices from room echoes actually keeps them separate. They found the AI keeps voices clean but mixes room sounds into the voice part, while the room-sound part learns to measure room properties like a pro without being taught.",
+ "questions": [
+  "Would different training objectives reduce acoustic leakage into content embeddings?",
+  "Does the probing framework detect nonlinear leakage between partitions?",
+  "How do these findings generalize to other neural audio codec architectures?"
+ ],
+ "kind": "paper",
+ "vec": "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",
+ "embed_model": "nvidia/nemotron-3.5-embed-1b",
+ "novelty": 0.646
+}

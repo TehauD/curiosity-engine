@@ -1,0 +1,123 @@
+{
+ "id": "13d10eca8e1b",
+ "slug": "planaudio-unified-speech-and-sound-generation-from-13d10e",
+ "url": "https://arxiv.org/abs/2605.28063",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-05-27",
+ "added": "2026-12-06T17:54:22+00:00",
+ "date": "2026-12-06",
+ "topic": "sound",
+ "found_via": {
+  "query": "drum synthesis",
+  "question": null
+ },
+ "title": "PlanAudio: Unified Speech and Sound Generation from Free-Form Text",
+ "original_title": "Unified Synthesis of Compositional Speech and Sound from Free-Form Text Prompts",
+ "biblio": {
+  "authors": [
+   "Yuyue Wang",
+   "Xihua Wang",
+   "Xin Cheng",
+   "Yijing Chen",
+   "Ruihua Song"
+  ],
+  "arxiv_id": "2605.28063",
+  "primary_category": "cs.SD",
+  "categories": [
+   "cs.SD",
+   "cs.AI",
+   "cs.MM"
+  ],
+  "comment": "Accepted by NeurIPS 2026. This version renames concepts, reorganizes sections, and fixes Method notation; adds ablation experiments and core-mechanism analysis; updates Table 1 with larger training…",
+  "pdf": "https://arxiv.org/pdf/2605.28063v2",
+  "updated": "2026-11-10"
+ },
+ "abstract": "Generating unified audio that naturally integrates speech and sounds from free-form text prompts remains challenging. For example, the prompt ``A fast drum roll ends with a cymbal crash, after which a man shouts: `Come on!'.'' describes several events that should appear in order and form a coherent recording rather than independent tracks that lack coherent temporal and semantic interactions. Current methods broadly follow two paradigms: pipeline methods couple separate text-to-sound and text-to-speech models, while unified models rely on a single generator that still requires structured, multi-field prompt inputs. Both paradigms require upstream prompt decomposition or rewriting, limiting free-form flexibility and risking cascading errors. To enable direct generation from free-form prompts within a single model, we introduce PlanAudio, an end-to-end framework that maps unconstrained free-form text to unified audio without intermediate prompt preprocessing. To address the challenges of direct free-form generation, PlanAudio integrates latent planning into a single autoregressive framework, predicting continuous audio layout before acoustic token synthesis. We construct a large-scale training corpus and introduce Free-Form Unified Audio Generation Benchmark (FUAG) for evaluation, both spanning speech, sound, and joint speech-and-sound generation. Experiments show that a single PlanAudio outperforms existing pipeline and unified baselines on speech-and-sound generation, while remaining competitive with specialist models on speech and sound generation. Further analysis validates the effectiveness of audio layout planning over textual planning, acoustic planning, and direct generation. Sample Available: https://planaudio.github.io/PlanAudio2026/.",
+ "triage_score": 8.0,
+ "triage_reason": "Generates coherent audio integrating speech and sound events.",
+ "taste_p": null,
+ "arm": "sound|drum synthesis",
+ "cvec": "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",
+ "understand_model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "links": [
+  {
+   "id": "d191e52ecb66",
+   "relation": "context",
+   "note": "Both Dasheng AudioGen and PlanAudio address unified text-to-audio generation combining speech with non-speech sounds, but Dasheng adds music and uses structured multi-view captions with flow-matching DiT while PlanAudio uses latent planning for layout prediction.",
+   "score": 0.641,
+   "back": true
+  },
+  {
+   "id": "e34d1f630327",
+   "relation": "context",
+   "note": "PlanAudio generates unified audio from free-form text, while STASE uses an LLM to interpret spatial cues from text prompts for sound generation.",
+   "score": 0.522
+  },
+  {
+   "id": "152e83e688c1",
+   "relation": "context",
+   "note": "PlanAudio generates unified audio including speech from free-form text, whereas Caesura improves speech naturalness through conversational speech pretraining.",
+   "score": 0.42
+  }
+ ],
+ "answers": [],
+ "schema": 2,
+ "summary": "PlanAudio generates unified audio containing both speech and sound effects directly from free-form text prompts like \"A fast drum roll ends with a cymbal crash, after which a man shouts: 'Come on!'\" without needing structured prompt inputs. It uses latent planning to predict audio layout before synthesizing acoustic tokens in a single autoregressive model. Trained on a large-scale corpus and evaluated on the new FUAG benchmark, it outperforms pipeline and unified baselines on joint speech-and-sound generation while matching specialist models on speech-only or sound-only tasks. Ablation shows audio layout planning works better than textual planning, acoustic planning, or direct generation.",
+ "why_it_matters": "This matters for audio generation applications where users want to describe complex scenes naturally without learning structured prompt formats. It simplifies the pipeline by removing intermediate decomposition steps that can introduce errors. Content creators, accessibility tools, and interactive media could benefit from more flexible, coherent audio synthesis.",
+ "research_question": "How can a single model generate coherent unified audio containing both speech and sound effects directly from free-form text prompts without requiring structured prompt decomposition?",
+ "method": "The authors built PlanAudio, an end-to-end autoregressive framework that integrates latent planning to predict continuous audio layout before acoustic token synthesis. They constructed a large-scale training corpus spanning speech, sound, and joint speech-and-sound data, and created the Free-Form Unified Audio Generation Benchmark (FUAG) for evaluation. Experiments compared PlanAudio against pipeline methods (separate text-to-sound and text-to-speech models) and unified baselines requiring structured prompts, with ablation studies on planning variants.",
+ "findings": [
+  "A single PlanAudio model outperforms existing pipeline and unified baselines on speech-and-sound generation tasks.",
+  "PlanAudio remains competitive with specialist models on speech-only and sound-only generation.",
+  "Audio layout planning is more effective than textual planning, acoustic planning, or direct generation without planning."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "The abstract reports experimental comparisons and ablation on a new benchmark, but full details and statistical significance are not provided in the abstract alone."
+ },
+ "limitations": [
+  "No quantitative metrics or statistical significance values are reported in the abstract.",
+  "The FUAG benchmark is newly introduced and not yet independently validated.",
+  "Computational cost, latency, and generalization to languages or domains beyond the training corpus are not addressed."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Introduces a novel end-to-end framework with latent planning for free-form unified audio generation and a new benchmark, advancing beyond pipeline and structured-prompt unified approaches.",
+ "key_claims": [
+  "PlanAudio generates unified speech-and-sound audio directly from free-form text without prompt preprocessing.",
+  "It outperforms pipeline and unified baselines on joint speech-and-sound generation.",
+  "It remains competitive with specialist models on speech-only and sound-only generation.",
+  "Audio layout planning is more effective than textual planning, acoustic planning, or direct generation."
+ ],
+ "concepts": [
+  "free-form text prompting",
+  "unified audio generation",
+  "latent audio layout planning",
+  "autoregressive audio synthesis",
+  "speech-and-sound composition",
+  "fuag benchmark",
+  "cascading error reduction"
+ ],
+ "techniques": [
+  "autoregressive framework",
+  "latent planning",
+  "audio layout prediction",
+  "acoustic token synthesis"
+ ],
+ "fields": [
+  "audio synthesis",
+  "speech generation",
+  "machine learning"
+ ],
+ "eli5": "PlanAudio is like a smart composer that can read a story description with both sounds and speech, like 'a drum roll then someone shouts,' and create the whole audio scene in one go without needing special instructions. It plans the timing of sounds and words first, then makes the actual audio, and does it better than older methods that needed separate steps.",
+ "questions": [
+  "How does PlanAudio handle very long or complex multi-event prompts?",
+  "What are the computational requirements compared to pipeline approaches?",
+  "How well does the FUAG benchmark correlate with human perception of audio coherence?"
+ ],
+ "kind": "paper",
+ "vec": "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",
+ "embed_model": "nvidia/nemotron-3.5-embed-1b",
+ "novelty": 0.478
+}

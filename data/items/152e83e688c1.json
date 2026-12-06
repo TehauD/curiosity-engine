@@ -1,0 +1,127 @@
+{
+ "id": "152e83e688c1",
+ "slug": "conversational-speech-pretraining-improves-text-to-152e83",
+ "url": "https://arxiv.org/abs/2612.05410",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-03",
+ "added": "2026-12-06T17:59:00+00:00",
+ "date": "2026-12-06",
+ "topic": "sound",
+ "found_via": {
+  "query": "arxiv:eess.AS",
+  "question": null
+ },
+ "title": "Conversational Speech Pretraining Improves Text-to-Speech Naturalness",
+ "original_title": "Learning to Speak Before Learning to Read: Conversational Speech Pretraining for Text-to-Speech",
+ "biblio": {
+  "authors": [
+   "Bagzhan Karl"
+  ],
+  "arxiv_id": "2612.05410",
+  "primary_category": "cs.CL",
+  "categories": [
+   "cs.CL",
+   "eess.AS"
+  ],
+  "comment": "18 pages, 6 figures, 11 tables. Code: https://github.com/Manifestro/caesura ; model: https://huggingface.co/manifestro/caesura-0.6B",
+  "pdf": "https://arxiv.org/pdf/2612.05410v1",
+  "updated": "2026-12-03"
+ },
+ "abstract": "Most text-to-speech systems are trained on read speech and sound like it: even, clean and a little too perfect. People talking to each other pause, hesitate, speed up and change pitch, and these habits are learned most easily from conversation, which rarely comes with transcripts. We present Caesura, an English text-to-speech model built in two stages. First, a 515M speech language model is pretrained without any text on about 96k hours of conversational speech, as Mimi codec tokens. Second, the same model is taught to read: the script, a voice prompt and an optional turn of the other speaker are placed before the target speech in one sequence, and the model is fine-tuned on 7,053 hours of transcribed speech. New inputs start at zero, so fine-tuning begins exactly from the pretrained model. With equal reading budgets, starting from the pretrained model gives a validation loss 0.19 nats lower on the first codebook and 0.86 nats lower on the acoustic codebooks than starting from scratch, and predicted naturalness (UTMOS) 0.9 higher, although single takes are not read more accurately. We find that text normalisation, not phoneme input or model changes, fixes most reading errors on hard words; that the model reads with a tempo close to real speech and adds fillers on its own; and that the voice prompt is used strongly while the other speaker's turn is hardly used, so the reply does not yet take its manner from it. A manner level from calm to lively, with guidance at inference, sets how many fillers the model adds. On a 30-text comparison set, with the best of five takes chosen by a different recogniser than the scoring one and no manner level, Caesura reaches a word error rate of 0.016 (0.025 with a single take), against 0.014 and 0.002 for single takes of two commercial systems, at the same speaking rate. Code and weights are released under Apache-2.0.",
+ "triage_score": 8.0,
+ "triage_reason": "Models learn natural speech from conversation, not just transcripts.",
+ "taste_p": null,
+ "arm": null,
+ "cvec": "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",
+ "understand_model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "links": [
+  {
+   "id": "13d10eca8e1b",
+   "relation": "context",
+   "note": "PlanAudio generates unified audio including speech from free-form text, whereas Caesura improves speech naturalness through conversational speech pretraining.",
+   "score": 0.42,
+   "back": true
+  },
+  {
+   "id": "9839802c38de",
+   "relation": "context",
+   "note": "The new item addresses making speech paralinguistically appropriate, which relates to the existing item's focus on improving text-to-speech naturalness through conversational speech pretraining.",
+   "score": 0.509,
+   "back": true
+  },
+  {
+   "id": "d191e52ecb66",
+   "relation": "supports",
+   "note": "The new item improves speech naturalness within a text-to-speech context, similar to how item [1] generates mixed-audio scenes from a single text description.",
+   "score": 0.359
+  },
+  {
+   "id": "57468860ca61",
+   "relation": "context",
+   "note": "The new item uses a speech language model operating on Mimi codec tokens, which relates to the topic of neural audio codecs discussed in item [2].",
+   "score": 0.33
+  }
+ ],
+ "answers": [],
+ "schema": 2,
+ "summary": "Researchers built Caesura, a text-to-speech model that first learns from 96,000 hours of untranscribed conversational speech, then learns to read from 7,053 hours of transcribed speech. This two-stage approach yields more natural-sounding speech with realistic pacing and spontaneous fillers, though single-read accuracy still lags behind commercial systems. The model uses a 515M-parameter speech language model operating on Mimi codec tokens, with a manner control that adjusts filler frequency at inference time.",
+ "why_it_matters": "Current text-to-speech systems sound overly polished because they train on read speech. Pretraining on real conversation teaches models the rhythms, hesitations, and prosody of natural talk without requiring transcripts for massive datasets. This could make synthetic voices more relatable for assistants, audiobooks, and accessibility tools.",
+ "research_question": "Can pretraining a speech language model on large-scale untranscribed conversational speech improve the naturalness and conversational quality of subsequent text-to-speech synthesis?",
+ "method": "A 515M-parameter speech language model was pretrained on ~96k hours of conversational speech represented as Mimi codec tokens, without any text supervision. The same model was then fine-tuned on 7,053 hours of transcribed speech using a sequence that concatenates the script, a voice prompt, and an optional interlocutor turn before the target speech. Validation loss, UTMOS naturalness scores, word error rates, and speaking rates were measured against commercial baselines.",
+ "findings": [
+  "Pretraining reduced validation loss by 0.19 nats on the first codebook and 0.86 nats on acoustic codebooks compared to training from scratch with equal reading data.",
+  "Predicted naturalness (UTMOS) improved by 0.9 points with pretraining.",
+  "On a 30-text test set, Caesura achieved a word error rate of 0.016 (best of 5 takes) and 0.025 (single take), versus 0.014 and 0.002 for two commercial systems at matched speaking rate.",
+  "Text normalization, not phoneme input or architecture changes, resolved most reading errors on difficult words.",
+  "The voice prompt strongly conditions output, while the other speaker's turn is barely used, so the model does not yet adapt its manner to the conversational partner."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "Controlled ablation comparing pretrained vs. from-scratch training with matched fine-tuning data, plus benchmark comparisons against commercial systems, but single-take accuracy still trails significantly and evaluation relies partly on predicted metrics (UTMOS)."
+ },
+ "limitations": [
+  "Single-take word error rate (0.025) remains substantially higher than commercial baselines (0.014, 0.002).",
+  "The model does not yet adapt its speaking style to the interlocutor's turn despite it being provided as input.",
+  "Evaluation uses best-of-5 selection with a different recognizer than the scoring one, which may overstate practical performance."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Demonstrates that large-scale unsupervised conversational pretraining transfers to readable, controllable TTS with measurable naturalness gains, and identifies text normalization as the key fix for reading errors.",
+ "key_claims": [
+  "Conversational pretraining on 96k hours lowers validation loss and raises predicted naturalness vs. training from scratch.",
+  "Text normalization alone fixes most reading errors on hard words.",
+  "A manner guidance level at inference controls filler insertion rate.",
+  "Voice prompts strongly condition synthesis; interlocutor turns are largely ignored."
+ ],
+ "concepts": [
+  "speech language model",
+  "conversational pretraining",
+  "codec tokens",
+  "text-to-speech",
+  "manner control",
+  "voice prompting",
+  "text normalization"
+ ],
+ "techniques": [
+  "mimi codec",
+  "speech language modeling",
+  "two-stage training",
+  "classifier-free guidance"
+ ],
+ "fields": [
+  "speech synthesis",
+  "machine learning",
+  "human-computer interaction"
+ ],
+ "eli5": "Scientists taught a computer to talk by first letting it listen to thousands of hours of real people chatting, then teaching it to read out loud. The result sounds more human — it pauses, says 'um,' and changes speed naturally — though it still makes more mistakes than the best commercial voices.",
+ "questions": [
+  "Can the model be trained to actually adapt its manner to the interlocutor's turn rather than ignoring it?",
+  "Would scaling the conversational pretraining data further close the single-take accuracy gap with commercial systems?",
+  "How does the manner control interact with emotional expressiveness beyond filler rate?"
+ ],
+ "kind": "paper",
+ "vec": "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",
+ "embed_model": "nvidia/nemotron-3.5-embed-1b",
+ "novelty": 0.629
+}

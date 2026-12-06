@@ -14,24 +14,23 @@
  },
  "title": "Residual networks act as sequences of separate ODEs, not one smooth flow",
  "original_title": "What Extra Euler Steps Reveal About Residual Networks: Feature Dynamics in Weight-Tied and Untied Stages",
- "summary": "Researchers tested trained vision models (ConvNeXt, Swin, ResNet) by running each residual block many times with smaller steps, keeping the total integration horizon fixed. Refining the step 128-fold barely changed accuracy, but altering the horizon or interpolating weights between blocks destroyed performance. This shows each block implements its own ODE rather than the network forming a single ODE with smoothly varying weights. When blocks in a stage share weights, the stage becomes one smooth flow with 34% fewer parameters and only a 1.4-point accuracy drop, and later layers can classify features much earlier in the sequence.",
- "why_it_matters": "It reveals that deep networks organize computation as discrete, sharp transitions between blocks rather than continuous evolution, and that weight-tying can dramatically compress models while preserving useful feature dynamics.",
+ "summary": "The study investigated whether trained residual networks function as integrators of an ordinary differential equation (ODE) when tested at inference. Refining the integration resolution by applying blocks multiple times did not significantly affect performance compared to the cost of changing the integration horizon. A trained stage is characterized as a sequence of individual ODEs per block, not a single smooth ODE flow. Weight sharing within a stage changes its behavior, reducing parameters while causing a small drop in accuracy.",
+ "why_it_matters": "This clarifies the mathematical nature of deep network stages, moving away from a simple single-ODE interpretation. It suggests that network structure dictates feature transport in a block-by-block manner.",
  "key_claims": [
-  "128-fold step refinement costs less than 1 ImageNet top-1 accuracy point on ConvNeXt, Swin, and ResNet",
-  "Changing the integration horizon drops accuracy to ~1%, and interpolating consecutive block weights costs 8-23 points",
-  "In ConvNeXt-T stage 3, nine blocks write nearly orthogonal feature directions with sharp turns at each boundary",
-  "Weight-tying nine blocks into one smooth flow uses 34% fewer parameters and loses only 1.40 top-1 points"
+  "Trained stages are sequences of individual ODEs, not a single smooth ODE.",
+  "Weight sharing reduces parameters but incurs a small accuracy cost.",
+  "Feature transport in ConvNeXt-T stage 3 involves sharp turns at block boundaries.",
+  "Frozen later layers can classify state at 72.2% after three blocks in ConvNeXt-T."
  ],
  "concepts": [
-  "residual networks",
-  "ode integration",
-  "weight tying",
+  "residual blocks",
+  "ode integrator",
   "feature dynamics",
-  "discrete vs continuous depth"
+  "weight tying"
  ],
  "questions": [
-  "Does the same discrete-block ODE structure hold in transformer language models, especially looped architectures?",
-  "Can weight-tying be applied more broadly across stages or architectures without significant performance loss?"
+  "How do looped transformer language models behave under this ODE framework?",
+  "Can the observed feature transport patterns be generalized across different network types?"
  ],
  "kind": "paper",
  "triage_score": 7.0,
@@ -50,5 +49,51 @@
  "answers": [],
  "vec": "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",
  "embed_model": "nvidia/nemotron-3.5-embed-1b",
- "novelty": 1.0
+ "novelty": 1.0,
+ "schema": 2,
+ "research_question": "Do trained residual networks behave as integrators of an ordinary differential equation (ODE) when tested at inference?",
+ "method": "The study probed trained networks (ConvNeXt, Swin, ResNet) at inference without retraining by applying each block R times with a step size of 1/R to refine resolution. Comparisons were made between resolution refinement, horizon changes, and weight interpolation.",
+ "findings": [
+  "128-fold refinement cost less than one ImageNet top-1 point on ConvNeXt, Swin, and ResNet.",
+  "Changing the integration horizon dropped accuracy to about 1%.",
+  "Interpolating weights between consecutive blocks cost 8 to 23 top-1 points.",
+  "In ConvNeXt-T stage 3, nine blocks write nearly orthogonal directions that are not undone by later blocks.",
+  "When nine blocks share one set of weights, the stage loses 1.40 top-1 points with 34% fewer parameters."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "The study uses specific model tests and quantitative results on established benchmarks, but the scope is limited to vision models tested at inference."
+ },
+ "limitations": [
+  "The investigation was focused on vision models, though transformer language models are suggested for future testing.",
+  "The findings are based on specific model architectures (ConvNeXt, Swin, ResNet) and a particular recipe."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It provides a specific, quantitative analysis challenging the simple ODE integrator view of trained residual networks.",
+ "techniques": [
+  "inference testing",
+  "resolution refinement"
+ ],
+ "fields": [
+  "machine learning",
+  "computer vision"
+ ],
+ "eli5": "Deep learning networks can be thought of like tiny steps in a continuous process, but this research shows that each layer is more like a distinct step than one smooth flow.",
+ "biblio": {
+  "authors": [
+   "Jaume Ivars Grimalt"
+  ],
+  "arxiv_id": "2612.06303",
+  "primary_category": "cs.LG",
+  "categories": [
+   "cs.LG"
+  ],
+  "comment": "25 pages, 18 figures. Code: https://github.com/jaume2000/dynamics_skip_nn",
+  "pdf": "https://arxiv.org/pdf/2612.06303v1",
+  "updated": "2026-12-03"
+ },
+ "abstract": "Residual blocks compute x + f(x), the form of one explicit Euler step, but whether trained residual networks behave as integrators of an ordinary differential equation (ODE) is still debated. We probe trained networks at inference without retraining: each block is applied R times with step 1/R, which keeps the integration horizon and only refines the resolution. On ConvNeXt, Swin and ResNet, 128-fold refinement costs less than one ImageNet top-1 point, whereas changing the horizon drops accuracy to about 1% and interpolating the weights of consecutive blocks costs 8 to 23 points. A trained stage is therefore a sequence of one ODE per block, not a single ODE with weights that vary smoothly in depth. The refined path also shows how a stage transports its features. In ConvNeXt-T, the nine blocks of stage 3 write nearly orthogonal directions that no later block undoes, so the path turns sharply at every block boundary. When the nine blocks share one set of weights, the same stage becomes a single smooth flow: with 34% fewer parameters it loses 1.40 top-1 points (two runs per model under one recipe), and the frozen later layers of the same network already classify its state at 72.2% after three of the nine blocks, against 32.5% for the standard model. We focus on vision; the probe needs no retraining, and transformer language models, looped ones in particular, are the natural next test. Code: https://github.com/jaume2000/dynamics_skip_nn",
+ "understand_model": "nvidia/nemotron-3.5-bolt-e4b",
+ "deepened": "2026-12-06T18:10:02+00:00"
 }
