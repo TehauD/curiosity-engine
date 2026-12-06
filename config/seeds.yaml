@@ -93,10 +93,10 @@ models:
     - nvidia/nemotron-3.5-lightning-30b-a3b     # 6.6s
     - minimaxai/minimax-m3.1-flash
   understand:      # clear writer, fast enough for ~20 calls a run
-    - nvidia/nemotron-3.5-lightning-30b-a3b     # 6.6s
-    - nvidia/nemotron-3-ultra-550b-a55b         # 22.5s
+    - nvidia/nemotron-3-ultra-550b-a55b         # 22.5s, reliable JSON
     - stepfun-ai/step-5-preview                 # 30.2s
     - nvidia/nemotron-3.5-bolt-e4b
+    - nvidia/nemotron-3.5-lightning-30b-a3b     # fast, but often thinks past the token limit
   reflect:         # deep reasoning, runs every few days
     - nvidia/nemotron-3-ultra-550b-a55b         # 22.5s
     - stepfun-ai/step-5-preview
