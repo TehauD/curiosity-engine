@@ -496,10 +496,24 @@ def main():
         print(f"\n{len(getattr(nim, 'available', []))} models offered to this key:")
         for m in getattr(nim, "available", []):
             print(f"  {m}")
-        r = nim.chat("triage", "check", "Reply with JSON.", 'Return {"ok": true}', max_tokens=20)
-        e = nim.embed(["hello world"])
-        print(f"chat ok: {r}  embed dims: {len(e[0])}")
-        return
+        failed = False
+        for role, toks in (("triage", 300), ("understand", 600), ("reflect", 4000)):
+            try:
+                t0 = __import__("time").time()
+                r = nim.chat(role, "check", "You answer with a single JSON object.",
+                             'Return {"ok": true, "word": "<one word describing curiosity>"}', max_tokens=toks)
+                print(f"check {role:10} ok in {__import__('time').time() - t0:.1f}s: {r}")
+            except Exception as e:
+                failed = True
+                print(f"::error::check {role} ({nim.models[role]}) failed: {str(e)[:300]}")
+        try:
+            e = nim.embed(["hello world"], "passage")
+            q = nim.embed(["hello"], "query")
+            print(f"check embed      ok: {len(e[0])} dims")
+        except Exception as ex:
+            failed = True
+            print(f"::error::check embed ({nim.models['embed']}) failed: {str(ex)[:300]}")
+        sys.exit(1 if failed else 0)
     corpus = Corpus(args.data)
     corpus.write_meta(cfg)
     Engine(cfg, corpus, nim, mock=args.mock).run()

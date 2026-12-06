@@ -106,9 +106,12 @@ class NIM:
     # ── public API ─────────────────────────────────────────────
     def chat(self, role, task, system, user, max_tokens=900, temperature=0.4, meta=None):
         """Ask a model for a JSON object. `task`/`meta` are only used by the mock."""
-        msgs = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+        merged = self.models[role] in getattr(self, "_no_system", set())
+        msgs = ([{"role": "user", "content": f"{system}\n\n{user}"}] if merged
+                else [{"role": "system", "content": system}, {"role": "user", "content": user}])
         for attempt in range(2):
-            data = self._post(
+            try:
+                data = self._post(
                 "/chat/completions",
                 {
                     "model": self.models[role],
@@ -117,7 +120,13 @@ class NIM:
                     "temperature": temperature if attempt == 0 else 0.2,
                     "top_p": 0.9,
                 },
-            )
+                )
+            except RuntimeError as e:
+                # Some chat templates reject a separate system message: fold it in once.
+                if "400" in str(e) and not merged:
+                    self._no_system = getattr(self, "_no_system", set()) | {self.models[role]}
+                    return self.chat(role, task, system, user, max_tokens, temperature, meta)
+                raise
             text = data["choices"][0]["message"].get("content") or ""
             try:
                 return extract_json(text)
