@@ -57,19 +57,18 @@ Return JSON:
 }}"""
 
 LINK_SYS = VOICE + (
-    " You find meaningful connections between ideas. A connection must be specific: "
-    "say exactly what links the two. If the link is superficial, mark it 'unrelated'."
+    " You find meaningful connections between ideas. A connection must be specific: say exactly what links the two."
+    " Leave out pairs whose link is superficial. Be brief: you are judged on precision, not length."
 )
 
-LINK_USER = """NEW ITEM
-{new}
+LINK_USER = """Each NEW item below is followed by numbered existing items that are close to it in meaning.
 
-EXISTING ITEMS
-{neighbors}
+{groups}
 
-For each existing item j, describe its relationship to the NEW item.
-relation is one of: extends, supports, contradicts, applies, analogy, context, unrelated.
-Return JSON: {{"links": [{{"j": <index>, "relation": "...", "note": "one specific sentence"}}]}}"""
+For every numbered pair with a real connection, give its relation to the NEW item above it:
+extends, supports, contradicts, applies, analogy, or context. Omit pairs with no real connection.
+Notes are one specific sentence, at most 25 words.
+Return JSON only: {{"links": [{{"p": <pair number>, "relation": "...", "note": "..."}}]}}"""
 
 DIGEST_SYS = VOICE + " You write the daily digest: a short, engaging editor's note connecting the day's finds."
 

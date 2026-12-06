@@ -8,8 +8,10 @@ Run:  python -m engine.run            (needs NVIDIA_API_KEY)
       python -m engine.run --mock --data /tmp/x   (offline test)
 """
 import argparse
+import json
 import os
 import random
+import re
 import sys
 import time
 from collections import Counter, defaultdict
@@ -35,13 +37,27 @@ def load_cfg():
         return yaml.safe_load(f)
 
 
+_LINK_OBJ = re.compile(r'\{\s*"(?:p|j)"\s*:\s*(\d+)\s*,\s*"relation"\s*:\s*"([a-z]+)"\s*,\s*"note"\s*:\s*"((?:[^"\\]|\\.)*)"\s*\}')
+
+
+def salvage_links(text):
+    """Complete link objects from a reply that was cut off mid-list."""
+    def unesc(n):
+        try:
+            return json.loads(f'"{n}"')
+        except ValueError:
+            return n
+    found = [{"p": int(p), "relation": r, "note": unesc(n)} for p, r, n in _LINK_OBJ.findall(text or "")]
+    return {"links": found} if found else None
+
+
 def norm_concept(c):
     c = " ".join(str(c).lower().replace("_", " ").split())
     return c.strip(" .,'\"")[:40]
 
 
 class Engine:
-    def __init__(self, cfg, corpus, nim, mock=False):
+    def __init__(self, cfg, corpus, nim, mock=False, mode="full"):
         self.cfg, self.c, self.nim, self.mock = cfg, corpus, nim, mock
         self.topics = {t["id"]: t for t in cfg["topics"]}
         self.b = cfg["budget"]
@@ -51,6 +67,9 @@ class Engine:
         self.t0, self.started = time.time(), iso()
         self.timer = runlog.Timer()
         self.skipped, self.sources, self.budget_hit = {}, Counter(), False
+        self.mode = mode
+        self.rng = random.Random()
+        self.gate_used = {}
 
     def reserve_ok(self, need=6):
         return self.nim.calls < self.nim.max_calls - need
@@ -112,9 +131,47 @@ class Engine:
             print(f"  proposed → {k}")
 
     # ── 2. gather + dedupe ─────────────────────────────────────
+    GATED = ("hn", "wiki")
+
+    def allow(self, job, topic):
+        """Thompson gate for the optional sources: a Beta belief per topic and source that a search there turns up at
+        least one candidate worth reading. Sources that rarely pay off for a topic are searched less, but never switched off for good."""
+        key = f"{topic or 'question'}|{job}"
+        if key in self.gate_used:
+            return self.gate_used[key]
+        a, b = (self.c.state.get("source_gate") or {}).get(key, [0.0, 0.0])
+        p = self.rng.betavariate(1 + a, 1 + b)
+        floor = float(self.b.get("source_gate_floor", 0.12))
+        ok = p >= float(self.b.get("source_gate_min", 0.2)) or self.rng.random() < floor
+        self.gate_used[key] = ok
+        return ok
+
+    def update_gate(self, cands):
+        """After triage: did each source searched this run, per topic, produce at least one candidate that passed?"""
+        thr = float(self.b.get("triage_threshold", 6))
+        gate = self.c.state.setdefault("source_gate", {})
+        hits = defaultdict(int)
+        for x in cands:
+            if x.get("job") in self.GATED and x.get("triage", 0) >= thr:
+                hits[f"{x.get('topic') or 'question'}|{x['job']}"] += 1
+        decay = float(self.b.get("source_gate_decay", 0.97))  # old evidence fades, so a source can earn its way back
+        report = []
+        for key, ok in sorted(self.gate_used.items()):
+            if not ok:
+                report.append(f"{key} off")
+                continue
+            a, b = gate.get(key, [0.0, 0.0])
+            hit = hits[key] > 0
+            gate[key] = [round(a * decay + hit, 3), round(b * decay + (not hit), 3)]
+            report.append(f"{key} {'hit' if hit else 'miss'}")
+        self.stats["gated_off"] = sum(not v for v in self.gate_used.values())
+        self.stats["gated_on"] = sum(bool(v) for v in self.gate_used.values())
+        if report:
+            print("source gate: " + ", ".join(report))
+
     def gather(self, queries):
         seen_now, out = set(), []
-        for cand in gather(self.cfg, queries, mock=self.mock, is_seen=self.c.is_seen):
+        for cand in gather(self.cfg, queries, mock=self.mock, is_seen=self.c.is_seen, allow=self.allow, feeds=self.mode == "full"):
             u = cand["url"]
             if not u or not cand["title"] or u in seen_now or self.c.is_seen(u):
                 continue
@@ -125,7 +182,35 @@ class Engine:
         return out
 
     # ── 3. triage (small model) ────────────────────────────────
-    def triage(self, cands):
+    def prefilter(self, cands):
+        """Embed every candidate once (one call per 16) and drop near-duplicates before any model reads them:
+        of something already in the corpus, or of another candidate this run. The vectors are reused later."""
+        model = self.nim.models.get("embed")
+        if not cands or not model or not self.reserve_ok(30):
+            return cands
+        vecs = self.nim.embed([f"{x['title']}. {clip(x['text'], 600)}" for x in cands], "passage")
+        V = np.vstack([np.asarray(v, dtype=np.float32) / (np.linalg.norm(v) or 1) for v in vecs])
+        ids, M = self.c.vectors(model)
+        near = (V @ M.T).max(1) if len(ids) and M.shape[1] == V.shape[1] else np.zeros(len(cands))
+        keep, kept_v, dup_c, dup_b = [], [], 0, 0
+        for x, v, nv, raw in zip(cands, V, near, vecs):
+            if nv >= self.b.get("dup_corpus", 0.93):
+                dup_c += 1
+                self.c.mark_seen(x["url"])
+                continue
+            if kept_v and max(float(v @ k) for k in kept_v) >= self.b.get("dup_batch", 0.95):
+                dup_b += 1
+                self.c.mark_seen(x["url"])
+                continue
+            x["cvec_raw"] = raw
+            keep.append(x)
+            kept_v.append(v)
+        self.stats["dup_corpus"], self.stats["dup_batch"] = dup_c, dup_b
+        print(f"prefilter: {len(keep)}/{len(cands)} kept ({dup_c} already in the corpus, {dup_b} duplicates within the run)")
+        return keep
+
+    def score_candidates(self, cands, mark_seen=True):
+        """Triage scores (0-10) from the triage model, in chunks of 12 per topic or question."""
         groups = defaultdict(list)
         for cand in cands:
             groups[(cand.get("topic"), cand.get("question"))].append(cand)
@@ -155,15 +240,22 @@ class Engine:
                             chunk[k]["triage_reason"] = str(s.get("reason", ""))[:120]
                     except (TypeError, ValueError):
                         pass
-                for x in chunk:
-                    self.c.mark_seen(x["url"])
+                if mark_seen:
+                    for x in chunk:
+                        self.c.mark_seen(x["url"])
+
+    def triage(self, cands):
+        cands = self.prefilter(cands)
+        self.score_candidates(cands)
+        self.update_gate(cands)
         thr = float(self.b.get("triage_threshold", 6))
         good = sorted((x for x in cands if x.get("triage", 0) >= thr), key=lambda x: -x["triage"])
         if good and self.reserve_ok(22):
             good = good[:48]
-            vecs = self.nim.embed([f"{x['title']}. {clip(x['text'], 600)}" for x in good], "passage")
-            for x, v in zip(good, vecs):
+            missing = [x for x in good if not x.get("cvec_raw")]
+            for x, v in zip(missing, self.nim.embed([f"{x['title']}. {clip(x['text'], 600)}" for x in missing], "passage")):
                 x["cvec_raw"] = v
+            vecs = [x["cvec_raw"] for x in good]
             p, w = self.L.taste_predict(vecs, self.nim.models["embed"]), self.L.taste_weight()
             if p is not None:
                 for x, pi in zip(good, p):
@@ -335,6 +427,26 @@ class Engine:
             print(f"deepen: upgraded {done} older discoveries to the research schema")
 
     # ── 5. embed + 6. connect ──────────────────────────────────
+    def migrate_embeddings(self):
+        """When the embedding model changes, re-embed older discoveries a batch per run (newest first) so that
+        similarity, linking, the atlas and the taste model all compare vectors from one model."""
+        model = self.nim.models.get("embed")
+        old = sorted((it for it in self.c.items.values() if it.get("embed_model") != model and it.get("summary")),
+                     key=lambda it: it.get("added") or "", reverse=True)
+        if not model or not old:
+            return
+        cap = int(self.b.get("migrate_per_run", 160))
+        batch = old[:cap]
+        if not self.reserve_ok(2 * (len(batch) // 16 + 1) + 40):
+            return
+        cvecs = self.nim.embed([f"{it['title']}. {clip(it['summary'], 600)}" for it in batch], "passage")
+        self.embed_items(batch)
+        for it, cv in zip(batch, cvecs):
+            it["cvec"] = vec_encode(cv)
+            self.c.touch(it["id"])
+        self.stats["migrated"] = len(batch)
+        print(f"embeddings: moved {len(batch)} discoveries to {model}, {len(old) - len(batch)} still to go")
+
     def embed_items(self, items):
         texts = [f"{it['title']}. {it['summary']} {it['why_it_matters']} Concepts: {', '.join(it['concepts'])}" for it in items]
         for it, v in zip(items, self.nim.embed(texts, "passage")):
@@ -346,46 +458,55 @@ class Engine:
         ids, M = self.c.vectors(self.nim.models["embed"])
         if not ids:
             return
-        done = set()
+        done, plan = set(), []
         for it in new_items:
-            if not self.reserve_ok(4):
-                break
             sims = M @ vec_decode(it["vec"])
-            order = np.argsort(-sims)
             neigh = []
-            for k in order:
+            for k in np.argsort(-sims):
                 oid = ids[k]
                 if oid == it["id"] or (oid, it["id"]) in done:
                     continue
                 if sims[k] < lk["min_similarity"] or len(neigh) >= lk["max_links_per_item"]:
                     break
                 neigh.append((oid, float(sims[k])))
-            if not neigh:
-                continue
-            lines = "\n".join(
-                f"[{j}] {self.c.items[oid]['title']}: {clip(self.c.items[oid]['summary'], 300)}" for j, (oid, _) in enumerate(neigh))
+                done.add((it["id"], oid))
+            if neigh:
+                plan.append((it, neigh))
+        # Several new items per call: fewer calls, and the reply budget scales with the number of pairs.
+        for b in range(0, len(plan), 3):
+            if not self.reserve_ok(4):
+                break
+            batch = plan[b : b + 3]
+            pairs, groups = [], []
+            for it, neigh in batch:
+                g = [f"NEW: {it['title']}: {clip(it['summary'], 320)}"]
+                for oid, score in neigh:
+                    g.append(f"  [{len(pairs)}] {self.c.items[oid]['title']}: {clip(self.c.items[oid]['summary'], 240)}")
+                    pairs.append((it, oid, score))
+                groups.append("\n".join(g))
             try:
-                res = self.nim.chat("understand", "link", P.LINK_SYS,
-                                    P.LINK_USER.format(new=f"{it['title']}: {it['summary']}", neighbors=lines),
-                                    max_tokens=120 + 80 * len(neigh), temperature=0.2, meta={"n": len(neigh)})
+                res = self.nim.chat("understand", "link", P.LINK_SYS, P.LINK_USER.format(groups="\n\n".join(groups)),
+                                    max_tokens=1400 + 110 * len(pairs), temperature=0.2, meta={"n": len(pairs)}, salvage=salvage_links)
             except ValueError:
                 continue
+            made = set()
             for l in res.get("links", []):
                 try:
-                    j = int(l.get("j", -1))
+                    j = int(l.get("p", l.get("j", -1)))
                 except (TypeError, ValueError):
                     continue
                 rel = str(l.get("relation", "")).lower().strip()
-                if not (0 <= j < len(neigh)) or rel not in RELATIONS:
+                if not (0 <= j < len(pairs)) or rel not in RELATIONS or j in made:
                     continue
-                oid, score = neigh[j]
+                made.add(j)
+                it, oid, score = pairs[j]
                 note = clip(str(l.get("note", "")), 300)
                 it["links"].append({"id": oid, "relation": rel, "note": note, "score": round(score, 3)})
                 other = self.c.items[oid]
                 other.setdefault("links", []).append({"id": it["id"], "relation": rel, "note": note, "score": round(score, 3), "back": True})
                 self.c.touch(oid)
-                done.add((it["id"], oid))
                 self.stats["links"] += 1
+            self.stats["link_pairs"] += len(pairs)
 
     # ── 7. match items to open questions ───────────────────────
     def match_questions(self, new_items):
@@ -565,6 +686,7 @@ class Engine:
     def run(self):
         new_items = []
         try:
+            self._stage("migrate", self.migrate_embeddings)
             with self.timer("plan"):
                 queries = self.plan()
             print(f"plan: {len(queries)} queries")
@@ -613,7 +735,7 @@ class Engine:
             st = self.c.state
             st["runs"] = st.get("runs", 0) + 1
             st["models"] = self.nim.models
-            run = {"at": iso(), "added": len([i for i in new_items if i["id"] in self.c.items]), "calls": self.nim.calls, **self.stats,
+            run = {"at": iso(), "mode": self.mode, "cap": self.nim.max_calls, "added": len([i for i in new_items if i["id"] in self.c.items]), "calls": self.nim.calls, **self.stats,
                    "started": self.started, "retries": getattr(self.nim, "retries", 0), "budget_hit": self.budget_hit,
                    "sources": dict(self.sources), "skipped": self.skipped, "models": dict(self.nim.models), "corpus": len(self.c.items),
                    **runlog.github()}
@@ -626,6 +748,76 @@ class Engine:
             self.c.save()
             print(f"done: {run['added']} added, {run['calls']} calls, {run['secs']}s")
             runlog.save(self.c.root, run["at"], getattr(self, "tee", None))
+
+
+TRIAGE_BENCH = ["nvidia/nemotron-3.5-bolt-e4b", "nvidia/nemotron-3.5-lightning-30b-a3b", "minimaxai/minimax-m3.1-flash",
+                "z-ai/glm-5.3-flash", "google/gemma-3-12b-it", "thinkingmachines/inkling-2-small"]
+
+
+def _ranks(v):
+    v = np.asarray(v, float)
+    order = v.argsort(kind="mergesort")
+    r = np.empty(len(v))
+    i = 0
+    while i < len(v):
+        j = i
+        while j + 1 < len(v) and v[order[j + 1]] == v[order[i]]:
+            j += 1
+        r[order[i : j + 1]] = (i + j) / 2
+        i = j + 1
+    return r
+
+
+def bench_triage(cfg, nim, data, n=48):
+    """Score one live batch of candidates with each fast model and compare with the strongest model's scores.
+    Reads the corpus but never saves it."""
+    eng = Engine(cfg, Corpus(data), nim)
+    nim.max_calls = 10 ** 6
+    cands = eng.gather(eng.L.choose(random.Random(7)))
+    random.Random(7).shuffle(cands)
+    cands = cands[:n]
+    thr = float(cfg["budget"].get("triage_threshold", 6))
+    avail = set(getattr(nim, "available", []))
+    ref_model = next((m for m in ("nvidia/nemotron-3-ultra-550b-a55b", nim.models["understand"]) if m in avail or not avail), nim.models["understand"])
+
+    def scores(model):
+        nim.models["triage"] = model
+        for x in cands:
+            x.pop("triage", None)
+        t0, c0 = time.time(), nim.calls
+        try:
+            eng.score_candidates(cands, mark_seen=False)
+        except Exception as e:  # noqa: BLE001
+            print(f"  {model}: failed ({e})")
+        used = nim.models["triage"]
+        return [x.get("triage") for x in cands], time.time() - t0, nim.calls - c0, used
+
+    print(f"triage bench: {len(cands)} live candidates, reference {ref_model}")
+    ref, rt, _, _ = scores(ref_model)
+    rows = []
+    for m in TRIAGE_BENCH:
+        if avail and m not in avail:
+            continue
+        got, secs, calls, used = scores(m)
+        both = [(a, b) for a, b in zip(ref, got) if a is not None and b is not None]
+        cover = sum(g is not None for g in got) / max(1, len(got))
+        if len(both) < 8:
+            rows.append({"model": m, "coverage": round(cover, 2), "secs": round(secs, 1), "note": "too few scores"})
+            continue
+        a, b = np.array(both).T
+        rho = float(np.corrcoef(_ranks(a), _ranks(b))[0, 1]) if a.std() and b.std() else 0.0
+        agree = float(np.mean((a >= thr) == (b >= thr)))
+        k = min(10, len(both))
+        top = len(set(np.argsort(-a, kind="stable")[:k]) & set(np.argsort(-b, kind="stable")[:k])) / k
+        rows.append({"model": m, "served_by": used, "spearman": round(rho, 3), "pass_agreement": round(agree, 3), "top10_overlap": round(top, 2),
+                     "coverage": round(cover, 2), "secs": round(secs, 1), "calls": calls,
+                     "score": round(0.5 * rho + 0.3 * agree + 0.2 * top - (1 - cover), 3)})
+    rows.sort(key=lambda r: -(r.get("score") if r.get("score") is not None else -9))
+    print(f"{'model':45} {'score':>6} {'rho':>6} {'agree':>6} {'top10':>6} {'cover':>6} {'secs':>6}")
+    for r in rows:
+        print(f"{r['model']:45} {r.get('score', '–'):>6} {r.get('spearman', '–'):>6} {r.get('pass_agreement', '–'):>6} "
+              f"{r.get('top10_overlap', '–'):>6} {r['coverage']:>6} {r['secs']:>6}")
+    print("BENCH_TRIAGE " + json.dumps({"reference": ref_model, "reference_secs": round(rt, 1), "n": len(cands), "rows": rows}))
 
 
 def check_key_expiry(cfg):
@@ -687,13 +879,19 @@ def main():
     ap.add_argument("--check", action="store_true", help="verify the API key and show model picks")
     ap.add_argument("--data", default=DATA, help="data directory")
     ap.add_argument("--max-items", type=int, help="override max_new_items_per_run")
+    ap.add_argument("--mode", choices=["full", "light"], default="full",
+                    help="full: read the daily arXiv feeds and add more; light: searches only, fewer additions")
     ap.add_argument("--bench", action="store_true", help="time every preferred chat model on this key")
+    ap.add_argument("--bench-triage", action="store_true", help="compare fast models' triage with the strongest model on live candidates")
     args = ap.parse_args()
 
-    tee = runlog.start() if not (args.check or args.bench) else None
+    tee = runlog.start() if not (args.check or args.bench or args.bench_triage) else None
     cfg = load_cfg()
+    mode_cfg = (cfg.get("modes") or {}).get(args.mode) or {}
+    cfg["budget"].update(mode_cfg)
     if args.max_items is not None:
         cfg["budget"]["max_new_items_per_run"] = args.max_items
+    print(f"mode: {args.mode}" + (f" ({', '.join(f'{k}={v}' for k, v in mode_cfg.items())})" if mode_cfg else ""))
     if args.mock:
         nim = MockNIM(cfg)
     else:
@@ -709,6 +907,9 @@ def main():
     models = nim.resolve_models()
     for role, m in models.items():
         print(f"model {role:10} → {m}")
+    if args.bench_triage:
+        bench_triage(cfg, nim, args.data)
+        return
     if args.bench:
         import time as _t
         prompt = ("Read this and return JSON {\"summary\": \"one sentence\", \"concepts\": [\"three\", \"short\", \"concepts\"]}.\n\n"
@@ -753,7 +954,7 @@ def main():
         sys.exit(1 if failed else 0)
     corpus = Corpus(args.data)
     corpus.write_meta(cfg)
-    eng = Engine(cfg, corpus, nim, mock=args.mock)
+    eng = Engine(cfg, corpus, nim, mock=args.mock, mode=args.mode)
     eng.tee = tee
     eng.run()
 

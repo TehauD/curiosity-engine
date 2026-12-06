@@ -5,9 +5,10 @@ WORDS = ("swarm signal lattice resonance entropy network fractal spectrum orbit 
          "feedback symmetry turbulence harmony scaling neuron galaxy phonon topology plasma").split()
 
 
-def gather_mock(cfg, queries):
+def gather_mock(cfg, queries, allow=lambda j, t: True, feeds=True):
     out = []
     for qd in queries:
+        jobs = ["arxiv"] + [j for j in ("hn", "wiki") if (j != "wiki" or qd.get("question")) and allow(j, qd["topic"])]
         rnd = random.Random(qd["q"] + str(random.random()))
         # Some queries are "good": they surface coherent material that connects.
         quality = random.Random(qd["q"]).random()
@@ -19,7 +20,7 @@ def gather_mock(cfg, queries):
                 "url": f"https://example.org/{qd['topic']}/{'-'.join(w)}-{rnd.randint(0, 10**6)}",
                 "title": title,
                 "text": f"Researchers studied {w[0]} and {w[1]} and found unexpected {w[2]} structure. " * 3,
-                "source": rnd.choice(["arXiv", "Hacker News", "Wikipedia"]),
+                "job": (job := rnd.choice(jobs)), "source": {"arxiv": "arXiv", "hn": "Hacker News", "wiki": "Wikipedia"}[job],
                 "published": "2026-12-01",
                 "meta": {"authors": [rnd.choice(["A. Rivera", "B. Chen", "C. Okafor", "D. Lindqvist", "E. Moreau", "F. Tanaka"]) for _ in range(rnd.randint(1, 4))],
                          "arxiv_id": f"2612.{rnd.randint(10000, 99999)}", "categories": [rnd.choice(["cs.SD", "cs.LG", "physics.geo-ph", "nlin.AO"])]},

@@ -6,6 +6,10 @@ on:
         description: "Also time every preferred model"
         type: boolean
         default: false
+      bench_triage:
+        description: "Compare fast models' triage with the strongest model on live candidates"
+        type: boolean
+        default: false
 permissions:
   contents: read
 
@@ -22,6 +26,11 @@ jobs:
       - name: Benchmark models
         if: ${{ inputs.bench }}
         run: python -m engine.run --bench
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+      - name: Benchmark triage quality
+        if: ${{ inputs.bench_triage }}
+        run: python -m engine.run --bench-triage
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
       - run: python -m engine.run --check

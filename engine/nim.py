@@ -113,8 +113,9 @@ class NIM:
         raise RuntimeError(f"NIM {path} failed after retries")
 
     # ── public API ─────────────────────────────────────────────
-    def chat(self, role, task, system, user, max_tokens=900, temperature=0.4, meta=None):
-        """Ask a model for a JSON object. `task`/`meta` are only used by the mock."""
+    def chat(self, role, task, system, user, max_tokens=900, temperature=0.4, meta=None, salvage=None):
+        """Ask a model for a JSON object. `task`/`meta` are only used by the mock. `salvage(text)` may recover a
+        usable answer from a reply that was cut off, instead of paying for a retry."""
         merged = self.models[role] in getattr(self, "_no_system", set())
         msgs = ([{"role": "user", "content": f"{system}\n\n{user}"}] if merged
                 else [{"role": "system", "content": system}, {"role": "user", "content": user}])
@@ -132,11 +133,11 @@ class NIM:
                 )
             except RuntimeError as e:
                 if self._failover(role, e):
-                    return self.chat(role, task, system, user, max_tokens, temperature, meta)
+                    return self.chat(role, task, system, user, max_tokens, temperature, meta, salvage)
                 # Some chat templates reject a separate system message: fold it in once.
                 if "400" in str(e) and not merged:
                     self._no_system = getattr(self, "_no_system", set()) | {self.models[role]}
-                    return self.chat(role, task, system, user, max_tokens, temperature, meta)
+                    return self.chat(role, task, system, user, max_tokens, temperature, meta, salvage)
                 raise
             choice = data["choices"][0]
             msg = choice.get("message") or {}
@@ -151,6 +152,11 @@ class NIM:
                     return extract_json(msg.get(alt) or "")
                 except (ValueError, json.JSONDecodeError):
                     pass
+            if salvage:
+                got = salvage(strip_think(text) + "\n" + strip_think(msg.get("reasoning_content") or ""))
+                if got:
+                    print(f"    · {self.models[role]} reply was cut off (finish={choice.get('finish_reason')}); salvaged what it said")
+                    return got
             snippet = " ".join(strip_think(text).split())[:160] or "(empty content)"
             print(f"    ! {self.models[role]} gave no JSON (finish={choice.get('finish_reason')}, "
                   f"{len(text)} chars): {snippet}")
@@ -164,7 +170,7 @@ class NIM:
         bad[self.models[role]] = bad.get(self.models[role], 0) + 1
         self._bad_json = bad
         if bad[self.models[role]] >= 2 and self._failover(role, RuntimeError("NIM badjson")):
-            return self.chat(role, task, system, user, max_tokens, temperature, meta)
+            return self.chat(role, task, system, user, max_tokens, temperature, meta, salvage)
         raise ValueError(f"{task}: model did not return JSON")
 
     def _failover(self, role, err):
@@ -224,7 +230,7 @@ class MockNIM(NIM):
             raise BudgetExhausted(f"used {self.calls} calls")
         self.calls += 1
 
-    def chat(self, role, task, system, user, max_tokens=900, temperature=0.4, meta=None):
+    def chat(self, role, task, system, user, max_tokens=900, temperature=0.4, meta=None, salvage=None):
         self._count()
         meta = meta or {}
         rnd = random.Random(hashlib.md5(user.encode()).hexdigest())
@@ -254,7 +260,7 @@ class MockNIM(NIM):
             }
         if task == "link":
             rels = ["extends", "supports", "contradicts", "applies", "analogy", "context"]
-            return {"links": [{"j": j, "relation": rnd.choice(rels), "note": "Mock connection between the two."} for j in range(meta["n"])]}
+            return {"links": [{"p": j, "relation": rnd.choice(rels), "note": "Mock connection between the two."} for j in range(meta["n"]) if rnd.random() < 0.8]}
         if task == "digest":
             return {"headline": "Mock day of discovery", "narrative": "First paragraph of the digest.\n\nSecond paragraph tying threads together."}
         if task == "reflect":

@@ -2,7 +2,7 @@
 
 A rolling discovery loop that runs on GitHub Actions, thinks with NVIDIA's free API, and publishes a public corpus of discovery to **[discover.the-daily.studio](https://discover.the-daily.studio)**.
 
-Every 4 hours it turns the loop once:
+Six times a day it turns the loop once: two **full** runs (01:17 and 13:17 UTC, the first just after arXiv's daily announcement) that also read the arXiv category feeds and may add up to 16 discoveries, and four **light** runs in between that only search and add up to 8.
 
 ```
 plan → search → triage → understand → embed → connect → match questions → daily digest
@@ -13,10 +13,11 @@ plan → search → triage → understand → embed → connect → match questi
 
 | Stage | Model role | What happens |
 |---|---|---|
-| Search | none | arXiv, Hacker News, Wikipedia and optional RSS feeds, for each seed topic and each open question |
-| Triage | `triage` (small, fast) | Scores candidates 0–10; most are discarded |
+| Search | none | arXiv, Hacker News, Wikipedia and optional RSS feeds, for each seed topic and each open question. Hacker News and Wikipedia are switched on per topic by a learned gate (a Beta belief that a search there yields something that passes triage, Thompson-sampled, with a floor so a source can earn its way back) |
+| Prefilter | `embed` | Every candidate is embedded once; near-duplicates of the corpus or of each other are dropped before any model reads them, and the vectors are reused by the taste model |
+| Triage | `triage` (small, fast) | Scores candidates 0–10; most are discarded. `python -m engine.run --bench-triage` (or *check-key* with *bench_triage*) compares fast models against the strongest one on live candidates |
 | Understand | `understand` (large) | A structured research note: summary, research question, method, findings with numbers, evidence type and strength, limitations, novelty, claims, concepts, techniques, fields. Thin candidates get their page text fetched first; arXiv papers carry authors, categories and DOI |
-| Connect | `embed` + `understand` | Vector similarity finds neighbours; the model names the specific link (extends / supports / contradicts / applies / analogy) |
+| Connect | `embed` + `understand` | Vector similarity finds neighbours; the model names the specific link (extends / supports / contradicts / applies / analogy), three new discoveries per call, with a token budget sized to the pairs and salvage of truncated replies |
 | Reflect | `reflect` (reasoning) | Essay on themes and tensions; picks the next questions to chase |
 | Answer | `reflect` | Writes up what's known once a question has enough evidence |
 | Deepen | `understand` | Each run re-reads a few older discoveries written before the research note existed, so the corpus upgrades itself |
@@ -67,7 +68,7 @@ Light theme by default; dark and "follow system" are one click away (or press `t
 
 1. **API key.** Repo → Settings → Secrets and variables → Actions → *New repository secret*: name `NVIDIA_API_KEY`, value is your `nvapi-…` key from build.nvidia.com.
 2. **Test it.** Actions → *check-key* → Run workflow. It prints the model chosen for each role and makes one test call.
-3. **First run.** Actions → *curiosity-engine* → Run workflow. After that it runs every 4 hours on its own.
+3. **First run.** Actions → *curiosity-engine* → Run workflow. After that it runs on its own schedule.
 4. **Cloudflare Pages.** Workers & Pages → Create → Pages → *Connect to Git* → choose this repo.
    - Build command: `python3 web/build.py`
    - Build output directory: `public`
@@ -79,9 +80,9 @@ Every engine run commits to `data/`, and Pages rebuilds the site.
 ## Tuning
 
 - **Topics:** edit `topics:` in `config/seeds.yaml`. Each topic rotates through its `queries`; add `feeds:` for blogs or journals you like. For an arXiv category use `arxiv:cs.SD` (or `arxiv:cs.SD+eess.AS`): it lists the newest papers the engine hasn't seen yet, every day. arXiv's own RSS feeds are empty at weekends and only hold the latest announcement, so rss.arxiv.org URLs are read the same way.
-- **Volume:** `budget.max_new_items_per_run`, the cron schedule in `.github/workflows/engine.yml`.
+- **Volume:** `modes.full` / `modes.light` in `config/seeds.yaml` (they override `budget`), and the cron schedule in `.github/workflows/engine.yml` (its first line is the full-run schedule; the site reads both to label upcoming runs).
 - **Models:** each role lists models in order of preference; the first one your key can see is used. Run *check-key* after editing.
-- If you change the embedding model, older items keep their old vectors and won't link to new ones; pick one and stick with it.
+- If you change the embedding model, older discoveries are re-embedded a batch per run (`budget.migrate_per_run`, newest first) until the whole corpus uses the new one.
 
 ## Local
 

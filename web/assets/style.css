@@ -569,6 +569,9 @@ a.tile:hover .k { color: var(--accent); }
 .slots { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; margin-top: .5rem; }
 .slot { font: 500 .76rem var(--mono); border: 1px solid var(--line-2); border-radius: 6px; padding: .1rem .4rem; color: var(--ink-2); }
 .slot.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.slot small { font: 500 .62rem var(--sans, inherit); margin-left: .3rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
+.slot.full { border-style: solid; font-weight: 700; }
+.slot:not(.full) small { opacity: .8; }
 details.run { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); margin: .4rem 0; }
 details.run > summary { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; padding: .55rem .8rem; cursor: pointer; list-style: none; }
 details.run > summary::-webkit-details-marker { display: none; }

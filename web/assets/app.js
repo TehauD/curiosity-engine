@@ -119,13 +119,15 @@
     // The site only changes when a run commits, so a passed slot newer than the last recorded run is either running or late.
     const pending = prev && (!last || last < prev) ? prev : null;
     const running = !!pending && now - pending < delay + dur + deploy + 40 * 6e4;
-    return { S, now, last, delay, dur, deploy, slots, next, prev, pending, running, overdue: !!pending && !running,
+    const isFull = d => !S.sched.full || S.sched.full.includes(d.getUTCHours());
+    return { S, now, last, delay, dur, deploy, slots, next, prev, pending, running, overdue: !!pending && !running, isFull,
       start: next && new Date(+next + delay), appear: next && new Date(+next + delay + dur + deploy) };
   }
   function nextRunText(x = schedule()) {
     if (!x?.next) return "";
     if (x.running) return `run in progress (scheduled ${clock(x.pending)})`;
-    return `next run ≈ ${clock(x.start)}, in ${span(x.start - x.now)}`;
+    const kind = x.S.sched.full ? (x.isFull(x.next) ? "full " : "light ") : "";
+    return `next ${kind}run ≈ ${clock(x.start)}, in ${span(x.start - x.now)}`;
   }
   function paintNextRun() {
     const x = schedule(), t = nextRunText(x);

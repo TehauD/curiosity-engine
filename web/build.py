@@ -96,19 +96,18 @@ def clip(s, n):
 
 
 def cron_schedule():
-    """The engine's schedule, read from its workflow (UTC). Handles minute and hour fields of the forms
-    used there: a number, a comma list, * and */n. Anything fancier is reported as unknown."""
+    """The engine's schedule, read from its workflow (UTC). Every cron line is merged; the first line is the full-run
+    schedule (see engine.yml), so its hours are listed as "full". Handles minute and hour fields of the forms used
+    there: a number, a comma list, * and */n, with the same minutes on every line. Anything fancier is unknown."""
     path = os.path.join(ROOT, ".github", "workflows", "engine.yml")
     try:
         with open(path, encoding="utf-8") as f:
-            m = re.search(r'cron:\s*["\']([^"\']+)["\']', f.read())
+            crons = re.findall(r'cron:\s*["\']([^"\']+)["\']', f.read())
     except OSError:
-        m = None
-    if not m:
+        crons = []
+    if not crons:
         return None
-    expr = m.group(1).split()
-    if len(expr) != 5 or expr[2:] != ["*", "*", "*"]:
-        return {"cron": m.group(1)}
+    label = " · ".join(crons)
 
     def field(f, hi):
         if f == "*":
@@ -119,10 +118,22 @@ def cron_schedule():
             return sorted(int(x) for x in f.split(","))
         return None
 
-    mins, hours = field(expr[0], 60), field(expr[1], 24)
-    if mins is None or hours is None:
-        return {"cron": m.group(1)}
-    return {"cron": m.group(1), "minutes": mins, "hours": hours}
+    mins, hours, full = None, set(), []
+    for i, c in enumerate(crons):
+        expr = c.split()
+        if len(expr) != 5 or expr[2:] != ["*", "*", "*"]:
+            return {"cron": label}
+        m, h = field(expr[0], 60), field(expr[1], 24)
+        if m is None or h is None or (mins is not None and m != mins):
+            return {"cron": label}
+        mins = m
+        hours.update(h)
+        if i == 0 and len(crons) > 1:
+            full = h
+    out = {"cron": label, "minutes": mins, "hours": sorted(hours)}
+    if full:
+        out["full"] = full
+    return out
 
 
 def tm(iso, kind="date"):
@@ -1419,7 +1430,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 
     def runs_page(self):
         hist = self.state.get("history") or []
-        keep = ("at", "started", "secs", "trigger", "gh_url", "added", "candidates", "passed_triage", "links", "calls", "retries",
+        keep = ("at", "mode", "cap", "migrated", "dup_corpus", "dup_batch", "gated_on", "gated_off", "link_pairs", "started", "secs", "trigger", "gh_url", "added", "candidates", "passed_triage", "links", "calls", "retries",
                 "budget_hit", "resolved", "authority_checked", "authority_found", "read_failed", "corpus", "stages", "skipped", "sources", "models")
         runs = [{k: r.get(k) for k in keep if r.get(k) not in (None, {}, "")} for r in hist]
         for r in runs:
@@ -1433,14 +1444,18 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
         self.write("runlog.json", jdump(self.runlog))
         sc = self.schedule or {}
         every = ""
-        if sc.get("hours") and len(sc["hours"]) > 1:
+        if sc.get("full"):
+            m0 = sc["minutes"][0]
+            every = (f"{len(sc['hours'])} times a day: full runs at {', '.join(f'{h:02d}:{m0:02d}' for h in sc['full'])} UTC, "
+                     f"just after arXiv's daily announcement and half a day later, and lighter search-only runs in between")
+        elif sc.get("hours") and len(sc["hours"]) > 1:
             gaps = {b - a for a, b in zip(sc["hours"], sc["hours"][1:])}
             every = f"every {gaps.pop()} hours" if len(gaps) == 1 else f"{len(sc['hours'])} times a day"
         elif sc.get("hours"):
             every = "once a day"
-        when = (f"{every}, at {', '.join(f':{m:02d}' for m in sc['minutes'])} past the hour (UTC)" if sc.get("minutes") else f"on the schedule <code>{E(sc.get('cron', '?'))}</code>") if sc else "on demand"
+        when = (every if sc.get("full") else f"{every}, at {', '.join(f':{m:02d}' for m in sc['minutes'])} past the hour (UTC)") if sc.get("minutes") else (f"on the schedule <code>{E(sc.get('cron', '?'))}</code>" if sc else "on demand")
         body = f"""<div class="pagehead"><div class="kicker">Runs</div><h1>Every turn of the loop</h1>
-<p class="lede">The engine runs {when} on GitHub Actions. Each run gathers candidates, reads the best, links them into the corpus and learns from what happened. Here is what each run did, how long it took, its log, and when the next one is due.</p></div>
+<p class="lede">The engine runs on GitHub Actions {when}. Each run gathers candidates, reads the best, links them into the corpus and learns from what happened. Here is what each run did, how long it took, its log, and when the next one is due.</p></div>
 <section class="block" id="next"><div class="runstatus" id="runStatus"><p class="muted">Loading…</p></div></section>
 <section class="block" id="overview"><div class="tiles" id="runTiles"></div></section>
 <section class="block" id="trends"><h2>Trends</h2>
@@ -1570,7 +1585,8 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <p>Novelty is judged on a four-step scale (incremental, notable, significant, landmark) with a one-line rationale. Separately, the engine measures <em>distance from the corpus</em>: one minus the similarity to the nearest earlier discovery.</p></section>
 <section id="relations"><h2>Relationships</h2><p>When two discoveries are close in meaning, the model names how they relate, or rejects the pair as superficial:</p><ul class="plain">{rels}</ul></section>
 <section id="value"><h2>Value & learning</h2><p>Five days after arriving, a discovery is scored by what happened next: <code>{E(reward)}</code>. Values train three things: the search bandit (Beta posteriors per query; weak queries rest after {ln.get('rest_after_pulls', 12)} searches), a logistic-regression taste model on candidate embeddings (time-based 75/25 holdout, blended in only when its AUC beats chance), and prediction calibration (Brier score). See the <a href="/observatory/">Observatory</a>.</p>
-<p><b>Search policy.</b> Queries are chosen by linear Thompson sampling over query features (a fixed 24-dimensional random projection of the query embedding, topic, origin, local corpus density, log tries), ridge prior 1, posterior scale {E(str((self.params.get('learning') or {}).get('exploration', 0.35)))}. Each run the fast model proposes up to two variants per topic (topics below 12 live queries); arms confidently worse than their topic's best (mean + 2 sd below, after 4 tries) are retired. A decision's reward is the soft-or of its discoveries' rewards, each blended from a calibrated proxy (triage score, novelty, early links; linear fit on mature items) to its settled value over the maturity window, plus an intrinsic bonus × {E(str((self.params.get('learning') or {}).get('intrinsic_weight', 0.25)))}: half count-style (1 − density of the queried region), half learning progress (fall in the reward model's absolute error per topic). Every choice logs its Thompson probability (300 posterior samples); alternative policies are scored prequentially with self-normalised importance sampling (weights clipped at 20) and 200-sample bootstrap intervals. Feed items (arXiv categories) are outside the policy and earn it nothing.</p></section>
+<p><b>Search policy.</b> Queries are chosen by linear Thompson sampling over query features (a fixed 24-dimensional random projection of the query embedding, topic, origin, local corpus density, log tries), ridge prior 1, posterior scale {E(str((self.params.get('learning') or {}).get('exploration', 0.35)))}. Each run the fast model proposes up to two variants per topic (topics below 12 live queries); arms confidently worse than their topic's best (mean + 2 sd below, after 4 tries) are retired. A decision's reward is the soft-or of its discoveries' rewards, each blended from a calibrated proxy (triage score, novelty, early links; linear fit on mature items) to its settled value over the maturity window, plus an intrinsic bonus × {E(str((self.params.get('learning') or {}).get('intrinsic_weight', 0.25)))}: half count-style (1 − density of the queried region), half learning progress (fall in the reward model's absolute error per topic). Every choice logs its Thompson probability (300 posterior samples); alternative policies are scored prequentially with self-normalised importance sampling (weights clipped at 20) and 200-sample bootstrap intervals. Feed items (arXiv categories) are outside the policy and earn it nothing.</p>
+<p><b>Cost controls.</b> Before triage every candidate is embedded once and dropped if its cosine similarity to an existing discovery is at least {E(str(self.cfg_budget().get('dup_corpus', 0.93)))} or to another candidate in the run at least {E(str(self.cfg_budget().get('dup_batch', 0.95)))}. Hacker News and Wikipedia are searched for a topic only when a Thompson sample from its Beta(1 + hits, 1 + misses) belief (a hit is a search that yields a candidate passing triage; evidence decays ×{E(str(self.cfg_budget().get('source_gate_decay', 0.97)))} per run) is at least {E(str(self.cfg_budget().get('source_gate_min', 0.2)))}, or otherwise with probability {E(str(self.cfg_budget().get('source_gate_floor', 0.12)))}; arXiv is always searched. Links are judged three new discoveries per call. Full runs, after arXiv's daily announcement, also read the arXiv category feeds; light runs only search.</p></section>
 <section id="analysis"><h2>Analysis methods</h2><ul class="plain">
 <li><b>Atlas.</b> A 2D layout of the embeddings: PCA initialisation, then k-nearest-neighbour attraction (k=8) with negative-sampling repulsion; warm-started each run so positions are stable.</li>
 <li><b>Themes.</b> Spherical k-means on normalised embeddings, k = √(n/2) clamped to 2–24, warm-started from the previous run's most central members. Named with class-based TF-IDF over concepts.</li>

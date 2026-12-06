@@ -17,7 +17,7 @@
     let next = `<p class="muted">No schedule found.</p>`;
     if (x?.next) {
       const typical = x.S.delay != null ? `GitHub has started scheduled runs a median of <b>${x.S.delay} min</b> late (${x.S.nDelay} runs)` : "GitHub usually starts scheduled runs a few minutes late, sometimes more at busy times";
-      const upcoming = x.slots.filter(s => s > x.now).slice(0, 6).map((s, i) => `<span class="slot${i ? "" : " on"}">${esc(CE.clock(s))}</span>`).join("");
+      const upcoming = x.slots.filter(s => s > x.now).slice(0, 6).map((s, i) => `<span class="slot${i ? "" : " on"}${x.S.sched.full && x.isFull(s) ? " full" : ""}" title="${x.S.sched.full ? (x.isFull(s) ? "Full run: reads arXiv's daily feeds too" : "Light run: searches only") : ""}">${esc(CE.clock(s))}${x.S.sched.full ? `<small>${x.isFull(s) ? "full" : "light"}</small>` : ""}</span>`).join("");
       next = x.running
         ? `<div class="k">Now</div><div class="big live-dot">Running</div><p>The run scheduled for <b>${esc(CE.clock(x.pending))}</b> is probably in progress. New discoveries should appear around <b>${esc(CE.clock(new Date(+x.pending + x.delay + x.dur + x.deploy)))}</b>.</p>`
         : `<div class="k">Next run</div><div class="big">in ${esc(CE.span(x.start - x.now))}</div>
@@ -65,9 +65,9 @@
     C.hbars("#r-stage", { rows: GROUPS.map(([g, ks], i) => ({ label: g, value: staged.reduce((a, r) => a + ks.reduce((b, k) => b + n(r.stages[k]), 0), 0) / staged.length / 60, color: T => T.topics[i] })),
       fmt: v => `${v.toFixed(1)} min`, valueLabel: "Average", labelW: 120 });
   } else ["#r-dur", "#r-stage"].forEach(id => ($(id).innerHTML = `<p class="empty-msg">Stage timings start with the next run.</p>`));
-  C.lines("#r-calls", { x, xFmt: label, yMax: Math.ceil(Math.max(D.cap, ...runs.map(r => n(r.calls))) / 10) * 10, series: [
+  C.lines("#r-calls", { x, xFmt: label, yMax: Math.ceil(Math.max(D.cap, ...runs.map(r => Math.max(n(r.calls), n(r.cap)))) / 10) * 10, series: [
     { name: "Calls", color: T => T.accent, values: runs.map(r => r.calls ?? null) },
-    { name: "Cap", color: T => T.ink3, values: runs.map(() => D.cap), dash: "dot" }] });
+    { name: "Cap", color: T => T.ink3, values: runs.map(r => r.cap ?? D.cap), dash: "dot" }] });
   const src = {};
   runs.forEach(r => Object.entries(r.sources || {}).forEach(([k, v]) => (src[k] = (src[k] || 0) + v)));
   if (Object.keys(src).length) C.hbars("#r-src", { rows: Object.entries(src).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: k, value: v })), valueLabel: "Candidates", labelW: 120 });
@@ -80,9 +80,12 @@
     const stages = r.stages ? Object.entries(r.stages).filter(([, v]) => v >= 0.1).map(([k, v]) => `${esc(k)} ${mins(v)}`).join(" · ") : "";
     const skipped = Object.entries(r.skipped || {}).map(([k, v]) => `<li><b>${esc(k)}</b> skipped: <code>${esc(v)}</code></li>`).join("");
     return `<dl class="kv">${kv("Started", r.started ? `<time datetime="${esc(r.started)}" data-f="datetime"></time>` : "")}${kv("Finished", `<time datetime="${esc(r.at)}" data-f="datetime"></time>`)}
-      ${kv("Duration", r.secs ? mins(r.secs) : "")}${kv("Trigger", trig(r))}${kv("Corpus after", r.corpus)}
-      ${kv("Candidates → passed → added", `${n(r.candidates)} → ${n(r.passed_triage)} → ${n(r.added)}`)}${kv("Links made", r.links)}${kv("Questions resolved", r.resolved)}
-      ${kv("Model calls", `${n(r.calls)} of ${D.cap}${r.retries ? `, ${r.retries} retries` : ""}${r.budget_hit ? " (budget reached)" : ""}`)}
+      ${kv("Duration", r.secs ? mins(r.secs) : "")}${kv("Trigger", trig(r))}${kv("Kind", r.mode ? (r.mode === "full" ? "Full (search + arXiv feeds)" : "Light (search only)") : "")}${kv("Corpus after", r.corpus)}
+      ${kv("Candidates → passed → added", `${n(r.candidates)} → ${n(r.passed_triage)} → ${n(r.added)}`)}
+      ${kv("Duplicates skipped before triage", r.dup_corpus != null ? `${n(r.dup_corpus)} already in the corpus · ${n(r.dup_batch)} within the run` : "")}
+      ${kv("Optional sources", r.gated_on != null ? `${n(r.gated_on)} searched · ${n(r.gated_off)} skipped by the learned gate` : "")}
+      ${kv("Re-embedded", r.migrated ? `${n(r.migrated)} older discoveries moved to the current embedding model` : "")}${kv("Links made", r.links != null ? `${n(r.links)}${r.link_pairs ? ` from ${n(r.link_pairs)} pairs checked` : ""}` : "")}${kv("Questions resolved", r.resolved)}
+      ${kv("Model calls", `${n(r.calls)} of ${r.cap ?? D.cap}${r.retries ? `, ${r.retries} retries` : ""}${r.budget_hit ? " (budget reached)" : ""}`)}
       ${kv("OpenAlex", r.authority_checked ? `${n(r.authority_found)} of ${r.authority_checked} matched` : "")}
       ${kv("Sources", r.sources ? Object.entries(r.sources).map(([k, v]) => `${esc(k)} ${v}`).join(" · ") : "")}${kv("Stages", stages)}
       ${kv("Models", r.models ? Object.entries(r.models).map(([k, v]) => `${esc(k)}: <code>${esc(v)}</code>`).join("<br>") : "")}</dl>

@@ -189,12 +189,15 @@ def fetch_page_text(url, limit=5000):
         return ""
 
 
-def gather(cfg, queries, mock=False, is_seen=None):
-    """queries: list of dicts {q, topic, question?}. Returns candidates with provenance."""
+def gather(cfg, queries, mock=False, is_seen=None, allow=None, feeds=True):
+    """queries: list of dicts {q, topic, question?}. Returns candidates with provenance.
+    allow(job, topic) -> bool may switch off the optional sources (hn, wiki) per topic; arXiv always runs.
+    feeds=False skips the per-topic feeds (they only change once a day)."""
+    allow = allow or (lambda job, topic: True)
     if mock:
         from .mocksrc import gather_mock
 
-        return gather_mock(cfg, queries)
+        return gather_mock(cfg, queries, allow, feeds)
     src = cfg["sources"]
     out = []
     for qd in queries:
@@ -202,25 +205,25 @@ def gather(cfg, queries, mock=False, is_seen=None):
         jobs = []
         if src["arxiv"].get("enabled"):
             jobs.append(("arxiv", lambda: arxiv(qd["q"], src["arxiv"]["per_query"])))
-        if src["hackernews"].get("enabled"):
+        if src["hackernews"].get("enabled") and allow("hn", qd["topic"]):
             jobs.append(("hn", lambda: hackernews(qd["q"], src["hackernews"]["per_query"], src["hackernews"].get("min_points", 30))))
-        if src["wikipedia"].get("enabled") and qd.get("question"):
+        if src["wikipedia"].get("enabled") and qd.get("question") and allow("wiki", qd["topic"]):
             jobs.append(("wiki", lambda: wikipedia(qd["q"], src["wikipedia"]["per_query"])))
         for name, fn in jobs:
             try:
                 got = fn()
                 print(f"  {name:5} {len(got):2}  ← {qd['q']!r}")
-                out += [{**c, **via} for c in got]
+                out += [{**c, **via, "job": name} for c in got]
             except Exception as e:
                 print(f"  {name:5} failed for {qd['q']!r}: {e}")
-    for t in cfg["topics"]:
+    for t in (cfg["topics"] if feeds else []):
         for f in t.get("feeds") or []:
             try:
                 cats = arxiv_feed_categories(f)
                 got = (arxiv_category(cats, src["feeds"]["per_feed"], is_seen) if cats
                        else feed(f, src["feeds"]["per_feed"]))
                 print(f"  {'arxiv' if cats else 'feed':5} {len(got):2}  ← {f}{' (newest unseen)' if cats else ''}")
-                out += [{**c, "topic": t["id"], "query": f, "question": None} for c in got]
+                out += [{**c, "topic": t["id"], "query": f, "question": None, "job": "feed"} for c in got]
             except Exception as e:
                 print(f"  feed failed {f}: {e}")
     return out

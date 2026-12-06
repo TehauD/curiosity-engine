@@ -64,6 +64,17 @@ budget:
   max_new_items_per_run: 10      # how many discoveries a run may add
   triage_threshold: 6            # 0-10; keep candidates scoring at least this
   questions_per_run: 2           # open questions searched each run
+  dup_corpus: 0.93               # drop a candidate this similar to something already in the corpus (before any model reads it)
+  dup_batch: 0.95                # ... or to another candidate in the same run
+  source_gate_min: 0.2           # search Hacker News / Wikipedia for a topic when it's believed to pay off at least this often
+  source_gate_floor: 0.12        # ... and otherwise still try it this often, so it can earn its way back
+  migrate_per_run: 160           # after an embedding-model change, re-embed this many older discoveries per run
+
+# Two kinds of run (see .github/workflows/engine.yml). Full runs follow arXiv's daily announcement and read the
+# category feeds; light runs in between only search, and add less. Values here override the budget above.
+modes:
+  full:  { max_new_items_per_run: 16, max_llm_calls_per_run: 110 }
+  light: { max_new_items_per_run: 8,  max_llm_calls_per_run: 70 }
 
 linking:
   min_similarity: 0.30           # cosine similarity needed to consider a connection
@@ -108,6 +119,7 @@ models:
     - moonshotai/kimi-k3.1-pro
     - mistralai/mistral-large-4-1t-a52b         # works but ~130s
   embed:
+    - nvidia/nemotron-3.5-embed-8b
     - nvidia/nemotron-3.5-embed-1b
     - nvidia/llama-3.2-nv-embedqa-1b-v1
     - nvidia/nv-embedqa-mistral-7b-v2
