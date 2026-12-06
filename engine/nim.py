@@ -1,0 +1,190 @@
+"""NVIDIA NIM client (OpenAI-compatible) with rate limiting, retries and a call budget."""
+import hashlib
+import json
+import random
+import time
+
+import requests
+
+from .util import extract_json, strip_think
+
+BASE = "https://integrate.api.nvidia.com/v1"
+
+
+class BudgetExhausted(Exception):
+    pass
+
+
+class NIM:
+    def __init__(self, cfg, api_key):
+        b = cfg["budget"]
+        self.cfg = cfg
+        self.max_calls = int(b.get("max_llm_calls_per_run", 90))
+        self.interval = 60.0 / float(b.get("requests_per_minute", 30))
+        self.calls = 0
+        self.models = {}
+        self._last = 0.0
+        self.s = requests.Session()
+        self.s.headers.update({"Authorization": f"Bearer {api_key}", "Accept": "application/json"})
+
+    # ── model discovery ────────────────────────────────────────
+    def resolve_models(self):
+        r = self.s.get(f"{BASE}/models", timeout=30)
+        r.raise_for_status()
+        available = {m["id"] for m in r.json().get("data", [])}
+        for role, prefs in self.cfg["models"].items():
+            pick = next((m for m in prefs if m in available), None)
+            if not pick:
+                raise RuntimeError(
+                    f"No model for role '{role}' is available to this key. "
+                    f"Tried: {prefs}. Edit config/seeds.yaml → models.{role}."
+                )
+            self.models[role] = pick
+        return self.models
+
+    # ── transport ──────────────────────────────────────────────
+    def _throttle(self):
+        wait = self._last + self.interval - time.monotonic()
+        if wait > 0:
+            time.sleep(wait)
+        self._last = time.monotonic()
+
+    def _post(self, path, payload, timeout=240):
+        if self.calls >= self.max_calls:
+            raise BudgetExhausted(f"used {self.calls} calls")
+        self.calls += 1
+        delay = 5.0
+        for attempt in range(6):
+            self._throttle()
+            try:
+                r = self.s.post(f"{BASE}{path}", json=payload, timeout=timeout)
+            except requests.RequestException as e:
+                print(f"    ! network error ({e.__class__.__name__}), retrying")
+                time.sleep(delay)
+                delay *= 2
+                continue
+            if r.status_code == 429 or r.status_code >= 500:
+                retry_after = float(r.headers.get("Retry-After", 0) or 0)
+                print(f"    ! {r.status_code} from NIM, backing off")
+                time.sleep(max(retry_after, delay) + random.random())
+                delay = min(delay * 2, 120)
+                continue
+            if r.status_code >= 400:
+                raise RuntimeError(f"NIM {r.status_code}: {r.text[:400]}")
+            return r.json()
+        raise RuntimeError(f"NIM {path} failed after retries")
+
+    # ── public API ─────────────────────────────────────────────
+    def chat(self, role, task, system, user, max_tokens=900, temperature=0.4, meta=None):
+        """Ask a model for a JSON object. `task`/`meta` are only used by the mock."""
+        msgs = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+        for attempt in range(2):
+            data = self._post(
+                "/chat/completions",
+                {
+                    "model": self.models[role],
+                    "messages": msgs,
+                    "max_tokens": max_tokens,
+                    "temperature": temperature if attempt == 0 else 0.2,
+                    "top_p": 0.9,
+                },
+            )
+            text = data["choices"][0]["message"].get("content") or ""
+            try:
+                return extract_json(text)
+            except (ValueError, json.JSONDecodeError):
+                if attempt == 0:
+                    msgs = msgs + [
+                        {"role": "assistant", "content": strip_think(text)[:2000]},
+                        {"role": "user", "content": "That was not valid JSON. Reply again with ONLY the JSON object."},
+                    ]
+        raise ValueError(f"{task}: model did not return JSON")
+
+    def embed(self, texts, input_type="passage"):
+        if not texts:
+            return []
+        out = []
+        for i in range(0, len(texts), 16):
+            data = self._post(
+                "/embeddings",
+                {
+                    "model": self.models["embed"],
+                    "input": [t[:6000] for t in texts[i : i + 16]],
+                    "input_type": input_type,
+                    "encoding_format": "float",
+                    "truncate": "END",
+                },
+            )
+            out += [d["embedding"] for d in sorted(data["data"], key=lambda d: d["index"])]
+        return out
+
+
+class MockNIM(NIM):
+    """Offline stand-in used for `--mock` test runs. Produces plausible stubs."""
+
+    def __init__(self, cfg):
+        super().__init__(cfg, "mock")
+        self.interval = 0
+
+    def resolve_models(self):
+        self.models = {role: "mock/" + prefs[0] for role, prefs in self.cfg["models"].items()}
+        return self.models
+
+    def _count(self):
+        if self.calls >= self.max_calls:
+            raise BudgetExhausted(f"used {self.calls} calls")
+        self.calls += 1
+
+    def chat(self, role, task, system, user, max_tokens=900, temperature=0.4, meta=None):
+        self._count()
+        meta = meta or {}
+        rnd = random.Random(hashlib.md5(user.encode()).hexdigest())
+        if task == "triage":
+            return {"scores": [{"i": i, "score": rnd.randint(3, 10), "reason": "mock"} for i in range(meta["n"])]}
+        if task == "understand":
+            t = meta["title"]
+            words = [w.lower() for w in t.split() if len(w) > 4][:4] or ["curiosity"]
+            return {
+                "title": t,
+                "summary": f"A mock summary of “{t}”. It describes a finding in plain language and notes what is new.",
+                "why_it_matters": "It hints at a pattern that recurs across fields.",
+                "key_claims": [f"Claim about {w}" for w in words[:2]],
+                "concepts": words + [rnd.choice(["feedback loops", "scaling laws", "symmetry", "networks"])],
+                "questions": [f"What would happen to {words[0]} at a larger scale?"],
+                "kind": meta.get("kind", "article"),
+            }
+        if task == "link":
+            rels = ["extends", "supports", "contradicts", "applies", "analogy", "context"]
+            return {"links": [{"j": j, "relation": rnd.choice(rels), "note": "Mock connection between the two."} for j in range(meta["n"])]}
+        if task == "digest":
+            return {"headline": "Mock day of discovery", "narrative": "First paragraph of the digest.\n\nSecond paragraph tying threads together."}
+        if task == "reflect":
+            ids = meta.get("ids", [])[:3]
+            return {
+                "title": "Mock reflection",
+                "essay": "Themes are forming.\n\nSome ideas pull against each other.",
+                "themes": [{"name": "feedback", "item_ids": ids}],
+                "questions": [
+                    {"text": "Do feedback loops explain emergence everywhere?", "why": "Recurring motif.", "queries": ["feedback loops emergence"]},
+                    {"text": "Why do scaling laws show up across domains?", "why": "Seen twice.", "queries": ["universal scaling laws"]},
+                ],
+                "retire": [],
+            }
+        if task == "resolve":
+            return {"status": "partial", "answer": "Evidence so far suggests a partial answer. [mock]", "confidence": "low",
+                    "follow_ups": [{"text": "What is the mechanism?", "queries": ["mechanism"]}]}
+        return {}
+
+    def embed(self, texts, input_type="passage"):
+        if not texts:
+            return []
+        self._count()
+        import numpy as np
+
+        out = []
+        for t in texts:
+            v = np.zeros(64, dtype=np.float32)
+            for w in t.lower().split():
+                v[int(hashlib.md5(w.encode()).hexdigest(), 16) % 64] += 1.0
+            out.append(v.tolist())
+        return out

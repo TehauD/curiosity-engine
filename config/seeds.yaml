@@ -1,0 +1,92 @@
+# ─────────────────────────────────────────────────────────────
+#  Curiosity Engine — configuration
+#  Edit the topics below; everything else has sensible defaults.
+# ─────────────────────────────────────────────────────────────
+
+site:
+  title: "Discover"
+  tagline: "A public corpus of discovery, kept by a curiosity engine that never sleeps."
+  url: "https://discover.the-daily.studio"
+
+# Seed topics. Each run the engine searches one query per topic (rotating),
+# plus the open questions it is currently chasing.
+#   queries: short search phrases (rotated run to run)
+#   feeds:   optional RSS/Atom feed URLs to watch for this topic
+topics:
+  - id: emergence
+    name: "Emergence & complex systems"
+    description: "How simple rules give rise to surprising collective behaviour: swarms, networks, ecosystems, self-organisation."
+    queries: ["emergent behavior", "self-organization", "collective intelligence", "complex networks"]
+    feeds: []
+
+  - id: minds-and-machines
+    name: "Minds & machines"
+    description: "New ideas in AI research and what they reveal about intelligence, learning and representation."
+    queries: ["interpretability neural networks", "world models", "reasoning language models", "representation learning"]
+    feeds: []
+
+  - id: sound
+    name: "Sound, music & signal"
+    description: "Acoustics, music technology, audio synthesis and the science of how we hear."
+    queries: ["music generation", "psychoacoustics", "audio synthesis", "acoustics discovery"]
+    feeds: []
+
+  - id: cosmos
+    name: "Cosmos & deep time"
+    description: "Astronomy, cosmology and planetary science; what is out there and how we came to be."
+    queries: ["exoplanet discovery", "cosmology new results", "James Webb telescope", "origin of life"]
+    feeds: []
+
+  - id: matter
+    name: "Strange matter & physics"
+    description: "New materials, quantum phenomena and physics results that change what seems possible."
+    queries: ["new material discovery", "quantum experiment", "metamaterials", "superconductivity"]
+    feeds: []
+
+sources:
+  arxiv:      { enabled: true, per_query: 6 }
+  hackernews: { enabled: true, per_query: 6, min_points: 30 }
+  wikipedia:  { enabled: true, per_query: 2 }
+  feeds:      { per_feed: 8 }
+
+# Free-tier friendly limits.
+budget:
+  requests_per_minute: 30        # stay under NVIDIA's free-tier rate limit
+  max_llm_calls_per_run: 90      # hard stop per run
+  max_new_items_per_run: 10      # how many discoveries a run may add
+  triage_threshold: 6            # 0-10; keep candidates scoring at least this
+  questions_per_run: 2           # open questions searched each run
+
+linking:
+  min_similarity: 0.30           # cosine similarity needed to consider a connection
+  max_links_per_item: 4
+  question_match: 0.35           # similarity for an item to count as evidence for a question
+
+reflection:
+  every_days: 3                  # deep "what does it all mean" pass
+  min_items: 8
+  max_open_questions: 12
+  evidence_to_resolve: 3         # evidence items before trying to answer a question
+
+# Models per role, in order of preference. The first one that your key can
+# see (GET /v1/models) is used, so the engine keeps working as NVIDIA's
+# catalogue changes. Run `python -m engine.run --check` to see the picks.
+models:
+  triage:
+    - meta/llama-3.1-8b-instruct
+    - nvidia/llama-3.1-nemotron-nano-8b-v1
+    - mistralai/mistral-7b-instruct-v0.3
+  understand:
+    - meta/llama-3.3-70b-instruct
+    - nvidia/llama-3.3-nemotron-super-49b-v1
+    - meta/llama-3.1-70b-instruct
+    - qwen/qwen2.5-72b-instruct
+  reflect:
+    - deepseek-ai/deepseek-r1
+    - nvidia/llama-3.3-nemotron-super-49b-v1
+    - qwen/qwq-32b
+    - meta/llama-3.3-70b-instruct
+  embed:
+    - nvidia/llama-3.2-nv-embedqa-1b-v2
+    - nvidia/nv-embedqa-e5-v5
+    - nvidia/nv-embed-v1

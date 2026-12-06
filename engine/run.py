@@ -1,0 +1,410 @@
+"""One turn of the curiosity loop:
+
+    plan → gather → triage → understand → embed → connect → match questions
+         → daily digest → (every few days) reflect → resolve a question
+
+Run:  python -m engine.run            (needs NVIDIA_API_KEY)
+      python -m engine.run --check    (verify key + model picks)
+      python -m engine.run --mock --data /tmp/x   (offline test)
+"""
+import argparse
+import os
+import sys
+from collections import defaultdict
+from datetime import datetime
+
+import numpy as np
+import yaml
+
+from . import prompts as P
+from .nim import NIM, BudgetExhausted, MockNIM
+from .sources import fetch_page_text, gather
+from .store import DATA, Corpus
+from .util import clip, iso, now, slugify, today, vec_decode, vec_encode
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RELATIONS = {"extends", "supports", "contradicts", "applies", "analogy", "context"}
+
+
+def load_cfg():
+    with open(os.path.join(ROOT, "config", "seeds.yaml"), encoding="utf-8") as f:
+        return yaml.safe_load(f)
+
+
+def norm_concept(c):
+    c = " ".join(str(c).lower().replace("_", " ").split())
+    return c.strip(" .,'\"")[:40]
+
+
+class Engine:
+    def __init__(self, cfg, corpus, nim, mock=False):
+        self.cfg, self.c, self.nim, self.mock = cfg, corpus, nim, mock
+        self.topics = {t["id"]: t for t in cfg["topics"]}
+        self.b = cfg["budget"]
+        self.stats = defaultdict(int)
+
+    def reserve_ok(self, need=6):
+        return self.nim.calls < self.nim.max_calls - need
+
+    # ── 1. plan ────────────────────────────────────────────────
+    def plan(self):
+        run = self.c.state.get("runs", 0)
+        qs = []
+        for t in self.cfg["topics"]:
+            tq = t.get("queries") or [t["name"]]
+            qs.append({"q": tq[run % len(tq)], "topic": t["id"]})
+        pending = sorted(self.c.open_questions(), key=lambda q: q.get("last_searched") or "")
+        for q in pending[: self.b.get("questions_per_run", 2)]:
+            qs.append({"q": q["queries"][run % len(q["queries"])], "topic": q.get("topic"), "question": q["id"]})
+            q["last_searched"] = iso()
+        return qs
+
+    # ── 2. gather + dedupe ─────────────────────────────────────
+    def gather(self, queries):
+        seen_now, out = set(), []
+        for cand in gather(self.cfg, queries, mock=self.mock):
+            u = cand["url"]
+            if not u or not cand["title"] or u in seen_now or self.c.is_seen(u):
+                continue
+            seen_now.add(u)
+            out.append(cand)
+        self.stats["candidates"] = len(out)
+        return out
+
+    # ── 3. triage (small model) ────────────────────────────────
+    def triage(self, cands):
+        groups = defaultdict(list)
+        for cand in cands:
+            groups[(cand.get("topic"), cand.get("question"))].append(cand)
+        qtext = {q["id"]: q["text"] for q in self.c.questions}
+        for (topic, qid), group in groups.items():
+            t = self.topics.get(topic) or {"name": "Open question", "description": qtext.get(qid, "")}
+            for i in range(0, len(group), 12):
+                if not self.reserve_ok(25):
+                    break
+                chunk = group[i : i + 12]
+                lines = "\n".join(f"[{k}] ({x['source']}) {x['title']} - {clip(x['text'], 350)}" for k, x in enumerate(chunk))
+                try:
+                    res = self.nim.chat(
+                        "triage", "triage", P.TRIAGE_SYS,
+                        P.TRIAGE_USER.format(topic=t["name"], description=t["description"],
+                                             question_line=f"Open question being chased: {qtext[qid]}" if qid in qtext else "",
+                                             candidates=lines),
+                        max_tokens=80 + 45 * len(chunk), temperature=0.1, meta={"n": len(chunk)})
+                except ValueError as e:
+                    print(f"  triage chunk skipped: {e}")
+                    continue
+                for s in res.get("scores", []):
+                    try:
+                        k = int(s.get("i", -1))
+                        if 0 <= k < len(chunk):
+                            chunk[k]["triage"] = float(s.get("score", 0))
+                            chunk[k]["triage_reason"] = str(s.get("reason", ""))[:120]
+                    except (TypeError, ValueError):
+                        pass
+                for x in chunk:
+                    self.c.mark_seen(x["url"])
+        thr = float(self.b.get("triage_threshold", 6))
+        good = sorted((x for x in cands if x.get("triage", 0) >= thr), key=lambda x: -x["triage"])
+        # Round-robin across topics/questions so one busy topic can't crowd out the rest.
+        buckets = defaultdict(list)
+        for x in good:
+            buckets[x.get("question") or x.get("topic")].append(x)
+        picked, limit = [], int(self.b.get("max_new_items_per_run", 10))
+        while len(picked) < limit and any(buckets.values()):
+            for k in list(buckets):
+                if buckets[k] and len(picked) < limit:
+                    picked.append(buckets[k].pop(0))
+        self.stats["passed_triage"] = len(good)
+        print(f"triage: {len(good)}/{len(cands)} passed, keeping {len(picked)}")
+        return picked
+
+    # ── 4. understand (mid model) ──────────────────────────────
+    def understand(self, cand):
+        text = cand["text"]
+        if not self.mock and len(text) < 500 and cand["source"] not in ("arXiv", "Wikipedia"):
+            page = fetch_page_text(cand["url"])
+            if page:
+                text = (text + "\n\n" + page).strip()
+        topic_ids = list(self.topics)
+        t = self.topics.get(cand.get("topic"))
+        topic_line = f"{t['name']} - {t['description']}" if t else "(choose the best fit)"
+        res = self.nim.chat(
+            "understand", "understand", P.UNDERSTAND_SYS,
+            P.UNDERSTAND_USER.format(topic=topic_line, source=cand["source"], title=cand["title"], text=clip(text, 5000))
+            + f'\nAlso include "topic": the best-fitting id from {topic_ids}.',
+            max_tokens=900, temperature=0.3, meta={"title": cand["title"]})
+        iid = Corpus.item_id(cand["url"])
+        title = clip(str(res.get("title") or cand["title"]), 120)
+        topic = res.get("topic") if res.get("topic") in self.topics else (cand.get("topic") if cand.get("topic") in self.topics else topic_ids[0])
+        concepts = []
+        for x in res.get("concepts") or []:
+            x = norm_concept(x)
+            if x and x not in concepts:
+                concepts.append(x)
+        return {
+            "id": iid,
+            "slug": f"{slugify(title, 50)}-{iid[:6]}",
+            "url": cand["url"],
+            "discussion": cand.get("discussion"),
+            "source": cand["source"],
+            "published": cand.get("published", ""),
+            "added": iso(),
+            "date": today(),
+            "topic": topic,
+            "found_via": {"query": cand.get("query"), "question": cand.get("question")},
+            "title": title,
+            "original_title": cand["title"],
+            "summary": str(res.get("summary", "")).strip(),
+            "why_it_matters": str(res.get("why_it_matters", "")).strip(),
+            "key_claims": [str(x) for x in (res.get("key_claims") or [])][:4],
+            "concepts": concepts[:6],
+            "questions": [str(x) for x in (res.get("questions") or [])][:2],
+            "kind": str(res.get("kind", "article")).split("|")[0].strip() or "article",
+            "triage_score": cand.get("triage"),
+            "links": [],
+            "answers": [],
+        }
+
+    # ── 5. embed + 6. connect ──────────────────────────────────
+    def embed_items(self, items):
+        texts = [f"{it['title']}. {it['summary']} {it['why_it_matters']} Concepts: {', '.join(it['concepts'])}" for it in items]
+        for it, v in zip(items, self.nim.embed(texts, "passage")):
+            it["vec"] = vec_encode(v)
+            it["embed_model"] = self.nim.models["embed"]
+
+    def connect(self, new_items):
+        lk = self.cfg["linking"]
+        ids, M = self.c.vectors(self.nim.models["embed"])
+        if not ids:
+            return
+        done = set()
+        for it in new_items:
+            if not self.reserve_ok(4):
+                break
+            sims = M @ vec_decode(it["vec"])
+            order = np.argsort(-sims)
+            neigh = []
+            for k in order:
+                oid = ids[k]
+                if oid == it["id"] or (oid, it["id"]) in done:
+                    continue
+                if sims[k] < lk["min_similarity"] or len(neigh) >= lk["max_links_per_item"]:
+                    break
+                neigh.append((oid, float(sims[k])))
+            if not neigh:
+                continue
+            lines = "\n".join(
+                f"[{j}] {self.c.items[oid]['title']}: {clip(self.c.items[oid]['summary'], 300)}" for j, (oid, _) in enumerate(neigh))
+            try:
+                res = self.nim.chat("understand", "link", P.LINK_SYS,
+                                    P.LINK_USER.format(new=f"{it['title']}: {it['summary']}", neighbors=lines),
+                                    max_tokens=120 + 80 * len(neigh), temperature=0.2, meta={"n": len(neigh)})
+            except ValueError:
+                continue
+            for l in res.get("links", []):
+                try:
+                    j = int(l.get("j", -1))
+                except (TypeError, ValueError):
+                    continue
+                rel = str(l.get("relation", "")).lower().strip()
+                if not (0 <= j < len(neigh)) or rel not in RELATIONS:
+                    continue
+                oid, score = neigh[j]
+                note = clip(str(l.get("note", "")), 300)
+                it["links"].append({"id": oid, "relation": rel, "note": note, "score": round(score, 3)})
+                other = self.c.items[oid]
+                other.setdefault("links", []).append({"id": it["id"], "relation": rel, "note": note, "score": round(score, 3), "back": True})
+                self.c.touch(oid)
+                done.add((it["id"], oid))
+                self.stats["links"] += 1
+
+    # ── 7. match items to open questions ───────────────────────
+    def match_questions(self, new_items):
+        model = self.nim.models["embed"]
+        open_q = self.c.open_questions()
+        need = [q for q in open_q if q.get("embed_model") != model]
+        if need and self.reserve_ok(3):
+            for q, v in zip(need, self.nim.embed([q["text"] for q in need], "query")):
+                q["vec"], q["embed_model"] = vec_encode(v), model
+        thr = self.cfg["linking"]["question_match"]
+        for q in open_q:
+            if q.get("embed_model") != model:
+                continue
+            qv = vec_decode(q["vec"])
+            for it in new_items:
+                direct = it["found_via"].get("question") == q["id"]
+                if direct or float(vec_decode(it["vec"]) @ qv) >= thr:
+                    if it["id"] not in q["evidence"]:
+                        q["evidence"].append(it["id"])
+                    if q["id"] not in it["answers"]:
+                        it["answers"].append(q["id"])
+
+    # ── 8. digest ──────────────────────────────────────────────
+    def digest(self, new_items):
+        date = today()
+        d = self.c.load_digest(date) or {"date": date, "items": [], "headline": "", "narrative": ""}
+        d["items"] += [it["id"] for it in new_items if it["id"] not in d["items"]]
+        items = [self.c.items[i] for i in d["items"] if i in self.c.items]
+        lines = "\n".join(f"- [{it['topic']}] {it['title']}: {clip(it['summary'], 260)}" for it in items[-15:])
+        links = []
+        for it in items:
+            for l in it.get("links", []):
+                if not l.get("back") and l["id"] in self.c.items:
+                    links.append(f"- {it['title']} ↔ {self.c.items[l['id']]['title']} ({l['relation']}): {l['note']}")
+        res = self.nim.chat("understand", "digest", P.DIGEST_SYS,
+                            P.DIGEST_USER.format(date=date, items=lines, links="\n".join(links[:12]) or "(none yet)"),
+                            max_tokens=700, temperature=0.6)
+        d["headline"] = clip(str(res.get("headline", "")), 120)
+        d["narrative"] = str(res.get("narrative", "")).strip()
+        d["updated"] = iso()
+        self.c.save_digest(date, d)
+
+    # ── 9. reflect (big model, every few days) ─────────────────
+    def reflection_due(self):
+        rc = self.cfg["reflection"]
+        if len(self.c.items) < rc["min_items"]:
+            return False
+        last = self.c.state.get("last_reflection")
+        if not last:
+            return True
+        return (now() - datetime.fromisoformat(last)).total_seconds() >= rc["every_days"] * 86400 - 3600
+
+    def reflect(self):
+        rc = self.cfg["reflection"]
+        recent = sorted(self.c.items.values(), key=lambda it: it["added"])[-40:]
+        items = "\n".join(f"{it['id']} | {it['topic']} | {it['title']} | {clip(it['summary'], 220)} | {', '.join(it['concepts'])}" for it in recent)
+        links = []
+        for it in recent:
+            for l in it.get("links", []):
+                if not l.get("back") and l["relation"] in ("contradicts", "analogy", "extends") and l["id"] in self.c.items:
+                    links.append(f"{it['id']} {l['relation']} {l['id']}: {l['note']}")
+        openq = "\n".join(f"{q['id']} | {q['text']} | {len(q['evidence'])}" for q in self.c.open_questions()) or "(none)"
+        answered = "\n".join(f"- {q['text']}" for q in self.c.questions if q["status"] in ("answered", "explored"))[-1500:] or "(none)"
+        res = self.nim.chat("reflect", "reflect", P.REFLECT_SYS,
+                            P.REFLECT_USER.format(items=items, links="\n".join(links[:25]) or "(none)", open_questions=openq,
+                                                  answered=answered, max_new=5),
+                            max_tokens=6000, temperature=0.6, meta={"ids": [it["id"] for it in recent]})
+        date = today()
+        created = []
+        for qd in (res.get("questions") or [])[:5]:
+            if isinstance(qd, dict) and qd.get("text"):
+                q = self.c.add_question(str(qd["text"]), str(qd.get("why", "")), [str(x) for x in qd.get("queries") or []] or None,
+                                        origin={"reflection": date})
+                if q:
+                    created.append(q["id"])
+        retire = set(res.get("retire") or [])
+        for q in self.c.questions:
+            if q["id"] in retire and q["status"] == "open":
+                q["status"] = "retired"
+        # Keep the open list focused.
+        open_q = sorted(self.c.open_questions(), key=lambda q: (len(q["evidence"]), q["created"]))
+        for q in open_q[: max(0, len(open_q) - rc["max_open_questions"])]:
+            q["status"] = "dormant"
+        themes = [{"name": str(t.get("name", "")), "item_ids": [i for i in t.get("item_ids", []) if i in self.c.items]}
+                  for t in res.get("themes") or [] if isinstance(t, dict)]
+        self.c.save_reflection(date, {"date": date, "title": str(res.get("title", "Reflection")), "essay": str(res.get("essay", "")).strip(),
+                                      "themes": themes, "questions": created, "model": self.nim.models["reflect"], "items_considered": len(recent)})
+        self.c.state["last_reflection"] = iso()
+        print(f"reflection: {len(created)} new questions, {len(themes)} themes")
+
+    # ── 10. resolve one ripe question ──────────────────────────
+    def resolve(self):
+        need = self.cfg["reflection"]["evidence_to_resolve"]
+        ripe = [q for q in self.c.open_questions() if len(q["evidence"]) >= need]
+        if not ripe:
+            return
+        q = max(ripe, key=lambda q: len(q["evidence"]))
+        ev = [self.c.items[i] for i in q["evidence"][-8:] if i in self.c.items]
+        lines = "\n".join(f"{it['id']} | {it['title']} | {it['summary']} | {'; '.join(it['key_claims'])}" for it in ev)
+        res = self.nim.chat("reflect", "resolve", P.RESOLVE_SYS, P.RESOLVE_USER.format(question=q["text"], evidence=lines),
+                            max_tokens=4000, temperature=0.4)
+        q["status"] = "answered" if str(res.get("status")).startswith("answered") else "explored"
+        q["answer"] = {"text": str(res.get("answer", "")).strip(), "confidence": str(res.get("confidence", "low")),
+                       "date": today(), "model": self.nim.models["reflect"], "evidence": [it["id"] for it in ev]}
+        for f in (res.get("follow_ups") or [])[:2]:
+            if isinstance(f, dict) and f.get("text"):
+                nq = self.c.add_question(str(f["text"]), f"Follow-up to: {q['text']}", [str(x) for x in f.get("queries") or []] or None,
+                                         origin={"question": q["id"]})
+                if nq:
+                    nq["topic"] = q.get("topic")
+        self.stats["resolved"] += 1
+        print(f"resolved: {q['text']!r} → {q['status']}")
+
+    # ── the loop ───────────────────────────────────────────────
+    def run(self):
+        new_items = []
+        try:
+            queries = self.plan()
+            print(f"plan: {len(queries)} queries")
+            cands = self.gather(queries)
+            print(f"gather: {len(cands)} new candidates")
+            for cand in self.triage(cands):
+                if not self.reserve_ok(12):
+                    break
+                try:
+                    it = self.understand(cand)
+                except ValueError as e:
+                    print(f"  understand failed: {e}")
+                    continue
+                new_items.append(it)
+                print(f"  + [{it['topic']}] {it['title']}")
+            if new_items:
+                self.embed_items(new_items)
+                for it in new_items:
+                    self.c.add_item(it)
+                self.connect(new_items)
+                self.match_questions(new_items)
+                self.digest(new_items)
+            if self.reflection_due():
+                self.reflect()
+            self.resolve()
+        except BudgetExhausted as e:
+            print(f"budget reached ({e}); saving what we have")
+            for it in new_items:
+                if it["id"] not in self.c.items and it.get("vec"):
+                    self.c.add_item(it)
+        finally:
+            st = self.c.state
+            st["runs"] = st.get("runs", 0) + 1
+            st["models"] = self.nim.models
+            run = {"at": iso(), "added": len([i for i in new_items if i["id"] in self.c.items]), "calls": self.nim.calls, **self.stats}
+            st["last_run"] = run
+            st["history"] = (st.get("history") or [])[-89:] + [run]
+            self.c.save()
+            print(f"done: {run}")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--mock", action="store_true", help="offline run with fake sources and models")
+    ap.add_argument("--check", action="store_true", help="verify the API key and show model picks")
+    ap.add_argument("--data", default=DATA, help="data directory")
+    ap.add_argument("--max-items", type=int, help="override max_new_items_per_run")
+    args = ap.parse_args()
+
+    cfg = load_cfg()
+    if args.max_items is not None:
+        cfg["budget"]["max_new_items_per_run"] = args.max_items
+    if args.mock:
+        nim = MockNIM(cfg)
+    else:
+        key = os.environ.get("NVIDIA_API_KEY")
+        if not key:
+            sys.exit("NVIDIA_API_KEY is not set")
+        nim = NIM(cfg, key)
+    models = nim.resolve_models()
+    for role, m in models.items():
+        print(f"model {role:10} → {m}")
+    if args.check:
+        r = nim.chat("triage", "check", "Reply with JSON.", 'Return {"ok": true}', max_tokens=20)
+        e = nim.embed(["hello world"])
+        print(f"chat ok: {r}  embed dims: {len(e[0])}")
+        return
+    corpus = Corpus(args.data)
+    corpus.write_meta(cfg)
+    Engine(cfg, corpus, nim, mock=args.mock).run()
+
+
+if __name__ == "__main__":
+    main()

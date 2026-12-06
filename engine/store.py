@@ -1,0 +1,91 @@
+"""The corpus lives in plain JSON files under data/, versioned by git."""
+import glob
+import os
+
+from .util import iso, read_json, short_hash, today, vec_decode, write_json
+
+DATA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
+
+
+class Corpus:
+    def __init__(self, root=DATA):
+        self.root = root
+        self.items = {}
+        for p in glob.glob(os.path.join(root, "items", "*.json")):
+            it = read_json(p)
+            self.items[it["id"]] = it
+        self.seen = read_json(self._p("seen.json"), {})
+        self.questions = read_json(self._p("questions.json"), [])
+        self.state = read_json(self._p("state.json"), {"runs": 0})
+        self._dirty_items = set()
+
+    def _p(self, *parts):
+        return os.path.join(self.root, *parts)
+
+    # ── items ──────────────────────────────────────────────────
+    @staticmethod
+    def item_id(url):
+        return short_hash(url, 12)
+
+    def is_seen(self, url):
+        return self.item_id(url) in self.seen or self.item_id(url) in self.items
+
+    def mark_seen(self, url):
+        self.seen.setdefault(self.item_id(url), today())
+
+    def add_item(self, item):
+        self.items[item["id"]] = item
+        self._dirty_items.add(item["id"])
+
+    def touch(self, item_id):
+        self._dirty_items.add(item_id)
+
+    def vectors(self, model):
+        """(ids, matrix) for items embedded with `model`."""
+        import numpy as np
+
+        ids, vecs = [], []
+        for it in self.items.values():
+            if it.get("vec") and it.get("embed_model") == model:
+                ids.append(it["id"])
+                vecs.append(vec_decode(it["vec"]))
+        return ids, (np.vstack(vecs) if vecs else np.zeros((0, 1), dtype="float32"))
+
+    # ── questions ──────────────────────────────────────────────
+    def add_question(self, text, why="", queries=None, origin=None):
+        qid = "q-" + short_hash(text.lower(), 8)
+        if any(q["id"] == qid for q in self.questions):
+            return None
+        q = {"id": qid, "text": text.strip(), "why": why, "queries": (queries or [text])[:3],
+             "status": "open", "created": iso(), "origin": origin, "evidence": [],
+             "last_searched": None, "answer": None}
+        self.questions.append(q)
+        return q
+
+    def open_questions(self):
+        return [q for q in self.questions if q["status"] == "open"]
+
+    # ── persistence ────────────────────────────────────────────
+    def save(self):
+        for iid in self._dirty_items:
+            write_json(self._p("items", f"{iid}.json"), self.items[iid])
+        self._dirty_items.clear()
+        write_json(self._p("seen.json"), self.seen)
+        write_json(self._p("questions.json"), self.questions)
+        write_json(self._p("state.json"), self.state)
+
+    def save_digest(self, date, digest):
+        write_json(self._p("digests", f"{date}.json"), digest)
+
+    def load_digest(self, date):
+        return read_json(self._p("digests", f"{date}.json"))
+
+    def save_reflection(self, date, refl):
+        write_json(self._p("reflections", f"{date}.json"), refl)
+
+    def write_meta(self, cfg):
+        """Site metadata for the stdlib-only site builder (which can't read YAML)."""
+        write_json(self._p("meta.json"), {
+            "site": cfg["site"],
+            "topics": [{k: t[k] for k in ("id", "name", "description")} for t in cfg["topics"]],
+        })

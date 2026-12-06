@@ -1,0 +1,53 @@
+name: curiosity-engine
+
+on:
+  schedule:
+    - cron: "17 */4 * * *"      # every 4 hours, at :17 past
+  workflow_dispatch:
+    inputs:
+      max_items:
+        description: "Max new discoveries this run (blank = config default)"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: curiosity-engine
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Turn the loop once
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: |
+          if [ -n "${{ inputs.max_items }}" ]; then
+            python -m engine.run --max-items "${{ inputs.max_items }}"
+          else
+            python -m engine.run
+          fi
+
+      - name: Check the site still builds
+        run: python web/build.py
+
+      - name: Commit discoveries
+        run: |
+          git config user.name  "curiosity-engine[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git commit -m "discover: run $(date -u +'%Y-%m-%d %H:%M') UTC"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
