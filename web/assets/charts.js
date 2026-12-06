@@ -197,11 +197,11 @@
   }
 
   /* Lines over a shared x. series: [{name, color, values, dash?}] */
-  function lines(target, { x, series, height = 220, yFmt = fmtN, xFmt = v => v, yMax, yMin = 0, table = true }) {
+  function lines(target, { x, series, height = 220, yFmt = fmtN, xFmt = v => v, yMax, yMin = 0, table = true, endLabels = true }) {
     return mount(target, (host, T) => {
       if (x.length < 2) { host.innerHTML = `<p class="empty-msg">Needs at least two points in time.</p>`; return; }
       if (series.length > 1) legend(host, series.map(s => ({ name: s.name, color: s.color(T), line: true, dash: s.dash })));
-      const W = Math.max(300, host.clientWidth || 640), H = height, m = { l: 40, r: series.length <= 4 ? 90 : 12, t: 10, b: 26 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+      const W = Math.max(300, host.clientWidth || 640), H = height, m = { l: 40, r: endLabels && series.length <= 4 ? 90 : 12, t: 10, b: 26 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
       const all = series.flatMap(s => s.values).filter(v => v != null);
       const max = yMax ?? niceMax(Math.max(...all, 1e-9));
       const X = i => m.l + (i / (x.length - 1)) * iw, Y = v => m.t + ih - ((v - yMin) / (max - yMin)) * ih;
@@ -218,7 +218,7 @@
         pts.forEach(p => { if (!p) { pen = false; return; } d += (pen ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1); pen = true; });
         el("path", { d, fill: "none", stroke: s.color(T), "stroke-width": 2, "stroke-linejoin": "round", "stroke-dasharray": s.dash === "dash" ? "6 4" : s.dash === "dot" ? "1.5 3" : null, "stroke-linecap": "round" }, svg);
         const last = pts.filter(Boolean).pop();
-        if (last && series.length <= 4) el("text", { x: last[0] + 6, y: last[1] + 4, class: "dl" }, svg).textContent = s.name.length > 13 ? s.name.slice(0, 12) + "…" : s.name;
+        if (last && endLabels && series.length <= 4) el("text", { x: last[0] + 6, y: last[1] + 4, class: "dl" }, svg).textContent = s.name.length > 13 ? s.name.slice(0, 12) + "…" : s.name;
       });
       const cross = el("line", { y1: m.t, y2: m.t + ih, stroke: T.axis, visibility: "hidden" }, svg);
       const dots = series.map(s => el("circle", { r: 4, fill: s.color(T), stroke: T.surface, "stroke-width": 2, visibility: "hidden" }, svg));

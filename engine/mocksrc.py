@@ -23,6 +23,6 @@ def gather_mock(cfg, queries):
                 "published": "2026-12-01",
                 "meta": {"authors": [rnd.choice(["A. Rivera", "B. Chen", "C. Okafor", "D. Lindqvist", "E. Moreau", "F. Tanaka"]) for _ in range(rnd.randint(1, 4))],
                          "arxiv_id": f"2612.{rnd.randint(10000, 99999)}", "categories": [rnd.choice(["cs.SD", "cs.LG", "physics.geo-ph", "nlin.AO"])]},
-                "topic": qd["topic"], "query": qd["q"], "question": qd.get("question"), "arm": qd.get("arm"),
+                "topic": qd["topic"], "query": qd["q"], "question": qd.get("question"), "arm": qd.get("arm"), "pull": qd.get("pull"),
             })
     return out

@@ -2,6 +2,7 @@
 import hashlib
 import json
 import random
+import re
 import time
 
 import requests
@@ -270,6 +271,10 @@ class MockNIM(NIM):
                 "new_queries": {t: [f"{rnd.choice(['hidden','emergent','universal','strange'])} {rnd.choice(['symmetry','scaling','resonance','networks'])}"] for t in meta.get("topics", [])[:2]},
                 "predictions": [{"claim": f"The engine will find evidence about {rnd.choice(['scaling','feedback','symmetry'])} #{rnd.randint(0, 10**6)}", "confidence": round(rnd.uniform(0.1, 0.95), 2), "days": 7} for _ in range(3)],
             }
+        if task == "propose":
+            ids = re.findall(r"these topic ids only: (.*)\. At most", user)
+            words = ["adaptive", "sparse", "emergent", "spectral", "multiscale", "probabilistic", "inverse", "self-supervised"]
+            return {"queries": {t.strip(): [f"{rnd.choice(words)} {rnd.choice(words)} {t.strip()} methods"] for t in (ids[0].split(",") if ids else [])}}
         if task == "grade":
             hit = rnd.random() < meta.get("confidence", 0.5)
             return {"outcome": "hit" if hit else "miss", "evidence": meta.get("ids", [])[:1], "reason": "mock"}

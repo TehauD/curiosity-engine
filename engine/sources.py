@@ -198,7 +198,7 @@ def gather(cfg, queries, mock=False, is_seen=None):
     src = cfg["sources"]
     out = []
     for qd in queries:
-        via = {"topic": qd["topic"], "query": qd["q"], "question": qd.get("question"), "arm": qd.get("arm")}
+        via = {"topic": qd["topic"], "query": qd["q"], "question": qd.get("question"), "arm": qd.get("arm"), "pull": qd.get("pull")}
         jobs = []
         if src["arxiv"].get("enabled"):
             jobs.append(("arxiv", lambda: arxiv(qd["q"], src["arxiv"]["per_query"])))

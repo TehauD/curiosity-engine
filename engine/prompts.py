@@ -147,3 +147,21 @@ Discoveries the engine made in the window:
 {items}
 
 Return JSON: {{"outcome": "hit | miss | unclear", "evidence": ["ids of discoveries that decide it"], "reason": "one sentence"}}"""
+
+
+PROPOSE_SYS = VOICE + (
+    " You design search queries for a research engine that learns which queries pay off. Propose new queries that"
+    " either refine what works (a sharper or adjacent phrasing) or probe a gap the strong queries miss. Never repeat"
+    " a listed query. Each query is 2 to 6 words, plain search terms, no quotes or operators. Reply with JSON only."
+)
+
+PROPOSE_USER = """Topics and how their current queries are doing (by learned expected value):
+{arms}
+
+Topic descriptions:
+{topics}
+
+Recent discoveries that earned the most value:
+{wins}
+
+Return {{"queries": {{"<topic id>": ["query", "query"]}}}} for these topic ids only: {need}. At most 2 per topic."""

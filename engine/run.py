@@ -20,6 +20,7 @@ import yaml
 
 from . import authority, prompts as P, runlog
 from .learn import Learner
+from .policy import Policy
 from .nim import NIM, BudgetExhausted, MockNIM
 from .sources import fetch_page_text, gather
 from .store import DATA, Corpus
@@ -57,16 +58,58 @@ class Engine:
     # ── 1. plan ────────────────────────────────────────────────
     def plan(self):
         run = self.c.state.get("runs", 0)
-        qs = self.L.choose(random.Random())
+        qs = self.choose_queries(run)
         self.picks = [q["arm"] for q in qs]
         self.L.record_pulls(self.picks)
-        for q in qs:
-            print(f"  bandit → [{q['topic']}] {q['q']!r}")
         pending = sorted(self.c.open_questions(), key=lambda q: q.get("last_searched") or "")
         for q in pending[: self.b.get("questions_per_run", 2)]:
             qs.append({"q": q["queries"][run % len(q["queries"])], "topic": q.get("topic"), "question": q["id"]})
             q["last_searched"] = iso()
         return qs
+
+    def choose_queries(self, run):
+        """The learned search policy (contextual Thompson sampling); the simpler per-query bandit is the fallback."""
+        model = self.nim.models.get("embed")
+        self.policy = Policy(self.L, self.c, self.cfg)
+        try:
+            n = self.policy.ensure_vectors(self.nim)
+            if self.reserve_ok(30):
+                self.propose_queries(model)
+                n += self.policy.ensure_vectors(self.nim)
+            qs = self.policy.choose(model, run, extra=self.L.cfg["exploit_slots"])
+            ev = self.policy.state["events"][-len(qs):]
+            for q, e in zip(qs, ev):
+                print(f"  policy → [{q['topic']}] {q['q']!r}  p={e['p']:.2f} expected={e['mu']:.2f}±{e['sd']:.2f}{' (exploring)' if e['explored'] else ''}")
+            print(f"policy: {len(qs)} picks, {n} query vectors embedded")
+            return qs
+        except BudgetExhausted:
+            raise
+        except Exception as e:  # noqa: BLE001 — never lose a run to the policy
+            print(f"::warning::policy fell back to the per-query bandit: {type(e).__name__}: {e}")
+            self.skipped["policy"] = f"{type(e).__name__}: {e}"[:300]
+            self.policy = None
+            qs = self.L.choose(random.Random())
+            for q in qs:
+                print(f"  bandit → [{q['topic']}] {q['q']!r}")
+            return qs
+
+    def propose_queries(self, model):
+        need, arms = self.policy.proposal_prompt(model)
+        if not need:
+            return
+        top = sorted((it for it in self.c.items.values() if it["id"] in self.L.values), key=lambda it: -self.L.values[it["id"]])[:6]
+        try:
+            res = self.nim.chat("triage", "propose", P.PROPOSE_SYS, P.PROPOSE_USER.format(
+                arms=arms, topics="\n".join(f"- {t}: {self.topics[t]['description']}" for t in need),
+                wins="\n".join(f"- [{it['topic']}] {it['title']}" for it in top) or "(none yet)", need=", ".join(need)),
+                max_tokens=400, temperature=0.7)
+        except ValueError as e:
+            print(f"  proposals skipped: {e}")
+            return
+        added = self.policy.add_proposals(res.get("queries") if isinstance(res.get("queries"), dict) else {}, model)
+        self.stats["proposed"] = len(added)
+        for k in added:
+            print(f"  proposed → {k}")
 
     # ── 2. gather + dedupe ─────────────────────────────────────
     def gather(self, queries):
@@ -239,6 +282,7 @@ class Engine:
             "triage_reason": cand.get("triage_reason", ""),
             "taste_p": cand.get("taste_p"),
             "arm": cand.get("arm"),
+            "pull": cand.get("pull"),
             "cvec": vec_encode(cand["cvec_raw"]) if cand.get("cvec_raw") else None,
             "understand_model": self.nim.models.get("understand"),
             "links": [],
@@ -604,6 +648,19 @@ def _learn(self, run):
     L, model = self.L, self.nim.models.get("embed")
     L.compute_values()
     L.update_arm_status()
+    pol = getattr(self, "policy", None)
+    if pol is not None and model:
+        try:
+            pol.settle()
+            retired = pol.prune(model)
+            ope = pol.evaluate(model)
+            pol.save(model)
+            best = max((v for v in (ope.get("policies") or {}).items()), key=lambda kv: kv[1].get("value") or -1, default=None)
+            run["policy_events"] = len(pol.state["events"])
+            print(f"policy: {len(pol.state['events'])} decisions logged, {len(retired)} arms retired"
+                  + (f", best estimated policy: {best[0]} ({best[1]['value']:.3f})" if best else f", evaluation needs more decisions ({ope['n']}/10)"))
+        except Exception as e:  # noqa: BLE001
+            print(f"policy learning skipped: {type(e).__name__}: {e}")
     rec = L.train_taste(model)
     try:
         L.atlas(model)

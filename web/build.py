@@ -1350,6 +1350,31 @@ class Site:
             "timelapse": {"days": tl_days, "nodes": tl_nodes, "links": tl_links}, "runs": runs,
         }
 
+    # ── the learned search policy (reinforcement learning) ─────
+    def policy_section(self):
+        pv = rj(os.path.join(self.data, "learn", "policy_view.json"), None)
+        if not pv:
+            return ('<section class="obs" id="policy"><h2>How it learns where to look</h2><p class="muted">The learned search policy '
+                    'starts logging decisions on the next engine run.</p></section>')
+        self.write("policy.json", jdump(pv))
+        return f"""<section class="obs" id="policy"><h2>How it learns where to look</h2>
+<p class="note">Choosing what to search is a reinforcement-learning problem: each query is an action, and its reward is what its discoveries turn out to be worth.
+A <b>contextual bandit</b> (Bayesian linear model, Thompson sampling) predicts each query's reward from its meaning, topic, origin and how explored its region already is,
+so new queries proposed by the model are rated before they are tried. Rewards blend a calibrated early estimate into each discovery's settled value as it matures, plus a
+<b>curiosity bonus</b> (weight {pv.get('beta_int', 0.25)}) for sparse regions and for topics where the reward model is still learning. Every choice logs its probability, so
+alternative strategies can be scored on the same history (<b>off-policy evaluation</b>).</p>
+<div class="tiles" id="pol-tiles"></div>
+<div class="cols2"><section><h3>Which strategy would have done best?</h3><p class="note">Estimated reward per decision, with 90% intervals (self-normalised importance sampling; each decision judged by a model fitted only on earlier ones). Overlapping intervals mean no clear winner yet.</p><div class="chart" id="p-ope"></div></section>
+<section><h3>Reward per run</h3><p class="note">Extrinsic: what discoveries are worth (early estimates firm up over {self.params.get('learning', {}).get('maturity_days', 5)} days). Intrinsic: the curiosity bonus. Error: how far the model's expectation was from the result.</p><div class="chart" id="p-reward"></div></section>
+<section><h3>Exploration</h3><p class="note">Share of choices that were not the model's current favourite, and how spread out its choice probabilities were (1 = uniform). Both should fall as it learns, but not to zero.</p><div class="chart" id="p-explore"></div></section>
+<section><h3>Learning progress by topic</h3><p class="note">How much the reward model's error has fallen in each topic. Topics where it is still improving earn a curiosity bonus.</p><div class="chart" id="p-lp"></div></section></div>
+<h3>What it believes about each query</h3><p class="note">Expected reward with ±2 standard deviations. Wide bars are uncertain (worth exploring); arms confidently below their topic's best are retired. ◆ proposed by the model, ● learned from reflection, ○ seed.</p>
+<div class="toolbar"><select id="p-topic" aria-label="Topic"></select><label class="small muted"><input type="checkbox" id="p-retired"> Show retired</label></div>
+<div class="chart" id="p-arms"></div>
+<h3>What the model has learned</h3><p class="note">Coefficients of the reward model for the interpretable features (the remaining {24} capture query meaning).</p><div id="p-coef"></div>
+<h3>Recent decisions</h3><div class="tw" style="max-height:420px;overflow:auto"><table class="sortable"><thead><tr><th data-sort="text">When</th><th>Topic</th><th data-sort="text">Query</th><th class="n" data-sort="num">Probability</th><th class="n" data-sort="num">Expected</th><th class="n" data-sort="num">Reward</th><th>Kind</th></tr></thead><tbody id="p-recent"></tbody></table></div>
+</section>"""
+
     # ── runs: history, logs, the next scheduled turn ───────────
     @staticmethod
     def _dt(iso):
@@ -1471,6 +1496,8 @@ class Site:
 <p class="note">Each search query is an arm of a bandit. Queries whose discoveries prove valuable get searched more; weak ones rest; reflections invent new ones. Bars show the share of each day's searches per topic.</p>
 <div class="chart" id="c-attention"></div><div id="arms"></div></section>
 
+{self.policy_section()}
+
 <section class="obs"><h2>Does it know what it knows?</h2>
 <p class="note">Reflections make dated predictions with a stated confidence; later runs grade them. A calibrated engine's 70% predictions come true about 70% of the time, so dots sit near the diagonal. Lower Brier score is better (0.25 = always saying 50%).</p>
 <div class="chart" id="c-calib"></div><div id="preds"></div></section>
@@ -1485,7 +1512,7 @@ class Site:
 
 <section class="obs"><h2>Growth</h2><div class="chart smalls" id="c-growth"></div></section>"""
         self.page("observatory/index.html", "Observatory", body, active="/observatory/",
-                  head='<script src="/assets/charts.js" defer></script>', scripts='<script src="/assets/observatory.js" defer></script>')
+                  head='<script src="/assets/charts.js" defer></script>', scripts='<script src="/assets/observatory.js" defer></script><script src="/assets/policy.js" defer></script>')
 
     # ── methods, data, saved, settings ─────────────────────────
     def methods(self):
@@ -1542,7 +1569,8 @@ class Site:
 <div class="tw"><table><thead><tr><th>Strength</th><th>Meaning</th></tr></thead><tbody>{rub}</tbody></table></div>
 <p>Novelty is judged on a four-step scale (incremental, notable, significant, landmark) with a one-line rationale. Separately, the engine measures <em>distance from the corpus</em>: one minus the similarity to the nearest earlier discovery.</p></section>
 <section id="relations"><h2>Relationships</h2><p>When two discoveries are close in meaning, the model names how they relate, or rejects the pair as superficial:</p><ul class="plain">{rels}</ul></section>
-<section id="value"><h2>Value & learning</h2><p>Five days after arriving, a discovery is scored by what happened next: <code>{E(reward)}</code>. Values train three things: the search bandit (Beta posteriors per query; weak queries rest after {ln.get('rest_after_pulls', 12)} searches), a logistic-regression taste model on candidate embeddings (time-based 75/25 holdout, blended in only when its AUC beats chance), and prediction calibration (Brier score). See the <a href="/observatory/">Observatory</a>.</p></section>
+<section id="value"><h2>Value & learning</h2><p>Five days after arriving, a discovery is scored by what happened next: <code>{E(reward)}</code>. Values train three things: the search bandit (Beta posteriors per query; weak queries rest after {ln.get('rest_after_pulls', 12)} searches), a logistic-regression taste model on candidate embeddings (time-based 75/25 holdout, blended in only when its AUC beats chance), and prediction calibration (Brier score). See the <a href="/observatory/">Observatory</a>.</p>
+<p><b>Search policy.</b> Queries are chosen by linear Thompson sampling over query features (a fixed 24-dimensional random projection of the query embedding, topic, origin, local corpus density, log tries), ridge prior 1, posterior scale {E(str((self.params.get('learning') or {}).get('exploration', 0.35)))}. Each run the fast model proposes up to two variants per topic (topics below 12 live queries); arms confidently worse than their topic's best (mean + 2 sd below, after 4 tries) are retired. A decision's reward is the soft-or of its discoveries' rewards, each blended from a calibrated proxy (triage score, novelty, early links; linear fit on mature items) to its settled value over the maturity window, plus an intrinsic bonus × {E(str((self.params.get('learning') or {}).get('intrinsic_weight', 0.25)))}: half count-style (1 − density of the queried region), half learning progress (fall in the reward model's absolute error per topic). Every choice logs its Thompson probability (300 posterior samples); alternative policies are scored prequentially with self-normalised importance sampling (weights clipped at 20) and 200-sample bootstrap intervals. Feed items (arXiv categories) are outside the policy and earn it nothing.</p></section>
 <section id="analysis"><h2>Analysis methods</h2><ul class="plain">
 <li><b>Atlas.</b> A 2D layout of the embeddings: PCA initialisation, then k-nearest-neighbour attraction (k=8) with negative-sampling repulsion; warm-started each run so positions are stable.</li>
 <li><b>Themes.</b> Spherical k-means on normalised embeddings, k = √(n/2) clamped to 2–24, warm-started from the previous run's most central members. Named with class-based TF-IDF over concepts.</li>
