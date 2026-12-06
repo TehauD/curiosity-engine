@@ -15,10 +15,12 @@ plan → search → triage → understand → embed → connect → match questi
 |---|---|---|
 | Search | none | arXiv, Hacker News, Wikipedia and optional RSS feeds, for each seed topic and each open question |
 | Triage | `triage` (small, fast) | Scores candidates 0–10; most are discarded |
-| Understand | `understand` (mid) | Summary, why it matters, key claims, concepts, questions |
+| Understand | `understand` (large) | A structured research note: summary, research question, method, findings with numbers, evidence type and strength, limitations, novelty, claims, concepts, techniques, fields. Thin candidates get their page text fetched first; arXiv papers carry authors, categories and DOI |
 | Connect | `embed` + `understand` | Vector similarity finds neighbours; the model names the specific link (extends / supports / contradicts / applies / analogy) |
 | Reflect | `reflect` (reasoning) | Essay on themes and tensions; picks the next questions to chase |
 | Answer | `reflect` | Writes up what's known once a question has enough evidence |
+| Deepen | `understand` | Each run re-reads a few older discoveries written before the research note existed, so the corpus upgrades itself |
+| Analyse | none | Themes (k-means on embeddings, named by c-TF-IDF), semantic neighbours, PageRank and betweenness, similarity baselines and outliers → `data/analysis.json` |
 
 A run uses about 30 API calls (hard cap: `budget.max_llm_calls_per_run`), throttled under the free-tier rate limit.
 
@@ -40,17 +42,23 @@ config/seeds.yaml        topics, sources, budget, model preferences  ← edit th
 engine/                  the loop (Python)
 data/                    the corpus: plain JSON, versioned by git
 web/build.py             static site generator (stdlib only)
-web/assets/mind.js        the 3D map on the home page
+web/assets/               app.js (prefs, themes, search), charts.js, mind.js (3D map), page scripts
 web/assets/vendor/       bundled three.js + 3d-force-graph (no npm needed at build time)
 .github/workflows/       engine.yml (every 4h), check.yml (test your key)
 ```
 
 ## The site
 
-- **Mind** (home): a live 3D map of the corpus. Spheres are discoveries (colour = topic, size = connectedness, new ones pulse), crystals are concepts that bridge discoveries, gold shapes are questions being chased. Edge colour and motion carry the relation: tensions are red with fast pulses, analogies arc, "extends" sends signals forward in time. Click to fly in and inspect; filter relations; replay how the mind grew.
-- **Dossiers** (`/d/…`): one page per discovery with a constellation diagram of its connections.
-- **Observatory** (`/observatory/`): is it learning? Learned taste vs LLM triage, where it chooses to look, prediction calibration, saturation per topic, integration, growth, and a time-lapse of the semantic map filling in.
-- **Today, Archive, Topics, Questions, Reflections, Search, About**, plus an Atom feed.
+Light theme by default; dark and "follow system" are one click away (or press `t`). Everything else is in **Settings** (`/settings/`, or the sliders icon for quick access): text size, page width, reading font, density, high contrast, motion, absolute or relative dates, time zone, start page, topics to hide, library page size, links in new tabs, read-tracking, and the 3D map's glow, particles, labels, rotation and node size. Preferences, saved items and reading history stay in your browser and can be exported. `⌘K` or `/` searches everything; `?` lists shortcuts.
+
+- **Map** (home): the corpus in 3D. Spheres are discoveries (colour = topic, size = connectedness, new ones pulse), wireframe crystals are concepts that bridge topics, gold shapes are questions being chased. Edge colour gives the relation family (blue agreement, orange tension, teal cross-field) and arcs mark analogies. Click to fly in and inspect, filter relations, replay how the map grew.
+- **Dossiers** (`/d/…`): a research note per discovery: authors and bibliographic line, plain-words explanation, question and method, findings, an appraisal of evidence strength and novelty with limitations, key claims, abstract, a constellation of its connections, semantic neighbours with similarity scores, provenance (how it was found, triage and taste scores, models used), and citations in BibTeX/APA.
+- **Library** (`/library/`): the whole corpus as a sortable, filterable research table (topic, source, evidence, novelty, kind, theme, date; phrase and exclusion search). Filters live in the URL; exports CSV and BibTeX.
+- **Analysis** (`/analysis/`): composition over time, evidence by topic, an interactive semantic atlas, themes with topic mix and cohesion, frequent and emerging concepts, concept co-occurrence, network structure (degree, centrality, links and affinity between topics), similarity baselines, authors, fields, techniques, arXiv categories, the frontier of least-connected discoveries, and discovery lag. Every chart has a table view.
+- **Topics, concepts, themes** each have their own pages with charts; **Questions**, **Reflections** (with predictions), **Today** and daily archive.
+- **Observatory** (`/observatory/`): is it learning? The run funnel, learned taste vs LLM triage, where it chooses to look, prediction calibration, saturation, and a time-lapse of the semantic map filling in.
+- **Methods** (`/methods/`): the pipeline, models, appraisal rubric, analysis methods, every parameter, the run log, and known limitations.
+- **Data** (`/data/`): the corpus as JSON, CSV, BibTeX, GraphML and per-item JSON, with a schema. Plus an Atom feed.
 
 ## Setup
 
@@ -60,6 +68,7 @@ web/assets/vendor/       bundled three.js + 3d-force-graph (no npm needed at bui
 4. **Cloudflare Pages.** Workers & Pages → Create → Pages → *Connect to Git* → choose this repo.
    - Build command: `python3 web/build.py`
    - Build output directory: `public`
+   - Environment variable: `PYTHON_VERSION` = `3.11`
    - Then *Custom domains* → add `discover.the-daily.studio` (Cloudflare adds the DNS record for you).
 
 Every engine run commits to `data/`, and Pages rebuilds the site.

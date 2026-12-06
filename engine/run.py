@@ -137,29 +137,84 @@ class Engine:
         return picked
 
     # ── 4. understand (mid model) ──────────────────────────────
-    def understand(self, cand):
+    def _read(self, cand, topic_hint):
+        """Ask the understand model for a structured research note on one source."""
         text = cand["text"]
         if not self.mock and len(text) < 500 and cand["source"] not in ("arXiv", "Wikipedia"):
             page = fetch_page_text(cand["url"])
             if page:
                 text = (text + "\n\n" + page).strip()
         topic_ids = list(self.topics)
-        t = self.topics.get(cand.get("topic"))
+        t = self.topics.get(topic_hint)
         topic_line = f"{t['name']} - {t['description']}" if t else "(choose the best fit)"
+        m = cand.get("meta") or {}
+        biblio = ""
+        if m.get("authors"):
+            biblio += f"Authors: {', '.join(m['authors'][:12])}{' et al.' if len(m['authors']) > 12 else ''}\n"
+        if m.get("categories"):
+            biblio += f"Categories: {', '.join(m['categories'])}\n"
+        if m.get("comment"):
+            biblio += f"Comment: {m['comment']}\n"
+        if m.get("journal_ref"):
+            biblio += f"Published in: {m['journal_ref']}\n"
         res = self.nim.chat(
             "understand", "understand", P.UNDERSTAND_SYS,
-            P.UNDERSTAND_USER.format(topic=topic_line, source=cand["source"], title=cand["title"], text=clip(text, 5000))
+            P.UNDERSTAND_USER.format(topic=topic_line, source=cand["source"], title=cand["title"], biblio=biblio, text=clip(text, 6000))
             + f'\nAlso include "topic": the best-fitting id from {topic_ids}.',
-            max_tokens=2000, temperature=0.3, meta={"title": cand["title"]})
+            max_tokens=2600, temperature=0.3, meta={"title": cand["title"]})
+        return res, text
+
+    @staticmethod
+    def _research_fields(res):
+        """Normalise the model's research note into the item schema (v2)."""
+        def strs(key, n, size=400):
+            v = res.get(key) or []
+            v = v if isinstance(v, list) else [v]
+            return [clip(str(x).strip(), size) for x in v if str(x).strip()][:n]
+
+        def terms(key, n):
+            out = []
+            for x in strs(key, n + 3, 60):
+                x = norm_concept(x)
+                if x and x not in out:
+                    out.append(x)
+            return out[:n]
+
+        ev = res.get("evidence") if isinstance(res.get("evidence"), dict) else {}
+        nov = res.get("novelty") if isinstance(res.get("novelty"), dict) else {}
+        pick = lambda v, allowed, d: next((a for a in allowed if a in str(v or "").lower()), d)
+        return {
+            "schema": 2,
+            "summary": str(res.get("summary", "")).strip(),
+            "why_it_matters": str(res.get("why_it_matters", "")).strip(),
+            "research_question": clip(str(res.get("research_question") or "").strip(), 400),
+            "method": clip(str(res.get("method") or "").strip(), 800),
+            "findings": strs("findings", 5),
+            "evidence": {
+                "type": pick(ev.get("type"), ("experiment", "simulation", "theory", "benchmark", "observational", "review",
+                                              "case study", "opinion", "reference"), "unspecified"),
+                "strength": pick(ev.get("strength"), ("strong", "moderate", "preliminary", "anecdotal"), "preliminary"),
+                "rationale": clip(str(ev.get("rationale") or ""), 300),
+            },
+            "limitations": strs("limitations", 3),
+            "novelty_level": pick(nov.get("level"), ("incremental", "notable", "significant", "landmark"), "incremental"),
+            "novelty_rationale": clip(str(nov.get("rationale") or ""), 300),
+            "key_claims": strs("key_claims", 4, 300),
+            "concepts": terms("concepts", 7),
+            "techniques": terms("techniques", 4),
+            "fields": terms("fields", 3),
+            "eli5": clip(str(res.get("eli5") or "").strip(), 400),
+            "questions": strs("questions", 3, 300),
+            "kind": str(res.get("kind", "article")).split("|")[0].strip() or "article",
+        }
+
+    def understand(self, cand):
+        res, text = self._read(cand, cand.get("topic"))
         iid = Corpus.item_id(cand["url"])
         title = clip(str(res.get("title") or cand["title"]), 120)
-        topic = res.get("topic") if res.get("topic") in self.topics else (cand.get("topic") if cand.get("topic") in self.topics else topic_ids[0])
-        concepts = []
-        for x in res.get("concepts") or []:
-            x = norm_concept(x)
-            if x and x not in concepts:
-                concepts.append(x)
-        return {
+        topic = res.get("topic") if res.get("topic") in self.topics else (cand.get("topic") if cand.get("topic") in self.topics else list(self.topics)[0])
+        meta = cand.get("meta") or {}
+        it = {
             "id": iid,
             "slug": f"{slugify(title, 50)}-{iid[:6]}",
             "url": cand["url"],
@@ -172,19 +227,63 @@ class Engine:
             "found_via": {"query": cand.get("query"), "question": cand.get("question")},
             "title": title,
             "original_title": cand["title"],
-            "summary": str(res.get("summary", "")).strip(),
-            "why_it_matters": str(res.get("why_it_matters", "")).strip(),
-            "key_claims": [str(x) for x in (res.get("key_claims") or [])][:4],
-            "concepts": concepts[:6],
-            "questions": [str(x) for x in (res.get("questions") or [])][:2],
-            "kind": str(res.get("kind", "article")).split("|")[0].strip() or "article",
+            "biblio": meta,
+            # arXiv abstracts are openly licensed metadata; keep them for reference. Other text is not stored.
+            "abstract": clip(cand["text"], 3000) if cand["source"] == "arXiv" else "",
             "triage_score": cand.get("triage"),
+            "triage_reason": cand.get("triage_reason", ""),
             "taste_p": cand.get("taste_p"),
             "arm": cand.get("arm"),
             "cvec": vec_encode(cand["cvec_raw"]) if cand.get("cvec_raw") else None,
+            "understand_model": self.nim.models.get("understand"),
             "links": [],
             "answers": [],
         }
+        it.update(self._research_fields(res))
+        return it
+
+    # ── 4b. deepen: bring older items up to the current research schema ──
+    def deepen(self):
+        n = int((self.cfg.get("deepen") or {}).get("per_run", 4))
+        old = sorted((it for it in self.c.items.values() if it.get("schema", 1) < 2), key=lambda it: it["added"])[:n]
+        if not old:
+            return
+        from .sources import arxiv_id, arxiv_lookup
+        recs = {}
+        ids = [arxiv_id(it["url"]) for it in old if arxiv_id(it["url"])]
+        if ids and not self.mock:
+            try:
+                recs = arxiv_lookup(ids)
+            except Exception as e:
+                print(f"  deepen: arXiv lookup failed: {e}")
+        done = 0
+        for it in old:
+            if not self.reserve_ok(14):
+                break
+            rec = recs.get(arxiv_id(it["url"]) or "")
+            cand = rec or {"url": it["url"], "title": it.get("original_title") or it["title"], "source": it["source"],
+                           "text": f"{it['summary']} {it.get('why_it_matters', '')} Claims: {'; '.join(it.get('key_claims', []))}",
+                           "meta": it.get("biblio") or {}}
+            try:
+                res, _ = self._read(cand, it["topic"])
+            except ValueError as e:
+                print(f"  deepen failed: {e}")
+                continue
+            fields = self._research_fields(res)
+            if not rec:  # no fresh source text: keep the original summary rather than a summary of a summary
+                fields.pop("summary", None)
+                fields["evidence"]["rationale"] = (fields["evidence"]["rationale"] + " (Graded from the engine's earlier notes.)").strip()
+            it.update(fields)
+            if rec:
+                it["biblio"] = rec.get("meta") or {}
+                it["abstract"] = clip(rec["text"], 3000)
+                it["published"] = it.get("published") or rec.get("published", "")
+            it["understand_model"] = self.nim.models.get("understand")
+            it["deepened"] = iso()
+            self.c.touch(it["id"])
+            done += 1
+        if done:
+            print(f"deepen: upgraded {done} older discoveries to the research schema")
 
     # ── 5. embed + 6. connect ──────────────────────────────────
     def embed_items(self, items):
@@ -412,6 +511,7 @@ class Engine:
                 self.connect(new_items)
                 self.match_questions(new_items)
                 self.digest(new_items)
+            self.deepen()
             if self.reflection_due():
                 self.reflect()
             self.resolve()
@@ -458,6 +558,12 @@ def _learn(self, run):
         L.atlas(model)
     except Exception as e:  # the map is a nicety; never fail a run over it
         print(f"atlas skipped: {e}")
+    try:
+        from .analyze import analyse
+        a = analyse(self.c, model, self.c._p("analysis.json"))
+        print(f"analysis: {len(a['clusters'])} clusters, {a['graph']['edges']} edges, {len(a['graph']['components'])} components")
+    except Exception as e:
+        print(f"analysis skipped: {e}")
     snap = L.snapshot(run, self.picks)
     L.save()
     print(f"learn: taste auc={rec['auc']} vs triage {rec['triage_auc']} (n={rec['n']}), "

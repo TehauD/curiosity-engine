@@ -237,6 +237,16 @@ class MockNIM(NIM):
                 "concepts": words + [rnd.choice(["feedback loops", "scaling laws", "symmetry", "networks"])],
                 "questions": [f"What would happen to {words[0]} at a larger scale?"],
                 "kind": meta.get("kind", "article"),
+                "research_question": f"Does {words[0]} explain the observed pattern?",
+                "method": "A mock simulation compared two conditions across several runs.",
+                "findings": [f"{words[0].title()} increased by {rnd.randint(5, 60)}% relative to baseline.", "The effect held across conditions."],
+                "evidence": {"type": rnd.choice(["experiment", "simulation", "theory", "benchmark", "review"]),
+                             "strength": rnd.choice(["strong", "moderate", "preliminary", "anecdotal"]), "rationale": "Mock grade."},
+                "limitations": ["Small sample.", "Single setting."][: rnd.randint(1, 2)],
+                "novelty": {"level": rnd.choice(["incremental", "notable", "significant", "landmark"]), "rationale": "Mock."},
+                "techniques": [rnd.choice(["diffusion model", "finite element", "graph neural network", "spectral analysis"])],
+                "fields": [rnd.choice(["acoustics", "machine learning", "geophysics", "physics", "ecology"])],
+                "eli5": "A simple explanation of the mock finding.",
             }
         if task == "link":
             rels = ["extends", "supports", "contradicts", "applies", "analogy", "context"]

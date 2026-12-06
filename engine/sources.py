@@ -6,17 +6,48 @@ import xml.etree.ElementTree as ET
 from .util import clip, http_get, norm_url, strip_html
 
 ATOM = "{http://www.w3.org/2005/Atom}"
+AX = "{http://arxiv.org/schemas/atom}"
+DC = "{http://purl.org/dc/elements/1.1/}"
 
 
-def _cand(url, title, text, source, published="", **via):
+def _cand(url, title, text, source, published="", meta=None, **via):
     return {
         "url": norm_url(url),
         "title": strip_html(title)[:300],
         "text": clip(strip_html(text), 2500),
         "source": source,
         "published": published,
+        "meta": meta or {},
         **via,
     }
+
+
+def arxiv_id(url):
+    m = re.search(r"arxiv\.org/(?:abs|pdf)/([^?#\s]+?)(?:v\d+)?(?:\.pdf)?$", url or "")
+    return m.group(1) if m else None
+
+
+def _arxiv_entry(e):
+    """Bibliographic record from an arXiv API Atom entry."""
+    url = (e.findtext(f"{ATOM}id") or "").strip()
+    authors = [(a.findtext(f"{ATOM}name") or "").strip() for a in e.findall(f"{ATOM}author")]
+    cats = [c.get("term") for c in e.findall(f"{ATOM}category") if c.get("term")]
+    prim = e.find(f"{AX}primary_category")
+    pdf = next((l.get("href") for l in e.findall(f"{ATOM}link") if l.get("title") == "pdf"), None)
+    meta = {
+        "authors": [a for a in authors if a][:40],
+        "arxiv_id": arxiv_id(url),
+        "primary_category": prim.get("term") if prim is not None else (cats[0] if cats else None),
+        "categories": cats[:8],
+        "doi": (e.findtext(f"{AX}doi") or "").strip() or None,
+        "journal_ref": (e.findtext(f"{AX}journal_ref") or "").strip() or None,
+        "comment": clip((e.findtext(f"{AX}comment") or "").strip(), 200) or None,
+        "pdf": pdf,
+        "updated": (e.findtext(f"{ATOM}updated") or "")[:10],
+    }
+    abstract = e.findtext(f"{ATOM}summary") or ""
+    return url, _cand(url, e.findtext(f"{ATOM}title") or "", abstract, "arXiv",
+                      (e.findtext(f"{ATOM}published") or "")[:10], meta={k: v for k, v in meta.items() if v})
 
 
 def arxiv(query, n):
@@ -29,13 +60,21 @@ def arxiv(query, n):
     )
     time.sleep(3)  # arXiv asks for 3s between requests
     root = ET.fromstring(r.content)
-    out = []
+    return [c for url, c in map(_arxiv_entry, root.findall(f"{ATOM}entry")) if url]
+
+
+def arxiv_lookup(ids):
+    """Full records for known arXiv ids (used to deepen older items)."""
+    if not ids:
+        return {}
+    r = http_get("https://export.arxiv.org/api/query", params={"id_list": ",".join(ids), "max_results": len(ids)}, timeout=40)
+    time.sleep(3)
+    root = ET.fromstring(r.content)
+    out = {}
     for e in root.findall(f"{ATOM}entry"):
-        url = (e.findtext(f"{ATOM}id") or "").strip()
-        if not url:
-            continue
-        out.append(_cand(url, e.findtext(f"{ATOM}title") or "", e.findtext(f"{ATOM}summary") or "",
-                         "arXiv", (e.findtext(f"{ATOM}published") or "")[:10]))
+        url, c = _arxiv_entry(e)
+        if c["meta"].get("arxiv_id"):
+            out[c["meta"]["arxiv_id"]] = c
     return out
 
 
@@ -49,7 +88,9 @@ def hackernews(query, n, min_points=30):
     for h in r.json().get("hits", []):
         url = h.get("url") or f"https://news.ycombinator.com/item?id={h['objectID']}"
         text = h.get("story_text") or ""
+        meta = {"points": h.get("points"), "comments": h.get("num_comments"), "author": h.get("author")}
         out.append(_cand(url, h.get("title") or "", text, "Hacker News", (h.get("created_at") or "")[:10],
+                         meta={k: v for k, v in meta.items() if v is not None},
                          discussion=f"https://news.ycombinator.com/item?id={h['objectID']}"))
     return out[:n]
 
@@ -61,7 +102,8 @@ def wikipedia(query, n):
                 "prop": "extracts|info", "exintro": 1, "explaintext": 1, "exlimit": "max", "inprop": "url"},
     )
     pages = (r.json().get("query") or {}).get("pages", {}).values()
-    return [_cand(p["fullurl"], p["title"], p.get("extract", ""), "Wikipedia") for p in pages if p.get("extract")]
+    return [_cand(p["fullurl"], p["title"], p.get("extract", ""), "Wikipedia", meta={"pageid": p.get("pageid")})
+            for p in pages if p.get("extract")]
 
 
 def feed(url, n):
@@ -69,8 +111,15 @@ def feed(url, n):
     root = ET.fromstring(r.content)
     out = []
     for it in root.iter("item"):  # RSS
-        out.append(_cand(it.findtext("link") or "", it.findtext("title") or "",
-                         it.findtext("description") or "", _host(url), (it.findtext("pubDate") or "")[:16]))
+        link = it.findtext("link") or ""
+        creators = it.findtext(f"{DC}creator") or ""
+        meta = {"authors": [a.strip() for a in re.split(r",\s*", strip_html(creators)) if a.strip()][:40]} if creators else {}
+        if arxiv_id(link):
+            meta["arxiv_id"] = arxiv_id(link)
+        desc = it.findtext("description") or ""
+        desc = re.sub(r"(?is)^.*?Abstract:\s*", "", desc)  # arXiv RSS prefixes "arXiv:… Announce Type: … Abstract:"
+        source = "arXiv" if meta.get("arxiv_id") else _host(url)
+        out.append(_cand(link, it.findtext("title") or "", desc, source, (it.findtext("pubDate") or "")[:16], meta=meta))
     for e in root.iter(f"{ATOM}entry"):  # Atom
         link = e.find(f"{ATOM}link[@rel='alternate']")
         if link is None:

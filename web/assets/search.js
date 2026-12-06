@@ -1,22 +1,39 @@
+/* Advanced search: phrases in quotes, -exclusions, filters by kind, topic and evidence. */
 (async () => {
-  const q = document.getElementById("q"), out = document.getElementById("results");
+  const { esc, $ } = CE;
   const idx = await (await fetch("/search.json")).json();
-  const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const run = () => {
-    const terms = q.value.toLowerCase().split(/\s+/).filter(Boolean);
-    if (!terms.length) { out.innerHTML = `<p class="muted">${idx.length} discoveries indexed.</p>`; return; }
-    const hits = idx.map(d => {
-      const hay = [d.t, d.s, d.c.join(" "), d.p].join(" ").toLowerCase();
+  idx.forEach(x => (x._h = `${x.t} ${x.s || ""} ${(x.c || []).join(" ")} ${(x.a || []).join(" ")}`.toLowerCase()));
+  const STR = ["anecdotal", "preliminary", "moderate", "strong"];
+  const q = $("#q"), out = $("#results"), P = new URLSearchParams(location.search);
+  q.value = P.get("q") || "";
+  const parse = s => (s.toLowerCase().match(/-?"[^"]+"|\S+/g) || []).map(t => ({ neg: t.startsWith("-") && t.length > 1, t: t.replace(/^-/, "").replace(/"/g, "") })).filter(x => x.t);
+  const hl = (text, terms) => { let h = esc(text); terms.filter(x => !x.neg && x.t.length > 1).forEach(({ t }) => { h = h.replace(new RegExp(`(${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "ig"), "<mark>$1</mark>"); }); return h; };
+  function run() {
+    const terms = parse(q.value), kind = $("#qt").value, tp = $("#qtp").value, ev = $("#qev").value;
+    const p = new URLSearchParams(); if (q.value) p.set("q", q.value); history.replaceState(null, "", location.pathname + (p.toString() ? "?" + p : ""));
+    if (!terms.length && !tp && !ev) { out.innerHTML = ""; $("#qn").textContent = ""; return; }
+    const hidden = new Set(CE.prefs.hidden || []);
+    const res = idx.map(x => {
+      if (kind && x.k !== kind) return null;
+      if ((tp || ev) && x.k !== "discovery") return null;
+      if (tp && x.tp !== tp) return null;
+      if (!tp && x.tp && hidden.has(x.tp)) return null;
+      if (ev && STR.indexOf(x.ev) < STR.indexOf(ev)) return null;
       let s = 0;
-      for (const t of terms) { if (!hay.includes(t)) return null; s += d.t.toLowerCase().includes(t) ? 3 : 1; s += d.c.some(c => c.includes(t)) ? 2 : 0; }
-      return [s, d];
-    }).filter(Boolean).sort((a, b) => b[0] - a[0]).slice(0, 50);
-    out.innerHTML = hits.length ? hits.map(([, d]) =>
-      `<article class="card"><div class="meta">${esc(d.p)}</div><h3><a href="${d.u}">${esc(d.t)}</a></h3><p>${esc(d.s)}</p></article>`).join("")
-      : `<p class="muted">Nothing yet. The engine may find it soon.</p>`;
-  };
-  q.addEventListener("input", run);
-  const pre = new URLSearchParams(location.search).get("q");
-  if (pre) q.value = pre;
+      for (const { neg, t } of terms) {
+        const has = x._h.includes(t);
+        if (neg ? has : !has) return null;
+        if (!neg) s += (x.t.toLowerCase().includes(t) ? 3 : 1) + ((x.c || []).includes(t) ? 2 : 0);
+      }
+      return [s + (x.k === "discovery" ? 0 : 0.5), x];
+    }).filter(Boolean).sort((a, b) => b[0] - a[0]).slice(0, 200);
+    $("#qn").textContent = `${res.length}${res.length === 200 ? "+" : ""} result${res.length === 1 ? "" : "s"}`;
+    out.innerHTML = res.length ? `<ul class="rows">${res.map(([, x]) => `<li><span class="side" style="min-width:5.5rem">${esc(x.k)}</span><span class="grow"><a href="${x.u}"><b>${hl(x.t, terms)}</b></a>
+      ${x.s ? `<div class="small muted">${hl(x.s.slice(0, 240), terms)}</div>` : ""}${x.a?.length ? `<div class="xs muted">${esc(x.a.slice(0, 4).join(", "))}</div>` : ""}</span>${x.d ? `<span class="side"><time datetime="${x.d}"></time></span>` : ""}</li>`).join("")}</ul>`
+      : `<p class="muted">Nothing matches. Try fewer words or another spelling.</p>`;
+    CE.formatDates(out);
+  }
+  let t; q.addEventListener("input", () => { clearTimeout(t); t = setTimeout(run, 100); });
+  ["qt", "qtp", "qev"].forEach(id => $("#" + id).addEventListener("change", run));
   run();
 })();

@@ -75,6 +75,10 @@ reflection:
   max_open_questions: 12
   evidence_to_resolve: 3         # evidence items before trying to answer a question
 
+# Older discoveries are re-read with the current research schema, a few per run.
+deepen:
+  per_run: 4
+
 # How the engine learns from its own history (see engine/learn.py).
 learning:
   reward_weights: { links: 0.30, bridge: 0.20, evidence: 0.20, answer: 0.10, novelty: 0.20 }

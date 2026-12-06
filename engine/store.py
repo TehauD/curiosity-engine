@@ -87,5 +87,7 @@ class Corpus:
         """Site metadata for the stdlib-only site builder (which can't read YAML)."""
         write_json(self._p("meta.json"), {
             "site": cfg["site"],
-            "topics": [{k: t[k] for k in ("id", "name", "description")} for t in cfg["topics"]],
+            "topics": [{k: t.get(k) for k in ("id", "name", "description", "queries", "feeds")} for t in cfg["topics"]],
+            # Parameters shown on the Methods page, so readers can see exactly how the corpus is made.
+            "params": {k: cfg.get(k) for k in ("sources", "budget", "linking", "reflection", "learning", "deepen", "models")},
         })

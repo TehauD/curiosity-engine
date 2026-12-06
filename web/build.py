@@ -3,37 +3,65 @@
 Cloudflare Pages can run it with no installs:  python3 web/build.py
 """
 import argparse
+import csv
 import glob
 import html
+import io
 import json
 import math
 import os
 import re
 import shutil
 from collections import Counter, defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from xml.sax.saxutils import escape as xesc
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 E = html.escape
 
-# Relationship vocabulary: label, colour, one-line meaning (shared with the map).
+# Relation vocabulary: label, colour family (theme token), line style, meaning.
+# Three validated hues (agreement / tension / cross-field) plus a neutral; style separates members of a family.
 RELATIONS = {
-    "extends":     ("extends",    "#3ee6ff", "builds on an earlier idea"),
-    "supports":    ("supports",   "#4ade80", "independent evidence for the same idea"),
-    "contradicts": ("in tension", "#ff4d6d", "the two pull against each other"),
-    "analogy":     ("analogy",    "#b48cff", "the same pattern in a different field"),
-    "applies":     ("applies",    "#ffb347", "puts one idea to work on the other"),
-    "context":     ("context",    "#7d8aa3", "background that helps explain it"),
+    "extends":     ("extends",    "agree",   "",     "builds on an earlier idea"),
+    "supports":    ("supports",   "agree",   "dot",  "independent evidence for the same idea"),
+    "contradicts": ("in tension", "tension", "dash", "the two pull against each other"),
+    "applies":     ("applies",    "cross",   "",     "puts one idea to work on the other"),
+    "analogy":     ("analogy",    "cross",   "dot",  "the same pattern in a different field"),
+    "context":     ("context",    "context", "",     "background that helps explain it"),
 }
-# Categorical topic hues, validated for the dark surface (dataviz validator: CVD, contrast, lightness band).
-PALETTE = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"]
+STRENGTH = ["anecdotal", "preliminary", "moderate", "strong"]
+NOVELTY = ["incremental", "notable", "significant", "landmark"]
+STRENGTH_HELP = {
+    "strong": "Robust design and clear results, e.g. controlled experiments or large benchmarks with comparisons.",
+    "moderate": "Sound method with meaningful results, but limited scope, comparisons or replication.",
+    "preliminary": "Early results, small samples, or judged from an abstract alone.",
+    "anecdotal": "Opinion, demonstration or single observation without systematic evidence.",
+}
+NAV = [("/", "Map"), ("/today/", "Today"), ("/library/", "Library"), ("/analysis/", "Analysis"), ("/topics/", "Topics"),
+       ("/questions/", "Questions"), ("/reflections/", "Reflections"), ("/observatory/", "Observatory"), ("/methods/", "Methods")]
+ICONS = {
+    "search": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    "star": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
+    "sliders": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
+    "menu": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+    "moon": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+}
+LOGO = ('<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="var(--accent)"/>'
+        '<g stroke="var(--surface)" stroke-width="1.6" fill="none"><path d="M9 20 15 11l8 4M15 11l-1 12M9 20l14-5"/></g>'
+        '<g fill="var(--surface)"><circle cx="9" cy="20" r="2.4"/><circle cx="15" cy="11" r="2.4"/><circle cx="23" cy="15" r="2.4"/><circle cx="14" cy="23" r="2"/></g></svg>')
+# Runs before paint so the saved theme and text size never flash.
+HEAD_JS = ("(function(){var p={};try{p=JSON.parse(localStorage.getItem('ce.prefs'))||{}}catch(e){}"
+           "var t=p.theme||'light';if(t==='system')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';"
+           "var d=document.documentElement;d.dataset.theme=t;d.dataset.size=p.size||'m';d.dataset.width=p.width||'normal';"
+           "d.dataset.font=p.font||'sans';d.dataset.density=p.density||'comfortable';if(p.contrast)d.dataset.contrast='high';"
+           "if(p.motion&&p.motion!=='system')d.dataset.motion=p.motion;})()")
 
 
 def rj(path, default=None):
     try:
         with open(path, encoding="utf-8") as f:
             return json.load(f)
-    except FileNotFoundError:
+    except (FileNotFoundError, json.JSONDecodeError):
         return default
 
 
@@ -44,8 +72,18 @@ def slug(s):
 def nice_date(d):
     try:
         return datetime.strptime(d[:10], "%Y-%m-%d").strftime("%-d %b %Y")
-    except ValueError:
-        return d
+    except (ValueError, TypeError):
+        return d or ""
+
+
+def parse_date(s):
+    s = (s or "").strip()
+    for fmt, n in (("%Y-%m-%d", 10), ("%a, %d %b %Y", 16)):
+        try:
+            return datetime.strptime(s[:n], fmt).date()
+        except ValueError:
+            pass
+    return None
 
 
 def clip(s, n):
@@ -53,54 +91,114 @@ def clip(s, n):
     return s if len(s) <= n else s[: n - 1].rsplit(" ", 1)[0] + "…"
 
 
+def tm(iso, kind="date"):
+    """A <time> element; the client reformats it to the reader's date preferences."""
+    if not iso:
+        return ""
+    return f'<time datetime="{E(iso)}" data-f="{kind}">{nice_date(iso)}</time>'
+
+
+def week(d):
+    return datetime.strptime(d[:10], "%Y-%m-%d").strftime("%G-W%V")
+
+
+def jdump(obj):
+    return json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
+
+
 class Site:
     def __init__(self, data, out):
         self.data, self.out = data, out
         meta = rj(os.path.join(data, "meta.json"), {}) or {}
         self.site = meta.get("site", {"title": "Discover", "tagline": "", "url": ""})
+        self.params = meta.get("params") or {}
         self.topics = meta.get("topics", [])
         self.tmap = {t["id"]: t for t in self.topics}
-        self.tcolor = {t["id"]: PALETTE[i % len(PALETTE)] for i, t in enumerate(self.topics)}
+        self.tidx = {t["id"]: i for i, t in enumerate(self.topics)}
         self.items = {}
         for p in glob.glob(os.path.join(data, "items", "*.json")):
             it = rj(p)
+            if not it:
+                continue
             it.pop("vec", None)
+            it.pop("cvec", None)
             self.items[it["id"]] = it
         self.by_date = sorted(self.items.values(), key=lambda it: it["added"], reverse=True)
         self.questions = rj(os.path.join(data, "questions.json"), []) or []
         self.qmap = {q["id"]: q for q in self.questions}
         self.state = rj(os.path.join(data, "state.json"), {}) or {}
-        self.digests = sorted((rj(p) for p in glob.glob(os.path.join(data, "digests", "*.json"))),
+        self.digests = sorted((d for d in (rj(p) for p in glob.glob(os.path.join(data, "digests", "*.json"))) if d),
                               key=lambda d: d["date"], reverse=True)
-        self.reflections = sorted((rj(p) for p in glob.glob(os.path.join(data, "reflections", "*.json"))),
+        self.reflections = sorted((r for r in (rj(p) for p in glob.glob(os.path.join(data, "reflections", "*.json"))) if r),
                                   key=lambda r: r["date"], reverse=True)
+        self.A = rj(os.path.join(data, "analysis.json"), {}) or {}
+        L = os.path.join(data, "learn")
+        self.values = rj(os.path.join(L, "values.json"), {}) or {}
+        self.atlas_pos = (rj(os.path.join(L, "atlas.json"), {}) or {}).get("pos", {})
+        self.bandit = rj(os.path.join(L, "bandit.json"), {}) or {}
         self.concepts = defaultdict(list)
         for it in self.by_date:
             for c in it.get("concepts", []):
                 self.concepts[c].append(it)
+        self.clusters = self.A.get("clusters", [])
+        self.cmap = {c["id"]: c for c in self.clusters}
+        self.item_cluster = self.A.get("item_cluster", {})
+        self.graph = self.A.get("graph", {})
 
     # ── helpers ────────────────────────────────────────────────
     def write(self, rel, content):
         path = os.path.join(self.out, rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w", encoding="utf-8") as f:
+        with open(path, "w", encoding="utf-8", newline="") as f:
             f.write(content)
 
     def url(self, it):
         return f"/d/{it['slug']}/"
 
+    def tvar(self, topic_id):
+        return f"var(--t{self.tidx.get(topic_id, 0) % 8})"
+
     def chip(self, topic_id):
         t = self.tmap.get(topic_id)
         if not t:
             return ""
-        return f'<a class="chip" style="--c:{self.tcolor[topic_id]}" href="/topics/{E(topic_id)}/">{E(t["name"])}</a>'
+        return f'<a class="chip" style="--c:{self.tvar(topic_id)}" href="/topics/{E(topic_id)}/">{E(t["name"])}</a>'
+
+    def ev_badge(self, it, short=False):
+        ev = it.get("evidence") or {}
+        s = ev.get("strength")
+        if s not in STRENGTH:
+            return ""
+        k = STRENGTH.index(s) + 1
+        bars = "".join(f'<i class="{"on" if j < k else ""}"></i>' for j in range(4))
+        typ = ev.get("type") if ev.get("type") not in (None, "unspecified") else ""
+        label = s.title() + ("" if short or not typ else f" · {typ}")
+        return f'<span class="badge" title="Evidence: {E(s)}{(" (" + E(typ) + ")") if typ else ""}. {E(STRENGTH_HELP[s])}"><span class="bars">{bars}</span>{E(label)}</span>'
+
+    def nov_badge(self, it):
+        n = it.get("novelty_level")
+        if n not in NOVELTY:
+            return ""
+        k = NOVELTY.index(n) + 1
+        bars = "".join(f'<i class="{"on" if j < k else ""}"></i>' for j in range(4))
+        return f'<span class="badge nov" title="Novelty: {E(n)}. {E(it.get("novelty_rationale", ""))}"><span class="bars">{bars}</span>{E(n.title())}</span>'
+
+    def authors(self, it, n=3):
+        a = (it.get("biblio") or {}).get("authors") or []
+        if not a:
+            return ""
+        return ", ".join(a[:n]) + (" et al." if len(a) > n else "")
+
+    def rel_mark(self, rel):
+        label, fam, dash, meaning = RELATIONS.get(rel, RELATIONS["context"])
+        return f'<span class="rel" style="--r:var(--r-{fam})" title="{E(meaning)}"><i class="{dash}"></i>{E(label)}</span>'
 
     def cite(self, text):
         def rep(m):
             out = []
             for iid in re.split(r"\s*,\s*", m.group(1)):
                 it = self.items.get(iid)
-                out.append(f'<a class="cite" href="{self.url(it)}" title="{E(it["title"])}">↗</a>' if it else "")
+                out.append(f'<a class="cite" href="{self.url(it)}" title="{E(it["title"])}">[{len(out) + 1}]</a>' if it else "")
             return "".join(out)
         return re.sub(r"\[((?:[0-9a-f]{12})(?:\s*,\s*[0-9a-f]{12})*)\]", rep, text)
 
@@ -110,30 +208,43 @@ class Site:
 
     def card(self, it, show_topic=True):
         n = len(it.get("links", []))
-        conn = f'<span class="conn">◆ {n} link{"s" if n != 1 else ""}</span>' if n else ""
-        return (f'<article class="card" style="--c:{self.tcolor.get(it["topic"], "#7d8aa3")}">{self.chip(it["topic"]) if show_topic else ""}'
-                f'<h3><a href="{self.url(it)}">{E(it["title"])}</a></h3>'
-                f'<p>{E(it["summary"])}</p>'
-                f'<div class="meta"><span>{E(it["source"])}</span><span>{nice_date(it["date"])}</span>{conn}</div></article>')
+        au = self.authors(it, 2)
+        links = f'<span>{n} link{"s" if n != 1 else ""}</span>' if n else ""
+        return (f'<article class="card" data-topic="{E(it["topic"])}" data-read-id="{it["id"]}">'
+                f'<div class="head">{self.chip(it["topic"]) if show_topic else ""}{self.ev_badge(it, True)}'
+                f'<button class="star" data-id="{it["id"]}" aria-pressed="false" aria-label="Save">☆</button></div>'
+                f'<h3><a href="{self.url(it)}">{E(it["title"])}</a></h3><p>{E(clip(it["summary"], 300))}</p>'
+                f'<div class="meta"><span>{E(it["source"])}</span>{f"<span>{E(au)}</span>" if au else ""}'
+                f'<span>{tm(it["added"])}</span>{links}</div></article>')
 
-    def page(self, rel, title, body, desc="", active="", body_class="", head=""):
-        nav = [("/", "Mind"), ("/today/", "Today"), ("/days/", "Archive"), ("/topics/", "Topics"), ("/questions/", "Questions"),
-               ("/reflections/", "Reflections"), ("/observatory/", "Observatory"), ("/search/", "Search"), ("/about/", "About")]
-        links = "".join(f'<a href="{h}"{" class=on" if h == active else ""}>{n}</a>' for h, n in nav)
+    def page(self, rel, title, body, desc="", active="", body_class="", head="", scripts="", width="wide"):
+        links = "".join(f'<a href="{h}"{" class=on" if h == active else ""}>{n}</a>' for h, n in NAV)
         full = E(f"{title} · {self.site['title']}" if title else f"{self.site['title']} · a living map of discovery")
-        d = E(desc or self.site.get("tagline", ""))
-        footer = "" if body_class == "mind" else (
-            f'<footer><p>{E(self.site.get("tagline", ""))}</p><p>Summaries are machine-written from public sources; '
-            f'follow the source links for the originals. <a href="/feed.xml">Feed</a></p></footer>')
-        self.write(rel, f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
+        d = E(clip(desc or self.site.get("tagline", ""), 200))
+        base = self.site.get("url", "").rstrip("/")
+        canon = base + "/" + rel.replace("index.html", "") if base else ""
+        footer = (f'<footer class="site"><div class="in"><span>{E(self.site.get("tagline", ""))}</span>'
+                  f'<span>Machine-written from public sources — check the originals. <a href="/methods/">Methods</a> · <a href="/data/">Data</a> · '
+                  f'<a href="/settings/">Settings</a> · <a href="/feed.xml">Feed</a></span></div></footer>')
+        main = body if body_class == "mind" else f'<div class="{width}">{body}</div>'
+        self.write(rel, f"""<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#05070f">
+<script>{HEAD_JS}</script>
+<meta name="theme-color" content="#f6f7f9">
 <title>{full}</title><meta name="description" content="{d}">
-<meta property="og:title" content="{full}"><meta property="og:description" content="{d}">
+<meta property="og:title" content="{full}"><meta property="og:description" content="{d}"><meta property="og:type" content="website">
+{f'<link rel="canonical" href="{E(canon)}">' if canon else ''}
 <link rel="stylesheet" href="/assets/style.css"><link rel="alternate" type="application/atom+xml" href="/feed.xml" title="{E(self.site['title'])}">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%2305070f'/><circle cx='50' cy='50' r='22' fill='%233ee6ff'/></svg>">
-{head}</head><body class="{body_class}"><header class="top"><a class="brand" href="/"><span class="dot"></span>{E(self.site['title'])}</a><nav>{links}</nav></header>
-<main>{body}</main>{footer}
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%231b64be'/><g fill='white'><circle cx='9' cy='20' r='2.6'/><circle cx='15' cy='11' r='2.6'/><circle cx='23' cy='15' r='2.6'/></g></svg>">
+<script src="/assets/app.js" defer></script>{head}</head><body class="{body_class}">
+<a class="sr" href="#main">Skip to content</a>
+<header class="top"><div class="in"><a class="brand" href="/">{LOGO}{E(self.site['title'])}</a><nav class="nav" aria-label="Main">{links}</nav>
+<div class="tools"><button class="iconbtn search-btn" data-palette title="Search (⌘K or /)">{ICONS['search']}<span class="lbl">Search</span><kbd>⌘K</kbd></button>
+<a class="iconbtn" href="/saved/" title="Saved discoveries">{ICONS['star']}<span class="count" id="savedCount"></span></a>
+<button class="iconbtn" id="themeBtn" title="Toggle theme (t)">{ICONS['moon']}</button>
+<span style="position:relative"><button class="iconbtn" id="prefsBtn" aria-expanded="false" aria-controls="prefsPop" title="Display settings">{ICONS['sliders']}</button><div class="pop" id="prefsPop" hidden></div></span>
+<button class="iconbtn menu-toggle" id="menuBtn" aria-label="Menu">{ICONS['menu']}</button></div></div></header>
+<main id="main">{main}</main>{footer}{scripts}
 </body></html>""")
 
     # ── build ──────────────────────────────────────────────────
@@ -147,17 +258,25 @@ class Site:
         self.days()
         for it in self.items.values():
             self.item_page(it)
+        self.library()
         self.topic_pages()
         self.concept_pages()
+        self.cluster_pages()
         self.question_page()
         self.reflection_pages()
+        self.analysis()
         self.observatory()
+        self.methods()
+        self.data_page()
+        self.saved_page()
+        self.settings()
         self.search()
-        self.about()
         self.feed()
-        self.write("graph/index.html", '<!doctype html><meta http-equiv="refresh" content="0;url=/"><link rel="canonical" href="/">')
-        self.page("404.html", "Not found", "<h1>Lost in the corpus</h1><p>That page doesn't exist. <a href='/'>Back to the mind</a>.</p>")
-        print(f"built {len(self.items)} items, {len(self.digests)} days, {len(self.questions)} questions → {self.out}")
+        redirect = lambda to: f'<!doctype html><meta http-equiv="refresh" content="0;url={to}"><link rel="canonical" href="{to}">'
+        self.write("graph/index.html", redirect("/"))
+        self.write("about/index.html", redirect("/methods/"))
+        self.page("404.html", "Not found", '<div class="wrap"><h1>Lost in the corpus</h1><p>That page doesn\'t exist. <a href="/">Back to the map</a> or press <kbd>/</kbd> to search.</p></div>')
+        print(f"built {len(self.items)} items, {len(self.digests)} days, {len(self.questions)} questions, {len(self.clusters)} clusters → {self.out}")
 
     def counts(self):
         return {
@@ -167,9 +286,18 @@ class Site:
             "open": sum(1 for q in self.questions if q["status"] == "open"),
             "explored": sum(1 for q in self.questions if q["status"] in ("answered", "explored")),
             "last": (self.state.get("last_run") or {}).get("at", ""),
+            "clusters": len(self.clusters),
+            "sources": len({it["source"] for it in self.items.values()}),
         }
 
-    # ── the mind: home page ────────────────────────────────────
+    def stats_line(self):
+        s = self.counts()
+        last = f'<span>last cycle {tm(s["last"], "datetime")}</span>' if s["last"] else ""
+        return (f'<div class="stats"><span><b>{s["nodes"]:,}</b> discoveries</span><span><b>{s["links"]:,}</b> connections</span>'
+                f'<span><b>{s["concepts"]:,}</b> shared concepts</span><span><b>{s["clusters"]}</b> themes</span>'
+                f'<span><b>{s["open"]}</b> open questions</span><span><b>{s["explored"]}</b> explored</span>{last}</div>')
+
+    # ── the map: home page ─────────────────────────────────────
     def mind_data(self):
         items = self.by_date[:900]
         keep = {it["id"] for it in items}
@@ -178,13 +306,11 @@ class Site:
         for it in items:
             deg = sum(1 for l in it.get("links", []) if l["id"] in keep)
             nodes.append({"id": it["id"], "k": "i", "t": it["title"], "g": topics.index(it["topic"]) if it["topic"] in topics else 0,
-                          "d": it["date"], "deg": deg, "s": clip(it["summary"], 320), "w": clip(it.get("why_it_matters", ""), 220),
-                          "src": it["source"], "u": self.url(it)})
+                          "tp": it["topic"], "d": it["date"], "deg": deg, "s": clip(it["summary"], 320), "w": clip(it.get("why_it_matters", ""), 220),
+                          "src": it["source"], "u": self.url(it), "ev": (it.get("evidence") or {}).get("strength"), "au": self.authors(it, 2)})
             for l in it.get("links", []):
                 if not l.get("back") and l["id"] in keep:
-                    # older → newer, so signals flow forward in time
                     links.append({"source": l["id"], "target": it["id"], "r": l["relation"], "w": l.get("score", 0.5), "n": l.get("note", "")})
-        # Concepts shared by 2+ discoveries become bridge nodes.
         for c, its in self.concepts.items():
             its = [it for it in its if it["id"] in keep]
             if len(its) < 2:
@@ -194,7 +320,6 @@ class Site:
             nodes.append({"id": cid, "k": "c", "t": c, "n": len(its), "span": span,
                           "d": sorted(it["date"] for it in its)[1], "u": f"/concepts/{slug(c)}/"})
             links += [{"source": it["id"], "target": cid, "r": "concept"} for it in its]
-        # Questions the engine is chasing, fed by their evidence.
         for q in self.questions:
             if q["status"] not in ("open", "answered", "explored"):
                 continue
@@ -204,8 +329,8 @@ class Site:
             links += [{"source": i, "target": q["id"], "r": "evidence"} for i in q["evidence"] if i in keep]
         today = self.digests[0] if self.digests else None
         return {
-            "topics": [{"name": t["name"], "color": self.tcolor[t["id"]], "u": f"/topics/{t['id']}/"} for t in self.topics],
-            "relations": {k: {"label": v[0], "color": v[1], "meaning": v[2]} for k, v in RELATIONS.items()},
+            "topics": [{"id": t["id"], "name": t["name"], "u": f"/topics/{t['id']}/"} for t in self.topics],
+            "relations": {k: {"label": v[0], "fam": v[1], "dash": v[2], "meaning": v[3]} for k, v in RELATIONS.items()},
             "nodes": nodes, "links": links, "stats": self.counts(),
             "today": {"date": today["date"], "headline": today.get("headline", ""), "narrative": today.get("narrative", ""),
                       "items": [i for i in today["items"] if i in keep][::-1]} if today else None,
@@ -214,66 +339,81 @@ class Site:
         }
 
     def mind(self):
-        self.write("mind.json", json.dumps(self.mind_data(), ensure_ascii=False, separators=(",", ":")))
+        self.write("mind.json", jdump(self.mind_data()))
         s = self.counts()
         body = f"""
 <div id="mind" aria-label="Interactive 3D map of every discovery and how they connect"></div>
 <div class="hud" id="hud">
-  <div class="ticker mono" id="ticker">
-    <span><b>{s['nodes']}</b> discoveries</span><span><b>{s['links']}</b> synapses</span>
-    <span><b>{s['concepts']}</b> bridges</span><span><b>{s['open']}</b> open questions</span>
-    {f'<span class="live"><i></i>last cycle {nice_date(s["last"])} · {s["last"][11:16]} UTC</span>' if s['last'] else ''}
+  <div class="ticker" id="ticker">
+    <span><b>{s['nodes']:,}</b> discoveries</span><span><b>{s['links']:,}</b> connections</span>
+    <span><b>{s['concepts']}</b> shared concepts</span><span><b>{s['open']}</b> open questions</span>
+    {f'<span class="live"><i></i>last cycle {tm(s["last"], "datetime")}</span>' if s['last'] else ''}
   </div>
-  <section class="panel left glass" id="today"><button class="collapse mono" id="todayToggle" aria-expanded="true">TODAY ▾</button><div class="inner" id="todayInner"></div></section>
-  <section class="panel right glass" id="inspector" hidden></section>
+  <section class="hpanel left glass" id="today"><button class="collapse" id="todayToggle" aria-expanded="true">Today ▾</button><div class="inner" id="todayInner"></div></section>
+  <section class="hpanel right glass" id="inspector" hidden></section>
   <div class="dock glass">
-    <div class="search-wrap"><input id="find" class="mono" type="search" placeholder="Find in the mind…  ( / )" autocomplete="off"><div id="findResults" class="find-results"></div></div>
+    <div class="search-wrap"><input id="find" type="search" placeholder="Find in the map…  ( / )" autocomplete="off"><div id="findResults" class="find-results"></div></div>
     <div class="filters" id="filters"></div>
-    <div class="timeline"><button id="play" class="mono" title="Replay how the mind grew">▶ replay</button><input id="time" type="range" min="0" max="0" value="0" aria-label="Timeline"><span id="timeLabel" class="mono"></span></div>
+    <div class="timeline"><button id="play" title="Replay how the map grew">▶ Replay</button><input id="time" type="range" min="0" max="0" value="0" aria-label="Timeline"><span id="timeLabel"></span></div>
   </div>
-  <div class="legend glass mono" id="legend"></div>
+  <div class="maplegend glass" id="legend"></div>
 </div>
-<noscript><p class="nojs">The map needs JavaScript. <a href="/today/">Read today's discoveries</a>.</p></noscript>
-<script src="/assets/vendor/mind-vendor.js" defer></script><script src="/assets/mind.js" defer></script>"""
-        self.page("index.html", "", body, active="/", body_class="mind")
+<noscript><p class="nojs">The map needs JavaScript. <a href="/today/">Read today's discoveries</a> or browse the <a href="/library/">library</a>.</p></noscript>"""
+        head = ("<script>(function(){try{var p=JSON.parse(localStorage.getItem('ce.prefs'))||{};"
+                "if(p.home==='today'&&!location.search&&!sessionStorage.getItem('ce.map'))location.replace('/today/')}catch(e){}})()</script>")
+        self.page("index.html", "", body, active="/", body_class="mind", head=head,
+                  scripts='<script src="/assets/vendor/mind-vendor.js" defer></script><script src="/assets/mind.js" defer></script>')
 
     # ── reading pages ──────────────────────────────────────────
-    def stats_line(self):
-        s = self.counts()
-        return (f'<div class="stats mono"><span><b>{s["nodes"]}</b> discoveries</span><span><b>{s["links"]}</b> synapses</span>'
-                f'<span><b>{s["concepts"]}</b> bridges</span><span><b>{s["open"]}</b> open questions</span><span><b>{s["explored"]}</b> explored</span></div>')
-
     def digest_head(self, d, h="h1"):
-        return (f'<section class="digest"><div class="kicker">{nice_date(d["date"])}</div>'
+        return (f'<section class="pagehead"><div class="kicker accent">{nice_date(d["date"])}</div>'
                 f'<{h}>{E(d.get("headline") or "The day in discovery")}</{h}>'
-                f'<div class="lede">{self.paras(d.get("narrative", ""))}</div></section>')
+                f'<div class="prose lede">{self.paras(d.get("narrative", ""))}</div></section>')
+
+    def day_summary(self, items):
+        if not items:
+            return ""
+        tops = Counter(it["topic"] for it in items)
+        ev = Counter((it.get("evidence") or {}).get("strength") for it in items if it.get("evidence"))
+        nl = sum(len([l for l in it.get("links", []) if not l.get("back")]) for it in items)
+        bars = "".join(f'<i style="--c:{self.tvar(t)};flex:{n}" title="{E(self.tmap.get(t, {}).get("name", t))}: {n}"></i>' for t, n in tops.most_common())
+        evs = " · ".join(f"{ev[s]} {s}" for s in reversed(STRENGTH) if ev.get(s))
+        name = lambda t: E(self.tmap.get(t, {}).get("name", t))
+        leg = "".join(f'<span><i style="--c:{self.tvar(t)}"></i>{name(t)} {n}</span>' for t, n in tops.most_common())
+        return (f'<div class="panel pad" style="margin:1rem 0"><div class="stats" style="margin:0"><span><b>{len(items)}</b> discoveries</span>'
+                f'<span><b>{nl}</b> new connections</span><span><b>{len(tops)}</b> topics</span>{f"<span>evidence: {evs}</span>" if evs else ""}</div>'
+                f'<div class="mix" style="height:8px;margin:.7rem 0 .3rem">{bars}</div>'
+                f'<div class="legend">{leg}</div></div>')
 
     def digest_block(self, d):
         items = [self.items[i] for i in d["items"] if i in self.items][::-1]
-        return self.digest_head(d) + f'<div class="cards">{"".join(self.card(it) for it in items)}</div>'
+        return self.digest_head(d) + self.day_summary(items) + f'<div class="cards grid">{"".join(self.card(it) for it in items)}</div>'
 
     def today(self):
         if self.digests:
-            body = self.stats_line() + self.digest_block(self.digests[0]) + '<p class="center"><a class="btn" href="/">Explore the mind →</a></p>'
+            nav = f'<p class="actions"><a class="btn" href="/">Explore the map</a><a class="btn ghost" href="/days/">All days</a><a class="btn ghost" href="/library/">Library</a></p>'
+            body = self.stats_line() + self.digest_block(self.digests[0]) + nav
         else:
-            body = '<section class="digest"><h1>Warming up</h1><p>The engine hasn\'t published its first discoveries yet. Check back in a few hours.</p></section>'
+            body = '<section class="pagehead"><h1>Warming up</h1><p>The engine hasn\'t published its first discoveries yet. Check back in a few hours.</p></section>'
         self.page("today/index.html", "Today", body, active="/today/")
 
     def days(self):
-        rows = "".join(f'<li><a href="/days/{d["date"]}/"><span class="mono">{nice_date(d["date"])}</span> {E(d.get("headline", ""))}</a> '
-                       f'<span class="muted">{len(d["items"])} finds</span></li>' for d in self.digests)
-        self.page("days/index.html", "Archive", f'<div class="kicker">Archive</div><h1>Every day so far</h1><ul class="days">{rows or "<li>Nothing yet.</li>"}</ul>', active="/days/")
+        rows = "".join(f'<li><span class="d">{nice_date(d["date"])}</span><a href="/days/{d["date"]}/">{E(d.get("headline", ""))}</a> '
+                       f'<span class="muted small" style="margin-left:auto">{len(d["items"])} finds</span></li>' for d in self.digests)
+        self.page("days/index.html", "Archive", f'<div class="wrap"><div class="pagehead"><div class="kicker">Archive</div><h1>Every day so far</h1></div>'
+                  f'<ul class="days">{rows or "<li>Nothing yet.</li>"}</ul></div>', active="/today/")
         for i, d in enumerate(self.digests):
             nav = '<nav class="pager">'
             if i + 1 < len(self.digests):
                 nav += f'<a href="/days/{self.digests[i + 1]["date"]}/">← {nice_date(self.digests[i + 1]["date"])}</a>'
+            nav += '<span></span>'
             if i > 0:
                 nav += f'<a href="/days/{self.digests[i - 1]["date"]}/">{nice_date(self.digests[i - 1]["date"])} →</a>'
             self.page(f"days/{d['date']}/index.html", d.get("headline") or d["date"], self.digest_block(d) + nav + "</nav>",
-                      desc=(d.get("narrative") or "")[:200], active="/days/")
+                      desc=(d.get("narrative") or "")[:200], active="/today/")
 
+    # ── dossier ────────────────────────────────────────────────
     def constellation(self, it):
-        """A static SVG of one discovery's neighbourhood: relations, questions and concepts."""
         W, H, cx, cy = 720, 340, 360, 170
         sat = []
         for l in sorted(it.get("links", []), key=lambda l: -l.get("score", 0))[:8]:
@@ -288,159 +428,621 @@ class Site:
                 sat.append(("c", c, "concept"))
         if not sat:
             return ""
-        col = self.tcolor.get(it["topic"], "#3ee6ff")
-        parts = [f'<svg class="constellation" viewBox="0 0 {W} {H}" role="img" aria-label="Connections of this discovery">',
-                 '<defs><radialGradient id="glow"><stop offset="0" stop-color="#fff" stop-opacity=".9"/>'
-                 '<stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>']
+        parts = [f'<svg class="constellation" viewBox="0 0 {W} {H}" role="img" aria-label="Connections of this discovery">']
         n = len(sat)
         nodes_svg = []
         for k, (kind, obj, rel) in enumerate(sat):
             a = -math.pi / 2 + 2 * math.pi * k / n + (0.3 if n % 2 == 0 else 0)
             x, y = cx + math.cos(a) * 270, cy + math.sin(a) * 125
+            ly = y + (24 if y >= cy else -16)
             if kind == "i":
-                c = RELATIONS.get(rel, RELATIONS["context"])[1]
-                label, href, tc = clip(obj["title"], 34), self.url(obj), self.tcolor.get(obj["topic"], "#fff")
-                dash = ' stroke-dasharray="5 4"' if rel == "contradicts" else ""
+                label, fam, dash, _ = RELATIONS.get(rel, RELATIONS["context"])
+                da = {"dash": ' stroke-dasharray="7 5"', "dot": ' stroke-dasharray="1.5 4" stroke-linecap="round"'}.get(dash, "")
                 mx, my = (cx + x) / 2, (cy + y) / 2
-                if rel == "analogy":  # analogies arc - a leap between fields
+                if rel == "analogy":
                     qx, qy = mx + (y - cy) * 0.35, my - (x - cx) * 0.35
-                    parts.append(f'<path d="M{cx},{cy} Q{qx:.0f},{qy:.0f} {x:.0f},{y:.0f}" stroke="{c}" fill="none" stroke-width="1.6" opacity=".85"/>')
+                    parts.append(f'<path d="M{cx},{cy} Q{qx:.0f},{qy:.0f} {x:.0f},{y:.0f}" style="stroke:var(--r-{fam})" fill="none" stroke-width="2"{da}/>')
                     mx, my = (cx + 2 * qx + x) / 4, (cy + 2 * qy + y) / 4
                 else:
-                    parts.append(f'<line x1="{cx}" y1="{cy}" x2="{x:.0f}" y2="{y:.0f}" stroke="{c}" stroke-width="1.6" opacity=".85"{dash}/>')
-                parts.append(f'<text x="{mx:.0f}" y="{my - 5:.0f}" class="rl" fill="{c}" text-anchor="middle">{E(RELATIONS.get(rel, ("", ""))[0])}</text>')
-                nodes_svg.append(f'<a href="{href}"><circle cx="{x:.0f}" cy="{y:.0f}" r="14" fill="url(#glow)" opacity=".25"/>'
-                                 f'<circle cx="{x:.0f}" cy="{y:.0f}" r="6" fill="{tc}"/>'
-                                 f'<text x="{x:.0f}" y="{y + (22 if y >= cy else -14):.0f}" text-anchor="middle" class="nl">{E(label)}</text></a>')
+                    parts.append(f'<line x1="{cx}" y1="{cy}" x2="{x:.0f}" y2="{y:.0f}" style="stroke:var(--r-{fam})" stroke-width="2"{da}/>')
+                parts.append(f'<text x="{mx:.0f}" y="{my - 6:.0f}" class="rl" text-anchor="middle">{E(label)}</text>')
+                nodes_svg.append(f'<a href="{self.url(obj)}"><circle cx="{x:.0f}" cy="{y:.0f}" r="8" style="fill:{self.tvar(obj["topic"])};stroke:var(--surface)" stroke-width="2.5"/>'
+                                 f'<text x="{x:.0f}" y="{ly:.0f}" text-anchor="middle" class="nl">{E(clip(obj["title"], 36))}</text><title>{E(obj["title"])}</title></a>')
             elif kind == "q":
-                parts.append(f'<line x1="{cx}" y1="{cy}" x2="{x:.0f}" y2="{y:.0f}" stroke="#ffd166" stroke-width="1.2" stroke-dasharray="2 5" opacity=".9"/>')
-                nodes_svg.append(f'<a href="/questions/#{obj["id"]}"><path d="M{x:.0f},{y - 9:.0f} L{x + 9:.0f},{y:.0f} L{x:.0f},{y + 9:.0f} L{x - 9:.0f},{y:.0f}Z" fill="none" stroke="#ffd166" stroke-width="1.5"/>'
-                                 f'<text x="{x:.0f}" y="{y + (24 if y >= cy else -16):.0f}" text-anchor="middle" class="nl q">{E(clip(obj["text"], 38))}</text></a>')
+                parts.append(f'<line x1="{cx}" y1="{cy}" x2="{x:.0f}" y2="{y:.0f}" style="stroke:var(--gold-mark)" stroke-width="1.5" stroke-dasharray="2 5"/>')
+                nodes_svg.append(f'<a href="/questions/#{obj["id"]}"><path d="M{x:.0f},{y - 10:.0f} L{x + 10:.0f},{y:.0f} L{x:.0f},{y + 10:.0f} L{x - 10:.0f},{y:.0f}Z" style="fill:var(--surface);stroke:var(--gold-mark)" stroke-width="2"/>'
+                                 f'<text x="{x:.0f}" y="{ly + 2:.0f}" text-anchor="middle" class="nl q">{E(clip(obj["text"], 40))}</text></a>')
             else:
-                parts.append(f'<line x1="{cx}" y1="{cy}" x2="{x:.0f}" y2="{y:.0f}" stroke="#8aa0c0" stroke-width="1" opacity=".35"/>')
-                nodes_svg.append(f'<a href="/concepts/{slug(obj)}/"><path d="M{x:.0f},{y - 7:.0f} L{x + 6:.0f},{y:.0f} L{x:.0f},{y + 7:.0f} L{x - 6:.0f},{y:.0f}Z" fill="none" stroke="#cfe3ff" stroke-width="1.2"/>'
-                                 f'<text x="{x:.0f}" y="{y + (22 if y >= cy else -14):.0f}" text-anchor="middle" class="nl c">{E(obj)}</text></a>')
+                parts.append(f'<line x1="{cx}" y1="{cy}" x2="{x:.0f}" y2="{y:.0f}" style="stroke:var(--line-2)" stroke-width="1"/>')
+                nodes_svg.append(f'<a href="/concepts/{slug(obj)}/"><rect x="{x - 6:.0f}" y="{y - 6:.0f}" width="12" height="12" transform="rotate(45 {x:.0f} {y:.0f})" style="fill:var(--surface);stroke:var(--ink-3)" stroke-width="1.5"/>'
+                                 f'<text x="{x:.0f}" y="{ly:.0f}" text-anchor="middle" class="nl c">{E(obj)}</text></a>')
         parts += nodes_svg
-        parts.append(f'<circle cx="{cx}" cy="{cy}" r="34" fill="{col}" opacity=".12"/><circle cx="{cx}" cy="{cy}" r="20" fill="url(#glow)" opacity=".5"/>'
-                     f'<circle cx="{cx}" cy="{cy}" r="11" fill="{col}"/></svg>')
+        parts.append(f'<circle cx="{cx}" cy="{cy}" r="24" style="fill:{self.tvar(it["topic"])}" opacity=".16"/>'
+                     f'<circle cx="{cx}" cy="{cy}" r="13" style="fill:{self.tvar(it["topic"])};stroke:var(--surface)" stroke-width="3"/></svg>')
         return "".join(parts)
 
+    def citations(self, it):
+        b = it.get("biblio") or {}
+        authors = b.get("authors") or []
+        pub = parse_date(it.get("published")) or parse_date(it.get("date"))
+        year = pub.year if pub else ""
+        title = it.get("original_title") or it["title"]
+        last = lambda a: a.split()[-1] if a.split() else a
+        key = re.sub(r"[^A-Za-z]", "", last(authors[0]) if authors else it["source"])[:20].lower() + str(year) + re.sub(r"[^a-z]", "", title.lower().split()[0] if title.split() else "x")
+        url = it["url"]
+        bib = [f"@{'article' if b.get('journal_ref') else 'misc'}{{{key},", f"  title = {{{title}}},"]
+        if authors:
+            bib.append(f"  author = {{{' and '.join(authors)}}},")
+        if year:
+            bib.append(f"  year = {{{year}}},")
+        if b.get("arxiv_id"):
+            bib += [f"  eprint = {{{b['arxiv_id']}}},", "  archivePrefix = {arXiv},"]
+            if b.get("primary_category"):
+                bib.append(f"  primaryClass = {{{b['primary_category']}}},")
+        if b.get("journal_ref"):
+            bib.append(f"  journal = {{{b['journal_ref']}}},")
+        if b.get("doi"):
+            bib.append(f"  doi = {{{b['doi']}}},")
+        bib.append(f"  url = {{{url}}}\n}}")
+
+        def apa_name(a):
+            p = a.split()
+            return f"{p[-1]}, {' '.join(x[0] + '.' for x in p[:-1])}" if len(p) > 1 else a
+        au = ", ".join(apa_name(a) for a in authors[:19]) if authors else it["source"]
+        ident = f" arXiv:{b['arxiv_id']}." if b.get("arxiv_id") else ""
+        doi = f" https://doi.org/{b['doi']}" if b.get("doi") else f" {url}"
+        apa = f"{au} ({year or 'n.d.'}). {title}.{ident}{doi}"
+        base = self.site.get("url", "").rstrip("/")
+        note = f"{self.site['title']} ({datetime.now(timezone.utc).year}). {it['title']} [Machine-written research note]. {base}{self.url(it)}"
+        return {"BibTeX": "\n".join(bib), "APA": apa, "This note": note}
+
     def item_page(self, it):
-        col = self.tcolor.get(it["topic"], "#3ee6ff")
+        b = it.get("biblio") or {}
+        ev = it.get("evidence") or {}
+        au = b.get("authors") or []
         conns = ""
         for l in sorted(it.get("links", []), key=lambda l: -l.get("score", 0)):
             o = self.items.get(l["id"])
             if o:
-                label, c, meaning = RELATIONS.get(l["relation"], RELATIONS["context"])
-                conns += (f'<li style="--r:{c}"><span class="rel mono" title="{E(meaning)}">{E(label)}</span><div><a href="{self.url(o)}">{E(o["title"])}</a>'
-                          f'<div class="note">{E(l["note"])}</div></div></li>')
-        claims = "".join(f"<li>{E(c)}</li>" for c in it.get("key_claims", []))
-        concepts = " ".join(f'<a class="tag" href="/concepts/{slug(c)}/">{E(c)}</a>' for c in it.get("concepts", []))
-        qs = "".join(f"<li>{E(q)}</li>" for q in it.get("questions", []))
+                sc = l.get("score") or 0
+                conns += (f'<li>{self.rel_mark(l["relation"])}<div><a href="{self.url(o)}">{E(o["title"])}</a> {self.chip(o["topic"])}'
+                          f'<p class="note">{E(l["note"])}</p></div><span class="xs muted nowrap" title="Cosine similarity of the two embeddings">'
+                          f'<span class="simbar"><i style="width:{max(0, min(1, sc)) * 100:.0f}%"></i></span>{sc:.2f}</span></li>')
+        linked = {l["id"] for l in it.get("links", [])}
+        nb = [(self.items[i], s) for i, s in (self.A.get("neighbours") or {}).get(it["id"], []) if i in self.items]
+        nbrows = "".join(f'<tr data-topic="{E(o["topic"])}"><td><a class="t" href="{self.url(o)}">{E(o["title"])}</a></td><td>{self.chip(o["topic"])}</td>'
+                         f'<td class="n" data-v="{s}"><span class="simbar"><i style="width:{max(0, s) * 100:.0f}%"></i></span>{s:.3f}</td>'
+                         f'<td>{"linked" if o["id"] in linked else ""}</td></tr>' for o, s in nb)
+        li = lambda xs: "".join(f"<li>{E(x)}</li>" for x in xs)
+        tags = lambda xs, pre: " ".join(f'<a class="tag" href="/{pre}/{slug(c)}/">{E(c)}</a>' if pre else f'<span class="tag">{E(c)}</span>' for c in xs)
         chasing = "".join(f'<li><a href="/questions/#{qid}">{E(self.qmap[qid]["text"])}</a></li>' for qid in it.get("answers", []) if qid in self.qmap)
         via = it.get("found_via") or {}
-        via_txt = ""
         if via.get("question") in self.qmap:
-            via_txt = f'Found while chasing: <a href="/questions/#{via["question"]}">{E(self.qmap[via["question"]]["text"])}</a>'
+            via_txt = f'chasing the question <a href="/questions/#{via["question"]}">{E(self.qmap[via["question"]]["text"])}</a>'
+        elif via.get("query", "").startswith("http"):
+            via_txt = f'watching the feed <code>{E(via["query"])}</code>'
         elif via.get("query"):
-            via_txt = f'Found by searching “{E(via["query"])}”'
-        disc = f' <a class="btn ghost" href="{E(it["discussion"])}" rel="nofollow noopener">Discussion</a>' if it.get("discussion") else ""
-        body = f"""<article class="item" style="--c:{col}">{self.chip(it['topic'])}
-<h1>{E(it['title'])}</h1>
-<div class="meta mono"><span>{E(it['source'])}</span>{'<span>published ' + E(it['published']) + '</span>' if it.get('published') else ''}<span>added {nice_date(it['date'])}</span></div>
-<p class="summary">{E(it['summary'])}</p>
-{f'<p class="why"><b>Why it matters</b> {E(it["why_it_matters"])}</p>' if it.get('why_it_matters') else ''}
-<p class="actions"><a class="btn" href="{E(it['url'])}" rel="nofollow noopener">Read the source ↗</a>{disc} <a class="btn ghost" href="/?focus={it['id']}">View in the mind ◎</a></p>
-{f'<h2>Constellation</h2><div class="figure glass">{self.constellation(it)}</div>' if self.constellation(it) else ''}
-{f'<h2>Connections</h2><ul class="conns">{conns}</ul>' if conns else ''}
-{f'<h2>Key claims</h2><ul class="claims">{claims}</ul>' if claims else ''}
-{f'<h2>Open questions it raises</h2><ul>{qs}</ul>' if qs else ''}
-{f'<h2>Evidence for</h2><ul>{chasing}</ul>' if chasing else ''}
-{f'<h2>Concepts</h2><p class="tags">{concepts}</p>' if concepts else ''}
-<p class="muted small">{via_txt}</p></article>"""
-        self.page(f"d/{it['slug']}/index.html", it["title"], body, desc=it["summary"][:200])
+            via_txt = f'searching “{E(via["query"])}”'
+        else:
+            via_txt = "—"
+        cl = self.cmap.get(self.item_cluster.get(it["id"], ""))
+        val = self.values.get(it["id"])
+        val = val.get("value") if isinstance(val, dict) else val
+        g = self.graph
+        pr_rank = ""
+        if g.get("pagerank", {}).get(it["id"]):
+            order = sorted(g["pagerank"], key=lambda k: -g["pagerank"][k])
+            pr_rank = f"#{order.index(it['id']) + 1} of {len(self.items)}"
+        cites = self.citations(it)
+        cite_json = json.dumps(cites, ensure_ascii=False).replace("</", "<\\/")
+        biblio_bits = []
+        if b.get("arxiv_id"):
+            biblio_bits.append(f'<span>arXiv:<a href="https://arxiv.org/abs/{E(b["arxiv_id"])}" rel="external nofollow noopener">{E(b["arxiv_id"])}</a></span>')
+        if b.get("primary_category") or b.get("categories"):
+            biblio_bits.append(f'<span>{E(", ".join(b.get("categories") or [b.get("primary_category")]))}</span>')
+        if it.get("published"):
+            pd = parse_date(it["published"])
+            biblio_bits.append(f'<span>published {tm(pd.isoformat()) if pd else E(it["published"])}</span>')
+        if b.get("doi"):
+            biblio_bits.append(f'<span>DOI <a href="https://doi.org/{E(b["doi"])}" rel="external nofollow noopener">{E(b["doi"])}</a></span>')
+        if b.get("journal_ref"):
+            biblio_bits.append(f'<span>{E(b["journal_ref"])}</span>')
+        if b.get("comment"):
+            biblio_bits.append(f'<span>{E(b["comment"])}</span>')
+        if b.get("points") is not None:
+            biblio_bits.append(f'<span>{b["points"]} points · {b.get("comments", 0)} comments on HN</span>')
+        pdf = f'<a class="btn ghost" href="{E(b["pdf"])}" rel="external nofollow noopener">PDF ↗</a>' if b.get("pdf") else ""
+        disc = f'<a class="btn ghost" href="{E(it["discussion"])}" rel="external nofollow noopener">Discussion ↗</a>' if it.get("discussion") else ""
+        sec = []  # (anchor, title, html)
+        if it.get("eli5"):
+            sec.append(("plain", "In plain words", f'<div class="callout eli5"><p>{E(it["eli5"])}</p></div>'))
+        if it.get("why_it_matters"):
+            sec.append(("why", "Why it matters", f'<div class="prose"><p>{E(it["why_it_matters"])}</p></div>'))
+        if it.get("research_question") or it.get("method"):
+            rq = f'<p><b>Question.</b> {E(it["research_question"])}</p>' if it.get("research_question") else ""
+            me = f'<p><b>Method.</b> {E(it["method"])}</p>' if it.get("method") else ""
+            sec.append(("design", "Question & method", f'<div class="prose">{rq}{me}</div>'))
+        if it.get("findings"):
+            sec.append(("findings", "Findings", f'<ol class="findings">{li(it["findings"])}</ol>'))
+        if ev.get("strength") or it.get("limitations"):
+            rub = STRENGTH_HELP.get(ev.get("strength"), "")
+            h = f'<p>{self.ev_badge(it)} {self.nov_badge(it)}</p>'
+            if ev.get("rationale"):
+                h += f'<p class="prose"><b>Evidence.</b> {E(ev["rationale"])} <span class="muted">{E(rub)}</span></p>'
+            if it.get("novelty_rationale"):
+                h += f'<p class="prose"><b>Novelty.</b> {E(it["novelty_rationale"])}</p>'
+            if it.get("limitations"):
+                h += f'<p><b>Limitations</b></p><ul class="plain">{li(it["limitations"])}</ul>'
+            sec.append(("appraisal", "Appraisal", h))
+        if it.get("key_claims"):
+            sec.append(("claims", "Key claims", f'<ul class="plain">{li(it["key_claims"])}</ul>'))
+        if it.get("abstract"):
+            sec.append(("abstract", "Source abstract", f'<details><summary class="small muted">Show the original abstract (arXiv metadata)</summary><p class="abstract">{E(it["abstract"])}</p></details>'))
+        cons = self.constellation(it)
+        if cons:
+            sec.append(("constellation", "Constellation", f'<div class="figure">{cons}</div><p class="note">Line colour = relation family (blue agreement, orange tension, teal cross-field, grey context); dashes and dots separate members of a family. Gold diamonds are questions this feeds; outlined squares are concepts.</p>'))
+        if conns:
+            sec.append(("connections", "Connections", f'<p class="note">Specific relationships the engine found and described between this and other discoveries.</p><ul class="conns">{conns}</ul>'))
+        if nbrows:
+            sec.append(("neighbours", "Semantic neighbours", f'<p class="note">The closest discoveries by meaning (cosine similarity of text embeddings), whether or not a relationship was written down.</p>'
+                                                            f'<div class="tw"><table class="sortable"><thead><tr><th data-sort="text">Discovery</th><th>Topic</th><th class="n" data-sort="num">Similarity</th><th></th></tr></thead><tbody>{nbrows}</tbody></table></div>'))
+        if it.get("questions"):
+            sec.append(("raises", "Open questions it raises", f'<ul class="plain">{li(it["questions"])}</ul>'))
+        if chasing:
+            sec.append(("evidence-for", "Evidence for", f'<ul class="plain">{chasing}</ul>'))
+        tagbits = ""
+        if it.get("concepts"):
+            tagbits += f'<p><span class="small muted">Concepts</span><br>{tags(it["concepts"], "concepts")}</p>'
+        if it.get("techniques"):
+            tagbits += f'<p><span class="small muted">Techniques</span><br>{tags(it["techniques"], "")}</p>'
+        if it.get("fields"):
+            tagbits += f'<p><span class="small muted">Fields</span><br>{tags(it["fields"], "")}</p>'
+        if tagbits:
+            sec.append(("tags", "Concepts & fields", f'<div class="tags">{tagbits}</div>'))
+        prov = [("Found by", via_txt), ("Source", E(it["source"])), ("Added", tm(it["added"], "datetime"))]
+        if it.get("triage_score") is not None:
+            prov.append(("Triage score", f'{it["triage_score"]:.0f}/10{" · " + E(it["triage_reason"]) if it.get("triage_reason") else ""}'))
+        if it.get("taste_p") is not None:
+            prov.append(("Learned-taste score", f'{it["taste_p"]:.2f}'))
+        if it.get("novelty") is not None:
+            prov.append(("Distance from corpus", f'{it["novelty"]:.3f} <span class="muted">(1 − similarity to nearest earlier item)</span>'))
+        if val is not None:
+            prov.append(("Value so far", f'{val:.2f} <span class="muted">(links, bridges, evidence, answers, novelty)</span>'))
+        if it.get("understand_model"):
+            prov.append(("Written by", f'<code>{E(it["understand_model"])}</code>'))
+        if it.get("embed_model"):
+            prov.append(("Embedded with", f'<code>{E(it["embed_model"])}</code>'))
+        if it.get("deepened"):
+            prov.append(("Re-read", tm(it["deepened"])))
+        prov.append(("Record", f'<a href="/data/items/{it["id"]}.json">JSON</a> · schema v{it.get("schema", 1)}'))
+        sec.append(("provenance", "Provenance", '<dl class="facts">' + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in prov) + "</dl>"))
 
+        toc = "".join(f'<a href="#{a}">{E(t)}</a>' for a, t, _ in sec)
+        body_secs = "".join(f'<section id="{a}"><h2>{E(t)}</h2>{h}</section>' for a, t, h in sec)
+        facts = [("Topic", self.chip(it["topic"])), ("Evidence", self.ev_badge(it) or "—"), ("Novelty", self.nov_badge(it) or "—"),
+                 ("Kind", E(it.get("kind", ""))), ("Links", str(len(it.get("links", []))))]
+        if cl:
+            facts.append(("Theme", f'<a href="/clusters/{cl["id"]}/">{E(cl["label"])}</a>'))
+        if pr_rank:
+            facts.append(("Centrality", f'{pr_rank} <span class="muted">PageRank</span>'))
+        aside = (f'<div class="panel pad"><dl class="facts">{"".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in facts)}</dl></div>'
+                 f'<nav class="panel pad toc" aria-label="On this page"><div class="kicker">On this page</div>{toc}</nav>')
+        byline = f'<p class="byline">{E(", ".join(au[:8]) + (f" and {len(au) - 8} more" if len(au) > 8 else ""))}</p>' if au else ""
+        body = f"""<div class="split"><article class="dossier keep" data-id="{it['id']}" data-topic="{E(it['topic'])}">
+<div class="crumbs"><a href="/library/">Library</a> / <a href="/topics/{E(it['topic'])}/">{E(self.tmap.get(it['topic'], {}).get('name', it['topic']))}</a></div>
+<h1>{E(it['title'])}</h1>
+{f'<p class="muted small" style="margin-top:-.4rem">Original title: {E(it["original_title"])}</p>' if it.get('original_title') and it['original_title'].strip().lower() != it['title'].strip().lower() else ''}
+{byline}<div class="biblio">{"".join(biblio_bits)}</div>
+<p class="actions"><a class="btn" href="{E(it['url'])}" rel="external nofollow noopener">Read the source ↗</a>{pdf}{disc}
+<button class="btn ghost" data-cite-open>Cite</button><button class="btn ghost star" data-id="{it['id']}" aria-pressed="false" style="font-size:.86rem">☆</button>
+<a class="btn ghost" href="/?focus={it['id']}">View in map</a></p>
+<p class="summary">{E(it['summary'])}</p>
+{body_secs}
+</article><aside>{aside}</aside></div>
+<script type="application/json" id="cite-data">{cite_json}</script>"""
+        self.page(f"d/{it['slug']}/index.html", it["title"], body, desc=it["summary"][:200], active="/library/")
+
+    # ── library ────────────────────────────────────────────────
+    def lib_row(self, it):
+        b = it.get("biblio") or {}
+        val = self.values.get(it["id"])
+        val = val.get("value") if isinstance(val, dict) else val
+        cl = self.item_cluster.get(it["id"])
+        pd = parse_date(it.get("published"))
+        return {
+            "id": it["id"], "t": it["title"], "u": self.url(it), "tp": it["topic"], "src": it["source"],
+            "au": (b.get("authors") or [])[:6], "nau": len(b.get("authors") or []), "pub": pd.isoformat() if pd else "", "add": it["added"],
+            "ev": (it.get("evidence") or {}).get("strength") or "", "et": (it.get("evidence") or {}).get("type") or "",
+            "nov": it.get("novelty_level") or "", "k": it.get("kind", ""), "l": len(it.get("links", [])),
+            "v": round(val, 3) if isinstance(val, (int, float)) else None, "d": it.get("novelty"),
+            "cl": cl, "s": clip(it["summary"], 260), "c": it.get("concepts", [])[:6], "f": it.get("fields", []),
+            "ax": b.get("arxiv_id"), "doi": b.get("doi"), "pr": (self.graph.get("pagerank") or {}).get(it["id"]),
+        }
+
+    def library(self):
+        rows = [self.lib_row(it) for it in self.by_date]
+        self.write("library.json", jdump({
+            "topics": [{"id": t["id"], "name": t["name"], "g": i} for i, t in enumerate(self.topics)],
+            "clusters": {c["id"]: c["label"] for c in self.clusters}, "rows": rows}))
+        noscript = "".join(f'<li><a href="{r["u"]}">{E(r["t"])}</a></li>' for r in rows[:200])
+        body = f"""<div class="pagehead"><div class="kicker">Library</div><h1>Every discovery</h1>
+<p class="lede">The full corpus as a research table. Filter, sort, and export to CSV or BibTeX. Your filters stay in the address bar, so you can share or bookmark a view.</p></div>
+{self.stats_line()}
+<div id="lib" data-managed></div>
+<noscript><ul>{noscript}</ul></noscript>"""
+        self.page("library/index.html", "Library", body, active="/library/", scripts='<script src="/assets/library.js" defer></script>')
+
+    # ── topics, concepts, clusters ─────────────────────────────
     def topic_pages(self):
         rows = ""
+        weeks = sorted({week(it["date"]) for it in self.items.values()})
+        arms = (self.bandit.get("arms") or {}).values()
         for t in self.topics:
             its = [it for it in self.by_date if it["topic"] == t["id"]]
-            cc = Counter(c for it in its for c in it.get("concepts", [])).most_common(14)
-            tags = " ".join(f'<a class="tag" href="/concepts/{slug(c)}/">{E(c)}</a>' for c, _ in cc)
-            rows += (f'<article class="card topic" style="--c:{self.tcolor[t["id"]]}"><h3><a href="/topics/{t["id"]}/">{E(t["name"])}</a></h3>'
-                     f'<p>{E(t["description"])}</p><div class="meta mono"><span>{len(its)} discoveries</span></div></article>')
-            self.page(f"topics/{t['id']}/index.html", t["name"],
-                      f'<div class="kicker" style="color:{self.tcolor[t["id"]]}">Topic</div><h1>{E(t["name"])}</h1><p class="tagline">{E(t["description"])}</p>'
-                      f'<p class="tags">{tags}</p><div class="cards">{"".join(self.card(it, False) for it in its) or "<p>Nothing yet.</p>"}</div>',
-                      desc=t["description"], active="/topics/")
+            per = Counter(week(it["date"]) for it in its)
+            spark = [per.get(w, 0) for w in weeks]
+            rows += (f'<article class="card" data-topic="{E(t["id"])}"><div class="head">{self.chip(t["id"])}</div>'
+                     f'<h3><a href="/topics/{t["id"]}/">{E(t["name"])}</a></h3><p>{E(t["description"])}</p>'
+                     f'<div class="meta"><span><b>{len(its)}</b> discoveries</span><span>{sum(len(it.get("links", [])) for it in its)} link ends</span></div>'
+                     f'<div data-spark="{",".join(map(str, spark))}" style="--c:{self.tvar(t["id"])}"></div></article>')
+            # Per-topic page
+            cc = Counter(c for it in its for c in it.get("concepts", [])).most_common(16)
+            ev = Counter((it.get("evidence") or {}).get("strength") for it in its)
+            srcs = Counter(it["source"] for it in its).most_common(8)
+            cross = Counter()
+            for it in its:
+                for l in it.get("links", []):
+                    o = self.items.get(l["id"])
+                    if o:
+                        cross[o["topic"]] += 1
+            ctab = "".join(f'<tr><td>{self.chip(k)}</td><td class="n">{v}</td></tr>' for k, v in cross.most_common())
+            top_conn = sorted(its, key=lambda it: -len(it.get("links", [])))[:8]
+            tarms = sorted((a for a in arms if a.get("topic") == t["id"]), key=lambda a: -(a.get("value") or 0))
+            arm_rows = "".join(f'<tr><td>{E(a["query"])}{" <span class=badge>learned</span>" if a.get("origin") == "learned" else ""}</td><td class="n">{a["pulls"]}</td>'
+                               f'<td class="n" data-v="{a.get("value") or 0}">{(a.get("value") or 0):.2f}</td><td>{E(a.get("status", ""))}</td></tr>' for a in tarms)
+            tclusters = sorted((c for c in self.clusters if c["topics"].get(t["id"])), key=lambda c: -c["topics"][t["id"]])[:8]
+            data = {"weeks": weeks, "counts": spark, "ev": [ev.get(s, 0) for s in STRENGTH], "g": self.tidx[t["id"]],
+                    "concepts": [[c, n] for c, n in cc], "sources": srcs}
+            body = f"""<div class="pagehead"><div class="crumbs"><a href="/topics/">Topics</a></div><h1>{E(t['name'])}</h1><p class="lede">{E(t['description'])}</p>
+<div class="stats"><span><b>{len(its)}</b> discoveries</span><span><b>{len(cc)}</b>+ concepts</span><span><b>{sum(cross.values())}</b> link ends</span><span><b>{len(tarms)}</b> search queries</span></div>
+<p class="actions"><a class="btn" href="/library/?topic={E(t['id'])}">Open in Library</a><a class="btn ghost" href="/analysis/#atlas">See on the atlas</a></p></div>
+<div class="cols2"><section><h2>Discoveries per week</h2><div class="chart" id="tw"></div></section>
+<section><h2>Evidence strength</h2><div class="chart" id="tev"></div></section>
+<section><h2>Top concepts</h2><div class="chart" id="tcc"></div></section>
+<section><h2>Sources</h2><div class="chart" id="tsrc"></div></section></div>
+<div class="cols2"><section><h2>Connections to other topics</h2><p class="note">Where this topic's links lead.</p><div class="tw"><table><thead><tr><th>Topic</th><th class="n">Links</th></tr></thead><tbody>{ctab or '<tr><td colspan=2 class=muted>None yet</td></tr>'}</tbody></table></div></section>
+<section><h2>Themes</h2><p class="note">Clusters of meaning that include this topic.</p><ul class="rows">{"".join(f'<li><span class="grow"><a href="/clusters/{c["id"]}/">{E(c["label"])}</a></span><span class="side">{c["topics"][t["id"]]} of {c["size"]}</span></li>' for c in tclusters) or '<li class=muted>Themes appear once the corpus is large enough.</li>'}</ul></section></div>
+<section class="block"><h2>How the engine searches here</h2><p class="note">Each query is a bandit arm; value is the average worth of what it found (0–1).</p>
+<div class="tw"><table class="sortable"><thead><tr><th data-sort="text">Query</th><th class="n" data-sort="num">Searches</th><th class="n" data-sort="num">Value</th><th>Status</th></tr></thead><tbody>{arm_rows or '<tr><td colspan=4 class=muted>No searches yet</td></tr>'}</tbody></table></div></section>
+<section class="block"><h2>Most connected</h2><div class="cards grid">{"".join(self.card(it, False) for it in top_conn)}</div>
+<p><a href="/library/?topic={E(t['id'])}">All {len(its)} discoveries in this topic →</a></p></section>
+<script type="application/json" id="tdata">{jdump(data)}</script>"""
+            self.page(f"topics/{t['id']}/index.html", t["name"], body, desc=t["description"], active="/topics/",
+                      head='<script src="/assets/charts.js" defer></script>', scripts='<script src="/assets/pages.js" defer></script>')
         top = sorted(self.concepts.items(), key=lambda kv: -len(kv[1]))
-        cloud = " ".join(f'<a class="tag" href="/concepts/{slug(c)}/">{E(c)} <span>{len(v)}</span></a>' for c, v in top if len(v) >= 2)
-        self.page("topics/index.html", "Topics", f'<div class="kicker">Territories</div><h1>Topics</h1><div class="cards grid">{rows}</div>'
-                  f'<h2 class="section">Bridges: concepts shared across discoveries</h2><p class="tags">{cloud or "<span class=muted>Bridges appear once two discoveries share a concept.</span>"}</p>',
-                  active="/topics/")
+        cloud = " ".join(f'<a class="tag" href="/concepts/{slug(c)}/">{E(c)}<b>{len(v)}</b></a>' for c, v in top if len(v) >= 2)
+        self.page("topics/index.html", "Topics", f'<div class="pagehead"><div class="kicker">Territories</div><h1>Topics</h1>'
+                  f'<p class="lede">The seed territories the engine explores, and the concepts that bridge them.</p></div><div class="cards grid">{rows}</div>'
+                  f'<section class="block"><div class="sechead"><h2>Shared concepts</h2><a href="/concepts/">All concepts →</a></div>'
+                  f'<p class="note">Concepts that appear in two or more discoveries.</p><p class="tags">{cloud or "<span class=muted>Appear once two discoveries share a concept.</span>"}</p></section>',
+                  active="/topics/", head='<script src="/assets/charts.js" defer></script>', scripts='<script src="/assets/pages.js" defer></script>')
+
+    def concept_stats(self):
+        weeks = sorted({week(it["date"]) for it in self.items.values()})
+        out = {}
+        for c, its in self.concepts.items():
+            per = Counter(week(it["date"]) for it in its)
+            out[c] = {"n": len(its), "weeks": [per.get(w, 0) for w in weeks], "first": min(it["date"] for it in its),
+                      "topics": dict(Counter(it["topic"] for it in its))}
+        return weeks, out
 
     def concept_pages(self):
+        weeks, st = self.concept_stats()
+        co = defaultdict(Counter)
+        for it in self.items.values():
+            cs = it.get("concepts", [])
+            for a in cs:
+                for b in cs:
+                    if a != b:
+                        co[a][b] += 1
         for c, its in self.concepts.items():
-            spans = sorted({it["topic"] for it in its})
-            bridge = f'<p class="muted">Bridges {len(spans)} topics: {" ".join(self.chip(t) for t in spans)}</p>' if len(spans) > 1 else ""
-            self.page(f"concepts/{slug(c)}/index.html", c, f'<div class="kicker">Concept</div><h1>{E(c)}</h1>{bridge}'
-                      f'<div class="cards">{"".join(self.card(it) for it in its)}</div>', active="/topics/")
+            s = st[c]
+            spans = sorted(s["topics"], key=lambda t: -s["topics"][t])
+            rel = " ".join(f'<a class="tag" href="/concepts/{slug(o)}/">{E(o)}<b>{n}</b></a>' for o, n in co[c].most_common(16))
+            body = (f'<div class="pagehead"><div class="crumbs"><a href="/concepts/">Concepts</a></div><h1>{E(c)}</h1>'
+                    f'<div class="stats"><span><b>{s["n"]}</b> discoveries</span><span>first seen {tm(s["first"])}</span><span><b>{len(spans)}</b> topic{"s" if len(spans) != 1 else ""}</span></div>'
+                    f'<p>{" ".join(self.chip(t) for t in spans)}</p></div>'
+                    f'<div class="cols2"><section><h2>Mentions per week</h2><div class="chart" id="cw"></div></section>'
+                    f'<section><h2>Appears alongside</h2><p class="tags">{rel or "<span class=muted>Nothing yet.</span>"}</p></section></div>'
+                    f'<section class="block"><h2>Discoveries</h2><div class="cards grid">{"".join(self.card(it) for it in its)}</div></section>'
+                    f'<script type="application/json" id="cdata">{jdump({"weeks": weeks, "counts": s["weeks"]})}</script>')
+            self.page(f"concepts/{slug(c)}/index.html", c, body, active="/topics/",
+                      head='<script src="/assets/charts.js" defer></script>', scripts='<script src="/assets/pages.js" defer></script>')
+        rows = "".join(f'<tr><td><a class="t" href="/concepts/{slug(c)}/">{E(c)}</a></td><td class="n">{st[c]["n"]}</td><td class="n">{len(st[c]["topics"])}</td>'
+                       f'<td data-v="{st[c]["first"]}">{tm(st[c]["first"])}</td><td data-spark="{",".join(map(str, st[c]["weeks"][-12:]))}" style="--c:var(--q5)"></td></tr>'
+                       for c in sorted(st, key=lambda c: (-st[c]["n"], c)))
+        self.page("concepts/index.html", "Concepts", f'<div class="pagehead"><div class="crumbs"><a href="/topics/">Topics</a></div><h1>Concepts</h1>'
+                  f'<p class="lede">Every concept the engine has tagged, with how often it appears, how many topics it bridges, and its recent trend.</p></div>'
+                  f'<div class="toolbar"><input type="search" id="cfilter" placeholder="Filter concepts…" class="grow"><button class="btn ghost sm" data-csv="ctable">Download CSV</button></div>'
+                  f'<div class="tw"><table class="sortable" id="ctable"><thead><tr><th data-sort="text">Concept</th><th class="n" data-sort="num">Discoveries</th><th class="n" data-sort="num">Topics</th>'
+                  f'<th data-sort="text">First seen</th><th>Last 12 weeks</th></tr></thead><tbody>{rows}</tbody></table></div>',
+                  active="/topics/", head='<script src="/assets/charts.js" defer></script>', scripts='<script src="/assets/pages.js" defer></script>')
 
+    def cluster_pages(self):
+        for c in self.clusters:
+            its = [self.items[i] for i in c["items"] if i in self.items]
+            mix = "".join(f'<i style="--c:{self.tvar(t)};flex:{n}" title="{E(self.tmap.get(t, {}).get("name", t))}: {n}"></i>' for t, n in sorted(c["topics"].items(), key=lambda kv: -kv[1]))
+            body = (f'<div class="pagehead"><div class="crumbs"><a href="/analysis/#themes">Themes</a></div><div class="kicker">Theme {c["id"][1:]}</div><h1>{E(c["label"])}</h1>'
+                    f'<div class="stats"><span><b>{c["size"]}</b> discoveries</span><span>cohesion <b>{c["cohesion"]:.2f}</b></span><span><b>{len(c["topics"])}</b> topics</span></div>'
+                    f'<div class="mix" style="height:8px">{mix}</div><p class="tags">{" ".join(f"<a class=tag href=/concepts/{slug(x)}/>{E(x)}</a>" for x in c["concepts"])}</p>'
+                    f'<p class="note">A theme is a group of discoveries that sit close together in meaning (k-means on text embeddings), named by the concepts most distinctive to it. '
+                    f'Cohesion is the mean similarity of members to the theme centre. Members are listed from most to least central.</p></div>'
+                    f'<div class="cards grid">{"".join(self.card(it) for it in its)}</div>')
+            self.page(f"clusters/{c['id']}/index.html", c["label"], body, active="/analysis/")
+
+    # ── questions & reflections ────────────────────────────────
     def question_page(self):
         def block(q):
             ev = [self.items[i] for i in q.get("evidence", []) if i in self.items]
-            evh = "".join(f'<li><a href="{self.url(it)}">{E(it["title"])}</a></li>' for it in ev[-8:])
+            evh = "".join(f'<li><a href="{self.url(it)}">{E(it["title"])}</a> <span class="muted xs">{tm(it["added"])}</span></li>' for it in ev[-12:][::-1])
             ans = ""
             if q.get("answer"):
                 a = q["answer"]
                 ans = (f'<div class="answer"><div class="kicker">{"Answer" if q["status"] == "answered" else "What we know so far"} · '
-                       f'confidence {E(a.get("confidence", "?"))} · {nice_date(a.get("date", ""))}</div>{self.paras(a.get("text", ""))}</div>')
+                       f'confidence {E(a.get("confidence", "?"))} · {tm(a.get("date", ""))}</div><div class="prose">{self.paras(a.get("text", ""))}</div></div>')
             why = f'<p class="muted">{E(q.get("why") or "")}</p>' if q.get("why") else ""
-            meter = "".join('<i class="on"></i>' if k < len(ev) else "<i></i>" for k in range(max(3, min(len(ev), 10))))
-            return (f'<article class="question glass" id="{q["id"]}"><div class="evm mono" title="{len(ev)} pieces of evidence">{meter}</div>'
-                    f'<h3>{E(q["text"])}</h3>{why}{ans}'
-                    f'{f"<details><summary>{len(ev)} leads</summary><ul>{evh}</ul></details>" if ev else ""}'
-                    f'<a class="small" href="/?focus={q["id"]}">View in the mind ◎</a></article>')
-        groups = [("Chasing now", "open"), ("Explored", "answered"), ("Partially explored", "explored"), ("Resting", "dormant")]
-        body = ('<div class="kicker">Inquiry</div><h1>Questions</h1><p class="tagline">The engine turns what it reads into questions, then goes looking for answers. '
-                'When enough evidence accumulates, it writes up what it found.</p>')
-        for title, st in groups:
-            qs = [q for q in self.questions if q["status"] == st]
+            meter = "".join('<i class="on"></i>' if k < len(ev) else "<i></i>" for k in range(max(3, min(len(ev), 12))))
+            origin = q.get("origin") or {}
+            org = (f'from the reflection of {tm(origin["reflection"])}' if origin.get("reflection") else
+                   f'follow-up to <a href="#{origin["question"]}">an earlier question</a>' if origin.get("question") else "seeded")
+            searches = f'<span>searches: {E(", ".join(q.get("queries") or []))}</span>' if q.get("queries") else ""
+            return (f'<article class="question panel pad" id="{q["id"]}"><div class="evm" title="{len(ev)} pieces of evidence">{meter}</div>'
+                    f'<h3>{E(q["text"])}</h3>{why}<div class="meta"><span>{len(ev)} evidence</span><span>asked {tm(q["created"])}</span><span>{org}</span>'
+                    f'{searches}</div>{ans}'
+                    f'{f"<details><summary class=small>{len(ev)} leads</summary><ul class=plain>{evh}</ul></details>" if ev else ""}'
+                    f'<p class="small" style="margin-bottom:0"><a href="/?focus={q["id"]}">View in map</a></p></article>')
+        groups = [("Chasing now", "open"), ("Answered", "answered"), ("Partially explored", "explored"), ("Resting", "dormant"), ("Retired", "retired")]
+        st = Counter(q["status"] for q in self.questions)
+        body = ('<div class="wrap"><div class="pagehead"><div class="kicker">Inquiry</div><h1>Questions</h1><p class="lede">The engine turns what it reads into questions, then goes looking for answers. '
+                'When enough evidence accumulates, it writes up what it found, with a stated confidence.</p>'
+                f'<div class="stats">{"".join(f"<span><b>{st.get(s, 0)}</b> {t.lower()}</span>" for t, s in groups)}</div></div>')
+        for title, s in groups:
+            qs = [q for q in self.questions if q["status"] == s]
             if qs:
-                body += f'<h2 class="section">{title}</h2>' + "".join(block(q) for q in reversed(qs))
+                body += f'<h2>{title}</h2>' + "".join(block(q) for q in reversed(qs))
         if not self.questions:
             body += "<p>No questions yet: they appear after the first reflection.</p>"
-        self.page("questions/index.html", "Questions", body, active="/questions/")
+        self.page("questions/index.html", "Questions", body + "</div>", active="/questions/")
 
     def reflection_pages(self):
-        rows = "".join(f'<li><a href="/reflections/{r["date"]}/"><span class="mono">{nice_date(r["date"])}</span> {E(r["title"])}</a></li>' for r in self.reflections)
+        rows = "".join(f'<li><span class="d">{nice_date(r["date"])}</span><a href="/reflections/{r["date"]}/">{E(r["title"])}</a></li>' for r in self.reflections)
         self.page("reflections/index.html", "Reflections",
-                  '<div class="kicker">Synthesis</div><h1>Reflections</h1><p class="tagline">Every few days the engine steps back, looks across everything it has read, '
-                  'and writes about the patterns, tensions and gaps it sees.</p>' + f'<ul class="days">{rows or "<li>None yet.</li>"}</ul>',
+                  '<div class="wrap"><div class="pagehead"><div class="kicker">Synthesis</div><h1>Reflections</h1><p class="lede">Every few days the engine steps back, looks across everything it has read, '
+                  'and writes about the patterns, tensions and gaps it sees. It also makes dated predictions, which are graded later on the Observatory.</p></div>' + f'<ul class="days">{rows or "<li>None yet.</li>"}</ul></div>',
                   active="/reflections/")
         for r in self.reflections:
             themes = ""
             for t in r.get("themes", []):
                 its = "".join(f'<li><a href="{self.url(self.items[i])}">{E(self.items[i]["title"])}</a></li>' for i in t["item_ids"] if i in self.items)
-                themes += f'<h3>{E(t["name"])}</h3><ul>{its}</ul>'
+                themes += f'<h3>{E(t["name"])}</h3><ul class="plain">{its}</ul>'
             qs = "".join(f'<li><a href="/questions/#{q}">{E(self.qmap[q]["text"])}</a></li>' for q in r.get("questions", []) if q in self.qmap)
+            preds = "".join(f'<li>{E(p.get("claim", ""))} <span class="muted small">({round((p.get("confidence") or 0) * 100)}% · due {nice_date(p.get("due", ""))})</span></li>'
+                            for p in r.get("predictions", []) if isinstance(p, dict))
+            nq = r.get("new_queries") or []
+            nqh = ", ".join(E(a.split("|", 1)[-1] if isinstance(a, str) else str(a)) for a in nq)
             self.page(f"reflections/{r['date']}/index.html", r["title"],
-                      f'<article class="essay"><div class="kicker">Reflection · {nice_date(r["date"])}</div><h1>{E(r["title"])}</h1>'
-                      f'{self.paras(r.get("essay", ""))}{f"<h2>Themes</h2>{themes}" if themes else ""}'
-                      f'{f"<h2>New questions</h2><ul>{qs}</ul>" if qs else ""}'
-                      f'<p class="muted small">Written by {E(r.get("model", ""))} over {r.get("items_considered", "?")} recent discoveries.</p></article>',
+                      f'<article class="wrap"><div class="pagehead"><div class="crumbs"><a href="/reflections/">Reflections</a></div><div class="kicker accent">{nice_date(r["date"])}</div><h1>{E(r["title"])}</h1></div>'
+                      f'<div class="prose">{self.paras(r.get("essay", ""))}</div>{f"<h2>Themes</h2>{themes}" if themes else ""}'
+                      f'{f"<h2>New questions</h2><ul class=plain>{qs}</ul>" if qs else ""}{f"<h2>Predictions</h2><ul class=plain>{preds}</ul>" if preds else ""}'
+                      f'{f"<h2>New search queries</h2><p>{nqh}</p>" if nqh else ""}'
+                      f'<p class="muted small">Written by <code>{E(r.get("model", ""))}</code> over {r.get("items_considered", "?")} recent discoveries.</p></article>',
                       active="/reflections/")
+
+    # ── analysis ───────────────────────────────────────────────
+    def analysis_data(self):
+        items = list(self.items.values())
+        topics = [t["id"] for t in self.topics]
+        weeks = sorted({week(it["date"]) for it in items})
+        wk = defaultdict(lambda: [0] * len(topics))
+        for it in items:
+            if it["topic"] in self.tidx:
+                wk[week(it["date"])][self.tidx[it["topic"]]] += 1
+        ev_topic = {t: [0] * 4 for t in topics}
+        for it in items:
+            s = (it.get("evidence") or {}).get("strength")
+            if s in STRENGTH and it["topic"] in ev_topic:
+                ev_topic[it["topic"]][STRENGTH.index(s)] += 1
+        etype = Counter((it.get("evidence") or {}).get("type") for it in items if (it.get("evidence") or {}).get("type") not in (None, "unspecified"))
+        nov = Counter(it.get("novelty_level") for it in items if it.get("novelty_level"))
+        srcs = Counter(it["source"] for it in items)
+        kinds = Counter(it.get("kind") for it in items)
+        authors = Counter(a for it in items for a in (it.get("biblio") or {}).get("authors", []))
+        fields = Counter(f for it in items for f in it.get("fields", []))
+        techs = Counter(f for it in items for f in it.get("techniques", []))
+        cats = Counter(c for it in items for c in (it.get("biblio") or {}).get("categories", []))
+        # Concepts: top, emerging, co-occurrence.
+        cw, cst = self.concept_stats()
+        top = sorted(cst, key=lambda c: -cst[c]["n"])[:25]
+        last = max((it["date"] for it in items), default=None)
+        emerging = []
+        if last:
+            ld = datetime.strptime(last, "%Y-%m-%d")
+            a0, b0 = (ld - timedelta(days=13)).strftime("%Y-%m-%d"), (ld - timedelta(days=27)).strftime("%Y-%m-%d")
+            for c, its in self.concepts.items():
+                now_n = sum(1 for it in its if it["date"] >= a0)
+                prev_n = sum(1 for it in its if b0 <= it["date"] < a0)
+                if now_n >= 2:
+                    emerging.append([c, now_n, prev_n, round((now_n + 1) / (prev_n + 1), 2), cst[c]["weeks"][-10:], len(cst[c]["topics"])])
+            emerging.sort(key=lambda r: (-r[3], -r[1]))
+        co_top = top[:18]
+        cnt = Counter()
+        for it in items:
+            cs = [c for c in it.get("concepts", []) if c in co_top]
+            for i, a in enumerate(cs):
+                for b in cs[i + 1:]:
+                    cnt[(a, b)] += 1
+                    cnt[(b, a)] += 1
+        co = [[cnt.get((a, b), 0) if a != b else None for b in co_top] for a in co_top]
+        # Network.
+        rel = Counter(l["relation"] for it in items for l in it.get("links", []) if not l.get("back"))
+        tl = [[0] * len(topics) for _ in topics]
+        for it in items:
+            for l in it.get("links", []):
+                o = self.items.get(l["id"])
+                if not l.get("back") and o and it["topic"] in self.tidx and o["topic"] in self.tidx:
+                    a, b = self.tidx[it["topic"]], self.tidx[o["topic"]]
+                    tl[a][b] += 1
+                    if a != b:
+                        tl[b][a] += 1
+        g = self.graph
+        degs = list((g.get("degree") or {}).values()) + [0] * (g.get("isolates") or 0)
+        dmax = max(degs) if degs else 0
+        dhist = [sum(1 for d in degs if d == k) for k in range(dmax + 1)]
+        central = []
+        for i in sorted(g.get("pagerank") or {}, key=lambda k: -g["pagerank"][k])[:15]:
+            it = self.items.get(i)
+            if it:
+                central.append([it["title"], self.url(it), it["topic"], g["pagerank"][i], (g.get("betweenness") or {}).get(i, 0), (g.get("degree") or {}).get(i, 0)])
+        brokers = []
+        for i in sorted(g.get("betweenness") or {}, key=lambda k: -g["betweenness"][k])[:8]:
+            it = self.items.get(i)
+            if it:
+                brokers.append([it["title"], self.url(it), it["topic"], g["betweenness"][i]])
+        # Atlas points.
+        pts = []
+        cl_idx = {c["id"]: k for k, c in enumerate(self.clusters)}
+        for it in sorted(items, key=lambda it: it["added"]):
+            p = self.atlas_pos.get(it["id"])
+            if p:
+                s = (it.get("evidence") or {}).get("strength")
+                pts.append([p[0], p[1], self.tidx.get(it["topic"], 0), it["title"], self.url(it), cl_idx.get(self.item_cluster.get(it["id"]), -1),
+                            STRENGTH.index(s) if s in STRENGTH else -1, it["date"], len(it.get("links", []))])
+        # Publication → discovery lag (days).
+        lags = []
+        for it in items:
+            pd = parse_date(it.get("published"))
+            if pd:
+                lags.append(max(0, (datetime.strptime(it["date"], "%Y-%m-%d").date() - pd).days))
+        lag_bins = [0] * 12  # 0-1,1-2,... weeks up to 11+
+        for d in lags:
+            lag_bins[min(11, d // 7)] += 1
+        sim = self.A.get("similarity") or {}
+        aff = sim.get("topic_affinity") or {}
+        affm = [[aff.get(a, {}).get(b) if a != b else None for b in topics] for a in topics]
+        outl = [[self.items[i]["title"], self.url(self.items[i]), self.items[i]["topic"], s] for i, s in self.A.get("outliers", []) if i in self.items]
+        return {
+            "topics": [{"id": t["id"], "name": t["name"], "g": i} for i, t in enumerate(self.topics)],
+            "strength": STRENGTH, "novelty": NOVELTY,
+            "weeks": weeks, "weekly": [wk[w] for w in weeks],
+            "ev_topic": [[self.tmap[t]["name"], ev_topic[t]] for t in topics],
+            "etype": etype.most_common(), "nov": [[n, nov.get(n, 0)] for n in NOVELTY], "sources": srcs.most_common(10), "kinds": kinds.most_common(),
+            "authors": authors.most_common(15), "fields": fields.most_common(15), "techniques": techs.most_common(15), "categories": cats.most_common(15),
+            "concepts": [[c, cst[c]["n"], len(cst[c]["topics"])] for c in top], "emerging": emerging[:15],
+            "co": {"labels": co_top, "m": co},
+            "rel": [[k, rel.get(k, 0), RELATIONS[k][0], RELATIONS[k][1], RELATIONS[k][2]] for k in RELATIONS],
+            "topic_links": tl, "affinity": affm,
+            "graph": {k: g.get(k) for k in ("nodes", "edges", "density", "mean_degree", "clustering", "isolates")} | {"components": len(g.get("components") or []), "giant": (g.get("components") or [0])[0]},
+            "dhist": dhist, "central": central, "brokers": brokers,
+            "atlas": pts, "clusters": [{"id": c["id"], "label": c["label"], "size": c["size"]} for c in self.clusters],
+            "sim_pairs": sim.get("pairs") or [], "sim_links": sim.get("links") or [],
+            "lag": lag_bins, "lag_n": len(lags), "outliers": outl,
+            "n": len(items), "n_authors": len(authors), "n_concepts": len(self.concepts), "n_sources": len(srcs),
+            "ev_n": sum(1 for it in items if (it.get("evidence") or {}).get("strength")),
+        }
+
+    def analysis(self):
+        d = self.analysis_data()
+        self.write("analysis.json", jdump(d))
+        cl_cards = ""
+        for c in self.clusters:
+            mix = "".join(f'<i style="--c:{self.tvar(t)};flex:{n}" title="{E(self.tmap.get(t, {}).get("name", t))}: {n}"></i>' for t, n in sorted(c["topics"].items(), key=lambda kv: -kv[1]))
+            rep = self.items.get(c["rep"])
+            mem = "".join(f'<li><a href="{self.url(self.items[i])}">{E(self.items[i]["title"])}</a></li>' for i in c["items"][:8] if i in self.items)
+            repl = f'<p class="small">Most central: <a href="{self.url(rep)}">{E(rep["title"])}</a></p>' if rep else ""
+            more = f'<p class="small"><a href="/clusters/{c["id"]}/">All {c["size"]} →</a></p>' if c["size"] > 8 else ""
+            cl_cards += (f'<article class="card cluster"><div class="meta"><span>Theme {c["id"][1:]}</span><span>{c["size"]} discoveries</span><span>cohesion {c["cohesion"]:.2f}</span></div>'
+                         f'<h3><a href="/clusters/{c["id"]}/">{E(c["label"])}</a></h3><div class="mix">{mix}</div>'
+                         f'<p class="tags">{" ".join(f"<a class=tag href=/concepts/{slug(x)}/>{E(x)}</a>" for x in c["concepts"][:5])}</p>'
+                         f'{repl}<details><summary>Members</summary><ol>{mem}</ol>{more}</details></article>')
+        g = d["graph"]
+        upd = self.A.get("updated", "")
+        sec = [
+            ("overview", "Overview"), ("composition", "Composition"), ("atlas", "Semantic atlas"), ("themes", "Themes"),
+            ("concepts", "Concepts"), ("network", "Network"), ("similarity", "Similarity"), ("people", "Authors & fields"), ("frontier", "Frontier"), ("timing", "Timing"),
+        ]
+        toc = " · ".join(f'<a href="#{a}">{t}</a>' for a, t in sec)
+        body = f"""<div class="pagehead"><div class="kicker">Analysis</div><h1>What the corpus contains</h1>
+<p class="lede">A research view of everything collected so far: what it is made of, how it clusters by meaning, which ideas recur and spread, how the web of connections is shaped, and where the edges of the known map are.</p>
+<p class="small muted">Recomputed every engine run{f" (last {tm(upd, 'datetime')})" if upd else ""}. Every chart has a table view; <a href="/analysis.json">download the data</a>. Jump to: {toc}</p></div>
+
+<section class="block" id="overview"><div class="tiles">
+<div class="tile"><div class="k">Discoveries</div><b>{d['n']:,}</b><span>from {d['n_sources']} sources</span></div>
+<div class="tile"><div class="k">Concepts</div><b>{d['n_concepts']:,}</b><span>{sum(1 for v in self.concepts.values() if len(v) >= 2)} shared</span></div>
+<div class="tile"><div class="k">Themes</div><b>{len(self.clusters)}</b><span>meaning clusters</span></div>
+<div class="tile"><div class="k">Connections</div><b>{(g.get('edges') or 0):,}</b><span>mean degree {g.get('mean_degree') or 0}</span></div>
+<div class="tile"><div class="k">Largest web</div><b>{(g.get('giant') or 0):,}</b><span>of {g.get('nodes') or 0} in {g.get('components') or 0} component{'s' if (g.get('components') or 0) != 1 else ''}</span></div>
+<div class="tile"><div class="k">Authors</div><b>{d['n_authors']:,}</b><span>across papers</span></div>
+</div></section>
+
+<section class="block" id="composition"><h2>Composition</h2>
+<div class="sechead"><h3>Discoveries per week, by topic</h3></div><div class="chart" id="c-weekly"></div>
+<div class="cols2"><section><h3>Evidence strength by topic</h3><p class="note">How well-supported discoveries are, graded by the reading model from what the source shows. {d['ev_n']} of {d['n']} graded.</p><div class="chart" id="c-ev"></div></section>
+<section><h3>Kind of evidence</h3><p class="note">The research design behind each discovery.</p><div class="chart" id="c-etype"></div></section>
+<section><h3>Novelty</h3><p class="note">The model's judgement of how much each discovery changes the field.</p><div class="chart" id="c-nov"></div></section>
+<section><h3>Sources</h3><p class="note">Where discoveries come from.</p><div class="chart" id="c-src"></div></section></div></section>
+
+<section class="block" id="atlas"><h2>Semantic atlas</h2>
+<p class="note">Every discovery placed by meaning: similar ideas sit close together (a 2D layout of text embeddings that preserves nearest neighbours). Colour and shape show topic; switch to colour by evidence strength or highlight a theme. Scroll or pinch to zoom, drag to pan, click a point to open it.</p>
+<div class="toolbar"><div class="seg" id="atlasMode"><button data-v="topic" aria-pressed="true">Topic</button><button data-v="ev" aria-pressed="false">Evidence</button><button data-v="links" aria-pressed="false">Connectedness</button></div>
+<select id="atlasCluster"><option value="-1">Highlight a theme…</option></select><input type="search" id="atlasFind" placeholder="Highlight titles…" class="grow"></div>
+<div class="atlas-wrap"><canvas id="atlasCv"></canvas><div class="atlas-zoom"><button class="iconbtn" id="azIn" aria-label="Zoom in">+</button><button class="iconbtn" id="azOut" aria-label="Zoom out">−</button><button class="iconbtn" id="azReset" aria-label="Reset view">⟲</button></div></div>
+<div class="legend" id="atlasLegend"></div></section>
+
+<section class="block" id="themes"><h2>Themes</h2>
+<p class="note">Groups of discoveries that sit close in meaning (k-means on text embeddings, warm-started each run so themes keep their identity), named by the concepts most distinctive to each. The bar shows each theme's topic mix; themes that mix topics are where fields meet.</p>
+<div class="clusters">{cl_cards or '<p class="muted">Themes appear once there are enough discoveries.</p>'}</div></section>
+
+<section class="block" id="concepts"><h2>Concepts</h2>
+<div class="cols2"><section><h3>Most frequent</h3><p class="note">Bar length is how many discoveries mention it; the note gives how many topics it spans.</p><div class="chart" id="c-concepts"></div></section>
+<section><h3>Emerging</h3><p class="note">Concepts appearing more in the last 14 days than the 14 before (growth = (recent + 1) / (previous + 1)).</p><div id="c-emerging"></div></section></div>
+<h3>Co-occurrence</h3><p class="note">How often the most frequent concepts appear in the same discovery. Dense blocks are tightly-knit vocabularies; isolated rows are concepts that travel alone.</p><div class="chart" id="c-co"></div></section>
+
+<section class="block" id="network"><h2>Network</h2>
+<div class="tiles"><div class="tile"><div class="k">Density</div><b>{(g.get('density') or 0):.4f}</b><span>share of possible links</span></div>
+<div class="tile"><div class="k">Clustering</div><b>{(g.get('clustering') or 0):.2f}</b><span>avg. local coefficient</span></div>
+<div class="tile"><div class="k">Isolates</div><b>{g.get('isolates') or 0}</b><span>no connections yet</span></div>
+<div class="tile"><div class="k">Components</div><b>{g.get('components') or 0}</b><span>separate webs</span></div></div>
+<div class="cols2"><section><h3>Relationship types</h3><p class="note">What kind of connections the engine finds. Colour is the family; line style separates members.</p><div class="chart" id="c-rel"></div></section>
+<section><h3>Degree distribution</h3><p class="note">How many connections each discovery has. A long tail means a few hubs hold the web together.</p><div class="chart" id="c-deg"></div></section></div>
+<div class="cols2"><section><h3>Links between topics</h3><p class="note">Count of connections between each pair of topics; the diagonal is links within a topic.</p><div class="chart" id="c-tl"></div></section>
+<section><h3>Semantic affinity between topics</h3><p class="note">Cosine similarity of topic centroids: how close the territories are in meaning, regardless of explicit links.</p><div class="chart" id="c-aff"></div></section></div>
+<h3>Most central discoveries</h3><p class="note">PageRank measures overall importance in the web; betweenness measures how often a discovery sits on the shortest path between others (a broker between areas).</p>
+<div class="tw"><table class="sortable" id="central"><thead><tr><th data-sort="text">Discovery</th><th>Topic</th><th class="n" data-sort="num">PageRank</th><th class="n" data-sort="num">Betweenness</th><th class="n" data-sort="num">Links</th></tr></thead><tbody id="centralBody"></tbody></table></div></section>
+
+<section class="block" id="similarity"><h2>Similarity</h2><p class="note">Left: similarity between random pairs of discoveries (the background). Right: similarity of pairs the engine actually linked. Links should sit well to the right of the background; if they don't, the linking threshold is too loose.</p>
+<div class="chart" id="c-sim"></div></section>
+
+<section class="block" id="people"><h2>Authors & fields</h2><div class="cols3">
+<section><h3>Most frequent authors</h3><div class="chart" id="c-auth"></div></section>
+<section><h3>Fields</h3><div class="chart" id="c-fields"></div></section>
+<section><h3>Techniques</h3><div class="chart" id="c-tech"></div></section>
+<section><h3>arXiv categories</h3><div class="chart" id="c-cats"></div></section></div></section>
+
+<section class="block" id="frontier"><h2>Frontier</h2><p class="note">Discoveries furthest from everything else in the corpus (lowest similarity to their nearest neighbours). These are the edges of the known map: candidates for new territory, or noise.</p>
+<div class="tw"><table class="sortable"><thead><tr><th data-sort="text">Discovery</th><th>Topic</th><th class="n" data-sort="num">Isolation</th></tr></thead><tbody id="frontierBody"></tbody></table></div></section>
+
+<section class="block" id="timing"><h2>Timing</h2><p class="note">Delay between a source's publication and the engine finding it, in weeks ({d['lag_n']} with a known publication date). Short delays mean it is reading the frontier; long ones mean it is mining the archive.</p>
+<div class="chart" id="c-lag"></div></section>"""
+        self.page("analysis/index.html", "Analysis", body, active="/analysis/",
+                  head='<script src="/assets/charts.js" defer></script>', scripts='<script src="/assets/analysis.js" defer></script>')
 
     # ── observatory: is it learning? ───────────────────────────
     def observatory_data(self):
         L = os.path.join(self.data, "learn")
         hist = rj(os.path.join(L, "history.json"), []) or []
-        bandit = rj(os.path.join(L, "bandit.json"), {}) or {}
         preds = rj(os.path.join(L, "predictions.json"), []) or []
-        atlas = (rj(os.path.join(L, "atlas.json"), {}) or {}).get("pos", {})
         topics = [t["id"] for t in self.topics]
-        tidx = {t: i for i, t in enumerate(topics)}
-
-        # One point per day: the day's last snapshot, plus that day's search slots per topic.
+        tidx = self.tidx
         daily, slots = {}, defaultdict(lambda: [0] * len(topics))
         for h in hist:
             d = h["at"][:10]
@@ -451,19 +1053,14 @@ class Site:
         days = sorted(daily)
         series = {k: [daily[d].get(k) for d in days] for k in
                   ("items", "links", "answered", "open", "cross_share", "giant_share", "taste_auc", "triage_auc", "mean_value", "brier")}
-
-        # Novelty per topic per week = saturation.
         weeks = defaultdict(lambda: defaultdict(list))
         for it in self.items.values():
             if it.get("novelty") is not None and it["topic"] in tidx:
-                wk = datetime.strptime(it["date"], "%Y-%m-%d").strftime("%G-W%V")
-                weeks[it["topic"]][wk].append(it["novelty"])
+                weeks[it["topic"]][week(it["date"])].append(it["novelty"])
         allw = sorted({w for t in weeks.values() for w in t})
-        saturation = [{"topic": t["name"], "color": self.tcolor[t["id"]],
+        saturation = [{"topic": t["name"], "g": i,
                        "values": [round(sum(weeks[t["id"]][w]) / len(weeks[t["id"]][w]), 3) if weeks[t["id"]].get(w) else None for w in allw]}
-                      for t in self.topics]
-
-        # Calibration buckets.
+                      for i, t in enumerate(self.topics)]
         graded = [p for p in preds if p["status"] in ("hit", "miss")]
         buckets = []
         for lo in (0, 0.2, 0.4, 0.6, 0.8):
@@ -472,13 +1069,11 @@ class Site:
                 buckets.append({"conf": round(sum(p["confidence"] for p in b) / len(b), 3),
                                 "hit": round(sum(p["status"] == "hit" for p in b) / len(b), 3), "n": len(b), "lo": lo})
         brier = round(sum((p["confidence"] - (p["status"] == "hit")) ** 2 for p in graded) / len(graded), 3) if graded else None
-
         arms = [{"topic": self.tmap[a["topic"]]["name"], "g": tidx[a["topic"]], "q": a["query"], "origin": a["origin"],
                  "pulls": a["pulls"], "value": a.get("value"), "status": a["status"], "earned": a.get("earned", 0)}
-                for a in (bandit.get("arms") or {}).values() if a["topic"] in tidx and a["status"] != "orphaned"]
+                for a in (self.bandit.get("arms") or {}).values() if a["topic"] in tidx and a["status"] != "orphaned"]
         arms.sort(key=lambda a: (-(a["value"] or 0), -a["pulls"]))
-
-        # Time-lapse frames come from the atlas (position = meaning) and each item's day.
+        atlas = self.atlas_pos
         dayidx = {d: i for i, d in enumerate(sorted({it["date"] for it in self.items.values()}))}
         tl_days = sorted(dayidx)
         tl_nodes, keep = [], {}
@@ -490,21 +1085,20 @@ class Site:
         tl_links = [[keep[l["id"]], keep[it["id"]], rels.index(l["relation"]) if l["relation"] in rels else len(rels) - 1]
                     for it in self.items.values() for l in it.get("links", [])
                     if not l.get("back") and it["id"] in keep and l["id"] in keep]
+        runs = [{"at": h.get("at"), "cand": h.get("candidates"), "pass": h.get("passed_triage"), "add": h.get("added"),
+                 "links": h.get("links"), "calls": h.get("calls")} for h in (self.state.get("history") or [])]
         return {
-            "topics": [{"name": t["name"], "color": self.tcolor[t["id"]]} for t in self.topics],
-            "relations": [{"label": RELATIONS[r][0], "color": RELATIONS[r][1]} for r in rels],
-            "days": days, "series": series,
-            "slots": [slots[d] for d in days],
-            "weeks": allw, "saturation": saturation,
-            "calibration": buckets, "brier": brier,
-            "predictions": sorted(preds, key=lambda p: p["made"], reverse=True)[:40],
-            "arms": arms,
-            "timelapse": {"days": tl_days, "nodes": tl_nodes, "links": tl_links},
+            "topics": [{"name": t["name"], "g": i} for i, t in enumerate(self.topics)],
+            "relations": [{"label": RELATIONS[r][0], "fam": RELATIONS[r][1]} for r in rels],
+            "days": days, "series": series, "slots": [slots[d] for d in days],
+            "weeks": allw, "saturation": saturation, "calibration": buckets, "brier": brier,
+            "predictions": sorted(preds, key=lambda p: p["made"], reverse=True)[:40], "arms": arms,
+            "timelapse": {"days": tl_days, "nodes": tl_nodes, "links": tl_links}, "runs": runs,
         }
 
     def observatory(self):
         d = self.observatory_data()
-        self.write("observatory.json", json.dumps(d, ensure_ascii=False, separators=(",", ":")))
+        self.write("observatory.json", jdump(d))
         s = d["series"]
         last = lambda k: next((v for v in reversed(s.get(k) or []) if v is not None), None)
         learned = sum(1 for a in d["arms"] if a["origin"] == "learned")
@@ -512,87 +1106,273 @@ class Site:
         hits = sum(p["status"] == "hit" for p in graded)
         tauc, triauc = last("taste_auc"), last("triage_auc")
         fmt = lambda v: f"{v:.2f}" if isinstance(v, (int, float)) else "—"
-        tiles = (f'<div class="tile"><div class="kicker">Discoveries</div><b>{len(self.items)}</b><span>in {len(d["timelapse"]["days"])} days</span></div>'
-                 f'<div class="tile"><div class="kicker">Learned taste</div><b>{fmt(tauc)}</b><span>AUC · LLM triage {fmt(triauc)}</span></div>'
-                 f'<div class="tile"><div class="kicker">Queries invented</div><b>{learned}</b><span>of {len(d["arms"])} it searches with</span></div>'
-                 f'<div class="tile"><div class="kicker">Predictions</div><b>{hits}/{len(graded)}</b><span>came true · Brier {fmt(d["brier"])}</span></div>')
-        body = f"""<div class="kicker">Observatory</div><h1>Watching the engine learn</h1>
-<p class="tagline">The language models are frozen; what learns is the engine's judgment: where it looks, what it keeps, and what it expects. These charts show whether that judgment is improving.</p>
+        runs = d["runs"]
+        tot = lambda k: sum((r.get(k) or 0) for r in runs)
+        tiles = (f'<div class="tile"><div class="k">Discoveries</div><b>{len(self.items):,}</b><span>in {len(d["timelapse"]["days"])} days · {len(runs)} recent runs</span></div>'
+                 f'<div class="tile"><div class="k">Learned taste</div><b>{fmt(tauc)}</b><span>AUC · LLM triage {fmt(triauc)}</span></div>'
+                 f'<div class="tile"><div class="k">Queries invented</div><b>{learned}</b><span>of {len(d["arms"])} it searches with</span></div>'
+                 f'<div class="tile"><div class="k">Predictions</div><b>{hits}/{len(graded)}</b><span>came true · Brier {fmt(d["brier"])}</span></div>'
+                 f'<div class="tile"><div class="k">Yield</div><b>{(tot("add") / tot("cand") * 100 if tot("cand") else 0):.0f}%</b><span>of candidates kept (recent runs)</span></div>')
+        body = f"""<div class="pagehead"><div class="kicker">Observatory</div><h1>Watching the engine learn</h1>
+<p class="lede">The language models are frozen; what learns is the engine's judgment: where it looks, what it keeps, and what it expects. These charts show whether that judgment is improving.</p></div>
 <div class="tiles">{tiles}</div>
 
 <section class="obs" id="timelapse-sec"><h2>Time-lapse</h2>
-<p class="muted">Every discovery placed by meaning: similar ideas sit close together. Press play to watch the map fill in, day by day, as the engine explores. Lines are the connections it found.</p>
-<div class="tl glass"><canvas id="tl"></canvas><div id="tltip" class="tip-sm"></div>
-<div class="tl-hud mono"><span id="tlDate"></span><span id="tlCount"></span></div></div>
-<div class="tl-controls"><button id="tlPlay" class="mono">▶ play</button><input id="tlTime" type="range" min="0" max="0" value="0" aria-label="Day"><span class="legend-inline" id="tlLegend"></span></div></section>
+<p class="note">Every discovery placed by meaning: similar ideas sit close together. Press play to watch the map fill in, day by day. Lines are the connections it found.</p>
+<div class="tl"><canvas id="tl"></canvas><div id="tltip" class="tip-sm"></div>
+<div class="tl-hud"><span id="tlDate"></span><span id="tlCount"></span></div></div>
+<div class="tl-controls"><button id="tlPlay">▶ Play</button><input id="tlTime" type="range" min="0" max="0" value="0" aria-label="Day"><span class="legend-inline" id="tlLegend"></span></div></section>
+
+<section class="obs"><h2>The funnel</h2><p class="note">Each run: candidates gathered → passed triage → kept as discoveries, plus connections made and API calls used.</p>
+<div class="chart" id="c-funnel"></div></section>
 
 <section class="obs"><h2>Is its taste improving?</h2>
-<p class="muted">A small model learns, from the engine's own history, which candidates turn out to matter (gain links, bridge topics, feed questions, add something new). Scored on discoveries it hasn't seen (AUC: 0.5 is a coin flip, 1.0 is perfect), against the LLM's triage scores on the same items. Once it beats chance, it is blended into what the engine keeps.</p>
+<p class="note">A small model learns, from the engine's own history, which candidates turn out to matter (gain links, bridge topics, feed questions, add something new). Scored on discoveries it hasn't seen (AUC: 0.5 is a coin flip, 1.0 is perfect), against the LLM's triage scores on the same items. Once it beats chance, it is blended into what the engine keeps.</p>
 <div class="chart" id="c-taste"></div></section>
 
 <section class="obs"><h2>Where it chooses to look</h2>
-<p class="muted">Each search query is an arm of a bandit. Queries whose discoveries prove valuable get searched more; weak ones rest; reflections invent new ones. Bars show the share of each day's searches per topic.</p>
+<p class="note">Each search query is an arm of a bandit. Queries whose discoveries prove valuable get searched more; weak ones rest; reflections invent new ones. Bars show the share of each day's searches per topic.</p>
 <div class="chart" id="c-attention"></div><div id="arms"></div></section>
 
 <section class="obs"><h2>Does it know what it knows?</h2>
-<p class="muted">Reflections make dated predictions with a stated confidence; later runs grade them. A calibrated engine's 70% predictions come true about 70% of the time, so dots sit near the diagonal. Lower Brier score is better (0.25 = always saying 50%).</p>
+<p class="note">Reflections make dated predictions with a stated confidence; later runs grade them. A calibrated engine's 70% predictions come true about 70% of the time, so dots sit near the diagonal. Lower Brier score is better (0.25 = always saying 50%).</p>
 <div class="chart" id="c-calib"></div><div id="preds"></div></section>
 
 <section class="obs"><h2>Saturation</h2>
-<p class="muted">Average novelty of each week's discoveries per topic (how far each sits from everything already known). A falling line means the territory is getting mapped; a jump means something genuinely new arrived.</p>
+<p class="note">Average novelty of each week's discoveries per topic (how far each sits from everything already known). A falling line means the territory is getting mapped; a jump means something genuinely new arrived.</p>
 <div class="chart smalls" id="c-sat"></div></section>
 
 <section class="obs"><h2>Integration</h2>
-<p class="muted">Is the knowledge joining up? Share of connections that cross topics, and share of discoveries in the largest connected web.</p>
+<p class="note">Is the knowledge joining up? Share of connections that cross topics, and share of discoveries in the largest connected web.</p>
 <div class="chart" id="c-integ"></div></section>
 
-<section class="obs"><h2>Growth</h2><div class="chart smalls" id="c-growth"></div></section>
-<script src="/assets/observatory.js" defer></script>"""
-        self.page("observatory/index.html", "Observatory", body, active="/observatory/")
+<section class="obs"><h2>Growth</h2><div class="chart smalls" id="c-growth"></div></section>"""
+        self.page("observatory/index.html", "Observatory", body, active="/observatory/",
+                  head='<script src="/assets/charts.js" defer></script>', scripts='<script src="/assets/observatory.js" defer></script>')
+
+    # ── methods, data, saved, settings ─────────────────────────
+    def methods(self):
+        P = self.params
+        m = self.state.get("models", {}) or (P.get("models") and {k: v[0] for k, v in P["models"].items()}) or {}
+        b, lk, rf, ln, src = P.get("budget") or {}, P.get("linking") or {}, P.get("reflection") or {}, P.get("learning") or {}, P.get("sources") or {}
+        rw = ln.get("reward_weights") or {}
+        um = Counter(it.get("understand_model") for it in self.items.values() if it.get("understand_model"))
+        steps = [
+            ("Plan", "", f"A Thompson-sampling bandit picks one query per topic plus {ln.get('exploit_slots', 1)} exploit slot(s); up to {b.get('questions_per_run', 2)} open questions are searched too."),
+            ("Gather", "", f"arXiv API ({(src.get('arxiv') or {}).get('per_query', 6)}/query, newest first), Hacker News via Algolia (≥{(src.get('hackernews') or {}).get('min_points', 20)} points, last 60 days), Wikipedia for questions, and topic RSS/Atom feeds. Every URL is deduplicated against everything seen."),
+            ("Triage", "triage", f"A small model scores each candidate 0–10 for novelty × substance × relevance; ≥{b.get('triage_threshold', 6)} passes. Survivors are embedded so the learned taste model can re-rank them once it beats chance."),
+            ("Understand", "understand", "A larger model writes a structured research note: research question, method, findings with numbers, evidence type and strength, limitations, novelty, concepts, techniques and fields. Older notes are re-read when the schema improves."),
+            ("Embed", "embed", "Title, summary, significance and concepts are embedded as one vector per discovery."),
+            ("Connect", "understand", f"Each new discovery is compared with the corpus by cosine similarity (≥{lk.get('min_similarity', 0.3)}); up to {lk.get('max_links_per_item', 4)} neighbours are examined and the specific relationship is named and described, or rejected."),
+            ("Match", "embed", f"Discoveries count as evidence for an open question at similarity ≥{lk.get('question_match', 0.35)}, or when found while chasing it."),
+            ("Digest", "understand", "A daily editor's note connects the day's finds."),
+            ("Reflect", "reflect", f"Every {rf.get('every_days', 3)} days a reasoning model reads the recent corpus, writes an essay on themes and tensions, proposes questions, invents search queries from the bandit's performance table, and makes dated predictions."),
+            ("Answer", "reflect", f"A question with ≥{rf.get('evidence_to_resolve', 3)} pieces of evidence gets a written answer with a stated confidence and follow-up questions."),
+            ("Analyse & learn", "", "No model calls: values are assigned, the bandit and taste model update, predictions are graded, and the atlas, themes, neighbours and network metrics are recomputed."),
+        ]
+        steps_html = "".join(f'<li><b>{E(n)}</b>{f" <code>{E(m.get(r, r))}</code>" if r else ""}<br><span class="muted">{E(t)}</span></li>' for n, r, t in steps)
+        box = lambda x, y, w, t, sub, ai=False: (f'<rect class="bx{" ai" if ai else ""}" x="{x}" y="{y}" width="{w}" height="46" rx="10" stroke-width="1.5"/>'
+                                                  f'<text x="{x + w / 2}" y="{y + 20}" text-anchor="middle">{t}</text><text class="sub" x="{x + w / 2}" y="{y + 35}" text-anchor="middle">{sub}</text>')
+        arrow = lambda x1, y1, x2, y2: f'<path class="ar" d="M{x1},{y1} L{x2},{y2}" stroke-width="1.5" marker-end="url(#ah)"/>'
+        flow = ('<svg class="flow" viewBox="0 0 900 190" role="img" aria-label="Pipeline"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">'
+                '<path d="M0,0 L10,5 L0,10z" style="fill:var(--ink-3)"/></marker></defs>'
+                + box(10, 20, 100, "Plan", "bandit") + arrow(110, 43, 130, 43) + box(130, 20, 100, "Gather", "open sources") + arrow(230, 43, 250, 43)
+                + box(250, 20, 100, "Triage", "small model", True) + arrow(350, 43, 370, 43) + box(370, 20, 110, "Understand", "research note", True) + arrow(480, 43, 500, 43)
+                + box(500, 20, 100, "Embed", "vectors", True) + arrow(600, 43, 620, 43) + box(620, 20, 110, "Connect", "name relations", True) + arrow(730, 43, 750, 43)
+                + box(750, 20, 140, "Match & digest", "questions · daily", True)
+                + box(130, 120, 150, "Analyse & learn", "values · bandit · taste") + box(330, 120, 140, "Reflect", "every few days", True)
+                + box(520, 120, 140, "Answer", "when evidence piles up", True) + box(710, 120, 180, "Publish", "commit · rebuild site")
+                + '<path class="ar" d="M820,66 V95 H205 V118" stroke-width="1.5" marker-end="url(#ah)"/>' + arrow(280, 143, 328, 143) + arrow(470, 143, 518, 143) + arrow(660, 143, 708, 143)
+                + '<path class="ar" d="M205,166 V182 H60 V68" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#ah)"/><text class="sub" x="70" y="178">feedback: what proved valuable</text></svg>')
+        rels = "".join(f'<li>{self.rel_mark(k)} {E(v[3])}</li>' for k, v in RELATIONS.items())
+        rub = "".join(f'<tr><td><b>{s.title()}</b></td><td>{E(STRENGTH_HELP[s])}</td></tr>' for s in reversed(STRENGTH))
+        runs = (self.state.get("history") or [])[::-1]
+        run_rows = "".join(f'<tr><td data-v="{E(r.get("at", ""))}">{tm(r.get("at", ""), "datetime")}</td><td class="n">{r.get("candidates", "")}</td><td class="n">{r.get("passed_triage", "")}</td>'
+                           f'<td class="n">{r.get("added", "")}</td><td class="n">{r.get("links", "")}</td><td class="n">{r.get("calls", "")}</td></tr>' for r in runs[:120])
+        models = "".join(f'<tr><td>{E(r)}</td><td><code>{E(n)}</code></td></tr>' for r, n in m.items())
+        um_rows = "".join(f'<tr><td><code>{E(k)}</code></td><td class="n">{v}</td></tr>' for k, v in um.most_common())
+        topics = "".join(f'<tr><td>{self.chip(t["id"])}</td><td>{E(", ".join(t.get("queries") or []))}</td><td>{len(t.get("feeds") or [])}</td></tr>' for t in self.topics)
+        reward = " + ".join(f"{v} × {k}" for k, v in rw.items()) or "links, bridges, evidence, answers, novelty"
+        body = f"""<div class="split"><article>
+<div class="pagehead"><div class="kicker">Methods</div><h1>How this corpus is made</h1>
+<p class="lede">Everything here is produced by an automated pipeline that runs every four hours on GitHub Actions, reads open sources, and thinks with models served by NVIDIA. This page documents each step, its parameters, and its limits, so the corpus can be read critically.</p></div>
+<section id="pipeline"><h2>Pipeline</h2><div class="figure">{flow}</div><ol class="steps">{steps_html}</ol></section>
+<section id="models"><h2>Models</h2><p class="note">Current model per role. Each role lists fallbacks; a model that is unavailable or keeps failing is skipped automatically.</p>
+<div class="tw"><table><thead><tr><th>Role</th><th>Model</th></tr></thead><tbody>{models}</tbody></table></div>
+{f'<h3>Notes written per model</h3><div class="tw"><table><thead><tr><th>Model</th><th class="n">Discoveries</th></tr></thead><tbody>{um_rows}</tbody></table></div>' if um_rows else ''}</section>
+<section id="appraisal"><h2>Appraisal</h2><p>Each discovery's evidence is graded by the reading model from what the source text shows. Most sources are read from their abstract, so grades are conservative and provisional.</p>
+<div class="tw"><table><thead><tr><th>Strength</th><th>Meaning</th></tr></thead><tbody>{rub}</tbody></table></div>
+<p>Novelty is judged on a four-step scale (incremental, notable, significant, landmark) with a one-line rationale. Separately, the engine measures <em>distance from the corpus</em>: one minus the similarity to the nearest earlier discovery.</p></section>
+<section id="relations"><h2>Relationships</h2><p>When two discoveries are close in meaning, the model names how they relate, or rejects the pair as superficial:</p><ul class="plain">{rels}</ul></section>
+<section id="value"><h2>Value & learning</h2><p>Five days after arriving, a discovery is scored by what happened next: <code>{E(reward)}</code>. Values train three things: the search bandit (Beta posteriors per query; weak queries rest after {ln.get('rest_after_pulls', 12)} searches), a logistic-regression taste model on candidate embeddings (time-based 75/25 holdout, blended in only when its AUC beats chance), and prediction calibration (Brier score). See the <a href="/observatory/">Observatory</a>.</p></section>
+<section id="analysis"><h2>Analysis methods</h2><ul class="plain">
+<li><b>Atlas.</b> A 2D layout of the embeddings: PCA initialisation, then k-nearest-neighbour attraction (k=8) with negative-sampling repulsion; warm-started each run so positions are stable.</li>
+<li><b>Themes.</b> Spherical k-means on normalised embeddings, k = √(n/2) clamped to 2–24, warm-started from the previous run's most central members. Named with class-based TF-IDF over concepts.</li>
+<li><b>Network.</b> Undirected graph of named relationships. PageRank (damping 0.85), betweenness (Brandes; sampled from 400 sources above 400 nodes), local clustering coefficient, connected components.</li>
+<li><b>Neighbours.</b> Top-8 cosine neighbours per discovery, shown on each dossier.</li>
+<li><b>Similarity.</b> 20,000 random pairs for the background distribution, compared with linked pairs.</li></ul></section>
+<section id="params"><h2>Parameters</h2><div class="tw"><table><thead><tr><th>Topic</th><th>Seed queries</th><th>Feeds</th></tr></thead><tbody>{topics}</tbody></table></div>
+<details class="data"><summary>All configuration</summary><pre style="white-space:pre-wrap;font-size:.78rem">{E(json.dumps(P, indent=2))}</pre></details></section>
+<section id="runs"><h2>Run log</h2><p class="note">The most recent runs. Calls are model API calls (hard cap {b.get('max_llm_calls_per_run', 90)} per run, ≤{b.get('requests_per_minute', 30)}/min).</p>
+<div class="toolbar"><button class="btn ghost sm" data-csv="runlog">Download CSV</button></div>
+<div class="tw" style="max-height:420px;overflow:auto"><table class="sortable" id="runlog"><thead><tr><th data-sort="text">Run</th><th class="n" data-sort="num">Candidates</th><th class="n" data-sort="num">Passed triage</th><th class="n" data-sort="num">Added</th><th class="n" data-sort="num">Links</th><th class="n" data-sort="num">Calls</th></tr></thead><tbody>{run_rows}</tbody></table></div></section>
+<section id="caveats"><h2>Limitations</h2><ul class="plain">
+<li>Everything is machine-written and can be wrong. Summaries paraphrase; numbers are copied from source text but not verified. Always check the original.</li>
+<li>Most papers are read from their abstracts only, which limits how well methods and evidence can be judged.</li>
+<li>Coverage follows the seed topics and what open APIs return; it is not a systematic review.</li>
+<li>Themes, atlas positions and centrality depend on one embedding model and shift as the corpus grows.</li>
+<li>Arxiv abstracts are stored as openly licensed metadata; other source text is not republished.</li></ul></section>
+</article><aside><nav class="panel pad toc"><div class="kicker">On this page</div><a href="#pipeline">Pipeline</a><a href="#models">Models</a><a href="#appraisal">Appraisal</a><a href="#relations">Relationships</a><a href="#value">Value & learning</a><a href="#analysis">Analysis methods</a><a href="#params">Parameters</a><a href="#runs">Run log</a><a href="#caveats">Limitations</a></nav>
+<div class="panel pad small"><div class="kicker">Data</div><p style="margin:.3rem 0">The whole corpus is downloadable as JSON, CSV, BibTeX and GraphML.</p><a href="/data/">Downloads →</a></div></aside></div>"""
+        self.page("methods/index.html", "Methods", body, active="/methods/")
+
+    def data_page(self):
+        items = self.by_date
+        os.makedirs(os.path.join(self.out, "data", "items"), exist_ok=True)
+        for it in items:
+            self.write(f"data/items/{it['id']}.json", json.dumps(it, ensure_ascii=False, indent=1))
+        corpus = {"generated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "site": self.site.get("url"),
+                  "topics": self.topics, "items": items, "questions": [{k: v for k, v in q.items() if k != "vec"} for q in self.questions]}
+        self.write("data/corpus.json", json.dumps(corpus, ensure_ascii=False))
+        buf = io.StringIO()
+        w = csv.writer(buf)
+        cols = ["id", "title", "topic", "source", "authors", "published", "added", "url", "arxiv_id", "doi", "evidence_type", "evidence_strength",
+                "novelty_level", "distance_from_corpus", "links", "concepts", "fields", "techniques", "summary", "why_it_matters", "research_question", "method", "findings", "limitations"]
+        w.writerow(cols)
+        for it in items:
+            b, ev = it.get("biblio") or {}, it.get("evidence") or {}
+            w.writerow([it["id"], it["title"], it["topic"], it["source"], "; ".join(b.get("authors") or []), it.get("published", ""), it["added"], it["url"],
+                        b.get("arxiv_id", ""), b.get("doi", ""), ev.get("type", ""), ev.get("strength", ""), it.get("novelty_level", ""), it.get("novelty", ""),
+                        len(it.get("links", [])), "; ".join(it.get("concepts", [])), "; ".join(it.get("fields", [])), "; ".join(it.get("techniques", [])),
+                        it.get("summary", ""), it.get("why_it_matters", ""), it.get("research_question", ""), it.get("method", ""),
+                        " | ".join(it.get("findings", [])), " | ".join(it.get("limitations", []))])
+        self.write("data/corpus.csv", buf.getvalue())
+        self.write("data/corpus.bib", "\n\n".join(self.citations(it)["BibTeX"] for it in items))
+        edges = [{"source": l["id"], "target": it["id"], "relation": l["relation"], "similarity": l.get("score"), "note": l.get("note", "")}
+                 for it in items for l in it.get("links", []) if not l.get("back") and l["id"] in self.items]
+        nodes = [{"id": it["id"], "title": it["title"], "topic": it["topic"], "cluster": self.item_cluster.get(it["id"]),
+                  "pagerank": (self.graph.get("pagerank") or {}).get(it["id"]), "x": (self.atlas_pos.get(it["id"]) or [None, None])[0],
+                  "y": (self.atlas_pos.get(it["id"]) or [None, None])[1], "url": self.url(it)} for it in items]
+        self.write("data/graph.json", json.dumps({"nodes": nodes, "edges": edges}, ensure_ascii=False))
+        gml = ['<?xml version="1.0" encoding="UTF-8"?>', '<graphml xmlns="http://graphml.graphdrawing.org/xmlns">',
+               '<key id="title" for="node" attr.name="title" attr.type="string"/><key id="topic" for="node" attr.name="topic" attr.type="string"/>',
+               '<key id="cluster" for="node" attr.name="cluster" attr.type="string"/><key id="relation" for="edge" attr.name="relation" attr.type="string"/>',
+               '<key id="similarity" for="edge" attr.name="similarity" attr.type="double"/>', '<graph id="discover" edgedefault="undirected">']
+        for n in nodes:
+            gml.append(f'<node id="{n["id"]}"><data key="title">{xesc(n["title"])}</data><data key="topic">{xesc(n["topic"])}</data><data key="cluster">{xesc(n["cluster"] or "")}</data></node>')
+        for k, e in enumerate(edges):
+            gml.append(f'<edge id="e{k}" source="{e["source"]}" target="{e["target"]}"><data key="relation">{e["relation"]}</data><data key="similarity">{e["similarity"] or 0}</data></edge>')
+        gml += ["</graph>", "</graphml>"]
+        self.write("data/graph.graphml", "\n".join(gml))
+        buf = io.StringIO()
+        w = csv.writer(buf)
+        w.writerow(["concept", "discoveries", "topics", "first_seen"])
+        for c, its in sorted(self.concepts.items(), key=lambda kv: -len(kv[1])):
+            w.writerow([c, len(its), len({it["topic"] for it in its}), min(it["date"] for it in its)])
+        self.write("data/concepts.csv", buf.getvalue())
+        self.write("data/clusters.json", json.dumps(self.clusters, ensure_ascii=False))
+        size = lambda p: os.path.getsize(os.path.join(self.out, p))
+        kb = lambda n: f"{n / 1024:.0f} KB" if n < 1048576 else f"{n / 1048576:.1f} MB"
+        files = [("corpus.json", "Everything: topics, discoveries (all fields except vectors) and questions."),
+                 ("corpus.csv", "One row per discovery, flat columns for spreadsheets and R/pandas."),
+                 ("corpus.bib", "BibTeX for every source, for Zotero, Mendeley or LaTeX."),
+                 ("graph.json", "Nodes and named, scored edges, with atlas coordinates, theme and PageRank."),
+                 ("graph.graphml", "The same graph for Gephi, Cytoscape or networkx."),
+                 ("concepts.csv", "Concept frequencies, topic spread and first appearance."),
+                 ("clusters.json", "Themes with members, distinctive concepts and cohesion.")]
+        rows = "".join(f'<tr><td><a href="/data/{f}" download>{f}</a></td><td class="n">{kb(size("data/" + f))}</td><td>{E(d)}</td></tr>' for f, d in files)
+        schema = [("id", "12-char hash of the source URL"), ("title / original_title", "rewritten title and the source's own"), ("topic", "seed topic id"),
+                  ("biblio", "authors, arxiv_id, categories, doi, journal_ref, pdf, HN points"), ("summary, why_it_matters, eli5", "machine-written prose"),
+                  ("research_question, method, findings[], limitations[]", "structured research note"), ("evidence {type, strength, rationale}", "appraisal"),
+                  ("novelty_level, novelty_rationale", "model's novelty judgement"), ("novelty", "measured distance from the corpus at arrival (0–1)"),
+                  ("concepts[], techniques[], fields[]", "normalised lower-case tags"), ("links[] {id, relation, note, score, back}", "named relationships with cosine similarity; back = stored on the older item"),
+                  ("answers[]", "ids of questions it is evidence for"), ("found_via, arm, triage_score, triage_reason, taste_p", "provenance"),
+                  ("understand_model, embed_model, schema, deepened", "which models wrote it and when")]
+        body = (f'<div class="wrap"><div class="pagehead"><div class="kicker">Data</div><h1>Download the corpus</h1><p class="lede">The full corpus is open. Files are rebuilt after every engine run '
+                f'({len(items):,} discoveries, {len(edges):,} connections). Each discovery is also at <code>/data/items/&lt;id&gt;.json</code>.</p></div>'
+                f'<div class="tw"><table><thead><tr><th>File</th><th class="n">Size</th><th>Contents</th></tr></thead><tbody>{rows}</tbody></table></div>'
+                f'<h2>Discovery schema</h2><dl class="facts">{"".join(f"<dt><code>{E(k)}</code></dt><dd>{E(v)}</dd>" for k, v in schema)}</dl>'
+                f'<h2>Terms</h2><p>Summaries, appraisals and connections are machine-generated and provided as-is for research and curiosity. Source texts belong to their authors; follow the links to the originals and cite them, not this site. '
+                f'arXiv metadata (titles, authors, abstracts) is used under arXiv\'s open metadata licence.</p></div>')
+        self.page("data/index.html", "Data", body, active="/methods/")
+
+    def saved_page(self):
+        body = ('<div class="pagehead"><div class="kicker">Your list</div><h1>Saved</h1><p class="lede">Discoveries you have starred. They are kept in this browser only; '
+                'export them from <a href="/settings/">Settings</a> to move them.</p></div>'
+                '<div class="toolbar"><button class="btn ghost sm" id="savedBib">Export BibTeX</button><button class="btn ghost sm" id="savedCsv">Export CSV</button></div>'
+                '<div id="savedList" class="cards grid"><p class="muted">Loading…</p></div>')
+        self.page("saved/index.html", "Saved", body, scripts='<script src="/assets/pages.js" defer></script>')
+
+    def settings(self):
+        seg = lambda k, opts: f'<div class="seg ctl" role="group" data-pref="{k}">' + "".join(f'<button type="button" data-v="{v}">{E(l)}</button>' for v, l in opts) + "</div>"
+        sw = lambda k: f'<label class="switch ctl"><input type="checkbox" data-pref="{k}"><span class="sr">{k}</span></label>'
+        row = lambda lab, desc, ctl: f'<div class="setting"><div class="lab">{lab}</div><div class="desc">{desc}</div>{ctl}</div>'
+        topics = "".join(f'<label class="switch" style="margin:.3rem 1.2rem .3rem 0"><input type="checkbox" data-pref="hidden" data-topic="{E(t["id"])}"> <span class="dot" style="--c:{self.tvar(t["id"])}"></span>{E(t["name"])}</label>' for t in self.topics)
+        body = f"""<div class="wrap"><div class="pagehead"><div class="kicker">Preferences</div><h1>Settings</h1>
+<p class="lede">Changes apply instantly and are saved in this browser. Nothing is sent anywhere.</p></div>
+<form class="settings" onsubmit="return false">
+<fieldset><legend>Appearance</legend>
+{row("Theme", "Light is the default. Auto follows your system.", seg("theme", [("light", "Light"), ("dark", "Dark"), ("system", "Auto")]))}
+{row("Text size", "Scales all text and spacing.", seg("size", [("s", "Small"), ("m", "Medium"), ("l", "Large"), ("xl", "Extra large")]))}
+{row("Page width", "Wide uses more of large screens for tables and charts.", seg("width", [("normal", "Normal"), ("wide", "Wide")]))}
+{row("Reading font", "Typeface for summaries, essays and findings.", seg("font", [("sans", "Sans-serif"), ("serif", "Serif")]))}
+{row("Density", "Compact shows more per screen (shorter card text, tighter tables).", seg("density", [("comfortable", "Comfortable"), ("compact", "Compact")]))}
+{row("High contrast", "Darker secondary text and borders.", sw("contrast"))}
+{row("Motion", "Animations and transitions. System follows your OS setting.", seg("motion", [("system", "System"), ("reduce", "Reduce"), ("full", "Full")]))}
+</fieldset>
+<fieldset><legend>Content</legend>
+{row("Topics", "Hide topics you are not interested in from lists, cards, the library and the map.", '<div class="ctl" style="justify-self:start;grid-column:1/-1;grid-row:auto">' + topics + '</div>')}
+{row("Start page", "What opens when you visit the home page.", seg("home", [("map", "3D map"), ("today", "Today")]))}
+{row("Dates", "Show absolute dates or how long ago.", seg("dates", [("absolute", "Absolute"), ("relative", "Relative")]))}
+{row("Time zone", "Times in your local zone or UTC.", seg("tz", [("local", "Local"), ("utc", "UTC")]))}
+{row("Library page size", "Rows per page in the Library.", seg("perPage", [(25, "25"), (50, "50"), (100, "100"), (250, "250")]))}
+{row("Open sources in a new tab", "Links to papers and articles open in a new tab.", sw("newtab"))}
+{row("Mark visited as read", "Dim discoveries you have already opened.", sw("markRead"))}
+</fieldset>
+<fieldset><legend>3D map</legend>
+{row("Glow", "Bloom lighting in dark theme. Turn off for speed or clarity.", sw("bloom"))}
+{row("Signal particles", "Pulses travelling along connections.", sw("particles"))}
+{row("Auto-rotate", "Slow orbit when idle.", sw("orbit"))}
+{row("Labels", "Which nodes are labelled.", seg("labels", [("hubs", "Hubs"), ("all", "All"), ("none", "None")]))}
+{row("Node size", "Scale every node.", '<input class="ctl" type="range" min="0.6" max="1.8" step="0.1" data-pref="nodeScale" aria-label="Node size">')}
+</fieldset>
+<fieldset><legend>Your data</legend>
+{row("Export", "Download your settings and saved list as JSON.", '<button class="btn ghost sm ctl" id="prefsExport" type="button">Export</button>')}
+{row("Import", "Restore settings and saved list from an export.", '<label class="btn ghost sm ctl">Import<input type="file" id="prefsImport" accept="application/json" hidden></label>')}
+{row("Reading history", "Forget which discoveries you have opened.", '<button class="btn ghost sm ctl" id="clearRead" type="button">Clear</button>')}
+{row("Saved list", "Remove every saved discovery.", '<button class="btn ghost sm ctl" id="clearSaved" type="button">Clear</button>')}
+{row("Reset", "Restore all settings to their defaults.", '<button class="btn ghost sm ctl" id="prefsReset" type="button">Reset</button>')}
+</fieldset>
+<fieldset><legend>Keyboard</legend><p class="small">Press <kbd>?</kbd> anywhere for shortcuts: <kbd>⌘K</kbd> search, <kbd>t</kbd> theme, <kbd>g</kbd> then a letter to jump between sections, <kbd>s</kbd> to save a discovery.</p></fieldset>
+</form></div>"""
+        self.page("settings/index.html", "Settings", body)
 
     def search(self):
-        idx = [{"t": it["title"], "s": it["summary"], "c": it.get("concepts", []), "u": self.url(it),
-                "p": self.tmap.get(it["topic"], {}).get("name", "")} for it in self.by_date]
-        self.write("search.json", json.dumps(idx, ensure_ascii=False))
+        idx = [{"k": "page", "t": n, "u": h} for h, n in NAV] + [
+            {"k": "page", "t": "Settings", "u": "/settings/"}, {"k": "page", "t": "Saved", "u": "/saved/"}, {"k": "page", "t": "Data downloads", "u": "/data/"},
+            {"k": "page", "t": "Archive", "u": "/days/"}, {"k": "page", "t": "Concepts", "u": "/concepts/"}]
+        idx += [{"k": "topic", "t": t["name"], "s": t["description"], "u": f"/topics/{t['id']}/"} for t in self.topics]
+        idx += [{"k": "theme", "t": c["label"], "s": f"{c['size']} discoveries · " + ", ".join(c["concepts"][:5]), "u": f"/clusters/{c['id']}/"} for c in self.clusters]
+        idx += [{"k": "question", "t": q["text"], "s": q.get("why", ""), "u": f"/questions/#{q['id']}"} for q in self.questions if q["status"] != "retired"]
+        idx += [{"k": "concept", "t": c, "s": f"{len(v)} discoveries", "u": f"/concepts/{slug(c)}/"} for c, v in self.concepts.items() if len(v) >= 2]
+        idx += [{"k": "discovery", "t": it["title"], "s": it["summary"], "c": it.get("concepts", []) + it.get("fields", []), "a": (it.get("biblio") or {}).get("authors", [])[:8],
+                 "u": self.url(it), "tp": it["topic"], "d": it["date"], "ev": (it.get("evidence") or {}).get("strength", "")} for it in self.by_date]
+        self.write("search.json", jdump(idx))
+        opts = "".join(f'<option value="{E(t["id"])}">{E(t["name"])}</option>' for t in self.topics)
         self.page("search/index.html", "Search",
-                  '<div class="kicker">Query</div><h1>Search the corpus</h1><input id="q" class="search mono" type="search" placeholder="Try a concept, e.g. phase transitions" autofocus>'
-                  '<div id="results" class="cards"></div><script src="/assets/search.js"></script>', active="/search/")
-
-    def about(self):
-        m = self.state.get("models", {})
-        models = "".join(f'<li><span class="mono">{E(r)}</span> {E(n)}</li>' for r, n in m.items())
-        hist = self.state.get("history", [])[-30:]
-        runs = sum(h.get("added", 0) for h in hist)
-        legend = "".join(f'<li style="--r:{c}"><span class="rel mono">{E(lab)}</span> {E(mean)}</li>' for lab, c, mean in RELATIONS.values())
-        self.page("about/index.html", "About", f"""<article class="essay"><div class="kicker">System</div><h1>How this works</h1>
-<p>This site is written by a <b>curiosity engine</b>: a small program that wakes up every few hours, reads widely, and keeps a public notebook of what it finds.</p>
-<ol class="steps">
-<li><b>Search.</b> It searches open sources (arXiv, Hacker News, Wikipedia and chosen feeds) for its seed topics and for the questions it is currently chasing.</li>
-<li><b>Triage.</b> A small, fast model scores each candidate for novelty and substance; most are discarded.</li>
-<li><b>Understand.</b> A larger model reads each survivor and writes a plain-language summary, the key claims, the concepts involved and the questions it raises.</li>
-<li><b>Connect.</b> Every discovery is embedded as a vector and compared with everything already in the corpus. Close neighbours are examined and the specific connection is written down.</li>
-<li><b>Reflect.</b> Every few days a reasoning model looks across the whole corpus, writes about the themes and tensions it sees, and decides which questions to chase next.</li>
-<li><b>Answer.</b> When enough evidence piles up around a question, the engine writes up what it now understands, and asks sharper follow-up questions.</li>
-</ol>
-<h2>How it learns</h2>
-<p>The language models never change, but the engine's judgment does. Every discovery earns a score from what happens <em>after</em> it arrives: does it gain connections, bridge topics, become evidence, help answer a question, add something new? Those scores teach it three things: which searches are worth running (a bandit that shifts attention toward productive queries and invents new ones), which candidates are worth keeping (a small learned filter, tested against the AI's own judgment), and how far to trust its own expectations (predictions it makes and later grades). The <a href="/observatory/">Observatory</a> shows all of it.</p>
-<h2>Reading the mind</h2>
-<ul class="conns">
-<li style="--r:#e9eef8"><span class="rel mono">● spheres</span> discoveries, coloured by topic; bigger means more connected; new ones pulse</li>
-<li style="--r:#cfe3ff"><span class="rel mono">◇ crystals</span> concepts shared by several discoveries: bridges between ideas and fields</li>
-<li style="--r:#ffd166"><span class="rel mono">⬡ gold</span> questions the engine is chasing; evidence flows into them</li>
-{legend}</ul>
-<h2>Caveats</h2><p>Everything here is machine-written from public sources and can be wrong. Summaries are paraphrases; always check the linked source before relying on a claim.</p>
-<h2>Under the hood</h2><p>Models run on NVIDIA's API; the loop runs on GitHub Actions; the site is static and rebuilt after every run.</p>
-{f'<ul class="models">{models}</ul>' if models else ""}
-<p class="muted">{len(hist)} recent runs added {runs} discoveries.</p></article>""", active="/about/")
+                  '<div class="wrap"><div class="pagehead"><div class="kicker">Query</div><h1>Search</h1><p class="lede">Search titles, summaries, concepts, fields and authors. Use quotes for exact phrases and a minus sign to exclude a word.</p></div>'
+                  f'<input id="q" class="search" type="search" placeholder="e.g. avalanche “neural network” -review" autofocus>'
+                  f'<div class="toolbar"><select id="qt"><option value="">All kinds</option><option>discovery</option><option>concept</option><option>question</option><option>theme</option><option>topic</option></select>'
+                  f'<select id="qtp"><option value="">All topics</option>{opts}</select><select id="qev"><option value="">Any evidence</option>{"".join(f"<option>{s}</option>" for s in reversed(STRENGTH))}</select>'
+                  '<span class="muted small grow" id="qn"></span></div><div id="results"></div></div>',
+                  active="", scripts='<script src="/assets/search.js" defer></script>')
 
     def feed(self):
         base = self.site.get("url", "").rstrip("/")
         upd = self.by_date[0]["added"] if self.by_date else datetime.now(timezone.utc).isoformat()
         entries = "".join(
             f"<entry><title>{E(it['title'])}</title><link href=\"{E(base + self.url(it))}\"/><id>{E(base + self.url(it))}</id>"
-            f"<updated>{E(it['added'])}</updated><summary>{E(it['summary'])}</summary></entry>" for it in self.by_date[:50])
+            f"<updated>{E(it['added'])}</updated><category term=\"{E(it['topic'])}\"/><summary>{E(it['summary'])}</summary></entry>" for it in self.by_date[:50])
         self.write("feed.xml", f'<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom">'
                                f"<title>{E(self.site['title'])}</title><link href=\"{E(base)}/\"/><id>{E(base)}/</id>"
                                f"<updated>{E(upd)}</updated>{entries}</feed>")

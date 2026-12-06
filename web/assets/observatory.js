@@ -7,7 +7,10 @@
   const short = d => { if (/^\d{4}-W\d+$/.test(d)) return d.slice(5); const t = new Date(d + "T00:00:00Z"); return isNaN(t) ? d : t.toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" }); };
   const pct = v => (v == null ? "—" : Math.round(v * 100) + "%");
   const f2 = v => (v == null ? "—" : v.toFixed(2));
-  const S1 = "#338ced", S2 = "#e76624", INK = "#e9eef8", MUTED = "#8b97ad", GRID = "rgba(160,190,255,.10)", SURF = "#0a0f1c";
+  let S1, S2, INK, MUTED, GRID, SURF, AXIS, T;
+  const TC = k => T.topics[k % 8];
+  const setTheme = () => { T = CE.tokens(); S1 = T.topics[0]; S2 = T.topics[1]; INK = T.ink; MUTED = T.ink3; GRID = T.grid; SURF = T.surface; AXIS = T.axis; };
+  setTheme();
 
   const svg = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
   const tip = Object.assign(document.createElement("div"), { className: "obs-tip" }); document.body.appendChild(tip);
@@ -27,6 +30,7 @@
     const vals = series.flatMap(s => s.values).filter(v => v != null);
     if (!vals.length) return false;
     yMax = yMax ?? (Math.max(...vals) * 1.08 || 1);
+    if (!(yMax > yMin)) yMax = yMin + 1;
     const X = i => m.l + (x.length < 2 ? (W - m.l - m.r) / 2 : (i / (x.length - 1)) * (W - m.l - m.r)), Y = v => m.t + (1 - (v - yMin) / (yMax - yMin)) * (H - m.t - m.b);
     const root = svg("svg", { viewBox: `0 0 ${W} ${H}`, class: "chart-svg", role: "img" });
     for (let k = 0; k <= 4; k++) { const v = yMin + (k / 4) * (yMax - yMin), y = Y(v);
@@ -47,7 +51,7 @@
         if (labels) svg("text", { x: X(li[1]) + 8, y: Y(li[0]) + 4, class: "dl" }, root).textContent = s.name;
       }
     }
-    const cross = svg("line", { y1: m.t, y2: H - m.b, stroke: "rgba(233,238,248,.35)", visibility: "hidden" }, root);
+    const cross = svg("line", { y1: m.t, y2: H - m.b, stroke: AXIS, visibility: "hidden" }, root);
     const dots = series.map(s => svg("circle", { r: 4, fill: s.color, stroke: SURF, "stroke-width": 2, visibility: "hidden" }, root));
     const hit = svg("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" }, root);
     hit.addEventListener("mousemove", ev => {
@@ -68,6 +72,7 @@
     const all = panels.flatMap(p => p.values).filter(v => v != null);
     if (!all.length) return false;
     yMax = yMax ?? Math.max(...all) * 1.08;
+    if (!(yMax > yMin)) yMax = yMin + 1;
     for (const p of panels) {
       const box = document.createElement("div"); box.className = "small-panel";
       box.innerHTML = `<div class="sp-title"><i style="--c:${p.color}"></i>${esc(p.name)} <b class="mono">${yFmt(p.values.filter(v => v != null).at(-1) ?? null)}</b></div>`;
@@ -79,6 +84,14 @@
   }
 
   const S = D.series, days = D.days;
+  // Funnel per run (shared chart kit; redraws itself on theme change).
+  if (D.runs?.length > 1) Charts.lines("#c-funnel", { x: D.runs.map(r => r.at), xFmt: (v, long) => CE.fmtDate(v, long ? "datetime" : "date"),
+    series: [{ name: "Candidates", color: T => T.topics[0], values: D.runs.map(r => r.cand ?? null) }, { name: "Passed triage", color: T => T.topics[1], values: D.runs.map(r => r.pass ?? null), dash: "dash" },
+             { name: "Added", color: T => T.topics[2], values: D.runs.map(r => r.add ?? null), dash: "dot" }], height: 220 });
+  else empty($("#c-funnel"), "Appears after a few runs.");
+  function renderCharts() {
+  setTheme();
+  ["#c-taste", "#c-attention", "#c-integ", "#c-growth", "#arms", "#c-calib", "#preds", "#c-sat"].forEach(sel => { const el = $(sel); if (el) el.innerHTML = ""; });
   if (!days.length) {
     document.querySelectorAll(".chart").forEach(c => empty(c, "Fills in once the engine has run for a day or two."));
   } else {
@@ -97,14 +110,14 @@
       const tot = row.reduce((a, b) => a + b, 0) || 1; let acc = 0;
       const g = svg("g", {}, root);
       row.forEach((n, k) => { if (!n) return; const h = (n / tot) * (H - m.t - m.b);
-        svg("rect", { x: m.l + i * bw + 1, y: Y(acc + n / tot), width: Math.max(1, bw - 2), height: Math.max(0, h - 2), fill: D.topics[k].color, rx: Math.min(2, bw / 4) }, g); acc += n / tot; });
+        svg("rect", { x: m.l + i * bw + 1, y: Y(acc + n / tot), width: Math.max(1, bw - 2), height: Math.max(0, h - 2), fill: TC(k), rx: Math.min(2, bw / 4) }, g); acc += n / tot; });
       const hit = svg("rect", { x: m.l + i * bw, y: m.t, width: bw, height: H - m.t - m.b, fill: "transparent" }, root);
-      hit.addEventListener("mousemove", ev => showTip(`<b>${short(days[i])}</b>${row.map((n, k) => n ? `<div><i style="--c:${D.topics[k].color}"></i>${esc(D.topics[k].name)} <span>${n} search${n === 1 ? "" : "es"}</span></div>` : "").join("")}`, ev));
+      hit.addEventListener("mousemove", ev => showTip(`<b>${short(days[i])}</b>${row.map((n, k) => n ? `<div><i style="--c:${TC(k)}"></i>${esc(D.topics[k].name)} <span>${n} search${n === 1 ? "" : "es"}</span></div>` : "").join("")}`, ev));
       hit.addEventListener("mouseleave", hideTip);
     });
     const ticks = Math.min(6, days.length);
     for (let k = 0; k < ticks; k++) { const i = Math.round((k / Math.max(1, ticks - 1)) * (days.length - 1)); svg("text", { x: m.l + (i + 0.5) * bw, y: H - 6, "text-anchor": "middle", class: "ax" }, root).textContent = short(days[i]); }
-    ca.appendChild(root); legend(ca, D.topics);
+    ca.appendChild(root); legend(ca, D.topics.map((t, k) => ({ name: t.name, color: TC(k) })));
     table(ca, ["Day", ...D.topics.map(t => t.name)], days.map((d, i) => [d, ...D.slots[i]]));
 
     // Integration
@@ -124,7 +137,7 @@
   const arms = D.arms, ab = $("#arms");
   if (arms.length) {
     const maxV = Math.max(...arms.map(a => a.value || 0), 0.01);
-    const row = a => `<tr><td><i class="dot" style="--c:${D.topics[a.g].color}"></i>${esc(a.topic)}</td><td>${esc(a.q)} ${a.origin === "learned" ? '<span class="badge">invented</span>' : ""}</td>
+    const row = a => `<tr><td><i class="dot" style="--c:${TC(a.g)}"></i>${esc(a.topic)}</td><td>${esc(a.q)} ${a.origin === "learned" ? '<span class="badge">invented</span>' : ""}</td>
       <td class="mono">${a.pulls}</td><td><span class="vbar"><i style="width:${((a.value || 0) / maxV) * 100}%"></i></span><span class="mono">${f2(a.value)}</span></td><td class="mono ${a.status}">${a.status === "resting" ? "◌ resting" : "● active"}</td></tr>`;
     ab.innerHTML = `<div class="tw"><table class="arms"><thead><tr><th>Topic</th><th>Query</th><th>Searches</th><th>Value per search</th><th>Status</th></tr></thead>
       <tbody>${arms.slice(0, 12).map(row).join("")}</tbody></table></div>${arms.length > 12 ? `<details class="datatable"><summary>All ${arms.length} queries</summary><div class="tw"><table class="arms"><tbody>${arms.slice(12).map(row).join("")}</tbody></table></div></details>` : ""}`;
@@ -154,18 +167,35 @@
 
   // Saturation small multiples (shared scale)
   const cs = $("#c-sat");
-  if (!D.weeks.length || !smalls(cs, D.weeks.map(w => w), D.saturation.map(t => ({ name: t.topic, color: t.color, values: t.values })), { yMin: 0, yFmt: f2 }))
+  if (!D.weeks.length || !smalls(cs, D.weeks.map(w => w), D.saturation.map(t => ({ name: t.topic, color: TC(t.g), values: t.values })), { yMin: 0, yFmt: f2 }))
     empty(cs, "Needs a week of discoveries.");
+  }
+  renderCharts();
+  let rT;
+  addEventListener("ce:prefs", e => { if (["theme", "contrast", "*"].includes(e.detail.key)) { renderCharts(); buildSprites?.(); drawTL?.(); } });
+  addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(renderCharts, 150); });
+  var buildSprites, drawTL;
 
   // ── time-lapse on the semantic atlas ─────────────────────────
   const TL = D.timelapse, cv = $("#tl");
   if (!TL.nodes.length) { cv.parentElement.innerHTML = `<p class="muted small empty">The time-lapse appears after the first few runs.</p>`; return; }
   const ctx = cv.getContext("2d"), tlTip = $("#tltip");
-  $("#tlLegend").innerHTML = D.topics.map(t => `<span><i class="dot" style="--c:${t.color}"></i>${esc(t.name)}</span>`).join("");
-  const sprites = D.topics.map(t => { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    r.addColorStop(0, t.color); r.addColorStop(0.18, t.color + "cc"); r.addColorStop(0.45, t.color + "33"); r.addColorStop(1, t.color + "00"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return c; });
+  let sprites = [];
+  buildSprites = () => {
+    $("#tlLegend").innerHTML = D.topics.map((t, k) => `<span><i class="dot" style="--c:${TC(k)}"></i>${esc(t.name)}</span>`).join("");
+    const dark = T.theme === "dark";
+    sprites = D.topics.map((t, k) => { const col = TC(k), c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d");
+      if (dark) { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, col); r.addColorStop(0.18, col + "cc"); r.addColorStop(0.45, col + "33"); r.addColorStop(1, col + "00"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }
+      else { g.beginPath(); g.arc(32, 32, 22, 0, 7); g.fillStyle = col; g.fill(); g.lineWidth = 7; g.strokeStyle = T.surface; g.stroke(); }
+      return c; });
+  };
+  buildSprites();
   const xs = TL.nodes.map(n => n[0]), ys = TL.nodes.map(n => n[1]);
-  const bx = [Math.min(...xs), Math.max(...xs)], by = [Math.min(...ys), Math.max(...ys)];
+  // Robust bounds (2nd–98th percentile); far outliers are pinned to the edge instead of squashing the map.
+  const qt = (v, q) => { const s = v.slice().sort((a, b) => a - b); return s.length ? s[Math.round(q * (s.length - 1))] : 0; };
+  const span = v => { const lo = qt(v, .02), hi = qt(v, .98), m = (hi - lo) * .04 || 1; return [lo - m, hi + m]; };
+  const bx = span(xs), by = span(ys);
+  for (const n of TL.nodes) { n[0] = Math.max(bx[0], Math.min(bx[1], n[0])); n[1] = Math.max(by[0], Math.min(by[1], n[1])); }
   let Wc, Hc, dpr, sx, sy;
   const fit = () => { dpr = devicePixelRatio || 1; Wc = cv.clientWidth; Hc = cv.clientHeight; cv.width = Wc * dpr; cv.height = Hc * dpr;
     const pad = 28, k = Math.min((Wc - 2 * pad) / (bx[1] - bx[0] || 1), (Hc - 2 * pad) / (by[1] - by[0] || 1));
@@ -181,7 +211,7 @@
       const A = TL.nodes[a], B = TL.nodes[b], born = Math.max(A[3], B[3]);
       if (born > t) continue; nl++;
       const fresh = t - born < 1.5;
-      ctx.strokeStyle = D.relations[r].color; ctx.globalAlpha = fresh ? 0.55 : 0.12;
+      ctx.strokeStyle = T.rel[D.relations[r].fam]; ctx.globalAlpha = fresh ? 0.6 : (T.theme === "dark" ? 0.12 : 0.22);
       ctx.beginPath(); ctx.moveTo(sx(A[0]), sy(A[1])); ctx.lineTo(sx(B[0]), sy(B[1])); ctx.stroke();
     }
     for (const n of TL.nodes) {
@@ -195,15 +225,15 @@
     $("#tlDate").textContent = short(TL.days[di]) + (TL.days.length > 1 ? `  ·  day ${di + 1} of ${TL.days.length}` : "");
     $("#tlCount").textContent = `${nn.toLocaleString()} discoveries  ·  ${nl.toLocaleString()} connections`;
   }
-  fit(); draw();
+  fit(); draw(); drawTL = draw;
   addEventListener("resize", () => { fit(); draw(); });
   time.addEventListener("input", () => { stop(); t = +time.value + 1; draw(); });
   let raf = null, startAt = 0;
   const dur = Math.min(30000, Math.max(6000, TL.days.length * 600));
-  const stop = () => { if (raf) cancelAnimationFrame(raf); raf = null; $("#tlPlay").textContent = "▶ play"; };
+  const stop = () => { if (raf) cancelAnimationFrame(raf); raf = null; $("#tlPlay").textContent = "▶ Play"; };
   $("#tlPlay").addEventListener("click", () => {
     if (raf) return stop();
-    $("#tlPlay").textContent = "❚❚ pause"; startAt = performance.now() - (t >= lastDay + 1 ? 0 : (t / (lastDay + 1)) * dur);
+    $("#tlPlay").textContent = "❚❚ Pause"; startAt = performance.now() - (t >= lastDay + 1 ? 0 : (t / (lastDay + 1)) * dur);
     const step = now => { t = ((now - startAt) / dur) * (lastDay + 1); time.value = Math.min(lastDay, Math.floor(t)); draw();
       if (t < lastDay + 1) raf = requestAnimationFrame(step); else { t = lastDay + 1; draw(); stop(); } };
     raf = requestAnimationFrame(step);

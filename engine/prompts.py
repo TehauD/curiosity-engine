@@ -21,22 +21,38 @@ Candidates:
 Score each candidate 0-10 for how worth adding to the corpus it is (novelty x substance x relevance).
 Return JSON: {{"scores": [{{"i": <index>, "score": <0-10>, "reason": "<5-10 words>"}}]}}"""
 
-UNDERSTAND_SYS = VOICE + " You read one source and distil what is actually new and why it matters."
+UNDERSTAND_SYS = VOICE + (
+    " You are a careful research analyst. You read one source and write a structured research note: "
+    "what question it asks, how it was studied, what was found (with the specific numbers the text gives), "
+    "how strong the evidence is, what its limits are, and how it connects to wider ideas. "
+    "Grade evidence honestly from what the text shows; an abstract alone rarely supports 'strong'."
+)
 
 UNDERSTAND_USER = """Topic: {topic}
 Source: {source}
 Title: {title}
-Text:
+{biblio}Text:
 {text}
 
 Return JSON:
 {{
  "title": "a clear, specific title (rewrite jargon if needed, max 90 chars)",
- "summary": "2-4 sentences: what was found or argued, in plain language",
- "why_it_matters": "1-2 sentences: why a curious person should care",
- "key_claims": ["up to 4 specific, checkable claims from the text"],
- "concepts": ["3-6 short reusable concept names, 1-3 words, lowercase, e.g. 'phase transitions'"],
- "questions": ["1-2 open questions this raises"],
+ "summary": "3-5 sentences: what was found or argued, in plain language, specific rather than generic",
+ "why_it_matters": "2-3 sentences: why it matters and to whom; what it changes if true",
+ "research_question": "one sentence: the question or problem the work addresses",
+ "method": "2-3 sentences: how it was studied (experiment, simulation, proof, survey, dataset, benchmark, essay...), with key design details the text gives",
+ "findings": ["2-5 specific results, each one sentence, including numbers, effect sizes or comparisons exactly as the text states them"],
+ "evidence": {{"type": "experiment | simulation | theory | benchmark | observational | review | case study | opinion | reference",
+               "strength": "strong | moderate | preliminary | anecdotal",
+               "rationale": "one sentence on why that grade"}},
+ "limitations": ["1-3 limitations, caveats or open threats to validity (stated or evident)"],
+ "novelty": {{"level": "incremental | notable | significant | landmark", "rationale": "one sentence"}},
+ "key_claims": ["up to 4 short, checkable claims"],
+ "concepts": ["3-7 short reusable concept names, 1-3 words, lowercase, e.g. 'phase transitions'"],
+ "techniques": ["0-4 methods or tools named, lowercase, e.g. 'diffusion model', 'finite element'"],
+ "fields": ["1-3 academic fields it belongs to, e.g. 'acoustics', 'glaciology'"],
+ "eli5": "1-2 sentences a curious 12-year-old would understand",
+ "questions": ["1-3 open questions this raises"],
  "kind": "paper | article | discussion | reference"
 }}"""
 
