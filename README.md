@@ -29,9 +29,16 @@ config/seeds.yaml        topics, sources, budget, model preferences  ← edit th
 engine/                  the loop (Python)
 data/                    the corpus: plain JSON, versioned by git
 web/build.py             static site generator (stdlib only)
-web/assets/              CSS, graph and search scripts
+web/assets/mind.js        the 3D map on the home page
+web/assets/vendor/       bundled three.js + 3d-force-graph (no npm needed at build time)
 .github/workflows/       engine.yml (every 4h), check.yml (test your key)
 ```
+
+## The site
+
+- **Mind** (home): a live 3D map of the corpus. Spheres are discoveries (colour = topic, size = connectedness, new ones pulse), crystals are concepts that bridge discoveries, gold shapes are questions being chased. Edge colour and motion carry the relation: tensions are red with fast pulses, analogies arc, "extends" sends signals forward in time. Click to fly in and inspect; filter relations; replay how the mind grew.
+- **Dossiers** (`/d/…`): one page per discovery with a constellation diagram of its connections.
+- **Today, Archive, Topics, Questions, Reflections, Search, About**, plus an Atom feed.
 
 ## Setup
 
