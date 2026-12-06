@@ -17,7 +17,7 @@ from datetime import datetime
 import numpy as np
 import yaml
 
-from . import prompts as P
+from . import authority, prompts as P
 from .learn import Learner
 from .nim import NIM, BudgetExhausted, MockNIM
 from .sources import fetch_page_text, gather
@@ -491,6 +491,17 @@ class Engine:
             print(f"prediction graded: {p['status']} ({p['confidence']:.0%}) {p['claim']!r}")
 
     # ── the loop ───────────────────────────────────────────────
+    def authority(self):
+        """Publication status, venue, citations and impact from OpenAlex (no model calls)."""
+        before = {i: it.get("authority") for i, it in self.c.items.items()}
+        looked, found = authority.enrich(list(self.c.items.values()), mock=self.mock)
+        for i, it in self.c.items.items():
+            if it.get("authority") is not before[i]:
+                self.c.touch(i)
+        if looked:
+            print(f"authority: checked {looked} papers in OpenAlex, {found} found")
+        self.stats["authority_checked"], self.stats["authority_found"] = looked, found
+
     def _stage(self, name, fn, *args):
         """Later stages are optional: one bad model reply must not lose the run's discoveries."""
         try:
@@ -529,6 +540,7 @@ class Engine:
                 self.match_questions(new_items)
                 self._stage("digest", self.digest, new_items)
             self._stage("deepen", self.deepen)
+            self._stage("authority", self.authority)
             if self.reflection_due():
                 self._stage("reflect", self.reflect)
             self._stage("resolve", self.resolve)

@@ -506,3 +506,12 @@ td.resting { color: var(--ink-3); }
 .facts dd { min-width: 0; }
 .facts .chip, .facts .badge { max-width: 100%; white-space: normal; text-align: left; }
 .chip::before { flex: none; }
+/* Publication status (OpenAlex): text label always present, so status never rests on colour alone. */
+.badge.st.pub { color: var(--good); border-color: color-mix(in srgb, var(--good) 40%, var(--line)); background: color-mix(in srgb, var(--good) 8%, var(--surface)); }
+.badge.st.pre { color: var(--ink-2); }
+.badge.st.bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); background: color-mix(in srgb, var(--bad) 9%, var(--surface)); }
+.callout.warn { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 7%, var(--surface)); }
+.cy { display: flex; gap: .5rem; align-items: flex-end; margin: .4rem 0 1rem; }
+.cy div { display: grid; justify-items: center; gap: .15rem; font-size: .72rem; color: var(--ink-3); min-width: 2.2rem; }
+.cy i { display: block; width: 1.4rem; background: var(--accent); border-radius: 4px 4px 0 0; }
+.cy b { color: var(--ink); font-weight: 600; }

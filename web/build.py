@@ -227,12 +227,98 @@ class Site:
         blocks = [b.strip() for b in re.split(r"\n\s*\n", text or "") if b.strip()]
         return "".join(f"<p>{self.cite(E(b)).replace(chr(10), '<br>')}</p>" for b in blocks)
 
+    # ── authority (OpenAlex) ───────────────────────────────────
+    @staticmethod
+    def auth(it):
+        a = it.get("authority") or {}
+        return a if a.get("found") else None
+
+    def status_badge(self, it, short=False):
+        a = self.auth(it)
+        if not a:
+            return ""
+        if a.get("retracted"):
+            return '<span class="badge st bad" title="Flagged as retracted in OpenAlex (Retraction Watch)">⚠ Retracted</span>'
+        if a.get("status") == "published":
+            v = a.get("venue") or "a journal or conference"
+            return f'<span class="badge st pub" title="Published in {E(v)}">Published{"" if short else " · " + E(clip(v, 40))}</span>'
+        return '<span class="badge st pre" title="Not yet found in a journal or conference">Preprint</span>'
+
+    @staticmethod
+    def pct_text(a):
+        p = a.get("percentile")
+        if p is None:
+            return None
+        if a.get("top1"):
+            return "top 1%"
+        top = max(1, round((1 - p) * 100))
+        return f"top {top}%" if top <= 50 else f"{round(p * 100)}th percentile"
+
+    def standing(self, it):
+        """The 'Publication & standing' section: what OpenAlex records about this paper, with its source."""
+        a = self.auth(it)
+        raw = it.get("authority") or {}
+        if not a:
+            if raw.get("checked"):
+                return (f'<p class="muted">No OpenAlex record yet (checked {tm(raw["checked"])}). New preprints usually appear '
+                        f'within a few days; the engine keeps checking.</p>')
+            return ""
+        h = ""
+        if a.get("retracted"):
+            h += ('<div class="callout warn"><b>This paper is flagged as retracted.</b> OpenAlex marks it retracted '
+                  '(from Retraction Watch data). Treat its findings as unreliable.</div>')
+        if a.get("status") == "published":
+            vt = {"journal": "journal", "conference": "conference", "book series": "book series"}.get(a.get("venue_type"), "venue")
+            pdoi = safe_url(a.get("published_doi"))
+            venue = E(a.get("venue") or "a journal or conference")
+            venue = f'<a href="{E(pdoi)}" rel="external nofollow noopener">{venue}</a>' if pdoi else venue
+            h += (f'<p><b>Published</b> in {venue} <span class="muted">({vt}{", " + E(a["publisher"]) if a.get("publisher") else ""}'
+                  f'{", " + str(a["year"]) if a.get("year") else ""})</span>. Publication in a journal or conference usually means '
+                  f'peer review, though standards vary by venue.</p>')
+        elif not a.get("retracted"):
+            h += ('<p><b>Preprint.</b> No journal or conference version is recorded yet, so it has not necessarily been peer '
+                  'reviewed. Many strong papers start this way; read the claims with that in mind.</p>')
+        pct = self.pct_text(a)
+        fw = a.get("fwci")
+        tiles = [("Citations", f'{a.get("cited_by", 0):,}', f"as of {nice_date(a.get('checked'))}"),
+                 ("Field-weighted impact", f"{fw:.2f}" if isinstance(fw, (int, float)) else "—",
+                  "1.00 = world average for its field and year" if isinstance(fw, (int, float)) else "too new to measure"),
+                 ("Citation percentile", pct or "—", "among papers of its field and year" if pct else "too new to measure")]
+        if a.get("references") is not None:
+            tiles.append(("References", f'{a["references"]:,}', "works it cites"))
+        h += '<div class="tiles">' + "".join(f'<div class="tile"><div class="k">{k}</div><b>{v}</b><span>{E(n)}</span></div>' for k, v, n in tiles) + "</div>"
+        yrs = [y for y in a.get("citations_by_year") or [] if y[1]]
+        if len(yrs) >= 2:
+            mx = max(c for _, c in yrs)
+            h += ('<div class="cy" role="img" aria-label="Citations by year">' + "".join(
+                f'<div><i style="height:{max(4, round(c / mx * 44))}px" title="{y}: {c} citations"></i><span>{y}</span><b>{c}</b></div>' for y, c in yrs) + "</div>")
+        rows = []
+        if a.get("institutions"):
+            rows.append(("Institutions", E("; ".join(a["institutions"][:8])) + (f' <span class="muted">and {len(a["institutions"]) - 8} more</span>' if len(a["institutions"]) > 8 else "")))
+        if a.get("field"):
+            rows.append(("Field", E(" › ".join(x for x in (a.get("field"), a.get("subfield"), a.get("topic")) if x))))
+        oa = a.get("oa_status")
+        if oa:
+            OA = {"gold": "open in an open-access journal", "diamond": "open, no fees to read or publish", "green": "free copy in a repository",
+                  "hybrid": "open in a subscription journal", "bronze": "free to read on the publisher site", "closed": "paywalled"}
+            link = safe_url(a.get("oa_url"))
+            rows.append(("Open access", f'{E(oa.title())} <span class="muted">({OA.get(oa, "")})</span>' + (f' · <a href="{E(link)}" rel="external nofollow noopener">free copy ↗</a>' if link and oa != "closed" else "")))
+        if a.get("type"):
+            rows.append(("Work type", E(a["type"].replace("-", " "))))
+        if rows:
+            h += '<dl class="facts">' + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows) + "</dl>"
+        oid = safe_url(a.get("openalex"))
+        h += (f'<p class="note">Source: <a href="{E(oid)}" rel="external nofollow noopener">OpenAlex record</a>, matched by '
+              f'{"arXiv id" if a.get("matched_by") == "arxiv" else "DOI"}, checked {tm(a.get("checked"))}. Citation counts lag and '
+              f'grow; the record is refreshed every few weeks. Impact measures compare with papers of the same field and year.</p>')
+        return h
+
     def card(self, it, show_topic=True):
         n = len(it.get("links", []))
         au = self.authors(it, 2)
         links = f'<span>{n} link{"s" if n != 1 else ""}</span>' if n else ""
         return (f'<article class="card" data-topic="{E(it["topic"])}" data-read-id="{it["id"]}">'
-                f'<div class="head">{self.chip(it["topic"]) if show_topic else ""}{self.ev_badge(it, True)}'
+                f'<div class="head">{self.chip(it["topic"]) if show_topic else ""}{self.ev_badge(it, True)}{self.status_badge(it, True)}'
                 f'<button class="star" data-id="{it["id"]}" aria-pressed="false" aria-label="Save">☆</button></div>'
                 f'<h3><a href="{self.url(it)}">{E(it["title"])}</a></h3><p>{E(clip(it["summary"], 300))}</p>'
                 f'<div class="meta"><span>{E(it["source"])}</span>{f"<span>{E(au)}</span>" if au else ""}'
@@ -484,6 +570,12 @@ class Site:
                      f'<circle cx="{cx}" cy="{cy}" r="13" style="fill:{self.tvar(it["topic"])};stroke:var(--surface)" stroke-width="3"/></svg>')
         return "".join(parts)
 
+    def _auth_cols(self, it):
+        a = self.auth(it) or {}
+        return [a.get("status", ""), a.get("venue") or "", a.get("cited_by", ""), a.get("fwci") if a.get("fwci") is not None else "",
+                a.get("percentile") if a.get("percentile") is not None else "", "yes" if a.get("retracted") else ("no" if a else ""),
+                a.get("oa_status") or "", "; ".join(a.get("institutions") or []), a.get("openalex") or "", (it.get("authority") or {}).get("checked", "")]
+
     def citations(self, it):
         b = it.get("biblio") or {}
         authors = b.get("authors") or []
@@ -597,6 +689,9 @@ class Site:
             if it.get("limitations"):
                 h += f'<p><b>Limitations</b></p><ul class="plain">{li(it["limitations"])}</ul>'
             sec.append(("appraisal", "Appraisal", h))
+        stand = self.standing(it)
+        if stand:
+            sec.append(("standing", "Publication & standing", stand))
         if it.get("key_claims"):
             sec.append(("claims", "Key claims", f'<ul class="plain">{li(it["key_claims"])}</ul>'))
         if it.get("abstract"):
@@ -644,6 +739,10 @@ class Site:
         body_secs = "".join(f'<section id="{a}"><h2>{E(t)}</h2>{h}</section>' for a, t, h in sec)
         facts = [("Topic", self.chip(it["topic"])), ("Evidence", self.ev_badge(it) or "—"), ("Novelty", self.nov_badge(it) or "—"),
                  ("Kind", E(it.get("kind", ""))), ("Links", str(len(it.get("links", []))))]
+        a = self.auth(it)
+        if a:
+            facts.insert(1, ("Status", self.status_badge(it, True)))
+            facts.insert(2, ("Citations", f'{a.get("cited_by", 0):,}' + (f' <span class="muted">· {E(self.pct_text(a))}</span>' if self.pct_text(a) else "")))
         if cl:
             facts.append(("Theme", f'<a href="/clusters/{cl["id"]}/">{E(cl["label"])}</a>'))
         if pr_rank:
@@ -654,6 +753,7 @@ class Site:
         body = f"""<div class="split"><article class="dossier keep" data-id="{it['id']}" data-topic="{E(it['topic'])}">
 <div class="crumbs"><a href="/library/">Library</a> / <a href="/topics/{E(it['topic'])}/">{E(self.tmap.get(it['topic'], {}).get('name', it['topic']))}</a></div>
 <h1>{E(it['title'])}</h1>
+{'<div class="callout warn" role="alert"><b>Retracted.</b> OpenAlex flags this paper as retracted. See <a href="#standing">Publication &amp; standing</a>.</div>' if (self.auth(it) or {}).get("retracted") else ''}
 {f'<p class="muted small" style="margin-top:-.4rem">Original title: {E(it["original_title"])}</p>' if it.get('original_title') and it['original_title'].strip().lower() != it['title'].strip().lower() else ''}
 {byline}<div class="biblio">{"".join(biblio_bits)}</div>
 <p class="actions">{f'<a class="btn" href="{E(safe_url(it["url"]))}" rel="external nofollow noopener">Read the source ↗</a>' if safe_url(it["url"]) else ''}{pdf}{disc}
@@ -1191,6 +1291,7 @@ class Site:
             ("Digest", "understand", "A daily editor's note connects the day's finds."),
             ("Reflect", "reflect", f"Every {rf.get('every_days', 3)} days a reasoning model reads the recent corpus, writes an essay on themes and tensions, proposes questions, invents search queries from the bandit's performance table, and makes dated predictions."),
             ("Answer", "reflect", f"A question with ≥{rf.get('evidence_to_resolve', 3)} pieces of evidence gets a written answer with a stated confidence and follow-up questions."),
+            ("Authority", "", "No model calls: each paper is looked up in OpenAlex by DOI or arXiv id for its publication status, venue, citations, field-weighted impact, open access and retraction flags; records refresh every 21 days."),
             ("Analyse & learn", "", "No model calls: values are assigned, the bandit and taste model update, predictions are graded, and the atlas, themes, neighbours and network metrics are recomputed."),
         ]
         steps_html = "".join(f'<li><b>{E(n)}</b>{f" <code>{E(m.get(r, r))}</code>" if r else ""}<br><span class="muted">{E(t)}</span></li>' for n, r, t in steps)
@@ -1239,13 +1340,20 @@ class Site:
 <section id="runs"><h2>Run log</h2><p class="note">The most recent runs. Calls are model API calls (hard cap {b.get('max_llm_calls_per_run', 90)} per run, ≤{b.get('requests_per_minute', 30)}/min).</p>
 <div class="toolbar"><button class="btn ghost sm" data-csv="runlog">Download CSV</button></div>
 <div class="tw" style="max-height:420px;overflow:auto"><table class="sortable" id="runlog"><thead><tr><th data-sort="text">Run</th><th class="n" data-sort="num">Candidates</th><th class="n" data-sort="num">Passed triage</th><th class="n" data-sort="num">Added</th><th class="n" data-sort="num">Links</th><th class="n" data-sort="num">Calls</th></tr></thead><tbody>{run_rows}</tbody></table></div></section>
+<section id="authority"><h2>Authority metadata</h2>
+<p>Every paper is looked up in <a href="https://openalex.org" rel="external nofollow noopener">OpenAlex</a>, an open index of scholarly works, by its DOI or arXiv id (never by title, so a record is never attached to the wrong paper). From it the dossier shows:</p>
+<ul class="plain"><li><b>Status</b>: <i>published</i> when OpenAlex lists a journal or conference version (usually peer reviewed, though standards vary), <i>preprint</i> otherwise, and a prominent warning if the work is flagged <i>retracted</i> (Retraction Watch data).</li>
+<li><b>Citations</b>, with the date they were counted, and citations by year.</li>
+<li><b>Field-weighted citation impact</b>: citations relative to the world average for papers of the same field, year and type (1.00 = average). <b>Citation percentile</b>: the same comparison as a rank. Both need a year or so to mean anything.</li>
+<li><b>Open access</b> status and a link to a free copy, <b>institutions</b> of the authors, and OpenAlex's <b>field, subfield and topic</b>.</li></ul>
+<p>Records are refreshed every 21 days; papers too new to be indexed are retried every 3 days for up to 120 days. Discoveries from Wikipedia or general web links have no record. These are signals of standing, not of truth: a highly cited paper can be wrong, and a new preprint can be right.</p></section>
 <section id="caveats"><h2>Limitations</h2><ul class="plain">
 <li>Everything is machine-written and can be wrong. Summaries paraphrase; numbers are copied from source text but not verified. Always check the original.</li>
 <li>Most papers are read from their abstracts only, which limits how well methods and evidence can be judged.</li>
 <li>Coverage follows the seed topics and what open APIs return; it is not a systematic review.</li>
 <li>Themes, atlas positions and centrality depend on one embedding model and shift as the corpus grows.</li>
 <li>Arxiv abstracts are stored as openly licensed metadata; other source text is not republished.</li></ul></section>
-</article><aside><nav class="panel pad toc"><div class="kicker">On this page</div><a href="#pipeline">Pipeline</a><a href="#models">Models</a><a href="#appraisal">Appraisal</a><a href="#relations">Relationships</a><a href="#value">Value & learning</a><a href="#analysis">Analysis methods</a><a href="#params">Parameters</a><a href="#runs">Run log</a><a href="#caveats">Limitations</a></nav>
+</article><aside><nav class="panel pad toc"><div class="kicker">On this page</div><a href="#pipeline">Pipeline</a><a href="#models">Models</a><a href="#appraisal">Appraisal</a><a href="#relations">Relationships</a><a href="#value">Value & learning</a><a href="#analysis">Analysis methods</a><a href="#authority">Authority metadata</a><a href="#params">Parameters</a><a href="#runs">Run log</a><a href="#caveats">Limitations</a></nav>
 <div class="panel pad small"><div class="kicker">Data</div><p style="margin:.3rem 0">The whole corpus is downloadable as JSON, CSV, BibTeX and GraphML.</p><a href="/data/">Downloads →</a></div></aside></div>"""
         self.page("methods/index.html", "Methods", body, active="/methods/")
 
@@ -1260,7 +1368,8 @@ class Site:
         buf = io.StringIO()
         w = SafeCSV(buf)
         cols = ["id", "title", "topic", "source", "authors", "published", "added", "url", "arxiv_id", "doi", "evidence_type", "evidence_strength",
-                "novelty_level", "distance_from_corpus", "links", "concepts", "fields", "techniques", "summary", "why_it_matters", "research_question", "method", "findings", "limitations"]
+                "novelty_level", "distance_from_corpus", "links", "concepts", "fields", "techniques", "summary", "why_it_matters", "research_question", "method", "findings", "limitations",
+                "status", "venue", "cited_by", "fwci", "citation_percentile", "retracted", "open_access", "institutions", "openalex", "authority_checked"]
         w.writerow(cols)
         for it in items:
             b, ev = it.get("biblio") or {}, it.get("evidence") or {}
@@ -1268,7 +1377,8 @@ class Site:
                         b.get("arxiv_id", ""), b.get("doi", ""), ev.get("type", ""), ev.get("strength", ""), it.get("novelty_level", ""), it.get("novelty", ""),
                         len(it.get("links", [])), "; ".join(it.get("concepts", [])), "; ".join(it.get("fields", [])), "; ".join(it.get("techniques", [])),
                         it.get("summary", ""), it.get("why_it_matters", ""), it.get("research_question", ""), it.get("method", ""),
-                        " | ".join(it.get("findings", [])), " | ".join(it.get("limitations", []))])
+                        " | ".join(it.get("findings", [])), " | ".join(it.get("limitations", [])),
+                        *self._auth_cols(it)])
         self.write("data/corpus.csv", buf.getvalue())
         self.write("data/corpus.bib", "\n\n".join(self.citations(it)["BibTeX"] for it in items))
         edges = [{"source": l["id"], "target": it["id"], "relation": l["relation"], "similarity": l.get("score"), "note": l.get("note", "")}
@@ -1307,7 +1417,8 @@ class Site:
         schema = [("id", "12-char hash of the source URL"), ("title / original_title", "rewritten title and the source's own"), ("topic", "seed topic id"),
                   ("biblio", "authors, arxiv_id, categories, doi, journal_ref, pdf, HN points"), ("summary, why_it_matters, eli5", "machine-written prose"),
                   ("research_question, method, findings[], limitations[]", "structured research note"), ("evidence {type, strength, rationale}", "appraisal"),
-                  ("novelty_level, novelty_rationale", "model's novelty judgement"), ("novelty", "measured distance from the corpus at arrival (0–1)"),
+                  ("novelty_level, novelty_rationale", "model's novelty judgement"),
+                  ("authority", "from OpenAlex, matched by DOI or arXiv id: status (published / preprint / retracted), venue, cited_by, fwci, percentile, open access, institutions, field, citations_by_year, checked"), ("novelty", "measured distance from the corpus at arrival (0–1)"),
                   ("concepts[], techniques[], fields[]", "normalised lower-case tags"), ("links[] {id, relation, note, score, back}", "named relationships with cosine similarity; back = stored on the older item"),
                   ("answers[]", "ids of questions it is evidence for"), ("found_via, arm, triage_score, triage_reason, taste_p", "provenance"),
                   ("understand_model, embed_model, schema, deepened", "which models wrote it and when")]
