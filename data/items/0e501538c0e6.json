@@ -1,0 +1,141 @@
+{
+ "id": "0e501538c0e6",
+ "slug": "feed-forward-acoustic-gaussian-fields-for-binaural-0e5015",
+ "url": "https://arxiv.org/abs/2612.03694",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-02",
+ "added": "2026-12-06T18:37:16+00:00",
+ "date": "2026-12-06",
+ "topic": "sound",
+ "found_via": {
+  "query": "arxiv:cs.SD",
+  "question": null
+ },
+ "title": "Feed-Forward Acoustic Gaussian Fields for Binaural Audio Synthesis",
+ "original_title": "AcouSplat: Feed-Forward Acoustic Gaussian Fields for Novel-View Binaural Synthesis",
+ "biblio": {
+  "authors": [
+   "Hakan Çapuk",
+   "Andrew Bond",
+   "Oğuz Kağan Hitit",
+   "Gizem Çeliker",
+   "Erkut Erdem",
+   "Aykut Erdem"
+  ],
+  "arxiv_id": "2612.03694",
+  "primary_category": "cs.SD",
+  "categories": [
+   "cs.SD",
+   "cs.AI",
+   "cs.CV"
+  ],
+  "pdf": "https://arxiv.org/pdf/2612.03694v1",
+  "updated": "2026-12-02"
+ },
+ "abstract": "Novel-view acoustic synthesis (NVAS) generates binaural audio at unseen listener poses from sparse observations. Existing explicit acoustic representations often require scene-specific optimization, while the contribution of scene geometry to acoustic synthesis remains poorly understood. We introduce AcouSplat, a novel framework that constructs visually grounded acoustic Gaussian fields in a feed-forward manner without optimizing the Gaussian representation separately for each scene. Depth-anchored primitives encode learned acoustic attributes and are queried through splatting-style compositing and spatial aggregation to produce listener-conditioned scene features. These features guide a transfer-function decoder that transforms observed audio into the target binaural signal. By varying geometric conditioning while maintaining a shared decoder and synthesis pipeline, we systematically investigate the contribution of explicit scene geometry. Experiments on SoundSpaces-NVAS, Replay-NVAS, and RWAVS demonstrate strong performance against state-of-the-art NVAS baselines, achieving leading results in magnitude reconstruction and binaural level accuracy. Controlled evaluations reveal consistent gains from scene-aligned Gaussian fields on synthetic environments, additional improvements on real-world recordings, and the conditions under which simpler geometric conditioning remains competitive. Our results show the effectiveness of feed-forward Gaussians for novel-view acoustic synthesis and provide insight into the role of explicit geometry in spatial audio modeling. Project page: cyberiada.github.io/AcouSplat/",
+ "triage_score": 8.0,
+ "triage_reason": "New framework for novel-view binaural synthesis from sparse data.",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": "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",
+ "understand_model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "AcouSplat introduces a feed-forward framework that builds acoustic Gaussian fields from visual scene geometry to synthesize binaural audio at novel listener positions. Unlike prior methods, it avoids per-scene optimization by using depth-anchored primitives that encode learned acoustic attributes. These primitives are composited via splatting and spatial aggregation to produce listener-conditioned features, which guide a transfer-function decoder to transform observed audio into target binaural signals. Experiments across three benchmarks show leading performance in magnitude reconstruction and binaural level accuracy. Controlled evaluations reveal consistent gains from scene-aligned Gaussian fields on synthetic data, further improvements on real-world recordings, and identify conditions where simpler geometric conditioning suffices.",
+ "why_it_matters": "This work advances novel-view acoustic synthesis by removing the need for scene-specific optimization, making spatial audio generation more practical for AR/VR, robotics, and immersive media. It also provides empirical insight into how much explicit scene geometry contributes to accurate binaural rendering, guiding future model design.",
+ "research_question": "Can feed-forward acoustic Gaussian fields grounded in visual geometry enable novel-view binaural synthesis without per-scene optimization, and how much does explicit scene geometry improve spatial audio modeling?",
+ "method": "The authors construct depth-anchored Gaussian primitives that encode learned acoustic attributes, composited via splatting-style rendering and spatial aggregation to yield listener-conditioned scene features. A shared transfer-function decoder then maps observed audio to target binaural signals. The framework is evaluated on SoundSpaces-NVAS, Replay-NVAS, and RWAVS benchmarks, with controlled ablations varying geometric conditioning to isolate the contribution of explicit scene geometry.",
+ "findings": [
+  "AcouSplat achieves leading results in magnitude reconstruction and binaural level accuracy against state-of-the-art NVAS baselines across three benchmarks.",
+  "Scene-aligned Gaussian fields provide consistent gains on synthetic environments compared to simpler geometric conditioning.",
+  "Additional improvements are observed on real-world recordings when using the full scene-aligned Gaussian field representation.",
+  "Simpler geometric conditioning remains competitive under certain conditions, indicating explicit geometry is not always necessary for accurate synthesis."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "Multiple benchmark experiments with controlled ablations are reported, but the abstract provides no specific metric values, statistical significance, or sample sizes to assess robustness."
+ },
+ "limitations": [
+  "No quantitative metrics or confidence intervals are provided in the abstract to gauge the magnitude of improvements.",
+  "The conditions where simpler geometric conditioning remains competitive are not specified in the abstract.",
+  "Generalization to dynamic scenes, moving sources, or unseen room categories is not addressed."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Introduces feed-forward acoustic Gaussian fields for NVAS, eliminating per-scene optimization and systematically evaluating the role of explicit geometry across synthetic and real-world benchmarks.",
+ "key_claims": [
+  "Feed-forward acoustic Gaussian fields enable novel-view binaural synthesis without scene-specific optimization.",
+  "Scene-aligned Gaussian fields yield consistent gains on synthetic NVAS benchmarks.",
+  "The method shows additional improvements on real-world acoustic recordings.",
+  "Explicit scene geometry's contribution to spatial audio modeling is quantified and found to be conditionally beneficial."
+ ],
+ "concepts": [
+  "novel-view acoustic synthesis",
+  "binaural audio",
+  "acoustic gaussian fields",
+  "feed-forward synthesis",
+  "spatial audio modeling",
+  "transfer-function decoder",
+  "splatting compositing"
+ ],
+ "techniques": [
+  "gaussian splatting",
+  "transfer-function decoder",
+  "depth-anchored primitives"
+ ],
+ "fields": [
+  "acoustics",
+  "computer vision",
+  "audio signal processing"
+ ],
+ "eli5": "Researchers built a system that can predict how sound reaches your ears from any spot in a room, just by looking at the room's shape. It learns once and works on new rooms without extra tuning.",
+ "questions": [
+  "How does performance scale with more complex or dynamic real-world environments?",
+  "What specific conditions make simpler geometric conditioning competitive with the full Gaussian field approach?",
+  "Can this feed-forward approach handle moving sound sources or time-varying room acoustics?"
+ ],
+ "kind": "paper",
+ "vec": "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",
+ "embed_model": "nvidia/nemotron-3.5-embed-1b",
+ "novelty": 0.532,
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7242495702",
+  "matched_by": "arxiv",
+  "checked": "2026-12-06",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 0,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 27,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2612.03694",
+  "institutions": [
+   "École Polytechnique Fédérale de Lausanne",
+   "Hacettepe University",
+   "University of California, Los Angeles"
+  ],
+  "countries": [
+   "CH",
+   "TR",
+   "US"
+  ],
+  "field": "Computer Science",
+  "subfield": "Signal Processing",
+  "topic": "Speech and Audio Processing",
+  "citations_by_year": []
+ }
+}

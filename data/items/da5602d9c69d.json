@@ -1,0 +1,142 @@
+{
+ "id": "da5602d9c69d",
+ "slug": "updating-llm-beliefs-with-evidence-improves-contin-da5602",
+ "url": "https://arxiv.org/abs/2606.29182",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-06-28",
+ "added": "2026-12-06T18:39:28+00:00",
+ "date": "2026-12-06",
+ "topic": "wonder",
+ "found_via": {
+  "query": "surprising scientific discovery",
+  "question": null
+ },
+ "title": "Updating LLM Beliefs with Evidence Improves Continual Scientific Discovery",
+ "original_title": "Evidence-Informed LLM Beliefs for Continual Scientific Discovery",
+ "biblio": {
+  "authors": [
+   "Dhruv Agarwal",
+   "Reece Adamson",
+   "Andrew McCallum",
+   "Peter Clark",
+   "Ashish Sabharwal",
+   "Bodhisattwa Prasad Majumder"
+  ],
+  "arxiv_id": "2606.29182",
+  "primary_category": "cs.AI",
+  "categories": [
+   "cs.AI",
+   "cs.CL",
+   "cs.LG"
+  ],
+  "pdf": "https://arxiv.org/pdf/2606.29182v1",
+  "updated": "2026-06-28"
+ },
+ "abstract": "Open-ended scientific discovery with large language models (LLMs) increasingly operates as a long-horizon loop of hypothesis search and verification, where a reward signal guides which hypotheses to test next. A notable recent example is AutoDiscovery, which uses \"Bayesian surprise\" - the belief shift an LLM undergoes after observing evidence for a hypothesis - as both a discovery metric and a reward for search. We first observe that AutoDiscovery treats surprisal as a static quantity, while surprisal in human reasoning is non-stationary - it is defined relative to beliefs that evolve with experience, a prerequisite for continual scientific discovery. We address this mismatch with evidence-informed LLM beliefs: priors updated with evidence from previous hypotheses to compute non-stationary surprisal for new hypotheses. We compare in-context belief-updating mechanisms and find that embedding-based retrieval-augmented generation over prior discoveries best anticipates eventual posteriors, identifying 37.5% of static surprisals as spurious. We then modify search to avoid these spurious rewards and prioritize hypotheses that remain surprising under non-stationary beliefs. Concretely, we introduce two complementary changes to the original search procedure: belief-update filtering and diversity maximization. Across five discovery domains, our method increases accumulated non-stationary surprisal by 30.62% on average compared to the original search procedure, demonstrating that continual scientific discovery with LLMs requires not only better belief measurement but also search procedures that avoid redundancy and encourage diversity.",
+ "triage_score": 8.0,
+ "triage_reason": "LLMs use belief shifts for scientific hypothesis testing.",
+ "taste_p": null,
+ "arm": "wonder|surprising scientific discovery",
+ "pull": "e-3b23d3b8b1",
+ "cvec": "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",
+ "understand_model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "Current LLM-based discovery systems like AutoDiscovery treat surprise as a fixed score, but human surprise changes as beliefs update with new evidence. The authors introduce evidence-informed beliefs that update priors using past discoveries, finding that embedding-based retrieval of prior results best predicts how beliefs should shift. This approach flags 37.5% of static surprise scores as spurious and, combined with diversity-focused search, boosts accumulated non-stationary surprise by 30.62% across five domains.",
+ "why_it_matters": "If LLMs are to conduct ongoing scientific exploration, they must learn from what they have already found rather than repeatedly rediscovering the same patterns. This work shows a practical way to make surprise scores evolve with experience, reducing wasted effort and steering search toward genuinely novel hypotheses.",
+ "research_question": "How can LLM-based scientific discovery systems update their beliefs with accumulating evidence so that surprise remains a meaningful, non-stationary reward signal over long horizons?",
+ "method": "The authors compare several in-context belief-updating mechanisms — including embedding-based retrieval-augmented generation over prior discoveries — against eventual posterior beliefs. They then modify the AutoDiscovery search loop with two changes: filtering out hypotheses whose surprise disappears after belief updates, and maximizing diversity among selected hypotheses. Performance is measured across five discovery domains using accumulated non-stationary surprisal.",
+ "findings": [
+  "Embedding-based retrieval-augmented generation over prior discoveries best anticipates eventual posterior beliefs among the tested updating mechanisms.",
+  "This belief-updating approach identifies 37.5% of static surprisal scores as spurious.",
+  "Adding belief-update filtering and diversity maximization to the search procedure increases accumulated non-stationary surprisal by 30.62% on average across five discovery domains compared to the original AutoDiscovery search."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "The paper reports controlled comparisons across five domains with a clear metric (accumulated non-stationary surprisal), but the domains and base LLM are not fully detailed in the provided text, limiting independent assessment of generality."
+ },
+ "limitations": [
+  "Only five discovery domains are evaluated; breadth and representativeness are unclear.",
+  "The base LLM and specific retrieval setup are not described in the excerpt, making reproducibility uncertain.",
+  "No comparison to human expert discovery processes or alternative non-LLM baselines is mentioned."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It identifies a concrete mismatch between static surprise in current LLM discovery loops and the non-stationary nature of human scientific reasoning, and demonstrates a working fix with measurable gains.",
+ "key_claims": [
+  "Static surprisal in AutoDiscovery misaligns with how surprise operates in continual human reasoning.",
+  "Embedding-based RAG over prior discoveries best updates LLM priors to reflect accumulated evidence.",
+  "37.5% of static surprisal scores are spurious under non-stationary beliefs.",
+  "Belief-update filtering plus diversity maximization raises accumulated non-stationary surprisal by 30.62% on average across five domains."
+ ],
+ "concepts": [
+  "bayesian surprise",
+  "non-stationary surprisal",
+  "evidence-informed beliefs",
+  "continual scientific discovery",
+  "retrieval-augmented generation",
+  "belief-update filtering",
+  "diversity maximization"
+ ],
+ "techniques": [
+  "embedding-based retrieval-augmented gene",
+  "in-context belief updating",
+  "autodiscovery search loop"
+ ],
+ "fields": [
+  "artificial intelligence",
+  "computational linguistics",
+  "machine learning"
+ ],
+ "eli5": "Scientists get less surprised by things they've already seen. This paper teaches AI discovery systems to do the same — remember past findings, update their expectations, and stop chasing 'new' ideas that aren't actually new anymore.",
+ "questions": [
+  "How does performance scale with the number of prior discoveries stored for retrieval?",
+  "Would the same belief-updating mechanism work with different base LLMs or in open-ended real-world scientific settings?",
+  "Can the diversity maximization component be replaced or improved by more structured novelty metrics?"
+ ],
+ "kind": "paper",
+ "vec": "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",
+ "embed_model": "nvidia/nemotron-3.5-embed-1b",
+ "novelty": 0.723,
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7166705739",
+  "matched_by": "arxiv",
+  "checked": "2026-12-06",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 4,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 35,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2606.29182",
+  "institutions": [
+   "University of Massachusetts Amherst",
+   "Allen Institute for Artificial Intelligence"
+  ],
+  "countries": [
+   "US"
+  ],
+  "field": "Computer Science",
+  "subfield": "Artificial Intelligence",
+  "topic": "Topic Modeling",
+  "citations_by_year": [
+   [
+    2026,
+    4
+   ]
+  ]
+ }
+}

@@ -1,0 +1,142 @@
+{
+ "id": "b1bb6d40012d",
+ "slug": "rsinfer-fast-safe-self-improving-llm-serving-engin-b1bb6d",
+ "url": "https://arxiv.org/abs/2612.05815",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-03",
+ "added": "2026-12-06T18:38:42+00:00",
+ "date": "2026-12-06",
+ "topic": "emergence",
+ "found_via": {
+  "query": "collective intelligence",
+  "question": null
+ },
+ "title": "RSInfer: Fast, Safe, Self-Improving LLM Serving Engine",
+ "original_title": "RSInfer: Re-architecting LLM Serving Engines for Fast, Safe, and Accountable Self-Improvement",
+ "biblio": {
+  "authors": [
+   "Tianyuan Wu",
+   "Wei Gao",
+   "Ruibo Fan",
+   "Chaokun Chang",
+   "Hanfeng Lu",
+   "Yuechen Tao",
+   "Yinghao Yu",
+   "Wei Wang"
+  ],
+  "arxiv_id": "2612.05815",
+  "primary_category": "cs.DC",
+  "categories": [
+   "cs.DC",
+   "cs.AI"
+  ],
+  "comment": "33 pages, 10 figures",
+  "pdf": "https://arxiv.org/pdf/2612.05815v1",
+  "updated": "2026-12-03"
+ },
+ "abstract": "In agent-driven Recursive Self-Improvement (RSI), coding agents iteratively probe, rewrite, and benchmark schedulers, caches, and GPU kernels on a live LLM serving engine every few minutes. Existing engines (vLLM, SGLang, DeepInfer) bind mutable code to context-bound GPU weights, memory pools, communicators, and CUDA graphs, forcing 1-15.5 min restarts across 1-4 GPUs, while in-place patching and host dynamic updaters silently replay stale graphs, deadlock lockstep collectives, or mask bugs behind residual warm state. We present RSInfer, an LLM serving engine re-architected for fast, safe, and accountable RSI. RSInfer keeps early GPU binding on the data plane while turning state ownership, bindings, and identity into statically checked control-plane contracts. A stable, domain-agnostic microkernel decouples resident state units from stateless logic units so all serving code reloads in place in seconds (fast); typed GPU bindings (live, by-address, by-value) drive minimal rebuilds under a TLA+-checked epoch-aligned multi-rank transaction (safe); and canonical state identities pair residue-free reverts with asynchronous cold-start verification (accountable). RSInfer commits 1-GPU code and configuration edits in 1.00-2.22 s (32x-99x faster than warm vLLM/SGLang restarts) and 4-GPU graph reloads in a 5.18 s median. Across 4-12 h autonomous campaigns on three 27B-1.0T models (1-4 GPUs), it blocks 12 silent-corrupting kernels, reverts regressions with zero HBM residue, and catches a warm-masked cold-start bug. All three evolved engines outperform SGLang and prefix-cached DeepInfer, reaching 19.0%-31.8% higher output throughput on unseen 256K AgentX traces and 1.74x higher peak throughput on colocated 1.0T MoE traffic.",
+ "triage_score": 6.0,
+ "triage_reason": "Describes iterative self-improvement on serving engines.",
+ "taste_p": null,
+ "arm": "emergence|collective intelligence",
+ "pull": "e-e0e3c00249",
+ "cvec": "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",
+ "understand_model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "RSInfer re-architects LLM serving engines to support recursive self-improvement (RSI), where coding agents continuously rewrite and benchmark scheduler, cache, and kernel code. It decouples mutable logic from resident GPU state using a microkernel, typed GPU bindings, and epoch-aligned transactions verified with TLA+. This enables code edits to commit in 1–2 seconds on one GPU (32–99× faster than vLLM/SGLang restarts) and 4-GPU graph reloads in ~5 seconds median. In 4–12 hour autonomous campaigns on 27B–1.0T parameter models, RSInfer blocked 12 silent-corrupting kernels, reverted regressions with zero HBM residue, caught a warm-masked cold-start bug, and produced engines that outperformed SGLang and DeepInfer by 19–31.8% throughput on AgentX traces and 1.74× peak throughput on 1.0T MoE traffic.",
+ "why_it_matters": "Recursive self-improvement of LLM serving infrastructure is currently bottlenecked by slow, unsafe restart cycles that hide bugs in warm state. RSInfer demonstrates that sub-second, verifiable, residue-free reloads are practical at multi-GPU scale, enabling continuous automated optimization of production serving stacks without downtime or silent corruption. This matters for AI infrastructure teams running large-scale LLM deployments who need both agility and reliability.",
+ "research_question": "How can an LLM serving engine be re-architected to support fast, safe, and accountable recursive self-improvement by coding agents without disruptive restarts or silent state corruption?",
+ "method": "The authors implemented RSInfer as a new serving engine with a stable microkernel that separates resident state units from stateless logic units, typed GPU bindings (live, by-address, by-value) driving minimal rebuilds under a TLA+-checked epoch-aligned multi-rank transaction, and canonical state identities enabling residue-free reverts with asynchronous cold-start verification. They evaluated it via autonomous RSI campaigns (4–12 hours) on three models (27B–1.0T parameters) across 1–4 GPUs, measuring reload latency, bug detection, regression reversion correctness, and throughput on AgentX traces and colocated MoE traffic against SGLang and prefix-cached DeepInfer baselines.",
+ "findings": [
+  "1-GPU code and configuration edits commit in 1.00–2.22 s, 32×–99× faster than warm vLLM/SGLang restarts (1–15.5 min).",
+  "4-GPU graph reloads complete in a 5.18 s median.",
+  "Across 4–12 h autonomous campaigns, RSInfer blocked 12 silent-corrupting kernels, reverted regressions with zero HBM residue, and caught a warm-masked cold-start bug.",
+  "All three evolved engines outperformed SGLang and prefix-cached DeepInfer, achieving 19.0%–31.8% higher output throughput on unseen 256K AgentX traces and 1.74× higher peak throughput on colocated 1.0T MoE traffic."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "The paper reports detailed experimental results from multiple autonomous campaigns on diverse model sizes and GPU counts with specific latency and throughput numbers, but results come from a single research prototype without independent replication or production deployment evidence."
+ },
+ "limitations": [
+  "Evaluated only on 1–4 GPUs; multi-node or larger-scale behavior is untested.",
+  "Autonomous campaigns limited to 4–12 hours; long-term stability and cumulative improvement effects are unknown.",
+  "Workloads limited to AgentX traces and colocated MoE traffic; generalization to other serving patterns (e.g., high-concurrency chat, batch inference) is not shown."
+ ],
+ "novelty_level": "significant",
+ "novelty_rationale": "Introduces a novel microkernel architecture for LLM serving that cleanly separates mutable logic from resident GPU state, combines typed GPU bindings with TLA+-verified epoch-aligned transactions, and demonstrates practical sub-second reloads at multi-GPU scale for recursive self-improvement — a…",
+ "key_claims": [
+  "RSInfer commits 1-GPU edits in 1.00–2.22 s (32×–99× faster than vLLM/SGLang warm restarts).",
+  "4-GPU graph reloads complete in 5.18 s median.",
+  "RSInfer blocks silent-corrupting kernels and reverts regressions with zero HBM residue.",
+  "Evolved engines exceed SGLang and DeepInfer throughput by 19–31.8% (AgentX) and 1.74× (1.0T MoE)."
+ ],
+ "concepts": [
+  "recursive self-improvement",
+  "llm serving engine",
+  "microkernel architecture",
+  "typed gpu bindings",
+  "epoch-aligned transaction",
+  "cold-start verification",
+  "residue-free revert"
+ ],
+ "techniques": [
+  "tla+ model checking",
+  "microkernel",
+  "typed gpu bindings",
+  "canonical state identities"
+ ],
+ "fields": [
+  "distributed systems",
+  "ai systems",
+  "compilers"
+ ],
+ "eli5": "RSInfer is like a race car engine that mechanics can tune and swap parts on while the car is still moving — in just seconds — without crashing or leaving old broken parts inside. It lets AI systems automatically rewrite their own serving code safely and quickly.",
+ "questions": [
+  "How does RSInfer scale to multi-node clusters with 8+ GPUs and NVLink/NVSwitch topologies?",
+  "Can the microkernel approach accommodate future GPU architectures (e.g., Blackwell, TPU v6) without redesign?",
+  "What is the long-term trajectory of performance improvement under continuous RSI — does it plateau, diverge, or stabilize?"
+ ],
+ "kind": "paper",
+ "vec": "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",
+ "embed_model": "nvidia/nemotron-3.5-embed-1b",
+ "novelty": 0.739,
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7242576464",
+  "matched_by": "arxiv",
+  "checked": "2026-12-06",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 0,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 48,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2612.05815",
+  "institutions": [
+   "Hong Kong University of Science and Technology",
+   "Alibaba Group (China)"
+  ],
+  "countries": [
+   "HK",
+   "CN"
+  ],
+  "field": "Computer Science",
+  "subfield": "Hardware and Architecture",
+  "topic": "Parallel Computing and Optimization Techniques",
+  "citations_by_year": []
+ }
+}

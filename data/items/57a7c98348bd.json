@@ -1,0 +1,134 @@
+{
+ "id": "57a7c98348bd",
+ "slug": "frankenamt-beat-tracking-using-a-distilled-music-t-57a7c9",
+ "url": "https://arxiv.org/abs/2612.04163",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-02",
+ "added": "2026-12-06T18:33:54+00:00",
+ "date": "2026-12-06",
+ "topic": "sound",
+ "found_via": {
+  "query": "arxiv:cs.SD",
+  "question": null
+ },
+ "title": "FrankenAMT: Beat tracking using a distilled music transformer without beat labels",
+ "original_title": "FrankenAMT: A deformed transformer-classifier for symbolic beat tracking",
+ "biblio": {
+  "authors": [
+   "Marin Jezidžić",
+   "Matej Mihelčić"
+  ],
+  "arxiv_id": "2612.04163",
+  "primary_category": "cs.SD",
+  "categories": [
+   "cs.SD"
+  ],
+  "comment": "16 pages, 3 figures, 4 tables",
+  "pdf": "https://arxiv.org/pdf/2612.04163v1",
+  "updated": "2026-12-02"
+ },
+ "abstract": "Beat and downbeat trackers for symbolic music are usually trained with beat labels, mostly on piano performances. We test whether a music generator trained without beat labels, the Anticipatory Music Transformer, can serve as the basis of such a tracker. We take its state after the eighth block at every note and distill that part of the generator (158 M parameters) into a model of 24.4 M parameters, trained without beat labels to reproduce the state. We train a classifier on top of the hidden states of the distilled model using beat labels on the same dataset that was used to train PM2S and M2BERT. Output of every model used for beat-tracking in this work is decoded with post-processing of PM2S. We evaluate the proposed framework on 24 datasets: 8 with piano and 16 with guitar, melody lines, strings, choir, ensembles, drums and transcribed audio. The FrankenAMT with the SVM classifier reaches a mean beat F-measure of 72.5 and a mean downbeat F-measure of 65.2 over 24 benchmark datasets outperforming competing approaches. The PM2S reaches 65.0 and 45.5, whereas M2BERT, fine-tuned from its released checkpoint, reaches 64.2 and 58.1. The proposed tracker outperforms PM2S on 5 out of 8 piano datasets for beats and on 7 out of 8 datasets for downbeats. It surpasses M2BERT on 5 out of 8 and 5 out of 8 datasets respectively. The presented tracker also shows superior generalization ability compared to PM2S and M2BERT approaches, outperforming them on all 16 non-piano datasets, although its classifier was trained with piano labels only.",
+ "triage_score": 8.0,
+ "triage_reason": "Tests using non-labeled music generator for beat tracking.",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": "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",
+ "understand_model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "Researchers tested whether a music generation model trained without any beat annotations could be repurposed for beat and downbeat tracking. They distilled the Anticipatory Music Transformer (158M parameters) into a smaller model (24.4M parameters) and added a classifier trained on piano beat labels. The resulting system, evaluated on 24 diverse datasets, achieved a mean beat F-measure of 72.5 and downbeat F-measure of 65.2, outperforming existing methods on both piano and non-piano music despite using only piano labels for training.",
+ "why_it_matters": "This work shows that rich rhythmic understanding can emerge from generative music models without explicit beat supervision, enabling strong generalization to instruments and ensembles never seen during classifier training. It suggests a path toward more data-efficient and broadly applicable symbolic music analysis tools.",
+ "research_question": "Can a music generator trained without beat labels serve as an effective foundation for symbolic beat and downbeat tracking across diverse musical textures?",
+ "method": "The authors distilled the eighth-block hidden states of the Anticipatory Music Transformer (158M parameters) into a 24.4M parameter model trained to reproduce those states without beat labels. They then trained an SVM classifier on the distilled model's hidden states using piano beat labels from the PM2S/M2BERT dataset, and decoded predictions with PM2S post-processing. Evaluation covered 24 benchmark datasets spanning piano, guitar, melody, strings, choir, ensembles, drums, and transcribed audio.",
+ "findings": [
+  "FrankenAMT with SVM classifier achieved a mean beat F-measure of 72.5 and mean downbeat F-measure of 65.2 across 24 benchmark datasets.",
+  "PM2S scored 65.0 (beat) and 45.5 (downbeat); M2BERT scored 64.2 (beat) and 58.1 (downbeat) on the same benchmarks.",
+  "FrankenAMT outperformed PM2S on 5 of 8 piano datasets for beats and 7 of 8 for downbeats.",
+  "FrankenAMT surpassed M2BERT on 5 of 8 piano datasets for both beats and downbeats.",
+  "FrankenAMT outperformed both baselines on all 16 non-piano datasets despite its classifier being trained exclusively on piano labels."
+ ],
+ "evidence": {
+  "type": "benchmark",
+  "strength": "moderate",
+  "rationale": "The paper reports comprehensive quantitative results across 24 standardized datasets with clear comparisons to two established baselines, but the evidence is limited to a single experimental configuration and lacks ablation studies or statistical significance testing."
+ },
+ "limitations": [
+  "Only one classifier type (SVM) and one distillation configuration were tested; no ablation on layer choice, classifier architecture, or distillation size.",
+  "The generative teacher model (Anticipatory Music Transformer) and its training data are not fully described in the provided text, limiting reproducibility assessment.",
+  "No evaluation on audio-based (non-symbolic) beat tracking or comparison to audio-domain methods."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "The approach demonstrates a novel transfer pathway from unsupervised generative modeling to supervised rhythmic analysis with strong cross-domain generalization, but builds on existing distillation and classifier-on-frozen-backbone paradigms.",
+ "key_claims": [
+  "A music transformer trained without beat labels can be distilled into an effective beat-tracking backbone.",
+  "A simple classifier on frozen distilled representations outperforms fully supervised baselines on piano benchmarks.",
+  "The method generalizes to 16 non-piano datasets without any non-piano beat labels during training.",
+  "The distilled model (24.4M parameters) is substantially smaller than the teacher (158M parameters)."
+ ],
+ "concepts": [
+  "symbolic beat tracking",
+  "knowledge distillation",
+  "music transformer",
+  "downbeat detection",
+  "cross-domain generalization",
+  "self-supervised music representation"
+ ],
+ "techniques": [
+  "transformer distillation",
+  "svm classifier",
+  "anticipatory music transformer",
+  "pm2s post-processing"
+ ],
+ "fields": [
+  "music information retrieval",
+  "machine learning for audio",
+  "symbolic music processing"
+ ],
+ "eli5": "Scientists took a computer that learned to write music by listening to lots of songs, but nobody ever told it where the beats were. They shrunk that computer down, added a simple beat-spotter on top, and found it could find beats in all kinds of music — guitar, drums, choirs — even though it only practiced on piano.",
+ "questions": [
+  "How much does the choice of distillation layer (eighth block) affect performance, and would other layers work better?",
+  "Would fine-tuning the distilled backbone with beat labels further improve results, or does freezing preserve the generalization benefit?",
+  "How does this approach compare to audio-domain beat trackers on transcribed audio datasets?"
+ ],
+ "kind": "paper",
+ "vec": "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",
+ "embed_model": "nvidia/nemotron-3.5-embed-1b",
+ "novelty": 0.692,
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7242447309",
+  "matched_by": "arxiv",
+  "checked": "2026-12-06",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 0,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 49,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2612.04163",
+  "institutions": [
+   "University of Zagreb",
+   "Ruđer Bošković Institute"
+  ],
+  "countries": [
+   "HR"
+  ],
+  "field": "Computer Science",
+  "subfield": "Signal Processing",
+  "topic": "Music and Audio Processing",
+  "citations_by_year": []
+ }
+}

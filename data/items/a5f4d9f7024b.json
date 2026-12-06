@@ -1,0 +1,145 @@
+{
+ "id": "a5f4d9f7024b",
+ "slug": "ilens-isolating-transformer-representations-for-co-a5f4d9",
+ "url": "https://arxiv.org/abs/2611.36483",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-11-26",
+ "added": "2026-12-06T18:32:14+00:00",
+ "date": "2026-12-06",
+ "topic": "latent",
+ "found_via": {
+  "query": "mechanistic interpretability methods",
+  "question": null
+ },
+ "title": "iLens: Isolating Transformer Representations for Concept Decoding and Editing",
+ "original_title": "iLens: Decoding and Editing Large Language and Vision-Language Model Representations through Isolated Computation",
+ "biblio": {
+  "authors": [
+   "Mohammadali Banayeeanzade",
+   "Hosein Hasani",
+   "Reihaneh Zohrabi",
+   "Mahdieh Soleymani Baghshah"
+  ],
+  "arxiv_id": "2611.36483",
+  "primary_category": "cs.LG",
+  "categories": [
+   "cs.LG",
+   "cs.CL"
+  ],
+  "pdf": "https://arxiv.org/pdf/2611.36483v1",
+  "updated": "2026-11-26"
+ },
+ "abstract": "Readout tools play an important role in mechanistic interpretability by mapping intermediate transformer representations to interpretable concepts. Existing linear readouts may miss concepts recoverable through nonlinear computation, while unrestricted nonlinear decoding can retrieve additional information from other prompt positions. We introduce iLens, a training-free mechanistic interpretability tool for reading and editing concepts in intermediate transformer representations. By applying attention knockout to block access to other token representations in the remaining layers, iLens makes the readout depend only on the selected residual embedding while retaining the model's pretrained nonlinear transformations. This isolation strategy also supports targeted interventions that inject or suppress specified concepts through a regularized gradient update based on the first-order Taylor approximation of concept log-odds. Extensive experiments on five textual and five visual concept-decoding tasks across 18 LLMs, 12 LVLMs, and two unified vision models show that iLens improves Pass@10 and Confidence over baseline readouts, with target concepts often recoverable at earlier layers. Intervention experiments across LLMs, LVLMs, and unified vision models further demonstrate that iLens enables more effective concept editing than baseline methods.",
+ "triage_score": 8.0,
+ "triage_reason": "Proposes nonlinear decoding for model representation analysis.",
+ "taste_p": null,
+ "arm": "latent|mechanistic interpretability methods",
+ "pull": "e-ba3b32a253",
+ "cvec": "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",
+ "understand_model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "links": [
+  {
+   "id": "73a85d8b0e3d",
+   "relation": "analogy",
+   "note": "Both iLens and the new item are mechanistic interpretability methods that locate and edit internal model representations (concepts or neurons) to control behavior, though they use different techniques (attention knockout vs. integrated gap gradients) and target different phenomena.",
+   "score": 0.328,
+   "back": true
+  }
+ ],
+ "answers": [],
+ "schema": 2,
+ "summary": "iLens is a training-free interpretability tool that reads and edits concepts inside large language and vision-language models by isolating computation to a single token's residual embedding. It uses attention knockout to block information from other tokens in later layers while preserving the model's pretrained nonlinear transformations. This allows nonlinear concept decoding without leakage from other positions and enables targeted concept injection or suppression via gradient-based interventions. Experiments across 18 LLMs, 12 LVLMs, and two unified vision models on ten decoding tasks show iLens outperforms baseline readouts on Pass@10 and confidence metrics, often recovering concepts at earlier layers. Intervention tests confirm more effective concept editing than existing methods.",
+ "why_it_matters": "Mechanistic interpretability needs tools that can access nonlinear concept representations without contamination from other tokens. iLens provides a practical, training-free way to both decode and edit concepts at specific layers, which could help researchers audit model behavior, debug failures, and steer outputs more precisely across text and vision modalities.",
+ "research_question": "How can we isolate a single token's representation in a transformer to enable faithful nonlinear concept decoding and targeted concept editing without interference from other positions?",
+ "method": "The authors introduce iLens, which applies attention knockout to prevent a selected residual embedding from attending to other tokens in subsequent layers, forcing the remaining computation to depend only on that embedding. They evaluate on five textual and five visual concept-decoding tasks across 18 LLMs, 12 LVLMs, and two unified vision models, measuring Pass@10 and confidence. They also test concept editing via regularized gradient updates on the first-order Taylor approximation of concept log-odds.",
+ "findings": [
+  "iLens improves Pass@10 and confidence over baseline readouts across all tested models and tasks.",
+  "Target concepts are often recoverable at earlier layers with iLens compared to baselines.",
+  "Intervention experiments on LLMs, LVLMs, and unified vision models show iLens enables more effective concept editing than baseline methods.",
+  "The method is training-free and applies to both text-only and vision-language models."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "Extensive empirical evaluation across 32 models and 10 tasks provides substantial evidence, but the abstract reports only directional improvements without statistical significance or effect sizes."
+ },
+ "limitations": [
+  "Abstract does not report quantitative effect sizes, confidence intervals, or statistical significance for the claimed improvements.",
+  "No discussion of computational overhead or scalability of the attention knockout mechanism.",
+  "Potential for the isolation to alter the natural computation path in ways that do not reflect the model's actual behavior."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Combines attention knockout with nonlinear readout and gradient-based editing in a training-free framework applicable across model families, addressing a clear gap between linear probes and unrestricted nonlinear decoding.",
+ "key_claims": [
+  "iLens isolates a token's representation via attention knockout while retaining pretrained nonlinear transformations.",
+  "This isolation enables faithful nonlinear concept decoding without leakage from other positions.",
+  "Regularized gradient updates on concept log-odds allow targeted concept injection and suppression.",
+  "iLens outperforms baseline readouts on Pass@10 and confidence across 32 models and 10 tasks."
+ ],
+ "concepts": [
+  "mechanistic interpretability",
+  "attention knockout",
+  "residual embedding",
+  "concept decoding",
+  "concept editing",
+  "nonlinear readout",
+  "vision-language models"
+ ],
+ "techniques": [
+  "attention knockout",
+  "first-order taylor approximation",
+  "gradient-based intervention",
+  "linear readout"
+ ],
+ "fields": [
+  "machine learning",
+  "natural language processing",
+  "computer vision"
+ ],
+ "eli5": "iLens is like putting blinders on a neural network so it can only think about one word or image patch at a time. This lets researchers see what concepts the network has learned for that specific piece, and even change those concepts to steer the model's output.",
+ "questions": [
+  "How does the attention knockout affect the fidelity of the isolated computation compared to the model's natural forward pass?",
+  "What are the computational costs of iLens relative to standard probing methods?",
+  "Can iLens reveal concepts that are fundamentally distributed across multiple tokens rather than localized to one?"
+ ],
+ "kind": "paper",
+ "vec": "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",
+ "embed_model": "nvidia/nemotron-3.5-embed-1b",
+ "novelty": 0.546,
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7241658701",
+  "matched_by": "arxiv",
+  "checked": "2026-12-06",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 0,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 23,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2611.36483",
+  "institutions": [
+   "Sharif University of Technology",
+   "Technische Universität Darmstadt"
+  ],
+  "countries": [
+   "IR",
+   "DE"
+  ],
+  "field": "Computer Science",
+  "subfield": "Artificial Intelligence",
+  "topic": "Explainable Artificial Intelligence (XAI)",
+  "citations_by_year": []
+ }
+}

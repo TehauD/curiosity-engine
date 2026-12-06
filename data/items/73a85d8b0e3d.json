@@ -1,0 +1,143 @@
+{
+ "id": "73a85d8b0e3d",
+ "slug": "finding-and-suppressing-bias-neurons-in-multilingu-73a85d",
+ "url": "https://arxiv.org/abs/2611.32685",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-11-24",
+ "added": "2026-12-06T18:36:24+00:00",
+ "date": "2026-12-06",
+ "topic": "latent",
+ "found_via": {
+  "query": "mechanistic interpretability methods",
+  "question": null
+ },
+ "title": "Finding and Suppressing Bias Neurons in Multilingual Language Models",
+ "original_title": "Social Bias Neurons in Multilingual Language Models: A Mechanistic Interpretability Analysis",
+ "biblio": {
+  "authors": [
+   "Lance Calvin Lim Gamboa",
+   "Yue Feng",
+   "Mark Lee"
+  ],
+  "arxiv_id": "2611.32685",
+  "primary_category": "cs.CL",
+  "categories": [
+   "cs.CL"
+  ],
+  "comment": "Accepted in Findings of EACL2027",
+  "pdf": "https://arxiv.org/pdf/2611.32685v1",
+  "updated": "2026-11-24"
+ },
+ "abstract": "Multilingual models exhibit social bias when processing inputs pertaining to societal stereotypes. We adapt emerging mechanistic interpretability methods to pinpoint and characterize model components that encode this bias. We conduct our analysis across three instruction-tuned models, four languages, and seven bias dimensions. Specifically, we leverage multilingual bias benchmarks in implementing two methods for identifying social bias neurons: activation probability entropy and integrated gap gradients. We find the latter method to be more effective, as the neurons it isolates (which are largely concentrated at the model's deepest layers) lead to sharper decreases in model bias when suppressed. Further analysis reveals neuron distribution patterns differ between high- and low-resourced languages, suggesting that a language's representation in pretraining data influences how its biases are represented within model internals. Our results also indicate that neurons linked to gender, nationality, and social class biases overlap the most with neurons related to other bias dimensions, pointing to the pivotal role these three dimensions play in how models learn and handle bias.",
+ "triage_score": 7.0,
+ "triage_reason": "Identifies specific model components encoding social bias.",
+ "taste_p": null,
+ "arm": "latent|mechanistic interpretability methods",
+ "pull": "e-ba3b32a253",
+ "cvec": "civ+JS2pSScXogIk9JCKpiAjbCFcodkWUSJDIn+aDqQsJZqhNKSjK/KhS6hupJmjoY13p7+ocKgOm7GaqKsgKOIkGh+/HcWmgZ+wIpYoY6F/JXWmWCiZIQOiqJfZJMEpvagiJxinLaSppBwkZxOxmgwgTaGFqCUfiSUZJbWqXKHsoOiVfChWIIEgbaXxGZ4pKR1XogWhAaYKG8YbtaFCpY4kqRj8JbcdSSCsIN0ijCekoCkkK6jsqrehVKBmKAam9pYXH3elNabgJe4KQiThI6aluagyG7WkNx6uIhsk0ygGHhUdF6FUqoSgvSC0FMKl8CWXpLEdJZm/I2Ak9yQBJHKZlahRpdypJ6dopZmnk5y+Jj2aPiiEKEMnwKrCn46oqKRapKWgxR5ppLyjMR8XJs0o9SPDJQCbiiTCq2upTSFHILAiEicwoiecHSK1qQidr5xEppcliqBBIz2m4x8VqP+gSyVOpA+gt6RImwskPaaFJMwFNChLpCaoqyf1pDShd6M0I5EgLaXQpWOnkx8DJTMpyqzJndSgtZ98ILOh0Sc5GGYowxg3J0KiZZnIocyk9aTIKK0j56YVm0GZqqD+GWqo16HlqAOoQCu6IMcqYSWVKVwhVZs7HRWmq6VCKRGl3SYOImckQSZiHHsmuiMiqTyiCCQtobKkbCFlJAshD6LwI/qfghp1I/4e6KQkqa2ktBkpI80oI6ULH9wqGCWEGGGU6R6zpSOoTZ33H9qh5aVbIu+W86q1EI4lOyQsIYqkcimtHWEl/qEnqcylaaVnFs8brKC2pOqNPaQCIEymVyRopGykJaK/KBClRqPzqZibUR03oCOkdKJOp8YkJaDzI0Yl+aUQG4QpW6TUnUIlmaN3pyIlMp6FnLCYwqerIiKjIyjSoHSb3KqloB2hXKFlJxqk2wOkHnsRjiBJosCgb5coHbwgdKUhpOYi9CXWJE+hmyTpJaqgISREo6moUaTboN2iwSciJiomZ6ZFphWphSSBJHgaQaZOJBKofpx7JkEmgadnn6Omx6JTpiIdQyNYowEpGKRvpTkg0ZxRJ2qjR6lKqkmksqT5pWMowaTvJMYZdJpaIH4fTyEIqgUadB9OEVqhhCXop5CkfyKxJrqZuKaKHGca/R3Xpsemzym9puOh96RrGEKluaWuJRUkI6Gbo6SchKFPnoIaXCiXHL0l6JgzIOYmcx3rIZuV2KF7GQQeFqQmJA4mFiJLphWi+CGLJRQoFZ7FJiygjx7CmsEoaqKin7eoDyLmkmIdnqo0F7uc86kNnyIkcB4skzMkqySJoeEn/qBdKCYk+JidqD+ho6QSJJWnQCWjG6qbTyUoKB2h1CWVpe2kHSKjHhGkvA81ok8hVB7UpnEonRgskYqk6qH1n8GnYKN3JRKpWaJbKZMgw6mupPmcv6TEoC0lb6hpIuWdmiX2JW+msqx1KaKleZ/QFlafASvRmYIlqpVYCmWkYJr/oRmmKiW5onOoUqpWJcChsCkDpSAi0CISJd0dYSVdqGqcOaiTqBIhECQUobwjhqHqECqclKZXEeMkXCTKJbenQalBqMofd6g3pnsmCynInvulfBrJnJkj3KIsIkuoECmFJgqfnKpRpcieo6IYH6wopqdxprglCKSTm7qlsSVdoAQS9xUhJCYgaiObIS+lA6mUKU4n6aQQJYiaXR98qLekBqdTpSEhdaHhJ34VWx57poGmrKbGpZAcFSNwpMUcYiGApAifapiKEj0lB6V8qC8ijaZiJZIZJxMkIqCkUh1FoK6oA5qgJzueoJmLJX6aHCM7o0AlaCLQJNyquCKOoIei4aaEp6CX76kIpR2ZzabWID2gbCQZFoqeQ5nmJr2YuyX+Kj4eoBx0J/4qead3j/yM6CTgJ/4Kj5wuqG4chCYfoncfLyUVoTEpVqm+JVEnLidHJBOjRyXWn8chTaifqKMlWB9qIWckECRdKMoh46NGJF+fV6JGJO4jLyPUn/GkAxV8IWkloJ0mmS6doKdFpg4bNaXOI7aiC6E/oUelKym4IKSouJVypiKjCyFoJnebH5yvqPIo5CUiIAgkRhUeqNepcqGCHGEm6qXtH9ilEp2Ho6qbdyy3IHygyihupICqxyg/EEEgVR8uKo4YFKEhqNOTUqIOH5ellomCoAMk0Co1KKidjqiDKWKmBp+fpqUjOaW1HwAZjSz5ICSlGSntoWcltqL2oQ6mPyZrIk6qQSOoHbiihaqIpGqXIZlTnJspV5kInIGon6ieFlKkWSjeqbEplqNRj5Ui3BmoIUGiNqqHHW8sap6XoG2doqTgpzIq9yPgo7CkeCYqrPyV25i2phyTWiKMo9ulQKknpACowyZTrLyj+aVnmS2iaqVyJk6llyF7pt8e7ib0ITOdTp9AmJqkICUQominQCPVDu8ZN5WrJZ4TNyMvoywn+hxsE2cjMaWEKpCYeCC3qP4oNyY1KDEkfhYPpgsmPqRDpeye7SdaJQekF6Obmecp1idlJ7ApQZpcJBIo3KecHaIUeaF+FIcH/pkInjWsaiQHKMWcgKFtpAgcw6HpKRcfvR//IwWncyQOK4akSSfIJAWT/ScUpQKeZhyrpb2YYKLrJcqW8x9fqACjDaKVGiwL2J/1JEopGAsTnUsnTKQUHACfiiCXIOokTR70HWYhqiNEGpMYVCBJp1YnLCo+qDkntqETmxklGqlTJ90OFaObpCYl5inRpxshoB+2IYmjKh7jDGIoZ6ENKYQSZyO0ISukRCeeEPYowpMoJkooMiCmJG+gYSipnnwj+CFvInUQU527ni0idJ5klYWQM579Hegn3KEDJYCofyC1o5khZh2qJzWhuKWCHeopJqnRIJYbqqDvGqQY+5wsKBonUqGUmFYo5x0yo6kmMSu4FnUaEB/xJFUiW5azpjUkaqR6JWUljJ9BlXWptiYQKACcSCXrqIYmLidzIb4klqf3qKyqPSIxJxQqhJ5KIRkgf6DUnrGWJSBtIwei6iMEomWKMJRlngSpPKZiIbMkFSjoo0ke7Co0qbwY3SoFpLAqVBSKJh0e/xy2pdGnOSPbIZEj0aRzlUSbDqfFGnakFpU8IyUhRxnrH8goiKA9pTKkVCYrHggaUx98qMck6yh6oWyoPCQvHJcgXqTYI3EflZ2hJAYdbxh+p4QdYpqWGaEiqyj9JT4iPaSvFd6hCJu9Jn8b6iRQJ/2p/SOMpQwgw6ULGLGUs6EQEU6n651QrNmmLCMDH9uYzZ1YLYyXEqkBp9igxKOsoN2mypznnTMeNymrlWWVy6D0mjynVRvKpC2UjRKlKI+gzZ5YJQmhrgnXJAYfap4dJFWkhaBbpxIkWqNBIJskdB87ppol0aSdI0wioqN1n6Yl9iIaKBudnR9cIkqlqSkhpACbdJdFIiMo3pyNJlYhPZhWIE4mqZwYFX0gmx8WKtAWECHUI9QnYigPpiCpu55loQCkJqE8JramJo2boYQfsaQ3JgMojSB1JOmhFxXNICCcdx0KoMoWn6QhoV6RKqMBJPynACNRng6kSaYDonIlCSCjqIISMqDZIqOdn6YWJHUhEKTYHJIeKp48njEfQqRCndiXK6QMoCUo4RfBIV+g+BxzpA4H3axdHe6oU58JIcWYUB8yHSWeSZ6DoPakD6aXIIip/SBForyfwaBQIA2jdaeXKBWcjyrSKPiXzCeQJfklJaXQoaYqZ6F5nAOlMqI1InqGT6VpHaanQSIBp5EfDidLJGqoVpxBqMOiLaUdHgaoeB4XJM4nXKY6JTYpvaE3nHUlfKQQJ4kfLhf1JLmiwaMymhYYOKnFGqcocCogqcMon6URICAeeZvaqC6krxNdm/WkyyrDJYEc/qVBp3uleSMjpbsoOBWjoy6krggAozakfJg7Jtqe6JnGI+ysnhnNJjSdCx4ulMOmQySXmNukQ4Pzl8Uk8Z02pKSerSEbIGEeEyHtpX+mD6YipYootSQvo5kkxSE9pWKgmiiFIL6m+yWAmnWcQib8KXymLB+2DZGorJmQJ+IdRiGxJdIdtafVpIAo9SMJIjQhKqWkpBim6SQEoBSgyyhwJsogv6GhmfGayCn8p7uomSEOImGgsiVNJBUmsY5ond2mriRxpqekLoPmGPwgqh9CoiOlySPcqsGl6yTioXImgqh2IlOpsiPtKZEm8SYLFzsj0in4p9Klb5ztJcmgeSBSJvQesKaqKHaeuB4sqA8g8p8qqNmoxiewokIkQ5q4JxUoyyagqMQlOqSepTckup3mopEW7CjUoCKkz6ilI0ImfqSYnbGm16UXJjeeDBrAoKglPqTzol0kyqPZGVqn0hZTp7UmnSWNpgaYEabSIXWonSVgJ6ch4B/UonojyBlNImSigZj9GCgd5iJAJH4l6qdzmRYpBZ7spIihaifoJ/Md6SINI6WfVqlIJQMhq6dnKMAmMSJqorolAyPKqBeUzaZ/IMIboyVPoDsW7BoJqEqhYKFAIk+o2Ch3pfWYtSSwI9Gb1CSSITwl1SBjIOAnKgkkpxUdo6ISm/+n3yF+paijgStBqRumE6XuJaYkQKZqJEAmRaVDljsTW6QFI9gjZ6hPJKmojiVGINIm3SUnJNWd6SkAJj8hJibdJmwgWaZyKLqjDqA+KsgcJ6hSIKMa+SpoKBqkTR8/FU2apRy6p2AiyRjZoIMYoqSqpUqkvylHIhWoyqBkGBognSHXpskpaaBAJvChMKCBo8WhtyQnHRgc56nJpyYemSAeHTulayWOnDGbQaGfpKgT1SahqKwR9yjLopWn8plFoCYlJR93IbGlCJxxG+ojEaoippihviUFqoQnSSoxqJ+eXCmNqa8jgyc1nNEnbiSVJsgopKC5qkEpN6IFICKpdKM+ny+ahyEvpnAlqaDiKTwmKSMQIfAcLyWNpV0gjB8RGDWoYCFOKFAeURMkqFCieaiMp0ieJij7ItYXjqHfqHonUByPJLimW6eepf8kcirOoK4haCevI1KkT6WnpDkcMaSpDjehMatmnGOqypj3pzYllCXxkiMcUZ8LIEQjRCP1pD4cDx5fJXeVNyVNpXOoT6Q3qsumbaIupjenep8aJqElZSSJJb0iaiwZHoYlNxexpCid1KPImD8V0aMFJaEhDCU9IXccGKJpobgp2KRFnLAgXyj+paIdLKR2JOUk4Ci2HkSfLaAIpJGnO6M0IWQe+pcsKE+d7KX5nGgnKSKEHn0mkKc3ImEieCQKpTcmBSRqoNMkMp1pJSahn55JEYYeFKloIqwm852dpR+f2JlBpMumzqfSoL+j8pmRok6Q2RTIqMqnRCDLot8V1qVxnS+jzx8qJ78g8BQVH2EhjqQ4IqUgXSjzJPWdYqjIpTKpoaVOqJgbmaJzJZIilRbroUUl2KRnIJkkvgZ8p8whf6UZJiojSB/3KMokPSV3IRMlkqi3JzSohSbYnB8ozKXCpvqnHSNqoLAmKhj1pBGhnymlqMmhXiyWJbUYeyCjoQ==",
+ "understand_model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "links": [
+  {
+   "id": "a5f4d9f7024b",
+   "relation": "analogy",
+   "note": "Both iLens and the new item are mechanistic interpretability methods that locate and edit internal model representations (concepts or neurons) to control behavior, though they use different techniques (attention knockout vs. integrated gap gradients) and target different phenomena.",
+   "score": 0.328
+  }
+ ],
+ "answers": [],
+ "schema": 2,
+ "summary": "Researchers identified specific neurons in three instruction-tuned multilingual models that encode social biases across seven dimensions and four languages. Using integrated gap gradients — a mechanistic interpretability method — they isolated neurons concentrated in the deepest layers whose suppression sharply reduced model bias. Neuron distribution patterns differed between high- and low-resource languages, suggesting pretraining data volume shapes how biases are represented internally. Gender, nationality, and social class bias neurons overlapped most with other bias dimensions, indicating these three play a central role in how models learn and handle bias.",
+ "why_it_matters": "Pinpointing bias to specific neurons enables targeted mitigation without full retraining, which is costly for large multilingual models. The finding that bias representation depends on language resource level warns that low-resource languages may need different debiasing strategies. Understanding which bias dimensions are most entangled helps prioritize interventions for the greatest impact.",
+ "research_question": "Which neurons in multilingual language models encode social biases, how are they distributed across layers and languages, and can suppressing them reduce biased outputs?",
+ "method": "The authors applied two neuron-identification methods — activation probability entropy and integrated gap gradients — to three instruction-tuned multilingual models across four languages and seven bias dimensions using multilingual bias benchmarks. They compared the methods by measuring how much model bias decreased when the identified neurons were suppressed, and analyzed the layer concentration, language-resource dependence, and cross-dimension overlap of the isolated neurons.",
+ "findings": [
+  "Integrated gap gradients outperformed activation probability entropy, isolating neurons that produced sharper bias reductions when suppressed.",
+  "The bias neurons identified by integrated gap gradients were largely concentrated in the models' deepest layers.",
+  "Neuron distribution patterns differed between high-resource and low-resource languages, indicating pretraining data volume influences internal bias representation.",
+  "Neurons for gender, nationality, and social class biases overlapped most with neurons for other bias dimensions, suggesting these three dimensions are pivotal in how models learn and handle bias."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "The study runs controlled experiments across multiple models, languages, and bias dimensions with a clear comparison of two methods, but the abstract does not report quantitative effect sizes, statistical significance, or replication details needed to judge strength fully."
+ },
+ "limitations": [
+  "Only three instruction-tuned models were tested; results may not generalize to base models or other architectures.",
+  "The abstract does not specify the four languages or seven bias dimensions, limiting assessment of coverage.",
+  "No quantitative bias-reduction numbers or statistical tests are reported in the provided text."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It extends mechanistic interpretability to multilingual bias, compares two neuron-location methods, and links language resource level to internal bias representation — a combination not previously shown.",
+ "key_claims": [
+  "Integrated gap gradients more effectively isolates bias neurons than activation probability entropy.",
+  "Bias neurons concentrate in the deepest layers of multilingual models.",
+  "High- vs. low-resource languages show different neuron distribution patterns for bias.",
+  "Gender, nationality, and social class bias neurons overlap most with other bias dimensions."
+ ],
+ "concepts": [
+  "mechanistic interpretability",
+  "bias neurons",
+  "integrated gap gradients",
+  "activation probability entropy",
+  "multilingual language models",
+  "language resource disparity",
+  "bias dimension overlap"
+ ],
+ "techniques": [
+  "integrated gap gradients",
+  "activation probability entropy",
+  "neuron suppression",
+  "multilingual bias benchmarks"
+ ],
+ "fields": [
+  "natural language processing",
+  "interpretability",
+  "bias and fairness in ai"
+ ],
+ "eli5": "Scientists found specific 'brain cells' inside AI models that hold prejudices about gender, nationality, and social class. They developed a way to locate these cells and showed that turning them off makes the AI less biased. They also discovered that languages with less training data store bias differently, and that the three bias types above are tangled up with many others.",
+ "questions": [
+  "How much does suppressing the identified neurons degrade general model performance on non-bias tasks?",
+  "Do the same neurons encode bias across different model sizes or architectures?",
+  "Can the method be extended to detect and mitigate intersectional biases (e.g., gender × nationality) directly?"
+ ],
+ "kind": "paper",
+ "vec": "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",
+ "embed_model": "nvidia/nemotron-3.5-embed-1b",
+ "novelty": 0.612,
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7239773373",
+  "matched_by": "arxiv",
+  "checked": "2026-12-06",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 0,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 49,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2611.32685",
+  "institutions": [
+   "Ateneo de Manila University",
+   "University of Birmingham"
+  ],
+  "countries": [
+   "PH",
+   "GB"
+  ],
+  "field": "Computer Science",
+  "subfield": "Artificial Intelligence",
+  "topic": "Explainable Artificial Intelligence (XAI)",
+  "citations_by_year": []
+ }
+}

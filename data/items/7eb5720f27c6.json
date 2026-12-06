@@ -14,25 +14,23 @@
  },
  "title": "Closed-Loop Velocity Matching for Physics-Guided 3D Shape Optimization in Latent Spaces",
  "original_title": "Closed-Loop Velocity Matching for Physics-Guided Shape Optimization in Generative Latent Spaces",
- "summary": "Directly optimizing 3D shapes in a generative model's latent space for physical properties like stiffness or drag tends to distort the shape in unintended ways. The authors introduce Closed-Loop Velocity Matching (CLVM), which treats optimization as explicit surface-motion control: each iteration designs a target boundary velocity from physical sensitivities, finds the latent update that best reproduces that motion, and corrects future steps based on the gap between intended and realized surface changes. At equivalent physical improvement, CLVM preserves the original shape better than prior methods on both structural stiffness and aerodynamic drag tasks, while producing smoother geometry with less erosion of critical surfaces.",
- "why_it_matters": "It shows how to steer generative 3D models toward better physical performance without corrupting the design, making latent-space optimization practical for engineering.",
+ "summary": "The research addresses issues where optimizing 3D shapes within a generator's latent space causes unintended deformations. A new method, Closed-Loop Velocity Matching (CLVM), treats shape optimization as surface-motion control. CLVM uses a three-stage process: defining target surface velocity, finding the corresponding latent update, and correcting for realized versus intended changes. This approach maintains physical performance while yielding smoother geometry.",
+ "why_it_matters": "This matters for designing physical objects, such as those with specific stiffness or drag requirements. It offers a way to improve physical performance in generated shapes without causing unwanted shape erosion.",
  "key_claims": [
-  "Direct gradient descent on physical objectives in latent space concentrates changes where the decoder responds strongly, causing unintended deformations",
-  "CLVM's three-stage loop (motion design, velocity matching under a Sobolev metric, cumulative displacement feedback) preserves input shape better than baselines at matched physical gain",
-  "CLVM outperforms tested baselines on structural stiffness (Hunyuan3D-2.1) and aerodynamic drag (3DShape2VecSet) tasks",
-  "CLVM yields smoother geometry with less erosion of load-bearing and support surfaces"
+  "CLVM steers surface motion effectively.",
+  "CLVM preserves input shape better than baselines for stiffness.",
+  "CLVM preserves input shape better than baselines for drag.",
+  "CLVM results in smoother geometry with less erosion."
  ],
  "concepts": [
-  "latent space optimization",
-  "physics-guided design",
-  "level-set method",
-  "sobolev metric",
-  "generative 3d models",
-  "shape optimization"
+  "latent space",
+  "surface motion",
+  "velocity matching",
+  "physical gain"
  ],
  "questions": [
-  "How does CLVM's performance scale with more complex physical objectives or multi-physics constraints?",
-  "Can the velocity-matching framework be extended to differentiable simulators beyond the specific stiffness and drag cases tested?"
+  "How does the Sobolev metric specifically influence the latent update?",
+  "What are the computational costs of the three stages in each iteration?"
  ],
  "kind": "paper",
  "triage_score": 7.0,
@@ -58,5 +56,82 @@
  "answers": [],
  "vec": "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",
  "embed_model": "nvidia/nemotron-3.5-embed-1b",
- "novelty": 1.0
+ "novelty": 1.0,
+ "schema": 2,
+ "research_question": "How can physical shape optimization in a latent space be performed without causing unintended shape deformations?",
+ "method": "The study used a frozen 3D decoder and formulated optimization as surface-motion control. CLVM involves motion design based on physical sensitivities, velocity matching using a Sobolev metric, and cumulative displacement feedback for correction.",
+ "findings": [
+  "At matched physical gain, CLVM preserves the input shape better than tested baselines on structural stiffness (Hunyuan3D-2.1).",
+  "CLVM preserves the input shape better than tested baselines on aerodynamic drag (3DShape2VecSet)."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "The text reports comparisons against tested baselines on specific benchmarks but does not detail the experimental setup or full results."
+ },
+ "limitations": [
+  "The method relies on a frozen 3D decoder.",
+  "The text does not detail the specific physical sensitivities or constraints used in motion design."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It introduces a specific closed-loop control mechanism (CLVM) to address the implicit nature of physical objectives in latent spaces.",
+ "techniques": [
+  "flow-based corrections",
+  "level-set optimization"
+ ],
+ "fields": [
+  "computer vision",
+  "optimization"
+ ],
+ "eli5": "Imagine designing a 3D object using an AI that creates shapes. This method helps the AI change the shape to be stronger or more aerodynamic without accidentally squishing or ruining the original design.",
+ "biblio": {
+  "authors": [
+   "Maohua Yan",
+   "Runze Mao",
+   "Zhi X. Chen"
+  ],
+  "arxiv_id": "2612.04976",
+  "primary_category": "cs.CV",
+  "categories": [
+   "cs.CV"
+  ],
+  "pdf": "https://arxiv.org/pdf/2612.04976v1",
+  "updated": "2026-12-03"
+ },
+ "abstract": "Optimizing 3D shapes in the latent space of a pretrained generator can improve their physical performance, such as stiffness or drag. However, direct gradient descent on the physical objective concentrates changes in regions where the decoder responds strongly, often deforming the shape in unintended ways. Recent flow-based corrections keep the shape plausible, but each correction can undo part of the physical gain, and repeated corrections can turn the shape into a different design. Both problems arise because what the surface should do is left implicit. Classical level-set optimization makes it explicit as a normal velocity designed on the boundary. Adopting this perspective, we formulate physical shape optimization through a frozen 3D decoder as surface-motion control and introduce Closed-Loop Velocity Matching (CLVM). Each iteration has three stages. First, motion design specifies a target boundary velocity directly on the surface from physical sensitivities and constraints. Second, velocity matching finds the latent update that best reproduces this motion under a Sobolev metric. Finally, cumulative displacement feedback measures the gap between realized and intended surface changes and corrects subsequent requests. CLVM thus steers the motion of the surface. At matched physical gain, it preserves the input shape better than the tested baselines on both structural stiffness (Hunyuan3D-2.1) and aerodynamic drag (3DShape2VecSet). It also yields smoother geometry with less erosion of load and support surfaces.",
+ "understand_model": "nvidia/nemotron-3.5-bolt-e4b",
+ "deepened": "2026-12-06T18:49:01+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7242543118",
+  "matched_by": "arxiv",
+  "checked": "2026-12-06",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 0,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 60,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2612.04976",
+  "institutions": [
+   "Peking University"
+  ],
+  "countries": [
+   "CN"
+  ],
+  "field": "Computer Science",
+  "subfield": "Computer Graphics and Computer-Aided Design",
+  "topic": "3D Shape Modeling and Analysis",
+  "citations_by_year": []
+ }
 }

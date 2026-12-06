@@ -1,0 +1,147 @@
+{
+ "id": "b54859a4e6c9",
+ "slug": "landslide-detection-from-sparse-3d-observations-ho-b54859",
+ "url": "https://arxiv.org/abs/2610.34869",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-10-26",
+ "added": "2026-12-06T18:33:05+00:00",
+ "date": "2026-12-06",
+ "topic": "terrain",
+ "found_via": {
+  "query": "digital elevation model data",
+  "question": null
+ },
+ "title": "Landslide Detection from Sparse 3D Observations: How Much Sensing is Enough?",
+ "original_title": "How Much Sensing is Enough? Landslide Detection from Sparse and Noisy 3D Observations",
+ "biblio": {
+  "authors": [
+   "Arijit Pal",
+   "Abhijit Mohanty",
+   "Dipanjyoti Paul",
+   "Sandip Chakraborty",
+   "Basabdatta Palit"
+  ],
+  "arxiv_id": "2610.34869",
+  "primary_category": "eess.SP",
+  "categories": [
+   "eess.SP"
+  ],
+  "pdf": "https://arxiv.org/pdf/2610.34869v1",
+  "updated": "2026-10-26"
+ },
+ "abstract": "Dense 3D terrain information is critical for accurate landslide detection; however, acquiring such data at large scale is often limited by sensing infrastructure, coverage, and environmental conditions. Emerging sensing modalities (e.g., mmWave, low-cost radar, sparse LiDAR) can operate under adverse conditions, but inherently produce sparse and noisy 3D observations, raising an important question: \\emph{how much sensing is sufficient for reliable landslide detection?} Given the absence of large-scale sparse-terrain datasets, we have constructed a physics-informed dataset by combining digital elevation models from OpenTopography with soil moisture data from NASA's SMAP. Subsequently, we have randomly generated landslide events and introduced controlled sparsification and stochastic noise to emulate sensing constraints. We have then developed a learning-based framework to reconstruct the underlying terrain and identify landslide-prone regions using a CNN + XGBoost method. Our results show that with only 20\\% of the original observations, the proposed method achieves a detection accuracy of 80\\% and a ROC-AUC of 0.868, with a reconstruction error (L2 Chamfer Distance) of 99.67~$m^2$ on the test set. We have further studied the impact of sparsity, highlighting the trade-off between sensing density and detection performance.",
+ "triage_score": 8.0,
+ "triage_reason": "Links sparse terrain data to landslide detection challenges.",
+ "taste_p": null,
+ "arm": "terrain|digital elevation model data",
+ "pull": "e-66fe6c8c09",
+ "cvec": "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",
+ "understand_model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "links": [
+  {
+   "id": "29337dc5faa5",
+   "relation": "analogy",
+   "note": "Both studies use physics-based simulation to generate training data for machine learning models that detect geophysical hazards from remote sensing observations, though SynSAR targets SAR imaging while the new item targets 3D terrain reconstruction for landslides.",
+   "score": 0.327
+  },
+  {
+   "id": "c614d64ff64a",
+   "relation": "context",
+   "note": "Both studies combine physical simulations with satellite observations and machine learning to predict natural hazards, but the new item focuses on landslide detection from sparse 3D terrain data while the existing item predicts avalanche activity from snowpack simulations and radar data.",
+   "score": 0.302
+  }
+ ],
+ "answers": [],
+ "schema": 2,
+ "summary": "Researchers created a physics-informed dataset by combining digital elevation models from OpenTopography with NASA SMAP soil moisture data, then simulated landslide events and added controlled sparsity and noise to mimic real-world sensing limits. Using a CNN + XGBoost framework, they reconstructed terrain and identified landslide-prone areas. With only 20% of the original 3D observations, the method achieved 80% detection accuracy, a ROC-AUC of 0.868, and a reconstruction error of 99.67 m² (L2 Chamfer Distance) on the test set. The study quantifies the trade-off between sensing density and detection performance.",
+ "why_it_matters": "Landslide early warning depends on dense 3D terrain data, but such data is often unavailable due to cost, coverage gaps, or weather. This work shows that emerging low-cost, sparse sensors (e.g., mmWave radar, sparse LiDAR) could still provide reliable detection if processed with appropriate learning-based reconstruction, potentially expanding monitoring to regions without high-end infrastructure.",
+ "research_question": "What is the minimum density of 3D terrain observations needed for reliable landslide detection when data is sparse and noisy?",
+ "method": "The authors built a synthetic dataset by sampling digital elevation models from OpenTopography and soil moisture from NASA SMAP, randomly inserting landslide events, then applying controlled sparsification (down to 20% of points) and stochastic noise. They trained a CNN to reconstruct the full terrain from sparse inputs and an XGBoost classifier to detect landslide-prone regions, evaluating on a held-out test set.",
+ "findings": [
+  "With only 20% of the original 3D observations, the CNN + XGBoost method achieved 80% landslide detection accuracy.",
+  "The ROC-AUC for detection was 0.868 at 20% observation density.",
+  "Terrain reconstruction error (L2 Chamfer Distance) was 99.67 m² on the test set at 20% density.",
+  "Performance degrades gradually as sparsity increases, illustrating a clear trade-off between sensing density and detection reliability."
+ ],
+ "evidence": {
+  "type": "simulation",
+  "strength": "preliminary",
+  "rationale": "Results are based on a synthetic dataset with simulated sparsity and noise; real-world validation with actual sparse sensor data (e.g., mmWave radar) has not yet been performed."
+ },
+ "limitations": [
+  "The dataset is physics-informed but synthetic; real sensor noise, occlusion, and terrain complexity may differ.",
+  "Landslide events were randomly generated rather than drawn from historical inventories, potentially oversimplifying failure mechanics.",
+  "Only one learning architecture (CNN + XGBoost) was tested; other models might yield different sparsity thresholds."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "First to systematically quantify the sensing-density vs. detection-performance trade-off for landslides using a physics-informed sparse-terrain benchmark and a reconstruction-plus-classification pipeline.",
+ "key_claims": [
+  "20% observation density yields 80% detection accuracy and 0.868 ROC-AUC.",
+  "Reconstruction error at 20% density is 99.67 m² (L2 Chamfer Distance).",
+  "A CNN + XGBoost pipeline can jointly reconstruct terrain and detect landslide-prone zones from sparse, noisy 3D data.",
+  "The constructed dataset enables benchmarking of sparse-sensing landslide detection methods."
+ ],
+ "concepts": [
+  "sparse 3d sensing",
+  "landslide detection",
+  "terrain reconstruction",
+  "physics-informed dataset",
+  "sparsity-performance trade-off"
+ ],
+ "techniques": [
+  "cnn",
+  "xgboost",
+  "chamfer distance",
+  "sparsification"
+ ],
+ "fields": [
+  "geomorphology",
+  "signal processing",
+  "machine learning for earth observation"
+ ],
+ "eli5": "Scientists made a fake landscape with landslides, then blurred and removed most of the 3D data to see if a computer could still spot the dangerous spots. Even with only one-fifth of the data, the computer got it right 80% of the time.",
+ "questions": [
+  "How does performance change with real sensor noise patterns (e.g., mmWave multipath) rather than synthetic noise?",
+  "What is the minimum sensing density for different landslide types (shallow vs. deep-seated)?",
+  "Can the framework generalize to regions without high-resolution DEMs for training?"
+ ],
+ "kind": "paper",
+ "vec": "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",
+ "embed_model": "nvidia/nemotron-3.5-embed-1b",
+ "novelty": 0.673,
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7223999469",
+  "matched_by": "arxiv",
+  "checked": "2026-12-06",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 0,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 13,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2610.34869",
+  "institutions": [
+   "Indian Institute of Technology Kharagpur",
+   "Indian Institute of Engineering Science and Technology, Shibpur"
+  ],
+  "countries": [
+   "IN"
+  ],
+  "field": "Environmental Science",
+  "subfield": "Management, Monitoring, Policy and Law",
+  "topic": "Landslides and related hazards",
+  "citations_by_year": []
+ }
+}

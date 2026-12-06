@@ -44,6 +44,13 @@
    "relation": "analogy",
    "note": "Both items demonstrate that synthetic training data generated from 3D scene representations — physics-based ray tracing for SAR in the new item, 3D Gaussian Splatting for terrain in the existing item — can produce models that transfer effectively to real-world tasks in their respective domains.",
    "score": 0.309
+  },
+  {
+   "id": "b54859a4e6c9",
+   "relation": "analogy",
+   "note": "Both studies use physics-based simulation to generate training data for machine learning models that detect geophysical hazards from remote sensing observations, though SynSAR targets SAR imaging while the new item targets 3D terrain reconstruction for landslides.",
+   "score": 0.327,
+   "back": true
   }
  ],
  "answers": [],
@@ -103,5 +110,40 @@
  },
  "abstract": "Synthetic aperture radar (SAR) images the Earth by day and night and through clouds, but very-high-resolution (VHR) SAR analysis remains limited by scarce reliable supervision. Synthetic data offer a remedy, but SAR appearance is determined by 3D structure, acquisition geometry, and microwave scattering: optical-to-SAR translation typically models none of these explicitly, and many physics-based simulators focus on isolated targets or predefined scenes. We present SynSAR, a scene-scale physics-based SAR simulator for generating deep-learning training data. It builds procedural 3D worlds, square synthetic scenes of terrain, buildings, roads, and vegetation, and forms X-band SAR images through GPU ray tracing, explicit coherent multi-bounce returns, statistical sub-resolution scattering, and band-limited image formation. It agrees with analytic and statistical references for layover, radar cross sections, and speckle. Each world provides paired optical imagery, land cover maps, height, and validity-aware dense SAR-optical correspondences. Our dataset comprises 11,847 worlds of 154 x 154 m for land cover mapping and height estimation and 198 of 512 x 512 m for registration, with typical resolutions of 0.25-1.4 m. Trained only on SynSAR and tested on real benchmarks, five SAR-optical matchers outperform their counterparts trained on co-registered real pairs by at least 3.5 points in success rate within 10 pixels, and height models outperform cross-city real-trained baselines by 0.74-1.32 m in MAE. Adding SynSAR to limited real supervision improves all three tasks. Controlled experiments reveal how imaging mechanisms affect each task, and digital twins show that SynSAR, unlike a translation baseline, follows the real acquisition geometry. We will release the synthetic dataset and the training and evaluation code.",
  "understand_model": "nvidia/nemotron-3.5-bolt-e4b",
- "deepened": "2026-12-06T16:41:02+00:00"
+ "deepened": "2026-12-06T16:41:02+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7242022452",
+  "matched_by": "arxiv",
+  "checked": "2026-12-06",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 0,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 68,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2611.40899",
+  "institutions": [
+   "RIKEN",
+   "The University of Tokyo",
+   "Institute of Science Tokyo"
+  ],
+  "countries": [
+   "JP"
+  ],
+  "field": "Earth and Planetary Sciences",
+  "subfield": "Geophysics",
+  "topic": "Synthetic Aperture Radar (SAR) Applications and Techniques",
+  "citations_by_year": []
+ }
 }
