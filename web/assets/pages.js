@@ -49,7 +49,7 @@
       render();
       document.addEventListener("click", e => { if (e.target.closest(".star")) setTimeout(render, 0); });
       $("#savedCsv").onclick = () => {
-        const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+        const q = v => { let t = String(v ?? ""); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; };  // defuse spreadsheet formulas
         CE.download("discover-saved.csv", ["title,topic,source,authors,published,url,summary", ...render().map(r => [r.t, tops[r.tp]?.name, r.src, r.au.join("; "), r.pub, location.origin + r.u, r.s].map(q).join(","))].join("\n"), "text/csv");
       };
       $("#savedBib").onclick = () => CE.download("discover-saved.bib", render().map(r => {

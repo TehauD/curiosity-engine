@@ -35,7 +35,10 @@ def short_hash(s, n=12):
 
 
 def norm_url(url):
-    url = url.strip()
+    url = str(url or "").strip()
+    # Only web links are kept: a feed can't smuggle javascript:, data: or file: URLs into the corpus or the fetcher.
+    if not re.match(r"(?i)^https?://[^\s<>\"']+$", url):
+        return ""
     url = re.sub(r"#.*$", "", url)
     url = re.sub(r"[?&](utm_[^=&]+|ref|source)=[^&]*", "", url)
     url = url.replace("http://", "https://", 1)

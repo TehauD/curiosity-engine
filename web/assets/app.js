@@ -58,6 +58,10 @@
   };
   const relColor = (r, T = tokens()) => T.rel[REL[r]?.fam || "context"];
 
+  // Dialog close buttons and the settings form (no inline handlers, so the CSP can forbid them).
+  document.addEventListener("click", e => { const b = e.target.closest("dialog [data-close]"); if (b) b.closest("dialog").close(); });
+  document.addEventListener("submit", e => { if (e.target.matches("form.settings")) e.preventDefault(); });
+
   // ── icons ──
   const ICON = {
     moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
@@ -283,7 +287,7 @@
         <tr><td><kbd>g</kbd> then <kbd>m</kbd> <kbd>t</kbd> <kbd>l</kbd> <kbd>a</kbd> <kbd>p</kbd> <kbd>q</kbd> <kbd>r</kbd> <kbd>o</kbd> <kbd>h</kbd> <kbd>s</kbd></td><td>Go to Map, Today, Library, Analysis, Topics, Questions, Reflections, Observatory, Methods, Saved</td></tr>
         <tr><td><kbd>s</kbd></td><td>Save or unsave this discovery</td></tr>
         <tr><td><kbd>?</kbd></td><td>This help</td></tr></tbody></table>
-        <div class="actions"><button class="btn ghost" onclick="this.closest('dialog').close()">Close</button></div>`;
+        <div class="actions"><button class="btn ghost" data-close>Close</button></div>`;
       document.body.appendChild(d);
     }
     d.showModal();

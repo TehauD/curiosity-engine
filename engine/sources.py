@@ -138,12 +138,22 @@ def _host(url):
 
 def fetch_page_text(url, limit=5000):
     """Best-effort readable text for thin candidates (e.g. HN links)."""
+    if not re.match(r"(?i)^https?://", url or ""):
+        return ""
     try:
-        r = http_get(url, timeout=20, retries=0, accept="text/html")
-        if "html" not in r.headers.get("Content-Type", ""):
-            return ""
-        body = re.search(r"(?is)<(article|main)[^>]*>(.*?)</\1>", r.text)
-        text = strip_html(body.group(2) if body else r.text)
+        from .util import _session
+        # Stream with a hard cap: a hostile or huge page can't stall the run or exhaust memory.
+        with _session.get(url, timeout=20, headers={"Accept": "text/html"}, stream=True) as r:
+            if r.status_code != 200 or "html" not in r.headers.get("Content-Type", ""):
+                return ""
+            raw, cap = b"", 2_000_000
+            for chunk in r.iter_content(65536):
+                raw += chunk
+                if len(raw) >= cap:
+                    break
+            html_text = raw[:cap].decode(r.encoding or "utf-8", errors="replace")
+        body = re.search(r"(?is)<(article|main)[^>]*>(.*?)</\1>", html_text)
+        text = strip_html(body.group(2) if body else html_text)
         return clip(text, limit)
     except Exception:
         return ""

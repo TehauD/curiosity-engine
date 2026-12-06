@@ -14,6 +14,7 @@ import re
 import shutil
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
+from urllib.parse import quote
 from xml.sax.saxutils import escape as xesc
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -49,12 +50,15 @@ ICONS = {
 LOGO = ('<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="var(--accent)"/>'
         '<g stroke="var(--surface)" stroke-width="1.6" fill="none"><path d="M9 20 15 11l8 4M15 11l-1 12M9 20l14-5"/></g>'
         '<g fill="var(--surface)"><circle cx="9" cy="20" r="2.4"/><circle cx="15" cy="11" r="2.4"/><circle cx="23" cy="15" r="2.4"/><circle cx="14" cy="23" r="2"/></g></svg>')
-# Runs before paint so the saved theme and text size never flash.
+# Served as /assets/boot.js and loaded synchronously in <head>, so the saved theme and text size never flash.
 HEAD_JS = ("(function(){var p={};try{p=JSON.parse(localStorage.getItem('ce.prefs'))||{}}catch(e){}"
            "var t=p.theme||'light';if(t==='system')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';"
            "var d=document.documentElement;d.dataset.theme=t;d.dataset.size=p.size||'m';d.dataset.width=p.width||'normal';"
            "d.dataset.font=p.font||'sans';d.dataset.density=p.density||'comfortable';if(p.contrast)d.dataset.contrast='high';"
-           "if(p.motion&&p.motion!=='system')d.dataset.motion=p.motion;})()")
+           "if(p.motion&&p.motion!=='system')d.dataset.motion=p.motion;"
+           # Start-page preference: the map is home unless the visitor chose Today.
+           "try{if(location.pathname==='/'&&p.home==='today'&&!location.search&&!sessionStorage.getItem('ce.map'))location.replace('/today/')}catch(e){}"
+           "})()")
 
 
 def rj(path, default=None):
@@ -103,7 +107,24 @@ def week(d):
 
 
 def jdump(obj):
-    return json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
+    # "<", ">" and "&" are escaped so JSON can never close a <script> block or open a comment, wherever it is embedded.
+    return (json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
+            .replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026"))
+
+
+class SafeCSV:
+    """csv.writer that defuses spreadsheet formulas: a cell starting with = + - @ (or tab/CR) gets a leading apostrophe."""
+    def __init__(self, f):
+        self.w = csv.writer(f)
+
+    def writerow(self, row):
+        self.w.writerow(["'" + c if isinstance(c, str) and c[:1] in ("=", "+", "-", "@", "\t", "\r") else c for c in row])
+
+
+def safe_url(u):
+    """Only http(s) links from sources reach the page; anything else (javascript:, data:, …) is dropped."""
+    u = str(u or "").strip()
+    return u if re.match(r"(?i)^https?://[^\s<>\"']+$", u) else ""
 
 
 class Site:
@@ -229,7 +250,7 @@ class Site:
         main = body if body_class == "mind" else f'<div class="{width}">{body}</div>'
         self.write(rel, f"""<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>{HEAD_JS}</script>
+<script src="/assets/boot.js"></script>
 <meta name="theme-color" content="#f6f7f9">
 <title>{full}</title><meta name="description" content="{d}">
 <meta property="og:title" content="{full}"><meta property="og:description" content="{d}"><meta property="og:type" content="website">
@@ -253,6 +274,10 @@ class Site:
             shutil.rmtree(self.out)
         os.makedirs(self.out)
         shutil.copytree(os.path.join(ROOT, "web", "assets"), os.path.join(self.out, "assets"))
+        with open(os.path.join(self.out, "assets", "boot.js"), "w", encoding="utf-8") as f:
+            f.write(HEAD_JS + "\n")
+        for name in ("_headers", "robots.txt"):
+            shutil.copy(os.path.join(ROOT, "web", name), os.path.join(self.out, name))
         self.mind()
         self.today()
         self.days()
@@ -359,9 +384,7 @@ class Site:
   <div class="maplegend glass" id="legend"></div>
 </div>
 <noscript><p class="nojs">The map needs JavaScript. <a href="/today/">Read today's discoveries</a> or browse the <a href="/library/">library</a>.</p></noscript>"""
-        head = ("<script>(function(){try{var p=JSON.parse(localStorage.getItem('ce.prefs'))||{};"
-                "if(p.home==='today'&&!location.search&&!sessionStorage.getItem('ce.map'))location.replace('/today/')}catch(e){}})()</script>")
-        self.page("index.html", "", body, active="/", body_class="mind", head=head,
+        self.page("index.html", "", body, active="/", body_class="mind",
                   scripts='<script src="/assets/vendor/mind-vendor.js" defer></script><script src="/assets/mind.js" defer></script>')
 
     # ── reading pages ──────────────────────────────────────────
@@ -469,7 +492,7 @@ class Site:
         title = it.get("original_title") or it["title"]
         last = lambda a: a.split()[-1] if a.split() else a
         key = re.sub(r"[^A-Za-z]", "", last(authors[0]) if authors else it["source"])[:20].lower() + str(year) + re.sub(r"[^a-z]", "", title.lower().split()[0] if title.split() else "x")
-        url = it["url"]
+        url = safe_url(it["url"]) or (self.site.get("url", "") + self.url(it))
         bib = [f"@{'article' if b.get('journal_ref') else 'misc'}{{{key},", f"  title = {{{title}}},"]
         if authors:
             bib.append(f"  author = {{{' and '.join(authors)}}},")
@@ -534,7 +557,7 @@ class Site:
             order = sorted(g["pagerank"], key=lambda k: -g["pagerank"][k])
             pr_rank = f"#{order.index(it['id']) + 1} of {len(self.items)}"
         cites = self.citations(it)
-        cite_json = json.dumps(cites, ensure_ascii=False).replace("</", "<\\/")
+        cite_json = jdump(cites)
         biblio_bits = []
         if b.get("arxiv_id"):
             biblio_bits.append(f'<span>arXiv:<a href="https://arxiv.org/abs/{E(b["arxiv_id"])}" rel="external nofollow noopener">{E(b["arxiv_id"])}</a></span>')
@@ -544,15 +567,15 @@ class Site:
             pd = parse_date(it["published"])
             biblio_bits.append(f'<span>published {tm(pd.isoformat()) if pd else E(it["published"])}</span>')
         if b.get("doi"):
-            biblio_bits.append(f'<span>DOI <a href="https://doi.org/{E(b["doi"])}" rel="external nofollow noopener">{E(b["doi"])}</a></span>')
+            biblio_bits.append(f'<span>DOI <a href="https://doi.org/{E(quote(str(b["doi"]), safe="/:;()._-"))}" rel="external nofollow noopener">{E(b["doi"])}</a></span>')
         if b.get("journal_ref"):
             biblio_bits.append(f'<span>{E(b["journal_ref"])}</span>')
         if b.get("comment"):
             biblio_bits.append(f'<span>{E(b["comment"])}</span>')
         if b.get("points") is not None:
             biblio_bits.append(f'<span>{b["points"]} points · {b.get("comments", 0)} comments on HN</span>')
-        pdf = f'<a class="btn ghost" href="{E(b["pdf"])}" rel="external nofollow noopener">PDF ↗</a>' if b.get("pdf") else ""
-        disc = f'<a class="btn ghost" href="{E(it["discussion"])}" rel="external nofollow noopener">Discussion ↗</a>' if it.get("discussion") else ""
+        pdf = f'<a class="btn ghost" href="{E(safe_url(b["pdf"]))}" rel="external nofollow noopener">PDF ↗</a>' if safe_url(b.get("pdf")) else ""
+        disc = f'<a class="btn ghost" href="{E(safe_url(it["discussion"]))}" rel="external nofollow noopener">Discussion ↗</a>' if safe_url(it.get("discussion")) else ""
         sec = []  # (anchor, title, html)
         if it.get("eli5"):
             sec.append(("plain", "In plain words", f'<div class="callout eli5"><p>{E(it["eli5"])}</p></div>'))
@@ -633,7 +656,7 @@ class Site:
 <h1>{E(it['title'])}</h1>
 {f'<p class="muted small" style="margin-top:-.4rem">Original title: {E(it["original_title"])}</p>' if it.get('original_title') and it['original_title'].strip().lower() != it['title'].strip().lower() else ''}
 {byline}<div class="biblio">{"".join(biblio_bits)}</div>
-<p class="actions"><a class="btn" href="{E(it['url'])}" rel="external nofollow noopener">Read the source ↗</a>{pdf}{disc}
+<p class="actions">{f'<a class="btn" href="{E(safe_url(it["url"]))}" rel="external nofollow noopener">Read the source ↗</a>' if safe_url(it["url"]) else ''}{pdf}{disc}
 <button class="btn ghost" data-cite-open>Cite</button><button class="btn ghost star" data-id="{it['id']}" aria-pressed="false" style="font-size:.86rem">☆</button>
 <a class="btn ghost" href="/?focus={it['id']}">View in map</a></p>
 <p class="summary">{E(it['summary'])}</p>
@@ -1235,7 +1258,7 @@ class Site:
                   "topics": self.topics, "items": items, "questions": [{k: v for k, v in q.items() if k != "vec"} for q in self.questions]}
         self.write("data/corpus.json", json.dumps(corpus, ensure_ascii=False))
         buf = io.StringIO()
-        w = csv.writer(buf)
+        w = SafeCSV(buf)
         cols = ["id", "title", "topic", "source", "authors", "published", "added", "url", "arxiv_id", "doi", "evidence_type", "evidence_strength",
                 "novelty_level", "distance_from_corpus", "links", "concepts", "fields", "techniques", "summary", "why_it_matters", "research_question", "method", "findings", "limitations"]
         w.writerow(cols)
@@ -1265,7 +1288,7 @@ class Site:
         gml += ["</graph>", "</graphml>"]
         self.write("data/graph.graphml", "\n".join(gml))
         buf = io.StringIO()
-        w = csv.writer(buf)
+        w = SafeCSV(buf)
         w.writerow(["concept", "discoveries", "topics", "first_seen"])
         for c, its in sorted(self.concepts.items(), key=lambda kv: -len(kv[1])):
             w.writerow([c, len(its), len({it["topic"] for it in its}), min(it["date"] for it in its)])
@@ -1310,7 +1333,7 @@ class Site:
         topics = "".join(f'<label class="switch" style="margin:.3rem 1.2rem .3rem 0"><input type="checkbox" data-pref="hidden" data-topic="{E(t["id"])}"> <span class="dot" style="--c:{self.tvar(t["id"])}"></span>{E(t["name"])}</label>' for t in self.topics)
         body = f"""<div class="wrap"><div class="pagehead"><div class="kicker">Preferences</div><h1>Settings</h1>
 <p class="lede">Changes apply instantly and are saved in this browser. Nothing is sent anywhere.</p></div>
-<form class="settings" onsubmit="return false">
+<form class="settings">
 <fieldset><legend>Appearance</legend>
 {row("Theme", "Light is the default. Auto follows your system.", seg("theme", [("light", "Light"), ("dark", "Dark"), ("system", "Auto")]))}
 {row("Text size", "Scales all text and spacing.", seg("size", [("s", "Small"), ("m", "Medium"), ("l", "Large"), ("xl", "Extra large")]))}

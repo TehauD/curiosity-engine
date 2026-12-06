@@ -21,9 +21,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.12"
           cache: pip
@@ -33,9 +33,11 @@ jobs:
       - name: Turn the loop once
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          MAX_ITEMS: ${{ inputs.max_items }}   # passed as data, never pasted into the script
         run: |
-          if [ -n "${{ inputs.max_items }}" ]; then
-            python -m engine.run --max-items "${{ inputs.max_items }}"
+          if [ -n "$MAX_ITEMS" ]; then
+            case "$MAX_ITEMS" in (*[!0-9]*) echo "::error::max_items must be a whole number"; exit 1;; esac
+            python -m engine.run --max-items "$MAX_ITEMS"
           else
             python -m engine.run
           fi

@@ -132,7 +132,7 @@
   // Exports cover every row matching the filters, not just this page.
   $("#lcsv").addEventListener("click", () => {
     const head = ["id", "title", "topic", "source", "authors", "published", "added", "evidence", "evidence_type", "novelty", "links", "distance", "pagerank", "value", "theme", "arxiv_id", "doi", "url", "summary", "concepts"];
-    const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const q = v => { let t = String(v ?? ""); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; };  // defuse spreadsheet formulas
     const rows = current.map(r => [r.id, r.t, tname[r.tp], r.src, r.au.join("; "), r.pub, r.add, r.ev, r.et, r.nov, r.l, r.d, r.pr, r.v, D.clusters[r.cl] || "", r.ax, r.doi, location.origin + r.u, r.s, r.c.join("; ")].map(q).join(","));
     CE.download("discover-library.csv", [head.join(","), ...rows].join("\n"), "text/csv");
   });
