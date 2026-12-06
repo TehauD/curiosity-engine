@@ -472,6 +472,7 @@ def main():
     ap.add_argument("--check", action="store_true", help="verify the API key and show model picks")
     ap.add_argument("--data", default=DATA, help="data directory")
     ap.add_argument("--max-items", type=int, help="override max_new_items_per_run")
+    ap.add_argument("--bench", action="store_true", help="time every preferred chat model on this key")
     args = ap.parse_args()
 
     cfg = load_cfg()
@@ -492,6 +493,26 @@ def main():
     models = nim.resolve_models()
     for role, m in models.items():
         print(f"model {role:10} → {m}")
+    if args.bench:
+        import time as _t
+        prompt = ("Read this and return JSON {\"summary\": \"one sentence\", \"concepts\": [\"three\", \"short\", \"concepts\"]}.\n\n"
+                  "Text: Researchers found that drum patterns played by groups of musicians self-organise into shared micro-timing, "
+                  "much like flocking birds align their headings.")
+        seen = set()
+        for role in ("triage", "understand", "reflect"):
+            for m in cfg["models"][role]:
+                if m in seen or m not in getattr(nim, "available", []):
+                    continue
+                seen.add(m)
+                nim.models["bench"] = m
+                nim.cfg["models"]["bench"] = [m]
+                t0 = _t.time()
+                try:
+                    r = nim.chat("bench", "bench", "You answer with a single JSON object.", prompt, max_tokens=1500)
+                    print(f"bench {m:45} {_t.time() - t0:6.1f}s  ok   {str(r)[:120]}")
+                except Exception as e:
+                    print(f"bench {m:45} {_t.time() - t0:6.1f}s  FAIL {str(e)[:120]}")
+        return
     if args.check:
         print(f"\n{len(getattr(nim, 'available', []))} models offered to this key:")
         for m in getattr(nim, "available", []):

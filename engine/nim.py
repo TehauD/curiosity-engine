@@ -122,6 +122,8 @@ class NIM:
                 },
                 )
             except RuntimeError as e:
+                if self._failover(role, e):
+                    return self.chat(role, task, system, user, max_tokens, temperature, meta)
                 # Some chat templates reject a separate system message: fold it in once.
                 if "400" in str(e) and not merged:
                     self._no_system = getattr(self, "_no_system", set()) | {self.models[role]}
@@ -138,9 +140,31 @@ class NIM:
                     ]
         raise ValueError(f"{task}: model did not return JSON")
 
+    def _failover(self, role, err):
+        """A listed model can still be undeployed for this account (404): move to the next one."""
+        if "NIM 404" not in str(err):
+            return False
+        dead = self.models[role]
+        self._dead = getattr(self, "_dead", set()) | {dead}
+        avail = getattr(self, "available", [])
+        nxt = next((m for m in self.cfg["models"][role] if m in avail and m not in self._dead), None)
+        if not nxt:
+            return False
+        print(f"::warning::{dead} is not deployed for this key; '{role}' now uses {nxt}")
+        self.models[role] = nxt
+        return True
+
     def embed(self, texts, input_type="passage"):
         if not texts:
             return []
+        try:
+            return self._embed(texts, input_type)
+        except RuntimeError as e:
+            if self._failover("embed", e):
+                return self.embed(texts, input_type)
+            raise
+
+    def _embed(self, texts, input_type):
         out = []
         for i in range(0, len(texts), 16):
             data = self._post(
