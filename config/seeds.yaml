@@ -49,6 +49,11 @@ sources:
   wikipedia:  { enabled: true, per_query: 2 }
   feeds:      { per_feed: 8 }
 
+# Your NVIDIA key's expiry date. From 14 days before, every run shows a
+# warning in the Actions tab so you can create a new key in time.
+api_key:
+  expires: "2027-06-06"
+
 # Free-tier friendly limits.
 budget:
   requests_per_minute: 30        # stay under NVIDIA's free-tier rate limit

@@ -375,6 +375,21 @@ class Engine:
             print(f"done: {run}")
 
 
+def check_key_expiry(cfg):
+    exp = str((cfg.get("api_key") or {}).get("expires") or "")
+    if not exp:
+        return
+    days = (datetime.fromisoformat(exp).date() - now().date()).days
+    if days < 0:
+        print(f"::error::NVIDIA API key expired on {exp}. Create a new key at build.nvidia.com, update the "
+              "NVIDIA_API_KEY secret, and set api_key.expires in config/seeds.yaml.")
+    elif days <= 14:
+        print(f"::warning::NVIDIA API key expires in {days} days ({exp}). Create a new key at build.nvidia.com, "
+              "update the NVIDIA_API_KEY secret, and set api_key.expires in config/seeds.yaml.")
+    else:
+        print(f"api key: {days} days until expiry ({exp})")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mock", action="store_true", help="offline run with fake sources and models")
@@ -393,6 +408,7 @@ def main():
         if not key:
             sys.exit("NVIDIA_API_KEY is not set")
         nim = NIM(cfg, key)
+    check_key_expiry(cfg)
     models = nim.resolve_models()
     for role, m in models.items():
         print(f"model {role:10} → {m}")
