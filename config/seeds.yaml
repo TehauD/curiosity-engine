@@ -5,7 +5,7 @@
 
 site:
   title: "Discover"
-  tagline: "A public corpus of discovery, kept by a curiosity engine that never sleeps."
+  tagline: "A living map of sound, structure and terrain, kept by a curiosity engine that never sleeps."
   url: "https://discover.the-daily.studio"
 
 # Seed topics. Each run the engine searches one query per topic (rotating),
@@ -13,39 +13,41 @@ site:
 #   queries: short search phrases (rotated run to run)
 #   feeds:   optional RSS/Atom feed URLs to watch for this topic
 topics:
-  - id: emergence
-    name: "Emergence & complex systems"
-    description: "How simple rules give rise to surprising collective behaviour: swarms, networks, ecosystems, self-organisation."
-    queries: ["emergent behavior", "self-organization", "collective intelligence", "complex networks"]
-    feeds: []
-
-  - id: minds-and-machines
-    name: "Minds & machines"
-    description: "New ideas in AI research and what they reveal about intelligence, learning and representation."
-    queries: ["interpretability neural networks", "world models", "reasoning language models", "representation learning"]
-    feeds: []
-
   - id: sound
-    name: "Sound, music & signal"
-    description: "Acoustics, music technology, audio synthesis and the science of how we hear."
-    queries: ["music generation", "psychoacoustics", "audio synthesis", "acoustics discovery"]
+    name: "Sound, rhythm & synthesis"
+    description: "Music technology, drum and audio synthesis, AI music generation, harmony, and the science of how we hear."
+    queries: ["drum synthesis", "neural audio synthesis", "music generation model", "rhythm perception", "computational harmony", "audio signal processing"]
+    feeds:
+      - "https://rss.arxiv.org/rss/cs.SD"     # arXiv: Sound
+      - "https://rss.arxiv.org/rss/eess.AS"   # arXiv: Audio & speech processing
+
+  - id: latent
+    name: "Latent structures"
+    description: "What neural networks learn inside: latent spaces, representations, interpretability, and the linear algebra underneath."
+    queries: ["latent space geometry", "mechanistic interpretability", "sparse autoencoder features", "representation learning", "matrix factorization"]
     feeds: []
 
-  - id: cosmos
-    name: "Cosmos & deep time"
-    description: "Astronomy, cosmology and planetary science; what is out there and how we came to be."
-    queries: ["exoplanet discovery", "cosmology new results", "James Webb telescope", "origin of life"]
+  - id: terrain
+    name: "Terrain, snow & Earth systems"
+    description: "Landscapes and how they are modelled: terrain generation, elevation data, snow and avalanche science, weather and climate."
+    queries: ["terrain generation", "digital elevation model", "snowpack avalanche", "machine learning weather forecasting", "glacier dynamics", "procedural landscape"]
     feeds: []
 
-  - id: matter
-    name: "Strange matter & physics"
-    description: "New materials, quantum phenomena and physics results that change what seems possible."
-    queries: ["new material discovery", "quantum experiment", "metamaterials", "superconductivity"]
+  - id: emergence
+    name: "Emergence & networks"
+    description: "How simple rules and connections produce surprising collective behaviour: networks, swarms, self-organisation."
+    queries: ["emergent behavior", "network science", "self-organization", "collective intelligence"]
+    feeds: []
+
+  - id: wonder
+    name: "Wildcard"
+    description: "Surprising discoveries from anywhere: results that change what seems possible, outside the usual territories."
+    queries: ["surprising discovery", "unexpected result", "new species discovered", "mystery solved"]
     feeds: []
 
 sources:
   arxiv:      { enabled: true, per_query: 6 }
-  hackernews: { enabled: true, per_query: 6, min_points: 30 }
+  hackernews: { enabled: true, per_query: 6, min_points: 20 }
   wikipedia:  { enabled: true, per_query: 2 }
   feeds:      { per_feed: 8 }
 
