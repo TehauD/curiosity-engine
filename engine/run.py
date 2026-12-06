@@ -219,44 +219,83 @@ class Engine:
         print(f"prefilter: {len(keep)}/{len(cands)} kept ({dup_c} already in the corpus, {dup_b} duplicates within the run)")
         return keep
 
+    def _score_chunk(self, chunk, t, qline, role="triage"):
+        lines = "\n".join(f"[{k}] ({x['source']}) {x['title']} - {clip(x['text'], 350)}" for k, x in enumerate(chunk))
+        try:
+            res = self.nim.chat(
+                role, "triage", P.TRIAGE_SYS,
+                P.TRIAGE_USER.format(topic=t["name"], description=t["description"], question_line=qline, candidates=lines),
+                max_tokens=(150 + 60 * len(chunk)) * (3 if role != "triage" else 1), temperature=0.1, meta={"n": len(chunk)})
+        except ValueError as e:
+            print(f"  triage chunk skipped: {e}")
+            return 0
+        got = 0
+        for sc in res.get("scores", []):
+            try:
+                k = int(sc.get("i", -1))
+                if 0 <= k < len(chunk):
+                    chunk[k]["triage"] = float(sc.get("score", 0))
+                    chunk[k]["triage_reason"] = str(sc.get("reason", ""))[:120]
+                    got += 1
+            except (TypeError, ValueError, AttributeError):
+                pass
+        return got
+
     def score_candidates(self, cands, mark_seen=True):
-        """Triage scores (0-10) from the triage model, in chunks of 12 per topic or question."""
+        """Triage scores (0-10) from the triage model, in chunks of 12 per topic or question. Fast models sometimes
+        skip candidates in a long list; those are asked about again once, in a shorter list, rather than dropped."""
         groups = defaultdict(list)
         for cand in cands:
             groups[(cand.get("topic"), cand.get("question"))].append(cand)
         qtext = {q["id"]: q["text"] for q in self.c.questions}
+        ctx = {}
         for (topic, qid), group in groups.items():
             t = self.topics.get(topic) or {"name": "Open question", "description": qtext.get(qid, "")}
+            qline = f"Open question being chased: {qtext[qid]}" if qid in qtext else ""
+            for x in group:
+                ctx[id(x)] = ((topic, qid), t, qline)
             for i in range(0, len(group), 12):
                 if not self.reserve_ok(25):
                     break
-                chunk = group[i : i + 12]
-                lines = "\n".join(f"[{k}] ({x['source']}) {x['title']} - {clip(x['text'], 350)}" for k, x in enumerate(chunk))
-                try:
-                    res = self.nim.chat(
-                        "triage", "triage", P.TRIAGE_SYS,
-                        P.TRIAGE_USER.format(topic=t["name"], description=t["description"],
-                                             question_line=f"Open question being chased: {qtext[qid]}" if qid in qtext else "",
-                                             candidates=lines),
-                        max_tokens=80 + 45 * len(chunk), temperature=0.1, meta={"n": len(chunk)})
-                except ValueError as e:
-                    print(f"  triage chunk skipped: {e}")
-                    continue
-                for s in res.get("scores", []):
-                    try:
-                        k = int(s.get("i", -1))
-                        if 0 <= k < len(chunk):
-                            chunk[k]["triage"] = float(s.get("score", 0))
-                            chunk[k]["triage_reason"] = str(s.get("reason", ""))[:120]
-                    except (TypeError, ValueError):
-                        pass
-                if mark_seen:
-                    for x in chunk:
-                        self.c.mark_seen(x["url"])
+                self._score_chunk(group[i : i + 12], t, qline)
+            missed = [x for x in group if x.get("triage") is None]
+            for i in range(0, len(missed), 6):
+                if not self.reserve_ok(25):
+                    break
+                self._score_chunk(missed[i : i + 6], t, qline)
+            if mark_seen:
+                for x in group:
+                    self.c.mark_seen(x["url"])
+        self.stats["triage_unscored"] = sum(x.get("triage") is None for x in cands)
+        return ctx
+
+    def rescore_shortlist(self, cands, ctx):
+        """Only a handful of candidates are read per run, so the decision near the top matters most: the strongest
+        model re-scores the shortlist (everything the fast model put at or near the bar)."""
+        thr = float(self.b.get("triage_threshold", 6))
+        limit = int(self.b.get("max_new_items_per_run", 10))
+        short = sorted((x for x in cands if (x.get("triage") or 0) >= thr - 1), key=lambda x: -x["triage"])[: max(12, 3 * limit)]
+        if not short or not self.b.get("triage_rescore", True) or not self.reserve_ok(30):
+            return
+        for x in short:
+            x["triage_fast"] = x["triage"]
+        groups = defaultdict(list)
+        for x in short:
+            groups[ctx[id(x)][0]].append(x)
+        for group in groups.values():
+            _, t, qline = ctx[id(group[0])]
+            for i in range(0, len(group), 10):
+                if not self.reserve_ok(25):
+                    break
+                self._score_chunk(group[i : i + 10], t, qline, role="understand")
+        moved = sum((x["triage"] >= thr) != (x["triage_fast"] >= thr) for x in short)
+        self.stats["triage_rescored"], self.stats["triage_flipped"] = len(short), moved
+        print(f"rescore: strongest model re-scored {len(short)} shortlisted candidates; {moved} changed side of the bar")
 
     def triage(self, cands):
         cands = self.prefilter(cands)
-        self.score_candidates(cands)
+        ctx = self.score_candidates(cands)
+        self.rescore_shortlist(cands, ctx)
         self.update_gate(cands)
         thr = float(self.b.get("triage_threshold", 6))
         good = sorted((x for x in cands if x.get("triage", 0) >= thr), key=lambda x: -x["triage"])
