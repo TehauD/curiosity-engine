@@ -21,7 +21,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
+      # Check out the branch tip when the job starts, not the commit it was queued at: a run queued behind another
+      # would otherwise start from stale data and conflict when it saves.
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.ref }}
 
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
@@ -52,4 +56,12 @@ jobs:
           git add data
           if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
           git commit -m "discover: run $(date -u +'%Y-%m-%d %H:%M') UTC"
-          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+          # Shared files (state, digest, learner) can still collide if two runs overlap. Keep this run's version of a
+          # conflicting file rather than losing the whole run, and fail loudly if it still can't be saved.
+          for i in 1 2 3; do
+            if git pull --rebase -X theirs && git push; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 5))
+          done
+          echo "::error::Could not save this run's discoveries to the repository."
+          exit 1
