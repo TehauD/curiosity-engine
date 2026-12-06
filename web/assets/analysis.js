@@ -20,6 +20,25 @@
   C.hbars("#c-nov", { rows: [...D.nov].reverse().map(([k, v]) => ({ label: cap(k), value: v })), valueLabel: "Discoveries", color: T => T.ord[2] });
   C.hbars("#c-src", { rows: D.sources.map(([k, v]) => ({ label: k, value: v })), valueLabel: "Discoveries" });
 
+  // ── publication & standing (OpenAlex) — every bar opens the matching slice of the Library ──
+  const SD = D.standing || {};
+  if (SD.n_found) {
+    const L = q => "/library/?" + new URLSearchParams(q);
+    const ST = [["Published", T => T.good, "published"], ["Preprint", T => T.seq[3], "preprint"], ["Retracted", T => T.bad, "retracted"], ["Not a paper / not indexed", T => T.line2, "none"]];
+    C.stack100("#c-st", { rows: SD.status_topic.filter(r => r[2].some(Boolean)).map(([label, , parts]) => ({ label, parts })), keys: ST.map(([name, color]) => ({ name, color })) });
+    const rangeQ = (lo, hi) => `${lo || ""}-${hi ?? ""}`;
+    C.hbars("#c-cit", { rows: SD.cit_bins.map(([label, lo, hi, n]) => ({ label: `${label} citations`, value: n, href: L({ cit: rangeQ(lo, hi), sort: "cit" }) })), valueLabel: "Papers", labelW: 120 });
+    C.hbars("#c-pc", { rows: [...SD.pc_bins].reverse().map(([label, lo, hi, n]) => ({ label, value: n, href: L({ pc: rangeQ(lo, hi), sort: "pc" }) })), valueLabel: "Papers", labelW: 120, color: T => T.ord[2] });
+    const OAD = { gold: "OA journal", diamond: "OA journal, no fees", green: "Repository copy", hybrid: "Open in subscription journal", bronze: "Free on publisher site", closed: "Closed", unknown: "Unknown" };
+    C.hbars("#c-oa", { rows: SD.oa.map(([k, n]) => ({ label: cap(k), value: n, sub: OAD[k], href: k === "unknown" ? undefined : L({ oa: k }) })), valueLabel: "Papers", labelW: 120 });
+    C.hbars("#c-ven", { rows: SD.venues.map(([k, n]) => ({ label: k, value: n, href: L({ ven: k }) })), valueLabel: "Papers", labelW: 190 });
+    C.hbars("#c-ins", { rows: SD.institutions.map(([k, n]) => ({ label: k, value: n, href: L({ ins: k }) })), valueLabel: "Papers", labelW: 190 });
+    const chipT = id => { const t = D.topics.find(x => x.id === id); return t ? `<span class="chip" style="--c:var(--t${t.g % 8})">${esc(t.name)}</span>` : ""; };
+    $("#topCited").innerHTML = SD.top.map(([t, u, tp, c, fw, pc, ven, st]) => `<tr data-topic="${esc(tp)}"><td><a class="t" href="${u}">${esc(t)}</a>${st === "retracted" ? ' <span class="badge st bad">⚠ Retracted</span>' : ""}</td><td>${chipT(tp)}</td>
+      <td class="small">${ven ? `<a href="${L({ ven })}">${esc(ven)}</a>` : '<span class="muted">Preprint</span>'}</td><td class="n">${c}</td><td class="n" data-v="${fw ?? -1}">${fw == null ? "–" : fw.toFixed(2)}</td><td class="n" data-v="${pc ?? -1}">${pc == null ? "–" : pc >= 99 ? "Top 1%" : Math.round(pc)}</td></tr>`).join("")
+      || `<tr><td colspan="6" class="muted">No citations yet: new preprints take months to be cited.</td></tr>`;
+  }
+
   // ── atlas ──
   const cv = $("#atlasCv"), ctx = cv.getContext("2d");
   let mode = "topic", hiCluster = -1, find = "", view = { k: 1, x: 0, y: 0 }, hover = null, dpr = 1, W = 0, H = 0;

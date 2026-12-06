@@ -515,3 +515,45 @@ td.resting { color: var(--ink-3); }
 .cy div { display: grid; justify-items: center; gap: .15rem; font-size: .72rem; color: var(--ink-3); min-width: 2.2rem; }
 .cy i { display: block; width: 1.4rem; background: var(--accent); border-radius: 4px 4px 0 0; }
 .cy b { color: var(--ink); font-weight: 600; }
+
+/* ── Library slicers ─────────────────────────────────────── */
+.slicers { margin-top: .6rem; border-top: 1px solid var(--line); padding-top: .6rem; }
+.slicers > summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .8rem; font: 600 .86rem var(--sans); color: var(--ink); list-style: none; }
+.slicers > summary::-webkit-details-marker { display: none; }
+.slicers > summary::before { content: "▸"; color: var(--ink-3); transition: transform .15s; display: inline-block; }
+.slicers[open] > summary::before { transform: rotate(90deg); }
+.facets { display: grid; grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); gap: .7rem; margin-top: .7rem; }
+.facet { border: 1px solid var(--line); border-radius: 10px; padding: .55rem .65rem .5rem; background: var(--surface); min-width: 0; }
+.facet h4 { margin: 0 0 .4rem; font: 600 .74rem var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); }
+.facet h4 abbr { text-decoration: none; cursor: help; border: 1px solid var(--line-2); border-radius: 50%; padding: 0 .28rem; font-size: .68rem; }
+.flist { display: flex; flex-direction: column; gap: 2px; }
+.fl { position: relative; display: flex; align-items: center; gap: .5rem; width: 100%; text-align: left; font: .8rem var(--sans); color: var(--ink); background: none;
+  border: 1px solid transparent; border-radius: 6px; padding: .22rem .4rem; cursor: pointer; overflow: hidden; }
+.fl i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent-soft); z-index: 0; border-radius: 6px 0 0 6px; }
+.fl .fl-l { position: relative; z-index: 1; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fl .fl-n { position: relative; z-index: 1; font: 500 .74rem var(--mono); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.fl:hover { border-color: var(--line-2); }
+.fl[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.fl[aria-pressed="true"] i { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.fl[aria-pressed="true"] .fl-l::before { content: "✓ "; }
+.fh-bars { display: flex; align-items: stretch; gap: 2px; height: 6.2rem; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.fb { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .2rem; background: none; border: 0; padding: 0; cursor: crosshair; color: var(--ink-3); }
+.fb-col { flex: 1; display: flex; align-items: flex-end; border-radius: 4px 4px 0 0; }
+.fb-col i { display: block; width: 100%; background: var(--q3); border-radius: 4px 4px 0 0; min-height: 0; }
+.fb-l { font: .66rem var(--mono); text-align: center; white-space: nowrap; overflow: hidden; }
+.fh-bars:has(.fb[aria-pressed="true"]) .fb-col i { background: var(--line-2); }
+.fh-bars:has(.fb) .fb[aria-pressed="true"] .fb-col i, .fh-bars:has(.fb) .fb.brushing .fb-col i { background: var(--accent); }
+.fb[aria-pressed="true"] .fb-l { color: var(--accent); font-weight: 600; }
+.fb.brushing .fb-col { background: var(--accent-soft); }
+.fb:hover .fb-col { background: var(--surface-2); }
+.fb:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 4px; }
+.fh-foot { margin-top: .3rem; min-height: 1.1em; }
+.linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); cursor: pointer; text-decoration: underline; }
+.active-filters { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; margin: .7rem 0 -.2rem; }
+.active-filters:empty { display: none; }
+.fchip.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.fchip.on span { font-size: 1rem; line-height: .8; margin-left: .1rem; }
+a.tile { display: block; color: inherit; text-decoration: none; transition: border-color .15s, transform .15s; }
+a.tile:hover { border-color: var(--accent); transform: translateY(-1px); }
+a.tile:hover .k { color: var(--accent); }
+.tile.bad b, .tile.bad .k { color: var(--bad); }

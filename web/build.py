@@ -780,6 +780,21 @@ class Site:
             "v": round(val, 3) if isinstance(val, (int, float)) else None, "d": it.get("novelty"),
             "cl": cl, "s": clip(it["summary"], 260), "c": it.get("concepts", [])[:6], "f": it.get("fields", []),
             "ax": b.get("arxiv_id"), "doi": b.get("doi"), "pr": (self.graph.get("pagerank") or {}).get(it["id"]),
+            **self.lib_auth(it),
+        }
+
+    def lib_auth(self, it):
+        """Compact authority fields for the Library's slicers (absent when OpenAlex has no record)."""
+        a = self.auth(it)
+        if not a:
+            return {"st": ""}
+        pc = a.get("percentile")
+        return {
+            "st": "retracted" if a.get("retracted") else (a.get("status") or "preprint"),
+            "cit": a.get("cited_by") or 0, "fw": a.get("fwci"), "pc": round(pc * 100, 1) if isinstance(pc, (int, float)) else None,
+            "ven": a.get("venue") or "", "vt": a.get("venue_type") or "", "yr": a.get("year"), "oa": a.get("oa_status") or "",
+            "ins": (a.get("institutions") or [])[:6], "fld": a.get("field") or "", 
+            "oal": a.get("openalex") or "",
         }
 
     def library(self):
@@ -789,11 +804,12 @@ class Site:
             "clusters": {c["id"]: c["label"] for c in self.clusters}, "rows": rows}))
         noscript = "".join(f'<li><a href="{r["u"]}">{E(r["t"])}</a></li>' for r in rows[:200])
         body = f"""<div class="pagehead"><div class="kicker">Library</div><h1>Every discovery</h1>
-<p class="lede">The full corpus as a research table. Filter, sort, and export to CSV or BibTeX. Your filters stay in the address bar, so you can share or bookmark a view.</p></div>
+<p class="lede">The full corpus as a research table. Slice it by topic, evidence, publication status, citations, impact, venue, year, open access or institution; drag across a histogram to filter by a range. Sort, and export to CSV or BibTeX. Your filters stay in the address bar, so you can share or bookmark a view.</p></div>
 {self.stats_line()}
 <div id="lib" data-managed></div>
 <noscript><ul>{noscript}</ul></noscript>"""
-        self.page("library/index.html", "Library", body, active="/library/", scripts='<script src="/assets/library.js" defer></script>')
+        self.page("library/index.html", "Library", body, active="/library/",
+                  head='<script src="/assets/charts.js" defer></script>', scripts='<script src="/assets/library.js" defer></script>')
 
     # ── topics, concepts, clusters ─────────────────────────────
     def topic_pages(self):
@@ -1068,10 +1084,87 @@ class Site:
             "dhist": dhist, "central": central, "brokers": brokers,
             "atlas": pts, "clusters": [{"id": c["id"], "label": c["label"], "size": c["size"]} for c in self.clusters],
             "sim_pairs": sim.get("pairs") or [], "sim_links": sim.get("links") or [],
-            "lag": lag_bins, "lag_n": len(lags), "outliers": outl,
+            "lag": lag_bins, "lag_n": len(lags), "outliers": outl, "standing": self.standing_data(items),
             "n": len(items), "n_authors": len(authors), "n_concepts": len(self.concepts), "n_sources": len(srcs),
             "ev_n": sum(1 for it in items if (it.get("evidence") or {}).get("strength")),
         }
+
+    CIT_BINS = [(0, 1, "0"), (1, 5, "1–4"), (5, 10, "5–9"), (10, 25, "10–24"), (25, 50, "25–49"), (50, 100, "50–99"), (100, None, "100+")]
+    PC_BINS = [(0, 50, "Below median"), (50, 75, "50th–75th"), (75, 90, "75th–90th"), (90, 99, "Top 10%"), (99, None, "Top 1%")]
+
+    def standing_data(self, items):
+        """Publication standing across the corpus, from OpenAlex records."""
+        checked = [it for it in items if (it.get("authority") or {}).get("checked")]
+        found = [(it, self.auth(it)) for it in items if self.auth(it)]
+        if not found:
+            return {"n_found": 0, "n_checked": len(checked)}
+        status = lambda it, a: "retracted" if a.get("retracted") else (a.get("status") or "preprint")
+        st_topic = []
+        for t in self.topics:
+            row = [0, 0, 0, 0]
+            for it in items:
+                if it["topic"] != t["id"]:
+                    continue
+                a = self.auth(it)
+                row[["published", "preprint", "retracted"].index(status(it, a)) if a else 3] += 1
+            st_topic.append([t["name"], t["id"], row])
+
+        def binned(vals, bins):
+            return [[lab, lo, hi, sum(1 for v in vals if v is not None and v >= lo and (hi is None or v < hi))] for lo, hi, lab in bins]
+
+        cites = sorted(a.get("cited_by") or 0 for _, a in found)
+        pcs = [round(a["percentile"] * 100, 1) for _, a in found if isinstance(a.get("percentile"), (int, float))]
+        fw = [a["fwci"] for _, a in found if isinstance(a.get("fwci"), (int, float))]
+        oa = Counter(a.get("oa_status") or "unknown" for _, a in found)
+        top = sorted(found, key=lambda p: -(p[1].get("cited_by") or 0))[:12]
+        return {
+            "n_checked": len(checked), "n_found": len(found),
+            "n_pub": sum(1 for it, a in found if status(it, a) == "published"),
+            "n_retracted": sum(1 for it, a in found if status(it, a) == "retracted"),
+            "cites_total": sum(cites), "cites_median": cites[len(cites) // 2],
+            "n_top10": sum(1 for p in pcs if p >= 90), "n_top1": sum(1 for p in pcs if p >= 99),
+            "fwci_above": sum(1 for v in fw if v >= 1), "n_fwci": len(fw),
+            "n_open": sum(n for k, n in oa.items() if k in ("gold", "green", "hybrid", "bronze", "diamond")),
+            "status_topic": st_topic,
+            "cit_bins": binned(cites, self.CIT_BINS), "pc_bins": binned(pcs, self.PC_BINS), "n_pc": len(pcs),
+            "venues": Counter(a["venue"] for _, a in found if a.get("venue")).most_common(12),
+            "institutions": Counter(i for _, a in found for i in (a.get("institutions") or [])).most_common(12),
+            "countries": Counter(c for _, a in found for c in (a.get("countries") or [])).most_common(12),
+            "fields": Counter(a["field"] for _, a in found if a.get("field")).most_common(10),
+            "years": sorted(Counter(a["year"] for _, a in found if a.get("year")).items()),
+            "oa": oa.most_common(),
+            "top": [[it["title"], self.url(it), it["topic"], a.get("cited_by") or 0, a.get("fwci"),
+                     round(a["percentile"] * 100, 1) if isinstance(a.get("percentile"), (int, float)) else None, a.get("venue") or "", status(it, a)]
+                    for it, a in top if (a.get("cited_by") or 0) > 0],
+        }
+
+    def standing_section(self, d):
+        s = d.get("standing") or {}
+        if not s.get("n_found"):
+            return ('<section class="block" id="standing"><h2>Publication & standing</h2><p class="muted">Citation and venue data from OpenAlex '
+                    'appears after the next engine run.</p></section>')
+        pct = lambda a, b: f"{round(100 * a / b)}%" if b else "–"
+        n = s["n_found"]
+        L = "/library/?"
+        return f"""<section class="block" id="standing"><h2>Publication & standing</h2>
+<p class="note">How the papers in the corpus are doing in the wider literature, from <a href="https://openalex.org/">OpenAlex</a> records matched by DOI or arXiv id ({n} of {s['n_checked']} checked). Every tile and bar opens the matching discoveries in the <a href="/library/">Library</a>, where you can keep slicing.</p>
+<div class="tiles">
+<a class="tile" href="{L}st=published"><div class="k">Peer-reviewed</div><b>{s['n_pub']:,}</b><span>{pct(s['n_pub'], n)} in a journal or conference</span></a>
+<a class="tile" href="{L}st=preprint"><div class="k">Preprints</div><b>{n - s['n_pub'] - s['n_retracted']:,}</b><span>not yet in a venue</span></a>
+<a class="tile" href="{L}cit=1-&amp;sort=cit"><div class="k">Citations</div><b>{s['cites_total']:,}</b><span>median {s['cites_median']} per paper</span></a>
+<a class="tile" href="{L}pc=90-&amp;sort=pc"><div class="k">Top 10% cited</div><b>{s['n_top10']:,}</b><span>{s['n_top1']} in the top 1% for their field and year</span></a>
+<a class="tile" href="{L}fw=1&amp;sort=fw"><div class="k">Above-average impact</div><b>{s['fwci_above']:,}</b><span>FWCI ≥ 1, of {s['n_fwci']} scored</span></a>
+<a class="tile" href="{L}oa=open"><div class="k">Open access</div><b>{pct(s['n_open'], n)}</b><span>{s['n_open']} free to read</span></a>
+{f'<a class="tile bad" href="{L}st=retracted"><div class="k">Retracted</div><b>{s["n_retracted"]}</b><span>flagged in OpenAlex</span></a>' if s['n_retracted'] else ''}
+</div>
+<div class="cols2"><section><h3>Status by topic</h3><p class="note">Share of each topic's discoveries that are published, preprints, or not papers (no scholarly record).</p><div class="chart" id="c-st"></div></section>
+<section><h3>Citations</h3><p class="note">Papers by times cited. New preprints start at zero; citations accrue over months.</p><div class="chart" id="c-cit"></div></section>
+<section><h3>Citation percentile</h3><p class="note">Where each paper sits among works of the same field, type and year ({s['n_pc']} with a percentile).</p><div class="chart" id="c-pc"></div></section>
+<section><h3>Open access</h3><p class="note">How each paper can be read for free, if at all.</p><div class="chart" id="c-oa"></div></section>
+<section><h3>Venues</h3><p class="note">Journals and conferences that published papers in the corpus.</p><div class="chart" id="c-ven"></div></section>
+<section><h3>Institutions</h3><p class="note">Author affiliations, counted once per paper.</p><div class="chart" id="c-ins"></div></section></div>
+<h3>Most cited</h3><div class="tw"><table class="sortable"><thead><tr><th data-sort="text">Discovery</th><th>Topic</th><th data-sort="text">Venue</th><th class="n" data-sort="num">Citations</th><th class="n" data-sort="num">FWCI</th><th class="n" data-sort="num">Percentile</th></tr></thead><tbody id="topCited"></tbody></table></div>
+</section>"""
 
     def analysis(self):
         d = self.analysis_data()
@@ -1090,7 +1183,7 @@ class Site:
         g = d["graph"]
         upd = self.A.get("updated", "")
         sec = [
-            ("overview", "Overview"), ("composition", "Composition"), ("atlas", "Semantic atlas"), ("themes", "Themes"),
+            ("overview", "Overview"), ("composition", "Composition"), ("standing", "Standing"), ("atlas", "Semantic atlas"), ("themes", "Themes"),
             ("concepts", "Concepts"), ("network", "Network"), ("similarity", "Similarity"), ("people", "Authors & fields"), ("frontier", "Frontier"), ("timing", "Timing"),
         ]
         toc = " · ".join(f'<a href="#{a}">{t}</a>' for a, t in sec)
@@ -1113,6 +1206,8 @@ class Site:
 <section><h3>Kind of evidence</h3><p class="note">The research design behind each discovery.</p><div class="chart" id="c-etype"></div></section>
 <section><h3>Novelty</h3><p class="note">The model's judgement of how much each discovery changes the field.</p><div class="chart" id="c-nov"></div></section>
 <section><h3>Sources</h3><p class="note">Where discoveries come from.</p><div class="chart" id="c-src"></div></section></div></section>
+
+{self.standing_section(d)}
 
 <section class="block" id="atlas"><h2>Semantic atlas</h2>
 <p class="note">Every discovery placed by meaning: similar ideas sit close together (a 2D layout of text embeddings that preserves nearest neighbours). Colour and shape show topic; switch to colour by evidence strength or highlight a theme. Scroll or pinch to zoom, drag to pan, click a point to open it.</p>

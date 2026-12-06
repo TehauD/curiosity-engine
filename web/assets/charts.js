@@ -117,7 +117,7 @@
       const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" }, host);
       rows.forEach((r, i) => {
         const y = i * rh + 3, tot = r.parts.reduce((a, b) => a + b, 0) || 1;
-        el("text", { x: lw - 8, y: y + 14, "text-anchor": "end", class: "lab" }, svg).textContent = r.label;
+        el("text", { x: lw - 8, y: y + 14, "text-anchor": "end", class: "lab" }, svg).textContent = r.label.length > 26 ? r.label.slice(0, 25) + "…" : r.label;
         let x = lw;
         r.parts.forEach((v, k) => {
           if (!v) return;
