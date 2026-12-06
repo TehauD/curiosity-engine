@@ -11,15 +11,16 @@ site:
 # Seed topics. Each run the engine searches one query per topic (rotating),
 # plus the open questions it is currently chasing.
 #   queries: short search phrases (rotated run to run)
-#   feeds:   optional RSS/Atom feed URLs to watch for this topic
+#   feeds:   optional RSS/Atom feed URLs to watch for this topic. arXiv categories ("arxiv:cs.SD" or an
+#            rss.arxiv.org URL) are read through the arXiv API: the newest papers not yet seen, every day.
 topics:
   - id: sound
     name: "Sound, rhythm & synthesis"
     description: "Music technology, drum and audio synthesis, AI music generation, harmony, and the science of how we hear."
     queries: ["drum synthesis", "neural audio synthesis", "music generation model", "rhythm perception", "computational harmony", "audio signal processing"]
     feeds:
-      - "https://rss.arxiv.org/rss/cs.SD"     # arXiv: Sound
-      - "https://rss.arxiv.org/rss/eess.AS"   # arXiv: Audio & speech processing
+      - "arxiv:cs.SD"      # arXiv: Sound
+      - "arxiv:eess.AS"    # arXiv: Audio & speech processing
 
   - id: latent
     name: "Latent structures"

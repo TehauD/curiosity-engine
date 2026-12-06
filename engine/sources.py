@@ -78,6 +78,36 @@ def arxiv_lookup(ids):
     return out
 
 
+# arXiv category feeds: rss.arxiv.org/rss/cs.SD (or "arxiv:cs.SD", or "cs.SD+eess.AS") are read through the API instead
+# of RSS. The RSS feed only holds the latest announcement and is empty on weekends; the API lists recent submissions
+# every day, with full metadata (DOI, PDF, journal ref).
+_ARXIV_FEED = re.compile(r"^(?:arxiv:|https?://(?:rss|export)\.arxiv\.org/(?:rss|atom)/)([A-Za-z-]+\.[A-Za-z-]+(?:\+[A-Za-z-]+\.[A-Za-z-]+)*)/?$", re.I)
+
+
+def arxiv_feed_categories(url):
+    m = _ARXIV_FEED.match((url or "").strip())
+    return m.group(1).split("+") if m else None
+
+
+def arxiv_category(cats, n, is_seen=None, lookback=50):
+    """The n newest submissions in these categories that the corpus hasn't seen yet."""
+    r = http_get(
+        "https://export.arxiv.org/api/query",
+        params={"search_query": " OR ".join(f"cat:{c}" for c in cats), "sortBy": "submittedDate",
+                "sortOrder": "descending", "max_results": lookback},
+        timeout=40,
+    )
+    time.sleep(3)  # arXiv asks for 3s between requests
+    root = ET.fromstring(r.content)
+    out = []
+    for url, c in map(_arxiv_entry, root.findall(f"{ATOM}entry")):
+        if url and c["url"] and not (is_seen and is_seen(c["url"])):
+            out.append(c)
+            if len(out) >= n:
+                break
+    return out
+
+
 def hackernews(query, n, min_points=30):
     r = http_get(
         "https://hn.algolia.com/api/v1/search",
@@ -159,7 +189,7 @@ def fetch_page_text(url, limit=5000):
         return ""
 
 
-def gather(cfg, queries, mock=False):
+def gather(cfg, queries, mock=False, is_seen=None):
     """queries: list of dicts {q, topic, question?}. Returns candidates with provenance."""
     if mock:
         from .mocksrc import gather_mock
@@ -186,8 +216,10 @@ def gather(cfg, queries, mock=False):
     for t in cfg["topics"]:
         for f in t.get("feeds") or []:
             try:
-                got = feed(f, src["feeds"]["per_feed"])
-                print(f"  feed  {len(got):2}  ← {f}")
+                cats = arxiv_feed_categories(f)
+                got = (arxiv_category(cats, src["feeds"]["per_feed"], is_seen) if cats
+                       else feed(f, src["feeds"]["per_feed"]))
+                print(f"  {'arxiv' if cats else 'feed':5} {len(got):2}  ← {f}{' (newest unseen)' if cats else ''}")
                 out += [{**c, "topic": t["id"], "query": f, "question": None} for c in got]
             except Exception as e:
                 print(f"  feed failed {f}: {e}")

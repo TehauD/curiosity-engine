@@ -67,7 +67,7 @@ class Engine:
     # ── 2. gather + dedupe ─────────────────────────────────────
     def gather(self, queries):
         seen_now, out = set(), []
-        for cand in gather(self.cfg, queries, mock=self.mock):
+        for cand in gather(self.cfg, queries, mock=self.mock, is_seen=self.c.is_seen):
             u = cand["url"]
             if not u or not cand["title"] or u in seen_now or self.c.is_seen(u):
                 continue

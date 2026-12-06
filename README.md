@@ -75,7 +75,7 @@ Every engine run commits to `data/`, and Pages rebuilds the site.
 
 ## Tuning
 
-- **Topics:** edit `topics:` in `config/seeds.yaml`. Each topic rotates through its `queries`; add `feeds:` for blogs or journals you like.
+- **Topics:** edit `topics:` in `config/seeds.yaml`. Each topic rotates through its `queries`; add `feeds:` for blogs or journals you like. For an arXiv category use `arxiv:cs.SD` (or `arxiv:cs.SD+eess.AS`): it lists the newest papers the engine hasn't seen yet, every day. arXiv's own RSS feeds are empty at weekends and only hold the latest announcement, so rss.arxiv.org URLs are read the same way.
 - **Volume:** `budget.max_new_items_per_run`, the cron schedule in `.github/workflows/engine.yml`.
 - **Models:** each role lists models in order of preference; the first one your key can see is used. Run *check-key* after editing.
 - If you change the embedding model, older items keep their old vectors and won't link to new ones; pick one and stick with it.
