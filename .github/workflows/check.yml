@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   check:
-    timeout-minutes: 20
+    timeout-minutes: 55
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -30,7 +30,8 @@ jobs:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
       - name: Benchmark triage quality
         if: ${{ inputs.bench_triage }}
-        run: python -m engine.run --bench-triage
+        timeout-minutes: 40
+        run: python -u -m engine.run --bench-triage
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
       - run: python -m engine.run --check

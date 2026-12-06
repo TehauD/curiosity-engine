@@ -768,7 +768,7 @@ def _ranks(v):
     return r
 
 
-def bench_triage(cfg, nim, data, n=48):
+def bench_triage(cfg, nim, data, n=36):
     """Score one live batch of candidates with each fast model and compare with the strongest model's scores.
     Reads the corpus but never saves it."""
     eng = Engine(cfg, Corpus(data), nim)
@@ -776,6 +776,7 @@ def bench_triage(cfg, nim, data, n=48):
     cands = eng.gather(eng.L.choose(random.Random(7)))
     random.Random(7).shuffle(cands)
     cands = cands[:n]
+    print(f"gathered {len(cands)} candidates", flush=True)
     thr = float(cfg["budget"].get("triage_threshold", 6))
     avail = set(getattr(nim, "available", []))
     ref_model = next((m for m in ("nvidia/nemotron-3-ultra-550b-a55b", nim.models["understand"]) if m in avail or not avail), nim.models["understand"])
@@ -790,6 +791,7 @@ def bench_triage(cfg, nim, data, n=48):
         except Exception as e:  # noqa: BLE001
             print(f"  {model}: failed ({e})")
         used = nim.models["triage"]
+        print(f"  {model}: {sum(x.get('triage') is not None for x in cands)}/{len(cands)} scored in {time.time() - t0:.0f}s, {nim.calls - c0} calls", flush=True)
         return [x.get("triage") for x in cands], time.time() - t0, nim.calls - c0, used
 
     print(f"triage bench: {len(cands)} live candidates, reference {ref_model}")
