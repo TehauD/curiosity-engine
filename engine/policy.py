@@ -115,7 +115,7 @@ class Policy:
         """What a discovery looks worth the moment it arrives."""
         tri = (it.get("triage_score") or 0) / 10
         nov = min(1.0, (it.get("novelty") or 0) / 0.5)
-        lk = min(len(it.get("links", [])), 6) / 6
+        lk = self.L.link_score(it)
         return 0.45 * tri + 0.3 * nov + 0.25 * lk
 
     def calibrate(self):

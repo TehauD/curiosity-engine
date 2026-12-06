@@ -259,8 +259,11 @@ class MockNIM(NIM):
                 "eli5": "A simple explanation of the mock finding.",
             }
         if task == "link":
-            rels = ["extends", "supports", "contradicts", "applies", "analogy", "context"]
-            return {"links": [{"p": j, "relation": rnd.choice(rels), "note": "Mock connection between the two."} for j in range(meta["n"]) if rnd.random() < 0.8]}
+            rels = ["extends", "supports", "contradicts", "applies", "analogy"]
+            return {"links": [{"p": j, "relation": rnd.choice(rels), "note": "This mock item bears on the other."} for j in range(meta["n"]) if rnd.random() < 0.4]}
+        if task == "judge":
+            return {"evidence": [{"p": j, "stance": rnd.choice(["for", "against", "partial"]), "note": "Mock: bears on the question."}
+                                 for j in range(meta["n"]) if rnd.random() < 0.35]}
         if task == "digest":
             return {"headline": "Mock day of discovery", "narrative": "First paragraph of the digest.\n\nSecond paragraph tying threads together."}
         if task == "reflect":

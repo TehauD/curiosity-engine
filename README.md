@@ -2,7 +2,7 @@
 
 A rolling discovery loop that runs on GitHub Actions, thinks with NVIDIA's free API, and publishes a public corpus of discovery to **[discover.the-daily.studio](https://discover.the-daily.studio)**.
 
-Six times a day it turns the loop once: two **full** runs (01:17 and 13:17 UTC, the first just after arXiv's daily announcement) that also read the arXiv category feeds and may add up to 16 discoveries, and four **light** runs in between that only search and add up to 8.
+Six times a day it turns the loop once: two **full** runs (01:17 and 13:17 UTC, the first just after arXiv's daily announcement) that also read the arXiv category feeds and may add up to 6 discoveries, and four **light** runs in between that only search and add up to 4. Fewer, better-read discoveries: the aim is understanding, not volume.
 
 ```
 plan → search → triage → understand → embed → connect → match questions → daily digest
@@ -16,8 +16,9 @@ plan → search → triage → understand → embed → connect → match questi
 | Search | none | arXiv, Hacker News, Wikipedia and optional RSS feeds, for each seed topic and each open question. Hacker News and Wikipedia are switched on per topic by a learned gate (a Beta belief that a search there yields something that passes triage, Thompson-sampled, with a floor so a source can earn its way back) |
 | Prefilter | `embed` | Every candidate is embedded once; near-duplicates of the corpus or of each other are dropped before any model reads them, and the vectors are reused by the taste model |
 | Triage | `triage` (small, fast) | Scores candidates 0–10; most are discarded. `python -m engine.run --bench-triage` (or *check-key* with *bench_triage*) compares fast models against the strongest one on live candidates |
-| Understand | `understand` (large) | A structured research note: summary, research question, method, findings with numbers, evidence type and strength, limitations, novelty, claims, concepts, techniques, fields. Thin candidates get their page text fetched first; arXiv papers carry authors, categories and DOI |
-| Connect | `embed` + `understand` | Vector similarity finds neighbours; the model names the specific link (extends / supports / contradicts / applies / analogy), three new discoveries per call, with a token budget sized to the pairs and salvage of truncated replies |
+| Understand | `understand` (large) | Reads the paper's full text where arXiv has an HTML version (results, limitations and methods first), otherwise the abstract, and writes a structured research note: summary, research question, method, findings with numbers, evidence type and strength, limitations, novelty, claims, concepts, techniques, fields. Thin candidates get their page text fetched first; arXiv papers carry authors, categories and DOI |
+| Connect | `embed` + `understand` | Vector similarity finds neighbours; the model names the specific link (extends / supports / contradicts / applies / analogy), three new discoveries per call. Only substantive links are kept (contradicts, extends, applies, independently supports, or an analogy across fields); sharing a topic is not a link |
+| Judge | `understand` | Similarity only proposes a discovery as evidence for an open question; the model decides whether it really bears on it, and whether it points toward yes, no, or is partial. Open questions steer each run's search, and a question searched 8 times without evidence rests |
 | Reflect | `reflect` (reasoning) | Essay on themes and tensions; picks the next questions to chase |
 | Answer | `reflect` | Writes up what's known once a question has enough evidence |
 | Deepen | `understand` | Each run re-reads a few older discoveries written before the research note existed, so the corpus upgrades itself |
@@ -29,7 +30,7 @@ A run uses about 30 API calls (hard cap: `budget.max_llm_calls_per_run`), thrott
 
 The NVIDIA models are frozen; the engine's *judgment* learns (`engine/learn.py`, state in `data/learn/`):
 
-1. **Value.** Each discovery earns a reward from what happens afterwards: links gained, topics bridged, evidence for a question, use in an answer, novelty.
+1. **Value.** Each discovery earns a reward from what it did for understanding: substantive links (a contradiction counts most, an analogy only across fields), a cross-topic bridge, judged evidence for an open question, being cited in an answer or in grading a prediction, and novelty. Topic overlap alone earns nothing, so the search policy can't learn to chase easy-to-link papers.
 2. **Where to look.** Search queries are arms of a Thompson-sampling bandit. Valuable queries get searched more, weak ones rest, and reflections invent new queries from the performance table.
 3. **Taste.** A logistic-regression model on candidate embeddings predicts "will this matter?", scored on a time-based holdout against the LLM's triage. Once it beats chance it is blended into selection, weighted by how well it scores.
 4. **Calibration.** Reflections make dated predictions with confidences; later runs grade them.

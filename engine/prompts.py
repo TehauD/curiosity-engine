@@ -25,13 +25,16 @@ UNDERSTAND_SYS = VOICE + (
     " You are a careful research analyst. You read one source and write a structured research note: "
     "what question it asks, how it was studied, what was found (with the specific numbers the text gives), "
     "how strong the evidence is, what its limits are, and how it connects to wider ideas. "
-    "Grade evidence honestly from what the text shows; an abstract alone rarely supports 'strong'."
+    "Grade evidence honestly from what the text shows; an abstract alone rarely supports 'strong'. When you have the full"
+    " text, take findings, numbers and limitations from the results and discussion sections, not from the abstract's claims,"
+    " and say where the results are narrower than the abstract suggests."
 )
 
 UNDERSTAND_USER = """Topic: {topic}
 Source: {source}
 Title: {title}
-{biblio}Text:
+{biblio}What you have: {depth}
+Text:
 {text}
 
 Return JSON:
@@ -57,18 +60,37 @@ Return JSON:
 }}"""
 
 LINK_SYS = VOICE + (
-    " You find meaningful connections between ideas. A connection must be specific: say exactly what links the two."
-    " Leave out pairs whose link is superficial. Be brief: you are judged on precision, not length."
+    " You find connections between research findings that would change how a reader understands one of them."
+    " Two papers on the same topic are NOT connected by that fact alone; most close pairs have no real connection, and"
+    " returning no links is a good answer. Be strict and brief: you are judged on precision, not on how many you find."
 )
 
 LINK_USER = """Each NEW item below is followed by numbered existing items that are close to it in meaning.
 
 {groups}
 
-For every numbered pair with a real connection, give its relation to the NEW item above it:
-extends, supports, contradicts, applies, analogy, or context. Omit pairs with no real connection.
-Notes are one specific sentence, at most 25 words.
+For a numbered pair, give a link only if one of these holds, with the NEW item as the subject:
+- contradicts: its results disagree with, or undercut, a specific claim of the other
+- extends: it builds directly on the other's result or method, or answers a question the other leaves open
+- applies: it uses the other's method or result as a tool in a new setting
+- supports: it independently corroborates the same specific claim with different evidence (not merely a similar aim)
+- analogy: the same mechanism or structure appears in a different field (not a shared topic or technique)
+Omit every other pair, including "both study X" or "both use Y".
+Each note is one specific sentence, at most 25 words, about the NEW item: "This ...", naming what in the other it bears on.
 Return JSON only: {{"links": [{{"p": <pair number>, "relation": "...", "note": "..."}}]}}"""
+
+JUDGE_SYS = VOICE + (
+    " You decide whether research findings bear on open questions. A finding bears on a question only if it supplies"
+    " evidence, a result, a counterexample or a method that would change the answer. Sharing vocabulary is not enough."
+)
+
+JUDGE_USER = """Pairs of an open question and a new discovery:
+
+{pairs}
+
+For each pair that genuinely bears on its question, say how, in one specific sentence (at most 30 words), and whether it
+points toward yes, toward no, or neither (a method or partial result). Omit pairs that don't bear on the question.
+Return JSON only: {{"evidence": [{{"p": <pair number>, "stance": "for | against | partial", "note": "..."}}]}}"""
 
 DIGEST_SYS = VOICE + " You write the daily digest: a short, engaging editor's note connecting the day's finds."
 
@@ -123,7 +145,7 @@ RESOLVE_SYS = VOICE + (
 
 RESOLVE_USER = """Question: {question}
 
-Evidence (id | title | summary | claims):
+Evidence (id | title | how it bears on the question | summary | claims):
 {evidence}
 
 Return JSON:

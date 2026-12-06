@@ -189,6 +189,65 @@ def fetch_page_text(url, limit=5000):
         return ""
 
 
+# How much of each kind of section to keep when reading a paper's full text (characters, before scaling to the limit).
+_SECTION_QUOTA = [
+    (r"related work|background|prior work|preliminar|notation|acknowledg|reference|bibliograph|appendix|supplement", 0),
+    (r"result|experiment|evaluation|finding|analysis|ablation|benchmark|case stud", 4200),
+    (r"limitation|discussion|conclusion|future work|outlook|threats", 3000),
+    (r"method|approach|model|framework|design|setup|data|procedure|theory|formulation|algorithm|architecture", 2600),
+    (r"introduction|motivation|overview", 1500),
+]
+
+
+def _section_quota(title):
+    t = title.lower()
+    for pat, q in _SECTION_QUOTA:
+        if re.search(pat, t):
+            return q
+    return 1400
+
+
+def arxiv_fulltext(url, limit=14000):
+    """The body of an arXiv paper from its HTML rendering (export.arxiv.org, the host arXiv asks automated clients
+    to use), as titled sections: results, limitations and methods are kept in full where possible, related work and
+    references are dropped, equations are kept as their LaTeX. Returns "" when the paper has no HTML version."""
+    m = re.search(r"arxiv\.org/(?:abs|pdf|html)/([\w.\-/]+?)(?:v\d+)?(?:\.pdf)?/?$", url or "")
+    if not m:
+        return ""
+    try:
+        from .util import _session
+        with _session.get(f"https://export.arxiv.org/html/{m.group(1)}", timeout=25, headers={"Accept": "text/html"}, stream=True) as r:
+            if r.status_code != 200 or "html" not in r.headers.get("Content-Type", ""):
+                return ""
+            raw = b""
+            for chunk in r.iter_content(65536):
+                raw += chunk
+                if len(raw) >= 6_000_000:
+                    break
+            doc = raw.decode(r.encoding or "utf-8", errors="replace")
+    except Exception:
+        return ""
+    doc = re.sub(r'(?is)<math[^>]*alttext="([^"]*)"[^>]*>.*?</math>', lambda x: f" ${x.group(1)}$ ", doc)
+    doc = re.sub(r'(?is)<(script|style|nav|footer|figure class="ltx_table")[^>]*>.*?</\1>', " ", doc)
+    doc = re.sub(r'(?is)<section[^>]*class="[^"]*ltx_(bibliography|appendix)[^"]*".*', " ", doc)
+    parts = re.split(r'(?is)<h[2-4][^>]*class="[^"]*ltx_title[^"]*"[^>]*>(.*?)</h[2-4]>', doc)
+    if len(parts) < 3:
+        return ""
+    secs = []
+    for title, body in zip(parts[1::2], parts[2::2]):
+        title = re.sub(r"^[\dIVXA-Z.\-]+\s+", "", strip_html(title)).strip()
+        text = re.sub(r"\s*\[\s*\d+(?:\s*[,–\-]\s*\d+)*\s*\]", "", strip_html(body))
+        text = re.sub(r"\{acknowledg\w*\}.*$", "", text, flags=re.I | re.S).strip()
+        q = _section_quota(title)
+        if q and len(text) > 80:
+            secs.append([title, text, q])
+    if not secs:
+        return ""
+    want = sum(min(q, len(t)) for _, t, q in secs)
+    scale = min(1.0, limit / want) if want else 1.0
+    return "\n\n".join(f"## {t}\n{clip(x, max(300, int(min(q, len(x)) * scale)))}" for t, x, q in secs)
+
+
 def gather(cfg, queries, mock=False, is_seen=None, allow=None, feeds=True):
     """queries: list of dicts {q, topic, question?}. Returns candidates with provenance.
     allow(job, topic) -> bool may switch off the optional sources (hn, wiki) per topic; arXiv always runs.

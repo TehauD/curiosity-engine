@@ -62,8 +62,11 @@ budget:
   requests_per_minute: 30        # stay under NVIDIA's free-tier rate limit
   max_llm_calls_per_run: 90      # hard stop per run
   max_new_items_per_run: 10      # how many discoveries a run may add
-  triage_threshold: 6            # 0-10; keep candidates scoring at least this
-  questions_per_run: 2           # open questions searched each run
+  triage_threshold: 7            # 0-10; keep candidates scoring at least this
+  questions_per_run: 3           # open questions searched each run (full runs search more; see modes)
+  question_dormant_after: 8      # a question searched this often with no judged evidence goes dormant
+  judge_pairs_per_run: 36        # question/discovery pairs the model checks per run (similarity only proposes them)
+  fulltext_chars: 14000          # how much of a paper's full text (results, limitations, methods first) is read
   dup_corpus: 0.93               # drop a candidate this similar to something already in the corpus (before any model reads it)
   dup_batch: 0.95                # ... or to another candidate in the same run
   source_gate_min: 0.2           # search Hacker News / Wikipedia for a topic when it's believed to pay off at least this often
@@ -73,8 +76,8 @@ budget:
 # Two kinds of run (see .github/workflows/engine.yml). Full runs follow arXiv's daily announcement and read the
 # category feeds; light runs in between only search, and add less. Values here override the budget above.
 modes:
-  full:  { max_new_items_per_run: 16, max_llm_calls_per_run: 110 }
-  light: { max_new_items_per_run: 8,  max_llm_calls_per_run: 70 }
+  full:  { max_new_items_per_run: 6, questions_per_run: 5, max_llm_calls_per_run: 90 }
+  light: { max_new_items_per_run: 4, questions_per_run: 3, max_llm_calls_per_run: 60 }
 
 linking:
   min_similarity: 0.30           # cosine similarity needed to consider a connection
@@ -93,7 +96,9 @@ deepen:
 
 # How the engine learns from its own history (see engine/learn.py).
 learning:
-  reward_weights: { links: 0.30, bridge: 0.20, evidence: 0.20, answer: 0.10, novelty: 0.20 }
+  # What counts as value: substantive links (contradicts > extends > applies > supports; analogy only across topics),
+  # a cross-topic bridge, judged evidence for an open question, being cited in an answer or a graded prediction, novelty.
+  reward_weights: { links: 0.25, bridge: 0.15, evidence: 0.20, answer: 0.20, prediction: 0.05, novelty: 0.15 }
   maturity_days: 5          # judge a discovery's value after this long
   matters_threshold: 0.45   # value at/above which a discovery "mattered"
   exploit_slots: 1          # extra search each run for the best-performing query

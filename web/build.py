@@ -970,7 +970,14 @@ class Site:
     def question_page(self):
         def block(q):
             ev = [self.items[i] for i in q.get("evidence", []) if i in self.items]
-            evh = "".join(f'<li><a href="{self.url(it)}">{E(it["title"])}</a> <span class="muted xs">{tm(it["added"])}</span></li>' for it in ev[-12:][::-1])
+            notes = q.get("evidence_notes") or {}
+            STANCE = {"for": "points toward yes", "against": "points toward no", "partial": "partial / method"}
+            evh = "".join(f'<li><a href="{self.url(it)}">{E(it["title"])}</a> <span class="muted xs">{tm(it["added"])}</span>'
+                          + (f'<div class="small"><span class="tag stance-{E(n["stance"])}">{E(STANCE.get(n["stance"], n["stance"]))}</span> {E(n.get("note", ""))}</div>' if (n := notes.get(it["id"])) else "")
+                          + '</li>' for it in ev[-12:][::-1])
+            pend = len(q.get("candidates") or [])
+            rej = len(q.get("rejected") or [])
+            searched = f'<span>searched {q["searches"]}×</span>' if q.get("searches") else ""
             ans = ""
             if q.get("answer"):
                 a = q["answer"]
@@ -984,8 +991,9 @@ class Site:
             searches = f'<span>searches: {E(", ".join(q.get("queries") or []))}</span>' if q.get("queries") else ""
             return (f'<article class="question panel pad" id="{q["id"]}"><div class="evm" title="{len(ev)} pieces of evidence">{meter}</div>'
                     f'<h3>{E(q["text"])}</h3>{why}<div class="meta"><span>{len(ev)} evidence</span><span>asked {tm(q["created"])}</span><span>{org}</span>'
-                    f'{searches}</div>{ans}'
-                    f'{f"<details><summary class=small>{len(ev)} leads</summary><ul class=plain>{evh}</ul></details>" if ev else ""}'
+                    f'{searches}{searched}'
+                    f'{f"<span>{rej} near-misses rejected</span>" if rej else ""}{f"<span>{pend} awaiting judgement</span>" if pend else ""}</div>{ans}'
+                    f'{f"<details><summary class=small>{len(ev)} pieces of evidence</summary><ul class=plain>{evh}</ul></details>" if ev else ""}'
                     f'<p class="small" style="margin-bottom:0"><a href="/?focus={q["id"]}">View in map</a></p></article>')
         groups = [("Chasing now", "open"), ("Answered", "answered"), ("Partially explored", "explored"), ("Resting", "dormant"), ("Retired", "retired")]
         st = Counter(q["status"] for q in self.questions)
@@ -1535,18 +1543,19 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
         m = self.state.get("models", {}) or (P.get("models") and {k: v[0] for k, v in P["models"].items()}) or {}
         b, lk, rf, ln, src = P.get("budget") or {}, P.get("linking") or {}, P.get("reflection") or {}, P.get("learning") or {}, P.get("sources") or {}
         rw = ln.get("reward_weights") or {}
+        mo = self.params.get("modes") or {}
         um = Counter(it.get("understand_model") for it in self.items.values() if it.get("understand_model"))
         steps = [
-            ("Plan", "", f"A Thompson-sampling bandit picks one query per topic plus {ln.get('exploit_slots', 1)} exploit slot(s); up to {b.get('questions_per_run', 2)} open questions are searched too."),
+            ("Plan", "", f"A contextual Thompson-sampling policy picks one query per topic plus {ln.get('exploit_slots', 1)} exploit slot(s). Open questions steer the search: {(mo.get('full') or {}).get('questions_per_run', b.get('questions_per_run', 3))} are searched in each full run and {(mo.get('light') or {}).get('questions_per_run', b.get('questions_per_run', 3))} in each light run, least recently searched first, and their candidates are read before general ones. A question searched {b.get('question_dormant_after', 8)} times without judged evidence rests."),
             ("Gather", "", f"arXiv API ({(src.get('arxiv') or {}).get('per_query', 6)}/query, newest first), Hacker News via Algolia (≥{(src.get('hackernews') or {}).get('min_points', 20)} points, last 60 days), Wikipedia for questions, and topic RSS/Atom feeds. Every URL is deduplicated against everything seen."),
             ("Triage", "triage", f"A small model scores each candidate 0–10 for novelty × substance × relevance; ≥{b.get('triage_threshold', 6)} passes. Survivors are embedded so the learned taste model can re-rank them once it beats chance."),
-            ("Understand", "understand", "A larger model writes a structured research note: research question, method, findings with numbers, evidence type and strength, limitations, novelty, concepts, techniques and fields. Older notes are re-read when the schema improves."),
+            ("Understand", "understand", f"A larger model reads the paper's full text where arXiv has an HTML version (up to {b.get('fulltext_chars', 14000):,} characters: results, limitations and methods first; related work and references dropped), otherwise the abstract, and writes a structured research note: research question, method, findings with numbers, evidence type and strength, limitations, novelty, concepts, techniques and fields. It is told to take findings from the results, not the abstract's claims. Older notes read from abstracts are re-read from full text, a few per run."),
             ("Embed", "embed", "Title, summary, significance and concepts are embedded as one vector per discovery."),
-            ("Connect", "understand", f"Each new discovery is compared with the corpus by cosine similarity (≥{lk.get('min_similarity', 0.3)}); up to {lk.get('max_links_per_item', 4)} neighbours are examined and the specific relationship is named and described, or rejected."),
-            ("Match", "embed", f"Discoveries count as evidence for an open question at similarity ≥{lk.get('question_match', 0.35)}, or when found while chasing it."),
+            ("Connect", "understand", f"Each new discovery is compared with the corpus by cosine similarity (≥{lk.get('min_similarity', 0.3)}); up to {lk.get('max_links_per_item', 4)} neighbours are examined. A link is kept only if it contradicts, extends, applies, independently supports a specific claim, or is an analogy across fields; sharing a topic or technique is not a link."),
+            ("Match", "embed + understand", f"Similarity (≥{lk.get('question_match', 0.35)}) or being found while chasing a question only proposes a discovery as evidence; the model then judges whether it really bears on the question, and whether it points toward yes, no, or is a partial result or method. Rejected near-misses are remembered."),
             ("Digest", "understand", "A daily editor's note connects the day's finds."),
             ("Reflect", "reflect", f"Every {rf.get('every_days', 3)} days a reasoning model reads the recent corpus, writes an essay on themes and tensions, proposes questions, invents search queries from the bandit's performance table, and makes dated predictions."),
-            ("Answer", "reflect", f"A question with ≥{rf.get('evidence_to_resolve', 3)} pieces of evidence gets a written answer with a stated confidence and follow-up questions."),
+            ("Answer", "reflect", f"A question with ≥{rf.get('evidence_to_resolve', 3)} pieces of judged evidence gets a written answer with a stated confidence and follow-up questions."),
             ("Authority", "", "No model calls: each paper is looked up in OpenAlex by DOI or arXiv id for its publication status, venue, citations, field-weighted impact, open access and retraction flags; records refresh every 21 days."),
             ("Analyse & learn", "", "No model calls: values are assigned, the bandit and taste model update, predictions are graded, and the atlas, themes, neighbours and network metrics are recomputed."),
         ]

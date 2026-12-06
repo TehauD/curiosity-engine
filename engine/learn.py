@@ -28,7 +28,7 @@ import numpy as np
 from .util import iso, now, read_json, short_hash, today, vec_decode, write_json
 
 DEFAULTS = {
-    "reward_weights": {"links": 0.30, "bridge": 0.20, "evidence": 0.20, "answer": 0.10, "novelty": 0.20},
+    "reward_weights": {"links": 0.25, "bridge": 0.15, "evidence": 0.20, "answer": 0.20, "prediction": 0.05, "novelty": 0.15},
     "maturity_days": 5,          # an item's value is judged after this long
     "matters_threshold": 0.45,   # value at/above which an item "mattered"
     "exploit_slots": 1,          # extra searches given to the best arm overall
@@ -92,22 +92,45 @@ class Learner:
 
     # ── 1. value of each discovery ─────────────────────────────
     def compute_values(self):
-        W = self.cfg["reward_weights"]
-        evidence, answered = set(), set()
+        """A discovery's value is what it did for understanding: substantive links (a contradiction counts most,
+        an analogy only across fields), judged evidence for open questions, being cited in an answer or in grading
+        a prediction, and genuine novelty. Topic overlap alone earns nothing."""
+        W = {"prediction": 0.0, **self.cfg["reward_weights"]}
+        evidence, answered, predicted = set(), set(), set()
         for q in self.c.questions:
             evidence.update(q.get("evidence", []))
-            if q.get("answer"):
-                answered.update(q["answer"].get("evidence", []))
+            a = q.get("answer") or {}
+            answered.update(a.get("cited") or a.get("evidence", []))
+        for p in self.predictions:
+            if p.get("status") in ("hit", "miss"):
+                predicted.update(p.get("evidence") or [])
         vals = {}
         for it in self.c.items.values():
-            links = [l for l in it.get("links", []) if l["id"] in self.c.items]
-            bridge = any(self.c.items[l["id"]]["topic"] != it["topic"] for l in links)
-            nov = it.get("novelty")
-            r = (W["links"] * min(len(links), 6) / 6 + W["bridge"] * bridge + W["evidence"] * (it["id"] in evidence)
-                 + W["answer"] * (it["id"] in answered) + W["novelty"] * (min(1.0, nov / 0.5) if nov is not None else 0.5))
-            vals[it["id"]] = round(r, 3)
+            vals[it["id"]] = round(W["links"] * self.link_score(it) + W["bridge"] * self.bridges(it)
+                                   + W["evidence"] * (it["id"] in evidence) + W["answer"] * (it["id"] in answered)
+                                   + W["prediction"] * (it["id"] in predicted)
+                                   + W["novelty"] * (min(1.0, it["novelty"] / 0.5) if it.get("novelty") is not None else 0.5), 3)
         self.values = vals
         return vals
+
+    REL_W = {"contradicts": 1.0, "extends": 0.8, "applies": 0.7, "supports": 0.5, "analogy": 0.7}
+
+    def link_score(self, it):
+        """0-1: substantive links, weighted by kind; 2.0 of weight (e.g. two contradictions) saturates it."""
+        tot = 0.0
+        for l in it.get("links", []):
+            o = self.c.items.get(l["id"])
+            if not o:
+                continue
+            w = self.REL_W.get(l.get("relation"), 0.0)
+            if l.get("relation") == "analogy" and o.get("topic") == it.get("topic"):
+                w = 0.2
+            tot += w
+        return min(tot, 2.0) / 2.0
+
+    def bridges(self, it):
+        return any(self.REL_W.get(l.get("relation"), 0) and (self.c.items.get(l["id"]) or {}).get("topic") not in (None, it.get("topic"))
+                   for l in it.get("links", []))
 
     def mature(self, it):
         return (now() - parse(it["added"])).total_seconds() >= self.cfg["maturity_days"] * 86400

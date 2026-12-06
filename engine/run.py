@@ -24,12 +24,12 @@ from . import authority, prompts as P, runlog
 from .learn import Learner
 from .policy import Policy
 from .nim import NIM, BudgetExhausted, MockNIM
-from .sources import fetch_page_text, gather
+from .sources import arxiv_fulltext, fetch_page_text, gather
 from .store import DATA, Corpus
 from .util import clip, iso, now, slugify, today, vec_decode, vec_encode
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RELATIONS = {"extends", "supports", "contradicts", "applies", "analogy", "context"}
+RELATIONS = {"extends", "supports", "contradicts", "applies", "analogy"}  # "context" (same topic) is no longer stored
 
 
 def load_cfg():
@@ -80,10 +80,20 @@ class Engine:
         qs = self.choose_queries(run)
         self.picks = [q["arm"] for q in qs]
         self.L.record_pulls(self.picks)
+        # Open questions steer the search: the least recently searched first, rotating through each one's queries.
+        # A question searched many times without any judged evidence goes dormant, so reflection can ask better ones.
+        dormant_after = int(self.b.get("question_dormant_after", 8))
+        for q in self.c.open_questions():
+            if q.get("searches", 0) >= dormant_after and not q.get("evidence") and not q.get("candidates"):
+                q["status"], q["dormant"] = "dormant", iso()
+                self.stats["questions_dormant"] += 1
+                print(f"question dormant after {q['searches']} searches with no evidence: {q['text']!r}")
         pending = sorted(self.c.open_questions(), key=lambda q: q.get("last_searched") or "")
-        for q in pending[: self.b.get("questions_per_run", 2)]:
-            qs.append({"q": q["queries"][run % len(q["queries"])], "topic": q.get("topic"), "question": q["id"]})
-            q["last_searched"] = iso()
+        for q in pending[: int(self.b.get("questions_per_run", 2))]:
+            k = q.get("searches", 0)
+            qs.append({"q": q["queries"][k % len(q["queries"])], "topic": q.get("topic"), "question": q["id"]})
+            q["last_searched"], q["searches"] = iso(), k + 1
+        self.stats["question_searches"] = sum(1 for x in qs if x.get("question"))
         return qs
 
     def choose_queries(self, run):
@@ -264,8 +274,9 @@ class Engine:
                 good.sort(key=lambda x: -x["blend"])
                 print(f"taste: learned filter blended in at weight {w:.2f}")
         # Round-robin across topics/questions so one busy topic can't crowd out the rest.
+        # Question buckets come first, so evidence for open questions is read before general browsing.
         buckets = defaultdict(list)
-        for x in good:
+        for x in sorted(good, key=lambda x: not x.get("question")):
             buckets[x.get("question") or x.get("topic")].append(x)
         picked, limit = [], int(self.b.get("max_new_items_per_run", 10))
         while len(picked) < limit and any(buckets.values()):
@@ -279,11 +290,16 @@ class Engine:
     # ── 4. understand (mid model) ──────────────────────────────
     def _read(self, cand, topic_hint):
         """Ask the understand model for a structured research note on one source."""
-        text = cand["text"]
-        if not self.mock and len(text) < 500 and cand["source"] not in ("arXiv", "Wikipedia"):
+        text, depth = cand["text"], "abstract" if cand["source"] == "arXiv" else "summary"
+        full = "" if self.mock or cand["source"] != "arXiv" else arxiv_fulltext(cand["url"], int(self.b.get("fulltext_chars", 14000)))
+        if full:
+            text, depth = f"ABSTRACT\n{cand['text']}\n\nFULL TEXT (selected sections)\n{full}", "full text"
+        elif not self.mock and len(text) < 500 and cand["source"] not in ("arXiv", "Wikipedia"):
             page = fetch_page_text(cand["url"])
             if page:
-                text = (text + "\n\n" + page).strip()
+                text, depth = (text + "\n\n" + page).strip(), "page"
+        cand["read_depth"] = depth
+        self.stats[f"read_{depth.replace(' ', '_')}"] += 1
         topic_ids = list(self.topics)
         t = self.topics.get(topic_hint)
         topic_line = f"{t['name']} - {t['description']}" if t else "(choose the best fit)"
@@ -299,7 +315,8 @@ class Engine:
             biblio += f"Published in: {m['journal_ref']}\n"
         res = self.nim.chat(
             "understand", "understand", P.UNDERSTAND_SYS,
-            P.UNDERSTAND_USER.format(topic=topic_line, source=cand["source"], title=cand["title"], biblio=biblio, text=clip(text, 6000))
+            P.UNDERSTAND_USER.format(topic=topic_line, source=cand["source"], title=cand["title"], biblio=biblio, depth=depth,
+                                     text=clip(text, int(self.b.get("fulltext_chars", 14000)) + 3000))
             + f'\nAlso include "topic": the best-fitting id from {topic_ids}.',
             max_tokens=2600, temperature=0.3, meta={"title": cand["title"]})
         return res, text
@@ -370,6 +387,7 @@ class Engine:
             "biblio": meta,
             # arXiv abstracts are openly licensed metadata; keep them for reference. Other text is not stored.
             "abstract": clip(cand["text"], 3000) if cand["source"] == "arXiv" else "",
+            "read_depth": cand.get("read_depth"),
             "triage_score": cand.get("triage"),
             "triage_reason": cand.get("triage_reason", ""),
             "taste_p": cand.get("taste_p"),
@@ -386,7 +404,10 @@ class Engine:
     # ── 4b. deepen: bring older items up to the current research schema ──
     def deepen(self):
         n = int((self.cfg.get("deepen") or {}).get("per_run", 4))
-        old = sorted((it for it in self.c.items.values() if it.get("schema", 1) < 2), key=lambda it: it["added"])[:n]
+        # Older discoveries on the old schema first, then arXiv papers that were only read from their abstract.
+        shallow = lambda it: (it.get("source") == "arXiv" and it.get("read_depth") != "full text" and not it.get("fulltext_tried"))
+        old = sorted((it for it in self.c.items.values() if it.get("schema", 1) < 2 or shallow(it)),
+                     key=lambda it: (it.get("schema", 1) >= 2, it["added"]))[:n]
         if not old:
             return
         from .sources import arxiv_id, arxiv_lookup
@@ -419,14 +440,45 @@ class Engine:
                 it["biblio"] = rec.get("meta") or {}
                 it["abstract"] = clip(rec["text"], 3000)
                 it["published"] = it.get("published") or rec.get("published", "")
+            it["read_depth"] = cand.get("read_depth")
+            if it.get("source") == "arXiv" and cand.get("read_depth") != "full text":
+                it["fulltext_tried"] = iso()  # no HTML version (yet); don't ask again every run
             it["understand_model"] = self.nim.models.get("understand")
             it["deepened"] = iso()
             self.c.touch(it["id"])
             done += 1
         if done:
-            print(f"deepen: upgraded {done} older discoveries to the research schema")
+            print(f"deepen: re-read {done} older discoveries ({sum(it.get('read_depth') == 'full text' for it in old[:done])} from full text)")
 
     # ── 5. embed + 6. connect ──────────────────────────────────
+    def migrate_meaning(self):
+        """One-time: drop "context" links (topic overlap, not insight) and send similarity-only question evidence to be judged."""
+        st = self.c.state
+        if not st.get("migrated_context"):
+            n = 0
+            for it in self.c.items.values():
+                keep = [l for l in it.get("links", []) if l.get("relation") != "context"]
+                if len(keep) != len(it.get("links", [])):
+                    n += len(it["links"]) - len(keep)
+                    it["links"] = keep
+                    self.c.touch(it["id"])
+            st["migrated_context"] = iso()
+            print(f"meaning: removed {n} 'context' link ends")
+        if not st.get("migrated_evidence"):
+            n = 0
+            opened = {q["id"] for q in self.c.open_questions()}
+            for q in self.c.open_questions():
+                if q.get("evidence") and not q.get("evidence_notes"):
+                    q["candidates"] = list(dict.fromkeys((q.get("candidates") or []) + q["evidence"]))
+                    n += len(q["evidence"])
+                    q["evidence"] = []
+            for it in self.c.items.values():
+                if any(a in opened for a in it.get("answers", [])):
+                    it["answers"] = [a for a in it["answers"] if a not in opened]
+                    self.c.touch(it["id"])
+            st["migrated_evidence"] = iso()
+            print(f"meaning: {n} similarity-only evidence links sent for judging")
+
     def migrate_embeddings(self):
         """When the embedding model changes, re-embed older discoveries a batch per run (newest first) so that
         similarity, linking, the atlas and the taste model all compare vectors from one model."""
@@ -524,10 +576,53 @@ class Engine:
             for it in new_items:
                 direct = it["found_via"].get("question") == q["id"]
                 if direct or float(vec_decode(it["vec"]) @ qv) >= thr:
-                    if it["id"] not in q["evidence"]:
-                        q["evidence"].append(it["id"])
+                    cands = q.setdefault("candidates", [])
+                    if it["id"] not in q["evidence"] and it["id"] not in cands and it["id"] not in q.get("rejected", []):
+                        cands.append(it["id"])
+        self.judge_evidence()
+
+    def judge_evidence(self):
+        """Similarity only proposes evidence; the model decides whether a discovery really bears on a question."""
+        pairs = [(q, iid) for q in self.c.open_questions() for iid in q.get("candidates", []) if iid in self.c.items]
+        for b in range(0, min(len(pairs), int(self.b.get("judge_pairs_per_run", 36))), 12):
+            if not self.reserve_ok(8):
+                break
+            batch = pairs[b : b + 12]
+            text = "\n\n".join(f"[{i}] QUESTION: {q['text']}\n    DISCOVERY: {self.c.items[iid]['title']}: {clip(self.c.items[iid]['summary'], 300)}"
+                                 f"{' Findings: ' + '; '.join(self.c.items[iid].get('findings', [])[:3]) if self.c.items[iid].get('findings') else ''}"
+                                 for i, (q, iid) in enumerate(batch))
+            try:
+                res = self.nim.chat("understand", "judge", P.JUDGE_SYS, P.JUDGE_USER.format(pairs=text),
+                                    max_tokens=600 + 90 * len(batch), temperature=0.1, meta={"n": len(batch)})
+            except ValueError as e:
+                print(f"  evidence judging failed: {e}")
+                continue
+            yes = {}
+            for e in res.get("evidence") or []:
+                try:
+                    j = int(e.get("p"))
+                except (TypeError, ValueError, AttributeError):
+                    continue
+                if 0 <= j < len(batch):
+                    stance = str(e.get("stance", "partial")).lower()
+                    yes[j] = {"stance": stance if stance in ("for", "against", "partial") else "partial", "note": clip(str(e.get("note", "")), 300)}
+            for j, (q, iid) in enumerate(batch):
+                q["candidates"].remove(iid)
+                it = self.c.items[iid]
+                if j in yes:
+                    q["evidence"].append(iid)
+                    q.setdefault("evidence_notes", {})[iid] = yes[j]
                     if q["id"] not in it["answers"]:
                         it["answers"].append(q["id"])
+                        self.c.touch(iid)
+                    self.stats["evidence_judged_yes"] += 1
+                    print(f"  evidence ({yes[j]['stance']}): {it['title'][:60]!r} → {q['text'][:60]!r}")
+                else:
+                    q.setdefault("rejected", []).append(iid)
+                    if q["id"] in it.get("answers", []):
+                        it["answers"].remove(q["id"])
+                        self.c.touch(iid)
+                    self.stats["evidence_judged_no"] += 1
 
     # ── 8. digest ──────────────────────────────────────────────
     def digest(self, new_items):
@@ -619,12 +714,16 @@ class Engine:
             return
         q = max(ripe, key=lambda q: len(q["evidence"]))
         ev = [self.c.items[i] for i in q["evidence"][-8:] if i in self.c.items]
-        lines = "\n".join(f"{it['id']} | {it['title']} | {it['summary']} | {'; '.join(it['key_claims'])}" for it in ev)
+        notes = q.get("evidence_notes") or {}
+        lines = "\n".join(f"{it['id']} | {it['title']} | {(notes.get(it['id']) or {}).get('stance', '?')}: {(notes.get(it['id']) or {}).get('note', '')}"
+                          f" | {it['summary']} | {'; '.join(it['key_claims'])}" for it in ev)
         res = self.nim.chat("reflect", "resolve", P.RESOLVE_SYS, P.RESOLVE_USER.format(question=q["text"], evidence=lines),
                             max_tokens=4000, temperature=0.4)
         q["status"] = "answered" if str(res.get("status")).startswith("answered") else "explored"
         q["answer"] = {"text": str(res.get("answer", "")).strip(), "confidence": str(res.get("confidence", "low")),
                        "date": today(), "model": self.nim.models["reflect"], "evidence": [it["id"] for it in ev]}
+        cited = set(re.findall(r"\[([0-9a-f]{12})\]", q["answer"]["text"]))
+        q["answer"]["cited"] = [it["id"] for it in ev if it["id"] in cited]
         for f in (res.get("follow_ups") or [])[:2]:
             if isinstance(f, dict) and f.get("text"):
                 nq = self.c.add_question(str(f["text"]), f"Follow-up to: {q['text']}", [str(x) for x in f.get("queries") or []] or None,
@@ -686,7 +785,10 @@ class Engine:
     def run(self):
         new_items = []
         try:
+            self._stage("meaning", self.migrate_meaning)
             self._stage("migrate", self.migrate_embeddings)
+            if any(q.get("candidates") for q in self.c.open_questions()):
+                self._stage("judge", self.judge_evidence)
             with self.timer("plan"):
                 queries = self.plan()
             print(f"plan: {len(queries)} queries")
