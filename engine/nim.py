@@ -119,7 +119,8 @@ class NIM:
         merged = self.models[role] in getattr(self, "_no_system", set())
         msgs = ([{"role": "user", "content": f"{system}\n\n{user}"}] if merged
                 else [{"role": "system", "content": system}, {"role": "user", "content": user}])
-        for attempt in range(2):
+        budget, attempt, grown = max(max_tokens, 1024), 0, False
+        while attempt < 2:
             try:
                 data = self._post(
                 "/chat/completions",
@@ -127,7 +128,7 @@ class NIM:
                     "model": self.models[role],
                     "messages": msgs,
                     # Floor: models that think before answering need room, or the JSON is cut off.
-                    "max_tokens": max(max_tokens, 1024),
+                    "max_tokens": budget,
                     "temperature": temperature if attempt == 0 else 0.2,
                 },
                 )
@@ -160,7 +161,16 @@ class NIM:
             snippet = " ".join(strip_think(text).split())[:160] or "(empty content)"
             print(f"    ! {self.models[role]} gave no JSON (finish={choice.get('finish_reason')}, "
                   f"{len(text)} chars): {snippet}")
-            if attempt == 0:
+            # Ran out of room (a reasoning model can spend the whole budget thinking): that's our budget, not a
+            # broken model. Try once more with twice the room before counting it against the model.
+            if choice.get("finish_reason") == "length" and not grown:
+                grown, budget = True, min(budget * 2, 16000)
+                print(f"    · retrying with max_tokens={budget}")
+                continue
+            if choice.get("finish_reason") == "length":
+                raise ValueError(f"{task}: reply did not fit in {budget} tokens")
+            attempt += 1
+            if attempt == 1:
                 msgs = msgs + [
                     {"role": "assistant", "content": strip_think(text)[:2000] or "(no answer)"},
                     {"role": "user", "content": "That was not valid JSON. Reply again with ONLY the JSON object."},

@@ -225,7 +225,7 @@ class Engine:
             res = self.nim.chat(
                 role, "triage", P.TRIAGE_SYS,
                 P.TRIAGE_USER.format(topic=t["name"], description=t["description"], question_line=qline, candidates=lines),
-                max_tokens=(150 + 60 * len(chunk)) * (3 if role != "triage" else 1), temperature=0.1, meta={"n": len(chunk)})
+                max_tokens=(150 + 60 * len(chunk)) if role == "triage" else 3000 + 120 * len(chunk), temperature=0.1, meta={"n": len(chunk)})
         except ValueError as e:
             print(f"  triage chunk skipped: {e}")
             return 0
@@ -317,11 +317,17 @@ class Engine:
         buckets = defaultdict(list)
         for x in sorted(good, key=lambda x: not x.get("question")):
             buckets[x.get("question") or x.get("topic")].append(x)
+        # No topic may take more than half a run's slots (a busy arXiv feed would otherwise crowd out the rest).
         picked, limit = [], int(self.b.get("max_new_items_per_run", 10))
+        cap, per = max(1, -(-limit // 2)), Counter()
         while len(picked) < limit and any(buckets.values()):
             for k in list(buckets):
+                while buckets[k] and per[buckets[k][0].get("topic")] >= cap and not buckets[k][0].get("question"):
+                    buckets[k].pop(0)
                 if buckets[k] and len(picked) < limit:
-                    picked.append(buckets[k].pop(0))
+                    x = buckets[k].pop(0)
+                    per[x.get("topic")] += 1
+                    picked.append(x)
         self.stats["passed_triage"] = len(good)
         print(f"triage: {len(good)}/{len(cands)} passed, keeping {len(picked)}")
         return picked
@@ -357,7 +363,7 @@ class Engine:
             P.UNDERSTAND_USER.format(topic=topic_line, source=cand["source"], title=cand["title"], biblio=biblio, depth=depth,
                                      text=clip(text, int(self.b.get("fulltext_chars", 14000)) + 3000))
             + f'\nAlso include "topic": the best-fitting id from {topic_ids}.',
-            max_tokens=2600, temperature=0.3, meta={"title": cand["title"]})
+            max_tokens=6000, temperature=0.3, meta={"title": cand["title"]})
         return res, text
 
     @staticmethod
@@ -444,7 +450,9 @@ class Engine:
     def deepen(self):
         n = int((self.cfg.get("deepen") or {}).get("per_run", 4))
         # Older discoveries on the old schema first, then arXiv papers that were only read from their abstract.
-        shallow = lambda it: (it.get("source") == "arXiv" and it.get("read_depth") != "full text" and not it.get("fulltext_tried"))
+        weak = set(self.cfg["models"].get("triage") or [])  # notes written by a small fallback model are re-read too
+        shallow = lambda it: ((it.get("source") == "arXiv" and it.get("read_depth") != "full text" and not it.get("fulltext_tried"))
+                              or (it.get("understand_model") in weak and not it.get("reread_strong")))
         old = sorted((it for it in self.c.items.values() if it.get("schema", 1) < 2 or shallow(it)),
                      key=lambda it: (it.get("schema", 1) >= 2, it["added"]))[:n]
         if not old:
@@ -480,6 +488,8 @@ class Engine:
                 it["abstract"] = clip(rec["text"], 3000)
                 it["published"] = it.get("published") or rec.get("published", "")
             it["read_depth"] = cand.get("read_depth")
+            if self.nim.models.get("understand") not in weak:
+                it["reread_strong"] = iso()
             if it.get("source") == "arXiv" and cand.get("read_depth") != "full text":
                 it["fulltext_tried"] = iso()  # no HTML version (yet); don't ask again every run
             it["understand_model"] = self.nim.models.get("understand")
@@ -549,13 +559,18 @@ class Engine:
         ids, M = self.c.vectors(self.nim.models["embed"])
         if not ids:
             return
+        # Discoveries whose linking never completed (a failed call, an older run) get another chance, a few per run.
+        fresh = {it["id"] for it in new_items}
+        retry = sorted((it for it in self.c.items.values() if not it.get("linked") and it["id"] not in fresh and it.get("vec")
+                        and it.get("embed_model") == self.nim.models["embed"]), key=lambda it: it["added"], reverse=True)[:int(lk.get("relink_per_run", 6))]
+        new_items = list(new_items) + retry
         done, plan = set(), []
         for it in new_items:
             sims = M @ vec_decode(it["vec"])
-            neigh = []
+            neigh, have = [], {l["id"] for l in it.get("links", [])}
             for k in np.argsort(-sims):
                 oid = ids[k]
-                if oid == it["id"] or (oid, it["id"]) in done:
+                if oid == it["id"] or (oid, it["id"]) in done or oid in have:
                     continue
                 if sims[k] < lk["min_similarity"] or len(neigh) >= lk["max_links_per_item"]:
                     break
@@ -563,6 +578,8 @@ class Engine:
                 done.add((it["id"], oid))
             if neigh:
                 plan.append((it, neigh))
+            else:
+                it["linked"] = iso()  # nothing close enough to check
         # Several new items per call: fewer calls, and the reply budget scales with the number of pairs.
         for b in range(0, len(plan), 3):
             if not self.reserve_ok(4):
@@ -577,9 +594,12 @@ class Engine:
                 groups.append("\n".join(g))
             try:
                 res = self.nim.chat("understand", "link", P.LINK_SYS, P.LINK_USER.format(groups="\n\n".join(groups)),
-                                    max_tokens=1400 + 110 * len(pairs), temperature=0.2, meta={"n": len(pairs)}, salvage=salvage_links)
+                                    max_tokens=3000 + 150 * len(pairs), temperature=0.2, meta={"n": len(pairs)}, salvage=salvage_links)
             except ValueError:
                 continue
+            for it, _ in batch:
+                it["linked"] = iso()
+                self.c.touch(it["id"])
             made = set()
             for l in res.get("links", []):
                 try:
@@ -632,7 +652,7 @@ class Engine:
                                  for i, (q, iid) in enumerate(batch))
             try:
                 res = self.nim.chat("understand", "judge", P.JUDGE_SYS, P.JUDGE_USER.format(pairs=text),
-                                    max_tokens=600 + 90 * len(batch), temperature=0.1, meta={"n": len(batch)})
+                                    max_tokens=2500 + 120 * len(batch), temperature=0.1, meta={"n": len(batch)})
             except ValueError as e:
                 print(f"  evidence judging failed: {e}")
                 continue
@@ -678,7 +698,7 @@ class Engine:
         try:
             res = self.nim.chat("understand", "digest", P.DIGEST_SYS,
                                 P.DIGEST_USER.format(date=date, items=lines, links="\n".join(links[:12]) or "(none yet)"),
-                                max_tokens=1600, temperature=0.6)
+                                max_tokens=3500, temperature=0.6)
         except ValueError as e:
             print(f"  digest: {e}; keeping a plain digest")
             res = {}
@@ -788,7 +808,7 @@ class Engine:
             try:
                 res = self.nim.chat("understand", "grade", P.GRADE_SYS,
                                     P.GRADE_USER.format(made=p["made"][:10], confidence=p["confidence"], claim=p["claim"], items=lines),
-                                    max_tokens=300, temperature=0.1, meta={"confidence": p["confidence"], "ids": [it["id"] for it in window[:3]]})
+                                    max_tokens=2000, temperature=0.1, meta={"confidence": p["confidence"], "ids": [it["id"] for it in window[:3]]})
             except ValueError:
                 continue
             out = str(res.get("outcome", "")).lower()

@@ -60,7 +60,12 @@ def arxiv(query, n):
     )
     time.sleep(3)  # arXiv asks for 3s between requests
     root = ET.fromstring(r.content)
-    return [c for url, c in map(_arxiv_entry, root.findall(f"{ATOM}entry")) if url]
+    got = [c for url, c in map(_arxiv_entry, root.findall(f"{ATOM}entry")) if url]
+    if not got and len(terms) > 3:
+        # Long, specific questions often match nothing when every word is required: keep the most distinctive words.
+        key = sorted(terms, key=len, reverse=True)[:3]
+        return arxiv(" ".join(key), n)
+    return got
 
 
 def arxiv_lookup(ids):
