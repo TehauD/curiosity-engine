@@ -502,3 +502,7 @@ td.resting { color: var(--ink-3); }
   .panel, .card, .tw, .figure, .tile { box-shadow: none; }
 }
 .maplegend a.off { opacity: .4; text-decoration: line-through; }
+/* Long topic names wrap inside narrow cards instead of overflowing them. */
+.facts dd { min-width: 0; }
+.facts .chip, .facts .badge { max-width: 100%; white-space: normal; text-align: left; }
+.chip::before { flex: none; }
