@@ -73,6 +73,14 @@ reflection:
   max_open_questions: 12
   evidence_to_resolve: 3         # evidence items before trying to answer a question
 
+# How the engine learns from its own history (see engine/learn.py).
+learning:
+  reward_weights: { links: 0.30, bridge: 0.20, evidence: 0.20, answer: 0.10, novelty: 0.20 }
+  maturity_days: 5          # judge a discovery's value after this long
+  matters_threshold: 0.45   # value at/above which a discovery "mattered"
+  exploit_slots: 1          # extra search each run for the best-performing query
+  rest_after_pulls: 12      # weak queries rest after this many searches
+
 # Models per role, in order of preference. The first one that your key can
 # see (GET /v1/models) is used, so the engine keeps working as NVIDIA's
 # catalogue changes. Run `python -m engine.run --check` to see the picks.

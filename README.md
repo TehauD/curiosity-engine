@@ -22,6 +22,17 @@ plan → search → triage → understand → embed → connect → match questi
 
 A run uses about 30 API calls (hard cap: `budget.max_llm_calls_per_run`), throttled under the free-tier rate limit.
 
+## How it learns
+
+The NVIDIA models are frozen; the engine's *judgment* learns (`engine/learn.py`, state in `data/learn/`):
+
+1. **Value.** Each discovery earns a reward from what happens afterwards: links gained, topics bridged, evidence for a question, use in an answer, novelty.
+2. **Where to look.** Search queries are arms of a Thompson-sampling bandit. Valuable queries get searched more, weak ones rest, and reflections invent new queries from the performance table.
+3. **Taste.** A logistic-regression model on candidate embeddings predicts "will this matter?", scored on a time-based holdout against the LLM's triage. Once it beats chance it is blended into selection, weighted by how well it scores.
+4. **Calibration.** Reflections make dated predictions with confidences; later runs grade them.
+
+A stable 2D semantic atlas of the corpus is recomputed each run for the time-lapse.
+
 ## Layout
 
 ```
@@ -38,6 +49,7 @@ web/assets/vendor/       bundled three.js + 3d-force-graph (no npm needed at bui
 
 - **Mind** (home): a live 3D map of the corpus. Spheres are discoveries (colour = topic, size = connectedness, new ones pulse), crystals are concepts that bridge discoveries, gold shapes are questions being chased. Edge colour and motion carry the relation: tensions are red with fast pulses, analogies arc, "extends" sends signals forward in time. Click to fly in and inspect; filter relations; replay how the mind grew.
 - **Dossiers** (`/d/…`): one page per discovery with a constellation diagram of its connections.
+- **Observatory** (`/observatory/`): is it learning? Learned taste vs LLM triage, where it chooses to look, prediction calibration, saturation per topic, integration, growth, and a time-lapse of the semantic map filling in.
 - **Today, Archive, Topics, Questions, Reflections, Search, About**, plus an Atom feed.
 
 ## Setup

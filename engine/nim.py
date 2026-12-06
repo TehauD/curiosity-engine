@@ -169,7 +169,12 @@ class MockNIM(NIM):
                     {"text": "Why do scaling laws show up across domains?", "why": "Seen twice.", "queries": ["universal scaling laws"]},
                 ],
                 "retire": [],
+                "new_queries": {t: [f"{rnd.choice(['hidden','emergent','universal','strange'])} {rnd.choice(['symmetry','scaling','resonance','networks'])}"] for t in meta.get("topics", [])[:2]},
+                "predictions": [{"claim": f"The engine will find evidence about {rnd.choice(['scaling','feedback','symmetry'])} #{rnd.randint(0, 10**6)}", "confidence": round(rnd.uniform(0.1, 0.95), 2), "days": 7} for _ in range(3)],
             }
+        if task == "grade":
+            hit = rnd.random() < meta.get("confidence", 0.5)
+            return {"outcome": "hit" if hit else "miss", "evidence": meta.get("ids", [])[:1], "reason": "mock"}
         if task == "resolve":
             return {"status": "partial", "answer": "Evidence so far suggests a partial answer. [mock]", "confidence": "low",
                     "follow_ups": [{"text": "What is the mechanism?", "queries": ["mechanism"]}]}

@@ -25,7 +25,8 @@ RELATIONS = {
     "applies":     ("applies",    "#ffb347", "puts one idea to work on the other"),
     "context":     ("context",    "#7d8aa3", "background that helps explain it"),
 }
-PALETTE = ["#2ee6c5", "#ff7a59", "#9b7bff", "#ffd15c", "#4aa8ff", "#ff5fa2", "#7ddc5a", "#c9a27a"]
+# Categorical topic hues, validated for the dark surface (dataviz validator: CVD, contrast, lightness band).
+PALETTE = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"]
 
 
 def rj(path, default=None):
@@ -117,7 +118,7 @@ class Site:
 
     def page(self, rel, title, body, desc="", active="", body_class="", head=""):
         nav = [("/", "Mind"), ("/today/", "Today"), ("/days/", "Archive"), ("/topics/", "Topics"), ("/questions/", "Questions"),
-               ("/reflections/", "Reflections"), ("/search/", "Search"), ("/about/", "About")]
+               ("/reflections/", "Reflections"), ("/observatory/", "Observatory"), ("/search/", "Search"), ("/about/", "About")]
         links = "".join(f'<a href="{h}"{" class=on" if h == active else ""}>{n}</a>' for h, n in nav)
         full = E(f"{title} · {self.site['title']}" if title else f"{self.site['title']} · a living map of discovery")
         d = E(desc or self.site.get("tagline", ""))
@@ -150,6 +151,7 @@ class Site:
         self.concept_pages()
         self.question_page()
         self.reflection_pages()
+        self.observatory()
         self.search()
         self.about()
         self.feed()
@@ -428,6 +430,126 @@ class Site:
                       f'<p class="muted small">Written by {E(r.get("model", ""))} over {r.get("items_considered", "?")} recent discoveries.</p></article>',
                       active="/reflections/")
 
+    # ── observatory: is it learning? ───────────────────────────
+    def observatory_data(self):
+        L = os.path.join(self.data, "learn")
+        hist = rj(os.path.join(L, "history.json"), []) or []
+        bandit = rj(os.path.join(L, "bandit.json"), {}) or {}
+        preds = rj(os.path.join(L, "predictions.json"), []) or []
+        atlas = (rj(os.path.join(L, "atlas.json"), {}) or {}).get("pos", {})
+        topics = [t["id"] for t in self.topics]
+        tidx = {t: i for i, t in enumerate(topics)}
+
+        # One point per day: the day's last snapshot, plus that day's search slots per topic.
+        daily, slots = {}, defaultdict(lambda: [0] * len(topics))
+        for h in hist:
+            d = h["at"][:10]
+            daily[d] = h
+            for t, n in (h.get("slots") or {}).items():
+                if t in tidx:
+                    slots[d][tidx[t]] += n
+        days = sorted(daily)
+        series = {k: [daily[d].get(k) for d in days] for k in
+                  ("items", "links", "answered", "open", "cross_share", "giant_share", "taste_auc", "triage_auc", "mean_value", "brier")}
+
+        # Novelty per topic per week = saturation.
+        weeks = defaultdict(lambda: defaultdict(list))
+        for it in self.items.values():
+            if it.get("novelty") is not None and it["topic"] in tidx:
+                wk = datetime.strptime(it["date"], "%Y-%m-%d").strftime("%G-W%V")
+                weeks[it["topic"]][wk].append(it["novelty"])
+        allw = sorted({w for t in weeks.values() for w in t})
+        saturation = [{"topic": t["name"], "color": self.tcolor[t["id"]],
+                       "values": [round(sum(weeks[t["id"]][w]) / len(weeks[t["id"]][w]), 3) if weeks[t["id"]].get(w) else None for w in allw]}
+                      for t in self.topics]
+
+        # Calibration buckets.
+        graded = [p for p in preds if p["status"] in ("hit", "miss")]
+        buckets = []
+        for lo in (0, 0.2, 0.4, 0.6, 0.8):
+            b = [p for p in graded if lo <= p["confidence"] < lo + 0.2 or (lo == 0.8 and p["confidence"] == 1)]
+            if b:
+                buckets.append({"conf": round(sum(p["confidence"] for p in b) / len(b), 3),
+                                "hit": round(sum(p["status"] == "hit" for p in b) / len(b), 3), "n": len(b), "lo": lo})
+        brier = round(sum((p["confidence"] - (p["status"] == "hit")) ** 2 for p in graded) / len(graded), 3) if graded else None
+
+        arms = [{"topic": self.tmap[a["topic"]]["name"], "g": tidx[a["topic"]], "q": a["query"], "origin": a["origin"],
+                 "pulls": a["pulls"], "value": a.get("value"), "status": a["status"], "earned": a.get("earned", 0)}
+                for a in (bandit.get("arms") or {}).values() if a["topic"] in tidx and a["status"] != "orphaned"]
+        arms.sort(key=lambda a: (-(a["value"] or 0), -a["pulls"]))
+
+        # Time-lapse frames come from the atlas (position = meaning) and each item's day.
+        dayidx = {d: i for i, d in enumerate(sorted({it["date"] for it in self.items.values()}))}
+        tl_days = sorted(dayidx)
+        tl_nodes, keep = [], {}
+        for it in sorted(self.items.values(), key=lambda it: it["added"]):
+            if it["id"] in atlas:
+                keep[it["id"]] = len(tl_nodes)
+                tl_nodes.append([atlas[it["id"]][0], atlas[it["id"]][1], tidx.get(it["topic"], 0), dayidx[it["date"]], it["title"], self.url(it)])
+        rels = list(RELATIONS)
+        tl_links = [[keep[l["id"]], keep[it["id"]], rels.index(l["relation"]) if l["relation"] in rels else len(rels) - 1]
+                    for it in self.items.values() for l in it.get("links", [])
+                    if not l.get("back") and it["id"] in keep and l["id"] in keep]
+        return {
+            "topics": [{"name": t["name"], "color": self.tcolor[t["id"]]} for t in self.topics],
+            "relations": [{"label": RELATIONS[r][0], "color": RELATIONS[r][1]} for r in rels],
+            "days": days, "series": series,
+            "slots": [slots[d] for d in days],
+            "weeks": allw, "saturation": saturation,
+            "calibration": buckets, "brier": brier,
+            "predictions": sorted(preds, key=lambda p: p["made"], reverse=True)[:40],
+            "arms": arms,
+            "timelapse": {"days": tl_days, "nodes": tl_nodes, "links": tl_links},
+        }
+
+    def observatory(self):
+        d = self.observatory_data()
+        self.write("observatory.json", json.dumps(d, ensure_ascii=False, separators=(",", ":")))
+        s = d["series"]
+        last = lambda k: next((v for v in reversed(s.get(k) or []) if v is not None), None)
+        learned = sum(1 for a in d["arms"] if a["origin"] == "learned")
+        graded = [p for p in d["predictions"] if p["status"] in ("hit", "miss")]
+        hits = sum(p["status"] == "hit" for p in graded)
+        tauc, triauc = last("taste_auc"), last("triage_auc")
+        fmt = lambda v: f"{v:.2f}" if isinstance(v, (int, float)) else "—"
+        tiles = (f'<div class="tile"><div class="kicker">Discoveries</div><b>{len(self.items)}</b><span>in {len(d["timelapse"]["days"])} days</span></div>'
+                 f'<div class="tile"><div class="kicker">Learned taste</div><b>{fmt(tauc)}</b><span>AUC · LLM triage {fmt(triauc)}</span></div>'
+                 f'<div class="tile"><div class="kicker">Queries invented</div><b>{learned}</b><span>of {len(d["arms"])} it searches with</span></div>'
+                 f'<div class="tile"><div class="kicker">Predictions</div><b>{hits}/{len(graded)}</b><span>came true · Brier {fmt(d["brier"])}</span></div>')
+        body = f"""<div class="kicker">Observatory</div><h1>Watching the engine learn</h1>
+<p class="tagline">The language models are frozen; what learns is the engine's judgment: where it looks, what it keeps, and what it expects. These charts show whether that judgment is improving.</p>
+<div class="tiles">{tiles}</div>
+
+<section class="obs" id="timelapse-sec"><h2>Time-lapse</h2>
+<p class="muted">Every discovery placed by meaning: similar ideas sit close together. Press play to watch the map fill in, day by day, as the engine explores. Lines are the connections it found.</p>
+<div class="tl glass"><canvas id="tl"></canvas><div id="tltip" class="tip-sm"></div>
+<div class="tl-hud mono"><span id="tlDate"></span><span id="tlCount"></span></div></div>
+<div class="tl-controls"><button id="tlPlay" class="mono">▶ play</button><input id="tlTime" type="range" min="0" max="0" value="0" aria-label="Day"><span class="legend-inline" id="tlLegend"></span></div></section>
+
+<section class="obs"><h2>Is its taste improving?</h2>
+<p class="muted">A small model learns, from the engine's own history, which candidates turn out to matter (gain links, bridge topics, feed questions, add something new). Scored on discoveries it hasn't seen (AUC: 0.5 is a coin flip, 1.0 is perfect), against the LLM's triage scores on the same items. Once it beats chance, it is blended into what the engine keeps.</p>
+<div class="chart" id="c-taste"></div></section>
+
+<section class="obs"><h2>Where it chooses to look</h2>
+<p class="muted">Each search query is an arm of a bandit. Queries whose discoveries prove valuable get searched more; weak ones rest; reflections invent new ones. Bars show the share of each day's searches per topic.</p>
+<div class="chart" id="c-attention"></div><div id="arms"></div></section>
+
+<section class="obs"><h2>Does it know what it knows?</h2>
+<p class="muted">Reflections make dated predictions with a stated confidence; later runs grade them. A calibrated engine's 70% predictions come true about 70% of the time, so dots sit near the diagonal. Lower Brier score is better (0.25 = always saying 50%).</p>
+<div class="chart" id="c-calib"></div><div id="preds"></div></section>
+
+<section class="obs"><h2>Saturation</h2>
+<p class="muted">Average novelty of each week's discoveries per topic (how far each sits from everything already known). A falling line means the territory is getting mapped; a jump means something genuinely new arrived.</p>
+<div class="chart smalls" id="c-sat"></div></section>
+
+<section class="obs"><h2>Integration</h2>
+<p class="muted">Is the knowledge joining up? Share of connections that cross topics, and share of discoveries in the largest connected web.</p>
+<div class="chart" id="c-integ"></div></section>
+
+<section class="obs"><h2>Growth</h2><div class="chart smalls" id="c-growth"></div></section>
+<script src="/assets/observatory.js" defer></script>"""
+        self.page("observatory/index.html", "Observatory", body, active="/observatory/")
+
     def search(self):
         idx = [{"t": it["title"], "s": it["summary"], "c": it.get("concepts", []), "u": self.url(it),
                 "p": self.tmap.get(it["topic"], {}).get("name", "")} for it in self.by_date]
@@ -452,6 +574,8 @@ class Site:
 <li><b>Reflect.</b> Every few days a reasoning model looks across the whole corpus, writes about the themes and tensions it sees, and decides which questions to chase next.</li>
 <li><b>Answer.</b> When enough evidence piles up around a question, the engine writes up what it now understands, and asks sharper follow-up questions.</li>
 </ol>
+<h2>How it learns</h2>
+<p>The language models never change, but the engine's judgment does. Every discovery earns a score from what happens <em>after</em> it arrives: does it gain connections, bridge topics, become evidence, help answer a question, add something new? Those scores teach it three things: which searches are worth running (a bandit that shifts attention toward productive queries and invents new ones), which candidates are worth keeping (a small learned filter, tested against the AI's own judgment), and how far to trust its own expectations (predictions it makes and later grades). The <a href="/observatory/">Observatory</a> shows all of it.</p>
 <h2>Reading the mind</h2>
 <ul class="conns">
 <li style="--r:#e9eef8"><span class="rel mono">● spheres</span> discoveries, coloured by topic; bigger means more connected; new ones pulse</li>

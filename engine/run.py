@@ -9,6 +9,7 @@ Run:  python -m engine.run            (needs NVIDIA_API_KEY)
 """
 import argparse
 import os
+import random
 import sys
 from collections import defaultdict
 from datetime import datetime
@@ -17,6 +18,7 @@ import numpy as np
 import yaml
 
 from . import prompts as P
+from .learn import Learner
 from .nim import NIM, BudgetExhausted, MockNIM
 from .sources import fetch_page_text, gather
 from .store import DATA, Corpus
@@ -42,6 +44,8 @@ class Engine:
         self.topics = {t["id"]: t for t in cfg["topics"]}
         self.b = cfg["budget"]
         self.stats = defaultdict(int)
+        self.L = Learner(cfg, corpus)
+        self.picks = []
 
     def reserve_ok(self, need=6):
         return self.nim.calls < self.nim.max_calls - need
@@ -49,10 +53,11 @@ class Engine:
     # ── 1. plan ────────────────────────────────────────────────
     def plan(self):
         run = self.c.state.get("runs", 0)
-        qs = []
-        for t in self.cfg["topics"]:
-            tq = t.get("queries") or [t["name"]]
-            qs.append({"q": tq[run % len(tq)], "topic": t["id"]})
+        qs = self.L.choose(random.Random())
+        self.picks = [q["arm"] for q in qs]
+        self.L.record_pulls(self.picks)
+        for q in qs:
+            print(f"  bandit → [{q['topic']}] {q['q']!r}")
         pending = sorted(self.c.open_questions(), key=lambda q: q.get("last_searched") or "")
         for q in pending[: self.b.get("questions_per_run", 2)]:
             qs.append({"q": q["queries"][run % len(q["queries"])], "topic": q.get("topic"), "question": q["id"]})
@@ -106,6 +111,18 @@ class Engine:
                     self.c.mark_seen(x["url"])
         thr = float(self.b.get("triage_threshold", 6))
         good = sorted((x for x in cands if x.get("triage", 0) >= thr), key=lambda x: -x["triage"])
+        if good and self.reserve_ok(22):
+            good = good[:48]
+            vecs = self.nim.embed([f"{x['title']}. {clip(x['text'], 600)}" for x in good], "passage")
+            for x, v in zip(good, vecs):
+                x["cvec_raw"] = v
+            p, w = self.L.taste_predict(vecs, self.nim.models["embed"]), self.L.taste_weight()
+            if p is not None:
+                for x, pi in zip(good, p):
+                    x["taste_p"] = round(float(pi), 3)
+                    x["blend"] = (1 - w) * x["triage"] / 10 + w * float(pi)
+                good.sort(key=lambda x: -x["blend"])
+                print(f"taste: learned filter blended in at weight {w:.2f}")
         # Round-robin across topics/questions so one busy topic can't crowd out the rest.
         buckets = defaultdict(list)
         for x in good:
@@ -162,6 +179,9 @@ class Engine:
             "questions": [str(x) for x in (res.get("questions") or [])][:2],
             "kind": str(res.get("kind", "article")).split("|")[0].strip() or "article",
             "triage_score": cand.get("triage"),
+            "taste_p": cand.get("taste_p"),
+            "arm": cand.get("arm"),
+            "cvec": vec_encode(cand["cvec_raw"]) if cand.get("cvec_raw") else None,
             "links": [],
             "answers": [],
         }
@@ -281,10 +301,14 @@ class Engine:
                     links.append(f"{it['id']} {l['relation']} {l['id']}: {l['note']}")
         openq = "\n".join(f"{q['id']} | {q['text']} | {len(q['evidence'])}" for q in self.c.open_questions()) or "(none)"
         answered = "\n".join(f"- {q['text']}" for q in self.c.questions if q["status"] in ("answered", "explored"))[-1500:] or "(none)"
+        self.L.compute_values()
+        self.L.update_arm_status()
+        arms = sorted((a for a in self.L.bandit["arms"].values() if a["pulls"]), key=lambda a: -a.get("value", 0))
+        arms_txt = "\n".join(f"{a['topic']} | {a['query']} | {a['pulls']} | {a.get('value', 0):.2f}" for a in arms[:30]) or "(no data yet)"
         res = self.nim.chat("reflect", "reflect", P.REFLECT_SYS,
                             P.REFLECT_USER.format(items=items, links="\n".join(links[:25]) or "(none)", open_questions=openq,
-                                                  answered=answered, max_new=5),
-                            max_tokens=6000, temperature=0.6, meta={"ids": [it["id"] for it in recent]})
+                                                  answered=answered, arms=arms_txt, topic_ids=", ".join(self.topics), max_new=5),
+                            max_tokens=6000, temperature=0.6, meta={"ids": [it["id"] for it in recent], "topics": list(self.topics)})
         date = today()
         created = []
         for qd in (res.get("questions") or [])[:5]:
@@ -303,10 +327,12 @@ class Engine:
             q["status"] = "dormant"
         themes = [{"name": str(t.get("name", "")), "item_ids": [i for i in t.get("item_ids", []) if i in self.c.items]}
                   for t in res.get("themes") or [] if isinstance(t, dict)]
+        new_arms = self.L.propose(res.get("new_queries") if isinstance(res.get("new_queries"), dict) else {}, f"reflection {date}")
+        preds = self.L.add_predictions(res.get("predictions") if isinstance(res.get("predictions"), list) else [], f"reflection {date}")
         self.c.save_reflection(date, {"date": date, "title": str(res.get("title", "Reflection")), "essay": str(res.get("essay", "")).strip(),
-                                      "themes": themes, "questions": created, "model": self.nim.models["reflect"], "items_considered": len(recent)})
+                                      "themes": themes, "questions": created, "new_queries": new_arms, "predictions": preds, "model": self.nim.models["reflect"], "items_considered": len(recent)})
         self.c.state["last_reflection"] = iso()
-        print(f"reflection: {len(created)} new questions, {len(themes)} themes")
+        print(f"reflection: {len(created)} new questions, {len(themes)} themes, {len(new_arms)} new queries, {len(preds)} predictions")
 
     # ── 10. resolve one ripe question ──────────────────────────
     def resolve(self):
@@ -331,6 +357,32 @@ class Engine:
         self.stats["resolved"] += 1
         print(f"resolved: {q['text']!r} → {q['status']}")
 
+    # ── 11. grade predictions that have come due ───────────────
+    def grade(self):
+        due = self.L.due()
+        if not due or not self.reserve_ok(len(due) + 2):
+            return
+        qv = self.nim.embed([p["claim"] for p in due], "query")
+        model = self.nim.models["embed"]
+        for p, v in zip(due, qv):
+            window = [it for it in self.c.items.values() if p["made"] <= it["added"] <= p["due"]
+                      and it.get("vec") and it.get("embed_model") == model]
+            qvec = vec_decode(vec_encode(v))
+            window.sort(key=lambda it: -float(vec_decode(it["vec"]) @ qvec))
+            lines = "\n".join(f"{it['id']} | {it['title']} | {clip(it['summary'], 240)}" for it in window[:15]) or "(nothing found in the window)"
+            try:
+                res = self.nim.chat("understand", "grade", P.GRADE_SYS,
+                                    P.GRADE_USER.format(made=p["made"][:10], confidence=p["confidence"], claim=p["claim"], items=lines),
+                                    max_tokens=300, temperature=0.1, meta={"confidence": p["confidence"], "ids": [it["id"] for it in window[:3]]})
+            except ValueError:
+                continue
+            out = str(res.get("outcome", "")).lower()
+            p["status"] = out if out in ("hit", "miss", "unclear") else "unclear"
+            p["evidence"] = [i for i in res.get("evidence") or [] if i in self.c.items][:5]
+            p["reason"] = clip(str(res.get("reason", "")), 300)
+            p["graded"] = iso()
+            print(f"prediction graded: {p['status']} ({p['confidence']:.0%}) {p['claim']!r}")
+
     # ── the loop ───────────────────────────────────────────────
     def run(self):
         new_items = []
@@ -351,6 +403,9 @@ class Engine:
                 print(f"  + [{it['topic']}] {it['title']}")
             if new_items:
                 self.embed_items(new_items)
+                ids, M = self.c.vectors(self.nim.models["embed"])
+                for it in new_items:
+                    it["novelty"] = round(1 - float((M @ vec_decode(it["vec"])).max()), 3) if len(ids) else 1.0
                 for it in new_items:
                     self.c.add_item(it)
                 self.connect(new_items)
@@ -359,6 +414,7 @@ class Engine:
             if self.reflection_due():
                 self.reflect()
             self.resolve()
+            self.grade()
         except BudgetExhausted as e:
             print(f"budget reached ({e}); saving what we have")
             for it in new_items:
@@ -371,6 +427,7 @@ class Engine:
             run = {"at": iso(), "added": len([i for i in new_items if i["id"] in self.c.items]), "calls": self.nim.calls, **self.stats}
             st["last_run"] = run
             st["history"] = (st.get("history") or [])[-89:] + [run]
+            self.learn(run)
             self.c.save()
             print(f"done: {run}")
 
@@ -388,6 +445,25 @@ def check_key_expiry(cfg):
               "update the NVIDIA_API_KEY secret, and set api_key.expires in config/seeds.yaml.")
     else:
         print(f"api key: {days} days until expiry ({exp})")
+
+
+def _learn(self, run):
+    """End-of-run learning. No API calls, so it runs even when the budget is spent."""
+    L, model = self.L, self.nim.models.get("embed")
+    L.compute_values()
+    L.update_arm_status()
+    rec = L.train_taste(model)
+    try:
+        L.atlas(model)
+    except Exception as e:  # the map is a nicety; never fail a run over it
+        print(f"atlas skipped: {e}")
+    snap = L.snapshot(run, self.picks)
+    L.save()
+    print(f"learn: taste auc={rec['auc']} vs triage {rec['triage_auc']} (n={rec['n']}), "
+          f"cross-topic {snap['cross_share']:.0%}, giant component {snap['giant_share']:.0%}")
+
+
+Engine.learn = _learn
 
 
 def main():

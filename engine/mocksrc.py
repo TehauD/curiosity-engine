@@ -9,8 +9,11 @@ def gather_mock(cfg, queries):
     out = []
     for qd in queries:
         rnd = random.Random(qd["q"] + str(random.random()))
+        # Some queries are "good": they surface coherent material that connects.
+        quality = random.Random(qd["q"]).random()
+        core = random.Random(qd["topic"]).sample(WORDS, 5)
         for k in range(4):
-            w = rnd.sample(WORDS, 3)
+            w = rnd.sample(core, 3) if rnd.random() < quality else rnd.sample(WORDS, 3)
             title = f"{w[0].title()} {w[1]} reveals hidden {w[2]} ({qd['q']})"
             out.append({
                 "url": f"https://example.org/{qd['topic']}/{'-'.join(w)}-{rnd.randint(0, 10**6)}",
@@ -18,6 +21,6 @@ def gather_mock(cfg, queries):
                 "text": f"Researchers studied {w[0]} and {w[1]} and found unexpected {w[2]} structure. " * 3,
                 "source": rnd.choice(["arXiv", "Hacker News", "Wikipedia"]),
                 "published": "2026-12-01",
-                "topic": qd["topic"], "query": qd["q"], "question": qd.get("question"),
+                "topic": qd["topic"], "query": qd["q"], "question": qd.get("question"), "arm": qd.get("arm"),
             })
     return out

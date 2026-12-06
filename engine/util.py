@@ -2,6 +2,7 @@ import base64
 import hashlib
 import html
 import json
+import os
 import re
 import time
 import unicodedata
@@ -16,7 +17,9 @@ _session.headers.update({"User-Agent": UA})
 
 
 def now():
-    return datetime.now(timezone.utc)
+    # CE_NOW lets tests simulate weeks of runs in seconds.
+    fake = os.environ.get("CE_NOW")
+    return datetime.fromisoformat(fake) if fake else datetime.now(timezone.utc)
 
 
 def iso(dt=None):

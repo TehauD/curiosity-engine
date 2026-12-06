@@ -86,15 +86,20 @@ Questions currently open (id | question | evidence count):
 Recently answered:
 {answered}
 
+How your search queries have performed (topic | query | searches | value per search, 0-1):
+{arms}
+
 Return JSON:
 {{
  "title": "a title for this reflection",
  "essay": "3-5 paragraphs separated by blank lines: emerging themes, the most surprising bridges between fields, tensions or contradictions, and what is still missing. Cite items as [id].",
  "themes": [{{"name": "short theme", "item_ids": ["id", "..."]}}],
  "questions": [{{"text": "a specific open question", "why": "one sentence", "queries": ["2-3 short search queries"]}}],
- "retire": ["ids of open questions that are no longer worth chasing"]
+ "retire": ["ids of open questions that are no longer worth chasing"],
+ "new_queries": {{"<topic id>": ["1-2 new search queries (2-6 words) likely to surface valuable, under-explored material, learning from which queries have paid off"]}},
+ "predictions": [{{"claim": "a specific, checkable prediction about what the engine will find in its sources within the time window", "confidence": 0.0-1.0, "days": 7-30}}]
 }}
-Propose at most {max_new} new questions, and do not repeat open ones."""
+Topic ids: {topic_ids}. Propose at most {max_new} new questions (do not repeat open ones), and at most 3 predictions with honest confidences."""
 
 RESOLVE_SYS = VOICE + (
     " You answer one open question using only the evidence provided, and you are honest "
@@ -114,3 +119,15 @@ Return JSON:
  "follow_ups": [{{"text": "a sharper follow-up question", "queries": ["1-2 search queries"]}}]
 }}
 Give at most 2 follow_ups."""
+
+GRADE_SYS = VOICE + (
+    " You grade a prediction the engine made earlier, strictly and fairly, using only the discoveries listed. "
+    "If the listed discoveries neither confirm nor refute it, the outcome is 'miss' unless the claim was only about absence."
+)
+
+GRADE_USER = """Prediction (made {made}, confidence {confidence}): {claim}
+
+Discoveries the engine made in the window:
+{items}
+
+Return JSON: {{"outcome": "hit | miss | unclear", "evidence": ["ids of discoveries that decide it"], "reason": "one sentence"}}"""
