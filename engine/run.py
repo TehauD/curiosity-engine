@@ -480,9 +480,13 @@ def main():
     if args.mock:
         nim = MockNIM(cfg)
     else:
-        key = os.environ.get("NVIDIA_API_KEY")
+        # Pasted secrets often carry a trailing newline or a "Bearer " prefix.
+        key = "".join((os.environ.get("NVIDIA_API_KEY") or "").split())
+        key = key[len("Bearer"):] if key.lower().startswith("bearer") else key
         if not key:
             sys.exit("NVIDIA_API_KEY is not set")
+        if not key.startswith("nvapi-"):
+            print("::warning::NVIDIA_API_KEY does not start with 'nvapi-'. Make sure the secret is the API key itself, not its key ID.")
         nim = NIM(cfg, key)
     check_key_expiry(cfg)
     models = nim.resolve_models()
