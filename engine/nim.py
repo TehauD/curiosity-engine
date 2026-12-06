@@ -28,19 +28,48 @@ class NIM:
         self.s.headers.update({"Authorization": f"Bearer {api_key}", "Accept": "application/json"})
 
     # ── model discovery ────────────────────────────────────────
+    # Name hints used when none of a role's preferred models is offered.
+    HINTS = {
+        "triage": ([], ["nano", "mini", "small", "-8b", "-7b", "-9b", "-4b", "-3b", "-12b", "-14b"]),
+        "understand": ([], ["70b", "72b", "49b", "super", "large", "maverick", "scout", "32b", "27b"]),
+        "reflect": ([], ["r1", "qwq", "thinking", "reason", "ultra", "super", "70b", "72b"]),
+        "embed": (["embed"], ["embedqa", "embed"]),
+    }
+    AVOID = ("vision", "vl", "guard", "safety", "reward", "coder", "code", "math", "audio", "parse", "rerank", "translate", "retriever")
+
     def resolve_models(self):
         r = self.s.get(f"{BASE}/models", timeout=30)
         r.raise_for_status()
-        available = {m["id"] for m in r.json().get("data", [])}
+        available = sorted(m["id"] for m in r.json().get("data", []))
+        self.available = available
         for role, prefs in self.cfg["models"].items():
             pick = next((m for m in prefs if m in available), None)
             if not pick:
-                raise RuntimeError(
-                    f"No model for role '{role}' is available to this key. "
-                    f"Tried: {prefs}. Edit config/seeds.yaml → models.{role}."
-                )
+                pick = self._fallback(role, available)
+                if pick:
+                    print(f"::warning::None of the preferred '{role}' models is offered; using {pick}. "
+                          f"Add a preference in config/seeds.yaml → models.{role} to choose.")
+            if not pick:
+                raise RuntimeError(f"No model for role '{role}' is available to this key. Tried: {prefs}. "
+                                   f"Offered: {', '.join(available[:80])}")
             self.models[role] = pick
         return self.models
+
+    def _fallback(self, role, available):
+        must, prefer = self.HINTS.get(role, ([], []))
+        def ok(m):
+            low = m.lower()
+            if role == "embed":
+                return "embed" in low and "rerank" not in low
+            if "embed" in low or any(a in low.split("/")[-1].replace("_", "-").split("-") for a in self.AVOID):
+                return False
+            return not must or any(x in low for x in must)
+        cands = [m for m in available if ok(m)]
+        for hint in prefer:
+            hit = [m for m in cands if hint in m.lower()]
+            if hit:
+                return sorted(hit, key=lambda m: (not m.startswith(("nvidia/", "meta/")), m))[0]
+        return cands[0] if cands else None
 
     # ── transport ──────────────────────────────────────────────
     def _throttle(self):

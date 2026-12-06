@@ -493,6 +493,9 @@ def main():
     for role, m in models.items():
         print(f"model {role:10} → {m}")
     if args.check:
+        print(f"\n{len(getattr(nim, 'available', []))} models offered to this key:")
+        for m in getattr(nim, "available", []):
+            print(f"  {m}")
         r = nim.chat("triage", "check", "Reply with JSON.", 'Return {"ok": true}', max_tokens=20)
         e = nim.embed(["hello world"])
         print(f"chat ok: {r}  embed dims: {len(e[0])}")
