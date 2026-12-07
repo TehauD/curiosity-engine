@@ -465,7 +465,10 @@ class Site:
         nodes, links = [], []
         for it in items:
             deg = sum(1 for l in it.get("links", []) if l["id"] in keep)
+            cl = self.item_cluster.get(it["id"])
             nodes.append({"id": it["id"], "k": "i", "t": it["title"], "g": topics.index(it["topic"]) if it["topic"] in topics else 0,
+                          "cl": next((i for i, c in enumerate(self.clusters) if c["id"] == cl), -1),
+                          "v": self.values.get(it["id"]), "nov": it.get("novelty"),
                           "tp": it["topic"], "d": it["date"], "deg": deg, "s": clip(it["summary"], 320), "w": clip(it.get("why_it_matters", ""), 220),
                           "src": it["source"], "u": self.url(it), "ev": (it.get("evidence") or {}).get("strength"), "au": self.authors(it, 2)})
             for l in it.get("links", []):
@@ -488,7 +491,12 @@ class Site:
                           "s": clip((q.get("answer") or {}).get("text", "") or q.get("why", ""), 320)})
             links += [{"source": i, "target": q["id"], "r": "evidence"} for i in q["evidence"] if i in keep]
         today = self.digests[0] if self.digests else None
+        themes = [{"id": c["id"], "label": c["label"], "size": c["size"], "concepts": c.get("concepts", [])[:4], "u": f"/clusters/{c['id']}/",
+                   "topics": c.get("topics", {}), "cohesion": c.get("cohesion"),
+                   "new": sum(1 for i in c.get("items", []) if i in self.items and self.items[i]["date"] >= (self.by_date[0]["date"] if self.by_date else "") )}
+                  for c in self.clusters]
         return {
+            "themes": themes, "insights": self.insights(keep), "persona": self.persona_state(),
             "topics": [{"id": t["id"], "name": t["name"], "u": f"/topics/{t['id']}/"} for t in self.topics],
             "relations": {k: {"label": v[0], "fam": v[1], "dash": v[2], "meaning": v[3]} for k, v in RELATIONS.items()},
             "nodes": nodes, "links": links, "stats": self.counts(),
@@ -497,6 +505,79 @@ class Site:
             "chasing": [q["id"] for q in self.questions if q["status"] == "open"][:6],
             "reflection": {"title": self.reflections[0]["title"], "u": f"/reflections/{self.reflections[0]['date']}/"} if self.reflections else None,
         }
+
+    @staticmethod
+    def config_persona():
+        """Until a run has recorded it, read the persona straight from the config (no YAML dependency needed)."""
+        try:
+            txt = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config", "seeds.yaml")).read()
+            m = re.search(r"^persona:\s*\n\s+name:\s*(.+)$", txt, re.M)
+            return {"name": m.group(1).strip()} if m else {}
+        except OSError:
+            return {}
+
+    def persona_state(self):
+        """What the engine is doing, said plainly and in its own name: computed from its records, no model calls."""
+        p = self.params.get("persona") or self.config_persona()
+        hist = (self.state.get("history") or [])[-4:]
+        recent = [it for it in self.by_date[:12]]
+        tot = lambda k: sum((r.get(k) or 0) for r in hist)
+        tensions = [(it, l) for it in recent for l in it.get("links", []) if l["relation"] == "contradicts" and not l.get("back")]
+        bridges = [(it, l) for it in recent for l in it.get("links", []) if not l.get("back") and l["id"] in self.items
+                   and self.items[l["id"]]["topic"] != it["topic"]]
+        answered = [q for q in self.questions if q.get("answered_at") and q["answered_at"] >= (hist[0].get("started") or "" if hist else "")]
+        if answered:
+            state, why = "Writing up an answer", f"{len(answered)} of my questions gathered enough evidence to answer."
+        elif tensions:
+            state, why = "Puzzling over a tension", f"{clip(tensions[0][0]['title'], 70)} pulls against something I'd read before."
+        elif tot("evidence_judged_yes") >= 2:
+            state, why = "Following a lead", f"{tot('evidence_judged_yes')} new pieces of evidence came in for my open questions."
+        elif bridges:
+            state, why = "Connecting fields", f"{clip(bridges[0][0]['title'], 70)} links to work in a different field."
+        elif hist and tot("added") <= len(hist):
+            state, why = "Searching", "Little new has passed my bar lately; I'm casting wider."
+        else:
+            state, why = "Reading", "Taking in new work and looking for what connects."
+        cur = sorted((q for q in self.questions if q["status"] == "open"), key=lambda q: (-len(q.get("evidence") or []), q.get("last_searched") or ""))
+        thought = next((d.get("thought") for d in self.digests if d.get("thought")), "")
+        note = next((r.get("self_note") for r in self.reflections if r.get("self_note")), "")
+        surprise = max(recent, key=lambda it: it.get("novelty") or 0, default=None)
+        return {"name": p.get("name") or "", "state": state, "why": why, "thought": thought, "note": note,
+                "question": cur[0]["id"] if cur else None, "surprise": surprise["id"] if surprise and surprise.get("novelty") else None,
+                "dropped": tot("links_dropped"), "against": sum(1 for q in self.questions for n in (q.get("evidence_notes") or {}).values() if n.get("stance") == "against")}
+
+    def insights(self, keep):
+        """Short observations about the shape of the corpus, each pointing at what it describes on the map."""
+        out, I = [], self.items
+        tname = {t["id"]: t["name"] for t in self.topics}
+        if self.clusters:
+            big = max(self.clusters, key=lambda c: c["size"])
+            top = max((big.get("topics") or {"?": 0}).items(), key=lambda kv: kv[1])[0]
+            out.append({"kind": "theme", "text": f"Largest line of thought: {big['label']} ({big['size']} discoveries, mostly {tname.get(top, top)}).", "focus": "theme:" + big["id"]})
+            mixed = [c for c in self.clusters if len(c.get("topics") or {}) >= 3]
+            if mixed:
+                m = max(mixed, key=lambda c: len(c["topics"]))
+                out.append({"kind": "theme", "text": f"Most cross-cutting theme: {m['label']}, drawing on {len(m['topics'])} topics.", "focus": "theme:" + m["id"]})
+        links = [(it, l) for it in I.values() for l in it.get("links", []) if not l.get("back") and l["id"] in I and it["id"] in keep and l["id"] in keep]
+        cross = [(it, l) for it, l in links if I[l["id"]]["topic"] != it["topic"]]
+        if cross:
+            it, l = max(cross, key=lambda x: x[1].get("score", 0))
+            out.append({"kind": "bridge", "text": f"{len(cross)} of my {len(links)} connections cross between topics. Strongest: {it['title']} ↔ {I[l['id']]['title']}.", "focus": it["id"]})
+        tension = [(it, l) for it, l in links if l["relation"] == "contradicts"]
+        if tension:
+            it, l = tension[-1]
+            out.append({"kind": "tension", "text": f"In tension: {it['title']} and {I[l['id']]['title']}. {l.get('note', '')}".strip(), "focus": it["id"]})
+        alone = [it for it in self.by_date if it["id"] in keep and not it.get("links")]
+        if alone:
+            out.append({"kind": "frontier", "text": f"{len(alone)} discoveries aren't connected to anything yet: frontier, or noise I haven't placed.", "focus": alone[0]["id"]})
+        need = (self.params.get("reflection") or {}).get("evidence_to_resolve", 3)
+        oq = sorted((q for q in self.questions if q["status"] == "open" and q.get("evidence")), key=lambda q: -len(q["evidence"]))
+        if oq:
+            out.append({"kind": "question", "text": f"Closest to an answer: {oq[0]['text']} ({len(oq[0]['evidence'])} of {need} pieces of evidence).", "focus": oq[0]["id"]})
+        nov = max((it for it in self.by_date[:20] if it["id"] in keep), key=lambda it: it.get("novelty") or 0, default=None)
+        if nov and nov.get("novelty"):
+            out.append({"kind": "novel", "text": f"Least like anything else I've read recently: {nov['title']}.", "focus": nov["id"]})
+        return out
 
     def mind(self):
         self.write("mind.json", jdump(self.mind_data()))
@@ -516,7 +597,11 @@ class Site:
     <div class="filters" id="filters"></div>
     <div class="timeline"><button id="play" title="Replay how the map grew">▶ Replay</button><input id="time" type="range" min="0" max="0" value="0" aria-label="Timeline"><span id="timeLabel"></span></div>
   </div>
-  <div class="maplegend glass" id="legend"></div>
+  <div class="maplegend glass">
+    <div class="lens"><label>Colour <select id="colorBy"><option value="topic">topic</option><option value="theme">theme</option><option value="age">age</option><option value="value">value</option><option value="ev">evidence</option></select></label>
+    <label>Arrange <select id="arrangeBy"><option value="topic">by topic</option><option value="theme">by theme</option></select></label></div>
+    <div id="legend"></div>
+  </div>
 </div>
 <noscript><p class="nojs">The map needs JavaScript. <a href="/today/">Read today's discoveries</a> or browse the <a href="/library/">library</a>.</p></noscript>"""
         self.page("index.html", "", body, active="/", body_class="mind",
@@ -526,7 +611,14 @@ class Site:
     def digest_head(self, d, h="h1"):
         return (f'<section class="pagehead"><div class="kicker accent">{nice_date(d["date"])}</div>'
                 f'<{h}>{E(d.get("headline") or "The day in discovery")}</{h}>'
-                f'<div class="prose lede">{self.paras(d.get("narrative", ""))}</div></section>')
+                f'<div class="prose lede">{self.paras(d.get("narrative", ""))}</div>{self.voice(d.get("thought"))}</section>')
+
+    def voice(self, text, label=""):
+        """A line in the engine's own voice, signed with its persona's name."""
+        if not text:
+            return ""
+        name = (self.params.get("persona") or self.config_persona()).get("name") or "The engine"
+        return f'<blockquote class="pthought">{E(label) + " " if label else ""}{E(text)}<cite>— {E(name)}</cite></blockquote>'
 
     def day_summary(self, items):
         if not items:
@@ -1076,12 +1168,13 @@ class Site:
             qs = "".join(f'<li><a href="/questions/#{q}">{E(self.qmap[q]["text"])}</a></li>' for q in r.get("questions", []) if q in self.qmap)
             preds = "".join(f'<li>{E(p.get("claim", ""))} <span class="muted small">({round((p.get("confidence") or 0) * 100)}% · due {nice_date(p.get("due", ""))})</span></li>'
                             for p in r.get("predictions", []) if isinstance(p, dict))
+            sn = self.voice(r.get("self_note"))
             nq = r.get("new_queries") or []
             nqh = ", ".join(E(a.split("|", 1)[-1] if isinstance(a, str) else str(a)) for a in nq)
             self.page(f"reflections/{r['date']}/index.html", r["title"],
                       f'<article class="wrap"><div class="pagehead"><div class="crumbs"><a href="/reflections/">Reflections</a></div><div class="kicker accent">{nice_date(r["date"])}</div><h1>{E(r["title"])}</h1>'
                       f'<p class="muted">Written {E(self.trigger_label(r.get("trigger")))}.{(" " + E(r["trigger"])) if r.get("trigger") and r["trigger"] not in ("scheduled", "first reflection") and not str(r["trigger"]).startswith("scheduled") else ""}</p></div>'
-                      f'<div class="prose">{self.paras(r.get("essay", ""))}</div>{f"<h2>Themes</h2>{themes}" if themes else ""}'
+                      f'<div class="prose">{self.paras(r.get("essay", ""))}</div>{f"<h2>From here on</h2>{sn}" if sn else ""}{f"<h2>Themes</h2>{themes}" if themes else ""}'
                       f'{f"<h2>New questions</h2><ul class=plain>{qs}</ul>" if qs else ""}{f"<h2>Predictions</h2><ul class=plain>{preds}</ul>" if preds else ""}'
                       f'{f"<h2>New search queries</h2><p>{nqh}</p>" if nqh else ""}'
                       f'<p class="muted small">Written by <code>{E(r.get("model", ""))}</code> over {r.get("items_considered", "?")} recent discoveries.</p></article>',
@@ -1605,10 +1698,16 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
         b, lk, rf, ln, src = P.get("budget") or {}, P.get("linking") or {}, P.get("reflection") or {}, P.get("learning") or {}, P.get("sources") or {}
         rw = ln.get("reward_weights") or {}
         mo = self.params.get("modes") or {}
+        pn = (P.get("persona") or self.config_persona()).get("name")
+        persona_line = (f"{pn} is the name this engine writes under. Its daily thoughts, notes to itself and the first-person observations on the map "
+                        "are generated by the same language models that read the papers, in the same calls (a persona costs no extra calls). "
+                        f"{pn} is not a person and has no experiences; the voice is a way of showing what the engine is attending to, what it doubts "
+                        "and what it has changed its mind about. The state shown on the map is computed from its records, not written by a model."
+                        ) if pn else "The engine writes in a neutral voice."
         um = Counter(it.get("understand_model") for it in self.items.values() if it.get("understand_model"))
         steps = [
             ("Plan", "", f"A contextual Thompson-sampling policy picks one query per topic plus {ln.get('exploit_slots', 1)} exploit slot(s). Open questions steer the search: {(mo.get('full') or {}).get('questions_per_run', b.get('questions_per_run', 3))} are searched in each full run and {(mo.get('light') or {}).get('questions_per_run', b.get('questions_per_run', 3))} in each light run, least recently searched first, and their candidates are read before general ones. A question searched {b.get('question_dormant_after', 8)} times without judged evidence rests."),
-            ("Gather", "", f"arXiv API ({(src.get('arxiv') or {}).get('per_query', 6)}/query, newest first), Hacker News via Algolia (≥{(src.get('hackernews') or {}).get('min_points', 20)} points, last 60 days), Wikipedia for questions, and topic RSS/Atom feeds. Every URL is deduplicated against everything seen."),
+            ("Gather", "", f"arXiv API ({(src.get('arxiv') or {}).get('per_query', 6)}/query, half by relevance and half newest, so searches stay on topic without missing new work), Hacker News via Algolia (≥{(src.get('hackernews') or {}).get('min_points', 20)} points, last 60 days), Wikipedia for questions, and topic RSS/Atom feeds. Every URL is deduplicated against everything seen."),
             ("Triage", "triage", f"A small model scores each candidate 0–10 for novelty × substance × relevance; ≥{b.get('triage_threshold', 6)} passes. Candidates it skips are asked about again; the strongest model then re-scores the shortlist near the bar, because a benchmark on live candidates showed fast models rank only moderately like it (rank correlation about 0.65). Survivors are embedded so the learned taste model can re-rank them once it beats chance."),
             ("Understand", "understand", f"A larger model reads the paper's full text where arXiv has an HTML version (up to {b.get('fulltext_chars', 14000):,} characters: results, limitations and methods first; related work and references dropped), otherwise the abstract, and writes a structured research note: research question, method, findings with numbers, evidence type and strength, limitations, novelty, concepts, techniques and fields. It is told to take findings from the results, not the abstract's claims. Older notes read from abstracts are re-read from full text, a few per run."),
             ("Embed", "embed", "Title, summary, significance and concepts are embedded as one vector per discovery."),
@@ -1647,6 +1746,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
         body = f"""<div class="split"><article>
 <div class="pagehead"><div class="kicker">Methods</div><h1>How this corpus is made</h1>
 <p class="lede">Everything here is produced by an automated pipeline that runs every four hours on GitHub Actions, reads open sources, and thinks with models served by NVIDIA. This page documents each step, its parameters, and its limits, so the corpus can be read critically.</p></div>
+<section id="voice"><h2>Voice</h2><p>{E(persona_line)}</p></section>
 <section id="pipeline"><h2>Pipeline</h2><div class="figure">{flow}</div><ol class="steps">{steps_html}</ol></section>
 <section id="models"><h2>Models</h2><p class="note">Current model per role. Each role lists fallbacks; a model that is unavailable or keeps failing is skipped automatically.</p>
 <div class="tw"><table><thead><tr><th>Role</th><th>Model</th></tr></thead><tbody>{models}</tbody></table></div>

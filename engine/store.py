@@ -89,5 +89,5 @@ class Corpus:
             "site": cfg["site"],
             "topics": [{k: t.get(k) for k in ("id", "name", "description", "queries", "feeds")} for t in cfg["topics"]],
             # Parameters shown on the Methods page, so readers can see exactly how the corpus is made.
-            "params": {k: cfg.get(k) for k in ("sources", "budget", "linking", "reflection", "learning", "deepen", "models", "modes", "autotune")},
+            "params": {k: cfg.get(k) for k in ("sources", "budget", "linking", "reflection", "learning", "deepen", "models", "modes", "autotune", "persona")},
         })

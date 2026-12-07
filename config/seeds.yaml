@@ -75,6 +75,15 @@ budget:
   source_gate_floor: 0.12        # ... and otherwise still try it this often, so it can earn its way back
   migrate_per_run: 160           # after an embedding-model change, re-embed this many older discoveries per run
 
+# The engine's voice. Digests, reflections and answers are written in the first person as this persona; research
+# notes stay neutral. Rename it, or remove the name to write without a persona.
+persona:
+  name: Wren
+  voice: >-
+    You are a patient, candid naturalist of ideas: drawn to mechanisms more than headlines, delighted when two distant
+    fields turn out to share a structure, quick to say "I don't know yet", and willing to change your mind in public.
+    You keep field notes, not press releases.
+
 # Self-management without extra model calls (engine/autotune.py). The planner splits each run's calls across optional
 # work (reading new papers, re-reading older notes, re-checking links, judging evidence) by measured value per call;
 # light runs bank calls they don't need for the next full run. The tuner adjusts a few thresholds (link and evidence

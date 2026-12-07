@@ -275,7 +275,8 @@ class MockNIM(NIM):
             return {"evidence": [{"p": j, "stance": rnd.choice(["for", "against", "partial"]), "note": "Mock: bears on the question."}
                                  for j in range(meta["n"]) if rnd.random() < 0.35]}
         if task == "digest":
-            return {"headline": "Mock day of discovery", "narrative": "First paragraph of the digest.\n\nSecond paragraph tying threads together."}
+            return {"headline": "Mock day of discovery", "narrative": "First paragraph of the digest.\n\nSecond paragraph tying threads together.",
+                    "thought": "I keep wondering whether the swarm results and the codec results share a structure."}
         if task == "reflect":
             ids = meta.get("ids", [])[:3]
             return {
@@ -287,6 +288,7 @@ class MockNIM(NIM):
                     {"text": "Why do scaling laws show up across domains?", "why": "Seen twice.", "queries": ["universal scaling laws"]},
                 ],
                 "retire": [],
+                "self_note": "I'll look harder for papers that test a claim rather than restate it.",
                 "new_queries": {t: [f"{rnd.choice(['hidden','emergent','universal','strange'])} {rnd.choice(['symmetry','scaling','resonance','networks'])}"] for t in meta.get("topics", [])[:2]},
                 "predictions": [{"claim": f"The engine will find evidence about {rnd.choice(['scaling','feedback','symmetry'])} #{rnd.randint(0, 10**6)}", "confidence": round(rnd.uniform(0.1, 0.95), 2), "days": 7} for _ in range(3)],
             }

@@ -50,17 +50,30 @@ def _arxiv_entry(e):
                       (e.findtext(f"{ATOM}published") or "")[:10], meta={k: v for k, v in meta.items() if v})
 
 
-def arxiv(query, n):
-    terms = [t for t in re.split(r"\s+", query.strip()) if t]
-    q = " AND ".join(f"all:{t}" for t in terms)
+def _arxiv_query(q, n, sort):
     r = http_get(
         "https://export.arxiv.org/api/query",
-        params={"search_query": q, "sortBy": "submittedDate", "sortOrder": "descending", "max_results": n},
+        params={"search_query": q, "sortBy": sort, "sortOrder": "descending", "max_results": n},
         timeout=40,
     )
     time.sleep(3)  # arXiv asks for 3s between requests
     root = ET.fromstring(r.content)
-    got = [c for url, c in map(_arxiv_entry, root.findall(f"{ATOM}entry")) if url]
+    return [c for url, c in map(_arxiv_entry, root.findall(f"{ATOM}entry")) if url]
+
+
+def arxiv(query, n):
+    """Half the results ranked by relevance (papers actually about the query, any age) and half by date (the newest
+    that match), merged without duplicates. Date order alone returns recent papers that merely mention the words."""
+    terms = [t for t in re.split(r"\s+", query.strip()) if t]
+    q = " AND ".join(f"all:{t}" for t in terms)
+    rel = _arxiv_query(q, max(1, (n + 1) // 2) + 2, "relevance")
+    new = _arxiv_query(q, max(1, n // 2) + 2, "submittedDate") if rel else []
+    got, seen = [], set()
+    for c in [x for pair in zip(rel, new) for x in pair] + rel[len(new):] + new[len(rel):]:
+        if c["url"] not in seen:
+            seen.add(c["url"])
+            got.append(c)
+    got = got[:n]
     if not got and len(terms) > 3:
         # Long, specific questions often match nothing when every word is required: keep the most distinctive words.
         key = sorted(terms, key=len, reverse=True)[:3]

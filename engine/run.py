@@ -790,7 +790,7 @@ class Engine:
                 if not l.get("back") and l["id"] in self.c.items:
                     links.append(f"- {it['title']} ↔ {self.c.items[l['id']]['title']} ({l['relation']}): {l['note']}")
         try:
-            res = self.nim.chat("understand", "digest", P.DIGEST_SYS,
+            res = self.nim.chat("understand", "digest", P.DIGEST_SYS + P.persona(self.cfg),
                                 P.DIGEST_USER.format(date=date, items=lines, links="\n".join(links[:12]) or "(none yet)"),
                                 max_tokens=3500, temperature=0.6)
         except ValueError as e:
@@ -802,6 +802,8 @@ class Engine:
             d["headline"] = clip(str(res.get("headline") or f"{len(items)} discoveries, mostly in {' and '.join(names.get(t, t) for t, _ in tops)}"), 120)
         if res.get("narrative") or not d["narrative"]:
             d["narrative"] = str(res.get("narrative") or "\n\n".join(f"{it['title']}. {clip(it['summary'], 220)}" for it in items[-4:])).strip()
+        if res.get("thought"):
+            d["thought"] = clip(str(res["thought"]).strip(), 300)
         d["updated"] = iso()
         self.c.save_digest(date, d)
 
@@ -861,7 +863,7 @@ class Engine:
         self.L.update_arm_status()
         arms = sorted((a for a in self.L.bandit["arms"].values() if a["pulls"]), key=lambda a: -a.get("value", 0))
         arms_txt = "\n".join(f"{a['topic']} | {a['query']} | {a['pulls']} | {a.get('value', 0):.2f}" for a in arms[:30]) or "(no data yet)"
-        res = self.nim.chat("reflect", "reflect", P.REFLECT_SYS,
+        res = self.nim.chat("reflect", "reflect", P.REFLECT_SYS + P.persona(self.cfg),
                             P.REFLECT_USER.format(items=items, links="\n".join(links[:25]) or "(none)", open_questions=openq,
                                                   answered=answered, arms=arms_txt, topic_ids=", ".join(self.topics), max_new=5,
                                                   dormant=dormant, graded=graded, trigger=getattr(self, "reflect_trigger", None) or "scheduled"),
@@ -894,6 +896,7 @@ class Engine:
         preds = self.L.add_predictions(res.get("predictions") if isinstance(res.get("predictions"), list) else [], f"reflection {date}")
         self.c.save_reflection(date, {"date": date, "title": str(res.get("title", "Reflection")), "essay": str(res.get("essay", "")).strip(),
                                       "trigger": getattr(self, "reflect_trigger", None) or "scheduled",
+                                      "self_note": clip(str(res.get("self_note") or "").strip(), 500),
                                       "themes": themes, "questions": created, "new_queries": new_arms, "predictions": preds, "model": self.nim.models["reflect"], "items_considered": len(recent)})
         self.c.state["last_reflection"] = iso()
         print(f"reflection: {len(created)} new questions, {len(themes)} themes, {len(new_arms)} new queries, {len(preds)} predictions")
@@ -909,7 +912,7 @@ class Engine:
         notes = q.get("evidence_notes") or {}
         lines = "\n".join(f"{it['id']} | {it['title']} | {(notes.get(it['id']) or {}).get('stance', '?')}: {(notes.get(it['id']) or {}).get('note', '')}"
                           f" | {it['summary']} | {'; '.join(it['key_claims'])}" for it in ev)
-        res = self.nim.chat("reflect", "resolve", P.RESOLVE_SYS, P.RESOLVE_USER.format(question=q["text"], evidence=lines),
+        res = self.nim.chat("reflect", "resolve", P.RESOLVE_SYS + P.persona(self.cfg), P.RESOLVE_USER.format(question=q["text"], evidence=lines),
                             max_tokens=4000, temperature=0.4)
         q["status"] = "answered" if str(res.get("status")).startswith("answered") else "explored"
         q["answered_at"] = iso()

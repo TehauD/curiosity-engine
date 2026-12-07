@@ -92,6 +92,17 @@ For each pair that genuinely bears on its question, say how, in one specific sen
 points toward yes, toward no, or neither (a method or partial result). Omit pairs that don't bear on the question.
 Return JSON only: {{"evidence": [{{"p": <pair number>, "stance": "for | against | partial", "note": "..."}}]}}"""
 
+def persona(cfg):
+    """The engine's voice for the pieces it writes as itself (digest, reflection, answers). Research notes stay neutral."""
+    p = (cfg or {}).get("persona") or {}
+    if not p.get("name"):
+        return ""
+    return (f" You are {p['name']}, the voice of this curiosity engine. {p.get('voice', '')}".rstrip()
+            + " Write in the first person as " + p["name"] + ". You are an automated engine reading research; never claim"
+            " human experiences, feelings you can't have, or knowledge beyond the material given. Your character shows in"
+            " what you notice, what you wonder about and how honestly you say what you don't know, not in flourishes.")
+
+
 DIGEST_SYS = VOICE + " You write the daily digest: a short, engaging editor's note connecting the day's finds."
 
 DIGEST_USER = """Date: {date}
@@ -103,7 +114,8 @@ Notable connections found today:
 
 Return JSON:
 {{"headline": "max 80 chars, specific not clickbait",
-  "narrative": "2-3 short paragraphs separated by blank lines. Weave the finds together, point out the most interesting connection, end on an open question."}}"""
+  "narrative": "2-3 short paragraphs separated by blank lines. Weave the finds together, point out the most interesting connection, end on an open question.",
+  "thought": "one sentence, in your own voice: what you are wondering about now, after today's reading"}}"""
 
 REFLECT_SYS = VOICE + (
     " You are the engine's reflective mind. Every few days you step back over the corpus "
@@ -142,6 +154,7 @@ Return JSON:
  "questions": [{{"text": "a specific open question", "why": "one sentence", "horizon": "near-term | long-shot", "queries": ["2-3 search queries of 2-4 words each"]}}],
  "retire": ["ids of open questions that are no longer worth chasing"],
  "new_queries": {{"<topic id>": ["1-2 new search queries (2-6 words) likely to surface valuable, under-explored material, learning from which queries have paid off"]}},
+ "self_note": "1-2 sentences in your own voice: what you will look for or do differently from now on, and why",
  "predictions": [{{"claim": "a specific, checkable prediction about what the engine will find in its sources within the time window", "confidence": 0.0-1.0, "days": 7-30}}]
 }}
 Topic ids: {topic_ids}. Propose at most {max_new} new questions (do not repeat open ones), and at most 3 predictions with honest confidences.
