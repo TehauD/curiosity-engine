@@ -50,6 +50,9 @@ sources:
   arxiv:      { enabled: true, per_query: 6 }
   hackernews: { enabled: true, per_query: 6, min_points: 20 }
   wikipedia:  { enabled: true, per_query: 2 }
+  openalex:   { enabled: true, per_query: 3, per_question: 4 }   # published, peer-reviewed papers (journal/conference)
+  semantic_scholar: { recommend: true, per_topic: 3, citations_per_run: 8, cite_after_days: 21 }
+  crossref:   { enabled: true }                                   # corrections, retractions, expressions of concern
   feeds:      { per_feed: 8 }
 
 # Your NVIDIA key's expiry date. From 14 days before, every run shows a

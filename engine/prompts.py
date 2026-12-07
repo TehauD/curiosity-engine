@@ -82,6 +82,8 @@ Return JSON only: {{"links": [{{"p": <pair number>, "relation": "...", "note": "
 JUDGE_SYS = VOICE + (
     " You decide whether research findings bear on open questions. A finding bears on a question only if it supplies"
     " evidence, a result, a counterexample or a method that would change the answer. Sharing vocabulary is not enough."
+    " Where later papers' citations of a discovery are quoted, weigh them: a finding that later work reports failing to"
+    " reproduce is weaker evidence, and a retracted paper is not evidence at all."
 )
 
 JUDGE_USER = """Pairs of an open question and a new discovery:

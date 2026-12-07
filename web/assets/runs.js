@@ -125,6 +125,8 @@
       ${kv("Re-embedded", r.migrated ? `${n(r.migrated)} older discoveries moved to the current embedding model` : "")}${kv("Connections", r.links != null || r.link_pairs ? `${n(r.links)} made from ${n(r.link_pairs)} pairs checked${r.links_dropped ? ` · ${n(r.links_dropped)} older one${r.links_dropped === 1 ? "" : "s"} dropped on re-check` : ""}` : "")}${kv("Questions resolved", r.resolved)}
       ${kv("Model calls", `${n(r.calls)} of ${r.cap ?? D.cap}${r.retries ? `, ${r.retries} retries` : ""}${r.budget_hit ? " (budget reached)" : ""}`)}
       ${kv("OpenAlex", r.authority_checked ? `${n(r.authority_found)} of ${r.authority_checked} matched` : "")}
+      ${kv("Corrections & retractions", r.notices_checked ? `${n(r.notices_found)} of ${r.notices_checked} published papers flagged (Crossref)` : "")}
+      ${kv("Cited by", r.citations_checked ? `checked who cites ${n(r.citations_checked)} discoveries (Semantic Scholar)` : "")}
       ${kv("Sources", r.sources ? Object.entries(r.sources).map(([k, v]) => `${esc(k)} ${v}`).join(" · ") : "")}${kv("Stages", stages)}
       ${kv("Models", r.models ? Object.entries(r.models).map(([k, v]) => `${esc(k)}: <code>${esc(v)}</code>`).join("<br>") : "")}</dl>
       ${skipped ? `<ul class="plain small">${skipped}</ul>` : ""}

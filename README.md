@@ -67,6 +67,10 @@ Light theme by default; dark and "follow system" are one click away (or press `t
 - **Methods** (`/methods/`): the pipeline, models, appraisal rubric, analysis methods, every parameter, the run log, and known limitations.
 - **Data** (`/data/`): the corpus as JSON, CSV, BibTeX, GraphML and per-item JSON, with a schema. Plus an Atom feed.
 
+## Sources and scrutiny
+
+Candidates come from arXiv (half by relevance, half newest), **OpenAlex** search for published journal and conference papers (question searches get the most), **Semantic Scholar** recommendations of papers like each topic's most valued discoveries, Hacker News, Wikipedia and topic feeds. After reading, the engine checks what it kept against the literature, with no model calls: **Crossref** notices (corrections, retractions, expressions of concern, including Retraction Watch) for published papers, and Semantic Scholar's record of who cites each discovery and why. A retracted paper stops counting as evidence. Semantic Scholar works without a key but rate-limits heavily; for more citation checks per run, request a free key and add it as the repository secret `SEMANTIC_SCHOLAR_API_KEY` (optional).
+
 ## Voice
 
 The engine writes under a name, **Wren**, set with `persona:` in `config/seeds.yaml` (change the name or the `voice` description, or remove the block for a neutral voice). Wren's daily thought, its note to itself after each reflection, and the first-person digests come from the same model calls the engine already makes, so the persona costs no extra calls or tokens. The state on the map ("Following a lead", "Puzzling over a tension") is computed from the engine's records, not written by a model. Methods says plainly that Wren is an automated engine, not a person.

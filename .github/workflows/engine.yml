@@ -45,6 +45,7 @@ jobs:
       - name: Turn the loop once
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          SEMANTIC_SCHOLAR_API_KEY: ${{ secrets.SEMANTIC_SCHOLAR_API_KEY }}  # optional: higher Semantic Scholar rate limits
           MAX_ITEMS: ${{ inputs.max_items }}   # passed as data, never pasted into the script
           MODE: ${{ inputs.mode }}
           SCHEDULE: ${{ github.event.schedule }}

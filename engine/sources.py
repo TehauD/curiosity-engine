@@ -1,8 +1,10 @@
 """Fetch candidate discoveries from open sources. All free, no keys required."""
+# OpenAlex search and Semantic Scholar recommendations live in scholarly.py.
 import re
 import time
 import xml.etree.ElementTree as ET
 
+from .scholarly import openalex_search
 from .util import clip, http_get, norm_url, strip_html
 
 ATOM = "{http://www.w3.org/2005/Atom}"
@@ -282,6 +284,10 @@ def gather(cfg, queries, mock=False, is_seen=None, allow=None, feeds=True):
         jobs = []
         if src["arxiv"].get("enabled"):
             jobs.append(("arxiv", lambda: arxiv(qd["q"], src["arxiv"]["per_query"])))
+        oa = src.get("openalex") or {}
+        if oa.get("enabled"):
+            k = oa.get("per_question", 4) if qd.get("question") else oa.get("per_query", 3)
+            jobs.append(("oalex", lambda k=k: openalex_search(qd["q"], k, is_seen)))
         if src["hackernews"].get("enabled") and allow("hn", qd["topic"]):
             jobs.append(("hn", lambda: hackernews(qd["q"], src["hackernews"]["per_query"], src["hackernews"].get("min_points", 30))))
         if src["wikipedia"].get("enabled") and qd.get("question") and allow("wiki", qd["topic"]):

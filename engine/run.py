@@ -21,14 +21,14 @@ from datetime import datetime
 import numpy as np
 import yaml
 
-from . import authority, prompts as P, runlog
+from . import authority, prompts as P, runlog, scholarly
 from .learn import Learner
 from .policy import Policy
 from .nim import NIM, BudgetExhausted, MockNIM
 from .autotune import Planner, Tuner
 from .sources import arxiv_fulltext, fetch_page_text, gather
 from .store import DATA, Corpus
-from .util import clip, iso, now, slugify, today, vec_decode, vec_encode
+from .util import clip, iso, now, read_json, slugify, today, vec_decode, vec_encode
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RELATIONS = {"extends", "supports", "contradicts", "applies", "analogy"}  # "context" (same topic) is no longer stored
@@ -240,9 +240,68 @@ class Engine:
                 continue
             seen_now.add(u)
             out.append(cand)
+        for cand in self.recommended():
+            if cand["url"] and cand["url"] not in seen_now and not self.c.is_seen(cand["url"]):
+                seen_now.add(cand["url"])
+                out.append(cand)
+        out = self.merge_versions(out)
         self.stats["candidates"] = len(out)
         self.sources = Counter(c.get("source") or "other" for c in out)
         return out
+
+    def merge_versions(self, cands):
+        """The same paper often arrives as an arXiv preprint and as its published version. Keep the published record
+        (venue, citations) and carry the arXiv id across, so its full text can still be read."""
+        key = lambda c: re.sub(r"[^a-z0-9]+", "", c["title"].lower())[:90]
+        rank = {"OpenAlex": 0, "Semantic Scholar": 1, "arXiv": 2}
+        best = {}
+        for c in cands:
+            k = key(c)
+            if k in best and len(k) > 20:
+                a, b = best[k], c
+                keep, drop = (a, b) if rank.get(a["source"], 3) <= rank.get(b["source"], 3) else (b, a)
+                ax = (drop.get("meta") or {}).get("arxiv_id")
+                if ax and not (keep.get("meta") or {}).get("arxiv_id"):
+                    keep.setdefault("meta", {})["arxiv_id"] = ax
+                if drop.get("question") and not keep.get("question"):
+                    keep.update({f: drop.get(f) for f in ("question", "topic", "query")})
+                self.c.mark_seen(drop["url"])
+                best[k] = keep
+                self.stats["merged_versions"] += 1
+            else:
+                best[k if len(k) > 20 else id(c)] = c
+        return list(best.values())
+
+    def known_values(self):
+        """Discovery values as of the last run (this run's are computed only at its end)."""
+        v = getattr(self.L, "values", None) or read_json(self.L._p("values.json"), {}) or {}
+        return {k: (x.get("value") if isinstance(x, dict) else x) or 0 for k, x in v.items()}
+
+    def recommended(self):
+        """Full runs ask Semantic Scholar for papers like each topic's most valued discoveries (no model calls)."""
+        s2 = self.cfg["sources"].get("semantic_scholar") or {}
+        if self.mode != "full" or not s2.get("recommend"):
+            return []
+        vals = self.known_values()
+        out = []
+        for tid, t in self.topics.items():
+            best = sorted((it for it in self.c.items.values() if it["topic"] == tid and vals.get(it["id"], 0) > 0 and scholarly.s2_id(it)),
+                          key=lambda it: -vals[it["id"]])[:5]
+            if len(best) < 2:
+                continue
+            try:
+                got = (self._mock_recs(tid, best) if self.mock else scholarly.recommendations(best, int(s2.get("per_topic", 3))))
+            except Exception as e:
+                print(f"  s2rec failed for {tid}: {e}")
+                continue
+            print(f"  s2rec {len(got):2}  ← like the best of {t['name']}")
+            out += [{**c, "topic": tid, "query": f"like the best of {t['name']}", "question": None, "job": "s2rec"} for c in got]
+        return out
+
+    def _mock_recs(self, tid, best):
+        return [{"url": f"https://example.org/s2/{tid}/{b['id']}-{k}", "title": f"Follow-up to {b['title'][:60]} ({k})", "source": "Semantic Scholar",
+                 "text": "A follow-up study extending these results with a larger sample. " * 3, "published": "2026-12-01",
+                 "meta": {"authors": ["G. Example"], "venue": "Mock Letters", "cited_by": 3}} for k, b in enumerate(best[:2])]
 
     # ── 3. triage (small model) ────────────────────────────────
     def prefilter(self, cands):
@@ -273,7 +332,11 @@ class Engine:
         return keep
 
     def _score_chunk(self, chunk, t, qline, role="triage"):
-        lines = "\n".join(f"[{k}] ({x['source']}) {x['title']} - {clip(x['text'], 350)}" for k, x in enumerate(chunk))
+        def tag(x):
+            m = x.get("meta") or {}
+            v = f", published in {m['venue']}" if m.get("venue") else ""
+            return f"{x['source']}{v}{', cited ' + str(m['cited_by']) + 'x' if m.get('cited_by') else ''}"
+        lines = "\n".join(f"[{k}] ({tag(x)}) {x['title']} - {clip(x['text'], 350)}" for k, x in enumerate(chunk))
         try:
             res = self.nim.chat(
                 role, "triage", P.TRIAGE_SYS,
@@ -391,10 +454,12 @@ class Engine:
     def _read(self, cand, topic_hint):
         """Ask the understand model for a structured research note on one source."""
         text, depth = cand["text"], "abstract" if cand["source"] == "arXiv" else "summary"
-        full = "" if self.mock or cand["source"] != "arXiv" else arxiv_fulltext(cand["url"], int(self.b.get("fulltext_chars", 14000)))
+        ax = (cand.get("meta") or {}).get("arxiv_id")
+        ax_url = cand["url"] if cand["source"] == "arXiv" else (f"https://arxiv.org/abs/{ax}" if ax else None)
+        full = "" if self.mock or not ax_url else arxiv_fulltext(ax_url, int(self.b.get("fulltext_chars", 14000)))
         if full:
             text, depth = f"ABSTRACT\n{cand['text']}\n\nFULL TEXT (selected sections)\n{full}", "full text"
-        elif not self.mock and len(text) < 500 and cand["source"] not in ("arXiv", "Wikipedia"):
+        elif not self.mock and len(text) < 500 and cand["source"] not in ("arXiv", "Wikipedia", "OpenAlex", "Semantic Scholar"):
             page = fetch_page_text(cand["url"])
             if page:
                 text, depth = (text + "\n\n" + page).strip(), "page"
@@ -413,6 +478,8 @@ class Engine:
             biblio += f"Comment: {m['comment']}\n"
         if m.get("journal_ref"):
             biblio += f"Published in: {m['journal_ref']}\n"
+        elif m.get("venue"):
+            biblio += f"Published in: {m['venue']}{' (' + str(m['year']) + ')' if m.get('year') else ''}\n"
         res = self.nim.chat(
             "understand", "understand", P.UNDERSTAND_SYS,
             P.UNDERSTAND_USER.format(topic=topic_line, source=cand["source"], title=cand["title"], biblio=biblio, depth=depth,
@@ -470,7 +537,8 @@ class Engine:
         iid = Corpus.item_id(cand["url"])
         title = clip(str(res.get("title") or cand["title"]), 120)
         topic = res.get("topic") if res.get("topic") in self.topics else (cand.get("topic") if cand.get("topic") in self.topics else list(self.topics)[0])
-        meta = cand.get("meta") or {}
+        meta = dict(cand.get("meta") or {})
+        found_auth = meta.pop("authority", None)
         it = {
             "id": iid,
             "slug": f"{slugify(title, 50)}-{iid[:6]}",
@@ -498,6 +566,10 @@ class Engine:
             "links": [],
             "answers": [],
         }
+        if found_auth:
+            it["authority"] = found_auth
+        if cand.get("job") in ("oalex", "s2rec"):
+            it["found_via"]["service"] = {"oalex": "OpenAlex search", "s2rec": "Semantic Scholar recommendations"}[cand["job"]]
         it.update(self._research_fields(res))
         return it
 
@@ -508,7 +580,7 @@ class Engine:
         weak = set(self.cfg["models"].get("triage") or [])
         shallow = lambda it: ((it.get("source") == "arXiv" and it.get("read_depth") != "full text" and not it.get("fulltext_tried"))
                               or (it.get("understand_model") in weak and not it.get("reread_strong")))
-        vals = getattr(self.L, "values", {}) or {}
+        vals = self.known_values()
         return sorted((it for it in self.c.items.values() if it.get("schema", 1) < 2 or shallow(it)),
                       key=lambda it: (it.get("schema", 1) >= 2, -vals.get(it["id"], 0), it["added"]))
 
@@ -732,6 +804,16 @@ class Engine:
                         cands.append(it["id"])
         self.judge_evidence()
 
+    @staticmethod
+    def _cited_line(it):
+        """What later papers said when citing this one for its results (from Semantic Scholar), for the judge to weigh."""
+        c = it.get("cited") or {}
+        notes = [n for n in c.get("notable") or [] if n.get("context")][:2]
+        status = " This paper has been RETRACTED." if it.get("retracted") else ""
+        if not notes:
+            return status
+        return status + " Later work citing it: " + " | ".join(f'{n["title"][:80]} ({n.get("year") or "?"}): "{clip(n["context"], 200)}"' for n in notes)
+
     def judge_evidence(self):
         """Similarity only proposes evidence; the model decides whether a discovery really bears on a question."""
         pairs = [(q, iid) for q in self.c.open_questions() for iid in q.get("candidates", []) if iid in self.c.items]
@@ -741,6 +823,7 @@ class Engine:
             batch = pairs[b : b + 12]
             text = "\n\n".join(f"[{i}] QUESTION: {q['text']}\n    DISCOVERY: {self.c.items[iid]['title']}: {clip(self.c.items[iid]['summary'], 300)}"
                                  f"{' Findings: ' + '; '.join(self.c.items[iid].get('findings', [])[:3]) if self.c.items[iid].get('findings') else ''}"
+                                 f"{self._cited_line(self.c.items[iid])}"
                                  for i, (q, iid) in enumerate(batch))
             try:
                 res = self.nim.chat("understand", "judge", P.JUDGE_SYS, P.JUDGE_USER.format(pairs=text),
@@ -967,6 +1050,74 @@ class Engine:
             print(f"authority: checked {looked} papers in OpenAlex, {found} found")
         self.stats["authority_checked"], self.stats["authority_found"] = looked, found
 
+    def scrutiny(self):
+        """How the wider literature treats what the engine has kept, without model calls: Crossref notices (corrections,
+        retractions, expressions of concern) for published papers, and Semantic Scholar's record of who cites each
+        discovery and why. A retracted paper stops counting as evidence for any question."""
+        src = self.cfg["sources"]
+        if (src.get("crossref") or {}).get("enabled", True):
+            due = {}
+            for it in self.c.items.values():
+                d = scholarly.published_doi(it)
+                if d and authority._age_days((it.get("notices") or {}).get("checked")) >= 30:
+                    due[d] = it
+            if due:
+                try:
+                    found = {d: [] for d in due} if self.mock else scholarly.crossref_updates(sorted(due))
+                except Exception as e:
+                    print(f"  crossref failed: {e}")
+                    found = {}
+                flagged = 0
+                for d, notes in found.items():
+                    it = due[d]
+                    it["notices"] = {"checked": today(), "source": "Crossref", "items": notes}
+                    self.c.touch(it["id"])
+                    if notes:
+                        flagged += 1
+                        print(f"  notice: {', '.join(n['label'] for n in notes)} for {it['title'][:60]!r}")
+                    if any(n.get("type") == "retraction" for n in notes):
+                        self.retract(it)
+                self.stats["notices_checked"], self.stats["notices_found"] = len(found), flagged
+                print(f"crossref: checked {len(found)} published papers for notices, {flagged} flagged")
+        s2 = src.get("semantic_scholar") or {}
+        n = int(s2.get("citations_per_run", 8))
+        if n <= 0:
+            return
+        age = int(s2.get("cite_after_days", 21))
+        todo = sorted((it for it in self.c.items.values() if scholarly.s2_id(it) and authority._age_days(it.get("published") or it["date"]) >= age
+                       and authority._age_days((it.get("cited") or {}).get("checked")) >= 30),
+                      key=lambda it: ((it.get("cited") or {}).get("checked") or "", -len(it.get("answers") or [])))[:n]
+        got = 0
+        for it in todo:
+            try:
+                rec = ({"found": True, "checked": today(), "source": "Semantic Scholar", "n": 2, "influential": 1,
+                        "intents": {"background": 1, "methodology": 0, "result": 1},
+                        "notable": [{"title": "A mock replication", "year": 2026, "url": "https://example.org/rep", "influential": True,
+                                     "intents": ["result"], "context": "consistent with the results of the earlier study"}]}
+                       if self.mock else scholarly.citation_context(it))
+            except Exception as e:
+                print(f"  citations: stopping ({e})")
+                break
+            if rec:
+                it["cited"] = rec
+                self.c.touch(it["id"])
+                got += 1
+        self.stats["citations_checked"] = got
+        if got:
+            print(f"citations: checked who cites {got} discoveries (Semantic Scholar)")
+
+    def retract(self, it):
+        it["retracted"] = True
+        for q in self.c.questions:
+            if it["id"] in q.get("evidence", []):
+                q["evidence"].remove(it["id"])
+                q.setdefault("rejected", []).append(it["id"])
+                q.setdefault("evidence_notes", {})[it["id"]] = {"stance": "withdrawn", "note": "The paper was retracted."}
+                print(f"  withdrawn as evidence (retracted): {it['title'][:60]!r} from {q['text'][:60]!r}")
+        if it["id"] in self.c.items:
+            it["answers"] = []
+            self.c.touch(it["id"])
+
     def _stage(self, name, fn, *args):
         """Later stages are optional: one bad model reply must not lose the run's discoveries."""
         try:
@@ -1040,6 +1191,7 @@ class Engine:
             with self.spend("deepen"):
                 self._stage("deepen", self.deepen)
             self._stage("authority", self.authority)
+            self._stage("scrutiny", self.scrutiny)
             self._stage("resolve", self.resolve)
             self._stage("grade", self.grade)
             if self.reflection_due():  # after resolve/grade, so what just happened can prompt a reflection now

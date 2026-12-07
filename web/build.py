@@ -275,6 +275,8 @@ class Site:
     @staticmethod
     def auth(it):
         a = it.get("authority") or {}
+        if it.get("retracted"):  # a Crossref retraction notice counts even where OpenAlex has not caught up
+            return {**a, "found": True, "retracted": True, "status": "retracted"}
         return a if a.get("found") else None
 
     def status_badge(self, it, short=False):
@@ -287,6 +289,43 @@ class Site:
             v = a.get("venue") or "a journal or conference"
             return f'<span class="badge st pub" title="Published in {E(v)}">Published{"" if short else " · " + E(clip(v, 40))}</span>'
         return '<span class="badge st pre" title="Not yet found in a journal or conference">Preprint</span>'
+
+    @staticmethod
+    def notices_html(it):
+        """Corrections, retractions and expressions of concern recorded in Crossref."""
+        n = it.get("notices") or {}
+        if not n.get("checked"):
+            return ""
+        items = n.get("items") or []
+        if not items:
+            return f'<p class="muted small">No corrections, retractions or expressions of concern in Crossref (checked {nice_date(n["checked"])}).</p>'
+        rows = "".join(f'<li><b>{E(x.get("label") or x.get("type") or "Notice")}</b>{" · " + nice_date(x["date"]) if x.get("date") else ""} · '
+                       f'<a href="{E(safe_url(x.get("notice")) or "#")}" rel="external nofollow noopener">read the notice</a>'
+                       f'{" <span class=muted>(Retraction Watch)</span>" if x.get("source") == "retraction-watch" else ""}</li>' for x in items)
+        return f'<div class="callout{" warn" if any(x.get("type") in ("retraction", "expression_of_concern") for x in items) else ""}"><b>Notices on this paper</b><ul class="plain">{rows}</ul></div>'
+
+    @staticmethod
+    def cited_html(it):
+        """Who cites this discovery and why, from Semantic Scholar."""
+        c = it.get("cited") or {}
+        if not c.get("found"):
+            return ""
+        n, inf, I = c.get("n", 0), c.get("influential", 0), c.get("intents") or {}
+        if not n:
+            return f'<p class="muted">No citing papers recorded in Semantic Scholar yet (checked {nice_date(c["checked"])}).</p>'
+        why = ", ".join(f"{v} for its {k if k != 'methodology' else 'method'}{'s' if k == 'result' else ''}" for k, v in I.items() if v)
+        h = (f'<p>{n:,}{"+" if c.get("capped") else ""} citing paper{"s" if n != 1 else ""} in Semantic Scholar, {inf} of them influential'
+             f'{" (cited " + why + ")" if why else ""}. <span class="muted">Checked {nice_date(c["checked"])}.</span></p>')
+        notes = c.get("notable") or []
+        def row(x):
+            quote = f'<blockquote>{E(x["context"])}</blockquote>' if x.get("context") else ""
+            tags = (" · influential" if x.get("influential") else "") + (" · cites its results" if "result" in (x.get("intents") or []) else "")
+            return (f'<li><a href="{E(safe_url(x.get("url")) or "#")}" rel="external nofollow noopener">{E(x["title"])}</a>'
+                    f' <span class="muted small">{x.get("year") or ""}{tags}</span>{quote}</li>')
+        if notes:
+            h += '<ul class="cites">' + "".join(row(x) for x in notes) + "</ul>"
+        h += '<p class="muted small">Why a paper is cited (background, method, result) and whether a citation is influential are classified by Semantic Scholar, not by this engine.</p>'
+        return h
 
     @staticmethod
     def pct_text(a):
@@ -309,8 +348,8 @@ class Site:
             return ""
         h = ""
         if a.get("retracted"):
-            h += ('<div class="callout warn"><b>This paper is flagged as retracted.</b> OpenAlex marks it retracted '
-                  '(from Retraction Watch data). Treat its findings as unreliable.</div>')
+            h += ('<div class="callout warn"><b>This paper is flagged as retracted</b> (Retraction Watch data, via OpenAlex or Crossref). '
+                  'Treat its findings as unreliable; it no longer counts as evidence for any question.</div>')
         if a.get("status") == "published":
             vt = {"journal": "journal", "conference": "conference", "book series": "book series"}.get(a.get("venue_type"), "venue")
             pdoi = safe_url(a.get("published_doi"))
@@ -830,9 +869,12 @@ class Site:
             if it.get("limitations"):
                 h += f'<p><b>Limitations</b></p><ul class="plain">{li(it["limitations"])}</ul>'
             sec.append(("appraisal", "Appraisal", h))
-        stand = self.standing(it)
+        stand = self.standing(it) + self.notices_html(it)
         if stand:
             sec.append(("standing", "Publication & standing", stand))
+        cited = self.cited_html(it)
+        if cited:
+            sec.append(("cited", "How later work cites it", cited))
         if it.get("key_claims"):
             sec.append(("claims", "Key claims", f'<ul class="plain">{li(it["key_claims"])}</ul>'))
         if it.get("abstract"):
@@ -858,6 +900,8 @@ class Site:
             tagbits += f'<p><span class="small muted">Fields</span><br>{tags(it["fields"], "")}</p>'
         if tagbits:
             sec.append(("tags", "Concepts & fields", f'<div class="tags">{tagbits}</div>'))
+        if via.get("service"):
+            via_txt += f' <span class="muted">via {E(via["service"])}</span>'
         prov = [("Found by", via_txt), ("Source", E(it["source"])), ("Added", tm(it["added"], "datetime"))]
         if it.get("triage_score") is not None:
             prov.append(("Triage score", f'{it["triage_score"]:.0f}/10{" · " + E(it["triage_reason"]) if it.get("triage_reason") else ""}'))
@@ -1588,7 +1632,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
         hist = self.state.get("history") or []
         keep = ("at", "mode", "cap", "alloc", "spent", "value", "tuning", "banked", "bank_used", "triage_rescored", "triage_flipped", "triage_unscored", "evidence_judged_yes", "evidence_judged_no",
                 "links_dropped", "read_full_text", "read_abstract", "question_searches", "questions_dormant", "migrated", "dup_corpus", "dup_batch", "gated_on", "gated_off", "link_pairs", "started", "secs", "trigger", "gh_url", "added", "candidates", "passed_triage", "links", "calls", "retries",
-                "budget_hit", "resolved", "authority_checked", "authority_found", "read_failed", "corpus", "stages", "skipped", "sources", "models")
+                "budget_hit", "resolved", "authority_checked", "authority_found", "notices_checked", "notices_found", "citations_checked", "read_failed", "corpus", "stages", "skipped", "sources", "models")
         runs = [{k: r.get(k) for k in keep if r.get(k) not in (None, {}, "")} for r in hist]
         for r in runs:
             if r.get("gh_url") and not safe_url(r["gh_url"]).startswith("https://github.com/"):
@@ -1707,7 +1751,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
         um = Counter(it.get("understand_model") for it in self.items.values() if it.get("understand_model"))
         steps = [
             ("Plan", "", f"A contextual Thompson-sampling policy picks one query per topic plus {ln.get('exploit_slots', 1)} exploit slot(s). Open questions steer the search: {(mo.get('full') or {}).get('questions_per_run', b.get('questions_per_run', 3))} are searched in each full run and {(mo.get('light') or {}).get('questions_per_run', b.get('questions_per_run', 3))} in each light run, least recently searched first, and their candidates are read before general ones. A question searched {b.get('question_dormant_after', 8)} times without judged evidence rests."),
-            ("Gather", "", f"arXiv API ({(src.get('arxiv') or {}).get('per_query', 6)}/query, half by relevance and half newest, so searches stay on topic without missing new work), Hacker News via Algolia (≥{(src.get('hackernews') or {}).get('min_points', 20)} points, last 60 days), Wikipedia for questions, and topic RSS/Atom feeds. Every URL is deduplicated against everything seen."),
+            ("Gather", "", f"arXiv API ({(src.get('arxiv') or {}).get('per_query', 6)}/query, half by relevance and half newest, so searches stay on topic without missing new work), OpenAlex search for published journal and conference papers from the last six years ({(src.get('openalex') or {}).get('per_question', 4)} per question search, {(src.get('openalex') or {}).get('per_query', 3)} per topic search), Semantic Scholar recommendations of papers like each topic's most valued discoveries (full runs), Hacker News via Algolia (≥{(src.get('hackernews') or {}).get('min_points', 20)} points, last 60 days), Wikipedia for questions, and topic RSS/Atom feeds. Every URL is deduplicated against everything seen."),
             ("Triage", "triage", f"A small model scores each candidate 0–10 for novelty × substance × relevance; ≥{b.get('triage_threshold', 6)} passes. Candidates it skips are asked about again; the strongest model then re-scores the shortlist near the bar, because a benchmark on live candidates showed fast models rank only moderately like it (rank correlation about 0.65). Survivors are embedded so the learned taste model can re-rank them once it beats chance."),
             ("Understand", "understand", f"A larger model reads the paper's full text where arXiv has an HTML version (up to {b.get('fulltext_chars', 14000):,} characters: results, limitations and methods first; related work and references dropped), otherwise the abstract, and writes a structured research note: research question, method, findings with numbers, evidence type and strength, limitations, novelty, concepts, techniques and fields. It is told to take findings from the results, not the abstract's claims. Older notes read from abstracts are re-read from full text, a few per run."),
             ("Embed", "embed", "Title, summary, significance and concepts are embedded as one vector per discovery."),
@@ -1751,6 +1795,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <section id="models"><h2>Models</h2><p class="note">Current model per role. Each role lists fallbacks; a model that is unavailable or keeps failing is skipped automatically.</p>
 <div class="tw"><table><thead><tr><th>Role</th><th>Model</th></tr></thead><tbody>{models}</tbody></table></div>
 {f'<h3>Notes written per model</h3><div class="tw"><table><thead><tr><th>Model</th><th class="n">Discoveries</th></tr></thead><tbody>{um_rows}</tbody></table></div>' if um_rows else ''}</section>
+<section id="scrutiny"><h2>Checking against the literature</h2><p>No model calls are involved. Every month each published paper's DOI is checked in Crossref for corrections, retractions and expressions of concern, including the Retraction Watch database. A retracted paper is flagged on its page and stops counting as evidence for any question. Once a discovery is three weeks old, Semantic Scholar is asked who cites it, why (background, method or result), whether the citation is influential, and the sentence it appears in. The sentences from papers citing it for its results are shown on its page and given to the model when it judges whether the discovery bears on a question, so evidence rests partly on what other researchers wrote about it.</p></section>
 <section id="appraisal"><h2>Appraisal</h2><p>Each discovery's evidence is graded by the reading model from what the source text shows. Most sources are read from their abstract, so grades are conservative and provisional.</p>
 <div class="tw"><table><thead><tr><th>Strength</th><th>Meaning</th></tr></thead><tbody>{rub}</tbody></table></div>
 <p>Novelty is judged on a four-step scale (incremental, notable, significant, landmark) with a one-line rationale. Separately, the engine measures <em>distance from the corpus</em>: one minus the similarity to the nearest earlier discovery.</p></section>
