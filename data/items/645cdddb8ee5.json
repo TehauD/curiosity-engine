@@ -39,68 +39,68 @@
  "understand_model": "nvidia/nemotron-3-ultra-550b-a55b",
  "links": [
   {
-   "id": "245076ee5b2e",
+   "id": "7e6e50f0152a",
    "relation": "analogy",
-   "note": "...",
-   "score": 0.33
+   "note": "This proposal for physics-regularized world models in terraforming mirrors emergent world models in maze navigation.",
+   "score": 0.387
   }
  ],
  "answers": [],
  "schema": 2,
- "summary": "This position paper argues that physics-regularized recurrent state-space world models are the most promising approach for simulating Mars terraforming, a long-horizon control problem requiring century-scale atmospheric predictions conditioned on interventions. The authors contend that data-driven climate emulators lack action-conditioning, while physics-based general circulation models are too computationally expensive for policy search. They propose that recurrent state-space architectures with physics constraints outperform transformer-based alternatives by providing native uncertainty quantification, stability with sparse non-terrestrial data, and physical consistency at each simulation step. The paper introduces a concrete architecture combining JEPA-inspired latent encoding, universal differential equation constraints, and a Dreamer-lineage planning head, along with MarsWorld, an open benchmark for intervention-conditioned planetary world models.",
- "why_it_matters": "If valid, this approach could enable systematic search for effective terraforming policies by making long-horizon planetary simulation tractable for reinforcement learning. It matters to planetary scientists, climate modelers, and AI researchers working on long-horizon control problems where physical consistency and uncertainty quantification are critical. A successful framework would shift terraforming from speculative discussion to quantitative policy optimization.",
- "research_question": "What modeling architecture best supports action-conditioned, long-horizon simulation of planetary climate responses to terraforming interventions?",
- "method": "The work is a position paper that reviews existing approaches (data-driven climate emulators, physics-based GCMs, transformer-based world models, recurrent state-space models) and argues for a specific architecture. It proposes a concrete design combining JEPA-inspired latent encoding, universal differential equation constraints, and a Dreamer-lineage planning head, and introduces MarsWorld as a benchmark proposal for evaluating intervention-conditioned planetary world models.",
+ "summary": "This position paper argues that recurrent state-space world models with physics constraints are the most promising approach for simulating Mars terraforming over century timescales. The authors identify a gap: physics-based Mars GCMs are too expensive for policy search, Earth climate emulators lack action-conditioning and Martian physics, and existing world models lack physical accuracy or long-horizon stability. They propose a four-stage architecture combining JEPA-inspired encoding, universal differential equation constraints, RSSM latent dynamics, and a Dreamer-lineage RL planning head, plus an open benchmark called MarsWorld for intervention-conditioned evaluation.",
+ "why_it_matters": "Mars terraforming requires predicting atmospheric responses to interventions over centuries, which current tools cannot do efficiently. If successful, this framework would enable computational policy search for planetary engineering, a prerequisite for any serious long-term human expansion beyond Earth. It also creates a new ML benchmark stressing out-of-distribution generalization under extreme covariate shift.",
+ "research_question": "What modeling framework can simultaneously satisfy Martian physical accuracy, computational tractability for policy search, action-conditioned rollouts, century-scale stability, and trainability on sparse non-terrestrial data?",
+ "method": "The paper proposes a four-stage architecture: (1) data ingestion using EMARS/OpenMARS reanalysis (Mars Years 24-33) augmented with synthetic MCD v6.1 rollouts; (2) a physics-informed encoder with PINN hard constraints and UDE residuals mapping atmospheric fields to latent space; (3) an RSSM latent dynamics core with discrete categorical latents for long-horizon stability; (4) a Dreamer-style actor-critic RL head for intervention planning. MarsWorld benchmark specifies decade-scale prediction tasks under three intervention families, evaluated against held-out MarsWRF and NASA Ames MGCM trajectories.",
  "findings": [
-  "Data-driven climate emulators lack action-conditioning needed for intervention planning.",
-  "Physics-based general circulation models are too computationally expensive for policy search over century timescales.",
-  "Recurrent state-space models with physics constraints provide native uncertainty quantification through stochastic-deterministic decomposition.",
-  "Recurrent state-space models remain stable under sparse non-terrestrial training data, unlike transformer-based alternatives.",
-  "Recurrent state-space models enforce physical consistency at each rollout step."
+  "Three Mars GCMs (MarsWRF, LMD PCM, NASA Ames MGCM) dominate simulation but are too expensive for policy search and lack action-conditioning.",
+  "Earth ML climate models (NeuralGCM, Aurora, DLESyM, ACE2) achieve tractable rollouts but fail Martian physical accuracy and action-conditioning.",
+  "Existing world models (DreamerV3, Genie 2/3) lack physical accuracy and century-scale stability; Mars-specific ML (MarsGen) lacks action-conditioning; PINNs/UDEs lack tractability and action-conditioning.",
+  "The proposed architecture aims to satisfy all five requirements simultaneously: physical accuracy, tractability, action-conditioning, century-scale stability, and sparse-data trainability.",
+  "MarsWorld benchmark defines intervention fidelity (per-variable normalized RMSE at 1, 5, 10 Mars years), physical consistency (hydrostatic balance violation <1%, mass conservation), and two other metrics evaluated on held-out GCM trajectories."
  ],
  "evidence": {
-  "type": "opinion",
+  "type": "theory",
   "strength": "preliminary",
-  "rationale": "The paper presents a theoretical argument and architecture proposal without empirical validation; claims are supported by reasoning about model properties rather than experimental results."
+  "rationale": "This is a position paper proposing an architecture and benchmark; no experiments or simulations have been run yet, so evidence is theoretical and based on survey of existing literature gaps."
  },
  "limitations": [
-  "No empirical evaluation of the proposed architecture or benchmark exists yet.",
-  "The argument relies on assumed properties of recurrent state-space models that may not hold in the specific Mars terraforming context.",
-  "MarsWorld benchmark is only a proposal, not an implemented dataset or evaluation suite."
+  "Simulator leakage risk: pre-training on MCD v6.1 and evaluation on MarsWRF/LMD PCM may measure interpolation between simulator modes rather than genuine dynamics learning.",
+  "No empirical validation yet; the architecture and benchmark are proposals without implementation or results.",
+  "Mars observational record (EMARS/OpenMARS) spans only ~10 Mars years, far sparser than Earth's ERA5, creating fundamental data limitations."
  ],
  "novelty_level": "notable",
- "novelty_rationale": "The paper synthesizes world model architectures with planetary science in a novel way and proposes a concrete benchmark, but the core architectural components (JEPA, Dreamer, universal differential equations) are existing ideas applied to a new domain.",
+ "novelty_rationale": "First to frame Mars terraforming as a world model problem with explicit requirements, propose a unified architecture addressing all five criteria, and specify a concrete intervention-conditioned benchmark (MarsWorld).",
  "key_claims": [
   "Physics-regularized recurrent state-space world models are the most promising foundation for Mars terraforming simulation.",
-  "Recurrent state-space architectures with physics constraints are better suited than transformer-based alternatives for this task.",
-  "The proposed architecture combining JEPA-inspired encoding, universal differential equation constraints, and Dreamer-lineage planning is a viable path forward.",
-  "MarsWorld would provide a needed benchmark for intervention-conditioned planetary world models."
+  "No existing system satisfies all five requirements: Martian physical accuracy, tractability for policy search, action-conditioned rollouts, century-scale stability, and sparse non-terrestrial data trainability.",
+  "The proposed four-stage architecture (JEPA encoding, UDE constraints, RSSM dynamics, Dreamer RL head) can satisfy all five simultaneously.",
+  "MarsWorld provides a controlled testbed for intervention-aware world models with defined metrics and evaluation protocol."
  ],
  "concepts": [
   "world models",
   "mars terraforming",
   "recurrent state-space models",
-  "physics regularization",
+  "universal differential equations",
+  "physics-informed neural networks",
   "action-conditioned simulation",
-  "long-horizon control",
-  "planetary climate modeling"
+  "out-of-distribution generalization"
  ],
  "techniques": [
-  "jepa",
+  "recurrent state-space model",
   "universal differential equations",
-  "dreamer",
-  "recurrent state-space models"
+  "physics-informed neural networks",
+  "dreamer reinforcement learning"
  ],
  "fields": [
-  "machine learning",
   "planetary science",
+  "machine learning",
   "climate modeling"
  ],
- "eli5": "Scientists want to figure out how to make Mars more Earth-like, but testing ideas takes centuries. This paper says we should use a special kind of AI that learns how Mars' atmosphere works and lets us simulate different plans quickly, while still following the laws of physics.",
+ "eli5": "Scientists want to figure out how to make Mars livable by changing its atmosphere, but simulating this over hundreds of years is too slow with current tools. This paper proposes a new kind of AI model that learns the physics of Mars' atmosphere and can test different ideas (like adding greenhouse gases) quickly in a computer, plus a standard test to see if the AI works.",
  "questions": [
-  "Can the proposed architecture actually maintain physical consistency over century-scale rollouts with sparse training data?",
-  "What specific interventions and evaluation metrics should MarsWorld include to be useful for policy search?",
-  "How will uncertainty quantification from the stochastic-deterministic decomposition translate to reliable policy decisions?"
+  "Can the proposed architecture achieve stable century-scale rollouts without diverging physically?",
+  "Will MarsWorld's evaluation on held-out GCMs truly measure generalization or just simulator interpolation?",
+  "How well can the model learn dust storm and CO2 ice microphysics from only ~10 Mars years of sparse reanalysis data?"
  ],
  "kind": "paper",
  "vec": "Tguno4Eh7SFFpDOpS6SHqz4poKYSqsAehqfuJN2i7ZQGHQImNCbHIngmx6jtocald6CSnTCgI6jsGHckRyEYJV8k8aOfJGshVCM1KbemFh06nTkheqKEllwqHA9/oKskGad5HQGfLhXxqJ6dqRiYodmnPCQkpJCjjh7opiipn6FaJUYlXSWUIKGnTKcHoCkoSKX5oUEs0RgtpooctaNCGSkn4SmgIcucXKCToy4j+aLRmGcoRKmKLHyKJx07JFMmvaP5nHciSKY1JZOnPp6zpqccBab9of4aHyJdFsIVv5hZncKkkaCIneij0B1uoUGfNiT6GsUk2KbUo3Ch4iMOIn8i1Cg1qSeclw5uohUONiK2JfcknJkdIUEfRCWVIcCk0x/tp2udAZ5GIfMZ1SKPopIj059OIKwc0SB8mgii6iJgpkGdo50Yo9wksam3Ep+oGKdNoQWlmaNxpEomiJgBpXGnOqT8Ahykl6m/IPWgmioejAkmjagFJ9onvZ9oqYgnCiaipSSbZCcqnSihd6lcpGSn+51WJO+iwKHCH8GiCiTSmDecNagSqeegXacGJ6afnBltHL0olabrm+ccpCLnJB8faxippLMg4hgJGH+oS6NsJtgdX5RYJ5YkyyQHnpGgyZhPppQkoiVSnz+lDqfkH/IdayLsmRagKigyFWecGiYOJ1WjCxUIqIcg3KRMpz4ZjRwIJv+fpiNHoBaoqSIoFFGlOiPYm5cQchbvIbuNRaNYGfWRvyM5pb+o0Z6YojIIqpW7HRUkbZ1WHLoiniB8qTwgxJ3comeihAyFpRoohh8PpiYkQaX8H96m1yaJImyfih91oP8gFyxOIGWoRCKrodieu5kfpsIjmKNBIWmhLKA4mnugwybojCQnsSAPKKEfsSFxqAMVCqFOpSAmjx1YFakh257moHwh6iZ4Jzae+6AoIjOn7yHSqksk0iJYn/SjkCBbnEgprx0nIXKg5ZrVqX4jsaDVIEkk0aJ5JC+gq6W1JB4e9ygDImck0BYpIEwgaiFoIDeoLiCpFW+a9qZEpTCilSYlnDadfSBrn/ylR6i3o1aajB0+Ivsi4h7VIhiXMSarJYAisKCRHGEcGZ5eoeyj+6CGl9So9icoJH+k46U1oBomtKItIUehAx0ZG5WhrSfQG1mlvZ8KqUATgpuBKbWgEqCsqBEgAJzoF/EVDZgWHTWk0psOpNgkEpQbJjKRu6OgGR8nBJDhJZ2dfyL4oHolopxgnL0mtSXnnQuPHx7MoiuXthkNovMjSKKOnFGkRZ7YDLolshmdn1wU5CRYoFyjhqbgoGUfMRQdHWwm0yGEJNQlgiSAJdEeESMfGqqk+qJxoNEkUaJHlzMV/igoobKhtJwHHDKkcyWYojOfIKa+GxcdaZ4TlD+gYBglnR4eESPEIm8aKKWGJEujlhxfodYjMhyiptIiRh0LGQojOil2n8Ci1iTaoCgeoBX5o8IgSaC3I7GXYaIBHtWjjJ8qJsKoqRUaoKCjFRw2KMycYigYpZchZJ09njOkzBoRID2goiVNF4oXQKZ2nyOkDSfmmZSemijBIVeetx/sHNIhbiVpklyltZ02pmOnlKHSnQEkEympEb2ZqChwGWokrCAopIUit6MjoJmLdicMI6agciDPEWcgHCRFndkdIx9jJR0jQCQAH5geGx6ToDUg/iIson0lPKK5qMMhgAGZpKsbzZmTn0gcAKXrJz8gxSRBHUccHiddoRkkhCQHnLUhg6e+HRCeGqjzoE6iu50wnMahfKANnRQkECD5n+2d3aHyocug6R4gJoCkPiRHJIQcexw/Je0kZZ4fmCqoTZ7XJBaezaJInomhehquHKUbcqOtHxImkyWUHMwcDKKRpGShgRwzIvclo6WcmRwjVCMQma0nNqUvHLokOiOPJG4kxZ8vpNKhihskJkClR6LOHZKVOqRuJXWknCSLJJMYUSPhm04XTCAzpTalYyFzoHkYFiMnJFqjGqcfHcqhNhgkF5EgIqhgICCiviNEEkyh5KXtooudQyBxIDQhAyYvEP2fdKVomx4m6pUqIb2h1qQpKF4QCJ9pI+OKGafmpT4mriE5HskdKaWuGdOlKyj4IrUoQSUgo6yWqqKGHYAbp5TuoBOk1BfTo7Kkx6WfJWUhOyFzJOikIBzMmpsfVRgwJTCStaHVmD+laqOQJw4jy5yKpMwdfCNPFsKfhZgsCh2kjJftoTadUqRIoYshPKZao3yj8JY8JjulLSfBlouWXp1op5GmaZ6opSGakijyHMaihyNIIOCgASgNoIijzya8nI+hcx0wJ/oXG6QwnDykayEapGsUeh1poKqpkpsdo4AmDKCgJVGizySXIgUllCA2pToeaiGRGaEk/aBClzajHiGvIi8hppW0oseZqKQeI2eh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aabbJXCnM5gaqK4kvKCAIRIiMCAhHjgd7CF3IgkRdiTmpSKdTqJDJoIowyZZmDoiXSgGpG2kVRY0JL6hGZVwoDci1SM0JGElLZVTn+0kbqQipt8XQahXkSmncRpIIQYk6yFam4AnGCYcnUOcQh0tIiuWcKPIIFMS8JlmpoeheqS6HlCluBuvHEogwp2ZEVacnSQ1GSqXE5pSjXuccKA9IgkifRuGInUl9KhGJNEcW5xapSCk+SDWI8IoL6NZHkuiyJ2fJAkeGx19ItAdsKdRoLcgISECp1uimybUJFuekiIYILKkd5wQGzafSqRUnhojExzCHFykjqElHfsNCxStopqgFKKNox8hypnQI8sc3RaEGk+kpaG/nCImbyEflr0kCZX0JJkduBFpmnYcfqKyGK2cOqWPI6CnQaRVI+KjpCEkqBWgoyBzItgmU6Z9kBsZVaA1IT+UiBwiIVMgfKL1IE4T/5mXIlOZMJP5gf+enSVPJG6f8B8WoFmk0Rp7J6qZnYxepHohpJ7LKG+gqKSqI4AhtKEEJnoiaiXnoIsc2yTdJGCeWp2iJPMea5w3JuWifJ0GJ2cgEJrQHw0lypCKnqgV+hj4nW0mj6UbkBgj3iSjoxgj4h55IRkXwZrypHekBR+4JxEckhpzJHcmghqGpPAWWSISIzmaDKeKpLEjZR1foLEgHxw6HuWbmiEeIjYizKLAKFSYGxygoC4myKVnoi6h8acMKKYoJB9ZqAyb1Z1npA+hw5y7oZCkfyZepL4fvKd+I9khWRVAn3YdGKMapLeZIyS4G4ocxKfUqIMoQiSjIP8j/iUWJd6kZB85I9Uhw6AMI60nPiGOIAMdbCKeljMcVybMoi2kw5xJJCAizJpWoo4IfiAzn9wmkIr9oWOXQgqLJeCdLpGzno0YmxTCIZkfkyNYo0CdlJ7eJ+yiBJ+mHLCbnR3zIikk1xXSpZGl6J59FraPV58SoOMk16g9G68d1qNxoJollpgQorUibqD4nNsQ8JoNIMQV0SBNoJ+k8qAJIEUmbqdipPEk16UkmPOXlKMVnCcfjZeipX2jU6W4JZCchB4cnu8kBqWuHDAfD6D7GAudZCMfIVEfLycWp4aekCMDID4RP59hokccICCsqOwfCKQWJNskpp1SpLCjQyAMoSejiKUyJRwhnJ3anZcjcyYJIIKZ5B5illUca6Wvpa6inKbNndCZBqUaoC6XIyDkIMETrRuiIgOlZCidH2mhvSTYCn+cWqASoOokM6WboLuhraZLouwgQaAwk8oclpajptae3A60hbCZRiEnpHAZqaQZH4ij5yB6BIOhJCYWGS6hgCH0H6+lVB/WKP0khpDkICUh8af4m4klbKKopM0iP54Kn1EazJsEIwmoGyZjJWgkTqEKIC2gnJg2phUYzKQJoasjlyPiKAwlDJ6+mLGkxyanlimkkaJdptQgbpp6IHekuKIGHWOf7xyrpYSnlRsOJn0SSpQ7n1kjRKLSJJ8n+KZEpWmfJKC6IS+VTRaNJW4cmyObHzKie6QDGg0iG6QXCz4k3RqAHXwVUyueo9Sox6bEn1umwJ4VHsykCRrhHEeXxibaoGOeKaTApBSkip9iIwClVSK7I7YfiCctFR6oMaSiGVki9Rw8odaQ8ieWmHgnb6ZSJZGYp6JppiYcRCKOG+4i2pQcnj2fM52fIa+keKa4oZAk3qUcHhweIiVkGPmZnaAGoJEiZBu0oNskMqnxjVYd66dXnmGkYSYFIYYVn5AkoV0jHx2UpC4dpidxqAWieZ0XpeoZe6FGoLGc5Ji+n3gf4yCNGEgV5JeaJECl+xSwGzSYIKMxI5cjh6AwjOShj6HUIFkneJsMHQ4fYhSmm+wjMiUZopglXxwvKMmdIZ7IoyAjVSCdG/ijUCilI26dE6FdJJyOICS8pJQX0iYmptwfAqYPJGOk76Ezo4afECS8EVak0KSCo50e/yAGIWodgCJ2oDMgUJy8JBUlMKCLml+YppmcoAaV3CNGI3kd0B5iIWOiMqR7H8UeZ5AHpx+lzSV0IBUk5KHWoIQkFhurHMAcLp7uICkhyR15pDYlSp0Qpe6cWCPAgBumdyQumMyJgKPNHXCjVqG+nZ+c9B5iqRepnSLBnVCZa6QEqRwnTqKnn6agl47DkMEmtaMRpFIn+ZXvFWucJZ6hkoYjBx/0Iyeq0yLNHtghO6QYJdAjMiXMHZKlfqMIoFgjZChTIcOkaybXoeOdViGTHLAkvh7UnzciSp39FeCg2hyFpRCm5aL4nk+akieYoGeiPyOxISQhVBfMHj4ej58FGaidT6P2pfEdEh2KHigj+CA/JfClASIhKPgchCDqoCukRZkjESWmtZsBpKmnaaKmoRcHvaFspg+aqyX4p36fxRg/psSheSaZJ+gTlaNCnFqbDRyhovgeOJH+paIUoBRrIq2ntR71JCiihRhzIfUaYp8xpkYkRydFIAYkdCPooPGdZqNEKIekeKMQEjiiwZriopEc1Kd0maYlLqQ0pAslBKU8me8OZJ+PIHAdSqTNnoSiMqXAJmQbN5yKnNIfpZzYIH2j+5lzme0nkqJ8llwhZaCXp88hACFYo4yimCh/HBofwZyeI90kbh0FIO2kTJxqo2okH46qojGfwxyAG40hi6GEFIgc3pj8GSmg1Js8nC0f4pweJNSg/iHUGd+mjJ6DnDah7R+Nm9sa+ptdHsmjC6O1IwSiwR0fBeafhqaZnG6UcqgbHrohJCLOJMmhC6VKGjmccaSelR8kkRxQIgEUzaVJkjmnHhaUFOSjGB7kJH2kWaRXJTOkfKRFHLiUHSWwn+IkkZJnnGIkPRaNhPmedx45JbMgV6SAGpwcuqXBJg6nbZxYpH+ZOaHMHWioBR/iEoYgvpvuoqAmr5dHKe+ZByJZHGQgxBnZCz2fhJyIoucL8KKWmuwhMKPnkqSk0pzfnRgWfiKRGo6cciMyIXWo7yJrohQiRhtNmLGkfZxeGz2jR59IpjylHB67oKYWaqQMqAejTqa7nYef3RVPJGQomZ/yIlGVzaFHlFmklqDeJVGgdKHzJB0o26PlGUCb5qSaoHAk+qIeJh+h9Sa4nqYheqIKl4SgpRTJpM0YZyV0nxqcyBzlJn6gcKH2JqoltaoioxyfOyQboUmmYSQRJK6GciNaHbWl3Z21o0KfKaHnpD4kJSD5lqMgeyHzHaCj4RmsJN4eJ5+EozahiaKWKAYkDREFGqsdphivIQyidyJCHZ6hJxyMpewGqiFionmlKJ8LJR8fESRpn3Sj2JzYpPognClSoQgU+aKKqOWhkR6+paoal5VVnpsbo6bhm7cnjKG2FMqfaqEFpi8pDaTYoNMlgaAcH48dU4kJINQLqp+rHIwVb4m2p06jdyHRoL2UT6SgIDohOSkRjRYmG6U1nLgiD55rnVgcESUyFJQe25nvJY0gLKQzI4IkqSWEGyCeLaKvpC0dFxmhnK2oS6LDIc8pXJvvJE2eMiGjHzwQHSNiHZkd4RYpJa8lUiTKpN4nIKRCp2uhHZ+CHycWKp4ooraccZKmGRedH6WLqA8kaaU4mTmhKqJ5JMmcC6B9I1idcSG9l8aZ4iNxjxGlpZhnpqgk6BIsIZuo3Z5vlYqaB6KhorMiSpJznqMb1SZuop+Yd6KOmfwhsqKKmlkkFpr+IB0Rj6VNl2anAKmapoOY4A+GFcoekRyYILanDaCEJEYhE5kqJWKk55zvJVAhDyT0JGsieSXMGP4VVJlHpPMkTKQglo4i2x4Zl4omhyTZpeMh8h4gJF6dzRkkoV0hpKNmoAyiXaPIHCUVhyGan8MjS5yno4WhyZ99lJKlHhylJN6j6qS1HAuj1SPAIdkn+6GnngMhqKGKIOwjxaMSFJmjDRkzokWgzSADIMQJvSHnJLkkY6VKIhoWv6SJIMKlz509pySkKiAeIVwpKJF5JkgRlxzCGSAmeCI1pDgZoKEEJKkjjZtaI2eeSaJYGDimDyaOJEwkuJ0EI+KUvROqolye0x05H7ieyCUmKPmdVh1WptEkoyUAHw8gFB8Kl3YkwyFvGaQnjqIUou8ZvSI6pYgRYqJyGgGeCAEFnCiiRCCpnYuiB6jhntYTFyO5Gg4mXqCDIGyg2CG7JeafxB16pWkfXyBaI8kgCaJLIwOk4aE8m/GVbJs3ovuVOBGOD1akUR6Cn2qlzRXoGJml05+1JEyYgiTVkRAlJaIrIOyh5CPsoTYqWSBhJCkfcyTtmGugtx33F9ybTh/FIm8d26I5oS4okKCQogEkUahZobWhnCjNGVqld5baD4yiuaY5INqZ1Ry0pCWh2Qk3JwooLxs8on0haaEen4me1qaLIX4ksCCPokkkrqQqpKaO4KX8Ii8n66G8pMaVliAhqFefGRnZozUdXB6WpCiepRSCGsUXOJ6iJM+eXyBbJrwlwSFUqZukPKheHY6hPxnXmr2kXyF/ovKgyyQEJ0WggKB5nuGbch8knPSU9BfJpEcgV54RJXieR6D5pZ6izJhCILQiEidaIksdPJpcJ+ckwod0JkAgYhsZmXsl0qPbFqOebpvhIGgPKqjhovUk4SQEGmmbgKG1IRik7JmZH60bmxabKl6ZRZQFJLURuxVlJByjmpxyICGlNKJKJU4cnab6oN+lEqgDqLWZ1SJzHbMahKAGEWUZ1BzOI4IhoaSqJYknVKRRp2ofpqdKpIClWZsFmfCaTIsmICgjwCI2oF+it51cnQmkyhOBnBogMaRBqMceoCLkJQagpB2MFvSXnh2XoLCZ8qOqIcIngKB/GU2hdyNSIAslIyQYogeRradvnZYqLJifo4chUaciKcMYayZmGBuZ/iELIFoaEZkZowwdv6QKISwlqSaapUSgMhz7nIsiPqbbIJactiDqpnSXwyE8p0qiRiAbmMClM504Ivoc/aPzoPyijKBTKPqi+xrmHDAbVqUplYwhTaJHJqsYviD2oRSYKSEtIlAgnSMiHeoolqDOHeojtp8Wm58kGyF+p8mXahxuoI0gcKOZnbCgc6hLo+mZtaKgpMgfR6UZImCTn6XOpE2Z/KHsJf6nu6D9HDwiGpcUHAIgdRhRIcKQRqN/oBkiAqOgJUog2yG6CZIJLhqsH88aAKfbkqIaMqSYn2ehVyZaHBqYYRq7nKOOfJoAlGSgLCY/n+CbiaMdnD8jzqHaFPYfZRv1oSoguaPBHJQifaHspfYiwiXMIUEkGCgPpmyg9aKroDOnYiZIpjkki6WIHDonVRh6JhgcrCZqH8odtqUQotWgNaHdpCyleiWSHo8X7aTlISokl6P/JRsg+yYfpcwUbSillA2ix6aalM0Z154Em/yeIiGjGb+kGKavFc0m3CPTI5OgwqAtITWgJx/Bm4ugNCV3JEchuaAdnyKjKCBZIx6gTRXJIKyn+5ydJUUjECbCoMyk3SZhntMiU6RsHNOd1yW0FXGmvSDCHQwo4INPpFOm4KQjFMoYzhURnUwn8xyUoIEfPSACo7ql2BoNn48owZ9soIahiKaCJGabjSB6IYOHgKOPIXUhJqI/ITAkJ6RsJAcgcia6GGMNBx3fpdueQRvrJTKlNCXVH8Cg1icTnpyo3ihHntmfXKCVH32c7JnbG5ektSB8JtubJZ0golYU+x0/FZyc8SXtpUeZMiWPEVAUdKDhI9yitidiHq2cACUDKKujtyLVJvCXSRxzoikgiigvoQGeoiWXmpUgLaTtFj+ceZhuG7Sm9qHbnSYkkh0woLqcP5uOoHSd+6Hkn4SgniAkHfOR5qc2HOAcUiSvG0KhpKbmqAMSLaiqGhkhlqTfIZ4hiJ4tJ5iaOR3To9+faCaVovijy6T0GiifjxrRGIigkaaEEkghDCHmECYeYZTYlWMaeR6Zo3edfaj6mJKj0CFlIeenmCELi5whEh5fJPMWPB8QJPCRUJwKJdkeCKDWoh6hdSEHn06mvZN5IEASNqbSImWe8iO3FWIcEqHEJEWeeqYXoBKmNZxFIoumR6TboD0gHiSmJdChMabho1CiTaBLoTajHiFIpEGgBqGoqIUgxSOZGZCkWia1pXwkOCghHNIYpSC+mRgmSxnxIG8hjSFOnkEl9xz4Gx6Zl5lalygg85GNJPEgzaYKoocYzpkvoaOjfZioJICWwpU=",
@@ -138,5 +138,9 @@
   "subfield": "Artificial Intelligence",
   "topic": "Reinforcement Learning in Robotics",
   "citations_by_year": []
- }
+ },
+ "linked": "2026-12-07T08:33:38+00:00",
+ "read_depth": "full text",
+ "reread_strong": "2026-12-07T08:37:12+00:00",
+ "deepened": "2026-12-07T08:37:12+00:00"
 }

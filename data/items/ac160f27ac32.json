@@ -42,60 +42,60 @@
  "links": [],
  "answers": [],
  "schema": 2,
- "summary": "CADRoom3D reconstructs a compact 3D scene representation from a single image by retrieving CAD models and estimating their poses alongside room planes. It uses a geometry transformer backbone with lightweight heads to produce shared geometric features, enabling both CAD-free and CAD-conditioned pose hypotheses. On the ScanNet benchmark, it substantially improves retrieval-aware alignment accuracy and plane detection compared to prior methods. The system runs in 63 milliseconds per image (excluding segmentation) and its CAD alignment generalizes to unseen scenes without retraining.",
- "why_it_matters": "This work advances single-view 3D scene understanding by combining fast feed-forward inference with explicit CAD model retrieval, enabling applications in robotics, AR/VR, and digital twin creation where editable, semantically structured 3D output is required. The zero-shot generalization of CAD alignment suggests the learned geometric features capture transferable scene structure.",
- "research_question": "Can a feed-forward network recover both room layout and aligned CAD objects from a single image by leveraging shared scene-wide geometric features?",
- "method": "The authors design a geometry transformer backbone that extracts shared geometric features across the scene, topped with lightweight heads for object-normalized pose regression, CAD retrieval embeddings, and plane set prediction. They combine CAD-free and CAD-conditioned pose hypotheses to handle imperfect retrieval matches. The system is trained and evaluated on ScanNet, measuring retrieval-aware alignment accuracy and camera-frustum plane average precision.",
+ "summary": "CADRoom3D reconstructs a 3D scene from a single RGB image by retrieving CAD models from a library and placing them at metric 9-DoF poses, while also predicting bounded 3D planes for room structure. It uses a shared geometry transformer backbone (MapAnything + DINOv2) with lightweight heads for pose regression, retrieval embeddings, and plane decoding. On ScanNet, it raises retrieval-aware alignment accuracy from 21.0% to 35.4% and camera-frustum plane AP from 50.5% to 69.6%, while running in 63 ms for eight objects. The method generalizes zero-shot to Pix3D and SCRREAM datasets, outperforming baselines that use additional alignment pre-training.",
+ "why_it_matters": "This work shows that a single feed-forward network can jointly recover reusable CAD assets and room layout from one image, enabling applications like AR/VR, robotics, and digital twins where editable, compact 3D representations are needed. The speed and zero-shot generalization suggest practical deployment is feasible.",
+ "research_question": "Can a single feed-forward network recover both CAD-aligned objects and structured room planes from a single RGB image with high accuracy and real-time speed?",
+ "method": "The authors train a geometry transformer backbone (fine-tuned MapAnything) on ScanNet and ScanNet++ with SCANnotate annotations. For each detected object, RoIAlign extracts region features, which feed two pose heads: a CAD-free head regressing 9-DoF pose and a retrieval embedding, and a CAD-conditioned head that also consumes rendered views of a retrieved CAD model. A DETR-style transformer decoder predicts bounded planes from shared scene features. Training uses ground-truth masks and a two-stage schedule; inference uses YOLOE for segmentation.",
  "findings": [
-  "Retrieval-aware alignment accuracy improves from 21.0% to 35.4% on ScanNet over the prior state of the art.",
-  "Camera-frustum plane average precision improves from 50.5% to 69.6% on ScanNet.",
-  "CAD alignment generalizes zero-shot to unseen scenes.",
-  "Pose regression heads outperform both state-of-the-art CAD-free and CAD-conditioned pose estimators.",
-  "Inference runs in 63 ms per image (excluding segmentation) for scenes with 8 objects."
+  "On ScanNet, CADRoom3D achieves 35.4% retrieval-aware alignment accuracy (vs. 21.0% for SPARC) and 44.8% category-average alignment accuracy (vs. 29.0% for SPARC) with a single hypothesis.",
+  "With eight hypotheses, retrieval-aware alignment reaches 42.0% (vs. 20.8% for DiffCAD), and the additional geometric retrieval hypotheses improve best-of-eight accuracy from 35.4% to 42.0%.",
+  "Camera-frustum plane AP improves from 50.5% (best baseline) to 69.6%, and full-extent plane AP from 42.5% to 68.5%.",
+  "Zero-shot on Pix3D and SCRREAM, CADRoom3D outperforms DiffCAD and SUFLECA despite being trained only on ScanNet.",
+  "Inference takes 63 ms for an 8-object image (45 ms backbone, 8 ms plane head, 10 ms object heads), 3,800× faster than DiffCAD for multi-hypothesis generation."
  ],
  "evidence": {
   "type": "benchmark",
   "strength": "moderate",
-  "rationale": "Results are reported on a standard benchmark (ScanNet) with clear metrics and comparisons to prior work, but the evidence is limited to a single dataset and the paper appears to be a preprint without peer review confirmation."
+  "rationale": "Results are reported on standard benchmarks (ScanNet, Pix3D, SCRREAM) with multiple metrics and baselines, but evaluation is limited to indoor scenes, nine object classes, and specific CAD pools; zero-shot tests cover only two datasets."
  },
  "limitations": [
-  "Evaluation only on ScanNet; generalization to other datasets or real-world deployment conditions is not shown.",
-  "Segmentation is excluded from the 63 ms runtime, so total system latency is higher.",
-  "Performance depends on CAD retrieval quality; imperfect matches are mitigated but not eliminated."
+  "Training and primary evaluation use only ScanNet/ScanNet++ indoor scenes with ground-truth masks during training; inference depends on a separate segmenter (YOLOE).",
+  "CAD retrieval is constrained to the scene's CAD pool and the nine ROCA categories; generalization to open-vocabulary objects is not tested.",
+  "Zero-shot evaluation is limited to Pix3D and SCRREAM; robustness to diverse cameras, lighting, and clutter beyond these datasets is not quantified."
  ],
  "novelty_level": "notable",
- "novelty_rationale": "The integration of shared geometric features for joint room structure and CAD-aligned object reconstruction in a fast feed-forward pipeline, with zero-shot CAD alignment generalization, represents a meaningful advance over prior single-view 3D reconstruction methods.",
+ "novelty_rationale": "Combines a feed-forward metric geometry backbone with dual pose heads (CAD-free and CAD-conditioned) and a plane decoder in a single model, achieving state-of-the-art alignment and room structure metrics with real-time speed.",
  "key_claims": [
-  "CADRoom3D achieves 35.4% retrieval-aware alignment accuracy on ScanNet, up from 21.0%.",
-  "Camera-frustum plane AP reaches 69.6%, up from 50.5%.",
-  "CAD alignment generalizes zero-shot.",
-  "Inference runs in 63 ms per image (excluding segmentation) for 8 objects."
+  "CADRoom3D improves retrieval-aware alignment accuracy on ScanNet from 21.0% to 35.4% (single hypothesis).",
+  "It achieves 69.6% camera-frustum plane AP, up from 50.5% for the best baseline.",
+  "The model runs in 63 ms for eight objects (excluding segmentation), scaling better than baselines.",
+  "Zero-shot CAD alignment on Pix3D and SCRREAM outperforms methods with additional alignment pre-training."
  ],
  "concepts": [
-  "single-view 3d reconstruction",
-  "cad retrieval",
-  "pose regression",
+  "cad alignment",
+  "9-dof pose regression",
+  "retrieval embedding",
   "geometry transformer",
-  "shared geometric features",
-  "zero-shot generalization",
-  "feed-forward inference"
+  "bounded plane prediction",
+  "feed-forward 3d reconstruction",
+  "zero-shot generalization"
  ],
  "techniques": [
-  "geometry transformer",
-  "cad retrieval embeddings",
-  "object-normalized pose regression",
-  "plane set prediction"
+  "mapanything",
+  "dinov2",
+  "roi align",
+  "detr-style transformer decoder"
  ],
  "fields": [
   "computer vision",
-  "computer graphics",
-  "machine learning"
+  "3d scene understanding",
+  "robotics"
  ],
- "eli5": "CADRoom3D looks at a single photo of a room and quickly builds a 3D model that includes the room's walls and floor plus furniture matched to a database of 3D models. It does this in a fraction of a second and works even on rooms it hasn't seen before.",
+ "eli5": "From one photo of a room, this system quickly figures out what furniture is there, finds matching 3D models from a library, places them in the right position and size, and also draws the walls and floor as flat 3D surfaces — all in a fraction of a second.",
  "questions": [
-  "How does performance degrade with cluttered scenes or unusual furniture not in the CAD database?",
-  "Can the shared geometric features be leveraged for downstream tasks like scene editing or simulation?",
-  "How does the method compare on datasets with different room types or camera distributions?"
+  "How does performance change with open-vocabulary object detection and CAD retrieval beyond the fixed scene pool?",
+  "Can the plane decoder be extended to predict non-planar structures (e.g., curved surfaces, clutter)?",
+  "What is the impact of segmentation errors at inference on downstream pose and plane accuracy?"
  ],
  "kind": "paper",
  "vec": "fR/oqUofDxvKlS+rhqZ9p0UoI6ECrEcayCRPJHKeASbiJkYk5aTWJTslB6EmpS8Yx6emooKl8aZGHEoNNyI4nLMkg6fipHonAii8JUSYJCGcImsoM6CYpxUoIxgsJEYoWaWGITYcf5yOpVciGh1aoaqovCHImYWhPCWtpaWhy6CUIbIchSLeGLWn/aS4onomfaajHk0lhRw4qLclUh4EIWYkaJZxptogmqNxqSwopacjIQCaep5NJaAh+yWtH8wlNaSCnWYhWZilJ7wgOKnloKah4SXuokckQaBhKA4UHCC3GUOgB6vNIPGogiM2pJwmIyG6otidlBxMIHIgoChvp3GdcqWAohikuyBbJf+XlyajEjuf5CHCJqEiICXrJ1Kl1qZ/o4+jsaM1KbAq6R+lJE6lEJipnHSgdaS3pTWo66BEH86jTKW2nkyid6kyGAWmbKXxJG4j76lmG4cc+CKzHQkiWZ93oOCkl6TRoGOoziQvqUwhdSSWnXohxqFemRUeNSNqIPyW4yd9mFuWFyZYIlKTx6IXJg8iDSWFJOSlkKThHMqXjqnKGXiOHKSZoXykyaJ1KX0lOpUYJKAZAKLqmReagZ2jH20oph2MoXkaKJ72mSUrd6WuJceaByMwqpYgbRqIENAnS6IDFB+j5ZhunM4UKiA6JvQftpN3jUqhbBaaGEcZlp1PnN+TLqYwqP+dqQTFIJgn16UBILamHabwIwuoMh9UJREmp5wxoTKjzB+2o42jFCkyIYsdtKVenk6ZOiHCHysk16VYpvQT6yVeoBsZTihpF0qgIZz5JAASnZ4kIJMh3h4QpVym4iHQotek7KSkowSmGKPmpnek8KMWolOlyJzrHf4jpR0lpUwmrx8Il9Kg1pSbJM4l1ygbnlkXfZi2pLWbtKRqoUoeIaUxpzCgzSgHnxQXJiX8JJmXYKYYHkqfdqVaIoQeKigLJLMjJaOJIrqbT5ZeJHokGCgEqJaiPJ2jIomb7qB/nzqk8J2IIsqkRyTCIMedU5k+IB2cgyafpomltyL8Hm6hnKgJpKIVv5Xrm9WkUiTGJQ8d7aO+pqucnpHyI30iAic+JB4piJ2RlBad06U9oj0l1KjvGVCgqRikI6UZwKGLpM2iHqVqGR6YE6YwJJ0XtyPPnEkkRCYdIvCkCyQPqSMguovyJsan/qAcpWkcwh28Hgeh/BR8HBObHiV3HfslNyWfJNYhiKYBIisluyhxnj6eAyMwl88iEiMUnxCcuhjWmguiVx23okKEviDKjzUlzqGRmQohOgdTnUWeeyFRIsEkUigsJEShKqFunyoY8QyDp9ApaST/HnmiaCRgHlOfDykWJD6otCMwpRah5KbYHxCmSictpz6bBaFJJHqh1Z74oUIkGqFRJDsdhaIjHeoe+Kf8oS0nSh9ppCMkj6CipP+g7iJ7GbakL6lJFu0l16T2pR+g6x6DGM4etCeVmDKiiKj1pxmmJqWOJOKjBaNlo+Ye8iOqHPgcLaHfKLmkaSWUoxyeBSRHINkko52moUmjqRmoH5ql5qDzogQmC6ZMJTOds6DQISYkWR+DHYCYHiYYnjOekZzVppOp6KO2lJqk3xyPpxKjHxkTJXohbyQJpiAmXiFlpCMkf6XGIYIjnCATJFWjBZt0JkOZKaChnp8ZJppeJIYc1CTBFdeWERJRFU2cpCT0n+sVBKIKqJokQBnYExemD538IoQevaZRIv+gPaRSJIUgPpjcIY4XGqSqpV6cyKrWHGcmSaOlEVKk9KFfoUSfn52bpp0lU5/RnCeTAyG+IG8SupEWm1WilaTQmP8ZpaL8nSsnmaIDI3YlsCcNlHcYvpJ6mkUi051+nNwiR6GIoc4k1qH7KL0alaAqoXMk+CO6orSeYaXqIIOUg6W/n2kjBKXtpywjVSRvI6id2548pfklypzTDcKPFKFSpLKeVZZjIv2isx1GpZqWFSYNJAcmfiimILoOpqd7maGknpNSJJmj3iJMJOkhHh96pGAjUKSdHLwkah2QJLaehqgvn4CkEp07JYsLwJiAITobqqJ4Jg6ZI6D7onoYQygZJTwYQaTOI+sYtCH7IzUhNiG/kQkl2ZP5Jdun/iHypnMiPiYWqFAigCA6HFmY0qWsoLqaYB7WoReo7SKAJf+fXCocnasd95j8H6sC7Z1eHVySZZabJogVyKE8JO0mopgYi/ek0yEPpk4fLyGvle4JgyS2JX+ahgwZJ5Egtp9BGyMdo518KIelEp92oM2iMZn8nbGngRx/mPue/5NUFE+W/p8DpZOffZ9xIdCefiASoV0iwSmJKXAoT6MZFTYcH5SiI72ZYAHZpG6gGCKMJKIi3qXXpE+mnqOnGE0kISXyn/gY8w31nrOZhaUBoaUiR6C8I/mb9hRmp2glDKGAIXWkTCR0GJomlqA9HuUZe6UJFlCeOptDoZEkR5uNmNElDaizJJmc0BMjo2wlE51ZGNqgSqL4ovcgZaRsIfMhDhwvolggf4/tmf+esKftHmod5aCOn9EfLyU2m64cnKDOp68d8pzQodQFSSHimZMilaaZnxIiRCA+J3IfAp6KIlEdR6CJJPMkzyT/IDseh5H+H0OmxaKLIGwk9CXfoD6ikiTTo4OgNSZhpXSSt6gTIDSWbJxJHPKjKRhAm+ik/yJkKMceJKPrpQ4XSSeOpAIImSYmKRql0SSzmFeoch9WoDepxJ2/K3ilHiHcJXEJ6qXsJkkdEpxxGtGbCKHzIcgZPiitn2ScG5/SnG8brJ63lQsgxKD+n2YXWZ3CHxukdqQgJYOb+SGgmLWReSJXJeujhp/bo5yghaXHpzGhOA2/pCadfaBfnEIfW6N8puWnZiDrpRWNJprroNyem6ATKLKmCRseHL6mg6DCpaOgBx34GFAeaaMhnAEo56H7Hd6gD6dgFNkkgiLIGkSeIR2IIF6npyIKph+Yb6dvoQ4c4xmGGOwihiXkGVUH7CBYJ3Sb+SO6mEoa04pCI7qjXpjooYYWd5aWmyMnYKGjIZ+c1KG5JeOjeyczIiyW/CRVpP8pYCHRpDIlcKcTngKZjQAPHMWZJiEtGyegN5y3IWQkUSbcndaisqIVIVInDxFgmS8pIRxTm/WaWhz5pNyqiqQuIkwdeBJvnlaeSaYjmySg4iN+poCZDilCoGMkJJmIIawmihTpkyspNBzHIgsgIBkvoA4laaQ7nmQjew1BooAgdBcbImQj+5oPHo6mlCCPpx4l3KU2Gy0Tih7toDoXCZtPHhEciBxuEnmk8iFbmHEbVSK1jZUksCJsqC2bZiBQoiUhe5n3IEKcBZbxoJgboKO9DMolVKGaCqWhGqGKoKASoKFupHqlcqVDnOCeLSCXoEYfXSUCKJ0o2yOwJbakpZjTHw6DvxyroGygNSSDoaAggiSrpI8M/qMnFHyhfZ+PI8IhtpRXkEoUwCb0H/mjQx6XJHWkoqMjmz0lTaQEpZ2jcCOUmtQc15kzqAEkl5tipAchCqAFFwmjbhzLpwKlAqRBJq4RmCCTndMoqah6JAecuyO6pBIckp+GHAai+CHTnuQXXx9vn6sk7iDyJb6YUBY9o2kYGKHMHecl5BQoICgkW5KTojAm6COOI+WjdSLAoSYpSJyzn9GddKMjpCukP6IsHmmi3iXLJaIZ6J6qILMnUSGtpWwhQiUmH8yV0R5kGPQj0p8TnuAYmJ1uIVAo5CQkHr+iuSRNp70aRJdAkiwjqp4tm38caSG3IvydIZjgJr0hxKWToGqjdxocoqskMCJonGEoe5/YGdyiLSXuJh8beCQYmAKdY6DmIpmknxtvGFqmdKYBHCYheiSDo2ye0B3EozMdZ5yXG3MicR+EpO2cqJ/UpkomtqFSo9SenJscJkgkLKfCHDsS8KKRJLwYXZbqqR4mbSL4IIkdpiB6pGuYHBzHn+ejUx3RHoSSPZ2RGfeinaIBH3ofQCIQI5IkSqZJo3ehvCGIJFgoOQF9mEejtCWzIyaddygCnJ6hcSYlJDEZtCQnoDom25nQojAjTiVMnEacuSZUHVeWoqRfE9QXmaFfl46L9iOznBAhhqE7HCIcTJSTI6MNMKe6nYko1yQGFh8cgBzXFV4iziJkoEoiSSK9pFSaMxzmpvYaBCScJMadzCVlJgcR5yDlpBqknKSUJiOgUR9/nN8kNCJoJQcj5CRvJYmk9iRboYMeiKMnmYWiByG6lgUjMx4PFF0gKqPrpPMkpybfoL2dpB9/pK0aNqORHRMkRKGLI5+hOqRdJUyXOaiyEAygSaVaKCalHCRWnr+hbqD1ogWlG5WRFBOohhmgnvic2SNrJUkhbhhVnhimDKiQlmKkKqjiFx4ilyRbIrWUpSbKoS6eqZzoIcgblCBDnKonyKcIn9acUB42JH8ZfBa/IZgQKJa5pmOk3B+pIUYk8SiGHCMk5Z4eIfOizZpeo5UmpKSfJCwhZqT4le0htiLbokghQaWFo6oUiZ2zIMsZx5s2oOkj3BounschZaE1pISm4yGWItcnvCiPoTUfgSegpGekECdUIpklxiCCpJ0lwSfFppeYSCHwKFGg6hxdhnQfbB1DET4ZAainovajtyItnHIkNqgeInghE6VGIccilaRCI4agLaaUnGCcrKZDDCelzhx6IZaduSOcI1QmkKhHJB8TraV0IBiizSJuHy0jB5+zoSCRF6gzpLkZP56tpsuP4aZXFySm6x+NI32dwqWTGo4hihJHnowoAaGMncikxaAelFij057pJ0kpyCMYma+jQSATHHOceCCMGyIat6NHpZ4lgqEGpCwktKMIDSQfsyFhqI6kLaPBnU+i7JQVIQGmZx5ImSkXi6LqIbImdJ31He0eLKq3Jrggr59XEjanaCIHJ0mHwBtwJWicuyUZnuSLUqUzpKoRRKAzJc+gD6WoJDEhuxuiIkAjUhTlprKSiZxIpNqmmqVApWmdfBRSnBMgoJpjnnMmRBh4l0emCKcZnxCbn6MpIFsdA6GjnGslTiVmoQcjQCKdpZYl+ZidkTCdpSR/ncgkZByaIfSlupgEmssjjCOmJEMkuxXribQjtyWAJeog5qRUoK6cn6QTISimkZq3JLce24r5IgkldqFpHG8jhJhdFtQlSShqnwGfgKQYIHQhHyOcoWAf4aPuJugfD6UwKOud5J8PE1cgzSSsoI2jaqX+I16kbpy9ne0o1qXypmyeYh4zlpOn2KmfJPudyKCMmEchg6Q4mHKVhBJDp0YccSPuna4kLZ4lpNYeGZ3/IvodQCiVJL2kRpO5J+IhRCJfIYmkexjJGnUhiCghooygLySdlFCeuShyKN2hoRzqlSQYTB+SJYsZYSIBoBcixJStHkYjvyAomiCaJiXCG5coTSXyGheoeCNDoUwejB5bJdYiA513I1ukOKReKPciqpzRHaQZo6RsJCAgfCIjm7ejhyCko1sjqqi7nQukaRsJJLmhZCCxpjOjMygaI72e0KKrJVYgNZ8HHxSkwB6eGYuksA3SoE8UbKBNIL6c4Z2MJMqPaBmRISYc4iAtIOwiAyfCIuca8hi5oXgkpRs9I8gn8yH3nI4gr6EvJCecwyRanQeWOSCxHCeki6c4Gj0k0KDOoTOkEqJVJFIifCDJpi2ktqcbpV2e05vFn64mHiawk5ajaaLnpMQg5B7lIQMc3CNMGPGgdp01n1qdXZkhpTOYahelHgckUZ0gG9wg75U8oa4dWB0yGhOWRBkSpA6ZnakbIxCc8iKEohigkZnbpcYQcabyKbOfrKANoR8nASZyoxwZByAmo9QlJiL2KE0bTp8nnO2iYKYaJVIiW6E7pb+lLxrIJDYhP5g+JOQix5v0n2MjGJ4kpkMiUqR+kh8l0yH2nvIm0KRsKIsZXQ6RHESicqFFmrWj3qGcGIuimqKuH1YUq59rok+h7if+ArahnxrRol2RmKCmoL+OfBOfn1mjg5aAIBUeSCMdpgKljhxjo2IiRSRaoDKiCKTOpN4imxowngWooh2YlCEUdgVbnNIdPKPFnWUhqx4EouCmhqRjIWMdkRxehr0ZgiXKHiym46NAII0hQyR3oB+HFhJ6HTWdWiO8HG8a9qJlJ+ikl6GGH/wS+JwDpPCcZBzwoEcldaLLCCocBRq0IZCQQx8EJdGfp6RlHSmddCAKmNIfsaCqHWgcUhQXpMakj6DhoNahLqLwpGuhZKOopISogJXmmpYds6SPok4Zy56sKKsjyqOrFn0g9ibWIEkeWKiFnyCinqHhH7YZFpHNmRolExQhpNIfXRwsnI+hBZhBFwGleJ0bHvMisSNmIFkk76WDKPIgH5hgIACiVKTtmKATPKFmlgohgqTbI6OoLxWupN8hrQl8IUCkxB93oywcLBt4pUUiURl8HFueOiboIeqkVaXNJaihUhz+n1qQrZ9jplMn4R1cFv2i7KJSphCk05wbHAyo+hlpp+aai6EQptSioJhoIK4il59Ep3kWV6EZJBei+SHzJk0bxhsNnnee+aGLEkUoZRtElbQotpwGJhWg0pyqHxojwaQ3KcucTpxRnUWi+aGdk8slGJ01qpCeGaTZIbQZIZpyI6SfUSjun2icYBSTHHIjuSWIkRiV4ZpiJIygRKTHnbcZGSBEo5mkkpyAGM+YaB1KJQwkJR+ZjE2jwqF/KJEovKQgndkixZ09pBKgLyQMH3ymjqFCKS2k8iHQkrMi6yWVIn+oDR1fGxikhaABCOeghyRbHAWYYSHrHM+gRqSZo5Yi74/1iyUltyV6oIeBqZcMFR2SIBiHpQGkxCGmI2KozZgmIhwd3SHoIPMg9SUOp2OjwqUNnAwlfCAHGOokMqB/FAgdHJ65mpynDiQBJIIixRvWKNceKRripL2eJZulHBIkEpwNJXyPPJXtmO4k0CVMJLaRSSeDG9YfTKAsmNKg+BkJHcabcSfRpwcodBtYKZmc5YfKpbylQ556GCek2aQ7ELwij6cdpnSgtgOXHKShDSCSm/4lxh+DHCqgq6U7GEOfohk5JCCka5kfJ/mloJiEouKRRKKlIjejXSUAmjihpqP5Huok5KaXIh0YmSQln0On7qISJe0cRKYVJmaj/yR7nMAejiAvFmkdkp2Apz2cIx/HohOoKicnIrgiD6WCHK2mfyUgoZqZo6Ohlu0jACbIID0igx5RIOCeDiEgDhISsSGSqXShth0tnrScsJzApPqnMqRKpB6fQacUpAGg6yFFpOqaZKHSpTaoDCd8H0KjrKL3JIshaZ3TkxKbuBgYpEsespjdl/qTvSQKGvUlRh3WHUMLOqVtFo6ceCVJoMqhE6F0oQKhW6iaE72SqiPooMGhQhv+Jj6nAyd+pFUhGSDzpZQhQ6ScJtajb5nhGrGl2yZbpDUnxZwapQ2ksKQbIKMf76HHpPGkUiDtJU2cxKa5pY0VqJ7mnl0hvaaOICAhoA6UoiMjaqTcIxakeqJhINAft6TPllmVzaBgnyymIxnckp6jBaYfAn0ZWpmhIkAgXqPvIZIj3KI4JFOI3CUFIE8Hs6CTp4slwxo6F9cno6Q8oM6igx5FJA+pP6R9oC2kEqANmXoaoJtKpVsiiBVemRmZFiSMFT4TYY/TH7AN2xphqWqlBKEpJj4jwqQpprSlbya8GDaoZSIyJpIbBKEFI5+mFihhHbaXGqHzEPgm15yHoRuei5yCnvMV66CmJYweAherIrSeqZsKpKKnQSDeIVkk+CFZIK8c4yU1pYwoXKgfmDAlRCBUGS0atqVGI8ehFyZ2B0CgqxtVmCCn8BgsJNuia6ckhUKnKqPgENWmeiVlHfyfOqBEpGUmPZ3AJMWejSUTjBCi56GTIhCVEJ0SE16h6CLDFhYWnaLCppYgsx1HJAImbqegHH4an6RCJe4dOKGSo1AiqqScpKUkwyhmoFKlI6QQHf+SJiKIGiuhEaLgKCWcOSI5ntgly5mdDModZKXrIRKlaaX0IQOhOKKumasSiSdZISQghqdxJYKhxp1dJLShYyT8pM2fb5aZHR2MGqVpoCCWNx+WHcWYLyPkmZ6ggKOInX0h1qIFooAR4aWFHq6eY5yqneGjUZhEDiqj9qF8p5YmBpznmmkiiaXOpW2edCYQJTeiI6OqEIKgUhUVIpEf4iWXoKqS9R6/pYWjASbLJaAc+KUiJhCe3KXFnD8iyJg3CSadux+MIfghRppVnwwjH5M4IAWksSP2HqmlCKTgHmSdmZQVHWOj+CEjn4YXqCAsGmQnhRvCoPKezicKIE+jWJ+uG8ukvaZ/FDAlJiW+ni+Re6D1IE0lBJPnHgyVjJ5yofccVCTZokAY3yBvJ/UiuqFZFZkm5RSZJIoWZJmAJDqisJ5VmAQZ6B1KGP8iYyOIJEeYqSS8pC0mUiNsJ72i7qTllJ6ojyUTHL+lXaIJpBwZ1yUTJIcfrZedG1gkoCYQJCSfCCk8H5mjrRXTowKeaxwfHT6ioqN9HAElLyIOpfei9R5/HTch9R4pJCEj2pSjmpYk6ZukIfihjSA3HmKaA6fuG74mcp9uozCj1CLXF96faicZJEKk16VyHEAYH6VRIryo9Zzno8ycGJryGYIQ1h5TnLGggSPXnCogaqEjpI6jHaJCJHwpGZ88kPAaCSVGIPCdTRRaJN+Ydh9Jowmc+J2tI2MkyBzkJH8jp6DKoDgkOiAYpMWjHiVPHC0bnxO6ow+idyIDoYCnAaCvnIwhFSIGpKQdBRLIJmUiciS3nEAkCp51omGkCqIwJdePdxzvn4AkDZ42oIgaNRFbl3ma1x9fnSMj0hFVKE0hKJ70pXSjdyDrmRUaWxxsJXujWRfWlo6kdR2RJgwdDiFMozoj36SZJDKp8CPfG4yY06fzF66Yrx9bInKiKJzWHbQcMSN4G+iglRbqn2YYux3/ogcl2hyZJaKZuxwWIkAlmCPdHQeggB25ETwhVaNJor0UaaZQgpakiQ9CIXYdg6UvpGMo1iAYJz2gbpO2ow8oAaTdI5+ndqU+msecRBxopOoWjKSUoaUnByGCntejNJTIIIwfjx5qpUGf0CGqlz4jdCOSnyClNyX1j/sYriUCmM6ndyN8JGSfI6SLIZQnzqD2HUSklqGNIfUe/J0fpUERl6HwnHOklCECmXgckaB1IT6V5RhYJYii5BUxJCAfOyC0I3+gmiUZJKQjvKgZpi6ocRz1mXgkbybEIryQRyDTI84hDB8DnO0fUplTGQoeuZHZoB2iNqC/mRslqBYgHd+aXqVhpdamj6PQnu2l/pCEoh4jnR0NJfCkEI5ZmCIi2QkNKbqgdSqNoVqm7aBIIDygcwoeKG0aT6EaJXEiXyBNI+gZXhtMIk8h9B1xHoehCaX/oa2eQCRNnEEkDqMkIVelTBhwKWaeDCqJpTolWyTwJAklEiOpn4wh+qM2o5seBZmxH2gkLqJvJ5Qg2SHzI50iMokmoxUjQZd0IP4hD6MtFT0amhlNKAwi0Z89FUaq5R1WDoaTthTkI/yoWRfslqsadBuYm8UczCGjJMWXxZvOGPkVZZNopDEhixkZnE+noqWoFyeoKJxvIvgex5VGIGmZD6G/JH0dG6AInN6jaSKdIkYfVqLQnJeeQ6ZvH+4hrx0SFgKiHSZFJNAZG6VGnF6jdBFXpWGZdQ/mJFGTlYr2JtskKiAOF/0Mkqc3pPMheqhgJVMcKCZUohsoNSJPJUugg5h7nzigOCc7Ixog5JP4nLedzKCmIBqjMiAOIw8gHKQjoKOhWCiOp2mmtCQaGPUlTidpjdAnFhlmm+ymcoiYGHabtaPkoA+jB6Qhoj4iNZ19oPujqyeJINEcESIqF64kKSg5ppmbNyPrFt6QD5sZIEmj55RBpAIED5w3nwek16KLoGyjYB9NHQugpKE/IheafaNlo5Id96JUnFSfZaJikl2iAyPlowwoT6iukn+f+589Ii8abqhsJ/uZSqUnICyaWaB4JTYlEyR4Iy4W8qJDHCMZJSP4IdQjciGaopsethXwIByZGSOtG1klKqAbIACmwp5TpUwkpqF+GLGewSSHofMiJZ1QInAj1qH5pw2gIyEjoVgYwqYfnx4nJ6F4HlYigpn2JD6OMhq0JXgltB90KIchLxxoGRam1pQYJM4jL6FsoM0kRpRAIAydMxrIIWMiARZKnPmCISTWJJeVVZxXHLMlzRprmAgYLCGenaIkOp1SJMIYk6YpJf8d3KTIIngjcR3ooTIOhaXip06TNiTGowseFKl4pJkZMBwVpI+j/B+dJLwZwZ/4Fg+RLyQZJkCi9aXWo0KkyqExoVWlGSG0oB+g/ZZsoqAosaI+BTWnQp3dnyKiFCTHGX0Yv6GeGX0ZUSIjoCOnuZ/0nTgiZZ/VJHOmVBnUIHwedaNEJMKeZKUogwwTnKAOHTyg45WvI4elC6CUmdYnqiEYlTOmVqI6oZejTJpyJAKkXSZmouKgjJzMiF4HHyMyHyocmyK6IZecSCSQnHOaw6LmHJal3aFUncigyKWcIzmixaAwobelCSeGIIwZShokJLOeY6DNJVkfXaUXJOig6iHzH9SSUifMHAQWgpgSnyqX7KY4pWeYQKjInBCg4CBtKEggkgvOIJkjrqRUlG+ofB0cI3WlVRsnoG+RC6LxnM6h9pzapLyf652iqWChFZ8NI7wmyyZfoQIhFSOfJ7km9iKdqSkkhaIPH1wkCwx6mwglw4SonV8hsp7bIoIgh5khmhugdxHrHMqNR6VClVciHh4XINydFp+ApUSlzahsJ4mhMaAhGmqh3xjzmbSSaaEwKGqdoKGFp9CQcyRrmJ+gs6YcHayisBwfnXoeASY0IqWmoqI9pN+iwh+pITiitArSoGikAReLjrSn9qRJoCAjGab3HtEO3Z/GpbEcTKiKpjUkJxyOpxggCR6sFsSn6CCgIVQZnyIPHXaj0aIvpagk0Z+4lssVUBYaIZ4ToxZsIRKiyplEnSchvSL5pHUo2KGhHHeTmSWlpRIdPKeGmPWnoyc=",
@@ -134,5 +134,8 @@
   "subfield": "Computer Graphics and Computer-Aided Design",
   "topic": "3D Shape Modeling and Analysis",
   "citations_by_year": []
- }
+ },
+ "read_depth": "full text",
+ "reread_strong": "2026-12-07T08:35:25+00:00",
+ "deepened": "2026-12-07T08:35:25+00:00"
 }
