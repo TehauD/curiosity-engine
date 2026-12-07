@@ -1493,7 +1493,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 
     def runs_page(self):
         hist = self.state.get("history") or []
-        keep = ("at", "mode", "cap", "triage_rescored", "triage_flipped", "triage_unscored", "evidence_judged_yes", "evidence_judged_no",
+        keep = ("at", "mode", "cap", "alloc", "spent", "value", "tuning", "banked", "bank_used", "triage_rescored", "triage_flipped", "triage_unscored", "evidence_judged_yes", "evidence_judged_no",
                 "links_dropped", "read_full_text", "read_abstract", "question_searches", "questions_dormant", "migrated", "dup_corpus", "dup_batch", "gated_on", "gated_off", "link_pairs", "started", "secs", "trigger", "gh_url", "added", "candidates", "passed_triage", "links", "calls", "retries",
                 "budget_hit", "resolved", "authority_checked", "authority_found", "read_failed", "corpus", "stages", "skipped", "sources", "models")
         runs = [{k: r.get(k) for k in keep if r.get(k) not in (None, {}, "")} for r in hist]
@@ -1503,7 +1503,8 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
         has_log = {l.get("at") for l in self.runlog}
         for r in runs:
             r["log"] = r["at"] in has_log
-        self.write("runs.json", jdump({"summary": self.run_summary(), "runs": runs,
+        selfman = self.state.get("selfman") or {}  # written by the engine each run (engine/autotune.py)
+        self.write("runs.json", jdump({"summary": self.run_summary(), "runs": runs, "self": selfman,
                                        "cap": self.cfg_budget().get("max_llm_calls_per_run", 90), "max_items": self.cfg_budget().get("max_new_items_per_run", 10)}))
         self.write("runlog.json", jdump(self.runlog))
         sc = self.schedule or {}
@@ -1522,6 +1523,10 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <p class="lede">The engine runs on GitHub Actions {when}. Each run gathers candidates, reads the best, links them into the corpus and learns from what happened. Here is what each run did, how long it took, its log, and when the next one is due.</p></div>
 <section class="block" id="next"><div class="runstatus" id="runStatus"><p class="muted">Loading…</p></div></section>
 <section class="block" id="overview"><div class="tiles" id="runTiles"></div></section>
+<section class="block" id="self"><h2>How it manages itself</h2>
+<p class="note">No extra model calls: each run measures what every kind of optional work produced per call, and splits the next run's call budget so the best-paying work is funded first. Light runs bank calls they don't need for the next full run. A few thresholds tune themselves from labels the engine produces anyway, each within fixed bounds.</p>
+<div class="grid2"><div><h3>Budget by value per call</h3><div id="selfPlan"></div></div><div><h3>Self-tuned settings</h3><div id="selfTune"></div></div></div>
+<h3>Recent adjustments</h3><div id="selfHist"></div></section>
 <section class="block" id="trends"><h2>Trends</h2>
 <div class="cols2"><section><h3>Discoveries per run</h3><p class="note">New discoveries added (cap {self.cfg_budget().get('max_new_items_per_run', 10)} per run).</p><div class="chart" id="r-added"></div></section>
 <section><h3>Funnel</h3><p class="note">Candidates found, how many passed triage, and how many were added.</p><div class="chart" id="r-funnel"></div></section>
@@ -1613,6 +1618,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
             ("Reflect", "reflect", f"Every {rf.get('every_days', 3)} days, and sooner (at most every {rf.get('min_hours', 12)} hours) when a question is answered or goes quiet or a prediction is graded, a reasoning model reads the recent corpus, writes an essay on themes and tensions, proposes questions that papers in the coming weeks could plausibly bear on (at most one long shot), learning from questions that went quiet and from graded predictions, invents search queries from the bandit's performance table, and makes dated predictions."),
             ("Answer", "reflect", f"A question with ≥{rf.get('evidence_to_resolve', 3)} pieces of judged evidence gets a written answer with a stated confidence and follow-up questions."),
             ("Authority", "", "No model calls: each paper is looked up in OpenAlex by DOI or arXiv id for its publication status, venue, citations, field-weighted impact, open access and retraction flags; records refresh every 21 days."),
+            ("Manage itself", "", "No model calls: the run's calls are split across optional work by measured value per call (best-paying first; light runs bank what they don't need for the next full run), and link closeness, evidence closeness, the triage re-check and the question pause point adjust within fixed bounds from the run's own outcomes. See the Runs page."),
             ("Analyse & learn", "", "No model calls: values are assigned, the bandit and taste model update, predictions are graded, and the atlas, themes, neighbours and network metrics are recomputed."),
         ]
         steps_html = "".join(f'<li><b>{E(n)}</b>{f" <code>{E(m.get(r, r))}</code>" if r else ""}<br><span class="muted">{E(t)}</span></li>' for n, r, t in steps)

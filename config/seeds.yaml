@@ -67,6 +67,7 @@ budget:
   questions_per_run: 3           # open questions searched each run (full runs search more; see modes)
   question_dormant_after: 8      # a question searched this often with no judged evidence goes dormant
   judge_pairs_per_run: 36        # question/discovery pairs the model checks per run (similarity only proposes them)
+  max_minutes: 40               # stop starting new model work after this long, so a run always saves before the job limit
   fulltext_chars: 14000          # how much of a paper's full text (results, limitations, methods first) is read
   dup_corpus: 0.93               # drop a candidate this similar to something already in the corpus (before any model reads it)
   dup_batch: 0.95                # ... or to another candidate in the same run
@@ -74,6 +75,16 @@ budget:
   source_gate_floor: 0.12        # ... and otherwise still try it this often, so it can earn its way back
   migrate_per_run: 160           # after an embedding-model change, re-embed this many older discoveries per run
 
+# Self-management without extra model calls (engine/autotune.py). The planner splits each run's calls across optional
+# work (reading new papers, re-reading older notes, re-checking links, judging evidence) by measured value per call;
+# light runs bank calls they don't need for the next full run. The tuner adjusts a few thresholds (link and evidence
+# closeness, the triage re-check, when questions pause) within fixed bounds. Set either to false to use the fixed values.
+autotune:
+  enabled: true        # self-tuned thresholds
+  planner: true        # budget by value per call, and banking
+  bank_per_run: 15     # most a light run banks
+  bank_cap: 45
+  bank_max_use: 30     # most a full run draws
 # Two kinds of run (see .github/workflows/engine.yml). Full runs follow arXiv's daily announcement and read the
 # category feeds; light runs in between only search, and add less. Values here override the budget above.
 modes:

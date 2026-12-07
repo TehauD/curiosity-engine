@@ -9,6 +9,7 @@ Run:  python -m engine.run            (needs NVIDIA_API_KEY)
 """
 import argparse
 import json
+from contextlib import contextmanager
 import os
 import random
 import re
@@ -24,6 +25,7 @@ from . import authority, prompts as P, runlog
 from .learn import Learner
 from .policy import Policy
 from .nim import NIM, BudgetExhausted, MockNIM
+from .autotune import Planner, Tuner
 from .sources import arxiv_fulltext, fetch_page_text, gather
 from .store import DATA, Corpus
 from .util import clip, iso, now, slugify, today, vec_decode, vec_encode
@@ -68,11 +70,62 @@ class Engine:
         self.timer = runlog.Timer()
         self.skipped, self.sources, self.budget_hit = {}, Counter(), False
         self.mode = mode
+        # Self-management (no model calls): tuned thresholds, and a call budget split by measured yield.
+        self.tuner, self.planner = Tuner(cfg, corpus.state), Planner(cfg, corpus.state)
+        self.tuner.apply(cfg)
+        self.spent, self.gain, self.units = Counter(), Counter(), Counter()
+        self.rescore_pairs, self.bank_used = [], 0
+        bank = int(self.planner.s.get("bank", 0))
+        if mode == "full" and bank and self.planner.enabled:
+            self.bank_used = min(bank, int((cfg.get("autotune") or {}).get("bank_max_use", 30)))
+            self.planner.s["bank"] = bank - self.bank_used
+            nim.max_calls += self.bank_used
         self.rng = random.Random()
         self.gate_used = {}
 
     def reserve_ok(self, need=6):
+        if time.time() - self.t0 > float(self.b.get("max_minutes", 40)) * 60:
+            return False  # leave time to save before the job's time limit
         return self.nim.calls < self.nim.max_calls - need
+
+    @contextmanager
+    def spend(self, act):
+        c0 = self.nim.calls
+        try:
+            yield
+        finally:
+            self.spent[act] += self.nim.calls - c0
+
+    def backlog(self):
+        return {"read": int(self.b.get("max_new_items_per_run", 6)), "deepen": len(self.deepen_queue()),
+                "relink": len(self.relink_queue()),
+                "judge": max(12, sum(len(q.get("candidates") or []) for q in self.c.open_questions()))}
+
+    def allocate(self, budget=None, overhead=None, only=None, min_yield=None):
+        """Split this run's calls across the optional work by what each kind has been worth per call."""
+        if not self.planner.enabled:
+            return
+        bl = self.backlog()
+        if only:
+            bl = {a: (v if a in only else 0) for a, v in bl.items()}
+        if min_yield is not None:  # spend only on work worth at least this much per call; bank the rest
+            bl = {a: (v if self.planner.yield_per_call(a) >= min_yield else 0) for a, v in bl.items()}
+        budget = self.nim.max_calls if budget is None else budget
+        overhead = self.planner.overhead() if overhead is None else overhead
+        alloc, calls = self.planner.allocate(budget, overhead, bl, int(self.mode_max_items))
+        if "read" in alloc:
+            self.b["max_new_items_per_run"] = max(1, alloc["read"])
+        for a, key, sec in (("deepen", "per_run", "deepen"), ("relink", "relink_per_run", "linking")):
+            if a in bl:
+                self.cfg.setdefault(sec, {})[key] = alloc.get(a, 0)
+        if "judge" in alloc:
+            self.b["judge_pairs_per_run"] = alloc["judge"]
+        self.alloc = {**getattr(self, "alloc", {}), **alloc}
+        if not alloc:
+            print(f"budget plan: nothing optional worth spending on; {budget} calls left")
+            return
+        print("budget plan: " + ", ".join(f"{a} {alloc.get(a, 0)} (~{calls.get(a, 0):g} calls, {self.planner.yield_per_call(a):.2f}/call)"
+                                          for a in bl if bl[a]) + f"; {budget} calls, ~{overhead:g} overhead")
 
     # ── 1. plan ────────────────────────────────────────────────
     def plan(self):
@@ -274,7 +327,8 @@ class Engine:
         model re-scores the shortlist (everything the fast model put at or near the bar)."""
         thr = float(self.b.get("triage_threshold", 6))
         limit = int(self.b.get("max_new_items_per_run", 10))
-        short = sorted((x for x in cands if (x.get("triage") or 0) >= thr - 1), key=lambda x: -x["triage"])[: max(12, 3 * limit)]
+        margin, mult = float(self.b.get("triage_margin", 1.0)), float(self.b.get("shortlist_mult", 3.0))
+        short = sorted((x for x in cands if (x.get("triage") or 0) >= thr - margin), key=lambda x: -x["triage"])[: max(8, int(mult * limit))]
         if not short or not self.b.get("triage_rescore", True) or not self.reserve_ok(30):
             return
         for x in short:
@@ -289,6 +343,7 @@ class Engine:
                     break
                 self._score_chunk(group[i : i + 10], t, qline, role="understand")
         moved = sum((x["triage"] >= thr) != (x["triage_fast"] >= thr) for x in short)
+        self.rescore_pairs += [(x["triage_fast"], x["triage"]) for x in short if x.get("triage") is not None]
         self.stats["triage_rescored"], self.stats["triage_flipped"] = len(short), moved
         print(f"rescore: strongest model re-scored {len(short)} shortlisted candidates; {moved} changed side of the bar")
 
@@ -447,14 +502,24 @@ class Engine:
         return it
 
     # ── 4b. deepen: bring older items up to the current research schema ──
-    def deepen(self):
-        n = int((self.cfg.get("deepen") or {}).get("per_run", 4))
-        # Older discoveries on the old schema first, then arXiv papers that were only read from their abstract.
-        weak = set(self.cfg["models"].get("triage") or [])  # notes written by a small fallback model are re-read too
+    def deepen_queue(self):
+        """Older discoveries on the old schema first, then arXiv papers only read from their abstract, then notes written
+        by a small fallback model. Among the rest, the ones that have earned value come first."""
+        weak = set(self.cfg["models"].get("triage") or [])
         shallow = lambda it: ((it.get("source") == "arXiv" and it.get("read_depth") != "full text" and not it.get("fulltext_tried"))
                               or (it.get("understand_model") in weak and not it.get("reread_strong")))
-        old = sorted((it for it in self.c.items.values() if it.get("schema", 1) < 2 or shallow(it)),
-                     key=lambda it: (it.get("schema", 1) >= 2, it["added"]))[:n]
+        vals = getattr(self.L, "values", {}) or {}
+        return sorted((it for it in self.c.items.values() if it.get("schema", 1) < 2 or shallow(it)),
+                      key=lambda it: (it.get("schema", 1) >= 2, -vals.get(it["id"], 0), it["added"]))
+
+    def relink_queue(self):
+        return sorted((it for it in self.c.items.values() if not it.get("linked") and it.get("vec")
+                       and it.get("embed_model") == self.nim.models["embed"]), key=lambda it: it["added"], reverse=True)
+
+    def deepen(self):
+        n = int((self.cfg.get("deepen") or {}).get("per_run", 4))
+        weak = set(self.cfg["models"].get("triage") or [])
+        old = self.deepen_queue()[:n]
         if not old:
             return
         from .sources import arxiv_id, arxiv_lookup
@@ -496,6 +561,9 @@ class Engine:
             it["deepened"] = iso()
             self.c.touch(it["id"])
             done += 1
+        full = sum(it.get("read_depth") == "full text" for it in old[:done])
+        self.gain["deepen"] += 0.4 * full + 0.2 * (done - full)
+        self.units["deepen"] += done
         if done:
             print(f"deepen: re-read {done} older discoveries ({sum(it.get('read_depth') == 'full text' for it in old[:done])} from full text)")
 
@@ -554,16 +622,23 @@ class Engine:
             it["vec"] = vec_encode(v)
             it["embed_model"] = self.nim.models["embed"]
 
-    def connect(self, new_items):
+    def relink(self):
+        """Discoveries whose linking never completed, or older ones linked under looser rules, are re-checked."""
+        lk = self.cfg["linking"]
+        retry = self.relink_queue()[: int(lk.get("relink_per_run", 6))]
+        if not retry:
+            return
+        l0, d0 = self.stats["links"], self.stats["links_dropped"]
+        self.connect(retry, recheck=True)
+        self.gain["relink"] += (self.stats["links"] - l0) + 0.5 * (self.stats["links_dropped"] - d0)
+        self.units["relink"] += len(retry)
+
+    def connect(self, new_items, recheck=False):
         lk = self.cfg["linking"]
         ids, M = self.c.vectors(self.nim.models["embed"])
         if not ids:
             return
-        # Discoveries whose linking never completed (a failed call, an older run) get another chance, a few per run.
-        fresh = {it["id"] for it in new_items}
-        retry = sorted((it for it in self.c.items.values() if not it.get("linked") and it["id"] not in fresh and it.get("vec")
-                        and it.get("embed_model") == self.nim.models["embed"]), key=lambda it: it["added"], reverse=True)[:int(lk.get("relink_per_run", 6))]
-        new_items = list(new_items) + retry
+        fresh = set() if recheck else {it["id"] for it in new_items}
         done, plan = set(), []
         for it in new_items:
             sims = M @ vec_decode(it["vec"])
@@ -686,6 +761,8 @@ class Engine:
                 q["candidates"].remove(iid)
                 it = self.c.items[iid]
                 if j in yes:
+                    if not q["evidence"]:
+                        q["first_evidence_search"] = max(1, q.get("searches", 0))
                     q["evidence"].append(iid)
                     q.setdefault("evidence_notes", {})[iid] = yes[j]
                     if q["id"] not in it["answers"]:
@@ -903,8 +980,14 @@ class Engine:
         try:
             self._stage("meaning", self.migrate_meaning)
             self._stage("migrate", self.migrate_embeddings)
+            self.mode_max_items = int(self.b.get("max_new_items_per_run", 6))
+            self.allocate()
             if any(q.get("candidates") for q in self.c.open_questions()):
-                self._stage("judge", self.judge_evidence)
+                y0 = self.stats["evidence_judged_yes"] + self.stats["evidence_judged_no"]
+                with self.spend("judge"):
+                    self._stage("judge", self.judge_evidence)
+                self.gain["judge"] += self.stats["evidence_judged_yes"]
+                self.units["judge"] += self.stats["evidence_judged_yes"] + self.stats["evidence_judged_no"] - y0
             with self.timer("plan"):
                 queries = self.plan()
             print(f"plan: {len(queries)} queries")
@@ -913,7 +996,10 @@ class Engine:
             print(f"gather: {len(cands)} new candidates")
             with self.timer("triage"):
                 picked = self.triage(cands)
-            with self.timer("read"):
+            quiet = len(cands) < int(self.b.get("quiet_candidates", 4))
+            if quiet:
+                print(f"quiet run: only {len(cands)} new candidates")
+            with self.timer("read"), self.spend("read"):
                 for cand in picked:
                     if not self.reserve_ok(12):
                         break
@@ -927,7 +1013,7 @@ class Engine:
                     new_items.append(it)
                     print(f"  + [{it['topic']}] {it['title']}")
             if new_items:
-                with self.timer("connect"):
+                with self.timer("connect"), self.spend("read"):
                     self.embed_items(new_items)
                     ids, M = self.c.vectors(self.nim.models["embed"])
                     for it in new_items:
@@ -936,8 +1022,20 @@ class Engine:
                         self.c.add_item(it)
                     self.connect(new_items)
                     self.match_questions(new_items)
+                for it in new_items:
+                    self.gain["read"] += (self.L.link_score(it) + 0.5 * bool(it.get("answers"))
+                                          + 0.3 * min(1.0, (it.get("novelty") or 0) / 0.5))
+                self.units["read"] += len(new_items)
                 self._stage("digest", self.digest, new_items)
-            self._stage("deepen", self.deepen)
+            # Re-plan the maintenance work with what is actually left. A light run spends it only on work that has paid
+            # as well per call as reading new papers; the rest is banked for the next full run.
+            left = self.nim.max_calls - self.nim.calls
+            self.allocate(budget=left, overhead=8, only=("deepen", "relink"),
+                          min_yield=self.planner.yield_per_call("read") if self.mode == "light" else None)
+            with self.spend("relink"):
+                self._stage("relink", self.relink)
+            with self.spend("deepen"):
+                self._stage("deepen", self.deepen)
             self._stage("authority", self.authority)
             self._stage("resolve", self.resolve)
             self._stage("grade", self.grade)
@@ -960,6 +1058,26 @@ class Engine:
                    **runlog.github()}
             with self.timer("learn"):
                 self.learn(run)
+            try:
+                for a in self.planner.ACTS:
+                    self.planner.record(a, self.spent[a], self.gain[a], self.units[a])
+                self.planner.record_overhead(self.nim.calls - sum(self.spent[a] for a in self.planner.ACTS))
+                unused = max(0, self.nim.max_calls - self.nim.calls)
+                if self.mode == "light" and not self.budget_hit and self.planner.enabled:
+                    dep = min(unused, int((self.cfg.get("autotune") or {}).get("bank_per_run", 15)))
+                    self.planner.s["bank"] = min(int(self.planner.s.get("bank", 0)) + dep, int((self.cfg.get("autotune") or {}).get("bank_cap", 45)))
+                    run["banked"] = dep
+                run["bank_used"] = self.bank_used
+                run["spent"] = {a: self.spent[a] for a in self.planner.ACTS if self.spent[a]}
+                run["value"] = {a: round(self.gain[a], 2) for a in self.planner.ACTS if self.gain[a]}
+                run["alloc"] = getattr(self, "alloc", {})
+                run["tuning"] = self.tuner.update(run, self.c.questions, self.rescore_pairs)
+                self.c.state["selfman"] = {"tuning": self.tuner.view(), "planner": self.planner.view(), "at": run["at"]}
+                for ch in run["tuning"]:
+                    print(f"self-tuning: {ch}")
+                print(f"budget: spent {dict(run['spent'])}, banked {run.get('banked', 0)}, bank now {self.planner.s.get('bank', 0)}")
+            except Exception as e:  # noqa: BLE001 — self-management must never lose a run
+                print(f"::warning::self-management skipped: {type(e).__name__}: {e}")
             run["stages"] = self.timer.secs
             run["secs"] = round(time.time() - self.t0)
             st["last_run"] = run

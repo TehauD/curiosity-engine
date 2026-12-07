@@ -53,6 +53,32 @@
     ["Runs with warnings", runs.filter(warned).length.toString(), "a stage skipped or the call budget hit"],
   ].map(([k, b, s]) => `<div class="tile"><div class="k">${k}</div><b>${b}</b><span>${esc(s)}</span></div>`).join("");
 
+  // ── self-management: budget by value per call, self-tuned settings ──
+  const ACT = { read: ["Reading new papers", "paper", "papers"], deepen: ["Re-reading older notes from full text", "note", "notes"], relink: ["Re-checking links of older discoveries", "discovery", "discoveries"], judge: ["Judging evidence for questions", "pair", "pairs"] };
+  const KNOB = {
+    link_min_similarity: ["Closeness needed before a pair is checked for a link", v => v.toFixed(2), "rises when few checked pairs become links"],
+    question_match: ["Closeness needed to propose evidence for a question", v => v.toFixed(2), "rises when the model rejects most proposals"],
+    triage_margin: ["How far below the bar the strongest model re-checks", v => `${v} point${v === 1 ? "" : "s"}`, "deeper when low scorers often pass on re-check"],
+    shortlist_mult: ["Shortlist size, in multiples of a run's reading", v => `${v}×`, "grows when the fast model is often reversed"],
+    question_dormant_after: ["Searches before a question without evidence pauses", v => `${v}`, "≈1.5× what answered questions needed"],
+  };
+  const SM = D.self || {};
+  if (SM.planner) {
+    const P = SM.planner;
+    $("#selfPlan").innerHTML = `<div class="tw"><table><thead><tr><th>Work</th><th class="n" title="Value produced per model call (links weighted by kind, evidence kept, notes upgraded)">Value per call</th><th class="n">Calls each</th><th class="n">Last run</th></tr></thead><tbody>${
+      Object.entries(P.acts).sort((a, b) => b[1].yield_now - a[1].yield_now).map(([a, v]) => `<tr><td>${esc(ACT[a]?.[0] || a)}${v.n ? "" : ` <span class="xs muted">(prior)</span>`}</td><td class="n">${v.yield_now.toFixed(2)}</td><td class="n">${(+v.cost_now).toFixed(1)}</td>
+        <td class="n small">${v.last ? `${v.last.units} ${esc(ACT[a]?.[v.last.units === 1 ? 1 : 2] || "")} · ${v.last.calls} call${v.last.calls === 1 ? "" : "s"}` : "–"}</td></tr>`).join("")}</tbody></table></div>
+      <p class="small muted">Fixed work (planning, searching, triage, digest, reflection) takes about ${Math.round(P.overhead)} calls a run. Calls banked for the next full run: <b>${P.bank}</b>.</p>`;
+  } else $("#selfPlan").innerHTML = `<p class="empty-msg">Starts with the next run.</p>`;
+  if (SM.tuning) {
+    const T = SM.tuning;
+    $("#selfTune").innerHTML = `<div class="tw"><table><thead><tr><th>Setting</th><th class="n">Now</th><th class="n">Started at</th><th class="n">Allowed</th></tr></thead><tbody>${
+      Object.entries(T.values).map(([k, v]) => { const [label, fmt, why] = KNOB[k] || [k, String, ""]; const b = T.bounds[k] || [];
+        return `<tr><td>${esc(label)}<div class="xs muted">${esc(why)}</div></td><td class="n"${v !== T.defaults[k] ? ` style="color:var(--accent)"` : ""}>${esc(fmt(+v))}</td><td class="n muted">${esc(fmt(+T.defaults[k]))}</td><td class="n xs muted">${esc(fmt(+b[0]))} – ${esc(fmt(+b[1]))}</td></tr>`; }).join("")}</tbody></table></div>`;
+    $("#selfHist").innerHTML = T.history?.length ? `<ul class="plain small">${T.history.slice().reverse().map(h => `<li><time datetime="${esc(h.at)}" data-f="datetime"></time> · <b>${esc(KNOB[h.knob]?.[0] || h.knob)}</b>: ${esc(KNOB[h.knob]?.[1](+h.from) ?? h.from)} → ${esc(KNOB[h.knob]?.[1](+h.to) ?? h.to)}, because ${esc(h.why)}</li>`).join("")}</ul>` : `<p class="small muted">No adjustments yet: settings move only once there is enough evidence.</p>`;
+    CE.formatDates($("#selfHist"));
+  } else { $("#selfTune").innerHTML = `<p class="empty-msg">Starts with the next run.</p>`; $("#selfHist").innerHTML = ""; }
+
   // ── charts ──
   const x = runs.map(r => r.at);
   C.bars("#r-added", { cats: x, catFmt: label, series: [{ name: "Added", color: T => T.accent, values: runs.map(r => n(r.added)) }], height: 200 });
@@ -61,7 +87,7 @@
     { name: "Passed triage", color: T => T.seq[5], values: runs.map(r => r.passed_triage ?? null) },
     { name: "Added", color: T => T.accent, values: runs.map(r => r.added ?? null), dash: "dash" }] });
   // Stages folded into six groups, in a fixed order so colours never move.
-  const GROUPS = [["Search", ["plan", "gather"]], ["Triage", ["triage"]], ["Read", ["read"]], ["Connect", ["connect", "digest"]], ["Enrich", ["deepen", "authority"]], ["Reflect & learn", ["reflect", "resolve", "grade", "learn"]]];
+  const GROUPS = [["Search", ["plan", "gather"]], ["Triage", ["triage"]], ["Read", ["read"]], ["Connect", ["connect", "relink", "judge", "digest"]], ["Enrich", ["deepen", "authority"]], ["Reflect & learn", ["reflect", "resolve", "grade", "learn"]]];
   const staged = runs.filter(r => r.stages);
   if (staged.length) {
     C.bars("#r-dur", { cats: staged.map(r => r.at), catFmt: label, height: 220, yFmt: v => `${Math.round(v)}`, unit: " min",
@@ -90,6 +116,10 @@
       ${kv("How papers were read", r.read_full_text != null || r.read_abstract != null ? `${n(r.read_full_text)} from full text · ${n(r.read_abstract)} from the abstract only` : "")}
       ${kv("Searches for open questions", r.question_searches ? `${n(r.question_searches)}${r.questions_dormant ? ` · ${n(r.questions_dormant)} question(s) paused for lack of evidence` : ""}` : "")}
       ${kv("Evidence checked", r.evidence_judged_yes != null || r.evidence_judged_no != null ? `${n(r.evidence_judged_yes)} kept · ${n(r.evidence_judged_no)} rejected as not bearing on the question` : "")}
+      ${kv("Budget plan", r.alloc && Object.keys(r.alloc).length ? Object.entries(r.alloc).map(([a, u]) => `${esc(ACT[a]?.[0] || a)}: ${u}`).join(" · ") : "")}
+      ${kv("Calls spent → value", r.spent ? Object.entries(r.spent).map(([a, c]) => `${esc(ACT[a]?.[0] || a)} ${c} → ${(r.value?.[a] ?? 0).toFixed(1)}`).join(" · ") : "")}
+      ${kv("Calls banked", r.banked ? `${r.banked} saved for the next full run` : r.bank_used ? `${r.bank_used} drawn from the bank` : "")}
+      ${kv("Self-tuning", r.tuning?.length ? r.tuning.map(t => esc(t)).join("<br>") : "")}
       ${kv("Duplicates skipped before triage", r.dup_corpus != null ? `${n(r.dup_corpus)} already in the corpus · ${n(r.dup_batch)} within the run` : "")}
       ${kv("Optional sources", r.gated_on != null ? `${n(r.gated_on)} searched · ${n(r.gated_off)} skipped by the learned gate` : "")}
       ${kv("Re-embedded", r.migrated ? `${n(r.migrated)} older discoveries moved to the current embedding model` : "")}${kv("Connections", r.links != null || r.link_pairs ? `${n(r.links)} made from ${n(r.link_pairs)} pairs checked${r.links_dropped ? ` · ${n(r.links_dropped)} older one${r.links_dropped === 1 ? "" : "s"} dropped on re-check` : ""}` : "")}${kv("Questions resolved", r.resolved)}
