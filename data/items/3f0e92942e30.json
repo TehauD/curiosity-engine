@@ -14,23 +14,27 @@
  },
  "title": "AI agents that write custom code to solve 3D vision tasks per sample",
  "original_title": "Agentic Geometric Perception",
- "summary": "The work introduces Agentic Geometric Perception, allowing AI agents to dynamically compose tools and adapt strategies for 3D structure recovery from visual data. Unlike fixed methods, this approach uses test-time computation to search for the best inference procedure for each sample. This minimal setup, using an off-the-shelf coding agent, performed better than existing strong methods across many tests. The resulting programs also reveal useful combinations of geometric reasoning.",
- "why_it_matters": "This changes how AI handles unexpected visual inputs in 3D perception tasks. It suggests a path toward more robust and adaptable geometric reasoning systems.",
+ "summary": "The paper introduces agentic geometric perception, where an AI agent writes and executes custom programs at test time to solve 3D vision tasks instead of following fixed pipelines. Using off-the-shelf coding agents with access to existing perception models as tools, the system outperforms the strongest prior methods on 15 of 16 benchmark settings with GPT-6 Astra and all 16 with Claude Opus 5.5, achieving up to 5.8x accuracy improvements. The agent dynamically selects and combines tools, handles failures by gathering alternative evidence, and succeeds on hard cases like transparent surfaces, occlusions, and dynamic scenes where fixed pipelines fail. Performance varies significantly with the underlying language model's reasoning ability.",
+ "why_it_matters": "This work shows that test-time program search can surpass both fixed feed-forward models and hand-designed optimization pipelines across diverse 3D vision tasks without task-specific training. It suggests a path toward more robust perception systems that adapt to unexpected inputs, and the agent's discovered inference strategies could inform better fixed pipelines through distillation.",
  "key_claims": [
-  "AI agents can dynamically compose tools for problem-solving.",
-  "Agentic Geometric Perception searches over the inference procedure at test time.",
-  "The minimal agent setup outperformed the strongest existing method in 15 of 16 tasks.",
-  "The constructed programs reveal useful geometric reasoning combinations."
+  "Agentic geometric perception outperforms the strongest existing method in 15 of 16 benchmark settings with GPT-6 Astra.",
+  "The agent surpasses per-sample oracle selection among existing methods on 12 of 15 settings.",
+  "The agent succeeds on hard cases (transparent surfaces, severe occlusions, extreme viewpoint changes, dynamic scenes) where fixed pipelines fail.",
+  "Discovered inference programs suggest new combinations of geometric reasoning for future method design."
  ],
  "concepts": [
   "agentic perception",
-  "dynamic composition",
-  "test-time computation",
-  "geometric reasoning"
+  "test-time program search",
+  "inference procedure search",
+  "geometric perception",
+  "coding agent",
+  "tool use",
+  "adaptive inference"
  ],
  "questions": [
-  "How scalable is this minimal instantiation to more complex, real-world geometric problems?",
-  "What specific combinations of information do the agent-built programs reveal about geometric reasoning?"
+  "Can the test-time compute cost be reduced enough for real-time applications?",
+  "Will reinforcement learning on geometric tasks close the gap between open-weight and proprietary coding agents?",
+  "Can the adaptive inference strategies discovered by the agent be distilled into efficient fixed pipelines?"
  ],
  "kind": "paper",
  "triage_score": 7.0,
@@ -43,31 +47,39 @@
  "embed_model": "nvidia/nemotron-3.5-embed-8b",
  "novelty": 1.0,
  "schema": 2,
- "research_question": "How can geometric perception handle unexpected visual inputs by adapting its own reasoning procedure rather than following a fixed plan?",
- "method": "The study used a minimal instantiation of Agentic Geometric Perception, employing an off-the-shelf coding agent. This agent was given images/videos, a natural language task, and existing methods as tools, allowing it to write and execute a tailored program for each sample.",
+ "research_question": "Can an AI agent using test-time computation to search over inference procedures outperform fixed geometric perception pipelines across diverse 3D vision tasks?",
+ "method": "The authors instantiate agentic geometric perception with a shared harness providing off-the-shelf coding agents (GPT-6 Astra, Claude Opus 5.5, Gemini 4 Argon, Kimi K3.1) access to 12 existing perception models as tools. Given images/video and a natural language task description, the agent writes and executes Python programs per sample. Evaluated on 12 tasks across 13 benchmarks (camera geometry, point tracking, pose estimation, dense prediction, view synthesis) using subsets sampled with fixed random seed, comparing against strongest existing methods run on identical samples.",
  "findings": [
-  "The minimal instantiation outperformed the strongest existing method in 15 of 16 benchmark settings.",
-  "Accuracy improvements reached up to 5.8x across the tested tasks."
+  "With GPT-6 Astra, the agent outperforms the strongest existing method in 15 of 16 benchmark settings; with Claude Opus 5.5, in all 16; with Gemini 4 Argon, in 14; with open-weight Kimi K3.1, only 5 of 16.",
+  "Accuracy improvements reach up to 5.8x over the strongest baseline on some tasks.",
+  "An oracle selecting the best of the three strongest existing methods per sample using ground truth remains less accurate than the agent on 12 of 15 settings.",
+  "The agent is more accurate than every existing method on nearly half of all samples, including 57% of the samples that are hardest for existing methods.",
+  "The agent's programs reveal adaptive strategies: masking dynamic foregrounds, re-localizing lost tracking points, fitting 3D shapes under occlusion, and combining multiple evidence sources per input."
  ],
  "evidence": {
-  "type": "experiment",
+  "type": "benchmark",
   "strength": "moderate",
-  "rationale": "The results are based on testing across 12 specific tasks, but the study describes a minimal instantiation rather than a comprehensive validation."
+  "rationale": "Comprehensive evaluation across 12 tasks and 13 benchmarks with multiple coding agents, but relies on subsets of large benchmarks and proprietary models; open-weight model performance lags significantly, and test-time compute costs are high."
  },
  "limitations": [
-  "The study uses a minimal instantiation rather than a fully developed system.",
-  "The text does not detail the scope or difficulty of the 12 tasks beyond naming categories like camera and object pose estimation."
+  "Evaluation uses subsets of large benchmarks (first samples after shuffling with seed 0), not full datasets.",
+  "Performance depends heavily on the underlying language model's reasoning capability; open-weight Kimi K3.1 only beats baselines in 5 of 16 settings.",
+  "Test-time compute is substantial: median agent session duration is minutes per sample versus seconds for baselines, with millions of input tokens."
  ],
- "novelty_level": "notable",
- "novelty_rationale": "The shift from fixed inference procedures to searching the procedure itself represents a notable paradigm change in the field.",
+ "novelty_level": "significant",
+ "novelty_rationale": "Introduces a new formulation (search over inference procedures via agent-written programs) and demonstrates it outperforms both fixed feed-forward and optimization-based pipelines across a broad suite of 3D vision tasks with a single shared harness.",
  "techniques": [
-  "coding agent"
+  "coding agent",
+  "test-time optimization",
+  "feed-forward perception",
+  "bundle adjustment"
  ],
  "fields": [
   "computer vision",
-  "artificial intelligence"
+  "artificial intelligence",
+  "robotics"
  ],
- "eli5": "Instead of following a single, pre-set recipe to figure out 3D shapes from pictures, this AI agent writes and runs its own custom recipe for every new picture it sees, leading to better results.",
+ "eli5": "Instead of using one fixed recipe to understand 3D scenes from photos, an AI assistant writes a custom computer program for each new photo or video, picking and combining different vision tools as needed. This flexible approach solves many 3D vision problems much better than the best existing fixed methods.",
  "biblio": {
   "authors": [
    "Seokju Cho",
@@ -98,8 +110,8 @@
   "updated": "2026-12-03"
  },
  "abstract": "AI agents enable a new paradigm of problem solving in which they dynamically compose tools, inspect intermediate results, and adapt their strategies rather than following a fixed procedure. We explore this capability in geometric perception, the recovery of 3D structure and motion from visual observations, where images and videos captured in the wild may require different sources of evidence and reasoning strategies. Existing methods, whether feed-forward, optimization-based, or their combination, follow inference procedures designed in advance, limiting their ability to handle unexpected inputs and to correct errors. We introduce Agentic Geometric Perception, a formulation in which an agent uses test-time computation to search over the inference procedure itself. We instantiate this formulation with an off-the-shelf coding agent that, given images or video, a natural language task description, and existing methods as tools, writes and executes a program tailored to each sample without task-specific training. Across 12 tasks spanning camera and object pose estimation, point tracking, and view synthesis, this minimal instantiation outperforms the strongest existing method in 15 of 16 benchmark settings, with accuracy improvements of up to 5.8x. Beyond improving accuracy, the programs constructed by the agent reveal useful combinations of information and geometric reasoning, suggesting directions for future geometric perception methods.",
- "understand_model": "nvidia/nemotron-3.5-bolt-e4b",
- "deepened": "2026-12-06T18:10:09+00:00",
+ "understand_model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "deepened": "2026-12-07T02:51:19+00:00",
  "authority": {
   "found": true,
   "source": "OpenAlex",
@@ -135,5 +147,7 @@
   "subfield": "Computer Vision and Pattern Recognition",
   "topic": "Advanced Vision and Imaging",
   "citations_by_year": []
- }
+ },
+ "read_depth": "full text",
+ "reread_strong": "2026-12-07T02:51:19+00:00"
 }
