@@ -50,58 +50,58 @@
  ],
  "answers": [],
  "schema": 2,
- "summary": "Researchers propose a theoretical model where flying insects coordinate through acoustic signals, each attracted to a weighted average of neighbors' positions. Numerical simulations show this simple rule reproduces diverse swarm dynamics, including paired insects breaking away in helical orbits. Surprisingly, adding random noise stabilizes the swarm by disrupting pair formation. Real swarms of a malarial mosquito species appear to operate near a transition to instability, suggesting they exploit this noise-dependent mechanism.",
- "why_it_matters": "It identifies a concrete communication channel (sound) and a counterintuitive stabilizing role for noise in insect swarms, which lack the velocity alignment seen in bird flocks. If validated, this reframes how we understand collective behavior in systems where individuals cannot directly sense neighbors' velocities, with implications for robotics and disease-vector control.",
- "research_question": "How do flying insects achieve cohesive swarming without velocity alignment, and what role does stochastic noise play in their collective stability?",
- "method": "The authors developed a theoretical model based on acoustic attraction to a weighted mean field of neighbors, then ran numerical simulations to explore the resulting dynamics across parameter ranges. They compared model predictions with observed swarming behavior of a specific malarial mosquito species.",
+ "summary": "Researchers propose a theoretical model where flying insects coordinate through acoustic attraction to a weighted average of neighbors' positions. The model reproduces key swarm behaviors, including pairs breaking away in helical orbits. Surprisingly, adding random noise stabilizes the swarm by disrupting pair formation. Real swarms of a malarial mosquito species appear to operate near a critical transition to instability.",
+ "why_it_matters": "This work identifies a plausible communication mechanism for insect swarms, which lack the velocity alignment seen in bird flocks. It reveals a counterintuitive role for noise in maintaining collective order, offering a new perspective on how simple local rules generate robust group behavior. The finding that disease-vector mosquitoes swarm near instability could inform control strategies.",
+ "research_question": "How do flying insects achieve cohesive swarming without velocity alignment, and what role does acoustic communication play in their collective dynamics?",
+ "method": "The authors developed a theoretical model where each insect is attracted to a weighted mean field of neighbors based on acoustic cues. They explored the model through numerical simulations, varying noise levels and interaction parameters to map swarm phases and stability boundaries.",
  "findings": [
-  "A simple acoustic mean-field attraction rule reproduces a wide range of swarming dynamics, including cohesive swarms and paired insects in helical orbits.",
-  "Stochastic noise enhances swarm stability by interfering with the formation of stable insect pairs that would otherwise leave the swarm.",
-  "Swarms of the studied malarial mosquito species reside near a transition to instability, consistent with the model's predicted noise-stabilized regime.",
-  "Local interaction rules based on acoustic sensing are sufficient to generate observed collective behavior without velocity alignment."
+  "The acoustic mean-field model reproduces cohesive swarming and a distinct paired helical-orbit state where two insects break from the group.",
+  "Stochastic noise increases swarm stability by suppressing the formation of stable pairs that would otherwise escape the swarm.",
+  "Swarms of the malarial mosquito Anopheles coluzzii exhibit dynamics consistent with operating near a critical transition to instability.",
+  "Simple local attraction to a weighted acoustic field suffices to generate the observed range of collective behaviors."
  ],
  "evidence": {
-  "type": "simulation",
+  "type": "theory",
   "strength": "preliminary",
-  "rationale": "The work presents a theoretical model and numerical demonstrations without experimental validation of the acoustic mechanism or noise effects in real swarms."
+  "rationale": "The work presents a theoretical model with numerical simulations but no experimental validation of the acoustic mechanism or noise effects in real swarms."
  },
  "limitations": [
-  "No direct experimental evidence confirms insects use acoustic mean-field attraction or that noise stabilizes natural swarms.",
-  "The model assumes a specific communication channel (acoustic) without testing alternatives.",
-  "Only one mosquito species was examined for the instability-transition claim."
+  "The acoustic communication hypothesis remains untested experimentally; other sensory modalities could produce similar dynamics.",
+  "Model parameters are not directly fitted to empirical trajectory data from the mosquito species mentioned.",
+  "The claim about operating near instability is based on qualitative comparison rather than quantitative measurement of critical exponents or scaling."
  ],
  "novelty_level": "notable",
- "novelty_rationale": "Proposes a new acoustic interaction mechanism for insect swarms and identifies a counterintuitive noise-induced stabilization effect not previously described in this context.",
+ "novelty_rationale": "The paper introduces a specific acoustic mean-field mechanism for swarms, demonstrates a noise-induced stabilization effect opposite to typical noise-driven disorder, and links a disease vector's swarming to criticality.",
  "key_claims": [
   "Insect swarms coordinate via acoustic attraction to a weighted mean field of neighbors.",
-  "Stochastic noise increases swarm stability by disrupting pair formation.",
-  "Malaria mosquito swarms operate near a critical transition to instability.",
-  "Simple local rules without velocity alignment can explain swarm cohesion."
+  "Stochastic noise enhances swarm stability by disrupting pair formation.",
+  "Anopheles coluzzii swarms reside near a transition to instability.",
+  "Simple local rules without velocity alignment can explain diverse swarm phenomena."
  ],
  "concepts": [
   "collective behavior",
   "self-organization",
+  "criticality",
   "acoustic communication",
   "noise-induced stability",
   "phase transition",
-  "mean field interaction",
-  "swarm dynamics"
+  "mean-field model"
  ],
  "techniques": [
-  "theoretical modeling",
-  "numerical simulation",
-  "mean field theory"
+  "agent-based simulation",
+  "mean-field theory",
+  "bifurcation analysis"
  ],
  "fields": [
-  "biophysics",
-  "statistical physics",
-  "nonlinear dynamics"
+  "biological physics",
+  "nonlinear dynamics",
+  "entomology"
  ],
- "eli5": "Scientists made a computer model showing that insects might stay together in swarms by listening to each other's wing beats. Surprisingly, a little bit of randomness actually helps the swarm stay together by stopping pairs of insects from spinning off on their own.",
+ "eli5": "Scientists made a computer model showing that mosquitoes and other flying insects might stay together in a swarm by listening to each other's wing beats. Surprisingly, a little bit of randomness actually helps the swarm stay together by stopping pairs of insects from spinning off on their own.",
  "questions": [
-  "Do real insects actually use acoustic mean-field attraction, or do they rely on other sensory cues?",
-  "How general is the noise-stabilization mechanism across different insect species and swarm sizes?",
-  "Can this insight be used to disrupt disease-vector swarms or design more robust robotic swarms?"
+  "Do real insects use acoustic cues as the primary interaction channel, or do visual or mechanosensory inputs dominate?",
+  "Can the predicted noise-stabilization effect be measured in controlled laboratory swarms?",
+  "How general is the criticality finding across mosquito species and environmental conditions?"
  ],
  "kind": "paper",
  "vec": "R568pKUdHigzoNCq6aFtqEgmL6KRnESjDqAuI42cmZ4PKL8nChzaIS4omZ7PpMeoKqcRpnyn7ajqJPugLCGqJJ8k76jsng8ipSBWIkKnliPcnIsh/aC2peQpAqA2JsEiEZ22ocOk7CEopZkdf6RLE8yo0BmaH5Yj3ZmJpX2q5pmLJugkoSRLolekZKU/HXKYqqgknyErsSXBJl4Z46dlIpQeJCaPIxad3aUVJRAYgqkVJHIZ8KVPIh8nP6J2qb8lAykBJXOhOKX4qWqpgxsGGqUZ3x3VH5cgGKVvKJ+dihBwpIWisRcOG/ykqJ9XJbmiXiLHmzyhTqQYqUuOoCR+mDAeMiAvqcKhHBEto5mkxybloFYmOpL+JAWjYyIMHMgdXqCWpSiiTaZTmvajvyC+K6kguiCqJzkem6mGnAeQXSTnpyugV5cNI+cnGqiOpvsa8JPnE9QdDanQJLUptSVlpO6i452iKPkaS6IqGnqdayg2qN2mIyVCENcnDx5rl98MWiH4pqShox6OISOZCaPMqBEYqSBOIB+lJxuQpj6h+CEepEAkECB4GrCgQKOMnUMa96RlJuMpfKFdJ8KgICO4JH2grCUnGD8pXqZWn2ypR54UnrWlPR7dJHej/aYgG0egFihMpa0pGCP5prYcgaYVpNkmFCcGFsoe0SGXI/4U7xqQpAGqzZxCGDWduZ08pSejVqGdJCoiCKV4qA0pYyI1pXYkwRo1HkEeGyCeIHchiRzJIfuSP5l6o3UURqQ0CNOeKKRVJBYp0qeonKYUWRQbGZIdWSgrqM4iKiFZpCsf+iNMoh8kOaSppUqkTSA3JHyfCCVTJZQgoycEnsGe8CRdCPobehVLIN0kU6Xmmj0UoiXAInEghKPhlCCjvB6noSElDqeuHiGhTKIqKaEoUR+/pzUeO58LmQUn7CA6JX8fLZ9BKd4h6iIHplcgHyJPoNeqBhG1JaEioKH4ojYgSBl+qWwoByTLoS4pGacZJz6pYiimHgodhiR9ohgomyelIoUk6JupJfmguCdiIEehSqUkH9IlxJ2xmwykVRDSIWei1SEmnCGdsSZUJ98k0Cc8pJiishhDHRqeYaVgnJcnb5vZIB2jdx2DGuikmyGYoMAoWaSKGqMjKyNcopMe/aXOH7Ik/hIUF+4nTiHpohQXhiOrIAeoZhpuqX4iCyNxol2n9qEhHcylV6XJEdsgIicaJKMkRaNXpAoYXKI4JRWldqdeIVwejCd+oNAghKcQHd0dbiWuHM2XQ6DCJM4gtqduFq0gaJ9FJUImQChSo98YnqD4mKQg5x3XI94lbqMfqU4pW5UnJNsfKCA3H9wa+SIAowUjdZ1TJyqdSZ0MnSIcB6OlGhGgnKJloJag+xcank+YuZ3XH64ZHyY+KUAgzKahkL4hS5NFIPYgYB2foQOo5Zaco1ScppqhGMsiSqR2nyGioiaDHcmeup1XoKYYJJdvGiwpAyiRJbMUoKU4mcOin6j9DcGm5xuXpYUn+yfepuqU2Bh0pAYmJCennXyeVynPpJoP3CA3pVekgZLQGaumTiUxJeOlg5VCHt0cZyEtlf2dlSQKpQQXRSOaHmSbAaIemqIouiP2FXAi06TXp7qnTaN6ohsk+ycxqN8g1iNzpWeiZCEolKekiaGJnNcm/KLHIg0XpB+ymdqVsBWOIfClsRvXHBaXQ5RonuqQbZ1Cpq0hVKYGGnYZZKEsnhYil6NpHMEjGiSXI4OisqQzosKcpqbpnsklN6RQlaulM6hWnwghDh8NIR4iISOGoKSh0JJ0JhsfnCcWo9AhRp9eliAozpDyoQsLT6OtHwqcBSS2JAuoIaTpIz2iHhynopsbsSIwn1OY0h2WoGglDB1LpqCX56GkJOEYFKYpoYqjwKFsos+kTJ5DIFgfoAxzHdmlDSYCo3UkAyEaJuSgZqKFpDWY+KUCJrAl0aTpoZujVyDpocMk8SOJoLqnXKTWlDCgDKi1pV6gW4+aIh6i4h47o3wh/51qoLyjxSBEIQghtKEvqMYoYaVPoDQfbSOmIHWofJ6uHi0iIp45pO0fw5tUKAAXySPgpIAk7iPxEKKcASXwotKZm50IKKakFSUEozkjdCgVJPOgE6XOJN8l3Ri1oY8f6h+AIPsijCIxIG0NQibRJRilNpQ3AXMgWaa5JokfiZn9JhikhKS2IbUdo50nlHUe85R9IkYYWaJDojSj1p/7GMYJTZ99oEkVuRpcnvWf+6jvmlYiuSgSnuQkAh93JYKl0pwPm3Om6Bk8FS8gLZY9InWo2x6cGO8gvBZOHJajWaLaIeMbxyDLGgMe5yEkJsGibqS6JIskN6XLIE0gu51Ko5ul7BJ0IMkkpKMgpVsboCQ2JI4i+iFrpBqik5YhIpYlwRzYFlmilZ8GF1+naxoFpDwl0qBkkUGjbJ2fpd0oK6ahnMcl/CDenl2bep9eIscbe6UWI7Yk/6QkJ68i6g/YIjac2KagJqglHia9FhcknSD/EPkjAabsmYGiSah6IaClfygepBiUYZ7kpL+lyx1+mqkhDiM5oykobqV6HoMeJyDroR8Kl527oFAW5J0FpAydaKP0HgQjkJ0MomwoviWPJNohuqJnoP2eCiMgoxsgJhceJaSgPhzxo46i5yPcDpWckKDeqWqjKhEPpgUja6JUHimk4R7KoGgfNR4KmF2jUyemqHijtyOWIyqgXqSNpa4kQSLapBqll6XCFsAm+6cBIeEg76EkpZYlKhd0IGUm0p4BoIwjc50WoeskdyC/HK4iRSSPn5sc7qNMoROoAymzJ4OZOxNFEP6lAShrJ5QkkCDNo/igQotEo+ggLJxfoX4dnqgLGrQgbRkupFCkvSVbJ8mWSibgIckcCKUfIpsh5x7MJT+g9Bq2mZKkvaRkqC0lowrqmLmczJVLI6EjLaUsGFahRySUJDme1CCwJK6haZ9kqZYlRaGSkVuhziQYI+yk5RzEHPYkPpkSp2eQ5CDOpvik4aJDKIUlhh6HGbaknx+zpuCiLB7YJ+ogd6dHIDGkA54foagn1iTPpEsmaxcBlyohu6HOpA2i0yLFHqAjNKBholckH5Q0mIkZt6NdHK4dE5+OH/AmkaeEoJoWs58mHyISyh4IIEUkQqhLolWeDB4ypLspRyJUFDejrpVHJMaM8qcFpKQl6SQvpnsUMSi1lyejZyS/mfeeCiCopW0jnCKQns0lhZ+rlVMkxiRYk5oWkaHAIi+fl6XIkbko9aN5JGwktaZnFPEbgiZ4oJoVoSJuGK0VcCCQJIUlhST4nPuSlyOyo2klwaiaoj8frRncm4OajaRenNMasqfnGUCprx48pKMnNyS5HFOkRSDGJIqmpZ2DpYscB5xMHXGl9JpPotsdQ6UjIMQgoiIiooEcH6JzqOeiDhzMofcmOaDnouqjWyS9GSCMMZ6Cov2gmiNGnHsgYyl/JHqVRpoQnbiguhqppvmWCB25KX8ixCXdnEccRyQ1JCik8hvEmEijSx+QmcMdRSMinOUaHBRooWEheKJqIYWjY6CyoCwgRSTLoUSi5yFCJAYl/aLymhSS8yDJoTaNxyQ0pqKZAaHTInYk06ctnekl0qUCo84nCxpQnOemaSRpqIIh0Z2OIC8VXSY7nZebto3ynoOleh4ljCmpb6cqJEkfSJ4oHr+d6KPKpD+kIRZ3o+EmcSOcnR2ZLSWYokKQdyQrmkOmkh2xoU8nE6hFoJsY4KUToKglq50HJ6egZiPEnbGjwhp/noaaUR6iqGGTCiMzpLGiWKbdqCohviUhmYUgEabbJSefnxxIG3UWZ6F+lc+guKLRIzEoyBwGIJaPnyRBqWem5aMfHUgVLCCxG5shAShzoYUaaSfxnLKQIJ9vINimaCLol6gheqabHGWkOR89nu8gjx6qJsAnNiXNFJeeMiQNqgsjTRVYAHmZ8BRfpDaiN6WZHOyZJROJm78Q652EpZ8cNqKZIL8hY5ztlPycoJalIbyqNyAxJfGhwpAYpdAihqKClfilCBbeHZOmCCC0pDskyB8+IlsPkB2Sme8lUCKwobUdD6FcJM4iNaEbpsqeEptpJdognqTvIhogNB6kIHGkUxvFnMejLiAzp6slgyNgoCkZVxl6mdoYYiAEmkWfDp/pIkQehB1wqOKmiachIa4jZyZEIYQgIBwZJykdvyEgI1IgLyEzI4yFLYfMHw4hEyQzGD6ksqEdnHugYKCCpJkSjx+3odogghnmoUqo55inIkqZiKDho9ejTaRXI0mg36AZBPwgvZxoGfMkAiGHJfEk1x7MpYUpVSKvItSkJSSfn94e8SV9JFEnayikl6uiLqhClu+i4KYknR2j6SbknxkoZx5YoBgi25nwGcyiAqOTngojnyHhoDamBSQIINIliKEioKIZ36TMjjyfKqVsnH6k85NMJjiWrBXlFyQlzRgaIAsi6ByfHxyfdaDFosmhpaPKl0uiGx5DnrmhfqABpaWm5aNDpCgeapG+oXag1aowmkGmoCJjoD0isaS3F96lgKHSJ5GhUCKXnCeiryLCpXGae5VXnSeb4B7cJLSeyqAXIdgeC6RGnoImopwdoYGYEaBvnnomEZw3meQb0hObnHQmSaWcololYaV1ocqkmJ7jJNan+yJ7JFUYiCRpIQsZcSZXo2ScxCSloKicC58zpzshACXepD4k4yM7HByhW6E2pHMRy5gNozQbLabSoUehUZ7AHmSZfSKApcinnB8SJ/GgpiQJJwOiWhxSpM2dZSLAFxSb3pPApa+jeyMZoF8PRyYyoy0jwZ6Xn8wd0aM5mMUft5kZnvshhSLSpgon8B9MGceJOCGgHpifoCFToEmgdaXHooEnLiBlJUqk/CTTEkuj0B/3ogodEyT5o2Efp6XipDsdXxXJDo2hYqZuItKb/CDPnMscRBUlG1wgyiCMlESepSGrHH6SSJmCmJsk8B9rl02l5qh1JhicDyWHIRYlbpiboWgWd6T5n0Anjx7OovukpSDKp3MYAai0Jv2mGSggpbMgYKEVJZiUqaH1pJKZ06MDpO4i1hmBoCyiDycUJM6k6Ru5pIUnsaX4HRAb9ZgnpOsk4xxxpa+bQRwopiAkQCQfnXWiJiliG0Mo6yZWIo2go6WEoSkhQ5ZGGjMl2R32oTCogR6doqWhICMkIbuhoSKcpSWTL6VrDMUe1aVyGUohW6EgpbwkViMNJO0hbh6kJQoc5qB2IksaoCTAIt0klyXLoOYRZZ3To5YXxRtihz+e8xi6pgWYeJSmoJkY5B14JjMlI6WSo9AiFSBFpH8L15+RHHWZi6ElIJmkPiF5JDujyR0Up66dO58ZoYydYx6coakkHRu/IBmiyJ3uGrQa6yjAHnolcqQMIDGi6aVkoSenx6EQKA8n6Rk9JI2g66A7FcqcEaRgnYKOMxl2oXwTNaGLJO4gyaJ6ouOjSB8mIUEgA6QbIgEldh84JqGaLCRalickPYPnGNmi5hyIKIkcoxa2GUskP6Yin+IlmpEsFqOlQRlToOygayMMoqugiaENIRWhnR86JPWeEaCbpL0gJhfdnGOmKaCxJvAk6Sg+oD8ZK6YSHpkWSaUZH8GknJcWH4skFQ6goDSaFZxoHpCoTx6upjGS5KAvoPikEZ6UolMh4CmZICeioiTdFFmkZRwEnqEe9B06GsAe9KEBKc2jL6HkJWekaKOBolAlD6JeJY4jzCLzHBQntp/kmBUggJiRI/Glu582Ho4kYZx8nvScdxyzJyMgFyQBINIgsqR0ECAk2yBHJSwFRCVApceXb5QHolgV96Jrov0ZEaGdI2abVCBGo6ClvwQmjamjtqS/EUkXOZwHmFonxCRyGPUlGSExnQsl4Kd2oqMmw6PiGbqdUhwzoUkjpyBGn8mmzyTKIjCgjqSrot0ltRSGp/EkTR5NG54iqCCjH8wK+KHIIQWlJp1cJbgmvpwyn6wLCx7mnscegqXRJdCdz6aWoKAltyWrpM2g4pxdnqmlDKjmmY8fe6fGmgGhyqdhH/2kfyD7nhihjqYDorCNP6Cbk6MNEyX/JdKVfiVToGOdphROmHyaySDnGlunBCHdpKkknJ9EJm6iCaKGnDeUXh12pB8eX6FIpQ+eviBLGwwhOJWroXOfP6RCJ/ClX6IlIysj2x6DHygRvqMfmdIgrKUul2CgAKNZpGqkDRL9oTWcQiiznAqQRCRcJPKalxpTHxmkfSAfIdkh55wZJ3qmHyf/pVKhYZq8JoulO5/QJ2egURxmKBcV86S0HAmiD5nwp7qh2yNqIa2hnp5PoOYiKybPnHekeqKWIHCVDKWinrqcxKVhJ8Am0Ry7o8wbMyaJp4EfKyM9pMMfkaHGIsmiXaCbkRYipiORHkgdaByuJASiqSO9Jb8jOqHkogyiPqE2IXiT5iKSEUQcSR0doumiLRq2ocefIxwYJZ6gNqWYIn6hLiVMqXmk5yZhE1udmaQ/p8klM6VhJRck4KN3nfAd8R+NpYyl5KX9HdIM9RhwJi4j65xZnIQguw3BF50khBs1GlqfVCAWJsmhCKG7GxkgPJkGnfKhqZi6Hf8h15aooY8iwyV8nb+np5XpmRqeSoyknEEgE5VuqGCkyqIgnewo3xXvpUoh6SGkoceW3SDwmdcbIR9Dob2YvibpomImx5g5KJWifCRApLQVVKLwoaMYqR50JKgdYaYGHXyh65zJI6oDbiWnJqWlhZobltYVYoK4p4uNsijfIWueUaU7Cymc9qMwJ9mesSMkJKKYBhm2ndgeUR5Gl1OlL42zoKGi4qI/pYcllx+vGgalVZw4oLMfEJQQGIESyCO0mOSafKMhKGCkxKRaHgalk6PDIhsUzqWgJ/UhZBFyGD8mlRmOn5CoXJF+JR2g/qOpmg8mBiKDITQidCDqEimkbh8sHVyoL5VVnUWgmJiuGbMTxh0wonmISRk/JWcdDyVqnmylaokIIBITDJ3ImN+cQR28IiygjiexpwcaoCZSDROjmI+TIYMiN6SLJQKVuaKGFvmQV6MfISunyo+HJccnzSPyIHYoKxDrog4cs45tFW8bSSSbIZ0jNiNmJMMeLAq9oPQFhprNoCShp54apXajGhpPnlAkBRvkoy0ZiBvpIOokdyBJndca1CbropOgTRllqEOgjKXdqG6kJB8HGUEfgxUAoIsg8yQsqO4gnaQxIN6bJ6IzokKizx5VFqCgS6fco3SkuxznoWqhnZyAowKihBMfo1OY+JmXmXcjyZoBpNsjT5pMlHKkQChFoW2f+qCzosmi1Z/HIgqkeyOboHaijB6mIs2h3p1FoTEgHR5zG8UerJxOmEun5qQFHysiPhzInIobMiRnnd8liKXsHUSmt56+IwShQx0KnOEjJp/0oJUiZhjlIgahiKaAoTglHBdaF8IeNqa8JK4j5x8KH+Qeg58vI6MVjaRJoK8iHKGeGkkfJyJXI76iHqG0GkMlZJ/VoREaHZzEJS2ka6TCGWQoVyU1osQPVaXrHmwkj6P1nBAeYqC+o5OjR6XnIvWfiSUNI12bAyJzk5misCD2JSakXxlnopSgGiGtIKYeW5gEJPsV4CjIKKUeJ5R7py0iwhjCJccdiaDwluqUTyAyoY8mNBIgHHqjspm6mbug9Z4mHsmcpqbRodcfyCRcna4gxpWOnnaUlR8foroVrKE1nhilhKFEIF6oCxv5lB+p9JGLpPAl9aLDoM4gUqWTpHqifaCWIQ2eU5kpKG6ooJtVpccleh0IpPqcPybWIMsdAKBrn0uWMKTkI+WnsCXeJh0gGim7nz8lmiLkneYlJaigG0AhC6FgI1QmBhwZpbymCxcBGxOjKoofivcj8qYJEV4lUxQYKBqlySF4IHckSZESlIklE6PEnA8ddZrIo4MOyiIOJw+ZUSJdGoUeriGJnJAe9CSiGg4fHCEJoFEe1iQppMeTUqQzHQEeEiXzl5KjDyHsmikhpiYMJl+dJx7DoWqlj6YBmLunVqFrJ8CeTSampgSBtJ6iHPyecSdDIE0e8qNoHycflJ4hIZOeJxzJIleXhCSAqPAko5bkom+Svxd2EPmRUiP5HBseVJhIII4hnKYZnpSgTKCNHISh2yHJk5Qkl6GWGAiechSUIg2hUCgtBfOjKqRWpJqkNSaIFk6XKiX7I7cSm6iWJFIcWJtrILul6ZYWpO0kYZ7qGgUkqR1hIscX0aRFEaUhYA02J1Ya2ZzqoAIeVxv2m+yXFKbspZMfVCABJawiYCTao5colyEnJM4dOx9PnmwdPScZINAmlaJSIwSZXpaTmmMpQSOGIoQc9ZneIxIjgBdzJcCdyCMGJt6doROpopIXTCJFn1yeK5jGIiALxqA6IM2RdqS9poEKwaJtH+Gi/5gbHJ4gH5+7lYYeyybIIUGgKJ0pqGWnf6N7ICsgJR3voFYiUyD6ILEdzCDgoRWdIqa1laImWiUMIcYlOCLOn/Im6KBrJ28fohyRoL+bZSMlmyog4aTAJOSk36DmIEMmA6YWoo0c752JmKqei6bHG2AdU5iNIQUk+KXnJC2gIaW3IRYmoqZuIiAgwyIuj3QfuSQipp+k0SRFk3YZFBUtHGsbcB3WJWohpKETJJigOiSdJCWn0aRpIw0hux+nndqk7qL1EZOdeSYPGe2hOhFmo0mfYaAIEJ0i+aXzIxuf0RsqJbYgiKBxIzYjFSUnJyGmOiHAHJwclKAfIbWiUiSDooWh/B6IolyiBqDMIpAaPCiBIpalvJKnoqAeDZ9CE34k3xiCosWiJSGJkP2otadjJPySnR+goxihfaD7oQgi5CQnIGEXcaWkJCuoXR+DoUEccR8RHd+lrSWxGsmoRyHmJg2mpyBGHP6exiLko9kiCiWtGMOZESU1KCcmLyWsoPyjMiOBIo0gOCQHIt4QdiLkITyg+qCOnF2OIiNxpTAohZ4SJkmjDCH8JFmiWiLCJOij5iJ2leamNKMQmqGjUhthoNKgLqSOF40hDiTyF/6WhJ+6KXyh3KIzIl+j2aWMIeSdn6AenCmj5JxaJsAfUKSvIPgh2SGXHskcw6MVKDOd4yBModec4CK9JOAg3ySeoRGhZCQ5Hhmm/SDSpteMD6LemTGZzSQBEygcmJ6eIdugiijfoI0c8iXTIl8hiqajJ7Adnpx+nH0btR9wIcoWKSGWGOQjpya8I44mDByDIUQjhB9gHXchXBsKp7IbtZBlI3chfiYuHVkcvx/Jot+kxxEwprKZoxO0HI6jRyX4HJwjh5xBl9MgE40NopwlgB1vnHoWMSFFJOojSiEvJqGoNyC7pXQcFKdAI+0hXiQmJ8alpiA6DkuebqRiJp4llCY8I72cqSSOIQceHB+1pHOkAZiWF2UdgY+6HTOlV6haGUCfdBy/pLukVKJZIC4VwKeOILIkgR/eJJ4lbCIIpbKlsp+loOSbUh1sHNgarRx7odcZKB0kJYegxxc3nKKZ757bmvIdLKZ6If2a1ZTzoNyb/iauoV4kj6KlngkkOhwFGeKZzZvCnfkamqkHoZ4kux9wpP6htqXcIJWhKqAVqLcmqCETpfeWXR+iEZQchh/oJ2MkTiM5JLQdzKUWJbud15h/HgSa+CZrGxke+I3SIaYggaO6pqyZrB7PKKWpBJTcp9Oc2B7gnVAal6ILmhQV8JroIwQimRqWJAek15vhJFqmgBxloMqiYR9RHQUgGyNsoR4mUKbnGjejkKTOo7kg056UonKMAhWKmM0beiZWJPWdzKdGHCmd15jHGbemc55zoACkCSSIJbIdzKhkIwGSjqHOn+chIKG0jWaYbKamnpcapxlWltalHyYloKMkqKGJIwSmQaSlmnAkQR0IovwUiCOgoukjl6HwHzua2KSRlDidRhdzmlaMTqjtHOuiSKOfmdoc6R4HJe4nnSbjoQcm/x+wHkghEyctoZmczRxQJXYYCZvHofwe1iWSI/gdAR1EpSead5BXJCqjsaUmJjed8yS9pEogOBbMo9ehLp83HVcZw6HbHGwhSaSKoyOcnR9wqfUe9aL3krAgGiZIJdaguCDtmB8jEakzIkIgtJ0Cpj4gOqFUo1aDfhkZHIEXJKS+JLGhLKZUm00olxaAmaogOBtwqFCYTSOkoOkdjaCqI0qifKGVnQwliqJxnDKU2hAanTchEKIxpYslt6K1J/ybb5tXqNWf26S0ImAgRJx9IgeiMiSwITcNaqDmJOSgNRRyoHOluCTcpKsaYBlUIiOgGKJsJKOecSV0mDaglpOgJX4kYR+Ko8ilEp7GngekKqK+mEgjWaLbIMsNDqPmIhijRh4YJZMgAyCRETooCpveGkQjxiS1IjkcmqYalKKdviMTI5+fTJZqoQkfXp6VpXiB3CLRJUsU2Jh1nMQldKZ7nCMekh9UoH8l/6S2mwioJx8yFVcZ16DJGAWbPJvNkfgmoJlekf6hNQodp8yidYoQJhGc4ibOI/cPhqJqIwIe2Jp6Fa8jxBWsI+0kJSfspDogAxS5A22hNSh5JdUmdSb7oWoj/R07HKUi6qjvJjOhO5HAHtWYVCJxHegUAJfMndYj/yE3lNyi+aUdm66kcZ0cpakZSZ8KhdcdLByVIsOdx535Hp4i3JBTprkc6JuWkZUkPh6ZpbYgtiRHnJoizqOjJjgfAaNkJKgflSJXoSKjFie6ovulwyDQn6mUYRfmESKb1iXbnRggVZkKn90YjKY6qfWigiJYobgjsKA4pW6ifJ7GJO+N+6ABIJke8qKLmPQkMRxBKBAkOB7kC5SigiE+pNog+ZqnoBWNhp5TH6ygaKJlIVaUkyOMIySjGyIonoaiSSdooGujZZ5So3AdGqSVm4ugtKVIIhQdbZ+uI+Sj9JxSpfaYVhn9pa6PVSSNKCqmUaF6F+klZZoEG/mlHCWbICSeWgmRpuchmB7bI2UcHRoHJpUL4KGvoFAaXJ+QnpoiEySwoWSMy5SeFsglNZnmiBMgjCRiqBylaSAjGgYosKA=",
@@ -141,5 +141,8 @@
   "subfield": "Control and Systems Engineering",
   "topic": "Distributed Control Multi-Agent Systems",
   "citations_by_year": []
- }
+ },
+ "reread_strong": "2026-12-07T14:26:11+00:00",
+ "fulltext_tried": "2026-12-07T14:26:11+00:00",
+ "deepened": "2026-12-07T14:26:11+00:00"
 }
