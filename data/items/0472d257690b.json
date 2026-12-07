@@ -37,58 +37,58 @@
  "links": [],
  "answers": [],
  "schema": 2,
- "summary": "The authors present a fully differentiable, biophysically inspired model of the auditory system that combines cochlear filtering with an adaptive feedback loop. Unlike conventional neural networks that struggle with the ear's 100 dB dynamic range, this architecture can be optimized within standard machine learning training loops to match an individual's unique auditory capabilities. The work demonstrates that this non-matrix-oriented network can be successfully trained on subject-specific data, laying groundwork for hyper-personalized hearing enhancement devices.",
- "why_it_matters": "Current hearing aids and models fail to replicate the auditory system's natural adaptability across wide dynamic ranges. A differentiable biophysical model that fits individual data could enable truly personalized hearing restoration, moving beyond one-size-fits-all amplification toward devices that mimic each person's unique auditory processing.",
- "research_question": "Can a biophysically plausible, differentiable model of the auditory system be optimized to fit an individual's unique hearing capabilities using standard machine learning training loops?",
- "method": "The authors designed a differentiable computational model integrating biophysically inspired cochlear filtering with an adaptive feedback mechanism. They implemented this non-matrix-oriented architecture within standard machine learning frameworks and demonstrated its optimization on individual subject data to capture personalized auditory responses.",
+ "summary": "The paper presents fully differentiable, biophysically inspired models of the auditory system that integrate cochlear filtering with adaptive feedback. These models can be personalized to individual hearing data using standard machine learning training loops, despite using IIR filter structures that are traditionally difficult to optimize. Three pilot experiments demonstrate training enhancers for spectral sharpening and speech intelligibility maximization using the personalized model as a differentiable proxy.",
+ "why_it_matters": "Current hearing aids rely only on pure-tone thresholds, which poorly predict real-world speech-in-noise performance. Hyper-personalized models that capture individual suprathreshold deficits like spectral broadening could enable hearing enhancers tailored to each person's unique auditory processing, moving beyond one-size-fits-all compression prescriptions.",
+ "research_question": "Can biophysically plausible auditory models be made fully differentiable and integrated into machine learning loops to enable hyper-personalized hearing enhancement?",
+ "method": "The authors develop differentiable IIR filter-based cochlear models (inspired by CARFAC) and train them via backpropagation. Three pilot experiments: (1) optimizing model parameters to match auditory goals, (2) training a 9-layer convolutional enhancer to narrow formant bandwidth by 2× for vowel spectra impaired by spectral broadening, (3) training a 72-parameter multi-band compressor (18 1/3-octave channels × 4 parameters) to maximize Speech Intelligibility Index across noise levels for a simulated flat 40 dB hearing loss.",
  "findings": [
-  "The human auditory system processes signals across nearly 100 dB of dynamic range using mechanical and electrical adaptation mechanisms.",
-  "Conventional neural networks struggle to capture this adaptability and often lose dynamic range through distillation processes.",
-  "The proposed differentiable biophysical model integrates cochlear filtering with an adaptive feedback loop.",
-  "The model architecture successfully integrates into standard machine learning training loops for subject-specific fitting.",
-  "The non-matrix-oriented network can be optimized to fit a specific subject's unique auditory capabilities."
+  "The spectral broadening enhancer reduced formant bandwidth by a factor of 2 in the pilot experiment.",
+  "The multi-band compressor used 18 1/3-octave filters with 4 parameters per channel (72 total parameters) optimized via Speech Intelligibility Index.",
+  "IIR filter parameters (poles/zeros) can be learned via backpropagation despite known 'sticky' parameter issues.",
+  "The biophysical model integrates into standard ML training loops, allowing enhancers to be trained using the frozen auditory model as a differentiable proxy."
  ],
  "evidence": {
-  "type": "simulation",
+  "type": "experiment",
   "strength": "preliminary",
-  "rationale": "The abstract describes a model architecture and demonstrates its differentiability and optimizability, but does not report quantitative experimental results, validation metrics, or comparison benchmarks."
+  "rationale": "The work reports three pilot experiments with simulated or simplified conditions (e.g., flat 40 dB loss, spectrogram-based cochlear model), not large-scale validation on real subjects or clinical outcomes."
  },
  "limitations": [
-  "No quantitative performance metrics or validation results are reported in the abstract.",
-  "The work demonstrates model fitting capability but the complete hyper-personalized hearing enhancer is outlined only as future work.",
-  "Generalization across diverse hearing profiles and real-world acoustic conditions remains untested."
+  "Experiments are pilots only; no validation on real patient data or clinical speech-in-noise tests.",
+  "Spectral broadening experiment uses a simplified spectrogram model, not the full biophysical cochlear model.",
+  "Speech enhancement tested only on a simulated flat 40 dB hearing loss, not diverse audiometric profiles."
  ],
  "novelty_level": "notable",
- "novelty_rationale": "Combines biophysical auditory modeling with full differentiability for personalization, a meaningful advance over fixed or non-differentiable biophysical models and generic neural networks.",
+ "novelty_rationale": "Combines biophysical auditory modeling with differentiable programming for personalization, but builds on existing CARFAC and IIR filter differentiation work; the integration into end-to-end ML loops for enhancer training is a meaningful step.",
  "key_claims": [
-  "The model replicates the auditory system's 100 dB dynamic range processing via biophysical mechanisms.",
-  "The architecture is fully differentiable and compatible with standard ML training loops.",
-  "The model can be optimized to fit individual subjects' unique auditory capabilities.",
-  "This enables future hyper-personalized hearing enhancement devices."
+  "Biophysically plausible auditory models can be made fully differentiable for gradient-based optimization.",
+  "IIR filter parameters (poles/zeros) can be learned via backpropagation despite stability concerns.",
+  "Personalized enhancers can be trained using the frozen auditory model as a differentiable proxy.",
+  "Two enhancer types (spectral sharpening, multi-band compression) show proof-of-concept improvements."
  ],
  "concepts": [
-  "biophysical auditory modeling",
-  "cochlear filtering",
-  "adaptive feedback loop",
-  "differentiable programming",
-  "hyper-personalized hearing",
-  "dynamic range adaptation"
+  "differentiable auditory modeling",
+  "biophysical cochlear model",
+  "hyper-personalized hearing aid",
+  "iir filter differentiation",
+  "spectral broadening compensation",
+  "speech intelligibility index optimizatio"
  ],
  "techniques": [
-  "differentiable modeling",
-  "machine learning training loops",
-  "biophysical simulation"
+  "backpropagation through iir filters",
+  "carfac model",
+  "multi-band compression",
+  "speech intelligibility index"
  ],
  "fields": [
-  "auditory neuroscience",
-  "machine learning",
-  "hearing technology"
+  "auditory modeling",
+  "hearing aid technology",
+  "machine learning for audio"
  ],
- "eli5": "Scientists built a computer model that mimics how our ears naturally handle sounds from very quiet to very loud. Unlike regular AI, this model can be adjusted to match one specific person's hearing, which could lead to hearing aids customized for each individual.",
+ "eli5": "Scientists made a computer model of how ears work that can be adjusted to match a specific person's hearing. They then trained a 'hearing aid' program to fix that person's specific hearing problems, like trouble understanding speech in noise.",
  "questions": [
-  "How well does the personalized model generalize to unseen sounds and noisy environments?",
-  "What individual auditory data is required for fitting, and how feasible is clinical collection?",
-  "How does performance compare to existing hearing aid algorithms on standardized benchmarks?"
+  "How well do these models generalize to real-world, non-stationary noise environments?",
+  "Can the approach scale to full individual audiometric and suprathreshold datasets?",
+  "What are the computational requirements for real-time implementation in hearing aids?"
  ],
  "kind": "paper",
  "vec": "0qBCp7Mk5iQao7qq5aMcq6Mo0qUGqgMfJqVtI/2jYaRYJK8keKF9J2oofKWxo+ijB6dAFIekyai8DDSgJiZ1IKsmUabPFFsnvyR0J3Gi/ybBGeIoiaLRoegopR36JbuTGaXbHeYZPKATqOiSYBO+okOlLiVmoXmYvh22pIqhJqIyJ88hKiB+Ie2n2qUYpOApFaZKGOorJZ1IpC4lhpmknFEpDiiAFlicYKCRpI8fug4PJHUhsaa1Ke0c+6CQmbApciHDJbkoGx+GJFYIXKVrpQ6iqR2RFZmn/p/+JJGfkKKYoYiiv6nnpPemsiGJpNsoVCRZJXcd56QFoEShRCR2GPEmXaNVpWajQ5ZkH3CiBSAqHMwi+xwemqWeIyTgJ9MbiBfAGyigmx49HqEgoaYEKO0kTB8mJC6JoZ7aGBmj1J5pmPscjZ0lEOwgCaW4pKUZ66RfJTim6qVnHHQn+iOUHWCbFiFEnFohhKZmG+GcJJgIp2iiX5ksoSEis6IypSEnZiQrJHkg/yTEnXKdPybwICKieaNcIZSlZyatqMGe5yPSIEgog6NrJOWmQp2YIhGcp6UDJcMoxKY8JY2VciJNJSagXaD4JOAeORzPGMIjaqLkIQwkEqTiJCkh7CY/FnumYyIBpsklHqFKoCWdVZxAqBkm7p46HcOcoZP7INMiZCAso6Go8BJ6oaIoYaDOpLmLxx52nzikO6UOn+wgoSRenvYU1yE3maQYWqBVJ12ki6HqHH2evyDyoE2gtZ4Uprkj3KGnn2ynUJ1jp/CgbyYxoXQiSihYorUYtqXIFrcoHCQtpOYhdaJfHVKjTSG5nTaoMhycJIOgCCTrE/0cVCjiIrqiwxNNopsmV50up+IaOCEFnYgZS6dJECwVjCcspFAkJho6pEyljaAdHj0ox5kIoFCk3KJ/qNcmNCEAnQig2R/2HjIfwhwApvigrSBoHRseR6A2H7QkmKXkHysefyB2qO4aCJ5LFM0ncahtHn6jCSWtonyfaiZiJRWaCyIwJ9UlICApHyykDynHJzIXM5tsHDggTJ9QpWCjU5okIeWOeJyLnY0cSwS3k9opByAxqGekCiDsHH4j4KMOJpEkyKVdHXgcZJgonzKocSJ4pEkda6euIlEmHqVsGU0icyROI0WgtSTUmbOfVSBjqEAZvx02H1YiwR0Up6wmzKKumsSlD5Nxnm+ZQqTbIN4nYyudjuWWwaVnpc4hlh8BJLQYjaLpphAjyR+1qTUnZJ9XJDYlAp7rmvmkLaadI8cm+xyFF7gkhCbblT6bAJpipdYicheHnSeeHpsYFg4o9SJfpUgokygTI04lXqThHGmoHx34JEUgxBoXF+0kBxUAJZ0krSIsIJYVzRCMpsoeHRzQpTEd2KHfml0nKiIfJXwkxSGLmTAgziJgo9ehoZL9JT+inIsooOecIYwUpn+RRJzunnOg8yXXoXgjgZ5EpHUcq6TylVWfz6SCJOyaNqLsI+Chn58lHuagBKH/mqyhcZ3enFEjCqWDnzcieCWFJbOdESGsohoniijaDdMaraIpJPyhn6UkI6WjeynkHnEdkikNERQehKTtoKAYbKSIJUAkmKSxptQoCyFNFRAoSSCxoRgkrqbWqIElzZ4rndmgZSUsHyqgniCwpNcmDCG1I6ogMJaJnK6kMyS5pnwoFSUKpM2fTqUJpUUmPqf2ovql3qD+nPYcSKQvJMul0aKkn7iWSCSdJcgcmSeilPKaa6MCo20mgalmo9ceNaSBpuCkHZkknV+ms43JHIaQTBpTmSEfKiFXI1OaSqRvnYkb2yM6JIAfUxt9mKohkB/fH6KjbZ3cIwMcBR0AJT6mgJ6NpY+g05bsmxQo2B91oA0meyC6mtCiyqF2I8QidgQIIISPzKJVI8Ohi6AjEbCgiRvzo4ukZyZ3jzYglqEMms6p2yTJnzYdgqNKIQeZ6B9epiGm7hgapCIZAyQ6n1Uko6OxHx8ataPopvge9ZZeF/IkCCTjpoYkkZmlo3gjCihhJw4j05qCqv8i46VIJEoURp9EJvEYpZsTE4ma6KTIIWuhM5yAJhahkqjZokOYaqD9HegYxiT+KLwlxRVUJGapNCV/ocQllyjDn7QaeBrVISwhYiJ/qFqhNxQ/qCKkfpg3nr6ZMiMPGqSlTaW/I9yV9R5CIQ4eFSKZJZYVvqGOmRakxBzYpIsh7p32pvmjXKZmpIKoOCPgEN8jq6HHDs0eQqIoJkekfJf3JLYkeicTkdQiUSSgoCem5x1KGi6dWChAJ1ocoSX9HIug1KFSJAEctR3QH9yc2CQmm6UjNaVPo8QjYRnMHTQimCObHlijMR2zjd8k3CQynq6f5hp2njsg16GGos2YcSIOHBihfKAaINEkCSOqIHEaRh1CpIMbR5Ukptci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YaiKpx+odZkUJjgbDR1WGmcY4R2RJDwZzqS0ICyiiCIsmLqmpaJMpS8Y1BbMIXklGCKPpp2ma6IxqJEY8KFeJiOlYAwhIzgdwiT7ojCUKRjTHC6ZkhG4Grmh9xm2IO+eXaCMIRGpDaPWI6yg06NClQ8a5KMXJDMkyqKpn9Uk4BgJqVkjxRkgpBkmF51WHGemxCdjnC6Vy6GhpF6gvh6MJP2jIqCqoCgkFx7nFFGiNScinEWn35rOFW0ngxg4oE+lG6MzJw4jGKDCF+ARUiAKq7accqFznD+j+STcJ+8qsR6eo/SjNxqqowGVkB/TILGf7iC/HxChjqReILCn0ZwhmY2mBaTjolYZW5/lJwGXlqMel/MiRaStp9Gg9SGHIfAcnB13JCemgaREprojmxoNHOGXAZqeIPKemKK2pGYZsRvVmTukFCS1Jl8aVJz4nhKk8ajUnOwUBySYJKCeNCE1mZskXh7Fonwl35fMpCog2iYXnC2g/xsvnSYmJycAHauiZJ59ntskYaB/l5QeKiEbHhQeSCc7KEwlRxNqJFebgIqOpa2kTJXSIOCjmJlDoQ6mCaWGHGygwZ75naUla6Nzm8goRqiSodKhwZohpzSfoqBqmLci26SvIccbnpiOJQCiyRthIywZtp/UpAknh6JglcWWgJoNnRwlHZ5MowYhoSjxJOehBSXjIm+dPCHGpBUj6CENHMwh2B8/oDYlDZveGC8j3JlfJaQTLKDMoU8TpiVtmZUnnBrYFC+kxKX2HgennqgrJcsmoCEuqNci1Bt6HpSjEiGHIICa8aaEpHSkx6H1p2okUyIIIOGkpacUJGghoxvmIdqOhp7rIFYcAyguIh+cLJ33GRsdpyG6JioXHp1hFBcCASTHoP2ewhgznKMgvSHLJDsf6JrKHaMeOSD/mmoez5yXpR8mvyRnIHodrB5dJOcb4R//mU0m+R9mI9SklJlSj8waHyVTJRQQ8p75ILmjX6AsphAkg6BtnQ2jxaXIqLCjSR7MHigo551fIaonaqMYFq4jiqFEoAQlwSgwIIikAyG1n9EgdqNZpkIi9xaWIeSk0aKipCsiSCGZnfKadZxSJOGlRCRkoC+kfJvdnsWozxxMH4aa9KX7FYuYPpQjqJ4jDCK/JOSjZJ/LHHSdtJpNJSio36K5oUadPhWHoCkfFx7qHGsfApalIa0bApqKHQ6k/RlUJdah7iZFoAenvB/lJ1qZWqM4JMMcoZ9lkgsUeifLnKwa8iI0F0Onh6Zlk+weKCNwHIojEZ5dlzEk3aW9oWSWvSHSk86fJRgZpJcldxPsGXKkrxfbmKCh8CKrJKelkp2gkGGkYgyKJgWcgiM2pXcilqVkog0isaJ1nQycyQd6oXWkLyQ8jtYhyxYMnegYexA8KLEdFiQOoCYf054PonShGaOOJRon+aDjmqujdyXWJw0kZiE1p2kch5lwJLWmiI92Jrki8ybtICGirRYbIzkghBXRJguhd6OGIUEpEaVPpFWgfpXKmsAo0aZCoJ4ZJhlzIeOiy6F5oEymuqMqoZ2aziFBkzwlrSQ3Hsel+qDLon0gYSXiprOnDZw4nVccNiSrpWAhIpnAJuoeChtlIVugRx/Km/Sk2CQHoCeisBRFH3+lqZkJpAcjRQwjoHohPpxXJJ0XwiVjHIqivyBqIDYU6CCCIKmZnZi9IJsj5B2CnpWiuSAeJY2icib6IVQczZ/eGQAiIZ4ipsegcaU4JhOjMaZDGIElCiiAJoYguaTEnkufCJ68HfmaiyQ8qaSkSiS5IG0nqaGgoSwc/iLapMggVCACoL+gDqSVouEDzxzJo/cgxSr8IVwktCJNJXQU2SflG9iNM6CKm9UfjZFEGo4eLh4PIT6fcyURJRmjChuOo1ubXiRjpkekMSXIHUqhIR2EnROdDZlapY6ZjiM+HMYalpZZodyk6CXhHR4U4BV7oNehUaMooYIkY53ZIPOecZyxpYadgaaLpE0myicvGz4hNSQNHIKdMKBbJF2hnaJIHvWZ2yFyGqYhk5lCo2+goZjLItSga5VxGkijAaHqHZ6XFRYeJSigfiXYn3ykQB7BFoqlRJ6tHnygPyY2nPAhc5SUKHMkbKBsIXWcfBzMojEY26GaoWGg4yK+GiQd/R/VmUOj+pxwpAshOKMZnaggVyDhoIikvaSInQ6fYCE9IQ+mBCVHIMKn9KA1IbEl+idTINIctidjHOMlBSIXJZ8lYiR3neKmYSYeKZqZB6GdpjWZriOnpCyikqalkBKi25w2pemm2qXhIfKgIqD6IGekkCVaqNqhd55YGk6RDaVAHt4V1J/THo8YxJ0hID2gCZ1foWEkEyNCpA4eNZ2cn8iQNqWXnYIcYyRsC8ajzZz/pkSg5iJxpTCS0BUTqPqclSK1GlQcHaBkIF8o1ScBpi0f1qWqoVccKSTDqIqkMh+UEOahC6MIJ2UdmaQUIg0k0yB3GYqHPRksIVkicR7YIGckbSUUImejk6K7B0UYQJhqHlkhKZxapBsUyKHxJtYgZiRaoDQhSaTYlZecr6ZOpHqgUBU+o7qbnaDEHf+kGaTNpmMnx5bNnjwZN6HRICEjrCGAn2SiEaCIHlsnv6TelkChdCIjEPiktKA8FbqfGaa7oGSiQJmGHtWjvqSvm7AX3J0wIUEcep9FJiQlqxsrJeGdnZYHHHefAioLoJ+VuxzMIicoKB25I0uX6SbdGWWkpRtyIJgkE6XknT8jjKZIGGGgrRoeJ7aTIaZEFk8cq5iLIGGgGx/sG6US+iHiIAojf5wBo8MRBKEDJZakU6VKJuIk4qfuECagRCYHpNSjU6ZAooIdSJgin+qlVKPkJUckcZ5oIb2jcaBMmnCoHiGPoDghNCV0H4odC5dTn3yl8qE3GtIe06KmHsikCyNDHQgbXqSAnPgjcCrYIoibSKHpJn6l0KPlCi6pyKXWpKGOUSYRmaujAZrEIt4YLJillhMf5Z+7nXKkiJ49ImKpuJINn3WkWaDhIUabkKajonihyiGPkpGYU6K+ovOdPx4+JJoZ25WEIKmWZp0iHoYh6KDTJCmgPhgnnK8ZGaJanEcknyTAIHGRrCUKIG+dMZ0xHmkhh6XDoFQfMiABoBWlnZ2OnBwlXxdyJLghR6TiHHKauAq8E/ekhCFbI2sapyPoqDSj8hiJniKWIiGzqM0cLJcGoRQYcR2SIveZtCAxHdaWGiDInXoZpyaWo9alYaPhnGufgaA0p/AU2p0TpA8kBabQHTqkUxiyHZocyp4UmrYfLKT9lygeiB94ov8gtSHgoswk2qA/nNYjliKBGpGbpiE/IlEk36ZgJG0oOKFnIK+if5zMkI4m76JDISqjV6cOJwUbFJzQmzGlkJ35G84MppQkII4SORz5nqAhG6W2o+QoIiN8IKSlhyZ2pruiUx2dplegzJElJjAcGiJRINAimKS5H4al4RltohgmeCRsoGWZRCIKoGmiohwbJAMl558ho2ierCRWpusIm5TzIQqZJCaGIdeipSfrnvmkTybkIu0k2qEUJmyRrSTTGpgfW6BznXEf+yEvJPklhxERkzOmj5qsJCGiqJw/nkWaiB64oO0lhiWoouGcc5CUpl4jRZ+moPigzxjRmDClDClHp2ygsiFoIJogMh5nJpCloSXLJJ+mZiWCmRWjRp8DJDck85q/okqm7qf4F8MjrSK5nIOa7CDyHn+hFp3KJ4AjhKHkJZ8VF6WPJL2eTpweKIUUXR5Wof2gfB2Smg0kpJdnJ/0jIqa5pCidVyQ8JBujcRIUIEKl2KGaJZ8i05t8pa4iCh2FKD4kf5AcmbClnKaKGbIVkhxhpQSlIqWaJBIk4afiG2+kGSXXooGhqaHQHjEoYiAfHC2YzAupJdUjWyHDolccYKW9m0alBiXumWKaxhqTIAwd6h1poUYdW6CToI+gLCQYJqUiiKJTH0YgUqNoopabKaBHpHGd4ikvH/KjTqSzno0k+hebIDchX5xlJdmgKZnEI3mgNyGGmOCVehfHI56MmSF2H5yT5x/BpZckgKCRIMWd+JLJoOifbY0Wp4OX6pZdiWQm9SGfosYk66NcoR4NlpvYDOwkWZo/Ixuk4qC1n7ilax+wJ3Si/ZFJn2Ikkp1YI32imx6oHEoi1yLalOgiq6SKGlShSyRemBImU6TVJ1ohLhokIwEalCQ3ntsXLSDiJI4TQZQ/JO6hWxNYngUiCiMZJtOglKS9o8clmyCPJJ4g8J3DGLKlviHSJbiiPKJCFYmnGJ5qHqQYWCQ6HYMm7BhHpNGcYyMdmv2j5SYCIEWk0ZxXGGWixZ65og6mSyQdIw0eahyQoq0dIyMHkfodkCY9IPIkhCERH7mfWSSxp8igbaA+HqMmz6NVGl4k0aETFXCoeyiVm9sdHyTRnj4hqSHtoCae2aPHI8cZjqPupG4ixhMPH7uVmKAQJDGc4icynVWkzSjIneqi4qc1Jf2k0B0nGmEcAJ4MJd+YnaV8oJAZaSPDJPChgiBZpMQhZyHaoc4g1KRepDofTB4tmlOm2KKSpMAX/yTYouohWqOzoVcmw6DUJZomNxoZpDwjVqDOGG0XkKafJbWkhJ1MpS8oHCR+mQkjrSDDHJsie6IsFZOiiiHwGemhgZj7HaEdbhF9psiZ/x6dn2Mk/qREptonFiOUoZqeyKQ1pIgkdp/Sm28WryBhDjEV/acCINMiOyDxky8bbB1noPqYLxm3pxMociFGIkSgjqHAFvyda6H9IEYbnyBdo0CVtCRPJF4fy6IinBwgqaWvIGYZdij+GvuiFhSZpReikCR+GVijnCO1JW6hvpjKm8oWWaFpIXWlCRt0JaOjC6UTmECcWxV9n++lBKPxIMoZmh33IZ0dGgRGHkEYixxRI9ajjyLZpBmhPCH/lEwlzaTJkwYdw55foRKiUR20pi2mGx24KU2hTxOFmHij9SXlEucdk6XJIPAaNqV/pCcSBKTepiOooJhan0YUIBOAJN2d/6cmoZoib6anoq4jHJCCp0ckVBzQqSoiLR6SHWYlbiEwHqAc0qWGIWCXoKWCn8wlBIwAoZ+czZdbnJgkRqJgn9WdgR0Ape+iQSETJPOiq5CADHqhcB5/oyEiKyDNnO4hjaIHH5yfFRlOnZ4f3ho2po4iJBtqoKsguybMnMwiVSeYnjglDZxvJeAjIyQTnWcjOSBXmwEEsiRgJFakSp6ghfcYOJ2Wn3kcxR7tqGMYvBnCnA2e1B2ApImgoKbIGwSYk6UxKSmbAiLGHoAfW6ZrmdUNQqU9pZGZT6ODFG0pLCJDJQMidyHWGz0czB03ImwkvZ9MoemdE6ZxIsgTSKY8kc0gUaEdIoWhjKWZHS2flKLmJAWUIBjDH5EfCJ7TmpebYaFKJbUYoyVsFJ+ULJ1mHNikNyVZpRYMiJ/XHgkkJCCMGNGhfCiPo64jZZ2jo98aCZH9nd+BFpyWnMEZrSUBIaWmiiHqom2cRxi1lf8kDRwtGgik4qSpJRAkEiappOUQH50XoHOnW6INJqgkKZh8l72nrKJCnQScfQjgqIidoqb3lCMc2xnJHd2ePJgjIEKg2yHsoQ4glKANoySloKRsIKchHh9cJUGhO6SmofYeQCX4hhYRPp+3IlQcRKU0HkGgQiUqps4gQxxPAqUXe6BeIzQYt6Uqlwek156ZoYkgFSLPJPij0qMuJcshW6FHGEakGiZHJ+el3pjUou+SQR+QGjOc6JUCoP+LT6X0o0gj+JgkoLMKyRtDHbkoWSffoo4idyAMnNynJSQyou4k3p5GpsGctCDloFYiQxWyHWKhWiMOJB6e6J4CKBwgISM1pJWnVRyvmp+lUqSanLal7iXgIXggiZyEJ0YYoRD5JnuS9hzunrmktZ/9nREZ1aEiIRKV+SJFjHshdaRSkCSlfiXdHhGd/BpkJgamJqmJn0ieGZk+oUuiOh/DHRWpn6nPnYygg6RHJZIVq6d8ovAYLCJEIDcdb6WlJfekcaU2I5alsKA7oNceKJg0IcgZrZ86mkIjDKQ0HGAhrx1cpkelhRzsIkomaw7qG3SlVCgNJVyVnCc3oOIi1ph1lF6gWCYGpLYkIaOuohQjAQ4BkgGecCAHp7GO7Z1LokwhFyFlj3oiy6CWFFsd2JgenW2lJR4=",
@@ -129,5 +129,8 @@
   "topic": "Speech and Audio Processing",
   "citations_by_year": []
  },
- "linked": "2026-12-07T07:56:32+00:00"
+ "linked": "2026-12-07T07:56:32+00:00",
+ "read_depth": "full text",
+ "reread_strong": "2026-12-07T10:19:14+00:00",
+ "deepened": "2026-12-07T10:19:14+00:00"
 }
