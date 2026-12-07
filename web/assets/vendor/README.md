@@ -1,6 +1,6 @@
 `mind-vendor.js` bundles three.js 0.187.0, 3d-force-graph 1.80.3, three-spritetext 1.10.0 and
 three's UnrealBloomPass into one file that exposes `window.MindLib`. It is committed so the site
-builds with no npm step. Licences are appended at the end of the file. To rebuild:
+builds with no npm step. Notices for every bundled package are in `THIRD-PARTY-NOTICES.txt` (regenerate it from `node_modules` when rebuilding). To rebuild:
 
 ```bash
 npm i three 3d-force-graph three-spritetext esbuild
