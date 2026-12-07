@@ -1,5 +1,5 @@
 {
- "runs": 8,
+ "runs": 9,
  "models": {
   "triage": "nvidia/nemotron-3.5-bolt-e4b",
   "understand": "nvidia/nemotron-3-ultra-550b-a55b",
@@ -7,33 +7,33 @@
   "embed": "nvidia/nemotron-3.5-embed-8b"
  },
  "last_run": {
-  "at": "2026-12-07T02:52:18+00:00",
-  "mode": "light",
-  "cap": 60,
-  "added": 4,
+  "at": "2026-12-07T08:03:10+00:00",
+  "mode": "full",
+  "cap": 90,
+  "added": 2,
   "calls": 25,
   "proposed": 0,
-  "question_searches": 3,
-  "candidates": 20,
+  "question_searches": 5,
+  "candidates": 30,
   "dup_corpus": 0,
   "dup_batch": 0,
   "triage_unscored": 0,
-  "triage_rescored": 8,
-  "triage_flipped": 0,
+  "triage_rescored": 14,
+  "triage_flipped": 8,
   "gated_off": 3,
   "gated_on": 4,
-  "passed_triage": 6,
+  "passed_triage": 2,
   "read_full_text": 8,
-  "links": 3,
-  "link_pairs": 33,
-  "links_dropped": 3,
-  "authority_checked": 4,
+  "link_pairs": 37,
+  "links": 0,
+  "links_dropped": 1,
+  "authority_checked": 2,
   "authority_found": 2,
-  "started": "2026-12-07T02:38:03+00:00",
+  "started": "2026-12-07T07:47:02+00:00",
   "retries": 0,
   "budget_hit": false,
   "sources": {
-   "arXiv": 20
+   "arXiv": 30
   },
   "skipped": {},
   "models": {
@@ -42,28 +42,49 @@
    "reflect": "nvidia/nemotron-3-ultra-550b-a55b",
    "embed": "nvidia/nemotron-3.5-embed-8b"
   },
-  "corpus": 55,
-  "trigger": "schedule",
-  "gh_run": 47736900475,
-  "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/47736900475",
+  "corpus": 57,
+  "trigger": "manual",
+  "gh_run": 47774619761,
+  "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/47774619761",
   "attempt": 1,
-  "policy_events": 24,
+  "policy_events": 30,
+  "bank_used": 0,
+  "spent": {
+   "read": 4,
+   "deepen": 6,
+   "relink": 3
+  },
+  "value": {
+   "read": 0.56,
+   "deepen": 2.4,
+   "relink": 0.5
+  },
+  "alloc": {
+   "read": 6,
+   "deepen": 6,
+   "relink": 10,
+   "judge": 12
+  },
+  "tuning": [
+   "link_min_similarity 0.3 → 0.32: only 0% of checked pairs became links"
+  ],
   "stages": {
    "meaning": 0.0,
    "migrate": 0.0,
    "plan": 0.5,
-   "gather": 37.5,
-   "triage": 78.6,
-   "read": 175.6,
-   "connect": 327.1,
-   "digest": 40.5,
-   "deepen": 194.4,
-   "authority": 0.6,
+   "gather": 53.9,
+   "triage": 68.9,
+   "read": 142.2,
+   "connect": 71.9,
+   "digest": 20.9,
+   "relink": 236.9,
+   "deepen": 372.5,
+   "authority": 0.5,
    "resolve": 0.0,
    "grade": 0.0,
    "learn": 0.2
   },
-  "secs": 855
+  "secs": 968
  },
  "history": [
   {
@@ -322,6 +343,86 @@
     "learn": 0.2
    },
    "secs": 855
+  },
+  {
+   "at": "2026-12-07T08:03:10+00:00",
+   "mode": "full",
+   "cap": 90,
+   "added": 2,
+   "calls": 25,
+   "proposed": 0,
+   "question_searches": 5,
+   "candidates": 30,
+   "dup_corpus": 0,
+   "dup_batch": 0,
+   "triage_unscored": 0,
+   "triage_rescored": 14,
+   "triage_flipped": 8,
+   "gated_off": 3,
+   "gated_on": 4,
+   "passed_triage": 2,
+   "read_full_text": 8,
+   "link_pairs": 37,
+   "links": 0,
+   "links_dropped": 1,
+   "authority_checked": 2,
+   "authority_found": 2,
+   "started": "2026-12-07T07:47:02+00:00",
+   "retries": 0,
+   "budget_hit": false,
+   "sources": {
+    "arXiv": 30
+   },
+   "skipped": {},
+   "models": {
+    "triage": "nvidia/nemotron-3.5-bolt-e4b",
+    "understand": "nvidia/nemotron-3-ultra-550b-a55b",
+    "reflect": "nvidia/nemotron-3-ultra-550b-a55b",
+    "embed": "nvidia/nemotron-3.5-embed-8b"
+   },
+   "corpus": 57,
+   "trigger": "manual",
+   "gh_run": 47774619761,
+   "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/47774619761",
+   "attempt": 1,
+   "policy_events": 30,
+   "bank_used": 0,
+   "spent": {
+    "read": 4,
+    "deepen": 6,
+    "relink": 3
+   },
+   "value": {
+    "read": 0.56,
+    "deepen": 2.4,
+    "relink": 0.5
+   },
+   "alloc": {
+    "read": 6,
+    "deepen": 6,
+    "relink": 10,
+    "judge": 12
+   },
+   "tuning": [
+    "link_min_similarity 0.3 → 0.32: only 0% of checked pairs became links"
+   ],
+   "stages": {
+    "meaning": 0.0,
+    "migrate": 0.0,
+    "plan": 0.5,
+    "gather": 53.9,
+    "triage": 68.9,
+    "read": 142.2,
+    "connect": 71.9,
+    "digest": 20.9,
+    "relink": 236.9,
+    "deepen": 372.5,
+    "authority": 0.5,
+    "resolve": 0.0,
+    "grade": 0.0,
+    "learn": 0.2
+   },
+   "secs": 968
   }
  ],
  "last_reflection": "2026-12-06T15:00:34+00:00",
@@ -334,15 +435,15 @@
   ],
   "latent|hn": [
    0.0,
-   1.0
+   1.97
   ],
   "question|hn": [
    0.0,
-   2.911
+   3.824
   ],
   "question|wiki": [
    0.0,
-   1.97
+   2.911
   ],
   "wonder|hn": [
    0.0,
@@ -354,7 +455,219 @@
   ],
   "terrain|hn": [
    0.0,
-   1.0
+   1.97
   ]
+ },
+ "tuning": {
+  "values": {
+   "link_min_similarity": 0.32
+  },
+  "history": [
+   {
+    "at": "2026-12-07T08:03:10+00:00",
+    "knob": "link_min_similarity",
+    "from": 0.3,
+    "to": 0.32,
+    "why": "only 0% of checked pairs became links"
+   }
+  ],
+  "triage_pairs": [
+   [
+    8.0,
+    1.0
+   ],
+   [
+    8.0,
+    2.0
+   ],
+   [
+    8.0,
+    4.0
+   ],
+   [
+    7.0,
+    1.0
+   ],
+   [
+    7.0,
+    2.0
+   ],
+   [
+    7.0,
+    5.0
+   ],
+   [
+    7.0,
+    5.0
+   ],
+   [
+    7.0,
+    8.0
+   ],
+   [
+    6.0,
+    1.0
+   ],
+   [
+    6.0,
+    2.0
+   ],
+   [
+    6.0,
+    6.0
+   ],
+   [
+    6.0,
+    9.0
+   ],
+   [
+    6.0,
+    4.0
+   ],
+   [
+    6.0,
+    5.0
+   ]
+  ],
+  "rates": {
+   "link_accept": 0.0
+  }
+ },
+ "planner": {
+  "acts": {
+   "read": {
+    "yield": 0.1404,
+    "cost": 2.0,
+    "n": 1,
+    "last": {
+     "calls": 4,
+     "value": 0.562,
+     "units": 2
+    }
+   },
+   "deepen": {
+    "yield": 0.4,
+    "cost": 1.0,
+    "n": 1,
+    "last": {
+     "calls": 6,
+     "value": 2.4,
+     "units": 6
+    }
+   },
+   "relink": {
+    "yield": 0.1667,
+    "cost": 0.3,
+    "n": 1,
+    "last": {
+     "calls": 3,
+     "value": 0.5,
+     "units": 10
+    }
+   }
+  },
+  "bank": 0,
+  "overhead": 12
+ },
+ "selfman": {
+  "tuning": {
+   "values": {
+    "link_min_similarity": 0.32,
+    "question_match": 0.35,
+    "triage_margin": 1.0,
+    "shortlist_mult": 3.0,
+    "question_dormant_after": 8
+   },
+   "defaults": {
+    "link_min_similarity": 0.3,
+    "question_match": 0.35,
+    "triage_margin": 1.0,
+    "shortlist_mult": 3.0,
+    "question_dormant_after": 8
+   },
+   "bounds": {
+    "link_min_similarity": [
+     0.25,
+     0.6
+    ],
+    "question_match": [
+     0.25,
+     0.6
+    ],
+    "triage_margin": [
+     0.5,
+     2.5
+    ],
+    "shortlist_mult": [
+     2.0,
+     4.0
+    ],
+    "question_dormant_after": [
+     5,
+     12
+    ]
+   },
+   "rates": {
+    "link_accept": 0.0
+   },
+   "history": [
+    {
+     "at": "2026-12-07T08:03:10+00:00",
+     "knob": "link_min_similarity",
+     "from": 0.3,
+     "to": 0.32,
+     "why": "only 0% of checked pairs became links"
+    }
+   ],
+   "enabled": true
+  },
+  "planner": {
+   "acts": {
+    "read": {
+     "yield": 0.1404,
+     "cost": 2.0,
+     "n": 1,
+     "last": {
+      "calls": 4,
+      "value": 0.562,
+      "units": 2
+     },
+     "yield_now": 0.2468,
+     "cost_now": 2.0
+    },
+    "deepen": {
+     "yield": 0.4,
+     "cost": 1.0,
+     "n": 1,
+     "last": {
+      "calls": 6,
+      "value": 2.4,
+      "units": 6
+     },
+     "yield_now": 0.3,
+     "cost_now": 1.0
+    },
+    "relink": {
+     "yield": 0.1667,
+     "cost": 0.3,
+     "n": 1,
+     "last": {
+      "calls": 3,
+      "value": 0.5,
+      "units": 10
+     },
+     "yield_now": 0.1889,
+     "cost_now": 0.3
+    },
+    "judge": {
+     "yield_now": 0.3,
+     "cost_now": 0.1
+    }
+   },
+   "bank": 0,
+   "overhead": 12,
+   "enabled": true
+  },
+  "at": "2026-12-07T08:03:10+00:00"
  }
 }

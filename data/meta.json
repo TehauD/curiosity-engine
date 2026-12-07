@@ -95,13 +95,14 @@
   },
   "budget": {
    "requests_per_minute": 30,
-   "max_llm_calls_per_run": 60,
-   "max_new_items_per_run": 4,
+   "max_llm_calls_per_run": 90,
+   "max_new_items_per_run": 6,
    "triage_threshold": 7,
    "triage_rescore": true,
-   "questions_per_run": 3,
+   "questions_per_run": 5,
    "question_dormant_after": 8,
    "judge_pairs_per_run": 36,
+   "max_minutes": 40,
    "fulltext_chars": 14000,
    "dup_corpus": 0.93,
    "dup_batch": 0.95,
@@ -116,6 +117,7 @@
   },
   "reflection": {
    "every_days": 3,
+   "min_hours": 12,
    "min_items": 8,
    "max_open_questions": 12,
    "evidence_to_resolve": 3
@@ -174,6 +176,13 @@
     "questions_per_run": 3,
     "max_llm_calls_per_run": 60
    }
+  },
+  "autotune": {
+   "enabled": true,
+   "planner": true,
+   "bank_per_run": 15,
+   "bank_cap": 45,
+   "bank_max_use": 30
   }
  }
 }
