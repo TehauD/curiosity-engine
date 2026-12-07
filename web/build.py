@@ -221,9 +221,11 @@ NVIDIA does not review or endorse the output.</dd>
 MIT, ISC, BSD-3-Clause and MPL-2.0/Apache-2.0 licences. The full notices are in <a href="/assets/vendor/THIRD-PARTY-NOTICES.txt">THIRD-PARTY-NOTICES.txt</a>.
 The engine runs on GitHub Actions and the site is hosted on Cloudflare Pages.</p>
 
-<h2>Data downloads</h2>
-<p>The <a href="/data/">Data</a> exports mix the engine's own notes with third-party metadata. The third-party parts remain under the terms above (for example CC0 for arXiv and OpenAlex metadata).
-If you reuse them, credit the original works and the sources listed here.</p>
+<h2 id="notes-licence">The engine's notes and data downloads</h2>
+<p>The engine's own notes (summaries, appraisals, connections, questions, digests, reflections and the analysis built from them), on these pages and in the <a href="/data/">Data</a> exports, are licensed under
+<a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>. You may share and adapt them for any purpose, including commercially, if you give credit: name "Discover" with a link to the site, link to the licence, and say if you changed anything.</p>
+<p>This licence covers only the engine's own notes. The research they describe belongs to its authors, and third-party metadata in the exports (titles, authors, abstracts, venues, citation data) stays under its sources' terms above, for example CC0 for arXiv and OpenAlex metadata.
+Notes are machine-generated and provided as is, without warranty. If you reuse them, credit the original works too.</p>
 
 <h2>Privacy</h2>
 <p>The site sets no cookies, runs no analytics or advertising, and loads nothing from third parties. Your preferences, saved items and reading history are kept in your own browser's local storage and never sent anywhere; you can export or clear them in <a href="/settings/">Settings</a>.
@@ -486,7 +488,7 @@ class Site:
         base = self.site.get("url", "").rstrip("/")
         canon = base + "/" + rel.replace("index.html", "") if base else ""
         footer = (f'<footer class="site"><div class="in"><span>{E(self.site.get("tagline", ""))}</span>'
-                  f'<span>Machine-written from public sources — check the originals. <a href="/methods/">Methods</a> · <a href="/data/">Data</a> · '
+                  f'<span>Machine-written from public sources — check the originals. Notes <a href="/legal/#notes-licence" rel="license">CC BY 4.0</a> · <a href="/methods/">Methods</a> · <a href="/data/">Data</a> · '
                   f'<a href="/runs/">Runs</a> · <a href="/settings/">Settings</a> · <a href="/feed.xml">Feed</a> · <a href="/legal/">Legal</a>'
                   f'<span class="nextrun" data-nextrun></span></span></div></footer>')
         main = body if body_class == "mind" else f'<div class="{width}">{body}</div>'
@@ -1915,6 +1917,8 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
         for it in items:
             self.write(f"data/items/{it['id']}.json", json.dumps(it, ensure_ascii=False, indent=1))
         corpus = {"generated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "site": self.site.get("url"),
+                  "license": "CC-BY-4.0 for the engine's own notes; third-party metadata keeps its sources' terms (see /legal/)",
+                  "license_url": "https://creativecommons.org/licenses/by/4.0/",
                   "topics": self.topics, "items": items, "questions": [{k: v for k, v in q.items() if k != "vec"} for q in self.questions]}
         self.write("data/corpus.json", json.dumps(corpus, ensure_ascii=False))
         buf = io.StringIO()
@@ -1978,7 +1982,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
                 f'({len(items):,} discoveries, {len(edges):,} connections). Each discovery is also at <code>/data/items/&lt;id&gt;.json</code>.</p></div>'
                 f'<div class="tw"><table><thead><tr><th>File</th><th class="n">Size</th><th>Contents</th></tr></thead><tbody>{rows}</tbody></table></div>'
                 f'<h2>Discovery schema</h2><dl class="facts">{"".join(f"<dt><code>{E(k)}</code></dt><dd>{E(v)}</dd>" for k, v in schema)}</dl>'
-                f'<h2>Terms</h2><p>Summaries, appraisals and connections are machine-generated and provided as-is for research and curiosity. Source texts belong to their authors; follow the links to the originals and cite them, not this site. '
+                f'<h2>Terms</h2><p>The engine\'s own notes (summaries, appraisals, connections, questions, digests and reflections) are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>: reuse them with credit to Discover and a link to the site. They are machine-generated and provided as is. Source texts belong to their authors; follow the links to the originals and cite them. Third-party metadata keeps its sources\' terms (see <a href="/legal/">Legal</a>). '
                 f'arXiv metadata (titles, authors, abstracts) is used under arXiv\'s open metadata licence.</p></div>')
         self.page("data/index.html", "Data", body, active="/methods/")
 

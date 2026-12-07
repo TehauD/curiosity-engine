@@ -66,6 +66,7 @@ Light theme by default; dark and "follow system" are one click away (or press `t
 - **Observatory** (`/observatory/`): is it learning? The run funnel, learned taste vs LLM triage, where it chooses to look, prediction calibration, saturation, and a time-lapse of the semantic map filling in.
 - **Methods** (`/methods/`): the pipeline, models, appraisal rubric, analysis methods, every parameter, the run log, and known limitations.
 - **Data** (`/data/`): the corpus as JSON, CSV, BibTeX, GraphML and per-item JSON, with a schema. Plus an Atom feed.
+- **Legal** (`/legal/`): sources and acknowledgements, licences, privacy and removal requests. The engine's own notes are licensed CC BY 4.0; third-party metadata keeps its sources' terms; the code is MIT.
 
 ## Sources and scrutiny
 
