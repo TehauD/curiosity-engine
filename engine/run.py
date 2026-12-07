@@ -84,7 +84,7 @@ class Engine:
         # A question searched many times without any judged evidence goes dormant, so reflection can ask better ones.
         dormant_after = int(self.b.get("question_dormant_after", 8))
         for q in self.c.open_questions():
-            if q.get("searches", 0) >= dormant_after and not q.get("evidence") and not q.get("candidates"):
+            if q.get("searches", 0) >= dormant_after * (2 if q.get("horizon") == "long-shot" else 1) and not q.get("evidence") and not q.get("candidates"):
                 q["status"], q["dormant"] = "dormant", iso()
                 self.stats["questions_dormant"] += 1
                 print(f"question dormant after {q['searches']} searches with no evidence: {q['text']!r}")
@@ -730,13 +730,35 @@ class Engine:
 
     # ── 9. reflect (big model, every few days) ─────────────────
     def reflection_due(self):
+        """Reflect on a schedule, and also when something happens that should change the engine's line of thought:
+        a question answered or gone quiet, or a prediction graded (at most once per `min_hours`)."""
         rc = self.cfg["reflection"]
+        self.reflect_trigger = None
         if len(self.c.items) < rc["min_items"]:
             return False
         last = self.c.state.get("last_reflection")
         if not last:
+            self.reflect_trigger = "first reflection"
             return True
-        return (now() - datetime.fromisoformat(last)).total_seconds() >= rc["every_days"] * 86400 - 3600
+        age = (now() - datetime.fromisoformat(last)).total_seconds()
+        if age >= rc["every_days"] * 86400 - 3600:
+            self.reflect_trigger = f"scheduled (every {rc['every_days']} days)"
+            return True
+        if age < float(rc.get("min_hours", 12)) * 3600:
+            return False
+        events = []
+        for q in self.c.questions:
+            if (q.get("answered_at") or "") > last:
+                events.append(f"question {'answered' if q['status'] == 'answered' else 'partly answered'}: {q['text']}")
+            if (q.get("dormant") or "") > last:
+                events.append(f"question went quiet: {q['text']}")
+        for p in self.L.predictions:
+            if (p.get("graded") or "") > last:
+                events.append(f"prediction graded {p['status']}: {p['claim']}")
+        if events:
+            self.reflect_trigger = "; ".join(events)[:600]
+            return True
+        return False
 
     def reflect(self):
         rc = self.cfg["reflection"]
@@ -747,23 +769,39 @@ class Engine:
             for l in it.get("links", []):
                 if not l.get("back") and l["relation"] in ("contradicts", "analogy", "extends") and l["id"] in self.c.items:
                     links.append(f"{it['id']} {l['relation']} {l['id']}: {l['note']}")
-        openq = "\n".join(f"{q['id']} | {q['text']} | {len(q['evidence'])}" for q in self.c.open_questions()) or "(none)"
-        answered = "\n".join(f"- {q['text']}" for q in self.c.questions if q["status"] in ("answered", "explored"))[-1500:] or "(none)"
+        def ev(q):
+            notes = q.get("evidence_notes") or {}
+            return "; ".join(f"[{i}] {notes[i]['stance']}: {notes[i]['note']}" for i in q.get("evidence", []) if i in notes) or "none yet"
+        openq = "\n".join(f"{q['id']} | {q['text']} | {q.get('horizon', 'near-term')} | {q.get('searches', 0)} | {ev(q)}"
+                          for q in self.c.open_questions()) or "(none)"
+        answered = "\n".join(f"- {q['text']} → {clip((q.get('answer') or {}).get('text', ''), 300)} ({(q.get('answer') or {}).get('confidence', '?')})"
+                             for q in self.c.questions if q["status"] in ("answered", "explored"))[-2500:] or "(none)"
+        dormant = "\n".join(f"- {q['text']} ({q.get('searches', 0)} searches; queries: {', '.join(q.get('queries') or [])})"
+                            for q in self.c.questions if q["status"] == "dormant")[-1500:] or "(none)"
+        graded = "\n".join(f"- {p['claim']} | {p['confidence']:.0%} | {p['status']} | {p.get('reason', '')}"
+                           for p in self.L.predictions if p["status"] in ("hit", "miss", "unclear"))[-1500:] or "(none yet)"
         self.L.compute_values()
         self.L.update_arm_status()
         arms = sorted((a for a in self.L.bandit["arms"].values() if a["pulls"]), key=lambda a: -a.get("value", 0))
         arms_txt = "\n".join(f"{a['topic']} | {a['query']} | {a['pulls']} | {a.get('value', 0):.2f}" for a in arms[:30]) or "(no data yet)"
         res = self.nim.chat("reflect", "reflect", P.REFLECT_SYS,
                             P.REFLECT_USER.format(items=items, links="\n".join(links[:25]) or "(none)", open_questions=openq,
-                                                  answered=answered, arms=arms_txt, topic_ids=", ".join(self.topics), max_new=5),
+                                                  answered=answered, arms=arms_txt, topic_ids=", ".join(self.topics), max_new=5,
+                                                  dormant=dormant, graded=graded, trigger=getattr(self, "reflect_trigger", None) or "scheduled"),
                             max_tokens=6000, temperature=0.6, meta={"ids": [it["id"] for it in recent], "topics": list(self.topics)})
         date = today()
         created = []
+        long_shots = sum(1 for q in self.c.open_questions() if q.get("horizon") == "long-shot")
         for qd in (res.get("questions") or [])[:5]:
             if isinstance(qd, dict) and qd.get("text"):
-                q = self.c.add_question(str(qd["text"]), str(qd.get("why", "")), [str(x) for x in qd.get("queries") or []] or None,
-                                        origin={"reflection": date})
+                horizon = "long-shot" if "long" in str(qd.get("horizon", "")).lower() else "near-term"
+                if horizon == "long-shot" and long_shots >= 1:
+                    continue  # at most one long shot open at a time
+                queries = [" ".join(str(x).split()[:5]) for x in qd.get("queries") or [] if str(x).strip()]
+                q = self.c.add_question(str(qd["text"]), str(qd.get("why", "")), queries or None, origin={"reflection": date})
                 if q:
+                    q["horizon"] = horizon
+                    long_shots += horizon == "long-shot"
                     created.append(q["id"])
         retire = set(res.get("retire") or [])
         for q in self.c.questions:
@@ -778,6 +816,7 @@ class Engine:
         new_arms = self.L.propose(res.get("new_queries") if isinstance(res.get("new_queries"), dict) else {}, f"reflection {date}")
         preds = self.L.add_predictions(res.get("predictions") if isinstance(res.get("predictions"), list) else [], f"reflection {date}")
         self.c.save_reflection(date, {"date": date, "title": str(res.get("title", "Reflection")), "essay": str(res.get("essay", "")).strip(),
+                                      "trigger": getattr(self, "reflect_trigger", None) or "scheduled",
                                       "themes": themes, "questions": created, "new_queries": new_arms, "predictions": preds, "model": self.nim.models["reflect"], "items_considered": len(recent)})
         self.c.state["last_reflection"] = iso()
         print(f"reflection: {len(created)} new questions, {len(themes)} themes, {len(new_arms)} new queries, {len(preds)} predictions")
@@ -796,6 +835,7 @@ class Engine:
         res = self.nim.chat("reflect", "resolve", P.RESOLVE_SYS, P.RESOLVE_USER.format(question=q["text"], evidence=lines),
                             max_tokens=4000, temperature=0.4)
         q["status"] = "answered" if str(res.get("status")).startswith("answered") else "explored"
+        q["answered_at"] = iso()
         q["answer"] = {"text": str(res.get("answer", "")).strip(), "confidence": str(res.get("confidence", "low")),
                        "date": today(), "model": self.nim.models["reflect"], "evidence": [it["id"] for it in ev]}
         cited = set(re.findall(r"\[([0-9a-f]{12})\]", q["answer"]["text"]))
@@ -899,10 +939,11 @@ class Engine:
                 self._stage("digest", self.digest, new_items)
             self._stage("deepen", self.deepen)
             self._stage("authority", self.authority)
-            if self.reflection_due():
-                self._stage("reflect", self.reflect)
             self._stage("resolve", self.resolve)
             self._stage("grade", self.grade)
+            if self.reflection_due():  # after resolve/grade, so what just happened can prompt a reflection now
+                print(f"reflecting: {self.reflect_trigger}")
+                self._stage("reflect", self.reflect)
         except BudgetExhausted as e:
             self.budget_hit = True
             print(f"budget reached ({e}); saving what we have")

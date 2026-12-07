@@ -117,11 +117,19 @@ REFLECT_USER = """Recent discoveries (id | topic | title | summary | concepts):
 Tensions and connections the engine has recorded:
 {links}
 
-Questions currently open (id | question | evidence count):
+Why you are reflecting now: {trigger}
+
+Questions currently open (id | question | horizon | searches so far | judged evidence, with stance and how it bears):
 {open_questions}
 
-Recently answered:
+Recently answered or partly answered (question → answer, confidence):
 {answered}
+
+Questions that went quiet: searched repeatedly, no source bore on them (a sign they were too narrow or not yet studied):
+{dormant}
+
+Your earlier predictions that have been graded (claim | your confidence | outcome | reason):
+{graded}
 
 How your search queries have performed (topic | query | searches | value per search, 0-1):
 {arms}
@@ -131,12 +139,17 @@ Return JSON:
  "title": "a title for this reflection",
  "essay": "3-5 paragraphs separated by blank lines: emerging themes, the most surprising bridges between fields, tensions or contradictions, and what is still missing. Cite items as [id].",
  "themes": [{{"name": "short theme", "item_ids": ["id", "..."]}}],
- "questions": [{{"text": "a specific open question", "why": "one sentence", "queries": ["2-3 short search queries"]}}],
+ "questions": [{{"text": "a specific open question", "why": "one sentence", "horizon": "near-term | long-shot", "queries": ["2-3 search queries of 2-4 words each"]}}],
  "retire": ["ids of open questions that are no longer worth chasing"],
  "new_queries": {{"<topic id>": ["1-2 new search queries (2-6 words) likely to surface valuable, under-explored material, learning from which queries have paid off"]}},
  "predictions": [{{"claim": "a specific, checkable prediction about what the engine will find in its sources within the time window", "confidence": 0.0-1.0, "days": 7-30}}]
 }}
-Topic ids: {topic_ids}. Propose at most {max_new} new questions (do not repeat open ones), and at most 3 predictions with honest confidences."""
+Topic ids: {topic_ids}. Propose at most {max_new} new questions (do not repeat open ones), and at most 3 predictions with honest confidences.
+Questions must be answerable: "near-term" means papers that research groups are plausibly posting to arXiv in the next few
+weeks could bear on it (a comparison, a mechanism, a replication, a limit, whether a result holds elsewhere), not a specific
+future device or a single named ablation. Prefer questions that sit where several of the discoveries above meet. At most one
+question may be "long-shot" (important, but evidence may take months). Search queries must be short and general enough to
+return papers: 2-4 words, no rare compound phrases. Learn from the questions that went quiet and from graded predictions."""
 
 RESOLVE_SYS = VOICE + (
     " You answer one open question using only the evidence provided, and you are honest "

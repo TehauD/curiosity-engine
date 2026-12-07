@@ -27,7 +27,7 @@
     }
     const lastCard = last ? `<div class="k">Last run</div><div class="big">${esc(CE.span(Date.now() - new Date(last.at)))} ago</div>
       <p><time datetime="${esc(last.at)}" data-f="datetime"></time> · ${trig(last)}${last.secs ? ` · took ${mins(last.secs)}` : ""}</p>
-      <p><b>${n(last.added)}</b> added from ${n(last.candidates)} candidates · ${n(last.links)} links · ${n(last.calls)} model calls${last.retries ? ` · ${last.retries} retries` : ""}</p>
+      <p><b>${n(last.added)}</b> added from ${n(last.candidates)} candidates found · ${n(last.links)} connections · ${n(last.calls)} model calls${last.retries ? ` · ${last.retries} retries` : ""}</p>
       <p>${warned(last) ? `<span class="badge st bad">Finished with warnings</span>` : `<span class="badge st pub">Completed</span>`}
       ${last.gh_url ? ` <a class="small" href="${esc(last.gh_url)}" rel="external nofollow noopener">GitHub log ↗</a>` : ""}</p>` : `<p class="muted">No runs yet.</p>`;
     $("#runStatus").innerHTML = `<div class="panel pad">${next}</div><div class="panel pad">${lastCard}</div>`;
@@ -40,12 +40,16 @@
   const avg = k => runs.length ? runs.reduce((a, r) => a + n(r[k]), 0) / runs.length : 0;
   const timed = runs.filter(r => r.secs), medSecs = timed.length ? timed.map(r => r.secs).sort((a, b) => a - b)[timed.length >> 1] : null;
   const candT = runs.reduce((a, r) => a + n(r.candidates), 0), addT = runs.reduce((a, r) => a + n(r.added), 0);
+  const tot = k => runs.reduce((a, r) => a + n(r[k]), 0);
   $("#runTiles").innerHTML = [
-    ["Runs recorded", runs.length.toLocaleString(), runs.length ? `since ${CE.fmtDate(runs[0].at)}` : ""],
-    ["Discoveries per run", avg("added").toFixed(1), `cap ${D.max_items}`],
+    ["Runs recorded", runs.length.toLocaleString(), runs.length ? `since ${CE.fmtDate(runs[0].at)} · ${runs.filter(r => r.mode === "full").length} full · ${runs.filter(r => r.mode === "light").length} light` : ""],
+    ["Discoveries added", addT.toLocaleString(), `${avg("added").toFixed(1)} per run · from ${candT.toLocaleString()} candidates found`],
+    ["Connections made", tot("links").toLocaleString(), `from ${tot("link_pairs").toLocaleString()} pairs checked${tot("links_dropped") ? ` · ${tot("links_dropped")} older ones dropped` : ""}`],
+    ["Evidence for questions", tot("evidence_judged_yes").toLocaleString(), `kept · ${tot("evidence_judged_no").toLocaleString()} rejected · ${tot("question_searches").toLocaleString()} question searches`],
+    ["Read from full text", tot("read_full_text").toLocaleString(), `${tot("read_abstract").toLocaleString()} from the abstract only`],
+    ["Model calls", tot("calls").toLocaleString(), `${avg("calls").toFixed(0)} per run · cap ${D.cap}`],
     ["Typical duration", mins(medSecs), timed.length ? `median of ${timed.length} timed runs` : "timed from the next run"],
-    ["Model calls per run", avg("calls").toFixed(0), `cap ${D.cap}`],
-    ["Yield", candT ? `${Math.round((addT / candT) * 100)}%` : "–", "of candidates added"],
+    ["Yield", candT ? `${Math.round((addT / candT) * 100)}%` : "–", "of candidates found were added"],
     ["Runs with warnings", runs.filter(warned).length.toString(), "a stage skipped or the call budget hit"],
   ].map(([k, b, s]) => `<div class="tile"><div class="k">${k}</div><b>${b}</b><span>${esc(s)}</span></div>`).join("");
 
@@ -81,10 +85,14 @@
     const skipped = Object.entries(r.skipped || {}).map(([k, v]) => `<li><b>${esc(k)}</b> skipped: <code>${esc(v)}</code></li>`).join("");
     return `<dl class="kv">${kv("Started", r.started ? `<time datetime="${esc(r.started)}" data-f="datetime"></time>` : "")}${kv("Finished", `<time datetime="${esc(r.at)}" data-f="datetime"></time>`)}
       ${kv("Duration", r.secs ? mins(r.secs) : "")}${kv("Trigger", trig(r))}${kv("Kind", r.mode ? (r.mode === "full" ? "Full (search + arXiv feeds)" : "Light (search only)") : "")}${kv("Corpus after", r.corpus)}
-      ${kv("Candidates → passed → added", `${n(r.candidates)} → ${n(r.passed_triage)} → ${n(r.added)}`)}
+      ${kv("Found → passed triage → added", `${n(r.candidates)} → ${n(r.passed_triage)} → ${n(r.added)}`)}
+      ${kv("Shortlist re-checked by the strongest model", r.triage_rescored ? `${n(r.triage_rescored)} candidates · ${n(r.triage_flipped)} changed from keep to drop or back` : "")}
+      ${kv("How papers were read", r.read_full_text != null || r.read_abstract != null ? `${n(r.read_full_text)} from full text · ${n(r.read_abstract)} from the abstract only` : "")}
+      ${kv("Searches for open questions", r.question_searches ? `${n(r.question_searches)}${r.questions_dormant ? ` · ${n(r.questions_dormant)} question(s) paused for lack of evidence` : ""}` : "")}
+      ${kv("Evidence checked", r.evidence_judged_yes != null || r.evidence_judged_no != null ? `${n(r.evidence_judged_yes)} kept · ${n(r.evidence_judged_no)} rejected as not bearing on the question` : "")}
       ${kv("Duplicates skipped before triage", r.dup_corpus != null ? `${n(r.dup_corpus)} already in the corpus · ${n(r.dup_batch)} within the run` : "")}
       ${kv("Optional sources", r.gated_on != null ? `${n(r.gated_on)} searched · ${n(r.gated_off)} skipped by the learned gate` : "")}
-      ${kv("Re-embedded", r.migrated ? `${n(r.migrated)} older discoveries moved to the current embedding model` : "")}${kv("Links made", r.links != null ? `${n(r.links)}${r.link_pairs ? ` from ${n(r.link_pairs)} pairs checked` : ""}` : "")}${kv("Questions resolved", r.resolved)}
+      ${kv("Re-embedded", r.migrated ? `${n(r.migrated)} older discoveries moved to the current embedding model` : "")}${kv("Connections", r.links != null || r.link_pairs ? `${n(r.links)} made from ${n(r.link_pairs)} pairs checked${r.links_dropped ? ` · ${n(r.links_dropped)} older one${r.links_dropped === 1 ? "" : "s"} dropped on re-check` : ""}` : "")}${kv("Questions resolved", r.resolved)}
       ${kv("Model calls", `${n(r.calls)} of ${r.cap ?? D.cap}${r.retries ? `, ${r.retries} retries` : ""}${r.budget_hit ? " (budget reached)" : ""}`)}
       ${kv("OpenAlex", r.authority_checked ? `${n(r.authority_found)} of ${r.authority_checked} matched` : "")}
       ${kv("Sources", r.sources ? Object.entries(r.sources).map(([k, v]) => `${esc(k)} ${v}`).join(" · ") : "")}${kv("Stages", stages)}

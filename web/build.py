@@ -442,6 +442,7 @@ class Site:
             "concepts": sum(1 for v in self.concepts.values() if len(v) >= 2),
             "open": sum(1 for q in self.questions if q["status"] == "open"),
             "explored": sum(1 for q in self.questions if q["status"] in ("answered", "explored")),
+            "evidence": sum(len(q.get("evidence_notes") or {}) for q in self.questions),
             "last": (self.state.get("last_run") or {}).get("at", ""),
             "clusters": len(self.clusters),
             "sources": len({it["source"] for it in self.items.values()}),
@@ -453,7 +454,8 @@ class Site:
         last += '<span class="nextrun" data-nextrun></span>' 
         return (f'<div class="stats"><span><b>{s["nodes"]:,}</b> discoveries</span><span><b>{s["links"]:,}</b> connections</span>'
                 f'<span><b>{s["concepts"]:,}</b> shared concepts</span><span><b>{s["clusters"]}</b> themes</span>'
-                f'<span><b>{s["open"]}</b> open questions</span><span><b>{s["explored"]}</b> explored</span>{last}</div>')
+                f'<span><b>{s["open"]}</b> questions under investigation</span><span><b>{s["evidence"]}</b> pieces of evidence</span>'
+                f'<span><b>{s["explored"]}</b> answered or partly answered</span>{last}</div>')
 
     # ── the map: home page ─────────────────────────────────────
     def mind_data(self):
@@ -971,35 +973,41 @@ class Site:
         def block(q):
             ev = [self.items[i] for i in q.get("evidence", []) if i in self.items]
             notes = q.get("evidence_notes") or {}
-            STANCE = {"for": "points toward yes", "against": "points toward no", "partial": "partial / method"}
+            STANCE = {"for": "Points toward yes", "against": "Points toward no", "partial": "Related result or method"}
             evh = "".join(f'<li><a href="{self.url(it)}">{E(it["title"])}</a> <span class="muted xs">{tm(it["added"])}</span>'
                           + (f'<div class="small"><span class="tag stance-{E(n["stance"])}">{E(STANCE.get(n["stance"], n["stance"]))}</span> {E(n.get("note", ""))}</div>' if (n := notes.get(it["id"])) else "")
                           + '</li>' for it in ev[-12:][::-1])
+            need = (self.params.get("reflection") or {}).get("evidence_to_resolve", 3)
             pend = len(q.get("candidates") or [])
             rej = len(q.get("rejected") or [])
-            searched = f'<span>searched {q["searches"]}×</span>' if q.get("searches") else ""
+            rejected = f'<span>{rej} candidate{"s" if rej != 1 else ""} checked and rejected</span>' if rej else ""
+            searched = f'<span>{q["searches"]} search{"es" if q["searches"] != 1 else ""} so far</span>' if q.get("searches") else ""
+            horizon = (f'<span class="tag">{"Long shot" if q.get("horizon") == "long-shot" else "Near-term"}</span>' if q.get("horizon") else "")
             ans = ""
             if q.get("answer"):
                 a = q["answer"]
-                ans = (f'<div class="answer"><div class="kicker">{"Answer" if q["status"] == "answered" else "What we know so far"} · '
+                ans = (f'<div class="answer"><div class="kicker">{"Answer" if q["status"] == "answered" else "Partial answer: what is known so far"} · '
                        f'confidence {E(a.get("confidence", "?"))} · {tm(a.get("date", ""))}</div><div class="prose">{self.paras(a.get("text", ""))}</div></div>')
             why = f'<p class="muted">{E(q.get("why") or "")}</p>' if q.get("why") else ""
             meter = "".join('<i class="on"></i>' if k < len(ev) else "<i></i>" for k in range(max(3, min(len(ev), 12))))
             origin = q.get("origin") or {}
             org = (f'from the reflection of {tm(origin["reflection"])}' if origin.get("reflection") else
                    f'follow-up to <a href="#{origin["question"]}">an earlier question</a>' if origin.get("question") else "seeded")
-            searches = f'<span>searches: {E(", ".join(q.get("queries") or []))}</span>' if q.get("queries") else ""
-            return (f'<article class="question panel pad" id="{q["id"]}"><div class="evm" title="{len(ev)} pieces of evidence">{meter}</div>'
-                    f'<h3>{E(q["text"])}</h3>{why}<div class="meta"><span>{len(ev)} evidence</span><span>asked {tm(q["created"])}</span><span>{org}</span>'
+            searches = f'<span>search terms: {E(" · ".join(q.get("queries") or []))}</span>' if q.get("queries") else ""
+            return (f'<article class="question panel pad" id="{q["id"]}"><div class="evm" title="{len(ev)} of {need} pieces of evidence needed for an answer">{meter}</div>'
+                    f'<h3>{E(q["text"])}</h3>{why}<div class="meta">{horizon}<span>{len(ev)} piece{"s" if len(ev) != 1 else ""} of evidence</span><span>asked {tm(q["created"])}</span><span>{org}</span>'
                     f'{searches}{searched}'
-                    f'{f"<span>{rej} near-misses rejected</span>" if rej else ""}{f"<span>{pend} awaiting judgement</span>" if pend else ""}</div>{ans}'
-                    f'{f"<details><summary class=small>{len(ev)} pieces of evidence</summary><ul class=plain>{evh}</ul></details>" if ev else ""}'
+                    f'{rejected}{f"<span>{pend} waiting to be checked</span>" if pend else ""}</div>{ans}'
+                    f'{f"<details><summary class=small>Show the evidence ({len(ev)})</summary><ul class=plain>{evh}</ul></details>" if ev else ""}'
                     f'<p class="small" style="margin-bottom:0"><a href="/?focus={q["id"]}">View in map</a></p></article>')
-        groups = [("Chasing now", "open"), ("Answered", "answered"), ("Partially explored", "explored"), ("Resting", "dormant"), ("Retired", "retired")]
+        groups = [("Under investigation", "open"), ("Answered", "answered"), ("Partly answered", "explored"),
+                  ("Paused: no evidence found", "dormant"), ("Retired by a reflection", "retired")]
         st = Counter(q["status"] for q in self.questions)
         body = ('<div class="wrap"><div class="pagehead"><div class="kicker">Inquiry</div><h1>Questions</h1><p class="lede">The engine turns what it reads into questions, then goes looking for answers. '
+                'Each discovery that might bear on a question is checked by a model, and kept as evidence only if it does. '
                 'When enough evidence accumulates, it writes up what it found, with a stated confidence.</p>'
-                f'<div class="stats">{"".join(f"<span><b>{st.get(s, 0)}</b> {t.lower()}</span>" for t, s in groups)}</div></div>')
+                f'<div class="stats">{"".join(f"<span><b>{st.get(s, 0)}</b> {t.split(chr(58))[0].lower()}</span>" for t, s in groups)}</div></div>'
+                + self.inquiry_totals())
         for title, s in groups:
             qs = [q for q in self.questions if q["status"] == s]
             if qs:
@@ -1008,11 +1016,57 @@ class Site:
             body += "<p>No questions yet: they appear after the first reflection.</p>"
         self.page("questions/index.html", "Questions", body + "</div>", active="/questions/")
 
+    def predictions(self):
+        if not hasattr(self, "_preds"):
+            p = os.path.join(self.data, "learn", "predictions.json")
+            try:
+                with open(p, encoding="utf-8") as f:
+                    self._preds = json.load(f) or []
+            except (OSError, ValueError):
+                self._preds = []
+        return self._preds
+
+    def inquiry_totals(self):
+        """The engine's line of thought, in totals: questions, the searching and checking behind them, answers, predictions."""
+        Q, P = self.questions, self.predictions()
+        st = Counter(q["status"] for q in Q)
+        notes = [n for q in Q for n in (q.get("evidence_notes") or {}).values()]
+        stance = Counter(n.get("stance") for n in notes)
+        rejected = sum(len(q.get("rejected") or []) for q in Q)
+        waiting = sum(len(q.get("candidates") or []) for q in Q)
+        ps = Counter(p.get("status") for p in P)
+        pending = sorted((p for p in P if p.get("status") == "pending"), key=lambda p: p.get("due", ""))
+        nxt = f"next due {nice_date(pending[0]['due'][:10])}" if pending else "none waiting"
+        last_r = self.reflections[0] if self.reflections else None
+        tiles = [
+            ("Questions asked", len(Q), f"{st.get('open', 0)} under investigation · {st.get('answered', 0) + st.get('explored', 0)} answered or partly · {st.get('dormant', 0)} paused · {st.get('retired', 0)} retired"),
+            ("Searches for questions", sum(q.get("searches", 0) for q in Q), "arXiv, Hacker News and Wikipedia searches made to chase open questions"),
+            ("Evidence checked", len(notes) + rejected, f"{len(notes)} kept · {rejected} rejected as not bearing on the question" + (f" · {waiting} waiting" if waiting else "")),
+            ("Evidence kept", len(notes), f"{stance.get('for', 0)} toward yes · {stance.get('against', 0)} toward no · {stance.get('partial', 0)} related result or method"),
+            ("Answers written", st.get("answered", 0) + st.get("explored", 0), f"{st.get('answered', 0)} full · {st.get('explored', 0)} partial"),
+            ("Predictions", len(P), f"{ps.get('hit', 0)} came true · {ps.get('miss', 0)} didn't · {ps.get('unclear', 0)} unclear · {ps.get('pending', 0)} waiting ({nxt})"),
+            ("Reflections", len(self.reflections), (f"latest {nice_date(last_r['date'])}: {self.trigger_label(last_r.get('trigger'))}" if last_r else "the first comes once there is enough to reflect on")),
+        ]
+        return ('<section class="block"><h2>Totals</h2><div class="tiles">' + "".join(
+            f'<div class="tile"><div class="k">{E(k)}</div><b>{v:,}</b><span>{E(n)}</span></div>' for k, v, n in tiles) + "</div></section>")
+
+    @staticmethod
+    def trigger_label(t):
+        if not t or t == "scheduled" or str(t).startswith("scheduled"):
+            return "on its regular schedule"
+        if t == "first reflection":
+            return "the first reflection"
+        n = str(t).count(";") + 1
+        t = str(t)
+        kinds = [k for k, hit in (("a question was answered", "question answered:" in t), ("a question was partly answered", "partly answered:" in t),
+                                  ("a question went quiet", "went quiet" in t), ("a prediction was graded", "prediction graded" in t)) if hit]
+        return ("because " + ", ".join(kinds) if kinds else "because something changed") + (f" ({n} events)" if n > 1 else "")
+
     def reflection_pages(self):
-        rows = "".join(f'<li><span class="d">{nice_date(r["date"])}</span><a href="/reflections/{r["date"]}/">{E(r["title"])}</a></li>' for r in self.reflections)
+        rows = "".join(f'<li><span class="d">{nice_date(r["date"])}</span><a href="/reflections/{r["date"]}/">{E(r["title"])}</a> <span class="muted small">{E(self.trigger_label(r.get("trigger")))}</span></li>' for r in self.reflections)
         self.page("reflections/index.html", "Reflections",
                   '<div class="wrap"><div class="pagehead"><div class="kicker">Synthesis</div><h1>Reflections</h1><p class="lede">Every few days the engine steps back, looks across everything it has read, '
-                  'and writes about the patterns, tensions and gaps it sees. It also makes dated predictions, which are graded later on the Observatory.</p></div>' + f'<ul class="days">{rows or "<li>None yet.</li>"}</ul></div>',
+                  'and writes about the patterns, tensions and gaps it sees: every few days, and sooner when a question is answered or goes quiet, or a prediction is graded. It also makes dated predictions, which are graded later on the Observatory.</p></div>' + f'<ul class="days">{rows or "<li>None yet.</li>"}</ul></div>',
                   active="/reflections/")
         for r in self.reflections:
             themes = ""
@@ -1025,7 +1079,8 @@ class Site:
             nq = r.get("new_queries") or []
             nqh = ", ".join(E(a.split("|", 1)[-1] if isinstance(a, str) else str(a)) for a in nq)
             self.page(f"reflections/{r['date']}/index.html", r["title"],
-                      f'<article class="wrap"><div class="pagehead"><div class="crumbs"><a href="/reflections/">Reflections</a></div><div class="kicker accent">{nice_date(r["date"])}</div><h1>{E(r["title"])}</h1></div>'
+                      f'<article class="wrap"><div class="pagehead"><div class="crumbs"><a href="/reflections/">Reflections</a></div><div class="kicker accent">{nice_date(r["date"])}</div><h1>{E(r["title"])}</h1>'
+                      f'<p class="muted">Written {E(self.trigger_label(r.get("trigger")))}.{(" " + E(r["trigger"])) if r.get("trigger") and r["trigger"] not in ("scheduled", "first reflection") and not str(r["trigger"]).startswith("scheduled") else ""}</p></div>'
                       f'<div class="prose">{self.paras(r.get("essay", ""))}</div>{f"<h2>Themes</h2>{themes}" if themes else ""}'
                       f'{f"<h2>New questions</h2><ul class=plain>{qs}</ul>" if qs else ""}{f"<h2>Predictions</h2><ul class=plain>{preds}</ul>" if preds else ""}'
                       f'{f"<h2>New search queries</h2><p>{nqh}</p>" if nqh else ""}'
@@ -1438,7 +1493,8 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 
     def runs_page(self):
         hist = self.state.get("history") or []
-        keep = ("at", "mode", "cap", "migrated", "dup_corpus", "dup_batch", "gated_on", "gated_off", "link_pairs", "started", "secs", "trigger", "gh_url", "added", "candidates", "passed_triage", "links", "calls", "retries",
+        keep = ("at", "mode", "cap", "triage_rescored", "triage_flipped", "triage_unscored", "evidence_judged_yes", "evidence_judged_no",
+                "links_dropped", "read_full_text", "read_abstract", "question_searches", "questions_dormant", "migrated", "dup_corpus", "dup_batch", "gated_on", "gated_off", "link_pairs", "started", "secs", "trigger", "gh_url", "added", "candidates", "passed_triage", "links", "calls", "retries",
                 "budget_hit", "resolved", "authority_checked", "authority_found", "read_failed", "corpus", "stages", "skipped", "sources", "models")
         runs = [{k: r.get(k) for k in keep if r.get(k) not in (None, {}, "")} for r in hist]
         for r in runs:
@@ -1554,7 +1610,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
             ("Connect", "understand", f"Each new discovery is compared with the corpus by cosine similarity (≥{lk.get('min_similarity', 0.3)}); up to {lk.get('max_links_per_item', 4)} neighbours are examined. A link is kept only if it contradicts, extends, applies, independently supports a specific claim, or is an analogy across fields; sharing a topic or technique is not a link."),
             ("Match", "embed + understand", f"Similarity (≥{lk.get('question_match', 0.35)}) or being found while chasing a question only proposes a discovery as evidence; the model then judges whether it really bears on the question, and whether it points toward yes, no, or is a partial result or method. Rejected near-misses are remembered."),
             ("Digest", "understand", "A daily editor's note connects the day's finds."),
-            ("Reflect", "reflect", f"Every {rf.get('every_days', 3)} days a reasoning model reads the recent corpus, writes an essay on themes and tensions, proposes questions, invents search queries from the bandit's performance table, and makes dated predictions."),
+            ("Reflect", "reflect", f"Every {rf.get('every_days', 3)} days, and sooner (at most every {rf.get('min_hours', 12)} hours) when a question is answered or goes quiet or a prediction is graded, a reasoning model reads the recent corpus, writes an essay on themes and tensions, proposes questions that papers in the coming weeks could plausibly bear on (at most one long shot), learning from questions that went quiet and from graded predictions, invents search queries from the bandit's performance table, and makes dated predictions."),
             ("Answer", "reflect", f"A question with ≥{rf.get('evidence_to_resolve', 3)} pieces of judged evidence gets a written answer with a stated confidence and follow-up questions."),
             ("Authority", "", "No model calls: each paper is looked up in OpenAlex by DOI or arXiv id for its publication status, venue, citations, field-weighted impact, open access and retraction flags; records refresh every 21 days."),
             ("Analyse & learn", "", "No model calls: values are assigned, the bandit and taste model update, predictions are graded, and the atlas, themes, neighbours and network metrics are recomputed."),

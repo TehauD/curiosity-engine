@@ -86,7 +86,8 @@ linking:
   question_match: 0.35           # similarity for an item to count as evidence for a question
 
 reflection:
-  every_days: 3                  # deep "what does it all mean" pass
+  every_days: 3                  # deep "what does it all mean" pass, on a schedule...
+  min_hours: 12                  # ...and sooner when a question is answered or goes quiet, or a prediction is graded
   min_items: 8
   max_open_questions: 12
   evidence_to_resolve: 3         # evidence items before trying to answer a question
