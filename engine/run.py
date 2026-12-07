@@ -1087,8 +1087,14 @@ class Engine:
         todo = sorted((it for it in self.c.items.values() if scholarly.s2_id(it) and authority._age_days(it.get("published") or it["date"]) >= age
                        and authority._age_days((it.get("cited") or {}).get("checked")) >= 30),
                       key=lambda it: ((it.get("cited") or {}).get("checked") or "", -len(it.get("answers") or [])))[:n]
-        got = 0
+        got, t_start = 0, time.time()
+        limit = float(self.b.get("max_minutes", 40)) * 60
         for it in todo:
+            # Citation checks are slow without a key (Semantic Scholar's shared pool); they wait for the next run rather
+            # than push a slow run towards the job's time limit.
+            if not self.mock and (time.time() - self.t0 > limit or time.time() - t_start > 150):
+                print("  citations: out of time for this run; the rest wait for the next")
+                break
             try:
                 rec = ({"found": True, "checked": today(), "source": "Semantic Scholar", "n": 2, "influential": 1,
                         "intents": {"background": 1, "methodology": 0, "result": 1},
