@@ -46,6 +46,13 @@
    "note": "This empirically shows each block is a separate ODE, supporting the theory that ResNets aren't a single smooth ODE discretization when blocks lack cross-depth smoothness.",
    "score": 0.622,
    "back": true
+  },
+  {
+   "id": "291829e16a57",
+   "relation": "extends",
+   "note": "This extends the discretization error analysis of ResNet-ODE correspondence by implementing higher-order Runge-Kutta solvers in Transformers.",
+   "score": 0.544,
+   "back": true
   }
  ],
  "answers": [],
@@ -163,6 +170,76 @@
     2026,
     7
    ]
+  ]
+ },
+ "cited": {
+  "found": true,
+  "checked": "2026-12-08",
+  "source": "Semantic Scholar",
+  "n": 48,
+  "capped": false,
+  "influential": 6,
+  "intents": {
+   "background": 8,
+   "methodology": 1,
+   "result": 2
+  },
+  "notable": [
+   {
+    "title": "Topological Neural Networks go Persistent, Equivariant, and Continuous",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2406.03164",
+    "influential": false,
+    "intents": [
+     "methodology",
+     "result"
+    ],
+    "context": "A notable feature is that, under a mild assumption on f , employing an Euler scheme for N time-steps converges to an N -layer Graph ResNet (Sander et al., 2022)."
+   },
+   {
+    "title": "Asymptotic Analysis of Deep Residual Networks",
+    "year": 2022,
+    "url": "https://arxiv.org/abs/2212.08199",
+    "influential": false,
+    "intents": [
+     "result"
+    ],
+    "context": "These novel findings on the relation between ResNets and neural ODEs complement previous work [31, 9, 11, 25, 29]."
+   },
+   {
+    "title": "Universal Approximation Constraints of Narrow ResNets: The Tunnel Effect",
+    "year": 2026,
+    "url": "https://arxiv.org/abs/2603.28591",
+    "influential": true,
+    "intents": [],
+    "context": "…products and continuous nonlinearities, and hence automatically satisfies In the following, we explicitly calculate the approximation error between the ResNet and neural ODE architectures considered, thereby adapting [33, Proposition 1] to the more general neural ODE architecture of Definition 3.1."
+   },
+   {
+    "title": "ODE-ViT: Plug & Play Attention Layer from the Generalization of the ViT as an Ordinary Differential Equation",
+    "year": 2025,
+    "url": "https://arxiv.org/abs/2511.16501",
+    "influential": true,
+    "intents": [],
+    "context": "Other works extended this perspective by analyzing the stability and expressivity of continuous-depth models [18, 20, 22, 25]."
+   },
+   {
+    "title": "Bridging Neural ODE and ResNet: A Formal Error Bound for Safety Verification",
+    "year": 2025,
+    "url": "https://arxiv.org/abs/2506.03227",
+    "influential": true,
+    "intents": [],
+    "context": "This differs from the approach in [23], where the error bound is defined as a positive scalar."
+   },
+   {
+    "title": "Deep linear networks for regression are implicitly regularized towards flat minima",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2405.13456",
+    "influential": true,
+    "intents": [
+     "background"
+    ],
+    "context": "The main requirement is that the loss at initialization be not too large, as is standard in the literature analyzing gradient flow for deep linear residual networks (Bartlett et al., 2018; Arora et al., 2019a; Zou et al., 2020; Sander et al., 2022)."
+   }
   ]
  }
 }
