@@ -18,7 +18,7 @@
 
   const td = json("tdata");
   if (td && window.Charts) {
-    Charts.bars("#tw", { cats: td.weeks, catFmt: wk, series: [{ name: "Discoveries", color: T => T.topics[td.g % 8], values: td.counts }], height: 200 });
+    Charts.bars("#tw", { cats: td.weeks, catFmt: wk, series: [{ name: "Discoveries", color: T => T.topics[td.g % 9], values: td.counts }], height: 200 });
     Charts.hbars("#tev", { rows: ["strong", "moderate", "preliminary", "anecdotal"].map((s, i) => ({ label: cap(s), value: td.ev[3 - i], color: T => T.ord[3 - i] })), valueLabel: "Discoveries" });
     Charts.hbars("#tcc", { rows: td.concepts.slice(0, 12).map(([c, n]) => ({ label: c, value: n, href: `/concepts/${c.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}/` })), valueLabel: "Discoveries" });
     Charts.hbars("#tsrc", { rows: td.sources.map(([c, n]) => ({ label: c, value: n })), valueLabel: "Discoveries" });
@@ -37,7 +37,7 @@
       const s = CE.saved(), ids = Object.keys(s).sort((a, b) => s[b].localeCompare(s[a]));
       const by = Object.fromEntries(rows.map(r => [r.id, r]));
       const list = ids.map(i => by[i]).filter(Boolean);
-      sl.innerHTML = list.length ? list.map(r => `<article class="card" data-read-id="${r.id}"><div class="head"><span class="chip" style="--c:var(--t${(tops[r.tp]?.g || 0) % 8})">${esc(tops[r.tp]?.name || r.tp)}</span>
+      sl.innerHTML = list.length ? list.map(r => `<article class="card" data-read-id="${r.id}"><div class="head"><span class="chip" style="--c:var(--t${(tops[r.tp]?.g || 0) % 9})">${esc(tops[r.tp]?.name || r.tp)}</span>
         <span class="xs muted">saved <time datetime="${s[r.id]}"></time></span><button class="star" data-id="${r.id}" aria-pressed="true">★</button></div>
         <h3><a href="${r.u}">${esc(r.t)}</a></h3><p>${esc(r.s)}</p><div class="meta"><span>${esc(r.src)}</span>${r.au.length ? `<span>${esc(r.au.slice(0, 2).join(", "))}</span>` : ""}</div></article>`).join("")
         : `<p class="muted">Nothing saved yet. Use the ☆ on any discovery to keep it here.</p>`;

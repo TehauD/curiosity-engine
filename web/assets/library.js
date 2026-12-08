@@ -47,7 +47,7 @@
   <div class="panel pad">
     <div class="toolbar" style="margin-top:0"><input type="search" id="lq" class="grow" placeholder="Filter by title, summary, concept, author, venue, institution, arXiv id…" value="${esc(S.q)}">
       <div class="seg" id="lview" aria-label="Layout"><button data-v="table">Table</button><button data-v="cards">Cards</button></div></div>
-    <div class="filters-row" id="ltopics">${D.topics.map(t => `<button class="fchip" data-t="${esc(t.id)}" style="--c:var(--t${t.g % 8})"><i></i>${esc(t.name)}</button>`).join("")}</div>
+    <div class="filters-row" id="ltopics">${D.topics.map(t => `<button class="fchip" data-t="${esc(t.id)}" style="--c:var(--t${t.g % 9})"><i></i>${esc(t.name)}</button>`).join("")}</div>
     <div class="toolbar">
       <select id="lsrc" aria-label="Source"><option value="">Any source</option>${uniq("src").map(s => opt(s, s, S.src)).join("")}</select>
       <select id="lev" aria-label="Evidence"><option value="">Any evidence</option>${[...STR].reverse().map(s => opt(s, cap(s) + (s === "anecdotal" ? "" : " or better"), S.ev)).join("")}</select>
@@ -156,7 +156,7 @@
     const au = r.au.length ? `${esc(r.au.slice(0, 3).join(", "))}${r.nau > 3 ? " et al." : ""}` : "";
     const base = `<td><button class="star" data-id="${r.id}" aria-pressed="false">☆</button></td>
       <td style="min-width:18rem"><a class="t" href="${r.u}">${esc(r.t)}</a>${au ? `<div class="xs muted">${au}</div>` : ""}${S.cols !== "standing" && r.st && r.st !== "preprint" ? " " + stBadge(r) : ""}</td>
-      <td><span class="chip" style="--c:var(--t${tg[r.tp] % 8})">${esc(tname[r.tp] || r.tp)}</span></td>
+      <td><span class="chip" style="--c:var(--t${tg[r.tp] % 9})">${esc(tname[r.tp] || r.tp)}</span></td>
       <td class="small">${esc(r.src)}</td>
       <td class="small nowrap">${r.pub ? `<time datetime="${r.pub}">${r.pub}</time>` : "–"}</td>
       <td class="small nowrap"><time datetime="${r.add}">${r.add.slice(0, 10)}</time></td>
@@ -166,7 +166,7 @@
   }
   function cardHTML(r) {
     const stand = r.st ? `<span>${r.cit} citation${r.cit === 1 ? "" : "s"}${r.pc != null && r.pc >= 90 ? ` · top ${Math.max(1, Math.round(100 - r.pc))}%` : ""}</span>${r.ven ? `<span>${esc(r.ven)}</span>` : ""}` : "";
-    return `<article class="card" data-topic="${esc(r.tp)}" data-read-id="${r.id}"><div class="head"><span class="chip" style="--c:var(--t${tg[r.tp] % 8})">${esc(tname[r.tp] || r.tp)}</span>
+    return `<article class="card" data-topic="${esc(r.tp)}" data-read-id="${r.id}"><div class="head"><span class="chip" style="--c:var(--t${tg[r.tp] % 9})">${esc(tname[r.tp] || r.tp)}</span>
       ${stBadge(r)}${r.ev ? `<span class="badge">${bars(STR.indexOf(r.ev)).replace(/^<span class="badge"[^>]*>|<\/span>$/g, "")}${esc(r.ev)}</span>` : ""}<button class="star" data-id="${r.id}" aria-pressed="false">☆</button></div>
       <h3><a href="${r.u}">${esc(r.t)}</a></h3><p>${esc(r.s)}</p><div class="meta"><span>${esc(r.src)}</span>${r.au.length ? `<span>${esc(r.au.slice(0, 2).join(", "))}</span>` : ""}${stand}<span><time datetime="${r.add}"></time></span>${r.l ? `<span>${r.l} links</span>` : ""}</div></article>`;
   }

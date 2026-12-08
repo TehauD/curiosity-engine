@@ -5,13 +5,15 @@
 
 site:
   title: "Discover"
-  tagline: "A living map of sound, structure, the planet, the mind and the ancient world, kept by a curiosity engine that never sleeps."
+  tagline: "A living map of sound, the mind, the planet, the sky and the ancient world, kept by a curiosity engine that never sleeps."
   url: "https://discover.the-daily.studio"
   repo: "TehauD/curiosity-engine"   # where "Answer Wren" opens an issue (only the repository owner's issues are read)
 
 # Seed topics. Each run the engine searches one query per topic (rotating),
 # plus the open questions it is currently chasing.
 #   queries: short search phrases (rotated run to run)
+#   weight:  optional priority (default 1). A weight of 2 gives the topic two searches per run and twice the share of
+#            each round when the run's discoveries are chosen. Topic order sets map colours: keep the wildcard last.
 #   feeds:   optional RSS/Atom feed URLs to watch for this topic. arXiv categories ("arxiv:cs.SD" or an
 #            rss.arxiv.org URL) are read through the arXiv API: the newest papers not yet seen, every day.
 topics:
@@ -23,17 +25,18 @@ topics:
       - "arxiv:cs.SD"      # arXiv: Sound
       - "arxiv:eess.AS"    # arXiv: Audio & speech processing
 
+
   - id: latent
-    name: "Latent structures"
-    description: "What neural networks learn inside: latent spaces, representations, interpretability, and the linear algebra underneath."
-    queries: ["latent space geometry", "mechanistic interpretability", "sparse autoencoder features", "representation learning", "matrix factorization"]
+    name: "Representations: brains & machines"
+    description: "How brains and machines encode the world: neural codes and cognitive maps in the brain, what AI models learn inside (latent spaces, interpretability), and where the two converge."
+    queries: ["neural population coding", "cognitive map hippocampus", "brain model representational alignment", "latent space geometry",
+              "mechanistic interpretability", "sparse autoencoder features"]
     feeds: []
 
   - id: terrain
-    name: "Planet, terrain & Earth systems"
-    description: "The planet and how it works: geology and deep time, oceans, climate and weather, Earth's interior, landscapes and how they are modelled, snow, glaciers and avalanches, and new discoveries about Earth and other worlds."
-    queries: ["terrain generation", "digital elevation model", "snowpack avalanche", "machine learning weather forecasting", "glacier dynamics", "procedural landscape",
-              "Earth's deep interior", "deep ocean discovery", "paleoclimate record", "plate tectonics origin", "planetary geology"]
+    name: "Terrain, snow & climate models"
+    description: "Landscapes and how they are modelled: terrain generation and elevation models, snow, glaciers and avalanches, and machine learning for weather and climate."
+    queries: ["terrain generation", "digital elevation model", "snowpack avalanche", "machine learning weather forecasting", "glacier dynamics", "procedural landscape"]
     feeds: []
 
   - id: emergence
@@ -42,13 +45,16 @@ topics:
     queries: ["emergent behavior", "network science", "self-organization", "collective intelligence"]
     feeds: []
 
-  - id: wonder
-    name: "Wildcard"
-    description: "Surprising discoveries from anywhere: results that change what seems possible, outside the usual territories."
-    queries: ["surprising discovery", "unexpected result", "new species discovered", "mystery solved"]
-    feeds: []
+
+  - id: cosmos
+    name: "Sky & cosmos"
+    description: "The sky and what lies beyond it: planets and exoplanets, stars and galaxies, the origins of the universe and of life, and how people have watched and recorded the sky through history."
+    queries: ["exoplanet discovery", "James Webb telescope", "origin of the universe", "astrobiology", "solar system formation", "historical astronomical records"]
+    feeds:
+      - "arxiv:astro-ph.EP"      # arXiv: Earth and planetary astrophysics
 
   - id: mind
+    weight: 2      # a priority domain: two searches per run and a larger share of what is kept
     name: "Mind & connection"
     description: "How minds work and how they connect: consciousness, brain rhythms and electromagnetic fields, perception, memory, inter-brain synchrony between people, extended and collective cognition, and the philosophy of mind. Basic science, not clinical medicine."
     queries: ["inter-brain synchrony", "neural correlates of consciousness", "ephaptic coupling", "brain electromagnetic field", "extended mind cognition",
@@ -56,12 +62,28 @@ topics:
     feeds:
       - "arxiv:q-bio.NC"   # arXiv: Neurons and cognition
 
+
   - id: ancient
+    weight: 2
     name: "Ancient cultures & megaliths"
     description: "Megalithic sites and the cultures that built them: quarrying, moving and shaping great stones, archaeoastronomy and ancient calendars, ancient technologies and materials, dating methods, ancient DNA, and knowledge that ancient people had that was later lost and rediscovered."
     queries: ["megalithic monument", "Gobekli Tepe", "archaeoastronomy alignment", "ancient stone transport", "Stonehenge origins", "ancient technology rediscovered",
               "ancient DNA migration", "prehistoric engineering"]
     feeds: []
+
+  - id: earth
+    name: "Deep Earth & deep time"
+    description: "The planet itself and its long history: geology and deep time, Earth's interior, plate tectonics, oceans, past climates, the origin of life, and new discoveries about how Earth works."
+    queries: ["Earth's deep interior", "deep ocean discovery", "paleoclimate record", "plate tectonics origin", "early Earth life", "geomagnetic field history"]
+    feeds:
+      - "arxiv:physics.geo-ph"   # arXiv: Geophysics
+
+  - id: wonder
+    name: "Wildcard"
+    description: "Surprising discoveries from anywhere: results that change what seems possible, outside the usual territories."
+    queries: ["surprising discovery", "unexpected result", "new species discovered", "mystery solved"]
+    feeds: []
+
 
 # Questions you ask the engine directly. It adds each one, searches for it like its own questions, and never
 # retires it or lets it go quiet. Optional: topic (an id above), queries, kind (feasibility | mechanism | conflict | limits),
@@ -90,7 +112,7 @@ asked:
     settles: "Brain-imaging work that ties one measurable change in self-related brain networks to reported self-dissolution, across several different routes into it."
     queries: ["neural basis self-transcendence", "awe default mode network", "meditation self boundary"]
   - text: "How did abrupt climate shifts shape the rise and fall of early monument-building cultures?"
-    topics: [ancient, terrain]
+    topics: [ancient, earth]
     kind: conflict
     settles: "Securely dated climate records from the same regions and centuries as the cultural changes, showing which came first."
     queries: ["Younger Dryas impact hypothesis", "4.2 kiloyear event collapse", "Neolithic climate monument building"]
@@ -149,7 +171,7 @@ leaps:
   min_term_papers: 40
   max_together: 5
   watch_per_run: 3
-  favour: [mind, ancient, sound, terrain]   # domains whose pairs are looked at first
+  favour: [mind, ancient, sound, earth, cosmos]   # domains whose pairs are looked at first
 
 # Self-management without extra model calls (engine/autotune.py). The planner splits each run's calls across optional
 # work (reading new papers, re-reading older notes, re-checking links, judging evidence) by measured value per call;

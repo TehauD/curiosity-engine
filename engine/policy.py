@@ -46,6 +46,7 @@ class Policy:
     def __init__(self, learner, corpus, cfg):
         self.L, self.c = learner, corpus
         self.topics = [t["id"] for t in cfg["topics"]]
+        self.weights = {t["id"]: max(1, int(round(float(t.get("weight") or 1)))) for t in cfg["topics"]}
         lc = cfg.get("learning") or {}
         self.beta_int = float(lc.get("intrinsic_weight", BETA_INT))
         self.noise = float(lc.get("exploration", NOISE))
@@ -233,7 +234,13 @@ class Policy:
             picks.append(k)
             events.append(self._event(run_no, t, "topic", k, ks, p[j], means[j], sds[j], dens[k], float(-(p * np.log(p)).sum() / math.log(max(2, len(ks)))),
                                       int(means.argmax()) != j, X[j], model))
-            rest += [(s[i], ks[i], means[i], sds[i], X[i]) for i in range(len(ks)) if i != j]
+            # A priority topic (weight above 1) also searches its next best sampled queries, logged like exploit slots.
+            order = [i for i in np.argsort(-s) if i != j]
+            for i in order[: self.weights.get(t, 1) - 1]:
+                picks.append(ks[i])
+                events.append(self._event(run_no, t, "exploit", ks[i], [ks[i]], 1.0, means[i], sds[i], dens[ks[i]], 0.0, False, X[i], model))
+            taken = set(order[: self.weights.get(t, 1) - 1])
+            rest += [(s[i], ks[i], means[i], sds[i], X[i]) for i in range(len(ks)) if i != j and i not in taken]
         for s, k, m, sd, x in sorted(rest, key=lambda r: -r[0])[:extra]:   # exploit slot(s): best remaining sampled score
             picks.append(k)
             events.append(self._event(run_no, self.L.bandit["arms"][k]["topic"], "exploit", k, [k], 1.0, m, sd, dens[k], 0.0, False, x, model))

@@ -463,16 +463,20 @@ class Engine:
         for x in sorted(good, key=lambda x: not x.get("question")):
             buckets[x.get("question") or x.get("topic")].append(x)
         # No topic may take more than half a run's slots (a busy arXiv feed would otherwise crowd out the rest).
+        # Priority topics (weight above 1) come first in each round and take that many picks per round.
+        weight = lambda k: max(1, int(round(float(self.topics.get(k, {}).get("weight") or 1)))) if k in self.topics else 1
+        order = sorted(buckets, key=lambda k: (not str(k).startswith("q-"), -weight(k)))
         picked, limit = [], int(self.b.get("max_new_items_per_run", 10))
         cap, per = max(1, -(-limit // 2)), Counter()
         while len(picked) < limit and any(buckets.values()):
-            for k in list(buckets):
-                while buckets[k] and per[buckets[k][0].get("topic")] >= cap and not buckets[k][0].get("question"):
-                    buckets[k].pop(0)
-                if buckets[k] and len(picked) < limit:
-                    x = buckets[k].pop(0)
-                    per[x.get("topic")] += 1
-                    picked.append(x)
+            for k in order:
+                for _ in range(weight(k)):
+                    while buckets[k] and per[buckets[k][0].get("topic")] >= cap and not buckets[k][0].get("question"):
+                        buckets[k].pop(0)
+                    if buckets[k] and len(picked) < limit:
+                        x = buckets[k].pop(0)
+                        per[x.get("topic")] += 1
+                        picked.append(x)
         self.stats["passed_triage"] = len(good)
         print(f"triage: {len(good)}/{len(cands)} passed, keeping {len(picked)}")
         return picked

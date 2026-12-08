@@ -146,6 +146,11 @@ class Learner:
             for q in t.get("queries") or [t["name"]]:
                 k = self.arm_key(t["id"], q)
                 arms.setdefault(k, {"topic": t["id"], "query": q, "origin": "seed", "pulls": 0, "added": iso(), "status": "active"})
+        # Seed queries taken out of a topic's config (or moved to another topic) stop being chosen.
+        seeds = {self.arm_key(t["id"], q) for t in cfg["topics"] for q in t.get("queries") or [t["name"]]}
+        for k, a in arms.items():
+            if a.get("origin") == "seed" and k not in seeds and a.get("status") in ("active", "resting"):
+                a["status"], a["retired"] = "retired", iso()
         # Arms of topics removed from the config stop being chosen.
         for a in arms.values():
             if a["topic"] not in self.topics:
