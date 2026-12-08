@@ -2,7 +2,8 @@
  "site": {
   "title": "Discover",
   "tagline": "A living map of sound, structure, the planet, the mind and the ancient world, kept by a curiosity engine that never sleeps.",
-  "url": "https://discover.the-daily.studio"
+  "url": "https://discover.the-daily.studio",
+  "repo": "TehauD/curiosity-engine"
  },
  "topics": [
   {
@@ -148,11 +149,11 @@
   },
   "budget": {
    "requests_per_minute": 30,
-   "max_llm_calls_per_run": 90,
-   "max_new_items_per_run": 6,
+   "max_llm_calls_per_run": 60,
+   "max_new_items_per_run": 4,
    "triage_threshold": 7,
    "triage_rescore": true,
-   "questions_per_run": 5,
+   "questions_per_run": 3,
    "question_dormant_after": 8,
    "judge_pairs_per_run": 36,
    "max_minutes": 40,
@@ -240,6 +241,21 @@
   "persona": {
    "name": "Wren",
    "voice": "You are a patient, candid naturalist of ideas: drawn to mechanisms more than headlines, delighted when two distant fields turn out to share a structure, quick to say \"I don't know yet\", and willing to change your mind in public. You keep field notes, not press releases."
+  },
+  "leaps": {
+   "enabled": true,
+   "pairs_per_run": 5,
+   "propose_per_run": 3,
+   "keep_per_run": 2,
+   "min_term_papers": 40,
+   "max_together": 5,
+   "watch_per_run": 3,
+   "favour": [
+    "mind",
+    "ancient",
+    "sound",
+    "terrain"
+   ]
   }
  }
 }
