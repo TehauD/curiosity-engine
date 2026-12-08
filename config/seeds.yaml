@@ -5,7 +5,7 @@
 
 site:
   title: "Discover"
-  tagline: "A living map of sound, structure and terrain, kept by a curiosity engine that never sleeps."
+  tagline: "A living map of sound, structure, the planet, the mind and the ancient world, kept by a curiosity engine that never sleeps."
   url: "https://discover.the-daily.studio"
 
 # Seed topics. Each run the engine searches one query per topic (rotating),
@@ -29,9 +29,10 @@ topics:
     feeds: []
 
   - id: terrain
-    name: "Terrain, snow & Earth systems"
-    description: "Landscapes and how they are modelled: terrain generation, elevation data, snow and avalanche science, weather and climate."
-    queries: ["terrain generation", "digital elevation model", "snowpack avalanche", "machine learning weather forecasting", "glacier dynamics", "procedural landscape"]
+    name: "Planet, terrain & Earth systems"
+    description: "The planet and how it works: geology and deep time, oceans, climate and weather, Earth's interior, landscapes and how they are modelled, snow, glaciers and avalanches, and new discoveries about Earth and other worlds."
+    queries: ["terrain generation", "digital elevation model", "snowpack avalanche", "machine learning weather forecasting", "glacier dynamics", "procedural landscape",
+              "Earth's deep interior", "deep ocean discovery", "paleoclimate record", "plate tectonics origin", "planetary geology"]
     feeds: []
 
   - id: emergence
@@ -45,6 +46,31 @@ topics:
     description: "Surprising discoveries from anywhere: results that change what seems possible, outside the usual territories."
     queries: ["surprising discovery", "unexpected result", "new species discovered", "mystery solved"]
     feeds: []
+
+  - id: mind
+    name: "Mind & connection"
+    description: "How minds work and how they connect: consciousness, brain rhythms and electromagnetic fields, perception, memory, inter-brain synchrony between people, extended and collective cognition, and the philosophy of mind. Basic science, not clinical medicine."
+    queries: ["inter-brain synchrony", "neural correlates of consciousness", "ephaptic coupling", "brain electromagnetic field", "extended mind cognition",
+             "brain oscillations cognition", "collective cognition", "theories of consciousness"]
+    feeds:
+      - "arxiv:q-bio.NC"   # arXiv: Neurons and cognition
+
+  - id: ancient
+    name: "Ancient cultures & megaliths"
+    description: "Megalithic sites and the cultures that built them: quarrying, moving and shaping great stones, archaeoastronomy and ancient calendars, ancient technologies and materials, dating methods, ancient DNA, and knowledge that ancient people had that was later lost and rediscovered."
+    queries: ["megalithic monument", "Gobekli Tepe", "archaeoastronomy alignment", "ancient stone transport", "Stonehenge origins", "ancient technology rediscovered",
+              "ancient DNA migration", "prehistoric engineering"]
+    feeds: []
+
+# Questions you ask the engine directly. It adds each one, searches for it like its own questions, and never
+# retires it or lets it go quiet. Optional: topic (an id above), queries, kind (feasibility | mechanism | conflict | limits),
+# settles (what result would answer it).
+asked:
+  - text: "Do the brain's electromagnetic fields do any work in cognition beyond nerve-to-nerve signalling?"
+    topic: mind
+    kind: mechanism
+    settles: "An experiment showing that changing the brain's own field, with nerve signalling held fixed, changes neural activity or behaviour."
+    queries: ["ephaptic coupling cognition", "brain electromagnetic field", "endogenous electric fields neurons"]
 
 sources:
   arxiv:      { enabled: true, per_query: 6 }

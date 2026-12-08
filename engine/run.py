@@ -128,7 +128,20 @@ class Engine:
                                           for a in bl if bl[a]) + f"; {budget} calls, ~{overhead:g} overhead")
 
     # ── 1. plan ────────────────────────────────────────────────
+    def add_asked(self):
+        """Questions the owner asks in the config: added once, pinned (never retired or rested by the engine)."""
+        for a in self.cfg.get("asked") or []:
+            if not isinstance(a, dict) or not a.get("text"):
+                continue
+            q = self.c.add_question(str(a["text"]), "Asked directly by the site's owner.",
+                                    [str(x) for x in a.get("queries") or []] or None, origin={"asked": today()})
+            if q:
+                q.update({"pinned": True, "horizon": "long-shot", "kind": a.get("kind") or "other", "settles": str(a.get("settles") or ""),
+                          "topic": a.get("topic") if a.get("topic") in self.topics else None})
+                print(f"asked: added {q['text']!r}")
+
     def plan(self):
+        self.add_asked()
         run = self.c.state.get("runs", 0)
         qs = self.choose_queries(run)
         self.picks = [q["arm"] for q in qs]
@@ -137,7 +150,7 @@ class Engine:
         # A question searched many times without any judged evidence goes dormant, so reflection can ask better ones.
         dormant_after = int(self.b.get("question_dormant_after", 8))
         for q in self.c.open_questions():
-            if q.get("searches", 0) >= dormant_after * (2 if q.get("horizon") == "long-shot" else 1) and not q.get("evidence") and not q.get("candidates"):
+            if not q.get("pinned") and q.get("searches", 0) >= dormant_after * (2 if q.get("horizon") == "long-shot" else 1) and not q.get("evidence") and not q.get("candidates"):
                 q["status"], q["dormant"] = "dormant", iso()
                 self.stats["questions_dormant"] += 1
                 print(f"question dormant after {q['searches']} searches with no evidence: {q['text']!r}")
@@ -956,7 +969,7 @@ class Engine:
         def ev(q):
             notes = q.get("evidence_notes") or {}
             return "; ".join(f"[{i}] {notes[i]['stance']}: {notes[i]['note']}" for i in q.get("evidence", []) if i in notes) or "none yet"
-        openq = "\n".join(f"{q['id']} | {q['text']} | {q.get('horizon', 'near-term')} | {q.get('searches', 0)} | {ev(q)}"
+        openq = "\n".join(f"{q['id']} | {q['text']}{' (asked by the owner: keep)' if q.get('pinned') else ''} | {q.get('horizon', 'near-term')} | {q.get('searches', 0)} | {ev(q)}"
                           for q in self.c.open_questions()) or "(none)"
         answered = "\n".join(f"- {q['text']} → {clip((q.get('answer') or {}).get('text', ''), 300)} ({(q.get('answer') or {}).get('confidence', '?')})"
                              for q in self.c.questions if q["status"] in ("answered", "explored"))[-2500:] or "(none)"
@@ -993,10 +1006,10 @@ class Engine:
                     created.append(q["id"])
         retire = set(res.get("retire") or [])
         for q in self.c.questions:
-            if q["id"] in retire and q["status"] == "open":
+            if q["id"] in retire and q["status"] == "open" and not q.get("pinned"):
                 q["status"] = "retired"
         # Keep the open list focused.
-        open_q = sorted(self.c.open_questions(), key=lambda q: (len(q["evidence"]), q["created"]))
+        open_q = sorted((q for q in self.c.open_questions() if not q.get("pinned")), key=lambda q: (len(q["evidence"]), q["created"]))
         for q in open_q[: max(0, len(open_q) - rc["max_open_questions"])]:
             q["status"] = "dormant"
         themes = [{"name": str(t.get("name", "")), "item_ids": [i for i in t.get("item_ids", []) if i in self.c.items]}

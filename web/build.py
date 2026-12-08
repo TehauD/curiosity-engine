@@ -1212,7 +1212,7 @@ class Site:
                 why += '<p class="small muted">Sparked by ' + ", ".join(f'<a href="{self.url(it)}">{E(clip(it["title"], 70))}</a>' for it in spark) + "</p>"
             meter = "".join('<i class="on"></i>' if k < len(ev) else "<i></i>" for k in range(max(3, min(len(ev), 12))))
             origin = q.get("origin") or {}
-            org = (f'from the reflection of {tm(origin["reflection"])}' if origin.get("reflection") else
+            org = ("asked directly by the site's owner" if origin.get("asked") else f'from the reflection of {tm(origin["reflection"])}' if origin.get("reflection") else
                    f'follow-up to <a href="#{origin["question"]}">an earlier question</a>' if origin.get("question") else "seeded")
             searches = f'<span>search terms: {E(" · ".join(q.get("queries") or []))}</span>' if q.get("queries") else ""
             return (f'<article class="question panel pad" id="{q["id"]}"><div class="evm" title="{len(ev)} of {need} pieces of evidence needed for an answer">{meter}</div>'
