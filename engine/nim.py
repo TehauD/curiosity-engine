@@ -291,6 +291,8 @@ class MockNIM(NIM):
                 ],
                 "retire": [],
                 "self_note": "I'll look harder for papers that test a claim rather than restate it.",
+                "ask_owner": {"text": "When you stand somewhere very old, does it feel like the past is close, or far away?",
+                              "why": "Two finds this week were about how sound behaves in ancient chambers.", "from": ids[:1]},
                 "new_queries": {t: [f"{rnd.choice(['hidden','emergent','universal','strange'])} {rnd.choice(['symmetry','scaling','resonance','networks'])}"] for t in meta.get("topics", [])[:2]},
                 "predictions": [{"claim": f"The engine will find evidence about {rnd.choice(['scaling','feedback','symmetry'])} #{rnd.randint(0, 10**6)}", "confidence": round(rnd.uniform(0.1, 0.95), 2), "days": 7} for _ in range(3)],
             }

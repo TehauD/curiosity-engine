@@ -21,7 +21,7 @@ from datetime import datetime
 import numpy as np
 import yaml
 
-from . import authority, prompts as P, runlog, scholarly
+from . import authority, owner, prompts as P, runlog, scholarly
 from .learn import Learner
 from .policy import Policy
 from .nim import NIM, BudgetExhausted, MockNIM
@@ -127,6 +127,17 @@ class Engine:
         print("budget plan: " + ", ".join(f"{a} {alloc.get(a, 0)} (~{calls.get(a, 0):g} calls, {self.planner.yield_per_call(a):.2f}/call)"
                                           for a in bl if bl[a]) + f"; {budget} calls, ~{overhead:g} overhead")
 
+    # ── 0. listen: the owner's replies ─────────────────────────
+    def listen(self):
+        """Take in what the site's owner has written back (issues they opened on the repository). No model calls."""
+        name = (self.cfg.get("persona") or {}).get("name") or "Wren"
+        read = self.c.state.setdefault("owner_issues_read", [])
+        new = owner.listen(self.c.dialogue, read, name=name, site_url=self.cfg["site"].get("url", ""))
+        self.stats["owner_replies"] = len(new)
+        for t in new:
+            print(f"owner {'replied' if t.get('about') else 'wrote'} (issue #{t['issue']}): {clip(t['text'], 100)!r}")
+        del read[:-200]
+
     # ── 1. plan ────────────────────────────────────────────────
     def add_asked(self):
         """Questions the owner asks in the config: added once, pinned (never retired or rested by the engine)."""
@@ -136,8 +147,11 @@ class Engine:
             q = self.c.add_question(str(a["text"]), "Asked directly by the site's owner.",
                                     [str(x) for x in a.get("queries") or []] or None, origin={"asked": today()})
             if q:
+                tops = [t for t in ([a.get("topic")] if a.get("topic") else []) + list(a.get("topics") or []) if t in self.topics]
                 q.update({"pinned": True, "horizon": "long-shot", "kind": a.get("kind") or "other", "settles": str(a.get("settles") or ""),
-                          "topic": a.get("topic") if a.get("topic") in self.topics else None})
+                          "topic": tops[0] if tops else None})
+                if len(tops) > 1:
+                    q["bridges"] = list(dict.fromkeys(tops))
                 print(f"asked: added {q['text']!r}")
 
     def plan(self):
@@ -930,6 +944,10 @@ class Engine:
         for p in self.L.predictions:
             if (p.get("graded") or "") > last:
                 events.append(f"prediction graded {p['status']}: {p['claim']}")
+        for t in self.c.dialogue:
+            if t.get("who") == "owner" and (t.get("at") or "") > last:
+                events.append(f"the site's owner {'answered your question' if t.get('about') else 'wrote to you'}")
+                break
         if not self.c.state.get("question_kinds_reviewed") and any(q["status"] == "open" and "kind" not in q for q in self.c.questions):
             events.append("open questions predate the engine's question kinds (feasibility, mechanism, conflict, limits); review them")
         if events:
@@ -984,7 +1002,8 @@ class Engine:
         res = self.nim.chat("reflect", "reflect", P.REFLECT_SYS + P.persona(self.cfg),
                             P.REFLECT_USER.format(items=items, puzzles=self.puzzles(recent), links="\n".join(links[:25]) or "(none)", open_questions=openq,
                                                   answered=answered, arms=arms_txt, topic_ids=", ".join(self.topics), max_new=5,
-                                                  dormant=dormant, graded=graded, trigger=getattr(self, "reflect_trigger", None) or "scheduled"),
+                                                  dormant=dormant, graded=graded, conversation=owner.transcript(self.c.dialogue),
+                                                  trigger=getattr(self, "reflect_trigger", None) or "scheduled"),
                             max_tokens=6000, temperature=0.6, meta={"ids": [it["id"] for it in recent], "topics": list(self.topics)})
         date = today()
         created = []
@@ -1002,6 +1021,8 @@ class Engine:
                     q["kind"] = kind if kind in ("feasibility", "mechanism", "conflict", "limits") else "other"
                     q["settles"] = clip(str(qd.get("settles") or ""), 300)
                     q["sparked_by"] = [i for i in (qd.get("from") or []) if isinstance(i, str) and i in self.c.items][:6]
+                    if any(str(i).lower() == "owner" for i in (qd.get("from") or [])):
+                        q["from_owner"] = True
                     long_shots += horizon == "long-shot"
                     created.append(q["id"])
         retire = set(res.get("retire") or [])
@@ -1020,6 +1041,9 @@ class Engine:
                                       "trigger": getattr(self, "reflect_trigger", None) or "scheduled",
                                       "self_note": clip(str(res.get("self_note") or "").strip(), 500),
                                       "themes": themes, "questions": created, "new_queries": new_arms, "predictions": preds, "model": self.nim.models["reflect"], "items_considered": len(recent)})
+        asked = owner.ask(self.c.dialogue, res, self.c.items, date)
+        if asked:
+            print(f"asked the owner: {asked['text']!r}")
         self.c.state["last_reflection"] = iso()
         self.c.state["question_kinds_reviewed"] = True
         print(f"reflection: {len(created)} new questions, {len(themes)} themes, {len(new_arms)} new queries, {len(preds)} predictions")
@@ -1181,6 +1205,7 @@ class Engine:
             self._stage("meaning", self.migrate_meaning)
             self._stage("migrate", self.migrate_embeddings)
             self.mode_max_items = int(self.b.get("max_new_items_per_run", 6))
+            self._stage("listen", self.listen)
             self.allocate()
             if any(q.get("candidates") for q in self.c.open_questions()):
                 y0 = self.stats["evidence_judged_yes"] + self.stats["evidence_judged_no"]

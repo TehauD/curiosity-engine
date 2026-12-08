@@ -39,7 +39,7 @@ STRENGTH_HELP = {
     "anecdotal": "Opinion, demonstration or single observation without systematic evidence.",
 }
 NAV = [("/", "Map"), ("/today/", "Today"), ("/library/", "Library"), ("/analysis/", "Analysis"), ("/topics/", "Topics"),
-       ("/questions/", "Questions"), ("/reflections/", "Reflections"), ("/observatory/", "Observatory"), ("/methods/", "Methods")]
+       ("/questions/", "Questions"), ("/reflections/", "Reflections"), ("/conversation/", "Conversation"), ("/observatory/", "Observatory"), ("/methods/", "Methods")]
 ICONS = {
     "search": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
     "star": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
@@ -265,6 +265,7 @@ class Site:
         self.by_date = sorted(self.items.values(), key=lambda it: it["added"], reverse=True)
         self.questions = rj(os.path.join(data, "questions.json"), []) or []
         self.qmap = {q["id"]: q for q in self.questions}
+        self.dialogue = rj(os.path.join(data, "dialogue.json"), []) or []
         self.state = rj(os.path.join(data, "state.json"), {}) or {}
         self.runlog = rj(os.path.join(data, "runlog.json"), []) or []
         self.schedule = cron_schedule()
@@ -536,6 +537,7 @@ class Site:
         self.cluster_pages()
         self.question_page()
         self.reflection_pages()
+        self.conversation()
         self.analysis()
         self.observatory()
         self.runs_page()
@@ -659,9 +661,72 @@ class Site:
         thought = next((d.get("thought") for d in self.digests if d.get("thought")), "")
         note = next((r.get("self_note") for r in self.reflections if r.get("self_note")), "")
         surprise = max(recent, key=lambda it: it.get("novelty") or 0, default=None)
-        return {"name": p.get("name") or "", "state": state, "why": why, "thought": thought, "note": note,
+        return {"name": p.get("name") or "", "state": state, "why": why, "thought": thought, "note": note, "ask": self.open_ask(),
                 "question": cur[0]["id"] if cur else None, "surprise": surprise["id"] if surprise and surprise.get("novelty") else None,
                 "dropped": tot("links_dropped"), "against": sum(1 for q in self.questions for n in (q.get("evidence_notes") or {}).values() if n.get("stance") == "against")}
+
+    # ── conversation with the owner ────────────────────────────
+    def persona_name(self):
+        return (self.params.get("persona") or self.config_persona()).get("name") or "the engine"
+
+    def issue_url(self, title, hint):
+        repo = self.site.get("repo") or "TehauD/curiosity-engine"
+        if not re.fullmatch(r"[\w.-]+/[\w.-]+", repo):
+            return ""
+        body = f"<!-- {hint} -->\n\n"
+        return f"https://github.com/{repo}/issues/new?title={quote(title)}&body={quote(body)}"
+
+    def open_ask(self):
+        """The engine's latest question to the owner, with a link that opens a prefilled reply."""
+        ask = next((t for t in reversed(self.dialogue) if t.get("who") == "engine"), None)
+        if not ask:
+            return None
+        name = self.persona_name()
+        replied = any(t.get("who") == "owner" and t.get("about") == ask["id"] for t in self.dialogue)
+        hint = (f"Write your answer below this line. It is public: it appears on the site's Conversation page. "
+                f"{name} reads it at its next run (every few hours), then closes this issue. Only issues opened by the repository's owner are read.")
+        return {"id": ask["id"], "text": ask["text"], "why": ask.get("why") or "", "date": ask["date"], "replied": replied,
+                "answer": self.issue_url(f"Answer to {name} [{ask['id']}]", hint)}
+
+    def conversation(self):
+        name = self.persona_name()
+        ask = self.open_ask()
+        hint = (f"Write to {name} below this line: a thought, a question, something you want it to look into. It is public. "
+                f"{name} reads it at its next run, then closes this issue.")
+        write = self.issue_url(f"Tell {name}: ", hint)
+        head = (f'<div class="pagehead"><div class="kicker">Conversation</div><h1>Talking with {E(name)}</h1>'
+                f'<p class="lede">Each time {E(name)} reflects, it leaves one question here for the person it searches for. Their replies go into its next '
+                f'reflection, where it answers them, and they shape the questions it chases and the searches it runs. It weighs what they say against the '
+                f'evidence like anything else: it will say so when the research points elsewhere.</p></div>')
+        cur = ""
+        if ask and not ask["replied"]:
+            cur = (f'<div class="panel pad askcard"><div class="kicker gold">{E(name)} asks you</div><p class="askq">{E(ask["text"])}</p>'
+                   + (f'<p class="muted small">{E(ask["why"])}</p>' if ask["why"] else "")
+                   + (f'<p><a class="btn" href="{E(ask["answer"])}" target="_blank" rel="noopener">Answer on GitHub →</a></p>' if ask["answer"] else "")
+                   + '<p class="muted xs">Answers are public. Only replies from the repository\'s owner are read.</p></div>')
+        turns = ""
+        for t in self.dialogue:
+            if t.get("who") == "engine":
+                spark = [self.items[i] for i in t.get("from") or [] if i in self.items]
+                turns += (f'<div class="turn engine" id="{E(t["id"])}"><div class="who">{E(name)} <span class="muted xs">{tm(t["date"])}'
+                          + (f' · <a href="/reflections/{E(t["reflection"])}/">from this reflection</a>' if t.get("reflection") else "") + '</span></div>'
+                          f'<p class="askq">{E(t["text"])}</p>' + (f'<p class="muted small">{E(t["why"])}</p>' if t.get("why") else "")
+                          + ('<p class="small muted">Prompted by ' + ", ".join(f'<a href="{self.url(it)}">{E(clip(it["title"], 70))}</a>' for it in spark) + "</p>" if spark else "")
+                          + "</div>")
+            else:
+                link = safe_url(t.get("url"))
+                turns += (f'<div class="turn owner" id="{E(t["id"])}"><div class="who">The owner <span class="muted xs">{tm(t["date"])}'
+                          + (f' · <a href="{E(link)}" rel="nofollow noopener">on GitHub</a>' if link else "") + '</span></div>'
+                          f'<div class="prose">{self.paras(t["text"])}</div></div>')
+        grew = [q for q in self.questions if q.get("from_owner")]
+        if grew:
+            turns += (f'<h2>Questions that grew out of this conversation</h2><ul class="plain">'
+                      + "".join(f'<li><a href="/questions/#{q["id"]}">{E(q["text"])}</a></li>' for q in grew) + "</ul>")
+        if not turns:
+            turns = f'<p class="muted">Nothing yet. {E(name)} asks its first question at its next reflection.</p>'
+        more = f'<p class="small"><a href="{E(write)}" target="_blank" rel="noopener">Write to {E(name)} without waiting for a question →</a></p>' if write else ""
+        self.page("conversation/index.html", f"Talking with {name}", f'<div class="wrap">{head}{cur}<div class="dialogue">{turns}</div>{more}</div>',
+                  desc=f"{name}'s questions for the person it searches for, and their replies.", active="/conversation/")
 
     def insights(self, keep):
         """Short observations about the shape of the corpus, each pointing at what it describes on the map."""
@@ -1207,6 +1272,10 @@ class Site:
             why = f'<p class="muted">{E(q.get("why") or "")}</p>' if q.get("why") else ""
             if q.get("settles"):
                 why += f'<p class="settles"><b>What would settle it:</b> {E(q["settles"])}</p>'
+            if q.get("bridges"):
+                why += '<p class="small"><span class="tag bridge">Bridge</span> ' + " · ".join(E(self.tmap.get(t, {}).get("name", t)) for t in q["bridges"]) + "</p>"
+            if q.get("from_owner"):
+                why += '<p class="small muted">Grew out of <a href="/conversation/">a conversation with the site\'s owner</a>.</p>'
             spark = [self.items[i] for i in q.get("sparked_by") or [] if i in self.items]
             if spark:
                 why += '<p class="small muted">Sparked by ' + ", ".join(f'<a href="{self.url(it)}">{E(clip(it["title"], 70))}</a>' for it in spark) + "</p>"

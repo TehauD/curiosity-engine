@@ -644,3 +644,16 @@ footer.site .nextrun::before { content: " · "; }
 .cites blockquote { margin: .3rem 0 0; padding-left: .7rem; border-left: 2px solid var(--line-2); font-size: .86rem; color: var(--ink-2); }
 .settles { font-size: .9rem; color: var(--ink-2); margin: .2rem 0 .4rem; }
 .tag.qkind { color: var(--accent); border-color: currentColor; }
+
+/* Conversation with the owner */
+.askmini { margin: .2rem 0 .7rem; padding: .55rem .7rem; border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface); }
+.askmini p { margin: .2rem 0; font: italic .92rem/1.45 var(--serif, Georgia, serif); color: var(--ink); }
+.askmini .links { margin: .35rem 0 0; font-style: normal; }
+.askcard { margin: 0 0 1.4rem; border-left: 3px solid var(--gold-mark, var(--accent)); }
+.askq { font: italic 1.12rem/1.5 var(--serif, Georgia, serif); color: var(--ink); margin: .3rem 0; }
+.dialogue { display: flex; flex-direction: column; gap: .9rem; margin: 1rem 0 1.4rem; }
+.turn { max-width: 44rem; padding: .7rem .9rem; border-radius: 12px; border: 1px solid var(--line-2); background: var(--surface); }
+.turn.owner { align-self: flex-end; background: var(--surface-2, var(--surface)); border-color: var(--accent); }
+.turn .who { font: 600 .8rem var(--sans); color: var(--ink-2); }
+.turn .prose p:last-child { margin-bottom: 0; }
+.tag.bridge { background: var(--accent); color: #fff; border-color: transparent; }

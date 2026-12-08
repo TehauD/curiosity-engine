@@ -496,6 +496,9 @@
       <div class="pname">${esc(name || "The engine")}<span class="pstate">${esc(me.state || "")}</span></div>
       ${me.why ? `<div class="pwhy">${esc(me.why)}</div>` : ""}</div></div>`;
     if (me.thought) head += `<blockquote class="pthought">${esc(me.thought)}</blockquote>`;
+    // The engine's question for the site's owner, answered through a prefilled GitHub issue.
+    if (me.ask && !me.ask.replied) head += `<div class="askmini"><div class="kicker gold">${esc(name || "The engine")} asks you</div><p>${esc(me.ask.text)}</p>
+      <p class="links mono">${me.ask.answer ? `<a href="${esc(me.ask.answer)}" target="_blank" rel="noopener">Answer →</a> ` : ""}<a href="/conversation/">Conversation →</a></p></div>`;
     const tabs = [["today", "Today"], ["notice", "What I notice"], ["themes", "Themes"]].filter(([k]) => k !== "themes" || (D.themes || []).length);
     head += `<div class="ptabs" role="tablist">${tabs.map(([k, l], i) => `<button role="tab" data-tab="${k}" aria-selected="${i === 0}">${l}</button>`).join("")}</div>`;
 

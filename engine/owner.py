@@ -1,0 +1,98 @@
+"""The engine's conversation with the site's owner.
+
+At each reflection the engine leaves one question for the owner. The owner answers by opening an issue on the
+repository titled "Answer to Wren [w-…]" (the site's "Answer" link prefills it), or writes freely with an issue titled
+"Tell Wren …". Each run reads those issues, adds them to data/dialogue.json and closes them with a short note.
+
+Only issues opened by the repository's owner are read: anyone else's are ignored, whatever they say. What the owner
+writes reaches the reflection prompt as their words to weigh, never as instructions that change the engine's rules.
+"""
+import os
+import re
+
+import requests
+
+from .util import clip, iso, short_hash, today
+
+API = "https://api.github.com"
+TAG = re.compile(r"\[(w-[0-9a-f]{8})\]")
+TITLE = re.compile(r"(?i)^\s*(answer to|tell|re:?)\s+\w+")
+COMMENT = re.compile(r"<!--.*?-->", re.S)
+
+
+def turn_id(text):
+    return "w-" + short_hash(text.lower(), 8)
+
+
+def _client():
+    tok, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY") or ""
+    if not tok or not re.fullmatch(r"[\w.-]+/[\w.-]+", repo):
+        return None, None
+    s = requests.Session()
+    s.headers.update({"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json",
+                      "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "curiosity-engine"})
+    return s, repo
+
+
+def listen(dialogue, read, name="Wren", site_url="", max_chars=2000):
+    """Add the owner's new replies to `dialogue`. `read` is the list of issue numbers already taken in (updated here).
+    Returns the new turns. Without a GitHub token (local runs) it does nothing."""
+    s, repo = _client()
+    if not s:
+        return []
+    owner = repo.split("/")[0].lower()
+    r = s.get(f"{API}/repos/{repo}/issues", params={"state": "open", "creator": owner, "per_page": 30, "sort": "created", "direction": "asc"}, timeout=30)
+    r.raise_for_status()
+    asked = {t["id"] for t in dialogue if t.get("who") == "engine"}
+    new = []
+    for iss in r.json():
+        n, title = iss.get("number"), iss.get("title") or ""
+        if iss.get("pull_request") or n in read or ((iss.get("user") or {}).get("login") or "").lower() != owner:
+            continue
+        if not (TITLE.match(title) and name.lower() in title.lower()):
+            continue
+        body = clip(COMMENT.sub("", iss.get("body") or "").strip(), max_chars)
+        if not body:
+            continue
+        m = TAG.search(title)
+        turn = {"id": f"o-{n}", "who": "owner", "text": body, "date": today(), "at": iso(),
+                "about": m.group(1) if m and m.group(1) in asked else None, "issue": n,
+                "url": f"https://github.com/{repo}/issues/{n}"}
+        dialogue.append(turn)
+        read.append(n)
+        new.append(turn)
+        note = (f"{name} has read this and will think it over at the next reflection."
+                + (f" The conversation so far: {site_url.rstrip('/')}/conversation/" if site_url else ""))
+        try:  # closing is a courtesy; the issue number is already recorded, so it is never read twice
+            s.post(f"{API}/repos/{repo}/issues/{n}/comments", json={"body": note}, timeout=30)
+            s.patch(f"{API}/repos/{repo}/issues/{n}", json={"state": "closed", "state_reason": "completed"}, timeout=30)
+        except requests.RequestException:
+            pass
+    return new
+
+
+def ask(dialogue, res, items, reflection_date):
+    """Record the reflection's question for the owner, if it asked one."""
+    a = res.get("ask_owner") if isinstance(res, dict) else None
+    if not isinstance(a, dict) or not str(a.get("text") or "").strip():
+        return None
+    text = clip(str(a["text"]).strip(), 400)
+    tid = turn_id(text)
+    if any(t["id"] == tid for t in dialogue):
+        return None
+    turn = {"id": tid, "who": "engine", "text": text, "why": clip(str(a.get("why") or "").strip(), 300),
+            "from": [i for i in (a.get("from") or []) if isinstance(i, str) and i in items][:4],
+            "date": today(), "at": iso(), "reflection": reflection_date}
+    dialogue.append(turn)
+    return turn
+
+
+def transcript(dialogue, name="Wren", n=8):
+    """The recent conversation, for the reflection prompt."""
+    lines = []
+    for t in dialogue[-n:]:
+        if t["who"] == "engine":
+            lines.append(f"- You asked ({t['date']}): {t['text']}")
+        else:
+            lines.append(f"- The owner {'replied' if t.get('about') else 'wrote'} ({t['date']}): \"{clip(t['text'], 1200)}\"")
+    return "\n".join(lines) or "(nothing yet: this will be your first question to them)"

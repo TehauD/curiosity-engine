@@ -7,6 +7,7 @@ site:
   title: "Discover"
   tagline: "A living map of sound, structure, the planet, the mind and the ancient world, kept by a curiosity engine that never sleeps."
   url: "https://discover.the-daily.studio"
+  repo: "TehauD/curiosity-engine"   # where "Answer Wren" opens an issue (only the repository owner's issues are read)
 
 # Seed topics. Each run the engine searches one query per topic (rotating),
 # plus the open questions it is currently chasing.
@@ -71,6 +72,28 @@ asked:
     kind: mechanism
     settles: "An experiment showing that changing the brain's own field, with nerve signalling held fixed, changes neural activity or behaviour."
     queries: ["ephaptic coupling cognition", "brain electromagnetic field", "endogenous electric fields neurons"]
+
+  # Bridge questions: each spans several domains (topics: the first is where its finds are filed).
+  - text: "Were megalithic chambers built for their acoustics, and what does that sound do to the people inside?"
+    topics: [ancient, sound, mind]
+    kind: mechanism
+    settles: "Acoustic measurements of ancient chambers together with controlled tests of how those frequencies affect listeners' brains or perception."
+    queries: ["archaeoacoustics megalithic sites", "Hal Saflieni hypogeum resonance", "low frequency sound brain"]
+  - text: "When people make music or ritual together, what is actually shared between their brains?"
+    topics: [mind, sound]
+    kind: mechanism
+    settles: "Studies recording several brains at once that find synchrony predicting cooperation or shared experience, beyond what common sights and sounds explain."
+    queries: ["interbrain synchrony music", "hyperscanning social interaction", "collective ritual synchrony"]
+  - text: "What changes in the brain when the sense of self dissolves or expands, as in awe, flow or meditation?"
+    topics: [mind]
+    kind: mechanism
+    settles: "Brain-imaging work that ties one measurable change in self-related brain networks to reported self-dissolution, across several different routes into it."
+    queries: ["neural basis self-transcendence", "awe default mode network", "meditation self boundary"]
+  - text: "How did abrupt climate shifts shape the rise and fall of early monument-building cultures?"
+    topics: [ancient, terrain]
+    kind: conflict
+    settles: "Securely dated climate records from the same regions and centuries as the cultural changes, showing which came first."
+    queries: ["Younger Dryas impact hypothesis", "4.2 kiloyear event collapse", "Neolithic climate monument building"]
 
 sources:
   arxiv:      { enabled: true, per_query: 6 }

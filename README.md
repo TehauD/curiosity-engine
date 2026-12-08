@@ -76,6 +76,10 @@ Candidates come from arXiv (half by relevance, half newest), **OpenAlex** search
 
 The engine writes under a name, **Wren**, set with `persona:` in `config/seeds.yaml` (change the name or the `voice` description, or remove the block for a neutral voice). Wren's daily thought, its note to itself after each reflection, and the first-person digests come from the same model calls the engine already makes, so the persona costs no extra calls or tokens. The state on the map ("Following a lead", "Puzzling over a tension") is computed from the engine's records, not written by a model. Methods says plainly that Wren is an automated engine, not a person.
 
+**Talking with Wren.** Each reflection leaves one question for the site's owner, shown on the map and on `/conversation/`. The "Answer" link opens a prefilled GitHub issue titled `Answer to Wren [w-…]`; an issue titled `Tell Wren: …` writes to it unprompted. Each run reads open issues **opened by the repository's owner only** (anyone else's are ignored), adds them to `data/dialogue.json`, closes them with a short note, and the next reflection answers them and lets them shape its questions (it still weighs them against the evidence). Replies are public. This uses the run's own `GITHUB_TOKEN` (`issues: write`) and no extra model calls.
+
+**Bridge questions.** Questions under `asked:` can list several `topics:`; they are marked as bridges between those domains on the Questions page.
+
 ## Setup
 
 1. **API key.** Repo → Settings → Secrets and variables → Actions → *New repository secret*: name `NVIDIA_API_KEY`, value is your `nvapi-…` key from build.nvidia.com.

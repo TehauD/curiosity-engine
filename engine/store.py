@@ -17,6 +17,7 @@ class Corpus:
         self.seen = read_json(self._p("seen.json"), {})
         self.questions = read_json(self._p("questions.json"), [])
         self.state = read_json(self._p("state.json"), {"runs": 0})
+        self.dialogue = read_json(self._p("dialogue.json"), [])  # Wren's conversation with the site's owner
         self._dirty_items = set()
 
     def _p(self, *parts):
@@ -73,6 +74,8 @@ class Corpus:
         write_json(self._p("seen.json"), self.seen)
         write_json(self._p("questions.json"), self.questions)
         write_json(self._p("state.json"), self.state)
+        if self.dialogue:
+            write_json(self._p("dialogue.json"), self.dialogue)
 
     def save_digest(self, date, digest):
         write_json(self._p("digests", f"{date}.json"), digest)
