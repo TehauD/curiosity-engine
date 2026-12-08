@@ -1,7 +1,7 @@
 {
  "site": {
   "title": "Discover",
-  "tagline": "A living map of sound, structure and terrain, kept by a curiosity engine that never sleeps.",
+  "tagline": "A living map of sound, structure, the planet, the mind and the ancient world, kept by a curiosity engine that never sleeps.",
   "url": "https://discover.the-daily.studio"
  },
  "topics": [
@@ -37,15 +37,20 @@
   },
   {
    "id": "terrain",
-   "name": "Terrain, snow & Earth systems",
-   "description": "Landscapes and how they are modelled: terrain generation, elevation data, snow and avalanche science, weather and climate.",
+   "name": "Planet, terrain & Earth systems",
+   "description": "The planet and how it works: geology and deep time, oceans, climate and weather, Earth's interior, landscapes and how they are modelled, snow, glaciers and avalanches, and new discoveries about Earth and other worlds.",
    "queries": [
     "terrain generation",
     "digital elevation model",
     "snowpack avalanche",
     "machine learning weather forecasting",
     "glacier dynamics",
-    "procedural landscape"
+    "procedural landscape",
+    "Earth's deep interior",
+    "deep ocean discovery",
+    "paleoclimate record",
+    "plate tectonics origin",
+    "planetary geology"
    ],
    "feeds": []
   },
@@ -70,6 +75,40 @@
     "unexpected result",
     "new species discovered",
     "mystery solved"
+   ],
+   "feeds": []
+  },
+  {
+   "id": "mind",
+   "name": "Mind & connection",
+   "description": "How minds work and how they connect: consciousness, brain rhythms and electromagnetic fields, perception, memory, inter-brain synchrony between people, extended and collective cognition, and the philosophy of mind. Basic science, not clinical medicine.",
+   "queries": [
+    "inter-brain synchrony",
+    "neural correlates of consciousness",
+    "ephaptic coupling",
+    "brain electromagnetic field",
+    "extended mind cognition",
+    "brain oscillations cognition",
+    "collective cognition",
+    "theories of consciousness"
+   ],
+   "feeds": [
+    "arxiv:q-bio.NC"
+   ]
+  },
+  {
+   "id": "ancient",
+   "name": "Ancient cultures & megaliths",
+   "description": "Megalithic sites and the cultures that built them: quarrying, moving and shaping great stones, archaeoastronomy and ancient calendars, ancient technologies and materials, dating methods, ancient DNA, and knowledge that ancient people had that was later lost and rediscovered.",
+   "queries": [
+    "megalithic monument",
+    "Gobekli Tepe",
+    "archaeoastronomy alignment",
+    "ancient stone transport",
+    "Stonehenge origins",
+    "ancient technology rediscovered",
+    "ancient DNA migration",
+    "prehistoric engineering"
    ],
    "feeds": []
   }
@@ -109,11 +148,11 @@
   },
   "budget": {
    "requests_per_minute": 30,
-   "max_llm_calls_per_run": 60,
-   "max_new_items_per_run": 4,
+   "max_llm_calls_per_run": 90,
+   "max_new_items_per_run": 6,
    "triage_threshold": 7,
    "triage_rescore": true,
-   "questions_per_run": 3,
+   "questions_per_run": 5,
    "question_dormant_after": 8,
    "judge_pairs_per_run": 36,
    "max_minutes": 40,
