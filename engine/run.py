@@ -21,7 +21,7 @@ from datetime import datetime
 import numpy as np
 import yaml
 
-from . import authority, owner, prompts as P, runlog, scholarly
+from . import authority, leaps as LP, owner, prompts as P, runlog, scholarly
 from .learn import Learner
 from .policy import Policy
 from .nim import NIM, BudgetExhausted, MockNIM
@@ -963,6 +963,9 @@ class Engine:
         tensions = [(it, l) for it in I.values() for l in it.get("links", []) if not l.get("back") and l["relation"] == "contradicts" and l["id"] in I]
         for it, l in sorted(tensions, key=lambda x: x[0]["added"])[-8:]:
             out.append(f"TENSION {it['id']} vs {l['id']}: {it['title']} / {I[l['id']]['title']}: {l.get('note', '')}")
+        for l in [l for l in (self.c.leaps.get("leaps") or []) if l["status"] in ("open", "explored")][-4:]:
+            out.append(f"UNCHARTED {l['items'][0]} × {l['items'][1]}: {l['a']} × {l['c']} ({l['co']} papers mention both"
+                       f"{'; others have since studied it' if l['status'] == 'explored' else ''}): {l['hypothesis']}")
         for it in sorted(recent, key=lambda it: -(it.get("novelty") or 0))[:5]:
             if (it.get("novelty") or 0) > 0:
                 out.append(f"SURPRISE {it['id']} (least like anything read before, distance {it['novelty']:.2f}): {it['title']}: {clip(it.get('summary', ''), 160)}")
@@ -1047,6 +1050,51 @@ class Engine:
         self.c.state["last_reflection"] = iso()
         self.c.state["question_kinds_reviewed"] = True
         print(f"reflection: {len(created)} new questions, {len(themes)} themes, {len(new_arms)} new queries, {len(preds)} predictions")
+
+    # ── uncharted connections ──────────────────────────────────
+    def leaps(self):
+        """Literature-based discovery (engine/leaps.py): one model call per full run, a few OpenAlex counts."""
+        cfg = self.cfg.get("leaps") or {}
+        if not cfg.get("enabled", True):
+            return
+        L = LP.Leaps(self.c.leaps)
+        changed = L.watch(n=int(cfg.get("watch_per_run", 3)))
+        for l in changed:
+            print(f"leap explored by others since {l['proposed']}: {l['a']} × {l['c']} ({len(l['later'])} papers)")
+        if self.mode != "full" or not self.reserve_ok(10) or time.time() - self.t0 > float(self.b.get("max_minutes", 40)) * 60 * 0.85:
+            return
+        pairs = LP.candidate_pairs(self.c.items, self.nim.models.get("embed"), L.d["examined"], set(cfg.get("favour") or []),
+                                   int(cfg.get("pairs_per_run", 5)))
+        if not pairs:
+            return
+        I = self.c.items
+        side = lambda it: f"{it['topic']}: {it['title']} | {clip(it.get('summary', ''), 260)} | {', '.join(it.get('concepts') or [])}"
+        lines = "\n".join(f"{k} | {side(I[p['a']])} ‖ {side(I[p['b']])} | {p['note'] or '-'}" for k, p in enumerate(pairs))
+        res = self.nim.chat("reflect", "leaps", P.LEAP_SYS + P.persona(self.cfg), P.LEAP_USER.format(pairs=lines, max_new=int(cfg.get("propose_per_run", 3))),
+                            max_tokens=3000, temperature=0.5, meta={"pairs": pairs})
+        for p in pairs:
+            L.d["examined"][LP.pair_key(p["a"], p["b"])] = today()
+        kept = 0
+        existing = {l["id"] for l in L.d["leaps"]}
+        for prop in (res.get("leaps") or [])[: int(cfg.get("propose_per_run", 3))]:
+            try:
+                pair = pairs[int(prop.get("p"))]
+            except (TypeError, ValueError, IndexError):
+                continue
+            leap, why = L.check(prop, cfg, pair, I, self.nim.models["reflect"])
+            print(f"  leap {prop.get('a')!r} × {prop.get('c')!r}: {why}")
+            if leap and leap.get("status") == "known":
+                L.d.setdefault("known", []).append({"a": prop.get("a"), "c": prop.get("c"), "co": leap["co"], "items": [pair["a"], pair["b"]], "date": today()})
+                del L.d["known"][:-40]
+            if leap and leap.get("id") and leap["id"] not in existing and kept < int(cfg.get("keep_per_run", 2)):
+                L.d["leaps"].append(leap)
+                existing.add(leap["id"])
+                kept += 1
+        for k in list(L.d["examined"])[:-600]:
+            del L.d["examined"][k]
+        self.stats["leaps_kept"] += kept
+        self.stats["openalex_leap_requests"] += L.requests
+        print(f"leaps: {len(pairs)} pairs considered, {kept} uncharted connections kept, {L.requests} OpenAlex requests")
 
     # ── 10. resolve one ripe question ──────────────────────────
     def resolve(self):
@@ -1263,6 +1311,7 @@ class Engine:
                 self._stage("deepen", self.deepen)
             self._stage("authority", self.authority)
             self._stage("scrutiny", self.scrutiny)
+            self._stage("leaps", self.leaps)
             self._stage("resolve", self.resolve)
             self._stage("grade", self.grade)
             if self.reflection_due():  # after resolve/grade, so what just happened can prompt a reflection now

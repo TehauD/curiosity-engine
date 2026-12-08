@@ -47,6 +47,7 @@ jobs:
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           SEMANTIC_SCHOLAR_API_KEY: ${{ secrets.SEMANTIC_SCHOLAR_API_KEY }}  # optional: higher Semantic Scholar rate limits
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}  # optional: free key, larger daily OpenAlex allowance
           GITHUB_TOKEN: ${{ github.token }}  # this run's own short-lived token: reads and closes the owner's replies to Wren
           MAX_ITEMS: ${{ inputs.max_items }}   # passed as data, never pasted into the script
           MODE: ${{ inputs.mode }}

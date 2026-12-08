@@ -136,6 +136,21 @@ persona:
     fields turn out to share a structure, quick to say "I don't know yet", and willing to change your mind in public.
     You keep field notes, not press releases.
 
+# Uncharted connections (literature-based discovery): on full runs, pairs of discoveries from different domains that
+# read alike are shown to the reflective model, which names a specific concept from each side and the connection
+# between them; OpenAlex then counts papers mentioning both. Kept only if each is an established literature
+# (min_term_papers) yet they almost never appear together (max_together). Kept leaps are re-checked weekly for papers
+# published since. One model call per full run.
+leaps:
+  enabled: true
+  pairs_per_run: 5
+  propose_per_run: 3
+  keep_per_run: 2
+  min_term_papers: 40
+  max_together: 5
+  watch_per_run: 3
+  favour: [mind, ancient, sound, terrain]   # domains whose pairs are looked at first
+
 # Self-management without extra model calls (engine/autotune.py). The planner splits each run's calls across optional
 # work (reading new papers, re-reading older notes, re-checking links, judging evidence) by measured value per call;
 # light runs bank calls they don't need for the next full run. The tuner adjusts a few thresholds (link and evidence

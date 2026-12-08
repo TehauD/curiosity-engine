@@ -39,7 +39,7 @@ STRENGTH_HELP = {
     "anecdotal": "Opinion, demonstration or single observation without systematic evidence.",
 }
 NAV = [("/", "Map"), ("/today/", "Today"), ("/library/", "Library"), ("/analysis/", "Analysis"), ("/topics/", "Topics"),
-       ("/questions/", "Questions"), ("/reflections/", "Reflections"), ("/conversation/", "Conversation"), ("/observatory/", "Observatory"), ("/methods/", "Methods")]
+       ("/questions/", "Questions"), ("/reflections/", "Reflections"), ("/uncharted/", "Uncharted"), ("/conversation/", "Conversation"), ("/observatory/", "Observatory"), ("/methods/", "Methods")]
 ICONS = {
     "search": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
     "star": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
@@ -266,6 +266,7 @@ class Site:
         self.questions = rj(os.path.join(data, "questions.json"), []) or []
         self.qmap = {q["id"]: q for q in self.questions}
         self.dialogue = rj(os.path.join(data, "dialogue.json"), []) or []
+        self.leaps = rj(os.path.join(data, "leaps.json"), {}) or {}
         self.state = rj(os.path.join(data, "state.json"), {}) or {}
         self.runlog = rj(os.path.join(data, "runlog.json"), []) or []
         self.schedule = cron_schedule()
@@ -538,6 +539,7 @@ class Site:
         self.question_page()
         self.reflection_pages()
         self.conversation()
+        self.uncharted()
         self.analysis()
         self.observatory()
         self.runs_page()
@@ -728,9 +730,60 @@ class Site:
         self.page("conversation/index.html", f"Talking with {name}", f'<div class="wrap">{head}{cur}<div class="dialogue">{turns}</div>{more}</div>',
                   desc=f"{name}'s questions for the person it searches for, and their replies.", active="/conversation/")
 
+    def uncharted(self):
+        name = self.persona_name()
+        L = [l for l in self.leaps.get("leaps") or [] if all(i in self.items for i in l["items"])]
+        n = lambda x: f"{x:,}"
+        def card(l):
+            a, b = (self.items[i] for i in l["items"])
+            tn = lambda t: E(self.tmap.get(t, {}).get("name", t))
+            together = ("No published paper mentions both" if not l["co"] else f'Only {l["co"]} published paper{"s" if l["co"] != 1 else ""} mention both')
+            closest = "".join(f'<li><a href="{E(safe_url(p["url"]))}" rel="nofollow noopener">{E(p["title"])}</a> <span class="muted xs">{E(str(p.get("year") or ""))}</span></li>'
+                              for p in l.get("closest") or [] if safe_url(p.get("url")))
+            later = "".join(f'<li><a href="{E(safe_url(p["url"]))}" rel="nofollow noopener">{E(p["title"])}</a> <span class="muted xs">{E(p.get("date") or "")}</span></li>'
+                            for p in l.get("later") or [] if safe_url(p.get("url")))
+            status = (f'<span class="tag stance-for">Explored by others since {tm(l["explored"])}</span>' if l["status"] == "explored"
+                      else '<span class="tag">Uncharted</span>')
+            return (f'<article class="panel pad leap" id="{E(l["id"])}"><div class="leapterms"><span>{E(l["a"])}</span><i aria-hidden="true">×</i><span>{E(l["c"])}</span></div>'
+                    f'<p class="small muted">{tn(l["topics"][0])} × {tn(l["topics"][1])} · proposed {tm(l["proposed"])} · {name}\'s confidence {round(100 * l.get("confidence", 0))}%</p>'
+                    f'<p class="leaph">{E(l["hypothesis"])}</p>'
+                    + (f'<p><b>What links them:</b> {E(l["bridge"])}</p>' if l.get("bridge") else "")
+                    + (f'<p class="settles"><b>How to test it:</b> {E(l["test"])}</p>' if l.get("test") else "")
+                    + (f'<p class="small"><b>Why it may be wrong:</b> {E(l["caveat"])}</p>' if l.get("caveat") else "")
+                    + f'<div class="meta">{status}<span>{together} ({n(l["na"])} papers on the first, {n(l["nc"])} on the second; OpenAlex, {tm(l["checked"])})</span></div>'
+                    + (f'<details><summary class="small">Closest existing work</summary><ul class="plain small">{closest}</ul></details>' if closest else "")
+                    + (f'<div class="answer"><div class="kicker">Published since it was proposed</div><ul class="plain small">{later}</ul></div>' if later else "")
+                    + f'<p class="small muted">Found between <a href="{self.url(a)}">{E(clip(a["title"], 80))}</a> and <a href="{self.url(b)}">{E(clip(b["title"], 80))}</a>.</p></article>')
+        head = (f'<div class="pagehead"><div class="kicker">Literature-based discovery</div><h1>Uncharted connections</h1>'
+                f'<p class="lede">Connections between fields that, as far as the published record shows, nobody has studied. {E(name)} looks for two discoveries '
+                f'from different domains that share a mechanism or structure, names a specific idea from each side, and proposes how they might connect. '
+                f'OpenAlex (about 250 million works) then counts the papers that mention both. A connection is kept only if each idea has a real literature of its own '
+                f'yet the two almost never appear together.</p>'
+                f'<p class="muted small">This is the method Don Swanson used in the 1980s to spot, from two literatures that never cited each other, that fish oil '
+                f'might help Raynaud\'s disease; a clinical trial later found it did. Most proposals here will turn out to be wrong or already known under another '
+                f'name: each says how it could be tested and why it might fail. {E(name)} re-checks each one weekly; when papers published after the proposal '
+                f'study the pair, it is marked as explored by others.</p></div>')
+        body = head
+        for title, st in (("Uncharted", "open"), ("Explored by others since", "explored")):
+            xs = [l for l in L if l["status"] == st]
+            if xs:
+                body += f"<h2>{title}</h2>" + "".join(card(l) for l in reversed(xs))
+        if not L:
+            body += f'<p class="muted">Nothing yet. {E(name)} looks for uncharted connections on each full run.</p>'
+        known = [k for k in self.leaps.get("known") or [] if k.get("a") and k.get("c")][-12:]
+        if known:
+            body += ('<h2>Checked and already studied</h2><p class="muted small">Proposals dropped because the literature already joins them: a sign the idea was sound, just not new.</p><ul class="plain small">'
+                     + "".join(f'<li>{E(k["a"])} × {E(k["c"])} <span class="muted">({n(k["co"])} papers, {tm(k["date"])})</span></li>' for k in reversed(known)) + "</ul>")
+        self.page("uncharted/index.html", "Uncharted connections", f'<div class="wrap">{body}</div>',
+                  desc="Connections between fields that nobody seems to have studied, proposed and checked against the published literature.", active="/uncharted/")
+
     def insights(self, keep):
         """Short observations about the shape of the corpus, each pointing at what it describes on the map."""
         out, I = [], self.items
+        open_leaps = [l for l in self.leaps.get("leaps") or [] if l["status"] == "open" and l["items"][0] in keep]
+        if open_leaps:
+            l = open_leaps[-1]
+            out.append({"kind": "leap", "text": f"Uncharted: {l['a']} × {l['c']}. {'No published paper mentions both' if not l['co'] else 'Almost no published papers mention both'}.", "focus": l["items"][0]})
         tname = {t["id"]: t["name"] for t in self.topics}
         if self.clusters:
             big = max(self.clusters, key=lambda c: c["size"])

@@ -483,7 +483,7 @@
   }
 
   // ── HUD panels (no WebGL needed) ───────────────────────────
-  const KIND = { theme: "◯", bridge: "⇄", tension: "⚡", frontier: "·", question: "⬡", novel: "✦" };
+  const KIND = { leap: "✧", theme: "◯", bridge: "⇄", tension: "⚡", frontier: "·", question: "⬡", novel: "✦" };
   function renderToday(D) {
     const box = $("#todayInner"), t = D.today, me = D.persona || {}, name = me.name || "";
     const btn = id => {

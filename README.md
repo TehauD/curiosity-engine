@@ -78,6 +78,8 @@ The engine writes under a name, **Wren**, set with `persona:` in `config/seeds.y
 
 **Talking with Wren.** Each reflection leaves one question for the site's owner, shown on the map and on `/conversation/`. The "Answer" link opens a prefilled GitHub issue titled `Answer to Wren [w-…]`; an issue titled `Tell Wren: …` writes to it unprompted. Each run reads open issues **opened by the repository's owner only** (anyone else's are ignored), adds them to `data/dialogue.json`, closes them with a short note, and the next reflection answers them and lets them shape its questions (it still weighs them against the evidence). Replies are public. This uses the run's own `GITHUB_TOKEN` (`issues: write`) and no extra model calls.
 
+**Uncharted connections.** On full runs the engine looks for pairs of discoveries from different domains that share a mechanism or structure; the reflective model names a specific idea from each side and how they might connect (Swanson's literature-based discovery). OpenAlex counts the papers that mention both: a proposal is kept only if each idea has its own literature (`min_term_papers`) but they almost never appear together (`max_together`). Kept leaps appear on `/uncharted/` with how to test them and why they may be wrong, and are re-checked weekly for papers published since. One model call per full run; settings under `leaps:`. An optional `OPENALEX_API_KEY` secret raises OpenAlex's free daily allowance.
+
 **Bridge questions.** Questions under `asked:` can list several `topics:`; they are marked as bridges between those domains on the Questions page.
 
 ## Setup

@@ -296,6 +296,11 @@ class MockNIM(NIM):
                 "new_queries": {t: [f"{rnd.choice(['hidden','emergent','universal','strange'])} {rnd.choice(['symmetry','scaling','resonance','networks'])}"] for t in meta.get("topics", [])[:2]},
                 "predictions": [{"claim": f"The engine will find evidence about {rnd.choice(['scaling','feedback','symmetry'])} #{rnd.randint(0, 10**6)}", "confidence": round(rnd.uniform(0.1, 0.95), 2), "days": 7} for _ in range(3)],
             }
+        if task == "leaps":
+            return {"leaps": [{"p": k, "a": rnd.choice(["ephaptic coupling", "standing waves", "self-organized criticality"]),
+                               "c": rnd.choice(["megalithic", "glacier", "drum synthesis"]), "bridge": "A shared resonance.",
+                               "hypothesis": "Mock: a connection nobody has tested.", "test": "Measure both.", "caveat": "Probably an analogy.",
+                               "confidence": 0.2} for k in range(len(meta.get("pairs", [])[:3]))]}
         if task == "propose":
             ids = re.findall(r"these topic ids only: (.*)\. At most", user)
             words = ["adaptive", "sparse", "emergent", "spectral", "multiscale", "probabilistic", "inverse", "self-supervised"]

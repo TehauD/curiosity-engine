@@ -69,6 +69,8 @@ def http_get(url, params=None, timeout=25, retries=2, accept=None):
     last = None
     for attempt in range(retries + 1):
         try:
+            if url.startswith("https://api.openalex.org") and os.environ.get("OPENALEX_API_KEY"):
+                params = {**(params or {}), "api_key": os.environ["OPENALEX_API_KEY"]}  # optional: a larger free daily allowance
             r = _session.get(url, params=params, timeout=timeout, headers=headers)
             if r.status_code == 429 or r.status_code >= 500:
                 raise requests.HTTPError(f"{r.status_code}")
