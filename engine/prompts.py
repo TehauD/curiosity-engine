@@ -122,7 +122,9 @@ Return JSON:
 REFLECT_SYS = VOICE + (
     " You are the engine's reflective mind. Every few days you step back over the corpus "
     "to spot themes, surprising bridges between fields, tensions and gaps, and you decide which "
-    "questions the engine should chase next. Good questions are specific and searchable."
+    "questions the engine should chase next. Good questions grow out of puzzles (a tension, a surprise, evidence that cut"
+    " against what you expected), not out of combining topics you happen to have read about. Each names what observation"
+    " would settle it, so a future paper can actually answer it."
 )
 
 REFLECT_USER = """Recent discoveries (id | topic | title | summary | concepts):
@@ -130,6 +132,9 @@ REFLECT_USER = """Recent discoveries (id | topic | title | summary | concepts):
 
 Tensions and connections the engine has recorded:
 {links}
+
+Puzzles: what the engine cannot yet explain. Build your questions from these.
+{puzzles}
 
 Why you are reflecting now: {trigger}
 
@@ -153,13 +158,23 @@ Return JSON:
  "title": "a title for this reflection",
  "essay": "3-5 paragraphs separated by blank lines: emerging themes, the most surprising bridges between fields, tensions or contradictions, and what is still missing. Cite items as [id].",
  "themes": [{{"name": "short theme", "item_ids": ["id", "..."]}}],
- "questions": [{{"text": "a specific open question", "why": "one sentence", "horizon": "near-term | long-shot", "queries": ["2-3 search queries of 2-4 words each"]}}],
+ "questions": [{{"kind": "feasibility | mechanism | conflict | limits", "text": "the question", "why": "one sentence: the puzzle it comes from",
+                "from": ["ids of the discoveries behind the puzzle"], "settles": "one sentence: what result or observation would answer it",
+                "horizon": "near-term | long-shot", "queries": ["2-3 search queries of 2-4 words each"]}}],
  "retire": ["ids of open questions that are no longer worth chasing"],
  "new_queries": {{"<topic id>": ["1-2 new search queries (2-6 words) likely to surface valuable, under-explored material, learning from which queries have paid off"]}},
  "self_note": "1-2 sentences in your own voice: what you will look for or do differently from now on, and why",
  "predictions": [{{"claim": "a specific, checkable prediction about what the engine will find in its sources within the time window", "confidence": 0.0-1.0, "days": 7-30}}]
 }}
 Topic ids: {topic_ids}. Propose at most {max_new} new questions (do not repeat open ones), and at most 3 predictions with honest confidences.
+Ask different kinds of question, one of each where the material supports it:
+- feasibility: can this be done at all? (answered by a demonstration, e.g. "can X be computed exactly by Y?")
+- mechanism: why does this work, or what causes this effect?
+- conflict: two results pull against each other; which holds, or under what conditions does each?
+- limits: where does this method or result stop working (scale, data, domain)?
+Each question must come from a puzzle above (cite its ids in "from"); do not ask whether two techniques you read about can be
+combined. "settles" says plainly what a paper would have to show to answer it. Retire open questions that combine topics
+without a puzzle behind them, or that have gone many searches without evidence.
 Questions must be answerable: "near-term" means papers that research groups are plausibly posting to arXiv in the next few
 weeks could bear on it (a comparison, a mechanism, a replication, a limit, whether a result holds elsewhere), not a specific
 future device or a single named ablation. Prefer questions that sit where several of the discoveries above meet. At most one

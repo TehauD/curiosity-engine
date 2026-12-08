@@ -284,8 +284,10 @@ class MockNIM(NIM):
                 "essay": "Themes are forming.\n\nSome ideas pull against each other.",
                 "themes": [{"name": "feedback", "item_ids": ids}],
                 "questions": [
-                    {"text": "Do feedback loops explain emergence everywhere?", "why": "Recurring motif.", "queries": ["feedback loops emergence"]},
-                    {"text": "Why do scaling laws show up across domains?", "why": "Seen twice.", "queries": ["universal scaling laws"]},
+                    {"kind": "conflict", "text": "Do feedback loops explain emergence everywhere?", "why": "Two results pull apart.", "from": ids[:2],
+                     "settles": "A study measuring both effects in one system.", "queries": ["feedback loops emergence"]},
+                    {"kind": "mechanism", "text": "Why do scaling laws show up across domains?", "why": "A surprise.", "from": ids[2:3],
+                     "settles": "A derivation that predicts the exponent.", "queries": ["universal scaling laws"]},
                 ],
                 "retire": [],
                 "self_note": "I'll look harder for papers that test a claim rather than restate it.",

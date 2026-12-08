@@ -917,10 +917,32 @@ class Engine:
         for p in self.L.predictions:
             if (p.get("graded") or "") > last:
                 events.append(f"prediction graded {p['status']}: {p['claim']}")
+        if not self.c.state.get("question_kinds_reviewed") and any(q["status"] == "open" and "kind" not in q for q in self.c.questions):
+            events.append("open questions predate the engine's question kinds (feasibility, mechanism, conflict, limits); review them")
         if events:
             self.reflect_trigger = "; ".join(events)[:600]
             return True
         return False
+
+    def puzzles(self, recent):
+        """What the engine can't yet explain, from its own records (no model calls): tensions between discoveries,
+        the discoveries least like anything else, evidence that cut against its own questions, and connections it
+        withdrew on re-reading."""
+        I, out = self.c.items, []
+        tensions = [(it, l) for it in I.values() for l in it.get("links", []) if not l.get("back") and l["relation"] == "contradicts" and l["id"] in I]
+        for it, l in sorted(tensions, key=lambda x: x[0]["added"])[-8:]:
+            out.append(f"TENSION {it['id']} vs {l['id']}: {it['title']} / {I[l['id']]['title']}: {l.get('note', '')}")
+        for it in sorted(recent, key=lambda it: -(it.get("novelty") or 0))[:5]:
+            if (it.get("novelty") or 0) > 0:
+                out.append(f"SURPRISE {it['id']} (least like anything read before, distance {it['novelty']:.2f}): {it['title']}: {clip(it.get('summary', ''), 160)}")
+        for q in self.c.questions:
+            for iid, n in (q.get("evidence_notes") or {}).items():
+                if n.get("stance") == "against" and iid in I:
+                    out.append(f"AGAINST {iid}: cut against your question \"{clip(q['text'], 120)}\": {n.get('note', '')}")
+        for it in recent:
+            if it.get("retracted"):
+                out.append(f"RETRACTED {it['id']}: {it['title']}")
+        return "\n".join(out[:24]) or "(none recorded yet: look for surprises and tensions among the discoveries above)"
 
     def reflect(self):
         rc = self.cfg["reflection"]
@@ -947,7 +969,7 @@ class Engine:
         arms = sorted((a for a in self.L.bandit["arms"].values() if a["pulls"]), key=lambda a: -a.get("value", 0))
         arms_txt = "\n".join(f"{a['topic']} | {a['query']} | {a['pulls']} | {a.get('value', 0):.2f}" for a in arms[:30]) or "(no data yet)"
         res = self.nim.chat("reflect", "reflect", P.REFLECT_SYS + P.persona(self.cfg),
-                            P.REFLECT_USER.format(items=items, links="\n".join(links[:25]) or "(none)", open_questions=openq,
+                            P.REFLECT_USER.format(items=items, puzzles=self.puzzles(recent), links="\n".join(links[:25]) or "(none)", open_questions=openq,
                                                   answered=answered, arms=arms_txt, topic_ids=", ".join(self.topics), max_new=5,
                                                   dormant=dormant, graded=graded, trigger=getattr(self, "reflect_trigger", None) or "scheduled"),
                             max_tokens=6000, temperature=0.6, meta={"ids": [it["id"] for it in recent], "topics": list(self.topics)})
@@ -963,6 +985,10 @@ class Engine:
                 q = self.c.add_question(str(qd["text"]), str(qd.get("why", "")), queries or None, origin={"reflection": date})
                 if q:
                     q["horizon"] = horizon
+                    kind = str(qd.get("kind", "")).lower().strip()
+                    q["kind"] = kind if kind in ("feasibility", "mechanism", "conflict", "limits") else "other"
+                    q["settles"] = clip(str(qd.get("settles") or ""), 300)
+                    q["sparked_by"] = [i for i in (qd.get("from") or []) if isinstance(i, str) and i in self.c.items][:6]
                     long_shots += horizon == "long-shot"
                     created.append(q["id"])
         retire = set(res.get("retire") or [])
@@ -982,6 +1008,7 @@ class Engine:
                                       "self_note": clip(str(res.get("self_note") or "").strip(), 500),
                                       "themes": themes, "questions": created, "new_queries": new_arms, "predictions": preds, "model": self.nim.models["reflect"], "items_considered": len(recent)})
         self.c.state["last_reflection"] = iso()
+        self.c.state["question_kinds_reviewed"] = True
         print(f"reflection: {len(created)} new questions, {len(themes)} themes, {len(new_arms)} new queries, {len(preds)} predictions")
 
     # ── 10. resolve one ripe question ──────────────────────────

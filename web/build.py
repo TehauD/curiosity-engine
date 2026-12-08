@@ -236,6 +236,9 @@ Like any website, the hosting provider (Cloudflare) processes standard request d
 </article>"""
 
 
+QKIND = {"feasibility": "Can it be done?", "mechanism": "Why does it work?", "conflict": "Which result holds?", "limits": "Where does it break?"}
+
+
 def safe_url(u):
     """Only http(s) links from sources reach the page; anything else (javascript:, data:, …) is dropped."""
     u = str(u or "").strip()
@@ -601,7 +604,7 @@ class Site:
             if q["status"] not in ("open", "answered", "explored"):
                 continue
             nodes.append({"id": q["id"], "k": "q", "t": q["text"], "st": q["status"], "d": q["created"][:10],
-                          "ev": len(q["evidence"]), "u": f"/questions/#{q['id']}",
+                          "ev": len(q["evidence"]), "u": f"/questions/#{q['id']}", "kind": QKIND.get(q.get("kind"), ""), "settles": q.get("settles", ""),
                           "s": clip((q.get("answer") or {}).get("text", "") or q.get("why", ""), 320)})
             links += [{"source": i, "target": q["id"], "r": "evidence"} for i in q["evidence"] if i in keep]
         today = self.digests[0] if self.digests else None
@@ -1194,12 +1197,19 @@ class Site:
             rejected = f'<span>{rej} candidate{"s" if rej != 1 else ""} checked and rejected</span>' if rej else ""
             searched = f'<span>{q["searches"]} search{"es" if q["searches"] != 1 else ""} so far</span>' if q.get("searches") else ""
             horizon = (f'<span class="tag">{"Long shot" if q.get("horizon") == "long-shot" else "Near-term"}</span>' if q.get("horizon") else "")
+            if q.get("kind") in QKIND:
+                horizon = f'<span class="tag qkind" title="{E(q["kind"])} question">{QKIND[q["kind"]]}</span>' + horizon
             ans = ""
             if q.get("answer"):
                 a = q["answer"]
                 ans = (f'<div class="answer"><div class="kicker">{"Answer" if q["status"] == "answered" else "Partial answer: what is known so far"} · '
                        f'confidence {E(a.get("confidence", "?"))} · {tm(a.get("date", ""))}</div><div class="prose">{self.paras(a.get("text", ""))}</div></div>')
             why = f'<p class="muted">{E(q.get("why") or "")}</p>' if q.get("why") else ""
+            if q.get("settles"):
+                why += f'<p class="settles"><b>What would settle it:</b> {E(q["settles"])}</p>'
+            spark = [self.items[i] for i in q.get("sparked_by") or [] if i in self.items]
+            if spark:
+                why += '<p class="small muted">Sparked by ' + ", ".join(f'<a href="{self.url(it)}">{E(clip(it["title"], 70))}</a>' for it in spark) + "</p>"
             meter = "".join('<i class="on"></i>' if k < len(ev) else "<i></i>" for k in range(max(3, min(len(ev), 12))))
             origin = q.get("origin") or {}
             org = (f'from the reflection of {tm(origin["reflection"])}' if origin.get("reflection") else
@@ -1838,7 +1848,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
             ("Connect", "understand", f"Each new discovery is compared with the corpus by cosine similarity (≥{lk.get('min_similarity', 0.3)}); up to {lk.get('max_links_per_item', 4)} neighbours are examined. A link is kept only if it contradicts, extends, applies, independently supports a specific claim, or is an analogy across fields; sharing a topic or technique is not a link."),
             ("Match", "embed + understand", f"Similarity (≥{lk.get('question_match', 0.35)}) or being found while chasing a question only proposes a discovery as evidence; the model then judges whether it really bears on the question, and whether it points toward yes, no, or is a partial result or method. Rejected near-misses are remembered."),
             ("Digest", "understand", "A daily editor's note connects the day's finds."),
-            ("Reflect", "reflect", f"Every {rf.get('every_days', 3)} days, and sooner (at most every {rf.get('min_hours', 12)} hours) when a question is answered or goes quiet or a prediction is graded, a reasoning model reads the recent corpus, writes an essay on themes and tensions, proposes questions that papers in the coming weeks could plausibly bear on (at most one long shot), learning from questions that went quiet and from graded predictions, invents search queries from the bandit's performance table, and makes dated predictions."),
+            ("Reflect", "reflect", f"Every {rf.get('every_days', 3)} days, and sooner (at most every {rf.get('min_hours', 12)} hours) when a question is answered or goes quiet or a prediction is graded, a reasoning model reads the recent corpus, writes an essay on themes and tensions, proposes questions that papers in the coming weeks could plausibly bear on (at most one long shot). Questions grow out of puzzles the engine records without any model call (tensions between discoveries, its most surprising finds, evidence that cut against its own questions) and come in four kinds: can it be done, why does it work, which conflicting result holds, and where does it break. Each says what result would settle it. It learns from questions that went quiet and from graded predictions, invents search queries from the bandit's performance table, and makes dated predictions."),
             ("Answer", "reflect", f"A question with ≥{rf.get('evidence_to_resolve', 3)} pieces of judged evidence gets a written answer with a stated confidence and follow-up questions."),
             ("Authority", "", "No model calls: each paper is looked up in OpenAlex by DOI or arXiv id for its publication status, venue, citations, field-weighted impact, open access and retraction flags; records refresh every 21 days."),
             ("Manage itself", "", "No model calls: the run's calls are split across optional work by measured value per call (best-paying first; light runs bank what they don't need for the next full run), and link closeness, evidence closeness, the triage re-check and the question pause point adjust within fixed bounds from the run's own outcomes. See the Runs page."),

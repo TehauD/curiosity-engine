@@ -370,8 +370,8 @@
         h += `<div class="kicker">Bridge concept</div><h2>${esc(n.t)}</h2>
           <p class="muted">Shared by ${n.n} discoveries${n.span > 1 ? ` across <b>${n.span} topics</b>` : ""}.</p>${its.map(m => nodeBtn(m.id)).join("")}`;
       } else {
-        h += `<div class="kicker gold">${n.st === "open" ? "Open question" : "Explored question"}</div><h2>${esc(n.t)}</h2>
-          ${n.s ? `<p>${esc(n.s)}</p>` : ""}<div class="kicker">${n.ev} lead${n.ev === 1 ? "" : "s"}</div>${nb.map(a => nodeBtn(a.id)).join("")}`;
+        h += `<div class="kicker gold">${n.st === "open" ? "Open question" : "Explored question"}${n.kind ? " · " + esc(n.kind) : ""}</div><h2>${esc(n.t)}</h2>
+          ${n.s ? `<p>${esc(n.s)}</p>` : ""}${n.settles ? `<p><b>What would settle it:</b> ${esc(n.settles)}</p>` : ""}<div class="kicker">${n.ev} lead${n.ev === 1 ? "" : "s"}</div>${nb.map(a => nodeBtn(a.id)).join("")}`;
       }
       h += `<p><a class="btn" href="${esc(n.u)}">${n.k === "i" ? "Open dossier" : n.k === "c" ? "All discoveries" : "Read the inquiry"} →</a></p>`;
       box.innerHTML = h; box.hidden = false; box.scrollTop = 0;
