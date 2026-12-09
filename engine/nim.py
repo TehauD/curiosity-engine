@@ -16,6 +16,11 @@ class BudgetExhausted(Exception):
     pass
 
 
+class ContentRejected(ValueError):
+    """The API's content-safety screen refused an input. A ValueError, so callers that skip a bad model reply skip
+    this too, and never a RuntimeError, so it does not trigger a switch to another model."""
+
+
 class NIM:
     def __init__(self, cfg, api_key):
         b = cfg["budget"]
@@ -107,6 +112,8 @@ class NIM:
                 time.sleep(max(retry_after, delay) + random.random())
                 delay = min(delay * 2, 120)
                 continue
+            if r.status_code == 422 and "safety" in r.text.lower():
+                raise ContentRejected(f"NIM {r.status_code}: {r.text[:200]}")
             if r.status_code >= 400:
                 raise RuntimeError(f"NIM {r.status_code}: {r.text[:400]}")
             return r.json()
@@ -201,7 +208,7 @@ class NIM:
         if not texts:
             return []
         try:
-            return self._embed(texts, input_type)
+            return self.zero_fill(self._embed(texts, input_type))
         except RuntimeError as e:
             if self._failover("embed", e):
                 return self.embed(texts, input_type)
@@ -210,18 +217,27 @@ class NIM:
     def _embed(self, texts, input_type):
         out = []
         for i in range(0, len(texts), 16):
-            data = self._post(
-                "/embeddings",
-                {
-                    "model": self.models["embed"],
-                    "input": [t[:6000] for t in texts[i : i + 16]],
-                    "input_type": input_type,
-                    "encoding_format": "float",
-                    "truncate": "END",
-                },
-            )
-            out += [d["embedding"] for d in sorted(data["data"], key=lambda d: d["index"])]
+            out += self._embed_batch(texts[i : i + 16], input_type)
         return out
+
+    def _embed_batch(self, batch, input_type):
+        """One request; if the safety screen refuses it, split it to find the refused text, which gets a zero vector
+        (callers drop zero vectors) so one text cannot stop a run."""
+        try:
+            data = self._post("/embeddings", {"model": self.models["embed"], "input": [t[:6000] for t in batch],
+                                              "input_type": input_type, "encoding_format": "float", "truncate": "END"})
+        except ContentRejected:
+            if len(batch) == 1:
+                self.rejected = getattr(self, "rejected", 0) + 1
+                print(f"    ! content screen refused a text, skipped: {batch[0][:80]!r}")
+                return [None]
+            h = len(batch) // 2
+            return self._embed_batch(batch[:h], input_type) + self._embed_batch(batch[h:], input_type)
+        return [d["embedding"] for d in sorted(data["data"], key=lambda d: d["index"])]
+
+    def zero_fill(self, vecs):
+        dim = next((len(v) for v in vecs if v is not None), 1)
+        return [v if v is not None else [0.0] * dim for v in vecs]
 
 
 class MockNIM(NIM):

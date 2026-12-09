@@ -24,7 +24,7 @@ import yaml
 from . import authority, forecast as FC, leaps as LP, owner, prompts as P, runlog, scholarly
 from .learn import Learner
 from .policy import Policy
-from .nim import NIM, BudgetExhausted, MockNIM
+from .nim import NIM, BudgetExhausted, ContentRejected, MockNIM
 from .autotune import Planner, Tuner
 from .sources import arxiv_fulltext, fetch_page_text, gather
 from .store import DATA, Corpus
@@ -338,6 +338,15 @@ class Engine:
         if not cands or not model or not self.reserve_ok(30):
             return cands
         vecs = self.nim.embed([f"{x['title']}. {clip(x['text'], 600)}" for x in cands], "passage")
+        refused = [x for x, v in zip(cands, vecs) if not any(v)]
+        if refused:  # the API's content screen refused these: skip them for good
+            for x in refused:
+                self.c.mark_seen(x["url"])
+            self.stats["content_refused"] += len(refused)
+            print(f"prefilter: {len(refused)} candidate(s) refused by the API's content screen, skipped")
+            cands, vecs = map(list, zip(*[(x, v) for x, v in zip(cands, vecs) if any(v)])) if len(refused) < len(cands) else ([], [])
+            if not cands:
+                return cands
         V = np.vstack([np.asarray(v, dtype=np.float32) / (np.linalg.norm(v) or 1) for v in vecs])
         ids, M = self.c.vectors(model)
         near = (V @ M.T).max(1) if len(ids) and M.shape[1] == V.shape[1] else np.zeros(len(cands))
@@ -369,6 +378,13 @@ class Engine:
                 role, "triage", P.TRIAGE_SYS,
                 P.TRIAGE_USER.format(topic=t["name"], description=t["description"], question_line=qline, candidates=lines),
                 max_tokens=(150 + 60 * len(chunk)) if role == "triage" else 3000 + 120 * len(chunk), temperature=0.1, meta={"n": len(chunk)})
+        except ContentRejected:
+            if len(chunk) == 1:
+                print(f"  triage: content screen refused {chunk[0]['title'][:70]!r}, skipped")
+                self.stats["content_refused"] += 1
+                return 0
+            h = len(chunk) // 2  # find the refused candidate rather than lose the whole chunk
+            return self._score_chunk(chunk[:h], t, qline, role) + self._score_chunk(chunk[h:], t, qline, role)
         except ValueError as e:
             print(f"  triage chunk skipped: {e}")
             return 0
@@ -1377,6 +1393,10 @@ class Engine:
                         break
                     try:
                         it = self.understand(cand)
+                    except ContentRejected:
+                        print(f"  content screen refused {cand['title'][:70]!r}, skipped")
+                        self.stats["content_refused"] += 1
+                        continue
                     except ValueError as e:
                         print(f"  understand failed: {e}")
                         self.stats["read_failed"] += 1
