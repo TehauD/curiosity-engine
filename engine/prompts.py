@@ -155,6 +155,13 @@ work or what counts as evidence:
 Your earlier predictions that have been graded (claim | your confidence | outcome | reason):
 {graded}
 
+Your forecasting record so far (how often predictions at each stated confidence came true):
+{record}
+
+Rising fields: ideas from your reading whose share of all published papers (OpenAlex) is growing fastest (term | domain |
+papers last complete year | share growth that year | yearly growth in the three years before):
+{rising}
+
 How your search queries have performed (topic | query | searches | value per search, 0-1):
 {arms}
 
@@ -169,10 +176,21 @@ Return JSON:
  "retire": ["ids of open questions that are no longer worth chasing"],
  "new_queries": {{"<topic id>": ["1-2 new search queries (2-6 words) likely to surface valuable, under-explored material, learning from which queries have paid off"]}},
  "self_note": "1-2 sentences in your own voice: what you will look for or do differently from now on, and why",
- "predictions": [{{"claim": "a specific, checkable prediction about what the engine will find in its sources within the time window", "confidence": 0.0-1.0, "days": 7-30}}],
+ "predictions": [
+   {{"kind": "paper", "claim": "a specific prediction about what researchers will publish (on arXiv or in journals) within the window",
+     "resolves_if": "exactly what a paper must report for this to count as true, decided now", "queries": ["2-3 searches of 2-4 words that would find it"],
+     "confidence": 0.0-1.0, "days": 14-60}},
+   {{"kind": "count", "claim": "the same in words", "term": "an established research term from the rising fields below (searched as an exact phrase)",
+     "change": "the predicted change in its share of all papers, e.g. 0.2 for at least +20%, -0.1 for at least -10%",
+     "confidence": 0.0-1.0, "days": 30-180}}
+ ],
  "ask_owner": {{"text": "one question for the site's owner", "why": "one sentence: what in your reading made you want to ask", "from": ["ids of the discoveries behind it"]}}
 }}
 Topic ids: {topic_ids}. Propose at most {max_new} new questions (do not repeat open ones), and at most 3 predictions with honest confidences.
+Predictions are about the world's research literature, not about what you will happen to read: a paper prediction is checked
+against arXiv and OpenAlex searched over its window, using its own resolves_if; a count prediction is checked by OpenAlex
+counts alone. Where rising fields are listed, make at least one a count prediction about one of them. Use your record: if
+predictions at some confidence came true less often than you said, say less.
 Ask different kinds of question, one of each where the material supports it:
 - feasibility: can this be done at all? (answered by a demonstration, e.g. "can X be computed exactly by Y?")
 - mechanism: why does this work, or what causes this effect?
@@ -214,16 +232,19 @@ Return JSON:
 Give at most 2 follow_ups."""
 
 GRADE_SYS = VOICE + (
-    " You grade a prediction the engine made earlier, strictly and fairly, using only the discoveries listed. "
-    "If the listed discoveries neither confirm nor refute it, the outcome is 'miss' unless the claim was only about absence."
+    " You grade a prediction the engine made earlier, strictly and fairly, against its stated resolution criteria, using"
+    " only the papers listed: the engine's own discoveries and searches of arXiv and OpenAlex over the prediction's window."
+    " If no listed paper meets the criteria, the outcome is 'miss' unless the claim was only about absence. Use 'unclear'"
+    " only when a paper partly meets the criteria and the criteria themselves leave it open."
 )
 
-GRADE_USER = """Prediction (made {made}, confidence {confidence}): {claim}
+GRADE_USER = """Prediction (made {made}, due {due}, confidence {confidence}): {claim}
+It counts as true if: {resolves_if}
 
-Discoveries the engine made in the window:
+Papers from the window (ref | source | date | title | abstract excerpt):
 {items}
 
-Return JSON: {{"outcome": "hit | miss | unclear", "evidence": ["ids of discoveries that decide it"], "reason": "one sentence"}}"""
+Return JSON: {{"outcome": "hit | miss | unclear", "evidence": ["refs of the papers that decide it"], "reason": "one sentence"}}"""
 
 
 PROPOSE_SYS = VOICE + (

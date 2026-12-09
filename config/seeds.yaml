@@ -189,6 +189,14 @@ leaps:
   watch_per_run: 3
   favour: [mind, ancient, sound, earth, cosmos]   # domains whose pairs are looked at first
 
+# Rising fields: on full runs, ideas from the corpus are looked up in OpenAlex by year (one request each, no model
+# calls) and compared as a share of all papers. Wren's count predictions are made about the ones rising fastest.
+rising:
+  enabled: true
+  terms_per_run: 6
+  recheck_days: 60
+  min_papers: 20
+
 # Self-management without extra model calls (engine/autotune.py). The planner splits each run's calls across optional
 # work (reading new papers, re-reading older notes, re-checking links, judging evidence) by measured value per call;
 # light runs bank calls they don't need for the next full run. The tuner adjusts a few thresholds (link and evidence

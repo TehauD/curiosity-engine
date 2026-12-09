@@ -25,7 +25,7 @@ from datetime import datetime, timedelta
 
 import numpy as np
 
-from .util import iso, now, read_json, short_hash, today, vec_decode, write_json
+from .util import clip, iso, now, read_json, short_hash, today, vec_decode, write_json
 
 DEFAULTS = {
     "reward_weights": {"links": 0.25, "bridge": 0.15, "evidence": 0.20, "answer": 0.20, "prediction": 0.05, "novelty": 0.15},
@@ -284,7 +284,9 @@ class Learner:
         return 1 / (1 + np.exp(-(X @ w + self.taste["b"])))
 
     # ── 4. predictions ─────────────────────────────────────────
-    def add_predictions(self, preds, source):
+    def add_predictions(self, preds, source, adjust=None):
+        """Store predictions. A paper prediction carries `resolves_if` and `queries`; a count prediction arrives with
+        its windows and baseline already measured (`extra`, `due`). `adjust` maps a stated confidence to a calibrated one."""
         added = []
         for p in (preds or [])[:3]:
             if not isinstance(p, dict) or not p.get("claim"):
@@ -294,13 +296,23 @@ class Learner:
                 days = int(p.get("days", 14))
             except (TypeError, ValueError):
                 continue
-            conf, days = min(0.99, max(0.01, conf)), min(45, max(5, days))
+            conf, days = min(0.99, max(0.01, conf)), min(60, max(5, days))
             pid = "p-" + short_hash(str(p["claim"]).lower(), 8)
             if any(x["id"] == pid for x in self.predictions):
                 continue
-            self.predictions.append({"id": pid, "claim": str(p["claim"]).strip(), "confidence": round(conf, 2),
-                                     "made": iso(), "due": iso(now() + timedelta(days=days)), "source": source,
-                                     "status": "pending"})
+            rec = {"id": pid, "claim": str(p["claim"]).strip(), "confidence": round(conf, 2),
+                   "made": iso(), "due": p.get("due") or iso(now() + timedelta(days=days)), "source": source, "status": "pending"}
+            if p.get("extra"):
+                rec.update(p["extra"])
+            else:
+                rec["kind"] = "paper"
+                rec["resolves_if"] = clip(str(p.get("resolves_if") or ""), 400)
+                rec["queries"] = [" ".join(str(q).split()[:5]) for q in p.get("queries") or [] if str(q).strip()][:3]
+            if adjust:
+                a = adjust(conf)
+                if a is not None:
+                    rec["adjusted"] = a
+            self.predictions.append(rec)
             added.append(pid)
         return added
 

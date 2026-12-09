@@ -19,6 +19,7 @@ class Corpus:
         self.state = read_json(self._p("state.json"), {"runs": 0})
         self.dialogue = read_json(self._p("dialogue.json"), [])  # Wren's conversation with the site's owner
         self.leaps = read_json(self._p("leaps.json"), {})  # uncharted connections (engine/leaps.py)
+        self.trends = read_json(self._p("trends.json"), {})  # rising fields (engine/forecast.py)
         self._dirty_items = set()
 
     def _p(self, *parts):
@@ -75,6 +76,8 @@ class Corpus:
         write_json(self._p("seen.json"), self.seen)
         write_json(self._p("questions.json"), self.questions)
         write_json(self._p("state.json"), self.state)
+        if self.trends:
+            write_json(self._p("trends.json"), self.trends)
         if self.leaps:
             write_json(self._p("leaps.json"), self.leaps)
         if self.dialogue:
@@ -95,5 +98,5 @@ class Corpus:
             "site": cfg["site"],
             "topics": [{k: t.get(k) for k in ("id", "name", "description", "queries", "feeds")} for t in cfg["topics"]],
             # Parameters shown on the Methods page, so readers can see exactly how the corpus is made.
-            "params": {k: cfg.get(k) for k in ("sources", "budget", "linking", "reflection", "learning", "deepen", "models", "modes", "autotune", "persona", "leaps")},
+            "params": {k: cfg.get(k) for k in ("sources", "budget", "linking", "reflection", "learning", "deepen", "models", "modes", "autotune", "persona", "leaps", "rising")},
         })

@@ -16,12 +16,12 @@ import re
 import sys
 import time
 from collections import Counter, defaultdict
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import numpy as np
 import yaml
 
-from . import authority, leaps as LP, owner, prompts as P, runlog, scholarly
+from . import authority, forecast as FC, leaps as LP, owner, prompts as P, runlog, scholarly
 from .learn import Learner
 from .policy import Policy
 from .nim import NIM, BudgetExhausted, MockNIM
@@ -1002,6 +1002,8 @@ class Engine:
                             for q in self.c.questions if q["status"] == "dormant")[-1500:] or "(none)"
         graded = "\n".join(f"- {p['claim']} | {p['confidence']:.0%} | {p['status']} | {p.get('reason', '')}"
                            for p in self.L.predictions if p["status"] in ("hit", "miss", "unclear"))[-1500:] or "(none yet)"
+        rec = FC.record(self.L.predictions)
+        record = "\n".join(f"- stated {r['label']}: {r['hits']} of {r['n']} came true (you said {r['stated']:.0%} on average)" for r in rec) or "(nothing graded yet)"
         self.L.compute_values()
         self.L.update_arm_status()
         arms = sorted((a for a in self.L.bandit["arms"].values() if a["pulls"]), key=lambda a: -a.get("value", 0))
@@ -1010,6 +1012,7 @@ class Engine:
                             P.REFLECT_USER.format(items=items, puzzles=self.puzzles(recent), links="\n".join(links[:25]) or "(none)", open_questions=openq,
                                                   answered=answered, arms=arms_txt, topic_ids=", ".join(self.topics), max_new=5,
                                                   dormant=dormant, graded=graded, conversation=owner.transcript(self.c.dialogue),
+                                                  record=record, rising=self.rising_text(),
                                                   trigger=getattr(self, "reflect_trigger", None) or "scheduled"),
                             max_tokens=6000, temperature=0.6, meta={"ids": [it["id"] for it in recent], "topics": list(self.topics)})
         date = today()
@@ -1043,7 +1046,8 @@ class Engine:
         themes = [{"name": str(t.get("name", "")), "item_ids": [i for i in t.get("item_ids", []) if i in self.c.items]}
                   for t in res.get("themes") or [] if isinstance(t, dict)]
         new_arms = self.L.propose(res.get("new_queries") if isinstance(res.get("new_queries"), dict) else {}, f"reflection {date}")
-        preds = self.L.add_predictions(res.get("predictions") if isinstance(res.get("predictions"), list) else [], f"reflection {date}")
+        preds = self.L.add_predictions(self.prepare_predictions(res.get("predictions")), f"reflection {date}",
+                                       adjust=lambda c: FC.adjust(c, self.c.state.get("calibration")))
         self.c.save_reflection(date, {"date": date, "title": str(res.get("title", "Reflection")), "essay": str(res.get("essay", "")).strip(),
                                       "trigger": getattr(self, "reflect_trigger", None) or "scheduled",
                                       "self_note": clip(str(res.get("self_note") or "").strip(), 500),
@@ -1129,30 +1133,121 @@ class Engine:
         print(f"resolved: {q['text']!r} → {q['status']}")
 
     # ── 11. grade predictions that have come due ───────────────
-    def grade(self):
-        due = self.L.due()
-        if not due or not self.reserve_ok(len(due) + 2):
-            return
-        qv = self.nim.embed([p["claim"] for p in due], "query")
-        model = self.nim.models["embed"]
-        for p, v in zip(due, qv):
-            window = [it for it in self.c.items.values() if p["made"] <= it["added"] <= p["due"]
-                      and it.get("vec") and it.get("embed_model") == model]
-            qvec = vec_decode(vec_encode(v))
-            window.sort(key=lambda it: -float(vec_decode(it["vec"]) @ qvec))
-            lines = "\n".join(f"{it['id']} | {it['title']} | {clip(it['summary'], 240)}" for it in window[:15]) or "(nothing found in the window)"
-            try:
-                res = self.nim.chat("understand", "grade", P.GRADE_SYS,
-                                    P.GRADE_USER.format(made=p["made"][:10], confidence=p["confidence"], claim=p["claim"], items=lines),
-                                    max_tokens=2000, temperature=0.1, meta={"confidence": p["confidence"], "ids": [it["id"] for it in window[:3]]})
-            except ValueError:
+    def prepare_predictions(self, preds):
+        """Count predictions get their windows and baseline measured now (OpenAlex); paper predictions pass through."""
+        out = []
+        for p in (preds if isinstance(preds, list) else [])[:3]:
+            if not isinstance(p, dict) or not p.get("claim"):
                 continue
-            out = str(res.get("outcome", "")).lower()
-            p["status"] = out if out in ("hit", "miss", "unclear") else "unclear"
-            p["evidence"] = [i for i in res.get("evidence") or [] if i in self.c.items][:5]
-            p["reason"] = clip(str(res.get("reason", "")), 300)
-            p["graded"] = iso()
+            if str(p.get("kind", "")).lower() == "count" or p.get("term"):
+                try:
+                    extra = None if self.mock else FC.new_count_prediction(p, iso())
+                except Exception as e:
+                    print(f"  count prediction skipped: {type(e).__name__}")
+                    extra = None
+                if not extra:
+                    continue
+                out.append({**p, "due": extra.pop("due"), "extra": extra})
+            else:
+                out.append(p)
+        return out
+
+    def grade(self):
+        """Grade due predictions. Count predictions: OpenAlex counts, no model call. Paper predictions: the engine's own
+        discoveries plus arXiv and OpenAlex searched over the prediction's window, judged against its resolves_if."""
+        due = self.L.due()
+        for p in [p for p in due if p.get("kind") == "count"]:
+            try:
+                out, got, why = FC.grade_count(p) if not self.mock else ("unclear", None, "mock")
+            except Exception as e:
+                print(f"  count grading deferred: {type(e).__name__}")
+                continue
+            p.update({"status": out, "observed_change": got, "reason": why, "graded": iso()})
             print(f"prediction graded: {p['status']} ({p['confidence']:.0%}) {p['claim']!r}")
+        due = [p for p in due if p.get("kind") != "count"]
+        if due and self.reserve_ok(len(due) * 2 + 2):
+            qv = self.nim.embed([p["claim"] for p in due], "query")
+            model = self.nim.models["embed"]
+            for p, v in zip(due, qv):
+                window = [it for it in self.c.items.values() if p["made"] <= it["added"] <= p["due"]
+                          and it.get("vec") and it.get("embed_model") == model]
+                qvec = vec_decode(vec_encode(v))
+                window.sort(key=lambda it: -float(vec_decode(it["vec"]) @ qvec))
+                rows = [(it["id"], "corpus", it.get("published") or it["added"][:10], it["title"], clip(it.get("summary", ""), 240)) for it in window[:8]]
+                if not self.mock:
+                    queries = p.get("queries") or [scholarly._key_terms(p["claim"], 4)]
+                    lit = FC.literature_window(queries, p["made"][:10], p["due"][:10])
+                    if lit:
+                        lv = self.nim.embed([f"{x['title']}. {x['text']}" for x in lit], "passage")
+                        lit = [x for _, x in sorted(zip((float(vec_decode(vec_encode(e)) @ qvec) for e in lv), lit), key=lambda z: -z[0])][:12]
+                    p["papers_checked"] = len(lit)
+                    rows += [(f"L{k}", x["source"], x["date"], x["title"], x["text"]) for k, x in enumerate(lit)]
+                else:
+                    lit = []
+                lines = "\n".join(" | ".join(map(str, r)) for r in rows) or "(no papers found in the window)"
+                try:
+                    res = self.nim.chat("understand", "grade", P.GRADE_SYS,
+                                        P.GRADE_USER.format(made=p["made"][:10], due=p["due"][:10], confidence=p["confidence"], claim=p["claim"],
+                                                            resolves_if=p.get("resolves_if") or "(not stated: judge the claim as written)", items=lines),
+                                        max_tokens=2000, temperature=0.1, meta={"confidence": p["confidence"], "ids": [it["id"] for it in window[:3]]})
+                except ValueError:
+                    continue
+                out = str(res.get("outcome", "")).lower()
+                refs = [str(i) for i in res.get("evidence") or []]
+                p["status"] = out if out in ("hit", "miss", "unclear") else "unclear"
+                p["evidence"] = [i for i in refs if i in self.c.items][:5]
+                p["papers"] = [{k: lit[int(i[1:])][k] for k in ("title", "url", "source", "date")} for i in refs
+                               if re.fullmatch(r"L\d+", i) and int(i[1:]) < len(lit)][:5]
+                p["reason"] = clip(str(res.get("reason", "")), 300)
+                p["graded"] = iso()
+                print(f"prediction graded: {p['status']} ({p['confidence']:.0%}) {p['claim']!r}")
+        cal = FC.fit_calibration(self.L.predictions)
+        if cal:
+            self.c.state["calibration"] = cal
+
+    # ── rising fields ──────────────────────────────────────────
+    def rising(self):
+        """Yearly share of all papers (OpenAlex) for ideas from the corpus; no model calls. Full runs only."""
+        cfg = self.cfg.get("rising") or {}
+        if not cfg.get("enabled", True) or self.mode != "full" or self.mock:
+            return
+        T = self.c.trends.setdefault("terms", {})
+        stale = FC._d(iso(now() - timedelta(days=int(cfg.get("recheck_days", 60)))))
+        favour = set((self.cfg.get("leaps") or {}).get("favour") or [])
+        cands = []
+        for it in sorted(self.c.items.values(), key=lambda it: it["added"], reverse=True)[:120]:
+            for c in it.get("concepts") or []:
+                c = c.strip().lower()
+                if 3 < len(c) <= 50 and len(c.split()) <= 4 and (c not in T or T[c].get("checked", "") < stale):
+                    cands.append((-(it["topic"] in favour), c, it))
+        for l in self.c.leaps.get("leaps") or []:
+            for c in (l["a"], l["c"]):
+                if c.lower() not in T:
+                    cands.append((-1, c.lower(), self.c.items.get(l["items"][0]) or {}))
+        seen, todo = set(), []
+        for _, c, it in sorted(cands, key=lambda x: x[0]):
+            if c not in seen:
+                seen.add(c)
+                todo.append((c, it))
+        end = FC.last_complete_year()
+        totals = FC.total_series()
+        n = 0
+        for c, it in todo[: int(cfg.get("terms_per_run", 6))]:
+            s = FC.year_series(c)
+            m = FC.momentum(s, totals, end, int(cfg.get("min_papers", 20)))
+            T[c] = {"term": c, "topic": it.get("topic"), "item": it.get("id"), "series": {y: s[y] for y in sorted(s) if int(y) >= end - 9},
+                    "checked": today(), "m": m}
+            n += 1
+        rising = sorted((t for t in T.values() if (t.get("m") or {}).get("rising")), key=lambda t: -t["m"]["score"])
+        self.c.trends["updated"] = today()
+        self.stats["rising_checked"] = n
+        print(f"rising: checked {n} terms in OpenAlex; {len(rising)} rising of {len(T)} tracked"
+              + (f" (top: {rising[0]['term']} {rising[0]['m']['g1'] - 1:+.0%})" if rising else ""))
+
+    def rising_text(self, n=8):
+        T = (self.c.trends.get("terms") or {}).values()
+        top = sorted((t for t in T if (t.get("m") or {}).get("rising")), key=lambda t: -t["m"]["score"])[:n]
+        return "\n".join(f"- {t['term']} | {t.get('topic')} | {t['m']['papers']} | {t['m']['g1'] - 1:+.0%} | {t['m']['g3'] - 1:+.0%}/yr" for t in top) or "(none tracked yet)"
 
     # ── the loop ───────────────────────────────────────────────
     def authority(self):
@@ -1316,6 +1411,7 @@ class Engine:
             self._stage("authority", self.authority)
             self._stage("scrutiny", self.scrutiny)
             self._stage("leaps", self.leaps)
+            self._stage("rising", self.rising)
             self._stage("resolve", self.resolve)
             self._stage("grade", self.grade)
             if self.reflection_due():  # after resolve/grade, so what just happened can prompt a reflection now

@@ -39,7 +39,7 @@ STRENGTH_HELP = {
     "anecdotal": "Opinion, demonstration or single observation without systematic evidence.",
 }
 NAV = [("/", "Map"), ("/today/", "Today"), ("/library/", "Library"), ("/analysis/", "Analysis"), ("/topics/", "Topics"),
-       ("/questions/", "Questions"), ("/reflections/", "Reflections"), ("/uncharted/", "Uncharted"), ("/conversation/", "Conversation"), ("/observatory/", "Observatory"), ("/methods/", "Methods")]
+       ("/questions/", "Questions"), ("/reflections/", "Reflections"), ("/uncharted/", "Uncharted"), ("/horizon/", "Horizon"), ("/conversation/", "Conversation"), ("/observatory/", "Observatory"), ("/methods/", "Methods")]
 ICONS = {
     "search": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
     "star": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
@@ -267,6 +267,7 @@ class Site:
         self.qmap = {q["id"]: q for q in self.questions}
         self.dialogue = rj(os.path.join(data, "dialogue.json"), []) or []
         self.leaps = rj(os.path.join(data, "leaps.json"), {}) or {}
+        self.trends = rj(os.path.join(data, "trends.json"), {}) or {}
         self.state = rj(os.path.join(data, "state.json"), {}) or {}
         self.runlog = rj(os.path.join(data, "runlog.json"), []) or []
         self.schedule = cron_schedule()
@@ -540,6 +541,7 @@ class Site:
         self.reflection_pages()
         self.conversation()
         self.uncharted()
+        self.horizon()
         self.analysis()
         self.observatory()
         self.runs_page()
@@ -777,9 +779,106 @@ class Site:
         self.page("uncharted/index.html", "Uncharted connections", f'<div class="wrap">{body}</div>',
                   desc="Connections between fields that nobody seems to have studied, proposed and checked against the published literature.", active="/uncharted/")
 
+    @staticmethod
+    def spark(series, label):
+        """A one-series sparkline (share of all papers per year), with the values in its tooltip."""
+        ys = sorted(series)
+        if len(ys) < 2:
+            return ""
+        v = [series[y] for y in ys]
+        lo, hi = min(v), max(v)
+        w, h, pad = 96, 26, 3
+        pts = [(pad + i * (w - 2 * pad) / (len(v) - 1), h - pad - (0 if hi == lo else (x - lo) / (hi - lo)) * (h - 2 * pad)) for i, x in enumerate(v)]
+        tip = E(f"{label}: papers per million published, " + ", ".join(f"{y} {series[y]:g}" for y in ys))
+        return (f'<svg class="spark" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{tip}"><title>{tip}</title>'
+                f'<polyline points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in pts)}"/><circle cx="{pts[-1][0]:.1f}" cy="{pts[-1][1]:.1f}" r="2.6"/></svg>')
+
+    def horizon(self):
+        name = self.persona_name()
+        T = list((self.trends.get("terms") or {}).values())
+        rising = sorted((t for t in T if (t.get("m") or {}).get("rising")), key=lambda t: -t["m"]["score"])
+        pct = lambda x: f"{x:+.0%}"
+        def row(t):
+            m, it = t["m"], self.items.get(t.get("item") or "")
+            src = f'<a href="{self.url(it)}">{E(clip(it["title"], 60))}</a>' if it else ""
+            chip = "<br>" + self.chip(t["topic"]) if t.get("topic") in self.tmap else ""
+            return (f'<tr><td><b>{E(t["term"])}</b>{chip}</td>'
+                    f'<td>{self.spark(m["share"], t["term"])}</td><td class="n">{pct(m["g1"] - 1)}</td><td class="n">{pct(m["g3"] - 1)}/yr</td>'
+                    f'<td class="n">{m["papers"]:,}</td><td class="small">{src}</td></tr>')
+        yr = rising[0]["m"]["year"] if rising else None
+        body = (f'<div class="pagehead"><div class="kicker">Forecasting</div><h1>Horizon</h1>'
+                f'<p class="lede">What may be coming: research areas from {E(name)}\'s reading whose share of everything published is growing fastest, '
+                f'and the dated predictions {E(name)} makes, graded against the wider literature, with its track record kept in the open.</p></div>')
+        body += ('<h2>Rising fields</h2><p class="muted small">Each idea is looked up in OpenAlex by year and counted as a share of all papers published that '
+                 'year, because OpenAlex keeps adding sources and raw counts rise for everything. Rising means its share grew at least 25% in the last complete '
+                 f'year{f" ({yr})" if yr else ""}; ideas speeding up from their earlier pace rank higher. A phrase can also match unrelated work, so treat these as leads.</p>')
+        if rising:
+            body += ('<div class="tw"><table><thead><tr><th>Idea</th><th>Share, by year</th><th class="n">Last year</th><th class="n">Before that</th>'
+                     '<th class="n">Papers last year</th><th>Where it came from</th></tr></thead><tbody>' + "".join(row(t) for t in rising[:20]) + "</tbody></table></div>")
+        else:
+            body += f'<p class="muted">{"Nothing rising among the " + str(len(T)) + " ideas tracked so far." if T else "Nothing tracked yet: ideas are looked up on each full run."}</p>'
+        steady = sorted((t for t in T if t.get("m") and not t["m"].get("rising")), key=lambda t: -t["m"]["score"])
+        if steady:
+            body += (f'<details><summary class="small">Tracked but not rising ({len(steady)})</summary><ul class="plain small">'
+                     + "".join(f'<li>{E(t["term"])} <span class="muted">{pct(t["m"]["g1"] - 1)} last year, {t["m"]["papers"]:,} papers</span></li>' for t in steady[:40]) + "</ul></details>")
+
+        P = self.predictions()
+        cal = self.state.get("calibration")
+        def conf(p):
+            s = f'{round(100 * p["confidence"])}% stated'
+            return s + (f' · {round(100 * p["adjusted"])}% after calibration' if p.get("adjusted") is not None else "")
+        def pred(p):
+            kind = "Count" if p.get("kind") == "count" else "Paper"
+            st = p.get("status", "pending")
+            tag = {"hit": '<span class="tag stance-for">Came true</span>', "miss": '<span class="tag stance-against">Did not</span>',
+                   "unclear": '<span class="tag">Unclear</span>'}.get(st, f'<span class="tag">Due {tm(p["due"][:10])}</span>')
+            det = ""
+            if p.get("kind") == "count" and p.get("baseline"):
+                b = p["baseline"]
+                det = (f'<p class="small muted">Measured by OpenAlex: papers with “{E(p["term"])}” from {tm(p["target"]["start"])} to {tm(p["target"]["end"])}, as a share of all papers, '
+                       f'against {b["n"]:,} in {tm(b["start"])} to {tm(b["end"])}. Predicted change {pct(p["change"])}.</p>')
+            elif p.get("resolves_if"):
+                det = f'<p class="settles"><b>Counts as true if:</b> {E(p["resolves_if"])}</p>'
+            if p.get("reason") and st != "pending":
+                det += f'<p class="small">{E(p["reason"])}</p>'
+            refs = [f'<a href="{self.url(self.items[i])}">{E(clip(self.items[i]["title"], 70))}</a>' for i in p.get("evidence") or [] if i in self.items]
+            refs += [f'<a href="{E(safe_url(x["url"]))}" rel="nofollow noopener">{E(clip(x["title"], 70))}</a>' for x in p.get("papers") or [] if safe_url(x.get("url"))]
+            if refs:
+                det += '<p class="small muted">Decided by ' + ", ".join(refs) + "</p>"
+            if p.get("papers_checked") is not None and st != "pending":
+                det += f'<p class="xs muted">{p["papers_checked"]} papers from arXiv and OpenAlex checked, plus {name}\'s own discoveries.</p>'
+            return (f'<article class="panel pad pred"><div class="meta">{tag}<span class="tag">{kind}</span><span>{E(conf(p))}</span><span>made {tm(p["made"][:10])}</span></div>'
+                    f'<p class="predc">{E(p["claim"])}</p>{det}</article>')
+        pending = sorted((p for p in P if p.get("status") == "pending"), key=lambda p: p["due"])
+        graded = sorted((p for p in P if p.get("status") != "pending"), key=lambda p: p.get("graded", ""), reverse=True)
+        body += (f'<h2>Forecasts</h2><p class="muted small">{E(name)} makes up to three predictions at each reflection, each saying up front what would make it true. '
+                 'Paper predictions are checked against arXiv and OpenAlex searched over their own window, not only against what the engine happened to keep. '
+                 'Count predictions are checked by OpenAlex counts alone, with no model involved.</p>')
+        body += ("".join(pred(p) for p in pending) or '<p class="muted">None waiting.</p>')
+        if graded:
+            body += "<h3>Graded</h3>" + "".join(pred(p) for p in graded[:30])
+        rec = []
+        for lo, hi, label in [(0, .35, "under 35%"), (.35, .55, "35–55%"), (.55, .75, "55–75%"), (.75, 1.01, "75% and over")]:
+            g = [p for p in P if p.get("status") in ("hit", "miss") and lo <= p["confidence"] < hi]
+            if g:
+                rec.append((label, len(g), sum(p["status"] == "hit" for p in g), sum(p["confidence"] for p in g) / len(g)))
+        nb = sum(1 for p in P if p.get("status") in ("hit", "miss"))
+        body += ('<h2>Track record</h2><p class="muted small">A well-calibrated forecaster\'s 70% predictions come true about 70% of the time. '
+                 f'Once 12 predictions have been graded, stated confidences are adjusted to match how often {E(name)}\'s predictions at that confidence actually came true '
+                 '(Platt scaling, pulled toward the stated value while the record is short); both numbers are shown.</p>')
+        if rec:
+            body += ('<div class="tw"><table><thead><tr><th>Stated confidence</th><th class="n">Graded</th><th class="n">Came true</th><th class="n">Average stated</th></tr></thead><tbody>'
+                     + "".join(f'<tr><td>{l}</td><td class="n">{n}</td><td class="n">{h} ({h / n:.0%})</td><td class="n">{s:.0%}</td></tr>' for l, n, h, s in rec) + "</tbody></table></div>")
+        body += (f'<p class="small">{nb} graded so far. ' + (f'Calibration fitted on {cal["n"]} on {tm(cal["fitted"])}.' if cal else f'Calibration starts at 12 ({max(0, 12 - nb)} to go).') + "</p>")
+        self.page("horizon/index.html", "Horizon", f'<div class="wrap">{body}</div>', desc="Rising research fields and dated, graded predictions, with the engine's track record.", active="/horizon/")
+
     def insights(self, keep):
         """Short observations about the shape of the corpus, each pointing at what it describes on the map."""
         out, I = [], self.items
+        rise = sorted((t for t in (self.trends.get("terms") or {}).values() if (t.get("m") or {}).get("rising") and t.get("item") in keep), key=lambda t: -t["m"]["score"])
+        if rise:
+            t = rise[0]
+            out.append({"kind": "rising", "text": f"Rising: {t['term']}, up {t['m']['g1'] - 1:.0%} as a share of all papers in {t['m']['year']}.", "focus": t["item"]})
         open_leaps = [l for l in self.leaps.get("leaps") or [] if l["status"] == "open" and l["items"][0] in keep]
         if open_leaps:
             l = open_leaps[-1]

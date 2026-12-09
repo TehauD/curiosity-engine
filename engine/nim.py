@@ -294,7 +294,10 @@ class MockNIM(NIM):
                 "ask_owner": {"text": "When you stand somewhere very old, does it feel like the past is close, or far away?",
                               "why": "Two finds this week were about how sound behaves in ancient chambers.", "from": ids[:1]},
                 "new_queries": {t: [f"{rnd.choice(['hidden','emergent','universal','strange'])} {rnd.choice(['symmetry','scaling','resonance','networks'])}"] for t in meta.get("topics", [])[:2]},
-                "predictions": [{"claim": f"The engine will find evidence about {rnd.choice(['scaling','feedback','symmetry'])} #{rnd.randint(0, 10**6)}", "confidence": round(rnd.uniform(0.1, 0.95), 2), "days": 7} for _ in range(3)],
+                "predictions": [{"kind": "paper", "claim": f"A paper will report {rnd.choice(['scaling','feedback','symmetry'])} effects #{rnd.randint(0, 10**6)}",
+                                 "resolves_if": "A paper in the window reports the effect.", "queries": ["feedback scaling"],
+                                 "confidence": round(rnd.uniform(0.1, 0.95), 2), "days": 7} for _ in range(2)]
+                               + [{"kind": "count", "claim": "Papers on interbrain synchrony will rise.", "term": "interbrain synchrony", "change": 0.2, "confidence": 0.4, "days": 90}],
             }
         if task == "leaps":
             return {"leaps": [{"p": k, "a": rnd.choice(["ephaptic coupling", "standing waves", "self-organized criticality"]),
