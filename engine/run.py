@@ -1149,7 +1149,10 @@ class Engine:
         if not cfg.get("statement") or not d.get("versions"):
             return
         past = [q for q in self.c.questions if q.get("challenge")]
-        if any(q["status"] == "open" for q in past) or not self.reserve_ok(2):
+        if any(q["status"] == "open" for q in past):
+            return
+        if not self.reserve_ok(2):
+            print("challenge: no time or calls left this run; next run")
             return
         cur = d["versions"][-1]
         p = TH.pick_target(cur, past)
@@ -1477,6 +1480,8 @@ class Engine:
                     self._stage("judge", self.judge_evidence)
                 self.gain["judge"] += self.stats["evidence_judged_yes"]
                 self.units["judge"] += self.stats["evidence_judged_yes"] + self.stats["evidence_judged_no"] - y0
+            # Before planning, so the pillar under test is searched this run; one quick call.
+            self._stage("challenge", self.challenge)
             with self.timer("plan"):
                 queries = self.plan()
             print(f"plan: {len(queries)} queries")
@@ -1540,7 +1545,8 @@ class Engine:
                 self._stage("reflect", self.reflect)
                 self.reflected = "reflect" not in self.skipped
             self._stage("thesis", self.thesis)
-            self._stage("challenge", self.challenge)  # its own stage: a failed revision must not stop the test
+            if not any(q.get("challenge") and q["status"] == "open" for q in self.c.questions):
+                self._stage("challenge", self.challenge)  # the next pillar's turn, if a revision just closed a test
         except BudgetExhausted as e:
             self.budget_hit = True
             print(f"budget reached ({e}); saving what we have")
