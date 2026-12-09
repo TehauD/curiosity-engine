@@ -380,3 +380,7 @@
 
   window.CE = { get prefs() { return prefs; }, set, schedule, clock, span, nextRunText, tokens, REL, relColor, esc, fmtDate, formatDates, saved, readMap, syncStars, toast, copy, download, openPalette, $, $$ };
 })();
+
+// Close the header "More" menu when clicking elsewhere or pressing Escape.
+document.addEventListener("click", (e) => { for (const d of document.querySelectorAll(".navmore[open]")) if (!d.contains(e.target)) d.open = false; });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") for (const d of document.querySelectorAll(".navmore[open]")) d.open = false; });

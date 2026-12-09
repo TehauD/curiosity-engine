@@ -38,6 +38,7 @@ STRENGTH_HELP = {
     "preliminary": "Early results, small samples, or judged from an abstract alone.",
     "anecdotal": "Opinion, demonstration or single observation without systematic evidence.",
 }
+NAV_MORE = {"/analysis/", "/topics/", "/reflections/", "/observatory/", "/methods/"}   # under "More" on wide screens
 NAV = [("/", "Map"), ("/today/", "Today"), ("/library/", "Library"), ("/analysis/", "Analysis"), ("/topics/", "Topics"),
        ("/questions/", "Questions"), ("/reflections/", "Reflections"), ("/uncharted/", "Uncharted"), ("/horizon/", "Horizon"), ("/conversation/", "Conversation"), ("/observatory/", "Observatory"), ("/methods/", "Methods")]
 ICONS = {
@@ -488,7 +489,11 @@ class Site:
                 f'<span>{tm(it["added"])}</span>{links}</div></article>')
 
     def page(self, rel, title, body, desc="", active="", body_class="", head="", scripts="", width="wide"):
-        links = "".join(f'<a href="{h}"{" class=on" if h == active else ""}>{n}</a>' for h, n in NAV)
+        link = lambda h, n: f'<a href="{h}"{" class=on" if h == active else ""}{" aria-current=page" if h == active else ""}>{n}</a>'
+        links = ("".join(link(h, n) for h, n in NAV if h not in NAV_MORE)
+                 + f'<details class="navmore"><summary{" class=on" if active in NAV_MORE else ""}>More</summary><div class="navpop">'
+                 + "".join(link(h, n) for h, n in NAV if h in NAV_MORE) + "</div></details>"
+                 + '<span class="navflat">' + "".join(link(h, n) for h, n in NAV if h in NAV_MORE) + "</span>")
         full = E(f"{title} · {self.site['title']}" if title else f"{self.site['title']} · a living map of discovery")
         d = E(clip(desc or self.site.get("tagline", ""), 200))
         base = self.site.get("url", "").rstrip("/")
@@ -710,6 +715,8 @@ class Site:
                    + '<p class="muted xs">Answers are public. Only replies from the repository\'s owner are read.</p></div>')
         turns = ""
         for t in self.dialogue:
+            if cur and ask and t["id"] == ask["id"]:
+                continue  # shown in the card above
             if t.get("who") == "engine":
                 spark = [self.items[i] for i in t.get("from") or [] if i in self.items]
                 turns += (f'<div class="turn engine" id="{E(t["id"])}"><div class="who">{E(name)} <span class="muted xs">{tm(t["date"])}'
@@ -726,7 +733,7 @@ class Site:
         if grew:
             turns += (f'<h2>Questions that grew out of this conversation</h2><ul class="plain">'
                       + "".join(f'<li><a href="/questions/#{q["id"]}">{E(q["text"])}</a></li>' for q in grew) + "</ul>")
-        if not turns:
+        if not turns and not cur:
             turns = f'<p class="muted">Nothing yet. {E(name)} asks its first question at its next reflection.</p>'
         more = f'<p class="small"><a href="{E(write)}" target="_blank" rel="noopener">Write to {E(name)} without waiting for a question →</a></p>' if write else ""
         self.page("conversation/index.html", f"Talking with {name}", f'<div class="wrap">{head}{cur}<div class="dialogue">{turns}</div>{more}</div>',
@@ -813,7 +820,7 @@ class Site:
                  'year, because OpenAlex keeps adding sources and raw counts rise for everything. Rising means its share grew at least 25% in the last complete '
                  f'year{f" ({yr})" if yr else ""}; ideas speeding up from their earlier pace rank higher. A phrase can also match unrelated work, so treat these as leads.</p>')
         if rising:
-            body += ('<div class="tw"><table><thead><tr><th>Idea</th><th>Share, by year</th><th class="n">Last year</th><th class="n">Before that</th>'
+            body += ('<div class="tw"><table class="risetab"><thead><tr><th>Idea</th><th>Share, by year</th><th class="n">Last year</th><th class="n">Before that</th>'
                      '<th class="n">Papers last year</th><th>Where it came from</th></tr></thead><tbody>' + "".join(row(t) for t in rising[:20]) + "</tbody></table></div>")
         else:
             body += f'<p class="muted">{"Nothing rising among the " + str(len(T)) + " ideas tracked so far." if T else "Nothing tracked yet: ideas are looked up on each full run."}</p>'
