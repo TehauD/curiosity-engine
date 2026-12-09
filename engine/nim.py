@@ -2,6 +2,7 @@
 import hashlib
 import json
 import random
+from collections import Counter
 import re
 import time
 
@@ -104,7 +105,8 @@ class NIM:
             except requests.RequestException as e:
                 # A model that hangs once usually hangs again: give up fast so failover can move on.
                 stalls += isinstance(e, requests.Timeout)
-                if stalls >= 2:
+                # A long call that times out once is not worth repeating on the same model: move on.
+                if stalls >= (1 if timeout > 200 else 2):
                     raise RuntimeError(f"NIM timeout: {payload.get('model')} did not answer within {timeout}s")
                 self.retries += 1
                 print(f"    ! network error ({e.__class__.__name__}), retrying")
@@ -129,6 +131,8 @@ class NIM:
     def chat(self, role, task, system, user, max_tokens=900, temperature=0.4, meta=None, salvage=None):
         """Ask a model for a JSON object. `task`/`meta` are only used by the mock. `salvage(text)` may recover a
         usable answer from a reply that was cut off, instead of paying for a retry."""
+        if role in getattr(self, "_gave_up", set()):
+            raise RuntimeError(f"NIM timeout: no '{role}' model answered earlier this run")
         merged = self.models[role] in getattr(self, "_no_system", set())
         msgs = ([{"role": "user", "content": f"{system}\n\n{user}"}] if merged
                 else [{"role": "system", "content": system}, {"role": "user", "content": user}])
@@ -144,6 +148,7 @@ class NIM:
                     "max_tokens": budget,
                     "temperature": temperature if attempt == 0 else 0.2,
                 },
+                timeout=float((self.cfg["budget"].get("role_timeout") or {}).get(role, 180)),
                 )
             except RuntimeError as e:
                 if self._failover(role, e):
@@ -202,9 +207,16 @@ class NIM:
             return False
         dead = self.models[role]
         self._dead = getattr(self, "_dead", set()) | {dead}
+        tries = self._tries = getattr(self, "_tries", Counter())
+        tries[role] += 1
+        if tries[role] >= int((self.cfg["budget"].get("role_failovers") or {}).get(role, 9)):
+            print(f"::warning::{dead} is unavailable ({str(err)[:60]}); no more '{role}' models tried this run")
+            self._gave_up = getattr(self, "_gave_up", set()) | {role}
+            return False
         avail = getattr(self, "available", [])
         nxt = next((m for m in self.cfg["models"][role] if m in avail and m not in self._dead), None)
         if not nxt:
+            self._gave_up = getattr(self, "_gave_up", set()) | {role}
             return False
         print(f"::warning::{dead} is unavailable ({str(err)[:60]}); '{role}' now uses {nxt}")
         self.models[role] = nxt

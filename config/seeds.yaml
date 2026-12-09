@@ -191,6 +191,8 @@ budget:
   question_dormant_after: 8      # a question searched this often with no judged evidence goes dormant
   judge_pairs_per_run: 36        # question/discovery pairs the model checks per run (similarity only proposes them)
   max_minutes: 40               # stop starting new model work after this long, so a run always saves before the job limit
+  role_timeout: {reflect: 360}  # seconds per attempt; long reasoning calls get more patience but only one attempt per model
+  role_failovers: {reflect: 2}  # try at most two reasoning models per run before giving up until the next run
   hard_stop_minutes: 43         # no model call may run past this, whatever it is waiting for (the job is killed at 50)
   fulltext_chars: 14000          # how much of a paper's full text (results, limitations, methods first) is read
   dup_corpus: 0.93               # drop a candidate this similar to something already in the corpus (before any model reads it)
