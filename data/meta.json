@@ -1,7 +1,7 @@
 {
  "site": {
   "title": "Discover",
-  "tagline": "A living map of sound, structure, the planet, the mind and the ancient world, kept by a curiosity engine that never sleeps.",
+  "tagline": "A living map of sound, the mind, the planet, the sky and the ancient world, kept by a curiosity engine that never sleeps.",
   "url": "https://discover.the-daily.studio",
   "repo": "TehauD/curiosity-engine"
  },
@@ -25,33 +25,29 @@
   },
   {
    "id": "latent",
-   "name": "Latent structures",
-   "description": "What neural networks learn inside: latent spaces, representations, interpretability, and the linear algebra underneath.",
+   "name": "Representations: brains & machines",
+   "description": "How brains and machines encode the world: neural codes and cognitive maps in the brain, what AI models learn inside (latent spaces, interpretability), and where the two converge.",
    "queries": [
+    "neural population coding",
+    "cognitive map hippocampus",
+    "brain model representational alignment",
     "latent space geometry",
     "mechanistic interpretability",
-    "sparse autoencoder features",
-    "representation learning",
-    "matrix factorization"
+    "sparse autoencoder features"
    ],
    "feeds": []
   },
   {
    "id": "terrain",
-   "name": "Planet, terrain & Earth systems",
-   "description": "The planet and how it works: geology and deep time, oceans, climate and weather, Earth's interior, landscapes and how they are modelled, snow, glaciers and avalanches, and new discoveries about Earth and other worlds.",
+   "name": "Terrain, snow & climate models",
+   "description": "Landscapes and how they are modelled: terrain generation and elevation models, snow, glaciers and avalanches, and machine learning for weather and climate.",
    "queries": [
     "terrain generation",
     "digital elevation model",
     "snowpack avalanche",
     "machine learning weather forecasting",
     "glacier dynamics",
-    "procedural landscape",
-    "Earth's deep interior",
-    "deep ocean discovery",
-    "paleoclimate record",
-    "plate tectonics origin",
-    "planetary geology"
+    "procedural landscape"
    ],
    "feeds": []
   },
@@ -68,16 +64,20 @@
    "feeds": []
   },
   {
-   "id": "wonder",
-   "name": "Wildcard",
-   "description": "Surprising discoveries from anywhere: results that change what seems possible, outside the usual territories.",
+   "id": "cosmos",
+   "name": "Sky & cosmos",
+   "description": "The sky and what lies beyond it: planets and exoplanets, stars and galaxies, the origins of the universe and of life, and how people have watched and recorded the sky through history.",
    "queries": [
-    "surprising discovery",
-    "unexpected result",
-    "new species discovered",
-    "mystery solved"
+    "exoplanet discovery",
+    "James Webb telescope",
+    "origin of the universe",
+    "astrobiology",
+    "solar system formation",
+    "historical astronomical records"
    ],
-   "feeds": []
+   "feeds": [
+    "arxiv:astro-ph.EP"
+   ]
   },
   {
    "id": "mind",
@@ -110,6 +110,34 @@
     "ancient technology rediscovered",
     "ancient DNA migration",
     "prehistoric engineering"
+   ],
+   "feeds": []
+  },
+  {
+   "id": "earth",
+   "name": "Deep Earth & deep time",
+   "description": "The planet itself and its long history: geology and deep time, Earth's interior, plate tectonics, oceans, past climates, the origin of life, and new discoveries about how Earth works.",
+   "queries": [
+    "Earth's deep interior",
+    "deep ocean discovery",
+    "paleoclimate record",
+    "plate tectonics origin",
+    "early Earth life",
+    "geomagnetic field history"
+   ],
+   "feeds": [
+    "arxiv:physics.geo-ph"
+   ]
+  },
+  {
+   "id": "wonder",
+   "name": "Wildcard",
+   "description": "Surprising discoveries from anywhere: results that change what seems possible, outside the usual territories.",
+   "queries": [
+    "surprising discovery",
+    "unexpected result",
+    "new species discovered",
+    "mystery solved"
    ],
    "feeds": []
   }
@@ -149,11 +177,11 @@
   },
   "budget": {
    "requests_per_minute": 30,
-   "max_llm_calls_per_run": 60,
-   "max_new_items_per_run": 4,
+   "max_llm_calls_per_run": 90,
+   "max_new_items_per_run": 6,
    "triage_threshold": 7,
    "triage_rescore": true,
-   "questions_per_run": 3,
+   "questions_per_run": 5,
    "question_dormant_after": 8,
    "judge_pairs_per_run": 36,
    "max_minutes": 40,
@@ -254,7 +282,8 @@
     "mind",
     "ancient",
     "sound",
-    "terrain"
+    "earth",
+    "cosmos"
    ]
   }
  }
