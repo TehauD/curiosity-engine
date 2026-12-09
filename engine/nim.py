@@ -26,6 +26,9 @@ class NIM:
         b = cfg["budget"]
         self.cfg = cfg
         self.max_calls = int(b.get("max_llm_calls_per_run", 90))
+        # A hard stop for model calls, a few minutes before the job's time limit, so a stalled model can never
+        # keep the run from saving. Past it, calls raise BudgetExhausted and the run saves what it has.
+        self.deadline = time.time() + float(b.get("hard_stop_minutes", 43)) * 60
         self.interval = 60.0 / float(b.get("requests_per_minute", 30))
         self.calls = 0
         self.retries = 0      # network errors and 429/5xx back-offs, for the run log
@@ -93,8 +96,11 @@ class NIM:
         stalls = 0
         for attempt in range(6):
             self._throttle()
+            left = self.deadline - time.time()
+            if left < 20:
+                raise BudgetExhausted("out of time for model calls this run")
             try:
-                r = self.s.post(f"{BASE}{path}", json=payload, timeout=timeout)
+                r = self.s.post(f"{BASE}{path}", json=payload, timeout=min(timeout, left))
             except requests.RequestException as e:
                 # A model that hangs once usually hangs again: give up fast so failover can move on.
                 stalls += isinstance(e, requests.Timeout)
@@ -102,14 +108,14 @@ class NIM:
                     raise RuntimeError(f"NIM timeout: {payload.get('model')} did not answer within {timeout}s")
                 self.retries += 1
                 print(f"    ! network error ({e.__class__.__name__}), retrying")
-                time.sleep(delay)
+                time.sleep(max(0, min(delay, self.deadline - time.time() - 20)))
                 delay *= 2
                 continue
             if r.status_code == 429 or r.status_code >= 500:
                 retry_after = float(r.headers.get("Retry-After", 0) or 0)
                 self.retries += 1
                 print(f"    ! {r.status_code} from NIM, backing off")
-                time.sleep(max(retry_after, delay) + random.random())
+                time.sleep(max(0, min(max(retry_after, delay) + random.random(), self.deadline - time.time() - 20)))
                 delay = min(delay * 2, 120)
                 continue
             if r.status_code == 422 and "safety" in r.text.lower():

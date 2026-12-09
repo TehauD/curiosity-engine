@@ -51,6 +51,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}  # this run's own short-lived token: reads and closes the owner's replies to Wren
           MAX_ITEMS: ${{ inputs.max_items }}   # passed as data, never pasted into the script
           MODE: ${{ inputs.mode }}
+          PYTHONUNBUFFERED: "1"  # so the log survives even if the job is stopped
           SCHEDULE: ${{ github.event.schedule }}
         run: |
           if [ -z "$MODE" ]; then
