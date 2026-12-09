@@ -168,7 +168,8 @@ class Engine:
                 q["status"], q["dormant"] = "dormant", iso()
                 self.stats["questions_dormant"] += 1
                 print(f"question dormant after {q['searches']} searches with no evidence: {q['text']!r}")
-        pending = sorted(self.c.open_questions(), key=lambda q: q.get("last_searched") or "")
+        # The pillar under test (a challenge question) is searched every run; the others take turns.
+        pending = sorted(self.c.open_questions(), key=lambda q: (not q.get("challenge"), q.get("last_searched") or ""))
         for q in pending[: int(self.b.get("questions_per_run", 2))]:
             k = q.get("searches", 0)
             qs.append({"q": q["queries"][k % len(q["queries"])], "topic": q.get("topic"), "question": q["id"]})
@@ -1088,9 +1089,13 @@ class Engine:
         d.setdefault("name", cfg.get("name", "The working thesis"))
         d.setdefault("versions", [])
         last = d["versions"][-1]["at"] if d["versions"] else None
-        due = (not last or getattr(self, "reflected", False)
+        tests = [q for q in self.c.questions if q.get("challenge")]
+        found = sum(len(q.get("evidence", [])) for q in tests)
+        fresh = found > d.get("challenge_evidence_seen", 0)
+        due = (not last or getattr(self, "reflected", False) or fresh
                or (now() - datetime.fromisoformat(last)).days >= int(cfg.get("every_days", 7)))
         if not due or not self.reserve_ok(2):
+            self.challenge()
             return
         cur = TH.current(d, cfg)
         # The discoveries closest in meaning to the thesis and its pillars, plus everything it already cites.
@@ -1105,10 +1110,18 @@ class Engine:
             chosen = [ids[i] for i in np.argsort(-best)[: int(cfg.get("items", 50))]]
         cited = [e["id"] for p in cur["pillars"] for e in p.get("evidence", [])]
         recent = [it["id"] for it in sorted(self.c.items.values(), key=lambda it: it["added"])[-8:]]
-        shown = list(dict.fromkeys([i for i in cited + chosen + recent if i in self.c.items]))[:70]
-        related = [q for q in self.c.questions if q["status"] in ("open", "answered", "explored") and q.get("pinned")]
-        qtxt = "\n".join(f"- {q['text']} ({q['status']}; {len(q.get('evidence', []))} pieces of evidence"
-                         + (f"; answer: {clip((q.get('answer') or {}).get('text', ''), 200)}" if q.get("answer") else "") + ")" for q in related) or "(none)"
+        against = [i for q in tests for i in q.get("evidence", [])]
+        shown = list(dict.fromkeys([i for i in against + cited + chosen + recent if i in self.c.items]))[:76]
+        related = [q for q in self.c.questions if q["status"] in ("open", "answered", "explored") and (q.get("pinned") or q.get("challenge"))]
+
+        def qline(q):
+            head = f"- CHALLENGE to pillar {q['challenge']}: " if q.get("challenge") else "- "
+            notes = q.get("evidence_notes") or {}
+            found = "".join(f"\n    found [{i}] ({(notes.get(i) or {}).get('stance', '?')}): {clip((notes.get(i) or {}).get('note', ''), 180)}"
+                            for i in q.get("evidence", [])[:6] if i in shown)
+            return (head + f"{q['text']} ({q['status']}; searched {q.get('searches', 0)} times; {len(q.get('evidence', []))} pieces of evidence"
+                    + (f"; answer: {clip((q.get('answer') or {}).get('text', ''), 200)}" if q.get("answer") else "") + ")" + found)
+        qtxt = "\n".join(qline(q) for q in related) or "(none)"
         res = self.nim.chat("reflect", "thesis", P.THESIS_SYS + P.persona(self.cfg),
                             P.THESIS_USER.format(version=cur.get("version", 0), current=TH.describe(cur),
                                                  items="\n".join(TH.item_line(self.c.items[i]) for i in shown),
@@ -1120,9 +1133,47 @@ class Engine:
             return
         v.update({"version": len(d["versions"]) + 1, "date": today(), "at": iso(), "model": self.nim.models["reflect"],
                   "items_considered": len(shown), "trigger": "reflection" if getattr(self, "reflected", False) else ("first revision" if not last else "weekly")})
+        v["trigger"] = "evidence against a pillar" if fresh and last and not getattr(self, "reflected", False) else v["trigger"]
         d["versions"].append(v)
+        d["challenge_evidence_seen"] = found
         n = sum(len(p["evidence"]) for p in v["pillars"])
         print(f"thesis: version {v['version']}, {len(v['pillars'])} pillars, {n} pieces of evidence, confidence {v['confidence']}")
+        # A test that has been searched enough and weighed in a revision is done: the next pillar takes its turn.
+        for q in tests:
+            if q["status"] == "open" and q.get("evidence") and q.get("searches", 0) >= 3:
+                q["status"], q["tested_in"] = "explored", v["version"]
+        self.challenge()
+
+    def challenge(self):
+        """Keep one pillar of the thesis under test: an open question searched every run for evidence against it.
+        When it goes dormant (nothing found) or has been weighed in a revision, the next pillar takes its turn."""
+        cfg, d = self.cfg.get("thesis") or {}, self.c.thesis
+        if not cfg.get("statement") or not d.get("versions"):
+            return
+        past = [q for q in self.c.questions if q.get("challenge")]
+        if any(q["status"] == "open" for q in past) or not self.reserve_ok(2):
+            return
+        cur = d["versions"][-1]
+        p = TH.pick_target(cur, past)
+        if not p:
+            return
+        ev = "\n".join(f"- {e['stance']}: {e.get('claim', '')}" for e in p.get("evidence", [])) or "(none yet)"
+        tried = "\n".join(f"- {q['challenge']}: {q['text']} (queries: {', '.join(q.get('queries') or [])})" for q in past) or "(none)"
+        try:
+            res = self.nim.chat("understand", "challenge", P.CHALLENGE_SYS + P.persona(self.cfg),
+                                P.CHALLENGE_USER.format(statement=cur["statement"], pid=p["id"], status=p.get("status", "new"),
+                                                        pillar=p["text"], evidence=ev, tried=tried),
+                                max_tokens=900, temperature=0.5, meta={"pillar": p["text"]})
+        except ValueError as e:
+            print(f"  challenge question failed ({e}); using a plain one")
+            res = None
+        text, why, queries = TH.clean_challenge(res, p)
+        q = self.c.add_question(text, why, queries, origin={"challenge": p["id"], "thesis": cur["version"]})
+        if not q:
+            return
+        tops = Counter(self.c.items[e["id"]]["topic"] for e in p.get("evidence", []) if e["id"] in self.c.items)
+        q.update({"challenge": p["id"], "kind": "challenge", "topic": tops.most_common(1)[0][0] if tops else None})
+        print(f"challenge: testing pillar {p['id']} with {q['text']!r} ({'; '.join(queries)})")
 
     # ── uncharted connections ──────────────────────────────────
     def leaps(self):

@@ -329,6 +329,9 @@ class MockNIM(NIM):
                                  "evidence": [{"id": rnd.choice(ids), "stance": rnd.choice(st), "claim": "A mock claim.", "note": "Mock note."}
                                               for _ in range(3)] if ids else []} for pid in meta.get("pillars", ["p1"])],
                     "would_change": ["Mock: a strong counterexample."], "next": ["Mock: look further."]}
+        if task == "challenge":
+            return {"question": f"Does any study fail to find what this claims: {meta.get('pillar', '')[:80]}",
+                    "why": "Mock: a null result would weaken it.", "queries": ["mock null result perception", "mock failed replication synchrony", "mock critique"]}
         if task == "propose":
             ids = re.findall(r"these topic ids only: (.*)\. At most", user)
             words = ["adaptive", "sparse", "emergent", "spectral", "multiscale", "probabilistic", "inverse", "self-supervised"]

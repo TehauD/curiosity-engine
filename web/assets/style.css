@@ -767,3 +767,8 @@ footer.site .nextrun::before { content: " · "; }
 .simtip { position: fixed; z-index: 80; pointer-events: none; }
 .sim-notes { margin-top: 2rem; }
 @media (max-width: 860px) { .simgrid { grid-template-columns: minmax(0, 1fr); } .simgrid > section:nth-child(3) { grid-column: auto; } .simctl { grid-row: auto; } }
+.thesis .tests { list-style: none; padding: 0; }
+.thesis .tests > li { padding: .7rem 0; border-top: 1px solid var(--line); }
+.thesis .tests > li:first-child { border-top: 0; }
+.thesis .tests .meta { margin-top: .25rem; }
+.thesis .tests ul { margin: .4rem 0 0; }

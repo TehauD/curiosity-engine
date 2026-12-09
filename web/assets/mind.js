@@ -45,7 +45,7 @@
       } else if (n.k === "q") {
         const first = items.findIndex(it => it.d >= n.d);
         n.rank = first < 0 ? items.length - 1 : first;
-      } else n.rank = 0;   // the thesis and its pillars
+      } else if (n.k !== "i") n.rank = 0;   // the thesis and its pillars
     }
 
     // The lens: how the map is coloured and arranged, remembered between visits.

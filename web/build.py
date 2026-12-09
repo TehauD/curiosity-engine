@@ -876,7 +876,30 @@ class Site:
                         f'{f" <span class=muted>{tally}</span>" if tally else ""}</div><h3>{E(p["text"])}</h3>'
                         + (f'<ul class="tevs">{"".join(ev_row(e) for e in ev)}</ul>' if ev else '<p class="muted small">No evidence tied to it yet.</p>')
                         + f'<p class="links mono small"><a href="/?form=argument&amp;focus=p:{E(p["id"])}">On the map →</a></p></article>')
-        lists = ""
+        # The test in progress: one pillar at a time is searched for evidence against it.
+        tests = [q for q in self.questions if q.get("challenge")]
+        pnames = {p["id"]: (k + 1, p["text"]) for k, p in enumerate(v.get("pillars") or [])}
+        def test_row(q, live):
+            num, _ = pnames.get(q["challenge"], ("?", ""))
+            ev = [i for i in q.get("evidence", []) if i in self.items]
+            notes = q.get("evidence_notes") or {}
+            found = "".join(f'<li><a href="{self.url(self.items[i])}">{E(self.items[i]["title"])}</a>'
+                            + (f' <span class="muted small">— {E(notes[i]["note"])}</span>' if (notes.get(i) or {}).get("note") else "") + "</li>" for i in ev)
+            state = ("searching now" if live else {"explored": f"weighed in version {q.get('tested_in', '?')}", "dormant": "nothing found; set aside"}.get(q["status"], q["status"]))
+            return (f'<li><div><a href="/questions/#{q["id"]}">{E(q["text"])}</a></div><div class="meta"><span>pillar {num}</span><span>{state}</span>'
+                    f'<span>searched {q.get("searches", 0)}×</span><span>{len(ev)} found</span><span class="mono">{E(" · ".join(q.get("queries") or []))}</span></div>'
+                    + (f'<ul class="small">{found}</ul>' if found else "") + "</li>")
+        live = [q for q in tests if q["status"] == "open"]
+        done = [q for q in tests if q["status"] != "open"]
+        testing = ""
+        if tests:
+            cur_t = live[0] if live else None
+            lead = (f'<p>{E(who)} is trying to break pillar {pnames.get(cur_t["challenge"], ("?",))[0]}: each run it searches for null results, failed replications, rival '
+                    f'explanations and limits, and what it finds goes straight into the next revision.</p>' if cur_t else
+                    f'<p>No pillar is under test this moment; the next one is chosen after the coming run.</p>')
+            testing = (f'<section><h2>Trying to prove it wrong</h2>{lead}<ul class="plain tests">{"".join(test_row(q, True) for q in live)}'
+                       f'{"".join(test_row(q, False) for q in reversed(done))}</ul></section>')
+        lists = testing
         if v.get("would_change"):
             lists += f'<section><h2>What would change {E(who)}\'s mind</h2><ul>{"".join(f"<li>{E(x)}</li>" for x in v["would_change"])}</ul></section>'
         if v.get("next"):
@@ -898,7 +921,10 @@ class Site:
             hist = f'<section><h2>How the idea has changed</h2><p class="muted small">Every version is kept. The oldest is the owner\'s starting statement; each later one is {E(who)}\'s revision.</p>{rows}</section>'
         method = (f'<section class="muted small"><h2>How this works</h2><p>At each reflection, and at least weekly, {E(who)} reads the discoveries closest in meaning to the thesis '
                   f'and its pillars, the questions it is chasing, and what the owner has said, then rewrites the thesis in one model call. It may only cite discoveries it was shown, '
-                  f'and it is asked to record challenges, not only support. The confidence is its own judgement, not a statistic.</p></section>')
+                  f'and it is asked to record challenges, not only support. The confidence is its own judgement, not a statistic.</p>'
+                  f'<p>Because a library gathered by curiosity leans towards agreement, one pillar at a time is also put under test: {E(who)} writes a question whose answer '
+                  f'could count against it, with searches aimed at contrary evidence, and that question is searched every run. Anything it turns up triggers a revision. '
+                  f'When the test has been weighed, or finds nothing after several searches, the next pillar takes its turn, the least-tested and weakest first.</p></section>')
         body = f'<div class="wrap thesis">{head}{changed}<h2>The pillars it rests on</h2><div class="pillars">{pillars}</div>{lists}{hist}{method}</div>'
         self.page("thesis/index.html", name, body, desc="The working thesis, the evidence for and against each of its pillars, and how it has changed.", active="/thesis/")
 
@@ -1620,7 +1646,8 @@ class Site:
             meter = "".join('<i class="on"></i>' if k < len(ev) else "<i></i>" for k in range(max(3, min(len(ev), 12))))
             origin = q.get("origin") or {}
             org = ("asked directly by the site's owner" if origin.get("asked") else f'from the reflection of {tm(origin["reflection"])}' if origin.get("reflection") else
-                   f'follow-up to <a href="#{origin["question"]}">an earlier question</a>' if origin.get("question") else "seeded")
+                   f'follow-up to <a href="#{origin["question"]}">an earlier question</a>' if origin.get("question") else
+                   f'a test of <a href="/thesis/#{E(origin["challenge"])}">the working thesis</a>, looking for evidence against it' if origin.get("challenge") else "seeded")
             searches = f'<span>search terms: {E(" · ".join(q.get("queries") or []))}</span>' if q.get("queries") else ""
             return (f'<article class="question panel pad" id="{q["id"]}"><div class="evm" title="{len(ev)} of {need} pieces of evidence needed for an answer">{meter}</div>'
                     f'<h3>{E(q["text"])}</h3>{why}<div class="meta">{horizon}<span>{len(ev)} piece{"s" if len(ev) != 1 else ""} of evidence</span><span>asked {tm(q["created"])}</span><span>{org}</span>'

@@ -305,7 +305,8 @@ THESIS_USER = """The thesis as it stands (version {version}):
 Discoveries most related to it (id | domain | title | its key claims | strength of its evidence):
 {items}
 
-The engine's open questions that bear on it, with evidence so far:
+The engine's open questions that bear on it, with evidence so far. A question marked CHALLENGE was searched
+specifically for evidence against one pillar; what it found deserves your closest attention:
 {questions}
 
 What the site's owner has said to you (their view, not evidence):
@@ -325,3 +326,24 @@ Revise the thesis. Return JSON:
   "next": ["the most useful kind of evidence to look for next (2-3)"]}}
 3-6 pillars; at most 8 pieces of evidence per pillar; cite only ids from the list above; a discovery may appear under
 more than one pillar. Prefer the strongest and most direct evidence. Include challenges wherever they exist."""
+
+CHALLENGE_SYS = VOICE + (
+    " You are testing your own working thesis by trying to break one of its pillars. Write one research question whose"
+    " honest answer could show the pillar is wrong, narrower than claimed, or explained by something else, and short"
+    " search queries that would surface that kind of evidence: failed replications, null results, rival explanations,"
+    " boundary conditions, critiques. Not queries that would find more support."
+)
+
+CHALLENGE_USER = """The thesis: {statement}
+
+The pillar to test ({pid}, currently {status}): {pillar}
+Evidence it rests on so far:
+{evidence}
+
+Pillars already tested, and what was searched (do not repeat these):
+{tried}
+
+Return JSON:
+{{"question": "one question, answerable from published research, whose answer could count against this pillar",
+  "why": "one sentence: what finding would weaken the pillar, and why it would",
+  "queries": ["3 search queries of 3-6 words each, for scholarly search engines, aimed at contrary or limiting evidence"]}}"""

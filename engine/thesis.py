@@ -9,6 +9,7 @@ The output is checked, not trusted: only discoveries the model was shown may be 
 vocabulary, and pillar ids are kept stable so the argument map does not reshuffle between versions.
 """
 import re
+from collections import Counter
 
 STANCES = ("supports", "qualifies", "challenges")
 STATUS = ("holding", "contested", "weak", "new")
@@ -82,3 +83,35 @@ def clean(res, prev, shown, max_pillars=6, per_pillar=8):
     return {"statement": re.sub(r"\s+", " ", str(res["statement"])).strip()[:900], "confidence": conf,
             "changed": str(res.get("changed") or "")[:700], "pillars": pillars,
             "would_change": lst("would_change", 5), "next": lst("next", 4)}
+
+
+RANK = {"weak": 0, "contested": 1, "new": 2, "holding": 3}
+
+
+def pick_target(v, past):
+    """The pillar to test next: the least-tested first, and among those the weakest, then the one with fewest challenges."""
+    tried = Counter(q.get("challenge") for q in past)
+    pills = v.get("pillars") or []
+    if not pills:
+        return None
+    return min(pills, key=lambda p: (tried[p["id"]], RANK.get(p.get("status"), 2),
+                                     sum(e["stance"] == "challenges" for e in p.get("evidence", []))))
+
+
+def clean_challenge(res, pillar):
+    """A usable challenge question and its queries, or a plain fallback built from the pillar itself."""
+    res = res if isinstance(res, dict) else {}
+    text = re.sub(r"\s+", " ", str(res.get("question") or "")).strip()[:300]
+    queries = []
+    for x in res.get("queries") or []:
+        w = str(x).split()
+        if 2 <= len(w):
+            queries.append(" ".join(w[:6]))
+    if not text or not queries:
+        claim = pillar["text"].rstrip(".")
+        text = f"What evidence contradicts or limits the claim that {claim[0].lower() + claim[1:]}?"
+        words = [t for t in re.split(r"[^\w\-]+", claim) if len(t) > 3]
+        core = " ".join(sorted(words, key=len, reverse=True)[:3])
+        queries = [f"{core} null result", f"{core} failed replication", f"{core} critique"]
+    why = str(res.get("why") or "Searched for evidence against this pillar, so the thesis is tested and not only confirmed.")[:300]
+    return text, why, queries[:3]
