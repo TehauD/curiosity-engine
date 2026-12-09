@@ -278,13 +278,14 @@ LEAP_USER = """Pairs of discoveries from different domains that the engine found
 For each pair with a genuine, specific, testable connection, name it. Skip the rest.
 Return JSON:
 {{"leaps": [{{"p": 0,
-  "a": "the established name of a phenomenon, method or material from the first discovery's field, 1-4 words, as researchers write it",
+  "a": "a standard research term from the first discovery's field, 1-3 words, as it appears in paper titles (e.g. 'ephaptic coupling', 'standing waves', 'stone masonry')",
   "c": "the same from the second discovery's field",
   "bridge": "the shared mechanism or structure that links a to c, in one sentence",
   "hypothesis": "1-2 plain sentences: the connection between a and c that seems never to have been tested, and what it would mean",
   "test": "one sentence: the study or measurement that would test it",
   "caveat": "one sentence: the strongest reason it may be wrong, trivial, or already known under another name",
   "confidence": 0.0-1.0}}]}}
-"a" and "c" will be searched in the scholarly literature, each on its own and together: use real, widely used terms (not
-coined phrases), and make the pair specific enough that papers mentioning both would actually be about this connection.
+"a" and "c" will be searched in the scholarly literature, each on its own and together: use real, widely used terms that
+hundreds of papers use, never a method applied to an object ("neural network for X") or a coined description. The pair
+must be specific enough that papers mentioning both would actually be about this connection.
 At most {max_new} leaps; honest confidences (most should be below 0.4)."""

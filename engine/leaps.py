@@ -42,7 +42,7 @@ def pair_key(a, b):
     return "|".join(sorted((a, b)))
 
 
-def candidate_pairs(items, model, examined, favour, n, min_sim=0.3, max_sim=0.8):
+def candidate_pairs(items, model, examined, favour, n, min_sim=0.3, max_sim=0.8, families=()):
     """Pairs of discoveries from different domains that share something: the engine's own cross-domain links first,
     then each discovery's closest neighbour in another domain. Near-duplicates (too alike) and strangers are skipped."""
     its = [it for it in items.values() if it.get("vec") and it.get("embed_model") == model]
@@ -58,7 +58,8 @@ def candidate_pairs(items, model, examined, favour, n, min_sim=0.3, max_sim=0.8)
         a, b = its[i], its[j]
         key = pair_key(a["id"], b["id"])
         sim = float(S[i, j])
-        if key in examined or a["topic"] == b["topic"] or not (min_sim <= sim <= max_sim):
+        fam = lambda t: next((i for i, f in enumerate(families) if t in f), t)
+        if key in examined or fam(a["topic"]) == fam(b["topic"]) or not (min_sim <= sim <= max_sim):
             return
         fav = (a["topic"] in favour) + (b["topic"] in favour)
         s = sim + bonus + (0.1 * fav if fav or not favour else -0.1) + 0.02 * (max(a["added"], b["added"]) >= iso()[:10])
@@ -70,7 +71,8 @@ def candidate_pairs(items, model, examined, favour, n, min_sim=0.3, max_sim=0.8)
             if not l.get("back") and l["id"] in idx:
                 add(idx[it["id"]], idx[l["id"]], 0.15, l.get("note", ""))
     for i in range(len(its)):
-        row = np.where(topics != topics[i], S[i], -1.0)
+        fam_i = next((f for f in families if topics[i] in f), [topics[i]])
+        row = np.where(~np.isin(topics, list(fam_i)), S[i], -1.0)
         add(i, int(row.argmax()), 0.0)
     best = sorted(scored.values(), reverse=True)[:n]
     return [{"a": a, "b": b, "sim": round(sim, 3), "note": note} for _, a, b, sim, note in best]
@@ -96,8 +98,10 @@ class Leaps:
     def check(self, prop, cfg, pair, items, model_name):
         """Keep a proposed leap only if both terms are established and rarely studied together."""
         a, c = str(prop.get("a") or "").strip(), str(prop.get("c") or "").strip()
-        if not (2 < len(a) <= 60 and 2 < len(c) <= 60) or a.lower() == c.lower():
-            return None, "terms missing"
+        if not (2 < len(a) <= 40 and 2 < len(c) <= 40) or a.lower() == c.lower():
+            return None, "terms missing or too long"
+        if len(a.split()) > 4 or len(c.split()) > 4:
+            return None, "terms are descriptions, not research terms"
         na, nc = self.term_count(a), self.term_count(c)
         floor = int(cfg.get("min_term_papers", 40))
         if na < floor or nc < floor:

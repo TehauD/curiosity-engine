@@ -512,7 +512,6 @@ class Engine:
                 text, depth = (text + "\n\n" + page).strip(), "page"
         cand["read_depth"] = depth
         self.stats[f"read_{depth.replace(' ', '_')}"] += 1
-        topic_ids = list(self.topics)
         t = self.topics.get(topic_hint)
         topic_line = f"{t['name']} - {t['description']}" if t else "(choose the best fit)"
         m = cand.get("meta") or {}
@@ -531,7 +530,11 @@ class Engine:
             "understand", "understand", P.UNDERSTAND_SYS,
             P.UNDERSTAND_USER.format(topic=topic_line, source=cand["source"], title=cand["title"], biblio=biblio, depth=depth,
                                      text=clip(text, int(self.b.get("fulltext_chars", 14000)) + 3000))
-            + f'\nAlso include "topic": the best-fitting id from {topic_ids}.',
+            + "\nAlso include \"topic\": the id of the domain this work is mainly about, from this list:\n"
+            + "\n".join(f"- {k}: {v['name']} - {v['description']}" for k, v in self.topics.items())
+            + "\nFile by what the work studies, not by the methods it uses: a paper about AI models' internals is "
+              "'latent' even if it borrows words from neuroscience; 'mind' is for biological minds, brains and "
+              "consciousness; an avalanche, snow or weather model is 'terrain'; the physical planet and its history is 'earth'.",
             max_tokens=6000, temperature=0.3, meta={"title": cand["title"]})
         return res, text
 
@@ -1088,7 +1091,7 @@ class Engine:
         if self.mode != "full" or not self.reserve_ok(10) or time.time() - self.t0 > float(self.b.get("max_minutes", 40)) * 60 * 0.85:
             return
         pairs = LP.candidate_pairs(self.c.items, self.nim.models.get("embed"), L.d["examined"], set(cfg.get("favour") or []),
-                                   int(cfg.get("pairs_per_run", 5)))
+                                   int(cfg.get("pairs_per_run", 5)), families=[set(f) for f in cfg.get("families") or []])
         if not pairs:
             return
         I = self.c.items
