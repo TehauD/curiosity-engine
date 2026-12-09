@@ -1167,6 +1167,9 @@ class Engine:
         except ValueError as e:
             print(f"  challenge question failed ({e}); using a plain one")
             res = None
+        except RuntimeError as e:
+            print(f"  challenge question skipped, the model is unavailable ({e}); trying again next run")
+            return
         text, why, queries = TH.clean_challenge(res, p)
         q = self.c.add_question(text, why, queries, origin={"challenge": p["id"], "thesis": cur["version"]})
         if not q:
