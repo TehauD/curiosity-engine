@@ -4,7 +4,7 @@
   const { esc, $, $$ } = CE;
   const C = Charts;
   const STR = D.strength;
-  const tcol = g => T => T.topics[g % 9];
+  const tcol = g => T => T.topics[g % 10];
   const shortWeek = w => w.replace(/^\d{4}-/, "");
   const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
   const visible = () => D.topics.filter(t => !(CE.prefs.hidden || []).includes(t.id));
@@ -33,7 +33,7 @@
     C.hbars("#c-oa", { rows: SD.oa.map(([k, n]) => ({ label: cap(k), value: n, sub: OAD[k], href: k === "unknown" ? undefined : L({ oa: k }) })), valueLabel: "Papers", labelW: 120 });
     C.hbars("#c-ven", { rows: SD.venues.map(([k, n]) => ({ label: k, value: n, href: L({ ven: k }) })), valueLabel: "Papers", labelW: 190 });
     C.hbars("#c-ins", { rows: SD.institutions.map(([k, n]) => ({ label: k, value: n, href: L({ ins: k }) })), valueLabel: "Papers", labelW: 190 });
-    const chipT = id => { const t = D.topics.find(x => x.id === id); return t ? `<span class="chip" style="--c:var(--t${t.g % 9})">${esc(t.name)}</span>` : ""; };
+    const chipT = id => { const t = D.topics.find(x => x.id === id); return t ? `<span class="chip" style="--c:var(--t${t.g % 10})">${esc(t.name)}</span>` : ""; };
     $("#topCited").innerHTML = SD.top.map(([t, u, tp, c, fw, pc, ven, st]) => `<tr data-topic="${esc(tp)}"><td><a class="t" href="${u}">${esc(t)}</a>${st === "retracted" ? ' <span class="badge st bad">⚠ Retracted</span>' : ""}</td><td>${chipT(tp)}</td>
       <td class="small">${ven ? `<a href="${L({ ven })}">${esc(ven)}</a>` : '<span class="muted">Preprint</span>'}</td><td class="n">${c}</td><td class="n" data-v="${fw ?? -1}">${fw == null ? "–" : fw.toFixed(2)}</td><td class="n" data-v="${pc ?? -1}">${pc == null ? "–" : pc >= 99 ? "Top 1%" : Math.round(pc)}</td></tr>`).join("")
       || `<tr><td colspan="6" class="muted">No citations yet: new preprints take months to be cited.</td></tr>`;
@@ -73,13 +73,13 @@
   function color(p, T) {
     if (mode === "ev") return p[6] < 0 ? T.line2 : T.ord[p[6]];
     if (mode === "links") return T.seq[Math.min(7, 2 + Math.round(Math.sqrt(p[8]) * 1.3))];
-    return T.topics[p[2] % 9];
+    return T.topics[p[2] % 10];
   }
   function legend(T) {
     const L = $("#atlasLegend");
     if (mode === "ev") L.innerHTML = STR.map((s, i) => `<span><i style="--c:${T.ord[i]}"></i>${cap(s)}</span>`).join("") + `<span><i style="--c:${T.line2}"></i>Not graded</span>`;
     else if (mode === "links") L.innerHTML = `<span class="ramp">0 links <b></b> many</span>`;
-    else L.innerHTML = D.topics.map(t => `<span>${shapeSVG(t.g, T.topics[t.g % 9])}${esc(t.name)}</span>`).join("");
+    else L.innerHTML = D.topics.map(t => `<span>${shapeSVG(t.g, T.topics[t.g % 10])}${esc(t.name)}</span>`).join("");
   }
   function draw() {
     const T = CE.tokens(), hidden = new Set((CE.prefs.hidden || []).map(id => D.topics.find(t => t.id === id)?.g));
@@ -176,7 +176,7 @@
   const tn = D.topics.map(t => t.name);
   C.heatmap("#c-tl", { rows: tn, cols: tn, values: D.topic_links, title: "Connections", rowHref: i => `/topics/${D.topics[i].id}/`, colHref: j => `/topics/${D.topics[j].id}/` });
   C.heatmap("#c-aff", { rows: tn, cols: tn, values: D.affinity, diag: false, relative: true, title: "Centroid cosine similarity (scale spans the observed range)", fmt: v => v == null ? "–" : v.toFixed(2) });
-  const chip = id => { const t = D.topics.find(x => x.id === id); return t ? `<span class="chip" style="--c:var(--t${t.g % 9})">${esc(t.name)}</span>` : ""; };
+  const chip = id => { const t = D.topics.find(x => x.id === id); return t ? `<span class="chip" style="--c:var(--t${t.g % 10})">${esc(t.name)}</span>` : ""; };
   $("#centralBody").innerHTML = D.central.map(([t, u, tp, pr, bc, dg]) => `<tr data-topic="${esc(tp)}"><td><a class="t" href="${u}">${esc(t)}</a></td><td>${chip(tp)}</td><td class="n" data-v="${pr}">${(pr * 1000).toFixed(2)}</td><td class="n" data-v="${bc}">${bc.toFixed(4)}</td><td class="n">${dg}</td></tr>`).join("")
     || `<tr><td colspan="5" class="muted">No connections yet.</td></tr>`;
 

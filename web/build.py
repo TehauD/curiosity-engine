@@ -303,7 +303,7 @@ class Site:
         return f"/d/{it['slug']}/"
 
     def tvar(self, topic_id):
-        return f"var(--t{self.tidx.get(topic_id, 0) % 9})"
+        return f"var(--t{self.tidx.get(topic_id, 0) % 10})"
 
     def chip(self, topic_id):
         t = self.tmap.get(topic_id)

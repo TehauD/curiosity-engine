@@ -8,7 +8,7 @@
   const pct = v => (v == null ? "—" : Math.round(v * 100) + "%");
   const f2 = v => (v == null ? "—" : v.toFixed(2));
   let S1, S2, INK, MUTED, GRID, SURF, AXIS, T;
-  const TC = k => T.topics[k % 9];
+  const TC = k => T.topics[k % 10];
   const setTheme = () => { T = CE.tokens(); S1 = T.topics[0]; S2 = T.topics[1]; INK = T.ink; MUTED = T.ink3; GRID = T.grid; SURF = T.surface; AXIS = T.axis; };
   setTheme();
 

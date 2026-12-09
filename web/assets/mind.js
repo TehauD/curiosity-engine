@@ -29,7 +29,7 @@
       adj.get(l.source)?.push({ id: l.target, l, dir: "out" });
       adj.get(l.target)?.push({ id: l.source, l, dir: "in" });
     }
-    const topicColor = g => T.topics[(g || 0) % 9];
+    const topicColor = g => T.topics[(g || 0) % 10];
     const relColor = r => r === "evidence" ? T.rel.evidence : T.rel[D.relations[r]?.fam || "context"];
     const dark = () => T.theme === "dark";
     const hiddenTopics = () => new Set(P().hidden || []);
@@ -954,7 +954,7 @@
     const box = $("#todayInner"), t = D.today, me = D.persona || {}, name = me.name || "";
     const btn = id => {
       const n = D.nodes.find(x => x.id === id); if (!n) return "";
-      const c = n.k === "i" ? `var(--t${(n.g || 0) % 9})` : "var(--gold-mark)";
+      const c = n.k === "i" ? `var(--t${(n.g || 0) % 10})` : "var(--gold-mark)";
       return `<button class="nb" data-id="${esc(id)}"><i class="dot" style="--c:${c}"></i><span>${esc(clip(n.t, 78))}</span></button>`;
     };
     // Who is speaking: the engine's own voice, with its current state derived from its records.
@@ -1006,7 +1006,7 @@
     else if (mode === "value") h = `<span class="lt">Value to the engine</span>` + rampBar("lower", "higher");
     else if (mode === "nov") h = `<span class="lt">Novelty</span>` + rampBar("familiar", "unlike anything else");
     else if (mode === "ev") h = `<span class="lt">Strength of evidence</span>` + (X.STRN || []).slice().reverse().map((s, j) => `<span><i class="dot" style="--c:var(--o${3 - j})"></i>${s}</span>`).join("");
-    else h = D.topics.map((t, i) => `<a href="${esc(t.u)}"${hid.has(t.id) ? ' class="off" title="Hidden in settings"' : ""}><i class="dot" style="--c:var(--t${i % 9})"></i>${esc(t.name)}</a>`).join("");
+    else h = D.topics.map((t, i) => `<a href="${esc(t.u)}"${hid.has(t.id) ? ' class="off" title="Hidden in settings"' : ""}><i class="dot" style="--c:var(--t${i % 10})"></i>${esc(t.name)}</a>`).join("");
     if (X.form === "argument") h = `<span class="lt">Evidence on a pillar</span><span><i class="kinline" style="border-top:2px solid var(--r-agree)"></i>supports</span><span><i class="kinline" style="border-top:2px solid var(--r-context)"></i>qualifies</span><span><i class="kinline" style="border-top:2px solid var(--r-tension)"></i>challenges</span><span class="lt">Discoveries</span>` + h;
     $("#legend").innerHTML = h + `<span><i class="glyph">◇</i>bridge concept</span><span><i class="glyph q">⬡</i>question</span><span><i class="kinline"></i>kinship</span>`;
   }

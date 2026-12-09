@@ -46,7 +46,7 @@
   }
 
   intervals("#p-ope", { label: "Estimated reward", rows: Object.entries(ope).map(([k, p], i) => ({ label: k, v: p.value, lo: p.lo, hi: p.hi,
-    color: T => k.startsWith("Logged") ? T.ink3 : T.topics[i % 9], sub: `effective sample size ${p.ess}` })).filter(r => r.v != null) });
+    color: T => k.startsWith("Logged") ? T.ink3 : T.topics[i % 10], sub: `effective sample size ${p.ess}` })).filter(r => r.v != null) });
 
   if (S.length >= 2) {
     const x = S.map(s => s.at), xf = (d, long) => long ? CE.fmtDate(d, "datetime") : CE.fmtDate(d, "datetime").replace(/ \d{4} ·/, "");
@@ -59,7 +59,7 @@
       { name: "Spread (entropy)", color: T => T.topics[2], values: S.map(s => s.entropy), dash: "dash" }] });
   } else ["#p-reward", "#p-explore"].forEach(id => ($(id).innerHTML = `<p class="empty-msg">Needs two runs with decisions.</p>`));
   const lp = Object.entries(V.lp || {});
-  if (lp.some(([, v]) => v > 0)) C.hbars("#p-lp", { rows: lp.sort((a, b) => b[1] - a[1]).map(([t, v]) => ({ label: t, value: v, color: T => T.topics[(tIdx[t] ?? 0) % 9] })), fmt: v => v.toFixed(3), valueLabel: "Error reduction", labelW: 110 });
+  if (lp.some(([, v]) => v > 0)) C.hbars("#p-lp", { rows: lp.sort((a, b) => b[1] - a[1]).map(([t, v]) => ({ label: t, value: v, color: T => T.topics[(tIdx[t] ?? 0) % 10] })), fmt: v => v.toFixed(3), valueLabel: "Error reduction", labelW: 110 });
   else $("#p-lp").innerHTML = `<p class="empty-msg">Needs about 8 rewarded decisions per topic.</p>`;
 
   // ── beliefs about queries, per topic ──
@@ -69,7 +69,7 @@
     const t = sel.value, showR = $("#p-retired").checked;
     return V.arms.filter(a => a.topic === t && (showR || a.status !== "retired")).sort((a, b) => b.mean - a.mean)
       .map(a => ({ label: a.query, v: a.mean, lo: a.mean - 2 * a.sd, hi: a.mean + 2 * a.sd, origin: a.origin, dim: a.status === "retired",
-        color: T => T.topics[(tIdx[a.topic] ?? 0) % 9], sub: `${a.pulls} searches · region density ${a.density} · ${a.status}` }));
+        color: T => T.topics[(tIdx[a.topic] ?? 0) % 10], sub: `${a.pulls} searches · region density ${a.density} · ${a.status}` }));
   };
   const drawArms = intervals("#p-arms", { rows: armRows, label: "Expected reward", markers: true });
   sel.addEventListener("change", drawArms); $("#p-retired").addEventListener("change", drawArms);

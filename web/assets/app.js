@@ -44,7 +44,7 @@
       theme: resolvedTheme(), bg: v("--bg"), surface: v("--surface"), surface2: v("--surface-2"), ink: v("--ink"), ink2: v("--ink-2"), ink3: v("--ink-3"),
       line: v("--line"), line2: v("--line-2"), grid: v("--grid"), axis: v("--axis"), accent: v("--accent"), gold: v("--gold"), goldMark: v("--gold-mark"),
       good: v("--good"), bad: v("--bad"), mapbg: v("--map-bg"),
-      topics: [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => v(`--t${i}`)),
+      topics: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => v(`--t${i}`)),
       seq: [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => v(`--q${i}`)),
       ord: [0, 1, 2, 3].map(i => v(`--o${i}`)),
       rel: { agree: v("--r-agree"), tension: v("--r-tension"), cross: v("--r-cross"), context: v("--r-context"), evidence: v("--r-evidence") },
