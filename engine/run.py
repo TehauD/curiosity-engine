@@ -1095,7 +1095,6 @@ class Engine:
         due = (not last or getattr(self, "reflected", False) or fresh
                or (now() - datetime.fromisoformat(last)).days >= int(cfg.get("every_days", 7)))
         if not due or not self.reserve_ok(2):
-            self.challenge()
             return
         cur = TH.current(d, cfg)
         # The discoveries closest in meaning to the thesis and its pillars, plus everything it already cites.
@@ -1142,7 +1141,6 @@ class Engine:
         for q in tests:
             if q["status"] == "open" and q.get("evidence") and q.get("searches", 0) >= 3:
                 q["status"], q["tested_in"] = "explored", v["version"]
-        self.challenge()
 
     def challenge(self):
         """Keep one pillar of the thesis under test: an open question searched every run for evidence against it.
@@ -1540,8 +1538,9 @@ class Engine:
             if self.reflection_due():  # after resolve/grade, so what just happened can prompt a reflection now
                 print(f"reflecting: {self.reflect_trigger}")
                 self._stage("reflect", self.reflect)
-                self.reflected = True
+                self.reflected = "reflect" not in self.skipped
             self._stage("thesis", self.thesis)
+            self._stage("challenge", self.challenge)  # its own stage: a failed revision must not stop the test
         except BudgetExhausted as e:
             self.budget_hit = True
             print(f"budget reached ({e}); saving what we have")
