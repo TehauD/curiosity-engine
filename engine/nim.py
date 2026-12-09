@@ -320,6 +320,15 @@ class MockNIM(NIM):
                                "c": rnd.choice(["megalithic", "glacier", "drum synthesis"]), "bridge": "A shared resonance.",
                                "hypothesis": "Mock: a connection nobody has tested.", "test": "Measure both.", "caveat": "Probably an analogy.",
                                "confidence": 0.2} for k in range(len(meta.get("pairs", [])[:3]))]}
+        if task == "thesis":
+            ids = meta.get("ids", [])
+            st = ["supports", "qualifies", "challenges"]
+            return {"statement": "Mock thesis: minds are instruments; where different instruments agree, they touch the world's structure.",
+                    "confidence": 0.3, "changed": "Mock revision.",
+                    "pillars": [{"id": pid, "text": f"Mock pillar {pid}.", "status": rnd.choice(["holding", "contested", "weak"]),
+                                 "evidence": [{"id": rnd.choice(ids), "stance": rnd.choice(st), "claim": "A mock claim.", "note": "Mock note."}
+                                              for _ in range(3)] if ids else []} for pid in meta.get("pillars", ["p1"])],
+                    "would_change": ["Mock: a strong counterexample."], "next": ["Mock: look further."]}
         if task == "propose":
             ids = re.findall(r"these topic ids only: (.*)\. At most", user)
             words = ["adaptive", "sparse", "emergent", "spectral", "multiscale", "probabilistic", "inverse", "self-supervised"]

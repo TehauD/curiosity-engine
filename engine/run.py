@@ -21,7 +21,7 @@ from datetime import datetime, timedelta
 import numpy as np
 import yaml
 
-from . import authority, forecast as FC, leaps as LP, owner, prompts as P, runlog, scholarly
+from . import authority, forecast as FC, leaps as LP, owner, prompts as P, runlog, scholarly, thesis as TH
 from .learn import Learner
 from .policy import Policy
 from .nim import NIM, BudgetExhausted, ContentRejected, MockNIM
@@ -1078,6 +1078,52 @@ class Engine:
         self.c.state["question_kinds_reviewed"] = True
         print(f"reflection: {len(created)} new questions, {len(themes)} themes, {len(new_arms)} new queries, {len(preds)} predictions")
 
+    # ── the working thesis ─────────────────────────────────────
+    def thesis(self):
+        """Revise the working thesis (engine/thesis.py): one model call, after a reflection or at least weekly."""
+        cfg = self.cfg.get("thesis") or {}
+        if not cfg.get("statement"):
+            return
+        d = self.c.thesis
+        d.setdefault("name", cfg.get("name", "The working thesis"))
+        d.setdefault("versions", [])
+        last = d["versions"][-1]["at"] if d["versions"] else None
+        due = (not last or getattr(self, "reflected", False)
+               or (now() - datetime.fromisoformat(last)).days >= int(cfg.get("every_days", 7)))
+        if not due or not self.reserve_ok(2):
+            return
+        cur = TH.current(d, cfg)
+        # The discoveries closest in meaning to the thesis and its pillars, plus everything it already cites.
+        model = self.nim.models["embed"]
+        ids, M = self.c.vectors(model)
+        texts = [cur["statement"]] + [p["text"] for p in cur["pillars"]]
+        chosen = []
+        if len(ids):
+            Q = np.asarray(self.nim.embed(texts, "query"), dtype="float32")
+            sims = (M / (np.linalg.norm(M, axis=1, keepdims=True) + 1e-9)) @ (Q / (np.linalg.norm(Q, axis=1, keepdims=True) + 1e-9)).T
+            best = sims.max(1)
+            chosen = [ids[i] for i in np.argsort(-best)[: int(cfg.get("items", 50))]]
+        cited = [e["id"] for p in cur["pillars"] for e in p.get("evidence", [])]
+        recent = [it["id"] for it in sorted(self.c.items.values(), key=lambda it: it["added"])[-8:]]
+        shown = list(dict.fromkeys([i for i in cited + chosen + recent if i in self.c.items]))[:70]
+        related = [q for q in self.c.questions if q["status"] in ("open", "answered", "explored") and q.get("pinned")]
+        qtxt = "\n".join(f"- {q['text']} ({q['status']}; {len(q.get('evidence', []))} pieces of evidence"
+                         + (f"; answer: {clip((q.get('answer') or {}).get('text', ''), 200)}" if q.get("answer") else "") + ")" for q in related) or "(none)"
+        res = self.nim.chat("reflect", "thesis", P.THESIS_SYS + P.persona(self.cfg),
+                            P.THESIS_USER.format(version=cur.get("version", 0), current=TH.describe(cur),
+                                                 items="\n".join(TH.item_line(self.c.items[i]) for i in shown),
+                                                 questions=qtxt, conversation=owner.transcript(self.c.dialogue)),
+                            max_tokens=5000, temperature=0.4, meta={"ids": shown, "pillars": [p["id"] for p in cur["pillars"]]})
+        v = TH.clean(res, cur, set(shown))
+        if not v:
+            print("thesis: the revision was unusable; keeping the current version")
+            return
+        v.update({"version": len(d["versions"]) + 1, "date": today(), "at": iso(), "model": self.nim.models["reflect"],
+                  "items_considered": len(shown), "trigger": "reflection" if getattr(self, "reflected", False) else ("first revision" if not last else "weekly")})
+        d["versions"].append(v)
+        n = sum(len(p["evidence"]) for p in v["pillars"])
+        print(f"thesis: version {v['version']}, {len(v['pillars'])} pillars, {n} pieces of evidence, confidence {v['confidence']}")
+
     # ── uncharted connections ──────────────────────────────────
     def leaps(self):
         """Literature-based discovery (engine/leaps.py): one model call per full run, a few OpenAlex counts."""
@@ -1440,6 +1486,8 @@ class Engine:
             if self.reflection_due():  # after resolve/grade, so what just happened can prompt a reflection now
                 print(f"reflecting: {self.reflect_trigger}")
                 self._stage("reflect", self.reflect)
+                self.reflected = True
+            self._stage("thesis", self.thesis)
         except BudgetExhausted as e:
             self.budget_hit = True
             print(f"budget reached ({e}); saving what we have")

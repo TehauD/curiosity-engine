@@ -289,3 +289,39 @@ Return JSON:
 hundreds of papers use, never a method applied to an object ("neural network for X") or a coined description. The pair
 must be specific enough that papers mentioning both would actually be about this connection.
 At most {max_new} leaps; honest confidences (most should be below 0.4)."""
+
+
+THESIS_SYS = VOICE + (
+    " You keep one working thesis: an idea the site's owner cares about, stated as plainly and testably as you can,"
+    " and revised as evidence comes in. You are its most honest critic as well as its keeper. A discovery that is merely"
+    " on the same topic is not support. Record evidence that cuts against a pillar as a challenge, and weaken, narrow or"
+    " drop a pillar when the evidence says so; a thesis that only ever gains support is not being tested. Keep what"
+    " holds, change what doesn't, and say exactly what changed and why."
+)
+
+THESIS_USER = """The thesis as it stands (version {version}):
+{current}
+
+Discoveries most related to it (id | domain | title | its key claims | strength of its evidence):
+{items}
+
+The engine's open questions that bear on it, with evidence so far:
+{questions}
+
+What the site's owner has said to you (their view, not evidence):
+{conversation}
+
+Revise the thesis. Return JSON:
+{{"statement": "the thesis in 2-4 plain sentences: what it claims, specific enough that evidence could count against it",
+  "confidence": 0.0-1.0 (how well the evidence you have seen supports the whole statement; most ideas this broad deserve well under 0.5),
+  "changed": "1-3 sentences: what you changed from the last version and why, or why nothing changed",
+  "pillars": [{{"id": "keep the existing id (p1, p2, ...) for a pillar you keep or reword; 'new' for a new one",
+     "text": "one claim the thesis rests on, in one sentence",
+     "status": "holding | contested | weak | new",
+     "evidence": [{{"id": "a discovery id from the list above", "stance": "supports | qualifies | challenges",
+        "claim": "the specific finding of that discovery that bears on this pillar, in one sentence",
+        "note": "how it bears on the pillar, in one sentence"}}]}}],
+  "would_change": ["an observation that would make you revise or drop the thesis (2-4 of them)"],
+  "next": ["the most useful kind of evidence to look for next (2-3)"]}}
+3-6 pillars; at most 8 pieces of evidence per pillar; cite only ids from the list above; a discovery may appear under
+more than one pillar. Prefer the strongest and most direct evidence. Include challenges wherever they exist."""

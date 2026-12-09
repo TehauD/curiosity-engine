@@ -88,6 +88,25 @@ topics:
 # Questions you ask the engine directly. It adds each one, searches for it like its own questions, and never
 # retires it or lets it go quiet. Optional: topic (an id above), queries, kind (feasibility | mechanism | conflict | limits),
 # settles (what result would answer it).
+# The working thesis: one idea Wren keeps revising as evidence comes in (engine/thesis.py). This is the starting
+# statement; Wren rewrites it, its pillars and its evidence at each reflection (and at least weekly), keeping
+# every version. One model call each time.
+thesis:
+  name: "Many instruments, one reality"
+  statement: >-
+    Every mind is an instrument that compresses reality for its own purposes: evolved brains for survival, trained
+    machines for their objectives, cultures for living together. No single instrument shows reality as it is. Where
+    very different instruments converge on the same structure, we are probably touching the world itself; where they
+    diverge, we are seeing the instrument.
+  pillars:
+    - "Evolved perception is tuned to fitness, not to truth, and the two coincide only under specific conditions."
+    - "Learners built in different ways, brains and machines, converge on shared structure when they model the same world."
+    - "Separate minds can couple and share states, through synchrony, ritual or conversation."
+    - "Ancient cultures built places and practices that shape perception and shared experience."
+    - "Loosening the brain's model of the self changes what is perceived."
+  every_days: 7
+  items: 50
+
 asked:
   - text: "Do the brain's electromagnetic fields do any work in cognition beyond nerve-to-nerve signalling?"
     topic: mind

@@ -45,7 +45,7 @@
       } else if (n.k === "q") {
         const first = items.findIndex(it => it.d >= n.d);
         n.rank = first < 0 ? items.length - 1 : first;
-      }
+      } else n.rank = 0;   // the thesis and its pillars
     }
 
     // The lens: how the map is coloured and arranged, remembered between visits.
@@ -57,7 +57,7 @@
       form: saved.form || "constellation", size: saved.size || "deg", edges: saved.edges || "all", ecol: saved.ecol || "rel",
       flow: saved.flow ?? true, surf: saved.surf ?? true };
     const urlForm = new URLSearchParams(location.search).get("form");
-    if (["constellation", "torus", "sphere", "spiral", "field"].includes(urlForm)) state.form = urlForm;
+    if (["constellation", "torus", "sphere", "spiral", "field", "argument"].includes(urlForm)) state.form = urlForm;
     const saveLens = () => { try { localStorage.setItem("ce:mapLens", JSON.stringify({ color: state.color, arrange: state.arrange, t: state.layers.t, k: state.layers.k,
       form: state.form, size: state.size, edges: state.edges, ecol: state.ecol, flow: state.flow, surf: state.surf })); } catch {} };
 
@@ -121,12 +121,23 @@
     const labelColor = role => role === "ink" ? T.ink : role === "concept" ? T.accent : T.goldMark;
     const showLabel = n => {
       const mode = P().labels;
+      if (n.k === "t" || n.k === "p") return mode !== "none" && (!state.sel || state.hl.has(n.id));
       if (state.sel) return state.hl.has(n.id) && mode !== "none";
       if (mode === "none") return false;
       if (mode === "all") return true;
       return n.k !== "i" || hubs.has(n.id);
     };
 
+    const pillarColor = n => (n.st === "contested" ? T.rel.tension : n.st === "weak" ? T.ink3 : T.accent);
+    const wrap = (t, w, max) => {
+      const out = [];
+      let line = "";
+      for (const word of String(t).split(/\s+/)) {
+        if ((line + " " + word).trim().length > w) { out.push(line.trim()); line = word; } else line += " " + word;
+      }
+      if (line.trim()) out.push(line.trim());
+      return out.length > max ? out.slice(0, max).join("\n") + "…" : out.join("\n");
+    };
     function makeNode(n) {
       const grp = new THREE.Group(); n.__grp = grp;
       if (n.k === "i") {
@@ -141,6 +152,18 @@
         const core = new THREE.Mesh(octGeo, new THREE.MeshBasicMaterial({ color: bridge ? T.accent : T.ink3, wireframe: true, transparent: true, opacity: 0.8 }));
         core.scale.setScalar(s); n.__core = core; n.__bridge = bridge; grp.add(core);
         if (bridge) makeLabel(n, n.t, T.accent, 3, s + 3.5);
+      } else if (n.k === "t") {
+        const core = new THREE.Mesh(sphereGeo, new THREE.MeshBasicMaterial({ color: T.accent, transparent: true }));
+        core.scale.setScalar(9); n.__core = core; n.__glow = glowSprite(T.accent, 60, 0.3); n.__r = 9;
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(14, 0.5, 6, 64), new THREE.MeshBasicMaterial({ color: T.accent, transparent: true, opacity: 0.6 }));
+        ring.rotation.x = Math.PI / 2; n.__ring = ring;
+        grp.add(n.__glow, core, ring);
+        makeLabel(n, n.t, T.ink, 9, 26).__role = "ink";
+      } else if (n.k === "p") {
+        const core = new THREE.Mesh(octGeo, new THREE.MeshBasicMaterial({ color: pillarColor(n), transparent: true }));
+        core.scale.setScalar(5.5); n.__core = core; n.__glow = glowSprite(pillarColor(n), 32, 0.25); n.__r = 5.5;
+        grp.add(n.__glow, core);
+        makeLabel(n, wrap(n.t, 30, 4), T.ink, 5.2, 22).__role = "ink";
       } else {
         const s = 3 + Math.min(n.ev, 8) * 0.35;
         const core = new THREE.Mesh(icoGeo, new THREE.MeshBasicMaterial({ color: T.goldMark, wireframe: n.st === "open", transparent: true, opacity: 0.95 }));
@@ -153,10 +176,17 @@
 
     // ── visibility, colour, motion ───────────────────────────
     const nid = x => (typeof x === "object" ? x.id : x);
-    const nodeVisible = n => n.rank < state.upto && (n.k !== "c" || state.layers.c) && (n.k !== "q" || state.layers.q) && !(n.k === "i" && state.hidden.has(n.tp));
+    const ARG = state => state.form === "argument";
+    const nodeVisible = n => {
+      if (n.k === "t" || n.k === "p") return ARG(state);
+      if (ARG(state) && (n.k === "c" || n.k === "q")) return false;
+      return n.rank < state.upto && (n.k !== "c" || state.layers.c) && (n.k !== "q" || state.layers.q) && !(n.k === "i" && state.hidden.has(n.tp));
+    };
     const linkVisible = l => {
       const s = byId.get(nid(l.source)), t = byId.get(nid(l.target));
       if (!s || !t || !nodeVisible(s) || !nodeVisible(t)) return false;
+      if (l.r === "arg" || l.r === "pillar") return ARG(state);
+      if (ARG(state) && (!(l.r in D.relations) || !argIds.has(nid(l.source)) || !argIds.has(nid(l.target)))) return false;   // only its own links, and written relations among its evidence
       if (l.r === "kin") return state.layers.k;
       return !(l.r in D.relations) || state.rel.has(l.r);
     };
@@ -167,7 +197,7 @@
       .width(innerWidth).height(innerHeight)
       .graphData({ nodes: D.nodes, links: D.links })
       .nodeThreeObject(makeNode)
-      .nodeLabel(n => `<div class="tt"><span class="mono">${n.k === "i" ? esc(D.topics[n.g]?.name || "discovery") + (themes[n.cl] ? " · " + esc(clip(themes[n.cl].label, 40)) : "") : n.k === "c" ? "bridge concept" : "question"}</span><b>${esc(clip(n.t, 90))}</b></div>`)
+      .nodeLabel(n => `<div class="tt"><span class="mono">${n.k === "i" ? esc(D.topics[n.g]?.name || "discovery") + (themes[n.cl] ? " · " + esc(clip(themes[n.cl].label, 40)) : "") : n.k === "c" ? "bridge concept" : n.k === "t" ? "working thesis" : n.k === "p" ? "pillar · " + esc(n.st) : "question"}</span><b>${esc(clip(n.t, 90))}</b></div>`)
       .nodeVisibility(nodeVisible)
       .linkVisibility(() => false)   // links are drawn by the map itself (see "links" below), in every form
       .onNodeHover(n => (el.style.cursor = n ? "pointer" : "grab"))
@@ -177,9 +207,9 @@
       .cooldownTicks(260);
 
     // Forces: discoveries gather in topic territories; concepts and questions float between them.
-    G.d3Force("charge").strength(n => (n.k === "i" ? -160 : -45));
+    G.d3Force("charge").strength(n => (n.k === "i" ? -160 : n.k === "t" || n.k === "p" ? 0 : -45));
     G.d3Force("link").distance(l => (l.r === "concept" ? 34 : l.r === "evidence" ? 50 : l.r === "kin" ? 70 : 45 + (1 - (l.w || 0.5)) * 60))
-      .strength(l => (l.r === "concept" ? 0.08 : l.r === "evidence" ? 0.15 : l.r === "kin" ? 0.03 : 0.3));
+      .strength(l => (l.r === "arg" || l.r === "pillar" ? 0 : l.r === "concept" ? 0.08 : l.r === "evidence" ? 0.15 : l.r === "kin" ? 0.03 : 0.3));
     const NT = Math.max(1, D.topics.length), R = 110 + Math.sqrt(items.length) * 16;
     const centers = D.topics.map((_, i) => { const a = (i / NT) * Math.PI * 2; return { x: Math.cos(a) * R, y: Math.sin(a) * R * 0.6, z: Math.sin(a * 2 + 1) * R * 0.4 }; });
     // Arranged by theme, each theme gets its own territory instead.
@@ -281,6 +311,7 @@
       torus: "Each domain is a slice of the ring, with time running around its slice. Each theme sits at its own angle around the tube, so a theme shared by several domains shows as a stripe. Links between domains arc through the hole; concepts gather there, nearer the axis the more domains they join.",
       sphere: "Every discovery lies on the surface: domain sets the longitude, time the latitude (oldest at the south). Concepts and questions sit inside, at the average of what they connect, so one that joins distant domains sinks toward the centre.",
       spiral: "Time rises from the first discovery at the bottom to the latest at the top; each domain winds up its own strand. Long links reach back in time. Questions ride the axis at the moment they were asked.",
+      argument: "The working thesis at the top, the pillars it rests on around it, and the discoveries that bear on each pillar: support fans out beyond it (blue), qualifications hang below (grey), challenges press inward (orange). Pulses run from the evidence into the claim. Discoveries not yet tied to the thesis wait, dimmed, on the disc below.",
       field: "Placed by meaning alone: discoveries that read alike sit together, whatever their domain (a 2D map of the text embeddings). Height is when each arrived. Concepts and questions float above what they connect.",
     };
     const h01 = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return ((h >>> 0) % 100003) / 100003; };
@@ -388,9 +419,45 @@
       },
     };
 
+    LAYOUT.argument = () => {
+      const pills = D.nodes.filter(n => n.k === "p"), m = Math.max(1, pills.length), P = new Map();
+      const Rp = 150 + 14 * m, Ht = 150;
+      LP = { Rp, Ht };
+      P.set("thesis", { x: 0, y: Ht, z: 0 });
+      const home = new Map(), groups = new Map(pills.map(p => [p.id, { supports: [], qualifies: [], challenges: [] }]));
+      for (const l of G.graphData().links) {
+        if (l.r !== "arg") continue;
+        const it = nid(l.source), pid = nid(l.target);
+        if (home.has(it) || !groups.has(pid)) continue;
+        home.set(it, pid); (groups.get(pid)[l.st] || groups.get(pid).qualifies).push(it);
+      }
+      pills.forEach((p, j) => {
+        const a = (j / m) * TAU - Math.PI / 2;
+        P.set(p.id, { x: Rp * Math.cos(a), y: 40, z: Rp * Math.sin(a) });
+        const g = groups.get(p.id);
+        // Support fans out beyond its pillar; qualifications hang below; challenges press inward, toward the thesis's axis.
+        const band = (ids, d, y) => ids.forEach((id, i) => {
+          const off = (i - (ids.length - 1) / 2) * (34 / d) * 1.6;
+          P.set(id, { x: d * Math.cos(a + off), y: y + (h01(id) - 0.5) * 16, z: d * Math.sin(a + off) });
+        });
+        band(g.supports, Rp + 95, 0); band(g.qualifies, Rp + 70, -70); band(g.challenges, Rp * 0.5, -55);
+      });
+      // Everything not yet tied to the thesis waits on a faint disc below.
+      for (const n of items) {
+        if (P.has(n.id)) continue;
+        const s = sectors[n.g] || sectors[0], a = s.a0 + (s.a1 - s.a0) * h01(n.id), r = Rp * (1.1 + 0.9 * h01(n.id + "r"));
+        P.set(n.id, { x: r * Math.cos(a), y: -200 + (h01(n.id + "y") - 0.5) * 16, z: r * Math.sin(a) });
+      }
+      for (const n of D.nodes) if (!P.has(n.id)) P.set(n.id, { x: 0, y: -260, z: 0 });
+      argIds = new Set(home.keys());
+      return P;
+    };
+    let argIds = new Set();
+
     // Where each domain's name floats in the fixed forms.
     const formLabel = i => {
       const s = sectors[i]; if (!s || state.form === "constellation") return null;
+      if (state.form === "argument") return null;
       if (state.form === "torus") { const rad = LP.R + LP.r + 28; return { x: rad * Math.cos(s.mid), y: 6, z: rad * Math.sin(s.mid) }; }
       if (state.form === "sphere") { const rad = LP.S + 30; return { x: rad * Math.cos(s.mid), y: 0, z: rad * Math.sin(s.mid) }; }
       if (state.form === "spiral") { const a = s.mid + LP.TW, rad = LP.Rc * 1.3; return { x: rad * Math.cos(a), y: LP.H / 2 + 26, z: rad * Math.sin(a) }; }
@@ -412,12 +479,12 @@
       if (k >= 1) { anim = null; settled(); }
     }
     // Each fixed form has a view that reads best: the torus and field from above, the sphere and spiral side-on.
-    const VIEW = { torus: 0.8, sphere: 0.3, spiral: 0.12, field: 0.75 };
+    const VIEW = { torus: 0.8, sphere: 0.3, spiral: 0.12, field: 0.75, argument: 0.45 };
     let frameTo = null;
     function frameView(ms) {
       if (!frameTo) return;
       let rb = 1; for (const p of frameTo.values()) rb = Math.max(rb, Math.hypot(p.x, p.y, p.z));
-      const e = VIEW[state.form] ?? 0.3, d = rb * 3.3, k = d / Math.hypot(1, e);
+      const e = VIEW[state.form] ?? 0.3, d = rb * (state.form === "argument" ? 2.6 : 3.3), k = d / Math.hypot(1, e);
       G.cameraPosition({ x: 0, y: e * k, z: k }, { x: 0, y: 0, z: 0 }, ms);
     }
     function settled() { placeTerritories(); layoutLinks(); }
@@ -428,14 +495,16 @@
       G.enableNodeDrag(f === "constellation");
       if (f === "constellation") {
         LP = {}; frameTo = null;
-        for (const n of D.nodes) { n.fx = n.fy = n.fz = undefined; }
+        for (const n of D.nodes) { if (n.k === "t" || n.k === "p") { n.fx = n.fy = n.fz = 0; } else { n.fx = n.fy = n.fz = undefined; } }
         if (!first) { refit = true; G.d3ReheatSimulation(); }
       } else {
-        const to = LAYOUT[f](); frameTo = to; frameView(first ? 0 : 1700);
+        const to = LAYOUT[f]();
+        frameTo = f === "argument" ? new Map([...to].filter(([id]) => argIds.has(id) || id === "thesis" || id.startsWith("p:"))) : to; frameView(first ? 0 : 1700);
         if (first || reduce) { for (const n of D.nodes) if (to.has(n.id)) setPos(n, to.get(n.id)); if (!first) settled(); }
         else anim = { t0: performance.now(), dur: 1700, to, from: new Map(D.nodes.map(n => [n.id, { x: n.x || 0, y: n.y || 0, z: n.z || 0 }])) };
       }
-      syncForm(); showGuides(); rebuildLinks(); placeTerritories();
+      G.nodeVisibility(G.nodeVisibility());
+      syncForm(); showGuides(); applyHighlight();
     }
 
     // ── links: drawn as curves whose route depends on the form ──
@@ -450,17 +519,21 @@
     const ends = l => [byId.get(nid(l.source)), byId.get(nid(l.target))];
     const crossing = l => {
       const [s, t] = ends(l);
+      if (l.r === "arg" || l.r === "pillar") return true;
       if (l.r === "concept") return ((s.k === "c" ? s : t).span || 1) > 1;
       if (l.r === "evidence") return true;
       return s.g !== t.g;
     };
-    const edgeOK = l => state.edges === "all" || l.r === "evidence" || state.hlLinks.has(l) || (state.edges === "cross") === crossing(l);
-    const endColor = n => (n.k === "i" ? nodeColor(n) : n.k === "c" ? (n.span > 1 ? T.accent : T.ink3) : T.goldMark);
+    const edgeOK = l => state.edges === "all" || l.r === "evidence" || l.r === "arg" || l.r === "pillar" || state.hlLinks.has(l) || (state.edges === "cross") === crossing(l);
+    const endColor = n => (n.k === "i" ? nodeColor(n) : n.k === "c" ? (n.span > 1 ? T.accent : T.ink3) : n.k === "t" ? T.accent : n.k === "p" ? pillarColor(n) : T.goldMark);
+    const stanceColor = st => (st === "supports" ? T.rel.agree : st === "challenges" ? T.rel.tension : T.ink3);
     const edgeAlpha = l => {
       const on = state.hlLinks.has(l), d = dark();
       if (state.sel && !on) return d ? 0.03 : 0.045;
       if (l.r === "concept") return on ? 0.7 : d ? 0.14 : 0.17;
       if (l.r === "evidence") return on ? 0.95 : 0.45;
+      if (l.r === "arg") return on ? 1 : l.st === "qualifies" ? 0.5 : 0.75;
+      if (l.r === "pillar") return on ? 0.9 : 0.5;
       if (l.r === "kin") return on ? 0.6 : (crossing(l) ? 1.5 : 1) * (d ? 0.11 : 0.12) * (0.4 + (l.w || 0.4));
       return on ? 1 : (d ? 0.6 : 0.7) * (0.55 + 0.45 * (l.w ?? 0.5));
     };
@@ -471,7 +544,9 @@
         if (!linkVisible(l) || !edgeOK(l)) continue;
         const [s, t] = ends(l); if (!s || !t) continue;
         let c0, c1;
-        if (state.ecol === "blend" && l.r !== "evidence") { c0 = endColor(s); c1 = endColor(t); }
+        if (l.r === "arg") { c0 = c1 = stanceColor(l.st); }
+        else if (l.r === "pillar") { c0 = endColor(s); c1 = T.accent; }
+        else if (state.ecol === "blend" && l.r !== "evidence") { c0 = endColor(s); c1 = endColor(t); }
         else { c0 = c1 = l.r === "concept" ? (dark() ? T.ink2 : T.ink3) : l.r === "kin" ? (dark() ? T.ink2 : T.ink3) : relColor(l.r); }
         E.push({ l, s, t, a: edgeAlpha(l), c0, c1, pts: new Float32Array(K * 3) });
       }
@@ -491,8 +566,8 @@
       if (state.flow && !reduce && P().particles !== false)
         for (const e of E) {
           if (e.l.r === "concept" || e.l.r === "kin" || (state.sel && !state.hlLinks.has(e.l))) continue;
-          const k = e.l.r === "contradicts" ? 2 : 1;
-          for (let q = 0; q < k; q++) pulses.push({ e, ph: q / k + h01(nid(e.l.source) + nid(e.l.target)), sp: e.l.r === "contradicts" ? 0.42 : e.l.r === "evidence" ? 0.16 : 0.24 });
+          const k = e.l.r === "contradicts" || e.l.st === "challenges" ? 2 : 1;
+          for (let q = 0; q < k; q++) pulses.push({ e, ph: q / k + h01(nid(e.l.source) + nid(e.l.target)), sp: e.l.r === "contradicts" || e.l.st === "challenges" ? 0.42 : e.l.r === "evidence" || e.l.r === "pillar" ? 0.16 : 0.24 });
         }
       const pp = new Float32Array(pulses.length * 3), pc = new Float32Array(pulses.length * 4);
       pulses.forEach((u, i) => { tmpC.set(u.e.c1).lerp(new THREE.Color(0xffffff), dark() ? 0.35 : 0); pc.set([tmpC.r, tmpC.g, tmpC.b, Math.min(1, u.e.a * 1.6 + 0.25)], i * 4); });
@@ -518,6 +593,8 @@
         case "spiral":
           if (plain) return m;
           return cross ? { x: m.x * 0.3, y: m.y, z: m.z * 0.3 } : { x: m.x * 1.15, y: m.y, z: m.z * 1.15 };
+        case "argument":
+          return e.l.r === "arg" ? { x: m.x, y: m.y + 18, z: m.z } : m;
         case "field":
           if (plain) return m;
           return { x: m.x, y: m.y + Math.hypot(a.x - b.x, a.z - b.z) * 0.25, z: m.z };   // arcs over the field
@@ -580,6 +657,11 @@
           guides.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: topicColor(i), transparent: true, opacity: dark() ? 0.35 : 0.5 })));
         });
         timeTicks(LP.H, LP.Rc * 0.18);
+      } else if (state.form === "argument") {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(LP.Rp, 0.5, 6, 96), new THREE.MeshBasicMaterial({ color: T.ink3, transparent: true, opacity: dark() ? 0.3 : 0.4 }));
+        ring.rotation.x = Math.PI / 2; ring.position.y = 40; guides.add(ring);
+        const disc = new THREE.Mesh(new THREE.RingGeometry(LP.Rp * 1.05, LP.Rp * 2.05, 72, 1), new THREE.MeshBasicMaterial({ color: T.ink3, transparent: true, opacity: dark() ? 0.025 : 0.04, side: THREE.DoubleSide, depthWrite: false }));
+        disc.rotation.x = -Math.PI / 2; disc.position.y = -206; guides.add(disc);
       } else if (state.form === "field") {
         const g = new THREE.GridHelper(LP.W * 2.2, 22, T.ink3, T.ink3); g.position.y = -LP.H / 2 - 6;
         g.material.transparent = true; g.material.opacity = dark() ? 0.08 : 0.12; g.material.depthWrite = false; guides.add(g);
@@ -604,12 +686,14 @@
       formBox?.querySelectorAll("[data-form]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.form === state.form)));
       if (note) note.textContent = FORM_NOTE[state.form] + (state.form === "torus" ? ` ${crossCount()} of ${relCount()} written connections cross domains; ${kinCross()} faint kinship threads do.` : "");
       const ab = $("#arrangeBy"); if (ab) ab.disabled = !themes.length || state.form !== "constellation";
+      lensCtx.form = state.form; renderLegend(D, state.color, lensCtx);
     }
     formBox?.addEventListener("click", e => { const b = e.target.closest("[data-form]"); if (b && b.dataset.form !== state.form) setForm(b.dataset.form); });
     formBox?.querySelectorAll("[data-form]").forEach(b => b.setAttribute("role", "radio"));
+    if (!D.thesis) { formBox?.querySelector('[data-form="argument"]')?.remove(); if (state.form === "argument") state.form = "constellation"; }
     addEventListener("keydown", e => {
       if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
-      const f = ["constellation", "torus", "sphere", "spiral", "field"][+e.key - 1];
+      const f = ["constellation", "torus", "sphere", "spiral", "field", "argument"][+e.key - 1];
       if (f && f !== state.form) setForm(f);
     });
     const bindSel = (id, key, after) => { const el2 = $(id); if (!el2) return; el2.value = state[key]; el2.addEventListener("change", () => { state[key] = el2.value; saveLens(); after(); }); };
@@ -630,9 +714,9 @@
     function applyHighlight() {
       for (const n of D.nodes) {
         if (!n.__core) continue;
-        const on = !state.sel || state.hl.has(n.id);
-        n.__core.material.opacity = on ? (n.k === "c" ? 0.8 : 1) : 0.06;
-        if (n.__glow) n.__glow.material.opacity = on ? (n.k === "q" ? 0.2 : 0.22) : 0.02;
+        const on = (!state.sel || state.hl.has(n.id)) && !(state.form === "argument" && n.k === "i" && !argIds.has(n.id) && !state.hl.has(n.id));
+        n.__core.material.opacity = on ? (n.k === "c" ? 0.8 : 1) : state.form === "argument" && !state.sel ? 0.16 : 0.06;
+        if (n.__glow) n.__glow.material.opacity = on ? (n.k === "q" ? 0.2 : n.k === "t" ? 0.3 : 0.22) : 0.02;
         const vis = showLabel(n);
         if (vis && !n.__label && n.k === "i") makeLabel(n, clip(n.t, 42), T.ink, 3.2, n.__r + 4);
         if (n.__label) n.__label.visible = vis;
@@ -712,7 +796,7 @@
 
     const nodeBtn = (id, extra = "") => {
       const m = byId.get(id); if (!m) return "";
-      const dot = m.k === "i" ? `<i class="dot" style="--c:${nodeColor(m)}"></i>` : m.k === "c" ? `<i class="glyph">◇</i>` : `<i class="glyph q">⬡</i>`;
+      const dot = m.k === "i" ? `<i class="dot" style="--c:${nodeColor(m)}"></i>` : m.k === "c" ? `<i class="glyph">◇</i>` : m.k === "t" ? `<i class="glyph">◉</i>` : m.k === "p" ? `<i class="glyph" style="color:${pillarColor(m)}">◆</i>` : `<i class="glyph q">⬡</i>`;
       return `<button class="nb" data-id="${esc(id)}">${dot}<span>${esc(clip(m.t, 80))}</span>${extra}</button>`;
     };
 
@@ -729,16 +813,27 @@
         if (qs.length) h += `<div class="kicker">Evidence for</div>${qs.map(a => nodeBtn(a.id)).join("")}`;
         const kin = nb.filter(a => a.l.r === "kin").sort((a, b) => (b.l.w || 0) - (a.l.w || 0));
         if (kin.length) h += `<div class="kicker">Kin by meaning</div>${kin.map(a => nodeBtn(a.id, `<em class="mono sim">${(a.l.w || 0).toFixed(2)}</em>`)).join("")}<p class="muted xs">Close in meaning, with no connection written down${kin.some(a => byId.get(a.id)?.g !== n.g) ? "; a match in another domain may be worth a look" : ""}.</p>`;
+        const args = nb.filter(a => a.l.r === "arg");
+        if (args.length) h += `<div class="kicker">Bears on the thesis</div><ul class="syn">${args.map(a => `<li style="--r:${stanceColor(a.l.st)}"><span class="rel mono">${esc(a.l.st)}</span>${nodeBtn(a.id)}${a.l.n ? `<div class="note">${esc(a.l.n)}</div>` : ""}</li>`).join("")}</ul>`;
         if (concepts.length) h += `<div class="kicker">Bridges</div><div class="tags">${concepts.map(a => `<button class="tag" data-id="${esc(a.id)}">${esc(byId.get(a.id).t)}</button>`).join(" ")}</div>`;
       } else if (n.k === "c") {
         const its = nb.map(a => byId.get(a.id)).filter(Boolean);
         h += `<div class="kicker">Bridge concept</div><h2>${esc(n.t)}</h2>
           <p class="muted">Shared by ${n.n} discoveries${n.span > 1 ? ` across <b>${n.span} topics</b>` : ""}.</p>${its.map(m => nodeBtn(m.id)).join("")}`;
+      } else if (n.k === "t") {
+        const pills = nb.filter(a => a.l.r === "pillar");
+        h += `<div class="kicker accent">Working thesis${n.ver ? ` · version ${n.ver}` : " · starting statement"}</div><h2>${esc(n.t)}</h2><p>${esc(n.s)}</p>
+          ${n.conf != null ? `<div class="meta mono"><span>confidence ${(+n.conf).toFixed(2)}</span></div>` : ""}<div class="kicker">Pillars</div>${pills.map(a => nodeBtn(a.id)).join("")}`;
+      } else if (n.k === "p") {
+        const ev = nb.filter(a => a.l.r === "arg"), order = ["supports", "qualifies", "challenges"];
+        ev.sort((a, b) => order.indexOf(a.l.st) - order.indexOf(b.l.st));
+        h += `<div class="kicker" style="color:${pillarColor(n)}">Pillar · ${esc(n.st)}</div><h2>${esc(n.t)}</h2>
+          ${ev.length ? `<ul class="syn">${ev.map(a => `<li style="--r:${stanceColor(a.l.st)}"><span class="rel mono">${esc(a.l.st)}</span>${nodeBtn(a.id)}${a.l.n ? `<div class="note">${esc(a.l.n)}</div>` : ""}</li>`).join("")}</ul>` : `<p class="muted">No evidence tied to it yet.</p>`}`;
       } else {
         h += `<div class="kicker gold">${n.st === "open" ? "Open question" : "Explored question"}${n.kind ? " · " + esc(n.kind) : ""}</div><h2>${esc(n.t)}</h2>
           ${n.s ? `<p>${esc(n.s)}</p>` : ""}${n.settles ? `<p><b>What would settle it:</b> ${esc(n.settles)}</p>` : ""}<div class="kicker">${n.ev} lead${n.ev === 1 ? "" : "s"}</div>${nb.map(a => nodeBtn(a.id)).join("")}`;
       }
-      h += `<p><a class="btn" href="${esc(n.u)}">${n.k === "i" ? "Open dossier" : n.k === "c" ? "All discoveries" : "Read the inquiry"} →</a></p>`;
+      h += `<p><a class="btn" href="${esc(n.u)}">${n.k === "i" ? "Open dossier" : n.k === "c" ? "All discoveries" : n.k === "t" || n.k === "p" ? "Read the thesis" : "Read the inquiry"} →</a></p>`;
       box.innerHTML = h; box.hidden = false; box.scrollTop = 0;
     }
 
@@ -836,6 +931,8 @@
         if (!n.__core) continue;
         if (n.k === "i") { const c = nodeColor(n); n.__core.material.color.set(c); n.__glow.material.color.set(c); resize(n); }
         else if (n.k === "c") n.__core.material.color.set(n.__bridge ? T.accent : T.ink3);
+        else if (n.k === "t") { n.__core.material.color.set(T.accent); n.__glow.material.color.set(T.accent); n.__ring.material.color.set(T.accent); }
+        else if (n.k === "p") { n.__core.material.color.set(pillarColor(n)); n.__glow.material.color.set(pillarColor(n)); }
         else { n.__core.material.color.set(T.goldMark); n.__glow.material.color.set(T.goldMark); }
         if (n.__glow) n.__glow.visible = dark();
         if (n.__label) n.__label.color = labelColor(n.__label.__role);
@@ -910,6 +1007,7 @@
     else if (mode === "nov") h = `<span class="lt">Novelty</span>` + rampBar("familiar", "unlike anything else");
     else if (mode === "ev") h = `<span class="lt">Strength of evidence</span>` + (X.STRN || []).slice().reverse().map((s, j) => `<span><i class="dot" style="--c:var(--o${3 - j})"></i>${s}</span>`).join("");
     else h = D.topics.map((t, i) => `<a href="${esc(t.u)}"${hid.has(t.id) ? ' class="off" title="Hidden in settings"' : ""}><i class="dot" style="--c:var(--t${i % 9})"></i>${esc(t.name)}</a>`).join("");
+    if (X.form === "argument") h = `<span class="lt">Evidence on a pillar</span><span><i class="kinline" style="border-top:2px solid var(--r-agree)"></i>supports</span><span><i class="kinline" style="border-top:2px solid var(--r-context)"></i>qualifies</span><span><i class="kinline" style="border-top:2px solid var(--r-tension)"></i>challenges</span><span class="lt">Discoveries</span>` + h;
     $("#legend").innerHTML = h + `<span><i class="glyph">◇</i>bridge concept</span><span><i class="glyph q">⬡</i>question</span><span><i class="kinline"></i>kinship</span>`;
   }
 

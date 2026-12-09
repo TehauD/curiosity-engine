@@ -38,9 +38,9 @@ STRENGTH_HELP = {
     "preliminary": "Early results, small samples, or judged from an abstract alone.",
     "anecdotal": "Opinion, demonstration or single observation without systematic evidence.",
 }
-NAV_MORE = {"/analysis/", "/topics/", "/reflections/", "/observatory/", "/methods/"}   # under "More" on wide screens
-NAV = [("/", "Map"), ("/today/", "Today"), ("/library/", "Library"), ("/analysis/", "Analysis"), ("/topics/", "Topics"),
-       ("/questions/", "Questions"), ("/reflections/", "Reflections"), ("/uncharted/", "Uncharted"), ("/horizon/", "Horizon"), ("/conversation/", "Conversation"), ("/observatory/", "Observatory"), ("/methods/", "Methods")]
+NAV_MORE = {"/analysis/", "/topics/", "/reflections/", "/observatory/", "/methods/", "/simulate/"}   # under "More" on wide screens
+NAV = [("/", "Map"), ("/today/", "Today"), ("/thesis/", "Thesis"), ("/library/", "Library"), ("/analysis/", "Analysis"), ("/topics/", "Topics"),
+       ("/questions/", "Questions"), ("/reflections/", "Reflections"), ("/uncharted/", "Uncharted"), ("/horizon/", "Horizon"), ("/conversation/", "Conversation"), ("/observatory/", "Observatory"), ("/simulate/", "Simulate"), ("/methods/", "Methods")]
 ICONS = {
     "search": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
     "star": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
@@ -269,6 +269,7 @@ class Site:
         self.dialogue = rj(os.path.join(data, "dialogue.json"), []) or []
         self.leaps = rj(os.path.join(data, "leaps.json"), {}) or {}
         self.trends = rj(os.path.join(data, "trends.json"), {}) or {}
+        self.thesis_d = rj(os.path.join(data, "thesis.json"), {}) or {}
         self.state = rj(os.path.join(data, "state.json"), {}) or {}
         self.runlog = rj(os.path.join(data, "runlog.json"), []) or []
         self.schedule = cron_schedule()
@@ -547,6 +548,8 @@ class Site:
         self.conversation()
         self.uncharted()
         self.horizon()
+        self.thesis_page()
+        self.simulate()
         self.analysis()
         self.observatory()
         self.runs_page()
@@ -629,13 +632,28 @@ class Site:
                           "ev": len(q["evidence"]), "u": f"/questions/#{q['id']}", "kind": QKIND.get(q.get("kind"), ""), "settles": q.get("settles", ""),
                           "s": clip((q.get("answer") or {}).get("text", "") or q.get("why", ""), 320)})
             links += [{"source": i, "target": q["id"], "r": "evidence"} for i in q["evidence"] if i in keep]
+        # The working thesis as an argument: the thesis, the pillars it rests on, and each discovery's stance on a pillar.
+        tname, tv, _ = self.thesis_now()
+        thesis = None
+        if tv:
+            nodes.append({"id": "thesis", "k": "t", "t": tname, "s": tv["statement"], "conf": tv.get("confidence"), "ver": tv.get("version", 0),
+                          "d": tv.get("date") or (items[-1]["date"] if items else ""), "u": "/thesis/"})
+            for p in tv.get("pillars") or []:
+                pid = "p:" + p["id"]
+                nodes.append({"id": pid, "k": "p", "t": p["text"], "st": p.get("status", "new"), "n": len(p.get("evidence") or []),
+                              "d": tv.get("date") or "", "u": f"/thesis/#{p['id']}"})
+                links.append({"source": pid, "target": "thesis", "r": "pillar"})
+                for e in p.get("evidence") or []:
+                    if e["id"] in keep:
+                        links.append({"source": e["id"], "target": pid, "r": "arg", "st": e["stance"], "n": e.get("claim", "")})
+            thesis = {"name": tname, "version": tv.get("version", 0)}
         today = self.digests[0] if self.digests else None
         themes = [{"id": c["id"], "label": c["label"], "size": c["size"], "concepts": c.get("concepts", [])[:4], "u": f"/clusters/{c['id']}/",
                    "topics": c.get("topics", {}), "cohesion": c.get("cohesion"),
                    "new": sum(1 for i in c.get("items", []) if i in self.items and self.items[i]["date"] >= (self.by_date[0]["date"] if self.by_date else "") )}
                   for c in self.clusters]
         return {
-            "themes": themes, "insights": self.insights(keep), "persona": self.persona_state(),
+            "themes": themes, "insights": self.insights(keep), "persona": self.persona_state(), "thesis": thesis,
             "topics": [{"id": t["id"], "name": t["name"], "u": f"/topics/{t['id']}/"} for t in self.topics],
             "relations": {k: {"label": v[0], "fam": v[1], "dash": v[2], "meaning": v[3]} for k, v in RELATIONS.items()},
             "nodes": nodes, "links": links, "stats": self.counts(),
@@ -749,6 +767,140 @@ class Site:
         more = f'<p class="small"><a href="{E(write)}" target="_blank" rel="noopener">Write to {E(name)} without waiting for a question →</a></p>' if write else ""
         self.page("conversation/index.html", f"Talking with {name}", f'<div class="wrap">{head}{cur}<div class="dialogue">{turns}</div>{more}</div>',
                   desc=f"{name}'s questions for the person it searches for, and their replies.", active="/conversation/")
+
+    # ── fitness versus truth: a playable model ─────────────────
+    def simulate(self):
+        body = """<div class="wrap sim">
+<section class="pagehead"><div class="kicker accent">A playable model</div><h1>Fitness versus truth</h1>
+<p class="lede">Two kinds of creature forage in the same world. One sees <b>how much</b> of a resource each patch holds. The other sees only <b>how good</b> each patch would be for it. Both have the same few colours to see with. Change the world and watch which one evolution keeps.</p></section>
+
+<div class="simgrid">
+<section class="panel pad simctl" aria-label="Settings">
+  <label>What the creature needs <output id="o-shape"></output><input type="range" id="shape" min="0" max="1" step="0.05" value="0.7"></label>
+  <p class="muted xs">Left: more is always better. Right: there is a sweet spot, and too much is as bad as too little (like water, salt or heat).</p>
+  <label>Where the sweet spot is <output id="o-peak"></output><input type="range" id="peak" min="0.2" max="0.8" step="0.05" value="0.5"></label>
+  <label>Colours each creature can see <output id="o-cats"></output><input type="range" id="cats" min="2" max="8" step="1" value="3"></label>
+  <label>Patches to choose between <output id="o-k"></output><input type="range" id="k" min="2" max="5" step="1" value="3"></label>
+  <div class="simbtns"><button class="btn" id="run">▶ Evolve</button><button class="btn ghost" id="reset">Reset</button><button class="btn ghost" id="step">One encounter</button></div>
+  <p class="simverdict" id="verdict" aria-live="polite"></p>
+</section>
+
+<section class="panel pad">
+  <h2 class="h3">The world, and how each creature sees it</h2>
+  <canvas id="cv-world" height="230" aria-label="Payoff curve with the two creatures' perception strips"></canvas>
+  <p class="muted xs">The curve is how much a patch is worth to the creature at each amount of resource. The strips are what each creature sees: the truth-seer's colours step up with the amount; the interface's colours step up with the payoff, so amounts that pay the same look the same, even when they are very different amounts.</p>
+</section>
+
+<section class="panel pad">
+  <h2 class="h3">One encounter</h2>
+  <div id="encounter" class="encounter"></div>
+</section>
+
+<section class="panel pad">
+  <h2 class="h3">Who survives</h2>
+  <canvas id="cv-pop" height="220" aria-label="Share of each creature in the population over generations"></canvas>
+  <p class="muted xs">Each generation, every creature forages many times; each type's share grows in proportion to the food it found (replicator dynamics). Both start at half.</p>
+</section>
+
+<section class="panel pad simwide">
+  <h2 class="h3">Across every world</h2>
+  <canvas id="cv-sweep" height="260" aria-label="Which creature wins for each combination of need shape and number of colours"></canvas>
+  <p class="muted xs">Each cell compares the food each creature finds on average, for one shape of need (across) and one number of colours (up). Blue: seeing the truth pays more. Orange: seeing payoff pays more. Grey: no difference. The outlined cell is your current setting.</p>
+</section>
+</div>
+
+<section class="prose sim-notes">
+<h2>What this shows, and what it doesn't</h2>
+<p>This is a small version of the evolutionary games behind Donald Hoffman's <i>interface theory of perception</i> (Mark, Marion and Hoffman 2010; Prakash and colleagues' "fitness beats truth" theorem, 2021). When what a creature needs rises steadily with the amount of a resource, seeing the amount and seeing the payoff come to the same thing, and the two tie. When the need has a sweet spot, the creature that sees payoff wins, often by a lot, because the truth-seer cannot tell a dangerous excess from a good amount without more colours.</p>
+<p>The model is a sketch, and the argument about it is real. "Truth" here means colours that keep the order of one quantity; critics point out that real perception tracks many structures at once, that a payoff-tuned view still carries information about the world, and that the theorem's conclusion depends on how "truth" and "perception" are defined. What it makes vivid is the core claim of the <a href="/thesis/">working thesis</a>: a mind built by selection is an instrument for its owner's needs, not a window.</p>
+</section></div>"""
+        self.page("simulate/index.html", "Fitness versus truth", body, desc="A playable evolutionary model: does perception tuned to fitness beat perception tuned to truth?",
+                  active="/simulate/", scripts='<script src="/assets/simulate.js" defer></script>')
+
+    # ── the working thesis ─────────────────────────────────────
+    def thesis_seed(self):
+        t = self.params.get("thesis")
+        if not t:
+            try:
+                import yaml
+                t = yaml.safe_load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config", "seeds.yaml"))).get("thesis")
+            except Exception:
+                t = None
+        return t or {}
+
+    def thesis_now(self):
+        """(name, current version, all versions). Version 0 is the owner's starting statement."""
+        seed, vs = self.thesis_seed(), self.thesis_d.get("versions") or []
+        name = self.thesis_d.get("name") or seed.get("name") or "The working thesis"
+        if vs:
+            return name, vs[-1], vs
+        if not seed.get("statement"):
+            return name, None, []
+        return name, {"version": 0, "statement": seed["statement"], "confidence": None, "changed": "",
+                      "pillars": [{"id": f"p{i + 1}", "text": p, "status": "new", "evidence": []} for i, p in enumerate(seed.get("pillars") or [])],
+                      "would_change": [], "next": []}, []
+
+    STANCE = {"supports": ("supports", "stance-for", "↑"), "qualifies": ("qualifies", "stance-q", "≈"), "challenges": ("challenges", "stance-against", "↓")}
+    PSTATUS = {"holding": "holding", "contested": "contested", "weak": "weak", "new": "new"}
+
+    def thesis_page(self):
+        name, v, vs = self.thesis_now()
+        who = self.persona_name()
+        if not v:
+            return
+        conf = v.get("confidence")
+        head = (f'<section class="pagehead"><div class="kicker accent">Working thesis'
+                + (f' · version {v["version"]} · revised {tm(v["date"])}' if v.get("version") else " · starting statement")
+                + f'</div><h1>{E(name)}</h1><p class="thesis-st">{E(v["statement"])}</p>'
+                + (f'<div class="tconf"><span>{E(who)}\'s confidence</span><b style="--w:{conf * 100:.0f}%"></b><em class="mono">{conf:.2f}</em></div>'
+                   f'<p class="muted small">How well the evidence {E(who)} has read supports the whole statement. Broad ideas like this deserve modest numbers; watch it move as evidence comes in.</p>' if conf is not None else "")
+                + '<p class="actions"><a class="btn" href="/?form=argument">See it as an argument on the map</a><a class="btn ghost" href="/simulate/">Play the fitness-vs-truth model</a></p></section>')
+        if not v.get("version"):
+            head += f'<div class="panel pad"><p>This is the starting statement. {E(who)} revises it after its next reflection, or within a week: it will tie each pillar to the discoveries that support, qualify or challenge it, and say what would change its mind.</p></div>'
+        changed = self.voice(v["changed"], "What changed:") if v.get("changed") else ""
+        def ev_row(e):
+            it = self.items.get(e["id"])
+            if not it:
+                return ""
+            lab, cls, mark = self.STANCE.get(e["stance"], ("", "", "·"))
+            return (f'<li class="tev {cls}"><span class="tmk" title="{lab}">{mark}</span><div><span class="tag {cls}">{lab}</span> '
+                    f'<a href="{self.url(it)}">{E(it["title"])}</a> {self.chip(it["topic"])}'
+                    + (f'<p class="tclaim">{E(e["claim"])}</p>' if e.get("claim") else "")
+                    + (f'<p class="muted small">{E(e["note"])}</p>' if e.get("note") else "") + "</div></li>")
+        pillars = ""
+        for i, p in enumerate(v.get("pillars") or []):
+            ev = sorted(p.get("evidence") or [], key=lambda e: ["supports", "qualifies", "challenges"].index(e["stance"]) if e["stance"] in self.STANCE else 3)
+            cnt = Counter(e["stance"] for e in ev)
+            tally = " · ".join(f'{cnt[s]} {s}' for s in ("supports", "qualifies", "challenges") if cnt.get(s))
+            pillars += (f'<article class="panel pad pillar" id="{E(p["id"])}"><div class="kicker">Pillar {i + 1} <span class="tag pst-{E(p.get("status", "new"))}">{E(p.get("status", "new"))}</span>'
+                        f'{f" <span class=muted>{tally}</span>" if tally else ""}</div><h3>{E(p["text"])}</h3>'
+                        + (f'<ul class="tevs">{"".join(ev_row(e) for e in ev)}</ul>' if ev else '<p class="muted small">No evidence tied to it yet.</p>')
+                        + f'<p class="links mono small"><a href="/?form=argument&amp;focus=p:{E(p["id"])}">On the map →</a></p></article>')
+        lists = ""
+        if v.get("would_change"):
+            lists += f'<section><h2>What would change {E(who)}\'s mind</h2><ul>{"".join(f"<li>{E(x)}</li>" for x in v["would_change"])}</ul></section>'
+        if v.get("next"):
+            lists += f'<section><h2>Looking for next</h2><ul>{"".join(f"<li>{E(x)}</li>" for x in v["next"])}</ul></section>'
+        hist = ""
+        if vs:
+            rows = ""
+            for h in reversed(vs[:-1]):
+                hc = h.get("confidence")
+                conf_txt = f" · confidence {hc:.2f}" if hc is not None else ""
+                plist = "".join(f'<li>{E(p["text"])} <span class="muted">({E(p.get("status", "new"))})</span></li>' for p in h["pillars"])
+                rows += (f'<details class="tver"><summary><b>Version {h["version"]}</b> <span class="muted">{tm(h["date"])}{conf_txt}</span></summary>'
+                         f'<p>{E(h["statement"])}</p>' + (f'<p class="muted small">{E(h["changed"])}</p>' if h.get("changed") else "")
+                         + f'<ol class="small">{plist}</ol></details>')
+            seed = self.thesis_seed()
+            if seed.get("statement"):
+                rows += (f'<details class="tver"><summary><b>Starting statement</b> <span class="muted">from the owner</span></summary><p>{E(seed["statement"])}</p>'
+                         f'<ol class="small">{"".join(f"<li>{E(x)}</li>" for x in seed.get("pillars") or [])}</ol></details>')
+            hist = f'<section><h2>How the idea has changed</h2><p class="muted small">Every version is kept. The oldest is the owner\'s starting statement; each later one is {E(who)}\'s revision.</p>{rows}</section>'
+        method = (f'<section class="muted small"><h2>How this works</h2><p>At each reflection, and at least weekly, {E(who)} reads the discoveries closest in meaning to the thesis '
+                  f'and its pillars, the questions it is chasing, and what the owner has said, then rewrites the thesis in one model call. It may only cite discoveries it was shown, '
+                  f'and it is asked to record challenges, not only support. The confidence is its own judgement, not a statistic.</p></section>')
+        body = f'<div class="wrap thesis">{head}{changed}<h2>The pillars it rests on</h2><div class="pillars">{pillars}</div>{lists}{hist}{method}</div>'
+        self.page("thesis/index.html", name, body, desc="The working thesis, the evidence for and against each of its pillars, and how it has changed.", active="/thesis/")
 
     def uncharted(self):
         name = self.persona_name()
@@ -957,6 +1109,7 @@ class Site:
       <button data-form="sphere" title="Hologram sphere (3)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="8.5" ry="3"/><circle cx="12" cy="12" r="1.6"/></svg><span>Sphere</span></button>
       <button data-form="spiral" title="Time spiral (4)"><svg viewBox="0 0 24 24"><path d="M5 20c6 0 14-1 14-3.5S5 14 5 11.5 19 9 19 6.5 11 3 6 3"/></svg><span>Time</span></button>
       <button data-form="field" title="Field of meaning (5)"><svg viewBox="0 0 24 24"><path d="M3 17l5-3 4 2 5-4 4 2M3 12l5-3 4 2 5-4 4 2"/></svg><span>Meaning</span></button>
+      <button data-form="argument" title="The working thesis as an argument (6)"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2"/><path d="M12 6.5v3M12 9.5 5 14M12 9.5l7 4.5M12 9.5V14"/><circle cx="5" cy="15.5" r="1.6"/><circle cx="12" cy="15.5" r="1.6"/><circle cx="19" cy="15.5" r="1.6"/><path d="M3 20.5l2-3.4M7 20.5l-2-3.4M12 17.1v3.4M17 20.5l2-3.4"/></svg><span>Argument</span></button>
     </div>
     <p class="formnote" id="formNote"></p>
     <label>Colour <select id="colorBy"><option value="topic">topic</option><option value="theme">theme</option><option value="age">age</option><option value="value">value</option><option value="nov">novelty</option><option value="ev">evidence</option></select></label>
@@ -2150,6 +2303,8 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <section id="analysis"><h2>Analysis methods</h2><ul class="plain">
 <li><b>Atlas.</b> A 2D layout of the embeddings: PCA initialisation, then k-nearest-neighbour attraction (k=8) with negative-sampling repulsion; warm-started each run so positions are stable; if a warm start drifts into a near-line that keeps fewer true neighbours than plain PCA, it is rebuilt from scratch.</li>
 <li><b>Map forms.</b> The home map can take five shapes built from the same data. Constellation is a force layout. Torus puts each domain in a slice of a ring (time around the slice, theme around the tube). Sphere puts discoveries on a surface (domain as longitude, time as latitude) and each concept or question at the mean of the unit vectors of what it connects, so one joining distant domains sits deeper. Time spiral stacks discoveries by the order they arrived. Meaning uses the atlas, with height for time. These shapes are ways to read the data, not claims about the world. Faint <i>kinship</i> threads join each discovery to its two closest neighbours by embedding similarity (cosine ≥ 0.4) where no relation was written down.</li>
+<li><b>Working thesis.</b> One idea the engine keeps revising (the <a href="/thesis/">Thesis</a> page). After each reflection, and at least weekly, one model call reads the 50 discoveries closest in meaning to the thesis and its pillars (embedding similarity), everything it already cites, the pinned questions and the owner's messages, and rewrites the statement, its pillars, each piece of evidence's stance (supports, qualifies, challenges) and what would change its mind. Only discoveries it was shown may be cited; every version is kept. The map's <i>Argument</i> form draws it.</li>
+<li><b>Fitness versus truth.</b> The <a href="/simulate/">Simulate</a> page runs a small evolutionary game in the browser: two perceptual strategies with the same number of categories, one binning the resource quantity and one binning its payoff, compete under replicator dynamics.</li>
 <li><b>Themes.</b> Spherical k-means on normalised embeddings, k = √(n/2) clamped to 2–24, warm-started from the previous run's most central members. Named with class-based TF-IDF over concepts.</li>
 <li><b>Network.</b> Undirected graph of named relationships. PageRank (damping 0.85), betweenness (Brandes; sampled from 400 sources above 400 nodes), local clustering coefficient, connected components.</li>
 <li><b>Neighbours.</b> Top-8 cosine neighbours per discovery, shown on each dossier.</li>
