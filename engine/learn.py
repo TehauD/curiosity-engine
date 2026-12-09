@@ -337,6 +337,38 @@ class Learner:
                 sims[r, s + r] = -9
             nbr[s : s + 1000] = np.argpartition(-sims, kk, axis=1)[:, :kk]
         rng = np.random.default_rng(seed)
+        src = np.repeat(np.arange(n), kk)
+        dst = nbr.reshape(-1)
+        Vc = V - V.mean(0)
+        _, _, vt = np.linalg.svd(Vc, full_matrices=False)
+        P_pca = Vc @ vt[:2].T
+
+        def relax(P, mobility):
+            for t in range(iters):
+                lr = 0.05 * (1 - t / iters) + 0.005
+                F = np.zeros_like(P)
+                d = P[dst] - P[src]
+                np.add.at(F, src, d * 0.5)                     # pull toward neighbours
+                neg = rng.integers(0, n, size=(n, 8))          # push from random others
+                dn = P[:, None, :] - P[neg]
+                dist2 = (dn ** 2).sum(-1, keepdims=True) + 1e-3
+                F += (dn * (0.01 / dist2)).sum(1)
+                P += lr * mobility * np.clip(F, -0.2, 0.2)
+            return P
+
+        def kept(P):
+            """Share of each point's true nearest neighbours that are also nearest on the map."""
+            idx = rng.choice(n, size=min(n, 400), replace=False)
+            D = ((P[idx, None] - P[None]) ** 2).sum(-1)
+            D[np.arange(len(idx)), idx] = 1e9
+            near = np.argpartition(D, kk, axis=1)[:, :kk]
+            return float(np.mean([len(set(near[r]) & set(nbr[i])) / kk for r, i in enumerate(idx)]))
+
+        def flat(P):
+            s = P.std(0)
+            return s.min() / (s.max() or 1) < 0.3
+
+        cold = lambda: relax(P_pca / (np.abs(P_pca).max() or 1), np.ones((n, 1)))
         if old:
             P = np.zeros((n, 2))
             known = np.array([i in old for i in ids])
@@ -346,27 +378,14 @@ class Learner:
             for j in np.where(~known)[0]:  # newcomers start beside their known neighbours
                 kn = [m for m in nbr[j] if known[m]]
                 P[j] = P[kn].mean(0) + rng.normal(0, 0.02, 2) if kn else rng.normal(0, 0.3, 2)
-            mobility = np.where(known, 0.15, 1.0)[:, None]
+            P = relax(P, np.where(known, 0.15, 1.0)[:, None])
+            # Warm starts keep the map stable between runs, but they can drift into a near-line that
+            # keeps fewer true neighbours than plain PCA; when that happens, start again from scratch.
+            if flat(P) or kept(P) < kept(P_pca):
+                print("atlas: warm layout degraded; rebuilding from scratch")
+                P = cold()
         else:
-            Vc = V - V.mean(0)
-            _, _, vt = np.linalg.svd(Vc, full_matrices=False)
-            P = Vc @ vt[:2].T
-            P = P / (np.abs(P).max() or 1)
-            mobility = np.ones((n, 1))
-        src = np.repeat(np.arange(n), kk)
-        dst = nbr.reshape(-1)
-        for t in range(iters):
-            lr = 0.05 * (1 - t / iters) + 0.005
-            F = np.zeros_like(P)
-            d = P[dst] - P[src]
-            np.add.at(F, src, d * 0.5)                     # pull toward neighbours
-            neg = rng.integers(0, n, size=(n, 5))          # push from random others
-            dn = P[:, None, :] - P[neg]
-            dist2 = (dn ** 2).sum(-1, keepdims=True) + 1e-3
-            F += (dn * (0.004 / dist2)).sum(1)
-            P += lr * mobility * np.clip(F, -0.2, 0.2)
-        P -= P.mean(0)
-        P /= np.percentile(np.abs(P), 99) or 1
+            P = cold()
         write_json(self._p("atlas.json"), {"model": model, "updated": iso(),
                                            "pos": {i: [round(float(x), 4), round(float(y), 4)] for i, (x, y) in zip(ids, P)}})
 

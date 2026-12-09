@@ -598,10 +598,21 @@ class Site:
                           "cl": next((i for i, c in enumerate(self.clusters) if c["id"] == cl), -1),
                           "v": self.values.get(it["id"]), "nov": it.get("novelty"),
                           "tp": it["topic"], "d": it["date"], "deg": deg, "s": clip(it["summary"], 320), "w": clip(it.get("why_it_matters", ""), 220),
-                          "src": it["source"], "u": self.url(it), "ev": (it.get("evidence") or {}).get("strength"), "au": self.authors(it, 2)})
+                          "src": it["source"], "u": self.url(it), "ev": (it.get("evidence") or {}).get("strength"), "au": self.authors(it, 2),
+                          **({"a": self.atlas_pos[it["id"]]} if it["id"] in self.atlas_pos else {})})
             for l in it.get("links", []):
                 if not l.get("back") and l["id"] in keep:
                     links.append({"source": l["id"], "target": it["id"], "r": l["relation"], "w": l.get("score", 0.5), "n": l.get("note", "")})
+        # Kinship: each discovery's two closest neighbours in meaning (embedding cosine), where no relation was
+        # written down. Faint threads: resemblance the engine measured but hasn't explained.
+        said = {frozenset((l["source"], l["target"])) for l in links}
+        kin = set()
+        for it in items:
+            for j, sim in [x for x in (self.A.get("neighbours") or {}).get(it["id"], []) if x[0] in keep][:2]:
+                pair = frozenset((it["id"], j))
+                if sim >= 0.4 and pair not in said and pair not in kin:
+                    kin.add(pair)
+                    links.append({"source": j, "target": it["id"], "r": "kin", "w": round(sim, 3)})
         for c, its in self.concepts.items():
             its = [it for it in its if it["id"] in keep]
             if len(its) < 2:
@@ -939,8 +950,23 @@ class Site:
     <div class="timeline"><button id="play" title="Replay how the map grew">▶ Replay</button><input id="time" type="range" min="0" max="0" value="0" aria-label="Timeline"><span id="timeLabel"></span></div>
   </div>
   <div class="maplegend glass">
-    <div class="lens"><label>Colour <select id="colorBy"><option value="topic">topic</option><option value="theme">theme</option><option value="age">age</option><option value="value">value</option><option value="ev">evidence</option></select></label>
-    <label>Arrange <select id="arrangeBy"><option value="topic">by topic</option><option value="theme">by theme</option></select></label></div>
+    <div class="lens">
+    <div class="forms" id="formBy" role="radiogroup" aria-label="Shape of the map">
+      <button data-form="constellation" title="Constellation (1)"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2"/><circle cx="17" cy="6" r="2"/><circle cx="12" cy="17" r="2"/><path d="M6 7l11-1M6 7l6 10M17 6l-5 11"/></svg><span>Constellation</span></button>
+      <button data-form="torus" title="Torus (2)"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="5.5"/><ellipse cx="12" cy="11.4" rx="3.4" ry="1.6"/></svg><span>Torus</span></button>
+      <button data-form="sphere" title="Hologram sphere (3)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="8.5" ry="3"/><circle cx="12" cy="12" r="1.6"/></svg><span>Sphere</span></button>
+      <button data-form="spiral" title="Time spiral (4)"><svg viewBox="0 0 24 24"><path d="M5 20c6 0 14-1 14-3.5S5 14 5 11.5 19 9 19 6.5 11 3 6 3"/></svg><span>Time</span></button>
+      <button data-form="field" title="Field of meaning (5)"><svg viewBox="0 0 24 24"><path d="M3 17l5-3 4 2 5-4 4 2M3 12l5-3 4 2 5-4 4 2"/></svg><span>Meaning</span></button>
+    </div>
+    <p class="formnote" id="formNote"></p>
+    <label>Colour <select id="colorBy"><option value="topic">topic</option><option value="theme">theme</option><option value="age">age</option><option value="value">value</option><option value="nov">novelty</option><option value="ev">evidence</option></select></label>
+    <details class="lmore"><summary>Links, size, motion</summary>
+    <label>Size <select id="sizeBy"><option value="deg">connections</option><option value="value">value</option><option value="nov">novelty</option><option value="same">equal</option></select></label>
+    <label>Links <select id="edgesBy"><option value="all">all</option><option value="cross">between domains</option><option value="within">within a domain</option></select></label>
+    <label>Link colour <select id="ecolBy"><option value="rel">by relation</option><option value="blend">blend of both ends</option></select></label>
+    <label>Arrange <select id="arrangeBy"><option value="topic">by topic</option><option value="theme">by theme</option></select></label>
+    <div class="lchecks"><label><input type="checkbox" id="flowOn"> flow</label><label><input type="checkbox" id="surfOn"> guides</label><label><input type="checkbox" id="kinOn"> kinship</label></div>
+    </details></div>
     <div id="legend"></div>
   </div>
 </div>
@@ -2122,7 +2148,8 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <p><b>Search policy.</b> Queries are chosen by linear Thompson sampling over query features (a fixed 24-dimensional random projection of the query embedding, topic, origin, local corpus density, log tries), ridge prior 1, posterior scale {E(str((self.params.get('learning') or {}).get('exploration', 0.35)))}. Each run the fast model proposes up to two variants per topic (topics below 12 live queries); arms confidently worse than their topic's best (mean + 2 sd below, after 4 tries) are retired. A decision's reward is the soft-or of its discoveries' rewards, each blended from a calibrated proxy (triage score, novelty, early links; linear fit on mature items) to its settled value over the maturity window, plus an intrinsic bonus × {E(str((self.params.get('learning') or {}).get('intrinsic_weight', 0.25)))}: half count-style (1 − density of the queried region), half learning progress (fall in the reward model's absolute error per topic). Every choice logs its Thompson probability (300 posterior samples); alternative policies are scored prequentially with self-normalised importance sampling (weights clipped at 20) and 200-sample bootstrap intervals. Feed items (arXiv categories) are outside the policy and earn it nothing.</p>
 <p><b>Cost controls.</b> Before triage every candidate is embedded once and dropped if its cosine similarity to an existing discovery is at least {E(str(self.cfg_budget().get('dup_corpus', 0.93)))} or to another candidate in the run at least {E(str(self.cfg_budget().get('dup_batch', 0.95)))}. Hacker News and Wikipedia are searched for a topic only when a Thompson sample from its Beta(1 + hits, 1 + misses) belief (a hit is a search that yields a candidate passing triage; evidence decays ×{E(str(self.cfg_budget().get('source_gate_decay', 0.97)))} per run) is at least {E(str(self.cfg_budget().get('source_gate_min', 0.2)))}, or otherwise with probability {E(str(self.cfg_budget().get('source_gate_floor', 0.12)))}; arXiv is always searched. Links are judged three new discoveries per call. Full runs, after arXiv's daily announcement, also read the arXiv category feeds; light runs only search.</p></section>
 <section id="analysis"><h2>Analysis methods</h2><ul class="plain">
-<li><b>Atlas.</b> A 2D layout of the embeddings: PCA initialisation, then k-nearest-neighbour attraction (k=8) with negative-sampling repulsion; warm-started each run so positions are stable.</li>
+<li><b>Atlas.</b> A 2D layout of the embeddings: PCA initialisation, then k-nearest-neighbour attraction (k=8) with negative-sampling repulsion; warm-started each run so positions are stable; if a warm start drifts into a near-line that keeps fewer true neighbours than plain PCA, it is rebuilt from scratch.</li>
+<li><b>Map forms.</b> The home map can take five shapes built from the same data. Constellation is a force layout. Torus puts each domain in a slice of a ring (time around the slice, theme around the tube). Sphere puts discoveries on a surface (domain as longitude, time as latitude) and each concept or question at the mean of the unit vectors of what it connects, so one joining distant domains sits deeper. Time spiral stacks discoveries by the order they arrived. Meaning uses the atlas, with height for time. These shapes are ways to read the data, not claims about the world. Faint <i>kinship</i> threads join each discovery to its two closest neighbours by embedding similarity (cosine ≥ 0.4) where no relation was written down.</li>
 <li><b>Themes.</b> Spherical k-means on normalised embeddings, k = √(n/2) clamped to 2–24, warm-started from the previous run's most central members. Named with class-based TF-IDF over concepts.</li>
 <li><b>Network.</b> Undirected graph of named relationships. PageRank (damping 0.85), betweenness (Brandes; sampled from 400 sources above 400 nodes), local clustering coefficient, connected components.</li>
 <li><b>Neighbours.</b> Top-8 cosine neighbours per discovery, shown on each dossier.</li>

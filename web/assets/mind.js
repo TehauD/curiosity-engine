@@ -52,9 +52,14 @@
     const saved = (() => { try { return JSON.parse(localStorage.getItem("ce:mapLens")) || {}; } catch { return {}; } })();
     const themes = D.themes || [];
     const state = { hidden: hiddenTopics(), sel: null, hl: new Set(), hlLinks: new Set(), rel: new Set(Object.keys(D.relations)),
-      layers: { c: true, q: true, t: saved.t ?? saved.arrange === "theme" }, upto: items.length,
-      color: saved.color || "topic", arrange: themes.length ? saved.arrange || "topic" : "topic" };
-    const saveLens = () => { try { localStorage.setItem("ce:mapLens", JSON.stringify({ color: state.color, arrange: state.arrange, t: state.layers.t })); } catch {} };
+      layers: { c: true, q: true, t: saved.t ?? saved.arrange === "theme", k: saved.k ?? true }, upto: items.length,
+      color: saved.color || "topic", arrange: themes.length ? saved.arrange || "topic" : "topic",
+      form: saved.form || "constellation", size: saved.size || "deg", edges: saved.edges || "all", ecol: saved.ecol || "rel",
+      flow: saved.flow ?? true, surf: saved.surf ?? true };
+    const urlForm = new URLSearchParams(location.search).get("form");
+    if (["constellation", "torus", "sphere", "spiral", "field"].includes(urlForm)) state.form = urlForm;
+    const saveLens = () => { try { localStorage.setItem("ce:mapLens", JSON.stringify({ color: state.color, arrange: state.arrange, t: state.layers.t, k: state.layers.k,
+      form: state.form, size: state.size, edges: state.edges, ecol: state.ecol, flow: state.flow, surf: state.surf })); } catch {} };
 
     // Colour encodings. Ramps use the sequential scale from its third step up, so the faintest marks still read
     // against the map; "most" is always the most prominent step in either theme.
@@ -62,6 +67,7 @@
     const themeColor = i => T.topics[i % 8];
     const t0 = Date.parse(items[0]?.d || 0), t1 = Date.parse(items.at(-1)?.d || 0), span = Math.max(1, t1 - t0);
     const vmax = Math.max(1e-6, ...items.map(n => n.v || 0));
+    const nmax = Math.max(1e-6, ...items.map(n => n.nov || 0));
     const ramp = x => T.seq[2 + Math.round(Math.max(0, Math.min(1, x)) * 5)];
     const nodeColor = n => {
       if (n.k !== "i") return topicColor(n.g);
@@ -69,10 +75,14 @@
         case "theme": return n.cl >= 0 ? themeColor(n.cl) : T.ink3;
         case "age": return ramp((Date.parse(n.d) - t0) / span);
         case "value": return ramp((n.v || 0) / vmax);
+        case "nov": return n.nov == null ? T.ink3 : ramp(n.nov / nmax);
         case "ev": { const k = STRN.indexOf(n.ev); return k < 0 ? T.ink3 : T.ord[k]; }
         default: return topicColor(n.g);
       }
     };
+    // Node size: what makes a discovery stand out.
+    const nodeR = n => (state.size === "value" ? 2.2 + 6 * (n.v || 0) / vmax : state.size === "nov" ? 2.2 + 6 * (n.nov || 0) / nmax
+      : state.size === "same" ? 3.2 : 2.2 + Math.sqrt(n.deg) * 1.4) * (+P().nodeScale || 1);
     const lensCtx = { themes, themeColor: i => themeColor(i), t0: items[0]?.d, t1: items.at(-1)?.d, STRN };
 
     renderToday(D);
@@ -120,7 +130,7 @@
     function makeNode(n) {
       const grp = new THREE.Group(); n.__grp = grp;
       if (n.k === "i") {
-        const r = (2.2 + Math.sqrt(n.deg) * 1.4) * (+P().nodeScale || 1), color = new THREE.Color(nodeColor(n));
+        const r = nodeR(n), color = new THREE.Color(nodeColor(n));
         const core = new THREE.Mesh(sphereGeo, new THREE.MeshBasicMaterial({ color, transparent: true }));
         core.scale.setScalar(r);
         n.__glow = glowSprite(color, r * 4.2, 0.22); n.__core = core; n.__r = r; n.__fresh = fresh(n); n.__phase = Math.random() * 6;
@@ -147,18 +157,9 @@
     const linkVisible = l => {
       const s = byId.get(nid(l.source)), t = byId.get(nid(l.target));
       if (!s || !t || !nodeVisible(s) || !nodeVisible(t)) return false;
+      if (l.r === "kin") return state.layers.k;
       return !(l.r in D.relations) || state.rel.has(l.r);
     };
-    const isRel = l => l.r in D.relations;
-    const linkColor = l => {
-      const on = state.hlLinks.has(l);
-      const d = dark();
-      if (state.sel && !on) return rgba(T.ink3, d ? 0.05 : 0.08);
-      if (l.r === "concept") return rgba(d ? T.ink2 : T.ink3, on ? 0.6 : d ? 0.1 : 0.14);
-      if (l.r === "evidence") return rgba(T.rel.evidence, on ? 0.9 : 0.4);
-      return rgba(relColor(l.r), on ? 1 : d ? 0.55 : 0.7);
-    };
-    const particles = l => (reduce || !P().particles ? 0 : (state.sel && !state.hlLinks.has(l) ? 0 : ITEM_PARTICLES[l.r] ?? 0));
 
     const G = ForceGraph3D({ controlType: "orbit" })(el)
       .backgroundColor(T.mapbg)
@@ -168,14 +169,7 @@
       .nodeThreeObject(makeNode)
       .nodeLabel(n => `<div class="tt"><span class="mono">${n.k === "i" ? esc(D.topics[n.g]?.name || "discovery") + (themes[n.cl] ? " · " + esc(clip(themes[n.cl].label, 40)) : "") : n.k === "c" ? "bridge concept" : "question"}</span><b>${esc(clip(n.t, 90))}</b></div>`)
       .nodeVisibility(nodeVisible)
-      .linkVisibility(linkVisible)
-      .linkColor(linkColor)
-      .linkWidth(l => (isRel(l) ? (state.hlLinks.has(l) ? 1.8 : 0.45 + (l.w || 0.4) * 0.8) : state.hlLinks.has(l) ? 0.5 : 0))
-      .linkCurvature(l => (l.r === "analogy" ? 0.35 : 0))
-      .linkDirectionalParticles(particles)
-      .linkDirectionalParticleSpeed(l => (l.r === "contradicts" ? 0.013 : 0.005))
-      .linkDirectionalParticleWidth(l => (state.hlLinks.has(l) ? 2.4 : 1.4))
-      .linkDirectionalParticleColor(l => relColor(l.r))
+      .linkVisibility(() => false)   // links are drawn by the map itself (see "links" below), in every form
       .onNodeHover(n => (el.style.cursor = n ? "pointer" : "grab"))
       .onNodeClick(n => focus(n))
       .onBackgroundClick(() => clearFocus())
@@ -184,8 +178,8 @@
 
     // Forces: discoveries gather in topic territories; concepts and questions float between them.
     G.d3Force("charge").strength(n => (n.k === "i" ? -160 : -45));
-    G.d3Force("link").distance(l => (l.r === "concept" ? 34 : l.r === "evidence" ? 50 : 45 + (1 - (l.w || 0.5)) * 60))
-      .strength(l => (l.r === "concept" ? 0.08 : l.r === "evidence" ? 0.15 : 0.3));
+    G.d3Force("link").distance(l => (l.r === "concept" ? 34 : l.r === "evidence" ? 50 : l.r === "kin" ? 70 : 45 + (1 - (l.w || 0.5)) * 60))
+      .strength(l => (l.r === "concept" ? 0.08 : l.r === "evidence" ? 0.15 : l.r === "kin" ? 0.03 : 0.3));
     const NT = Math.max(1, D.topics.length), R = 110 + Math.sqrt(items.length) * 16;
     const centers = D.topics.map((_, i) => { const a = (i / NT) * Math.PI * 2; return { x: Math.cos(a) * R, y: Math.sin(a) * R * 0.6, z: Math.sin(a * 2 + 1) * R * 0.4 }; });
     // Arranged by theme, each theme gets its own territory instead.
@@ -231,7 +225,7 @@
     const nebColor = i => (state.color === "theme" ? themeColor(i) : T.ink3);
     const placeNebulae = () => neb.forEach((b, i) => {
       const vis = b.members.filter(n => nodeVisible(n) && n.x !== undefined);
-      const show = state.layers.t && vis.length >= 2 && (!state.sel || state.sel.theme === i);
+      const show = state.layers.t && state.form === "constellation" && vis.length >= 2 && (!state.sel || state.sel.theme === i);
       b.m.visible = b.lab.visible = show;
       if (!vis.length) return;
       const c = { x: 0, y: 0, z: 0 };
@@ -246,7 +240,11 @@
     const placeTerritories = () => {
       const acc = D.topics.map(() => [0, 0, 0, 0, -1e9]);
       for (const n of items) { if (!nodeVisible(n) || n.x === undefined) continue; const a = acc[n.g]; if (!a) continue; a[0] += n.x; a[1] += n.y; a[2] += n.z; a[3]++; a[4] = Math.max(a[4], n.y); }
-      acc.forEach((a, i) => { const s = tLabels[i]; s.visible = a[3] > 0 && !state.sel && P().labels !== "none" && state.arrange !== "theme"; if (a[3]) s.position.set(a[0] / a[3], a[4] + 16, a[2] / a[3]); });
+      acc.forEach((a, i) => {
+        const s = tLabels[i], fixed = formLabel(i);
+        s.visible = a[3] > 0 && !state.sel && P().labels !== "none" && (state.arrange !== "theme" || state.form !== "constellation") && (state.form !== "field");
+        if (fixed) s.position.set(fixed.x, fixed.y, fixed.z); else if (a[3]) s.position.set(a[0] / a[3], a[4] + 16, a[2] / a[3]);
+      });
       placeNebulae();
     };
 
@@ -261,15 +259,372 @@
     G.cameraPosition({ x: 0, y: R * 0.5, z: R * 3.2 });
     let fitted = false, refit = false;
     const want = new URLSearchParams(location.search).get("focus");
+    let lastTick = 0;
+    G.onEngineTick(() => (lastTick = performance.now()));
     G.onEngineStop(() => {
       placeTerritories();
-      if (refit) { refit = false; G.zoomToFit(1200, 60); }
+      if (refit) { refit = false; if (state.form === "constellation") G.zoomToFit(1200, 60); }
       if (fitted) return;
       fitted = true;
       if (want && want.startsWith("theme:")) focusTheme(themes.findIndex(t => "theme:" + t.id === want));
       else if (want && byId.get(want)) focus(byId.get(want));
-      else if (!state.sel) G.zoomToFit(1500, 60);
+      else if (!state.sel && state.form === "constellation") G.zoomToFit(1500, 60);
     });
+
+
+    // ── forms: other shapes the same map can take ───────────
+    // Every form keeps the same nodes, links and colours; only where things sit changes, and each placement
+    // encodes something real (domain, theme, time, meaning, how many domains a concept joins).
+    const TAU = Math.PI * 2;
+    const FORM_NOTE = {
+      constellation: "Connections pull related discoveries together; each domain keeps its own territory.",
+      torus: "Each domain is a slice of the ring, with time running around its slice. Each theme sits at its own angle around the tube, so a theme shared by several domains shows as a stripe. Links between domains arc through the hole; concepts gather there, nearer the axis the more domains they join.",
+      sphere: "Every discovery lies on the surface: domain sets the longitude, time the latitude (oldest at the south). Concepts and questions sit inside, at the average of what they connect, so one that joins distant domains sinks toward the centre.",
+      spiral: "Time rises from the first discovery at the bottom to the latest at the top; each domain winds up its own strand. Long links reach back in time. Questions ride the axis at the moment they were asked.",
+      field: "Placed by meaning alone: discoveries that read alike sit together, whatever their domain (a 2D map of the text embeddings). Height is when each arrived. Concepts and questions float above what they connect.",
+    };
+    const h01 = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return ((h >>> 0) % 100003) / 100003; };
+    const circMean = as => { let x = 0, y = 0; for (const a of as) { x += Math.cos(a); y += Math.sin(a); } return Math.atan2(y, x); };
+    const itemNbrs = n => (adj.get(n.id) || []).filter(a => a.l.r !== "kin").map(a => byId.get(a.id)).filter(m => m && m.k === "i");
+    const nRank = Math.max(1, items.length - 1);
+    const tfrac = n => Math.max(0, Math.min(1, (n.rank ?? 0) / nRank));
+    // Domains as sectors: width grows with the number of discoveries, so small domains stay visible.
+    const byTopic = D.topics.map(() => []);
+    for (const n of items) (byTopic[n.g] || byTopic[0]).push(n);
+    const sectors = (() => {
+      const w = byTopic.map(a => (a.length ? Math.pow(a.length, 0.6) + 0.6 : 0)), sum = w.reduce((a, b) => a + b, 0) || 1;
+      const gap = 0.06, free = TAU - gap * w.filter(Boolean).length;
+      let at = 0;
+      return w.map(x => { const a0 = at + (x ? gap / 2 : 0), a1 = a0 + (free * x) / sum; at = a1 + (x ? gap / 2 : 0); return { a0, a1, mid: (a0 + a1) / 2 }; });
+    })();
+    byTopic.forEach(a => a.forEach((n, i) => (n.__sf = (i + 0.5) / a.length)));
+    const NTH = themes.length;
+    const themeFrac = n => (NTH && n.cl >= 0 ? (n.cl + 0.5) / NTH : h01(n.id));
+    let LP = {};   // the current form's dimensions, for guides and labels
+
+    const LAYOUT = {
+      torus() {
+        const R = 150 + Math.sqrt(items.length) * 9, r = R * 0.36, P = new Map(), U = new Map();
+        LP = { R, r };
+        for (const n of items) {
+          const s = sectors[n.g] || sectors[0], u = s.a0 + (s.a1 - s.a0) * n.__sf;
+          const v = TAU * themeFrac(n) + (h01(n.id + "v") - 0.5) * (TAU / Math.max(NTH, 4)) * 0.55;
+          const rho = r * (1 + 0.16 * (n.v || 0) / vmax);
+          U.set(n.id, u);
+          P.set(n.id, { x: (R + rho * Math.cos(v)) * Math.cos(u), y: rho * Math.sin(v), z: (R + rho * Math.cos(v)) * Math.sin(u) });
+        }
+        for (const n of D.nodes) {
+          if (n.k === "i") continue;
+          const its = itemNbrs(n), a = its.length ? circMean(its.map(m => U.get(m.id))) : TAU * h01(n.id);
+          if (n.k === "c") {
+            const depth = Math.min(1, ((n.span || 1) - 1) / 3), rad = (R - r) * (0.8 - 0.68 * depth);
+            P.set(n.id, { x: rad * Math.cos(a), y: (h01(n.id) - 0.5) * r * 0.9, z: rad * Math.sin(a) });
+          } else {
+            const rad = (R - r) * 0.5;
+            P.set(n.id, { x: rad * Math.cos(a), y: r * 1.55 + h01(n.id) * r * 0.4, z: rad * Math.sin(a) });
+          }
+        }
+        return P;
+      },
+      sphere() {
+        const S = 140 + Math.sqrt(items.length) * 10, P = new Map();
+        LP = { S };
+        for (const n of items) {
+          const s = sectors[n.g] || sectors[0], f = 0.1 + 0.8 * (0.7 * themeFrac(n) + 0.3 * h01(n.id + "o"));
+          const lon = s.a0 + (s.a1 - s.a0) * f, lat = (-0.4 + 0.8 * tfrac(n)) * Math.PI + (h01(n.id + "a") - 0.5) * 0.06;
+          P.set(n.id, { x: S * Math.cos(lat) * Math.cos(lon), y: S * Math.sin(lat), z: S * Math.cos(lat) * Math.sin(lon) });
+        }
+        // The bulk is read off the boundary: each concept or question sits at the mean of the unit vectors of
+        // what it connects. Agreeing directions keep it near the surface; opposing ones cancel toward the centre.
+        for (const n of D.nodes) {
+          if (n.k === "i") continue;
+          const its = itemNbrs(n);
+          if (!its.length) { const a = TAU * h01(n.id); P.set(n.id, { x: S * 0.12 * Math.cos(a), y: (h01(n.id + "y") - 0.5) * S * 0.2, z: S * 0.12 * Math.sin(a) }); continue; }
+          const m = { x: 0, y: 0, z: 0 };
+          for (const it of its) { const p = P.get(it.id); m.x += p.x / S / its.length; m.y += p.y / S / its.length; m.z += p.z / S / its.length; }
+          P.set(n.id, { x: m.x * S * 0.94, y: m.y * S * 0.94, z: m.z * S * 0.94 });
+        }
+        return P;
+      },
+      spiral() {
+        const H = 260 + Math.sqrt(items.length) * 24, Rc = 110 + Math.sqrt(items.length) * 5, TW = Math.PI * 1.1, P = new Map(), A = new Map();
+        LP = { H, Rc, TW };
+        for (const n of items) {
+          const s = sectors[n.g] || sectors[0], tf = tfrac(n), f = 0.15 + 0.7 * h01(n.id + "f");
+          const a = s.a0 + (s.a1 - s.a0) * f + TW * tf, rad = Rc * (0.82 + 0.36 * h01(n.id + "r"));
+          A.set(n.id, a);
+          P.set(n.id, { x: rad * Math.cos(a), y: -H / 2 + tf * H, z: rad * Math.sin(a) });
+        }
+        for (const n of D.nodes) {
+          if (n.k === "i") continue;
+          const its = itemNbrs(n);
+          if (n.k === "c" && its.length) {
+            const a = circMean(its.map(m => A.get(m.id))), y = its.reduce((t, m) => t + P.get(m.id).y, 0) / its.length, rad = Rc * 0.55 / Math.sqrt(n.span || 1);
+            P.set(n.id, { x: rad * Math.cos(a), y, z: rad * Math.sin(a) });
+          } else {
+            const a = TAU * h01(n.id), rad = Rc * 0.12;
+            P.set(n.id, { x: rad * Math.cos(a), y: -H / 2 + tfrac(n) * H, z: rad * Math.sin(a) });
+          }
+        }
+        return P;
+      },
+      field() {
+        const W = 190 + Math.sqrt(items.length) * 14, H = 110 + Math.sqrt(items.length) * 7, P = new Map();
+        LP = { W, H };
+        const ax = items.map(n => n.a).filter(Boolean), sd = k => Math.sqrt(ax.reduce((t, a) => t + a[k] * a[k], 0) / Math.max(1, ax.length)) || 1;
+        const sx = sd(0), sy = sd(1);
+        for (const n of items) {
+          const a = n.a || [(h01(n.id) - 0.5) * 3 * sx, (h01(n.id + "z") - 0.5) * 3 * sy];
+          P.set(n.id, { x: Math.tanh(a[0] / sx / 1.25) * W, y: -H / 2 + tfrac(n) * H, z: Math.tanh(a[1] / sy / 1.25) * W });
+        }
+        for (const n of D.nodes) {
+          if (n.k === "i") continue;
+          const its = itemNbrs(n);
+          if (!its.length) { P.set(n.id, { x: (h01(n.id) - 0.5) * W, y: H * 0.85, z: (h01(n.id + "z") - 0.5) * W }); continue; }
+          const m = its.reduce((t, it) => { const p = P.get(it.id); t.x += p.x / its.length; t.z += p.z / its.length; return t; }, { x: 0, z: 0 });
+          P.set(n.id, { x: m.x, y: H / 2 + (n.k === "q" ? H * 0.55 : H * 0.2) + h01(n.id) * H * 0.15, z: m.z });
+        }
+        return P;
+      },
+    };
+
+    // Where each domain's name floats in the fixed forms.
+    const formLabel = i => {
+      const s = sectors[i]; if (!s || state.form === "constellation") return null;
+      if (state.form === "torus") { const rad = LP.R + LP.r + 28; return { x: rad * Math.cos(s.mid), y: 6, z: rad * Math.sin(s.mid) }; }
+      if (state.form === "sphere") { const rad = LP.S + 30; return { x: rad * Math.cos(s.mid), y: 0, z: rad * Math.sin(s.mid) }; }
+      if (state.form === "spiral") { const a = s.mid + LP.TW, rad = LP.Rc * 1.3; return { x: rad * Math.cos(a), y: LP.H / 2 + 26, z: rad * Math.sin(a) }; }
+      return null;
+    };
+
+    const setPos = (n, p) => {
+      n.x = n.fx = p.x; n.y = n.fy = p.y; n.z = n.fz = p.z;
+      const o = n.__threeObj || n.__grp; if (o) o.position.set(p.x, p.y, p.z);
+    };
+    let anim = null;
+    const ease = k => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+    function stepAnim(now) {
+      const k = Math.min(1, (now - anim.t0) / anim.dur), e = ease(k);
+      for (const n of D.nodes) {
+        const a = anim.from.get(n.id), b = anim.to.get(n.id); if (!a || !b) continue;
+        setPos(n, { x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e, z: a.z + (b.z - a.z) * e });
+      }
+      if (k >= 1) { anim = null; settled(); }
+    }
+    // Each fixed form has a view that reads best: the torus and field from above, the sphere and spiral side-on.
+    const VIEW = { torus: 0.8, sphere: 0.3, spiral: 0.12, field: 0.75 };
+    let frameTo = null;
+    function frameView(ms) {
+      if (!frameTo) return;
+      let rb = 1; for (const p of frameTo.values()) rb = Math.max(rb, Math.hypot(p.x, p.y, p.z));
+      const e = VIEW[state.form] ?? 0.3, d = rb * 3.3, k = d / Math.hypot(1, e);
+      G.cameraPosition({ x: 0, y: e * k, z: k }, { x: 0, y: 0, z: 0 }, ms);
+    }
+    function settled() { placeTerritories(); layoutLinks(); }
+
+    function setForm(f, first = false) {
+      state.form = f; saveLens();
+      if (!first) clearFocus();
+      G.enableNodeDrag(f === "constellation");
+      if (f === "constellation") {
+        LP = {}; frameTo = null;
+        for (const n of D.nodes) { n.fx = n.fy = n.fz = undefined; }
+        if (!first) { refit = true; G.d3ReheatSimulation(); }
+      } else {
+        const to = LAYOUT[f](); frameTo = to; frameView(first ? 0 : 1700);
+        if (first || reduce) { for (const n of D.nodes) if (to.has(n.id)) setPos(n, to.get(n.id)); if (!first) settled(); }
+        else anim = { t0: performance.now(), dur: 1700, to, from: new Map(D.nodes.map(n => [n.id, { x: n.x || 0, y: n.y || 0, z: n.z || 0 }])) };
+      }
+      syncForm(); showGuides(); rebuildLinks(); placeTerritories();
+    }
+
+    // ── links: drawn as curves whose route depends on the form ──
+    const K = 16;
+    const eGeo = new THREE.BufferGeometry();
+    const eMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: dark() ? THREE.AdditiveBlending : THREE.NormalBlending });
+    const eLines = new THREE.LineSegments(eGeo, eMat); eLines.frustumCulled = false; eLines.renderOrder = -2; G.scene().add(eLines);
+    const pGeo = new THREE.BufferGeometry();
+    const pMat = new THREE.PointsMaterial({ map: glowTex, size: 7, vertexColors: true, transparent: true, depthWrite: false, sizeAttenuation: true, blending: dark() ? THREE.AdditiveBlending : THREE.NormalBlending });
+    const pPts = new THREE.Points(pGeo, pMat); pPts.frustumCulled = false; G.scene().add(pPts);
+    let E = [], pulses = [];
+    const ends = l => [byId.get(nid(l.source)), byId.get(nid(l.target))];
+    const crossing = l => {
+      const [s, t] = ends(l);
+      if (l.r === "concept") return ((s.k === "c" ? s : t).span || 1) > 1;
+      if (l.r === "evidence") return true;
+      return s.g !== t.g;
+    };
+    const edgeOK = l => state.edges === "all" || l.r === "evidence" || state.hlLinks.has(l) || (state.edges === "cross") === crossing(l);
+    const endColor = n => (n.k === "i" ? nodeColor(n) : n.k === "c" ? (n.span > 1 ? T.accent : T.ink3) : T.goldMark);
+    const edgeAlpha = l => {
+      const on = state.hlLinks.has(l), d = dark();
+      if (state.sel && !on) return d ? 0.03 : 0.045;
+      if (l.r === "concept") return on ? 0.7 : d ? 0.14 : 0.17;
+      if (l.r === "evidence") return on ? 0.95 : 0.45;
+      if (l.r === "kin") return on ? 0.6 : (crossing(l) ? 1.5 : 1) * (d ? 0.11 : 0.12) * (0.4 + (l.w || 0.4));
+      return on ? 1 : (d ? 0.6 : 0.7) * (0.55 + 0.45 * (l.w ?? 0.5));
+    };
+    const tmpC = new THREE.Color(), tmpD = new THREE.Color();
+    function rebuildLinks() {
+      E = [];
+      for (const l of G.graphData().links) {
+        if (!linkVisible(l) || !edgeOK(l)) continue;
+        const [s, t] = ends(l); if (!s || !t) continue;
+        let c0, c1;
+        if (state.ecol === "blend" && l.r !== "evidence") { c0 = endColor(s); c1 = endColor(t); }
+        else { c0 = c1 = l.r === "concept" ? (dark() ? T.ink2 : T.ink3) : l.r === "kin" ? (dark() ? T.ink2 : T.ink3) : relColor(l.r); }
+        E.push({ l, s, t, a: edgeAlpha(l), c0, c1, pts: new Float32Array(K * 3) });
+      }
+      const pos = new Float32Array(E.length * (K - 1) * 6), col = new Float32Array(E.length * (K - 1) * 8);
+      E.forEach((e, i) => {
+        tmpC.set(e.c0); tmpD.set(e.c1);
+        for (let j = 0; j < K - 1; j++) for (let h = 0; h < 2; h++) {
+          const f = (j + h) / (K - 1), o = ((i * (K - 1) + j) * 2 + h) * 4;
+          col[o] = tmpC.r + (tmpD.r - tmpC.r) * f; col[o + 1] = tmpC.g + (tmpD.g - tmpC.g) * f; col[o + 2] = tmpC.b + (tmpD.b - tmpC.b) * f;
+          col[o + 3] = e.a * (0.75 + 0.25 * Math.sin(Math.PI * f));   // a touch brighter mid-span, like a thread catching light
+        }
+      });
+      eGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      eGeo.setAttribute("color", new THREE.BufferAttribute(col, 4));
+      // Pulses run along written relations (from the older discovery to the newer), faster across a contradiction.
+      pulses = [];
+      if (state.flow && !reduce && P().particles !== false)
+        for (const e of E) {
+          if (e.l.r === "concept" || e.l.r === "kin" || (state.sel && !state.hlLinks.has(e.l))) continue;
+          const k = e.l.r === "contradicts" ? 2 : 1;
+          for (let q = 0; q < k; q++) pulses.push({ e, ph: q / k + h01(nid(e.l.source) + nid(e.l.target)), sp: e.l.r === "contradicts" ? 0.42 : e.l.r === "evidence" ? 0.16 : 0.24 });
+        }
+      const pp = new Float32Array(pulses.length * 3), pc = new Float32Array(pulses.length * 4);
+      pulses.forEach((u, i) => { tmpC.set(u.e.c1).lerp(new THREE.Color(0xffffff), dark() ? 0.35 : 0); pc.set([tmpC.r, tmpC.g, tmpC.b, Math.min(1, u.e.a * 1.6 + 0.25)], i * 4); });
+      pGeo.setAttribute("position", new THREE.BufferAttribute(pp, 3));
+      pGeo.setAttribute("color", new THREE.BufferAttribute(pc, 4));
+      pPts.visible = pulses.length > 0;
+      layoutLinks();
+    }
+    const up = new THREE.Vector3(0, 1, 0);
+    function ctrlPoint(a, b, e) {
+      const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2 }, r = e.l.r;
+      const cross = e.s.k === "i" && e.t.k === "i" && e.s.g !== e.t.g, plain = r === "concept" || r === "evidence";
+      switch (state.form) {
+        case "torus":
+          if (plain) return m;
+          return cross ? { x: m.x * 0.1, y: m.y * 0.3, z: m.z * 0.1 } : { x: m.x * 1.1, y: m.y * 1.25, z: m.z * 1.1 };
+        case "sphere": {
+          if (plain) return m;
+          if (cross) return { x: m.x * 0.5, y: m.y * 0.5, z: m.z * 0.5 };   // chords cut deep through the bulk
+          const L = Math.hypot(m.x, m.y, m.z) || 1, k = (LP.S * 1.06) / L;  // within a domain: hug the surface
+          return { x: m.x * k, y: m.y * k, z: m.z * k };
+        }
+        case "spiral":
+          if (plain) return m;
+          return cross ? { x: m.x * 0.3, y: m.y, z: m.z * 0.3 } : { x: m.x * 1.15, y: m.y, z: m.z * 1.15 };
+        case "field":
+          if (plain) return m;
+          return { x: m.x, y: m.y + Math.hypot(a.x - b.x, a.z - b.z) * 0.25, z: m.z };   // arcs over the field
+        default: {
+          if (r !== "analogy") return m;
+          const d = new THREE.Vector3(b.x - a.x, b.y - a.y, b.z - a.z), p = d.clone().cross(up).normalize().multiplyScalar(d.length() * 0.22);
+          return { x: m.x + p.x, y: m.y + p.y, z: m.z + p.z };
+        }
+      }
+    }
+    function layoutLinks() {
+      const attr = eGeo.getAttribute("position"); if (!attr) return;
+      const pos = attr.array;
+      E.forEach((e, i) => {
+        const a = { x: e.s.x || 0, y: e.s.y || 0, z: e.s.z || 0 }, b = { x: e.t.x || 0, y: e.t.y || 0, z: e.t.z || 0 }, c = ctrlPoint(a, b, e), P3 = e.pts;
+        for (let j = 0; j < K; j++) {
+          const f = j / (K - 1), u = 1 - f;
+          P3[j * 3] = u * u * a.x + 2 * u * f * c.x + f * f * b.x;
+          P3[j * 3 + 1] = u * u * a.y + 2 * u * f * c.y + f * f * b.y;
+          P3[j * 3 + 2] = u * u * a.z + 2 * u * f * c.z + f * f * b.z;
+        }
+        for (let j = 0; j < K - 1; j++) { const o = (i * (K - 1) + j) * 6; pos.set(P3.subarray(j * 3, j * 3 + 6), o); }
+      });
+      attr.needsUpdate = true;
+      eGeo.computeBoundingSphere();
+    }
+    function movePulses(t) {
+      const attr = pGeo.getAttribute("position"); if (!attr) return;
+      const pp = attr.array;
+      pulses.forEach((u, i) => {
+        const f = (t * u.sp + u.ph) % 1, x = f * (K - 1), j = Math.min(K - 2, Math.floor(x)), w = x - j, P3 = u.e.pts;
+        for (let d = 0; d < 3; d++) pp[i * 3 + d] = P3[j * 3 + d] + (P3[j * 3 + 3 + d] - P3[j * 3 + d]) * w;
+      });
+      attr.needsUpdate = true;
+    }
+
+    // ── guides: the faint scaffolding of each form ─────────────
+    const guides = new THREE.Group(); G.scene().add(guides);
+    const ringArc = (rad, a0, a1, color, y = 0) => {
+      const m = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.9, 6, 72, a1 - a0), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: dark() ? 0.75 : 0.9 }));
+      m.rotation.x = Math.PI / 2; const g = new THREE.Group(); g.rotation.y = -a0; g.position.y = y; g.add(m); return g;
+    };
+    const faint = () => new THREE.MeshBasicMaterial({ color: T.ink3, wireframe: true, transparent: true, opacity: dark() ? 0.035 : 0.05, depthWrite: false });
+    function showGuides() {
+      for (const o of guides.children.slice()) { guides.remove(o); o.traverse(x => { x.geometry?.dispose(); x.material?.dispose?.(); }); }
+      if (state.form === "constellation" || !state.surf) return;
+      const live = i => byTopic[i].length > 0;
+      if (state.form === "torus") {
+        const m = new THREE.Mesh(new THREE.TorusGeometry(LP.R, LP.r, 10, 72), faint()); m.rotation.x = Math.PI / 2; guides.add(m);
+        sectors.forEach((s, i) => live(i) && guides.add(ringArc(LP.R + LP.r + 8, s.a0, s.a1, topicColor(i))));
+      } else if (state.form === "sphere") {
+        guides.add(new THREE.Mesh(new THREE.SphereGeometry(LP.S, 24, 12), faint()));
+        sectors.forEach((s, i) => live(i) && guides.add(ringArc(LP.S + 8, s.a0, s.a1, topicColor(i))));
+      } else if (state.form === "spiral") {
+        const axis = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, -LP.H / 2, 0), new THREE.Vector3(0, LP.H / 2, 0)]);
+        guides.add(new THREE.Line(axis, new THREE.LineBasicMaterial({ color: T.ink3, transparent: true, opacity: 0.35 })));
+        sectors.forEach((s, i) => {
+          if (!live(i)) return;
+          const pts = []; for (let q = 0; q <= 80; q++) { const f = q / 80, a = s.mid + LP.TW * f; pts.push(new THREE.Vector3(LP.Rc * Math.cos(a), -LP.H / 2 + f * LP.H, LP.Rc * Math.sin(a))); }
+          guides.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: topicColor(i), transparent: true, opacity: dark() ? 0.35 : 0.5 })));
+        });
+        timeTicks(LP.H, LP.Rc * 0.18);
+      } else if (state.form === "field") {
+        const g = new THREE.GridHelper(LP.W * 2.2, 22, T.ink3, T.ink3); g.position.y = -LP.H / 2 - 6;
+        g.material.transparent = true; g.material.opacity = dark() ? 0.08 : 0.12; g.material.depthWrite = false; guides.add(g);
+        timeTicks(LP.H, 0, { x: -LP.W * 1.12, z: -LP.W * 1.12 });
+      }
+    }
+    function timeTicks(H, off, at = { x: 0, z: 0 }) {
+      for (const q of [0, 0.25, 0.5, 0.75, 1]) {
+        const n = items[Math.round(q * nRank)]; if (!n) continue;
+        const s = new SpriteText(nice(n.d), 3.6, T.ink3);
+        s.fontFace = "ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, monospace"; s.material.depthWrite = false; s.material.opacity = 0.8;
+        s.position.set(at.x + off, -H / 2 + q * H, at.z); guides.add(s);
+      }
+    }
+
+    // ── form picker ───────────────────────────────────────────
+    const formBox = $("#formBy"), note = $("#formNote");
+    const crossCount = () => G.graphData().links.filter(l => l.r in D.relations && crossing(l)).length;
+    const relCount = () => G.graphData().links.filter(l => l.r in D.relations).length;
+    const kinCross = () => G.graphData().links.filter(l => l.r === "kin" && crossing(l)).length;
+    function syncForm() {
+      formBox?.querySelectorAll("[data-form]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.form === state.form)));
+      if (note) note.textContent = FORM_NOTE[state.form] + (state.form === "torus" ? ` ${crossCount()} of ${relCount()} written connections cross domains; ${kinCross()} faint kinship threads do.` : "");
+      const ab = $("#arrangeBy"); if (ab) ab.disabled = !themes.length || state.form !== "constellation";
+    }
+    formBox?.addEventListener("click", e => { const b = e.target.closest("[data-form]"); if (b && b.dataset.form !== state.form) setForm(b.dataset.form); });
+    formBox?.querySelectorAll("[data-form]").forEach(b => b.setAttribute("role", "radio"));
+    addEventListener("keydown", e => {
+      if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+      const f = ["constellation", "torus", "sphere", "spiral", "field"][+e.key - 1];
+      if (f && f !== state.form) setForm(f);
+    });
+    const bindSel = (id, key, after) => { const el2 = $(id); if (!el2) return; el2.value = state[key]; el2.addEventListener("change", () => { state[key] = el2.value; saveLens(); after(); }); };
+    bindSel("#sizeBy", "size", () => { for (const n of items) resize(n); });
+    bindSel("#edgesBy", "edges", () => rebuildLinks());
+    bindSel("#ecolBy", "ecol", () => rebuildLinks());
+    const bindChk = (id, get, set) => { const c = $(id); if (!c) return; c.checked = get(); c.addEventListener("change", () => { set(c.checked); saveLens(); }); };
+    bindChk("#flowOn", () => state.flow, v => { state.flow = v; rebuildLinks(); });
+    bindChk("#surfOn", () => state.surf, v => { state.surf = v; showGuides(); });
+    bindChk("#kinOn", () => state.layers.k, v => { state.layers.k = v; rebuildLinks(); });
+    function resize(n) {
+      if (!n.__core || n.k !== "i") return;
+      n.__r = nodeR(n); n.__core.scale.setScalar(n.__r); n.__glow.scale.setScalar(n.__r * 4.2); if (n.__label) n.__label.position.y = n.__r + 4;
+    }
+    setForm(state.form, true);
 
     // ── focus + inspector ────────────────────────────────────
     function applyHighlight() {
@@ -283,7 +638,7 @@
         if (n.__label) n.__label.visible = vis;
       }
       placeTerritories();
-      G.linkColor(G.linkColor()).linkWidth(G.linkWidth()).linkDirectionalParticles(G.linkDirectionalParticles()).linkDirectionalParticleWidth(G.linkDirectionalParticleWidth());
+      rebuildLinks();
     }
 
     function focus(n, fly = true) {
@@ -296,9 +651,17 @@
       applyHighlight();
       inspect(n);
       pauseOrbit();
-      if (fly && n.x !== undefined) {
+      if (fly && n.x !== undefined && state.form === "constellation") {
         const dist = 170, r = Math.hypot(n.x, n.y, n.z) || 1, k = 1 + dist / r;
         G.cameraPosition({ x: n.x * k, y: n.y * k + 10, z: n.z * k }, { x: n.x, y: n.y, z: n.z }, 1400);
+      } else if (fly && n.x !== undefined) {
+        // In a fixed form, keep the current angle and frame the node with everything it connects to.
+        let c = { x: 0, y: 0, z: 0 }, k = 0;
+        for (const id of state.hl) { const m = byId.get(id); if (m?.x === undefined) continue; c.x += m.x; c.y += m.y; c.z += m.z; k++; }
+        c = { x: c.x / k, y: c.y / k, z: c.z / k };
+        let rad = 30; for (const id of state.hl) { const m = byId.get(id); if (m?.x !== undefined) rad = Math.max(rad, Math.hypot(m.x - c.x, m.y - c.y, m.z - c.z)); }
+        const cam = G.camera().position, dx = cam.x - c.x, dy = cam.y - c.y, dz = cam.z - c.z, L = Math.hypot(dx, dy, dz) || 1, d = rad * 2.9 + 60;
+        G.cameraPosition({ x: c.x + dx / L * d, y: c.y + dy / L * d, z: c.z + dz / L * d }, c, 1400);
       }
       history.replaceState(null, "", "?focus=" + encodeURIComponent(n.id));
     }
@@ -364,6 +727,8 @@
           <p>${esc(n.s)}</p>${n.w ? `<p class="why">${esc(n.w)}</p>` : ""}`;
         if (rels.length) h += `<div class="kicker">Synapses</div><ul class="syn">${rels.map(a => `<li style="--r:var(--r-${D.relations[a.l.r]?.fam || "context"})"><span class="rel mono">${esc(relLabel(a.l.r))}</span>${nodeBtn(a.id)}${a.l.n ? `<div class="note">${esc(a.l.n)}</div>` : ""}</li>`).join("")}</ul>`;
         if (qs.length) h += `<div class="kicker">Evidence for</div>${qs.map(a => nodeBtn(a.id)).join("")}`;
+        const kin = nb.filter(a => a.l.r === "kin").sort((a, b) => (b.l.w || 0) - (a.l.w || 0));
+        if (kin.length) h += `<div class="kicker">Kin by meaning</div>${kin.map(a => nodeBtn(a.id, `<em class="mono sim">${(a.l.w || 0).toFixed(2)}</em>`)).join("")}<p class="muted xs">Close in meaning, with no connection written down${kin.some(a => byId.get(a.id)?.g !== n.g) ? "; a match in another domain may be worth a look" : ""}.</p>`;
         if (concepts.length) h += `<div class="kicker">Bridges</div><div class="tags">${concepts.map(a => `<button class="tag" data-id="${esc(a.id)}">${esc(byId.get(a.id).t)}</button>`).join(" ")}</div>`;
       } else if (n.k === "c") {
         const its = nb.map(a => byId.get(a.id)).filter(Boolean);
@@ -401,7 +766,7 @@
     });
 
     // ── filters + timeline ───────────────────────────────────
-    const refresh = () => { G.nodeVisibility(G.nodeVisibility()).linkVisibility(G.linkVisibility()); placeTerritories(); };
+    const refresh = () => { G.nodeVisibility(G.nodeVisibility()); rebuildLinks(); placeTerritories(); };
     $("#filters").addEventListener("click", e => {
       const b = e.target.closest("button"); if (!b) return;
       const on = b.getAttribute("aria-pressed") !== "true";
@@ -416,6 +781,7 @@
       for (const n of items) if (n.__core) { const c = nodeColor(n); n.__core.material.color.set(c); n.__glow.material.color.set(c); }
       neb.forEach((b, i) => { b.m.material.color.set(nebColor(i)); b.lab.color = state.color === "theme" ? themeColor(i) : T.ink2; });
       renderLegend(D, state.color, lensCtx);
+      rebuildLinks();
     };
     if (colorBy) {
       colorBy.value = state.color;
@@ -426,7 +792,7 @@
       arrangeBy.addEventListener("change", () => {
         state.arrange = arrangeBy.value; clearFocus();
         state.layers.t = state.arrange === "theme"; $('#filters [data-layer="t"]')?.setAttribute("aria-pressed", String(state.layers.t)); saveLens();
-        placeTerritories(); refit = true; G.d3ReheatSimulation();
+        placeTerritories(); if (state.form !== "constellation") return setForm("constellation"); refit = true; G.d3ReheatSimulation();
       });
     }
     recolor();
@@ -451,10 +817,13 @@
     (function tick() {
       const t = performance.now() / 1000;
       for (const n of D.nodes) {
-        if (n.__fresh && n.__glow && !reduce) n.__glow.scale.setScalar(n.__r * 4.2 * (1 + 0.35 * Math.sin(t * 2.4 + n.__phase)));
+        if (n.__fresh && n.__glow && !reduce && !anim) n.__glow.scale.setScalar(n.__r * 4.2 * (1 + 0.35 * Math.sin(t * 2.4 + n.__phase)));
         if (n.k === "q" && n.__core && !reduce) n.__core.rotation.y += n.st === "open" ? 0.006 : 0.002;
         if (n.k === "c" && n.__core && !reduce) n.__core.rotation.y += 0.003;
       }
+      if (anim) stepAnim(performance.now());
+      if (anim || (state.form === "constellation" && performance.now() - lastTick < 400)) layoutLinks();
+      if (pulses.length) movePulses(t);
       if (++frame % 30 === 0) placeTerritories();
       requestAnimationFrame(tick);
     })();
@@ -463,10 +832,9 @@
     function retheme() {
       T = CE.tokens(); reduce = reduceNow(); state.hidden = hiddenTopics();
       G.backgroundColor(T.mapbg); stars.visible = dark(); setBloom();
-      const k = +P().nodeScale || 1;
       for (const n of D.nodes) {
         if (!n.__core) continue;
-        if (n.k === "i") { const c = nodeColor(n); n.__core.material.color.set(c); n.__glow.material.color.set(c); n.__r = (2.2 + Math.sqrt(n.deg) * 1.4) * k; n.__core.scale.setScalar(n.__r); n.__glow.scale.setScalar(n.__r * 4.2); if (n.__label) n.__label.position.y = n.__r + 4; }
+        if (n.k === "i") { const c = nodeColor(n); n.__core.material.color.set(c); n.__glow.material.color.set(c); resize(n); }
         else if (n.k === "c") n.__core.material.color.set(n.__bridge ? T.accent : T.ink3);
         else { n.__core.material.color.set(T.goldMark); n.__glow.material.color.set(T.goldMark); }
         if (n.__glow) n.__glow.visible = dark();
@@ -474,8 +842,9 @@
       }
       tLabels.forEach((s, i) => { s.color = topicColor(i); s.material.opacity = dark() ? 0.45 : 0.7; });
       controls.autoRotate = orbitOn() && !state.sel;
+      eMat.blending = pMat.blending = dark() ? THREE.AdditiveBlending : THREE.NormalBlending; eMat.needsUpdate = pMat.needsUpdate = true;
       applyHighlight(); refresh();
-      recolor();
+      recolor(); showGuides();
     }
     addEventListener("ce:prefs", retheme);
 
@@ -538,9 +907,10 @@
     if (mode === "theme") h = (X.themes || []).map((th, i) => `<button class="lg" data-id="theme:${esc(th.id)}"><i class="dot" style="--c:var(--t${i % 8})"></i>${esc(clip(th.label, 34))}</button>`).join("") + `<span><i class="dot" style="--c:var(--ink-3)"></i>no theme</span>`;
     else if (mode === "age") h = `<span class="lt">Added</span>` + rampBar(nice(X.t0), nice(X.t1));
     else if (mode === "value") h = `<span class="lt">Value to the engine</span>` + rampBar("lower", "higher");
+    else if (mode === "nov") h = `<span class="lt">Novelty</span>` + rampBar("familiar", "unlike anything else");
     else if (mode === "ev") h = `<span class="lt">Strength of evidence</span>` + (X.STRN || []).slice().reverse().map((s, j) => `<span><i class="dot" style="--c:var(--o${3 - j})"></i>${s}</span>`).join("");
     else h = D.topics.map((t, i) => `<a href="${esc(t.u)}"${hid.has(t.id) ? ' class="off" title="Hidden in settings"' : ""}><i class="dot" style="--c:var(--t${i % 9})"></i>${esc(t.name)}</a>`).join("");
-    $("#legend").innerHTML = h + `<span><i class="glyph">◇</i>bridge concept</span><span><i class="glyph q">⬡</i>question</span>`;
+    $("#legend").innerHTML = h + `<span><i class="glyph">◇</i>bridge concept</span><span><i class="glyph q">⬡</i>question</span><span><i class="kinline"></i>kinship</span>`;
   }
 
   function renderFilters(D, st = {}) {
