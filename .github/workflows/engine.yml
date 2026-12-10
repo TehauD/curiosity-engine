@@ -44,6 +44,7 @@ jobs:
       - run: pip install -r requirements.txt
 
       - name: Turn the loop once
+        timeout-minutes: 46   # under the job's 50, so the health step below can still report a stuck run
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           SEMANTIC_SCHOLAR_API_KEY: ${{ secrets.SEMANTIC_SCHOLAR_API_KEY }}  # optional: higher Semantic Scholar rate limits
@@ -65,6 +66,12 @@ jobs:
             python -m engine.run --mode "$MODE"
           fi
 
+      - name: Check the engine's health
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}  # opens, updates or closes the one engine-health issue
+        run: python -m engine.health
+
       - name: Check the site still builds
         run: python web/build.py
 
@@ -84,3 +91,10 @@ jobs:
           done
           echo "::error::Could not save this run's discoveries to the repository."
           exit 1
+
+      - name: Report a failed run
+        if: failure()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python -m engine.health --failed "$RUN_URL"

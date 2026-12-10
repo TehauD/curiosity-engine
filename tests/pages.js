@@ -1,0 +1,68 @@
+/* Browser checks of a built site: every main page loads without script errors, and the map's forms really spread
+   discoveries out (the kind of bug that flattened the sphere and time forms). Usage: node tests/pages.js <site dir> */
+const { chromium } = require("playwright");
+const { spawn } = require("child_process");
+const path = require("path");
+
+const site = path.resolve(process.argv[2] || "public");
+const PORT = 8800 + Math.floor(Math.random() * 100);
+const base = `http://127.0.0.1:${PORT}`;
+const PAGES = ["/", "/today/", "/thesis/", "/ingenuity/", "/library/", "/questions/", "/uncharted/", "/horizon/",
+  "/conversation/", "/analysis/", "/topics/", "/observatory/", "/simulate/", "/methods/"];
+const fails = [];
+const fail = m => { fails.push(m); console.log("FAIL", m); };
+
+(async () => {
+  const srv = spawn("python3", ["-m", "http.server", String(PORT), "--bind", "127.0.0.1"], { cwd: site, stdio: "ignore" });
+  await new Promise(r => setTimeout(r, 1200));
+  const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+  try {
+    for (const theme of ["light", "dark"]) {
+      const ctx = await b.newContext({ viewport: { width: 1280, height: 860 } });
+      await ctx.addInitScript(t => localStorage.setItem("ce.prefs", JSON.stringify({ theme: t })), theme);
+      const p = await ctx.newPage();
+      let errs = [];
+      p.on("pageerror", e => errs.push(e.message));
+      p.on("console", m => m.type() === "error" && !/favicon|Failed to load resource/.test(m.text()) && errs.push(m.text()));
+      for (const u of PAGES) {
+        errs = [];
+        const r = await p.goto(base + u, { waitUntil: "load" });
+        if (!r || r.status() !== 200) fail(`${theme} ${u}: HTTP ${r && r.status()}`);
+        await p.waitForTimeout(u === "/" ? 4000 : 600);
+        if (errs.length) fail(`${theme} ${u}: ${errs.slice(0, 3).join(" | ")}`);
+      }
+      await ctx.close();
+    }
+
+    // The map: every form must place discoveries apart, and the timeline must order them.
+    const p = await (await b.newContext({ viewport: { width: 1280, height: 860 } })).newPage();
+    await p.goto(base + "/");
+    await p.waitForFunction(() => window.CEmap, null, { timeout: 20000 });
+    const ranks = await p.evaluate(() => CEmap.items().map(n => n.rank));
+    const n = ranks.length;
+    if (n < 2) fail(`map: only ${n} discoveries`);
+    if (new Set(ranks).size !== n) fail(`map: timeline ranks are not distinct (${new Set(ranks).size} of ${n})`);
+    const spread = a => { const m = a.reduce((s, v) => s + v, 0) / a.length; return Math.sqrt(a.reduce((s, v) => s + (v - m) ** 2, 0) / a.length); };
+    for (const f of ["torus", "sphere", "spiral", "field", "argument"]) {
+      const P = await p.evaluate(f => CEmap.targets(f), f);
+      if (P.some(q => !q || ![q.x, q.y, q.z].every(Number.isFinite))) { fail(`map ${f}: a discovery has no position`); continue; }
+      const sx = spread(P.map(q => q.x)), sy = spread(P.map(q => q.y)), sz = spread(P.map(q => q.z));
+      const big = Math.max(sx, sy, sz);
+      // Time sets the height in the sphere and spiral: their vertical spread must be real, not a flat layer.
+      if (["sphere", "spiral"].includes(f) && sy < big * 0.25) fail(`map ${f}: flat in height (sd y ${sy.toFixed(1)} vs ${big.toFixed(1)})`);
+      if (big < 1) fail(`map ${f}: everything in one place`);
+    }
+
+    // The Ingenuity page's timeline and filter.
+    await p.goto(base + "/ingenuity/");
+    const dots = await p.locator(".itl .lm").count(), cards = await p.locator(".cap").count();
+    if (dots < 10 || cards < 5) fail(`ingenuity: ${dots} landmarks, ${cards} cards`);
+    await p.click(".fchip.trait");
+    if (!(await p.locator(".cap.dim").count())) fail("ingenuity: the trait filter dims nothing");
+  } finally {
+    await b.close();
+    srv.kill();
+  }
+  console.log(fails.length ? `${fails.length} problem(s)` : "pages: all checks passed");
+  process.exit(fails.length ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

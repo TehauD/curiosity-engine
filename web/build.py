@@ -2274,6 +2274,19 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
         self.page("runs/index.html", "Runs", body, desc="Run history, logs and the next scheduled run of the curiosity engine.", active="/observatory/",
                   head='<script src="/assets/charts.js" defer></script>', scripts='<script src="/assets/runs.js" defer></script>')
 
+    def health_panel(self):
+        """The engine's own health check (engine/health.py), at the top of the Observatory."""
+        h = rj(os.path.join(self.data, "health.json"), {}) or {}
+        if not h:
+            return ""
+        when = tm(h["checked"]) if h.get("checked") else ""
+        if h.get("ok"):
+            return (f'<div class="health ok" role="status"><span class="hmark" aria-hidden="true">✓</span><div><b>Engine health: all clear</b>'
+                    f'<span class="muted small"> · checked {when} over the last {h.get("runs_seen", 0)} runs</span></div></div>')
+        items = "".join(f'<li><b>{E(p["title"])}.</b> {E(p["detail"])}</li>' for p in h.get("problems") or [])
+        return (f'<div class="health warn" role="status"><span class="hmark" aria-hidden="true">!</span><div><b>Engine health: needs attention</b>'
+                f'<span class="muted small"> · checked {when}</span><ul>{items}</ul></div></div>')
+
     def observatory(self):
         d = self.observatory_data()
         self.write("observatory.json", jdump(d))
@@ -2294,6 +2307,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
         body = f"""<div class="pagehead"><div class="kicker">Observatory</div><h1>Watching the engine learn</h1>
 <p class="lede">The language models are frozen; what learns is the engine's judgment: where it looks, what it keeps, and what it expects. These charts show whether that judgment is improving.</p>
 <p class="small"><a href="/runs/">Run history, logs and the next scheduled run →</a></p></div>
+{self.health_panel()}
 <div class="tiles">{tiles}</div>
 
 <section class="obs" id="timelapse-sec"><h2>Time-lapse</h2>
@@ -2410,6 +2424,8 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <li><b>Working thesis.</b> One idea the engine keeps revising (the <a href="/thesis/">Thesis</a> page). After each reflection, and at least weekly, one model call reads the 50 discoveries closest in meaning to the thesis and its pillars (embedding similarity), everything it already cites, the pinned questions and the owner's messages, and rewrites the statement, its pillars, each piece of evidence's stance (supports, qualifies, challenges) and what would change its mind. Only discoveries it was shown may be cited; every version is kept. The map's <i>Argument</i> form draws it.</li>
 <li><b>Thesis tests.</b> One pillar at a time is put under test: a question whose answer could count against it, with searches aimed at null results, failed replications and rival explanations, searched every run until it has been weighed in a revision or goes quiet. New evidence from a test triggers a revision.</li>
 <li><b>Human ingenuity.</b> The <a href="/ingenuity/">Ingenuity</a> page sorts discoveries into ten capabilities (config/ingenuity.json). Each capability's description is embedded once; every discovery in the ancient-cultures domain goes to its nearest capability by cosine similarity, and a discovery from another domain only if its similarity reaches the median of the ancient ones. The landmarks on that page are a hand-checked list with sources; no model writes them.</li>
+<li><b>Balance.</b> Domains whose share of the library trails their share of the search read first, and the one furthest behind may read its best candidate even when it falls one point short of the triage bar.</li>
+<li><b>Health and tests.</b> After every run a health check looks for patterns one run would not show (a stage skipped three runs running, four runs adding nothing, runs hitting the time limit) and reports them at the top of the <a href="/observatory/">Observatory</a> and in one GitHub issue that closes itself when they clear. Every code change is tested before it reaches a live run: the engine's logic, a full offline cycle, the whole build, and every main page in a browser.</li>
 <li><b>Fitness versus truth.</b> The <a href="/simulate/">Simulate</a> page runs a small evolutionary game in the browser: two perceptual strategies with the same number of categories, one binning the resource quantity and one binning its payoff, compete under replicator dynamics.</li>
 <li><b>Themes.</b> Spherical k-means on normalised embeddings, k = √(n/2) clamped to 2–24, warm-started from the previous run's most central members. Named with class-based TF-IDF over concepts.</li>
 <li><b>Network.</b> Undirected graph of named relationships. PageRank (damping 0.85), betweenness (Brandes; sampled from 400 sources above 400 nodes), local clustering coefficient, connected components.</li>

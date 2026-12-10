@@ -475,6 +475,8 @@ class Engine:
                     x["blend"] = (1 - w) * x["triage"] / 10 + w * float(pi)
                 good.sort(key=lambda x: -x["blend"])
                 print(f"taste: learned filter blended in at weight {w:.2f}")
+        deficit = self.deficits()
+        good += self.reserve_underfilled(good, cands, thr, deficit)
         # Round-robin across topics/questions so one busy topic can't crowd out the rest.
         # Question buckets come first, so evidence for open questions is read before general browsing.
         buckets = defaultdict(list)
@@ -483,7 +485,8 @@ class Engine:
         # No topic may take more than half a run's slots (a busy arXiv feed would otherwise crowd out the rest).
         # Priority topics (weight above 1) come first in each round and take that many picks per round.
         weight = lambda k: max(1, int(round(float(self.topics.get(k, {}).get("weight") or 1)))) if k in self.topics else 1
-        order = sorted(buckets, key=lambda k: (not str(k).startswith("q-"), -weight(k)))
+        # Questions first; then the domains furthest behind their share of the search; then by weight.
+        order = sorted(buckets, key=lambda k: (not str(k).startswith("q-"), not buckets[k][0].get("underfilled"), -round(deficit.get(k, 0), 2), -weight(k)))
         picked, limit = [], int(self.b.get("max_new_items_per_run", 10))
         cap, per = max(1, -(-limit // 2)), Counter()
         while len(picked) < limit and any(buckets.values()):
@@ -498,6 +501,30 @@ class Engine:
         self.stats["passed_triage"] = len(good)
         print(f"triage: {len(good)}/{len(cands)} passed, keeping {len(picked)}")
         return picked
+
+    def reserve_underfilled(self, good, cands, thr, deficit):
+        """Domains whose share of the library trails their share of search get a reserved slot: if none of their
+        candidates cleared the bar, their best one may still be read when it falls just short of it."""
+        margin, nres = float(self.b.get("underfilled_margin", 1)), int(self.b.get("underfilled_slots", 1))
+        extra = []
+        for k in [k for k, d in sorted(deficit.items(), key=lambda kv: -kv[1]) if d >= 0.05][:nres]:
+            if any(x.get("topic") == k for x in good):
+                continue
+            near = sorted((x for x in cands if x.get("topic") == k and not x.get("question") and thr - margin <= x.get("triage", 0) < thr),
+                          key=lambda x: -x["triage"])
+            if near:
+                near[0]["underfilled"] = True
+                extra.append(near[0])
+                self.stats["underfilled_slots"] += 1
+                print(f"underfilled: {k} ({deficit[k]:+.0%} behind its share) reads {near[0]['title'][:70]!r} at {near[0]['triage']}")
+        return extra
+
+    def deficits(self):
+        """Per domain: its share of the search weight minus its share of the library (positive = underfilled)."""
+        w = {k: max(1.0, float(t.get("weight") or 1)) for k, t in self.topics.items()}
+        have = Counter(it["topic"] for it in self.c.items.values())
+        W, N = sum(w.values()) or 1, max(1, sum(have[k] for k in w))
+        return {k: w[k] / W - have[k] / N for k in w}
 
     # ── 4. understand (mid model) ──────────────────────────────
     def _read(self, cand, topic_hint):

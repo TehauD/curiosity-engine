@@ -1,0 +1,40 @@
+name: tests
+
+# Every change to the code, the site or the settings is checked before it can surprise a live run:
+# the engine's logic, a full offline cycle with the mock model, the whole site build, and every main page
+# in a real browser. The engine's own data commits (data/ only) don't trigger it.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["data/**"]
+  pull_request:
+    paths-ignore: ["data/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt pytest
+      - name: Engine logic and an offline cycle
+        run: python -m pytest -q tests
+      - name: Build the site
+        run: python web/build.py
+      - name: Install a browser
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Every main page in a browser
+        run: node tests/pages.js public

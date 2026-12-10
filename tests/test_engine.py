@@ -1,0 +1,155 @@
+"""Fast checks of the engine's own logic (no network, no model calls). Run: python -m pytest -q tests"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+from collections import Counter, defaultdict
+from types import SimpleNamespace
+
+import pytest
+import requests
+import yaml
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+from engine import health, thesis as TH  # noqa: E402
+from engine.nim import NIM, BudgetExhausted  # noqa: E402
+from engine.run import Engine  # noqa: E402
+
+CFG = yaml.safe_load(open(os.path.join(ROOT, "config", "seeds.yaml")))
+
+
+# ── thesis ─────────────────────────────────────────────────────
+def test_thesis_clean_keeps_only_shown_ids_and_stable_pillars():
+    prev = {"pillars": [{"id": "p1", "text": "a"}, {"id": "p2", "text": "b"}]}
+    res = {"statement": "S.", "confidence": 1.7, "pillars": [
+        {"id": "p2", "text": "B", "status": "holding", "evidence": [
+            {"id": "seen", "stance": "supports", "claim": "c"}, {"id": "unseen", "stance": "supports"}, {"id": "seen2", "stance": "maybe"}]},
+        {"id": "new", "text": "C", "status": "bogus", "evidence": []}]}
+    v = TH.clean(res, prev, {"seen", "seen2"})
+    assert [p["id"] for p in v["pillars"]] == ["p2", "p3"]
+    assert [e["id"] for e in v["pillars"][0]["evidence"]] == ["seen"]   # unseen id and unknown stance dropped
+    assert v["pillars"][1]["status"] == "new" and v["confidence"] == 1.0
+
+
+def test_thesis_clean_rejects_empty():
+    assert TH.clean({}, {"pillars": []}, set()) is None
+    assert TH.clean({"statement": "x", "pillars": []}, {"pillars": []}, set()) is None
+
+
+def test_pick_target_least_tested_then_weakest():
+    v = {"pillars": [{"id": "p1", "status": "holding", "evidence": []}, {"id": "p2", "status": "weak", "evidence": []},
+                     {"id": "p3", "status": "weak", "evidence": [{"stance": "challenges"}]}]}
+    assert TH.pick_target(v, [])["id"] == "p2"
+    assert TH.pick_target(v, [{"challenge": "p2"}])["id"] == "p3"
+    assert TH.pick_target(v, [{"challenge": "p2"}, {"challenge": "p3"}])["id"] == "p1"
+
+
+def test_challenge_fallback_when_model_gives_nothing():
+    text, why, qs = TH.clean_challenge(None, {"text": "Brains and machines converge on shared structure."})
+    assert text.startswith("What evidence contradicts") and len(qs) == 3
+
+
+# ── model client: time limit and failover ──────────────────────
+def _nim():
+    n = NIM(CFG, "test-key")
+    n._throttle = lambda: None
+    n.available = CFG["models"]["reflect"] + CFG["models"]["understand"]
+    n.models = {"reflect": CFG["models"]["reflect"][0], "understand": CFG["models"]["understand"][0]}
+    return n
+
+
+def test_hard_deadline_stops_model_calls():
+    n = _nim()
+    n.deadline = time.time() + 5
+    with pytest.raises(BudgetExhausted):
+        n._post("/chat/completions", {"model": "m"})
+
+
+def test_slow_role_gives_up_without_blocking_other_roles():
+    n, seen = _nim(), []
+
+    class Ok:
+        status_code, headers, text = 200, {}, ""
+
+        @staticmethod
+        def json():
+            return {"choices": [{"message": {"content": '{"ok": 1}'}, "finish_reason": "stop"}]}
+
+    def post(url, json, timeout):
+        seen.append((json["model"], timeout))
+        if timeout > 200:
+            raise requests.Timeout()
+        return Ok()
+
+    n.s.post = post
+    for _ in range(2):
+        with pytest.raises(RuntimeError):
+            n.chat("reflect", "x", "s", "u")
+    assert len(seen) == 2                              # two reasoning models, one attempt each, then it stops
+    assert n.chat("understand", "x", "s", "u") == {"ok": 1}   # the shared first model still serves reading
+
+
+# ── health ─────────────────────────────────────────────────────
+def test_health_flags_repeated_skips_empty_runs_and_slowness():
+    h = [{"skipped": {}, "added": 3, "secs": 600}] + [{"skipped": {"reflect": "timeout"}, "added": 0, "secs": 2700}] * 4
+    keys = {p["key"] for p in health.check(h)}
+    assert {"skip:reflect", "empty", "slow"} <= keys
+    assert health.check([{"skipped": {"reflect": "x"}, "added": 2, "secs": 100}] * 2) == []   # two in a row is not yet a pattern
+    assert health.check([], failed="url")[0]["key"] == "failed"
+
+
+# ── reading slots for underfilled domains ──────────────────────
+def _fake_engine(items_by_topic):
+    topics = {t["id"]: t for t in CFG["topics"]}
+    items = {f"{t}{i}": {"topic": t} for t, n in items_by_topic.items() for i in range(n)}
+    return SimpleNamespace(topics=topics, c=SimpleNamespace(items=items), b={"underfilled_slots": 1, "underfilled_margin": 1},
+                           stats=defaultdict(int))
+
+
+def test_deficits_point_at_underfilled_domains():
+    e = _fake_engine({"sound": 40, "latent": 40, "ancient": 2})
+    d = Engine.deficits(e)
+    assert d["ancient"] > 0.05 and d["sound"] < 0
+
+
+def test_underfilled_domain_gets_one_near_miss():
+    e = _fake_engine({"sound": 40, "latent": 40, "ancient": 2})
+    d = Engine.deficits(e)
+    good = [{"topic": "sound", "triage": 8}]
+    cands = good + [{"topic": "ancient", "triage": 6, "title": "near"}, {"topic": "ancient", "triage": 4, "title": "far"}]
+    extra = Engine.reserve_underfilled(e, good, cands, 7, d)
+    assert [x["title"] for x in extra] == ["near"]
+    good.append({"topic": "ancient", "triage": 9})
+    assert Engine.reserve_underfilled(e, good, cands, 7, d) == []   # already represented: no extra slot
+
+
+# ── end to end, offline ────────────────────────────────────────
+def test_mock_run_and_full_build(tmp_path):
+    """A full engine cycle against a copy of the real data with the mock model, then the whole site."""
+    data, site = tmp_path / "data", tmp_path / "site"
+    shutil.copytree(os.path.join(ROOT, "data"), data)
+    qf = data / "questions.json"   # start with no pillar under test, so the cycle must create one
+    qf.write_text(json.dumps([q for q in json.loads(qf.read_text()) if not q.get("challenge")]))
+    (data / "ingenuity.json").unlink(missing_ok=True)
+    env = {**os.environ, "PYTHONPATH": ROOT}
+    for mode in ("light", "full"):
+        r = subprocess.run([sys.executable, "-m", "engine.run", "--mock", "--mode", mode, "--data", str(data)],
+                           cwd=ROOT, env=env, capture_output=True, text=True, timeout=600)
+        assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-3000:]
+        assert "Traceback" not in r.stdout
+        skipped = [l for l in r.stdout.splitlines() if "skipped this run" in l]
+        assert not skipped, skipped
+    qs = json.loads((data / "questions.json").read_text())
+    assert any(q.get("challenge") for q in qs), "no pillar of the thesis is under test after a full cycle"
+    assert json.loads((data / "ingenuity.json").read_text()).get("caps"), "ingenuity sorting produced nothing"
+    r = subprocess.run([sys.executable, "web/build.py", "--data", str(data), "--out", str(site)], cwd=ROOT, capture_output=True, text=True, timeout=600)
+    assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-3000:]
+    for page in ("index.html", "thesis/index.html", "ingenuity/index.html", "library/index.html", "questions/index.html",
+                 "observatory/index.html", "simulate/index.html", "methods/index.html", "mind.json"):
+        assert (site / page).exists(), page
+    mind = json.loads((site / "mind.json").read_text())
+    assert sum(n.get("k") == "i" for n in mind["nodes"]) > 0

@@ -488,6 +488,9 @@
       G.cameraPosition({ x: 0, y: e * k, z: k }, { x: 0, y: 0, z: 0 }, ms);
     }
     function settled() { placeTerritories(); layoutLinks(); }
+    // A read-only view for the automated page tests: where each form puts things, and the timeline's ranks.
+    window.CEmap = { form: () => state.form, setForm: f => setForm(f), items: () => items.map(n => ({ id: n.id, rank: n.rank, x: n.x, y: n.y, z: n.z })),
+                     targets: f => { const keep = LP, P = LAYOUT[f](); LP = keep; return items.map(n => P.get(n.id)); } };
 
     function setForm(f, first = false) {
       state.form = f; saveLens();

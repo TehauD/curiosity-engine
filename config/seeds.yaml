@@ -204,6 +204,8 @@ budget:
   max_llm_calls_per_run: 90      # hard stop per run
   max_new_items_per_run: 10      # how many discoveries a run may add
   triage_threshold: 7            # 0-10; keep candidates scoring at least this
+  underfilled_slots: 1           # domains furthest behind their share of the search may read one candidate just under the bar
+  underfilled_margin: 1          # how far under the bar (0-10 scale) that candidate may be
   triage_rescore: true           # the strongest model re-scores the shortlist near the bar (the fast model ranks only moderately like it)
   questions_per_run: 3           # open questions searched each run (full runs search more; see modes)
   question_dormant_after: 8      # a question searched this often with no judged evidence goes dormant

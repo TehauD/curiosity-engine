@@ -806,3 +806,11 @@ footer.site .nextrun::before { content: " · "; }
 .ingen .fchip.trait-clear[hidden] { display: none; }
 .itl .rl { font-size: 14px; }
 .itl .tk { font-size: 12px; }
+/* Engine health (Observatory) */
+.health { display: flex; gap: .7rem; align-items: flex-start; padding: .8rem 1rem; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); margin: 0 0 1rem; }
+.health .hmark { flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: var(--surface); }
+.health.ok .hmark { background: var(--good, #1f8a4c); }
+.health.warn { border-color: var(--warn, #c77700); }
+.health.warn .hmark { background: var(--warn, #c77700); }
+.health ul { margin: .4rem 0 0; padding-left: 1.1rem; }
+.health li { margin: .2rem 0; }

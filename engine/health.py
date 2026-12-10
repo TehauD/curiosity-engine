@@ -1,0 +1,128 @@
+"""Engine health: notice when something keeps going wrong, and say so where the owner will see it.
+
+Reads the run history the engine already keeps (data/state.json) and looks for patterns that one bad run would not
+show: a stage skipped run after run, runs that add nothing, runs that come close to the job's time limit. The result
+goes to data/health.json (shown on the Observatory page) and, when run on GitHub, to a single issue labelled
+`engine-health` that is opened when a problem appears, updated while it lasts and closed when it clears.
+
+    python -m engine.health            # after a run: check the history
+    python -m engine.health --failed   # from the workflow when the run itself failed or was cut off
+"""
+import argparse
+import json
+import os
+import sys
+
+from .util import iso, read_json, write_json
+
+DATA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
+LABEL = "engine-health"
+TITLE = "Engine health: something keeps going wrong"
+
+SKIP_STREAK = 3      # the same stage skipped in this many runs in a row
+EMPTY_STREAK = 4     # this many runs in a row that added nothing
+SLOW_SECS = 2580     # 43 minutes: the model calls' hard stop; the job is killed at 50
+SLOW_OF = (2, 3)     # slow in 2 of the last 3 runs
+
+
+def check(history, failed=None):
+    """Problems in the most recent runs, newest first in each list. Each: {key, title, detail}."""
+    h = [r for r in history if isinstance(r, dict)]
+    out = []
+    if failed:
+        out.append({"key": "failed", "title": "The last run failed or was stopped before it could save",
+                    "detail": f"See {failed}. Its discoveries, if any, were lost; the next run starts from the last saved state."})
+    if h:
+        for k in sorted((h[-1].get("skipped") or {}).keys()):
+            run = _run_streak(h, k)
+            if run >= SKIP_STREAK:
+                why = h[-1]["skipped"][k]
+                out.append({"key": f"skip:{k}", "title": f"The '{k}' stage has been skipped in the last {run} runs",
+                            "detail": f"Latest reason: {why}" if why else "No reason was recorded."})
+        empty = 0
+        for r in reversed(h):
+            if r.get("added", 0):
+                break
+            empty += 1
+        if empty >= EMPTY_STREAK:
+            out.append({"key": "empty", "title": f"The last {empty} runs added no discoveries",
+                        "detail": "Searches may be returning nothing new, triage may be too strict, or reading may be failing."})
+        slow = [r for r in h[-SLOW_OF[1]:] if (r.get("secs") or 0) >= SLOW_SECS]
+        if len(slow) >= SLOW_OF[0]:
+            out.append({"key": "slow", "title": f"{len(slow)} of the last {min(len(h), SLOW_OF[1])} runs hit the time limit for model calls",
+                        "detail": "Usually a slow or unavailable model service. Runs still save, but later stages may be cut short."})
+    return out
+
+
+def _run_streak(h, stage):
+    n = 0
+    for r in reversed(h):
+        if stage not in (r.get("skipped") or {}):
+            break
+        n += 1
+    return n
+
+
+def report(problems, history, failed=None):
+    last = history[-1] if history else {}
+    return {"checked": iso(), "ok": not problems, "problems": problems, "runs_seen": len(history),
+            "last_run": last.get("at"), "last_url": failed or last.get("gh_url")}
+
+
+def body(rep):
+    lines = ["The engine's health check found a pattern that one bad run would not show.", ""]
+    for p in rep["problems"]:
+        lines += [f"- **{p['title']}.** {p['detail']}"]
+    lines += ["", f"Last run: {rep.get('last_url') or rep.get('last_run') or 'unknown'}",
+              "", "This issue is updated after each run and closed automatically when the problems clear. "
+              "It is written by the engine, not by the site's owner, so Wren does not read it as a reply."]
+    return "\n".join(lines)
+
+
+def sync_issue(rep):
+    """Open, update or close the one health issue. Needs GITHUB_TOKEN and GITHUB_REPOSITORY; silently does nothing without."""
+    token, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
+    if not (token and repo):
+        return "no GitHub token: issue not touched"
+    import requests
+
+    s = requests.Session()
+    s.headers.update({"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"})
+    api = f"https://api.github.com/repos/{repo}"
+    r = s.get(f"{api}/issues", params={"state": "open", "labels": LABEL, "per_page": 5}, timeout=30)
+    r.raise_for_status()
+    open_ = [i for i in r.json() if "pull_request" not in i]
+    if rep["problems"]:
+        if open_:
+            s.patch(f"{api}/issues/{open_[0]['number']}", json={"body": body(rep)}, timeout=30).raise_for_status()
+            return f"updated issue #{open_[0]['number']}"
+        r = s.post(f"{api}/issues", json={"title": TITLE, "body": body(rep), "labels": [LABEL]}, timeout=30)
+        r.raise_for_status()
+        return f"opened issue #{r.json()['number']}"
+    for i in open_:
+        s.post(f"{api}/issues/{i['number']}/comments", json={"body": "All clear after the latest run. Closing."}, timeout=30)
+        s.patch(f"{api}/issues/{i['number']}", json={"state": "closed"}, timeout=30).raise_for_status()
+    return f"closed {len(open_)} issue(s)" if open_ else "all clear"
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", default=DATA)
+    ap.add_argument("--failed", nargs="?", const="this run", default=None, help="the run failed (optionally: its URL)")
+    ap.add_argument("--no-issue", action="store_true")
+    a = ap.parse_args(argv)
+    history = (read_json(os.path.join(a.data, "state.json"), {}) or {}).get("history") or []
+    probs = check(history, a.failed)
+    rep = report(probs, history, a.failed)
+    write_json(os.path.join(a.data, "health.json"), rep)
+    print(f"health: {'all clear' if not probs else '; '.join(p['title'] for p in probs)}")
+    if not a.no_issue:
+        try:
+            print(f"health: {sync_issue(rep)}")
+        except Exception as e:  # noqa: BLE001 — the check must never fail the run
+            print(f"::warning::health issue not updated: {type(e).__name__}: {e}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
