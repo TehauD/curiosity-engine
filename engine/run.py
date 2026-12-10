@@ -1211,7 +1211,8 @@ class Engine:
         thr = float(np.median(top[home])) if len(home) >= 6 else 0.35
         out = {c["id"]: [] for c in caps}
         for i, iid in enumerate(ids):
-            if i in set(home) or top[i] >= thr:
+            # A floor keeps loosely related ancient finds (a drought record, a DNA survey) off the capability cards.
+            if (i in set(home) and top[i] >= float((self.cfg.get("ingenuity") or {}).get("floor", 0.22))) or top[i] >= thr:
                 out[caps[best[i]]["id"]].append((float(top[i]), iid))
         g.update({"updated": today(), "model": model, "threshold": round(thr, 4),
                   "caps": {k: [{"id": iid, "s": round(s, 4)} for s, iid in sorted(v, reverse=True)] for k, v in out.items()}})
