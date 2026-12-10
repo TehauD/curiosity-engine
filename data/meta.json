@@ -193,14 +193,21 @@
   },
   "budget": {
    "requests_per_minute": 30,
-   "max_llm_calls_per_run": 60,
-   "max_new_items_per_run": 4,
+   "max_llm_calls_per_run": 90,
+   "max_new_items_per_run": 6,
    "triage_threshold": 7,
    "triage_rescore": true,
-   "questions_per_run": 3,
+   "questions_per_run": 5,
    "question_dormant_after": 8,
    "judge_pairs_per_run": 36,
    "max_minutes": 40,
+   "role_timeout": {
+    "reflect": 360
+   },
+   "role_failovers": {
+    "reflect": 2
+   },
+   "hard_stop_minutes": 43,
    "fulltext_chars": 14000,
    "dup_corpus": 0.93,
    "dup_batch": 0.95,
