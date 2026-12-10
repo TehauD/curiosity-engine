@@ -772,3 +772,37 @@ footer.site .nextrun::before { content: " · "; }
 .thesis .tests > li:first-child { border-top: 0; }
 .thesis .tests .meta { margin-top: .25rem; }
 .thesis .tests ul { margin: .4rem 0 0; }
+/* Ingenuity */
+.ingen .itlwrap { overflow-x: auto; }
+.ingen .itl { width: 100%; min-width: 640px; height: auto; display: block; margin: .4rem 0; }
+.itl .g { stroke: var(--grid); stroke-width: 1; }
+.itl .tk { fill: var(--ink-3); font-size: 11px; font-family: var(--mono, ui-monospace, monospace); }
+.itl .rl { fill: var(--ink-2, var(--ink)); font-size: 13px; }
+.itl a:hover .rl { fill: var(--accent); }
+.itl .rb { stroke: var(--line); stroke-width: 1; }
+.itl .lm { fill: var(--accent); stroke: var(--surface); stroke-width: 2; cursor: pointer; transition: r .15s; }
+.itl .lm:hover { r: 8; }
+.itl .row, .cap { transition: opacity .2s; }
+.itl .row.dim, .cap.dim { opacity: .22; }
+.ilegend { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: .3rem 0 .2rem; }
+.fchip.trait.on { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.caps { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 1rem; margin: 1rem 0 2rem; }
+.cap h3 { margin: 0 0 .3rem; }
+.cap .capline { color: var(--read, var(--ink)); margin: 0 0 .6rem; }
+.cap .captags { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; margin-bottom: .8rem; }
+.cap h4.kicker { margin: .9rem 0 .4rem; }
+.cap .lms { list-style: none; padding: 0; margin: 0; }
+.cap .lms li { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr); gap: .6rem; padding: .35rem 0; border-top: 1px solid var(--line); }
+.cap .lms li:first-child { border-top: 0; }
+.cap .lms .when { font-size: .75rem; color: var(--ink-3); padding-top: .15rem; }
+.cap .lms p { margin: .1rem 0 0; font-size: .88rem; color: var(--ink-2, var(--ink)); }
+.cap .capfound { padding-left: 1.1rem; }
+.cap .capfound li { margin: .3rem 0; }
+.cap .capfound li.more { list-style: none; margin-left: -1.1rem; }
+.ingen .iqs li { margin: .5rem 0; }
+.ingen .ifut p { font-size: 1.05rem; line-height: 1.6; color: var(--read, var(--ink)); margin: 0; }
+.wrap.ingen { max-width: min(1180px, 100%); }
+.ingen .pagehead, .ingen > h2, .ingen > p, .ingen > section:not(.panel) { max-width: var(--measure); }
+.ingen .fchip.trait-clear[hidden] { display: none; }
+.itl .rl { font-size: 14px; }
+.itl .tk { font-size: 12px; }

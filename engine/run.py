@@ -8,6 +8,7 @@ Run:  python -m engine.run            (needs NVIDIA_API_KEY)
       python -m engine.run --mock --data /tmp/x   (offline test)
 """
 import argparse
+import hashlib
 import json
 from contextlib import contextmanager
 import os
@@ -1179,6 +1180,43 @@ class Engine:
         q.update({"challenge": p["id"], "kind": "challenge", "topic": tops.most_common(1)[0][0] if tops else None})
         print(f"challenge: testing pillar {p['id']} with {q['text']!r} ({'; '.join(queries)})")
 
+    # ── human ingenuity ────────────────────────────────────────
+    def ingenuity(self):
+        """Sort discoveries into the capabilities of config/ingenuity.json by meaning. One embedding call, only
+        when the capability descriptions or the embedding model change; no chat calls."""
+        try:
+            caps = read_json(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config", "ingenuity.json"), {}).get("capabilities") or []
+        except ValueError:
+            caps = []
+        if not caps:
+            return
+        model = self.nim.models["embed"]
+        ids, M = self.c.vectors(model)
+        if not len(ids):
+            print(f"ingenuity: no discoveries embedded with {model} yet")
+            return
+        texts = [c["about"] for c in caps]
+        key = model + ":" + hashlib.sha1("\n".join(texts).encode()).hexdigest()[:12]
+        g = self.c.ingenuity
+        if g.get("key") != key:
+            if not self.reserve_ok(1):
+                return
+            g["key"], g["vecs"] = key, [vec_encode(v) for v in self.nim.embed(texts, "query")]
+        Q = np.vstack([vec_decode(v) for v in g["vecs"]])
+        S = (M / (np.linalg.norm(M, axis=1, keepdims=True) + 1e-9)) @ (Q / (np.linalg.norm(Q, axis=1, keepdims=True) + 1e-9)).T
+        best, top = S.argmax(1), S.max(1)
+        home = [i for i, iid in enumerate(ids) if self.c.items[iid]["topic"] == "ancient"]
+        # Everything in the ancient domain is placed; a discovery from another domain only if it matches a capability
+        # at least as closely as the typical ancient one does (the corpus calibrates its own threshold).
+        thr = float(np.median(top[home])) if len(home) >= 6 else 0.35
+        out = {c["id"]: [] for c in caps}
+        for i, iid in enumerate(ids):
+            if i in set(home) or top[i] >= thr:
+                out[caps[best[i]]["id"]].append((float(top[i]), iid))
+        g.update({"updated": today(), "model": model, "threshold": round(thr, 4),
+                  "caps": {k: [{"id": iid, "s": round(s, 4)} for s, iid in sorted(v, reverse=True)] for k, v in out.items()}})
+        print(f"ingenuity: {sum(len(v) for v in out.values())} discoveries sorted into {len(caps)} capabilities (threshold {thr:.3f})")
+
     # ── uncharted connections ──────────────────────────────────
     def leaps(self):
         """Literature-based discovery (engine/leaps.py): one model call per full run, a few OpenAlex counts."""
@@ -1482,6 +1520,7 @@ class Engine:
                 self.units["judge"] += self.stats["evidence_judged_yes"] + self.stats["evidence_judged_no"] - y0
             # Before planning, so the pillar under test is searched this run; one quick call.
             self._stage("challenge", self.challenge)
+            self._stage("ingenuity", self.ingenuity)  # early, cheap: no chat calls, one embedding when the list changes
             with self.timer("plan"):
                 queries = self.plan()
             print(f"plan: {len(queries)} queries")

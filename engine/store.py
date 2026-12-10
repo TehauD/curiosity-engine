@@ -20,7 +20,8 @@ class Corpus:
         self.dialogue = read_json(self._p("dialogue.json"), [])  # Wren's conversation with the site's owner
         self.leaps = read_json(self._p("leaps.json"), {})  # uncharted connections (engine/leaps.py)
         self.trends = read_json(self._p("trends.json"), {})  # rising fields (engine/forecast.py)
-        self.thesis = read_json(self._p("thesis.json"), {})  # the working thesis and its history (engine/thesis.py)
+        self.thesis = read_json(self._p("thesis.json"), {})
+        self.ingenuity = read_json(self._p("ingenuity.json"), {})  # discoveries sorted by capability (config/ingenuity.json)  # the working thesis and its history (engine/thesis.py)
         self._dirty_items = set()
 
     def _p(self, *parts):
@@ -83,6 +84,8 @@ class Corpus:
             write_json(self._p("leaps.json"), self.leaps)
         if self.thesis:
             write_json(self._p("thesis.json"), self.thesis)
+        if self.ingenuity:
+            write_json(self._p("ingenuity.json"), self.ingenuity)
         if self.dialogue:
             write_json(self._p("dialogue.json"), self.dialogue)
 

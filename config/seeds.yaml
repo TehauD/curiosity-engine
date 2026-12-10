@@ -64,11 +64,13 @@ topics:
 
 
   - id: ancient
-    weight: 2
-    name: "Ancient cultures & megaliths"
-    description: "Megalithic sites and the cultures that built them: quarrying, moving and shaping great stones, archaeoastronomy and ancient calendars, ancient technologies and materials, dating methods, ancient DNA, and knowledge that ancient people had that was later lost and rediscovered."
+    weight: 3
+    name: "Ancient cultures & ingenuity"
+    description: "What ancient people were capable of, and how: megalithic sites and the cultures that built them; quarrying, moving and shaping great stones; archaeoastronomy and calendars; water engineering; ancient materials, metallurgy and machines such as the Antikythera mechanism; mathematics and measurement; navigation and voyaging; writing, oral traditions and how knowledge was kept; domestication and landscape engineering; experimental archaeology that recovers lost techniques; dating methods and ancient DNA. Evidence-based archaeology and archaeometry, not lost-civilisation speculation."
     queries: ["megalithic monument", "Gobekli Tepe", "archaeoastronomy alignment", "ancient stone transport", "Stonehenge origins", "ancient technology rediscovered",
-              "ancient DNA migration", "prehistoric engineering"]
+              "ancient DNA migration", "prehistoric engineering",
+              "experimental archaeology reconstruction", "ancient materials archaeometry", "Antikythera mechanism", "Polynesian wayfinding navigation",
+              "ancient hydraulic engineering", "oral tradition deep time accuracy", "ancient mathematics tablet", "Amazonian earthworks lidar"]
     feeds: []
 
   - id: earth
@@ -143,6 +145,22 @@ asked:
     kind: conflict
     settles: "Securely dated climate records from the same regions and centuries as the cultural changes, showing which came first."
     queries: ["Younger Dryas impact hypothesis", "4.2 kiloyear event collapse", "Neolithic climate monument building"]
+  # Human ingenuity: what people achieved before modern science, and what made it possible (the /ingenuity/ page).
+  - text: "What conditions let ancient people make leaps like Göbekli Tepe, the Antikythera mechanism or Polynesian wayfinding, and which of those conditions are rare today?"
+    topics: [ancient, emergence]
+    kind: mechanism
+    settles: "Comparative studies across several cultures showing which social, ecological or knowledge-sharing conditions came before bursts of innovation."
+    queries: ["cumulative culture innovation conditions", "population size technological complexity", "ancient innovation social networks"]
+  - text: "How did people without writing keep exact knowledge of stars, routes and recipes accurate over many generations?"
+    topics: [ancient, mind]
+    kind: mechanism
+    settles: "Cases where an oral or non-written record can be checked against independent dating or measurement, and is found accurate over many generations."
+    queries: ["oral tradition accuracy deep time", "indigenous knowledge transmission memory", "traditional navigation knowledge transmission"]
+  - text: "Which ancient techniques, recovered by experiment, still outperform their modern counterparts in some respect?"
+    topics: [ancient]
+    kind: feasibility
+    settles: "Laboratory tests of reconstructed ancient materials or methods that beat a modern equivalent on a measured property."
+    queries: ["experimental archaeology reconstruction", "Roman concrete self-healing", "ancient materials durability"]
   # Fitness versus truth: in evolution, in machines, and whether separate minds meet the same reality.
   - text: "When does evolution favour perception tuned to fitness over perception tuned to truth, and when do the two coincide?"
     topics: [mind, emergence]

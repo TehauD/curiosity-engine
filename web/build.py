@@ -38,8 +38,8 @@ STRENGTH_HELP = {
     "preliminary": "Early results, small samples, or judged from an abstract alone.",
     "anecdotal": "Opinion, demonstration or single observation without systematic evidence.",
 }
-NAV_MORE = {"/analysis/", "/topics/", "/reflections/", "/observatory/", "/methods/", "/simulate/"}   # under "More" on wide screens
-NAV = [("/", "Map"), ("/today/", "Today"), ("/thesis/", "Thesis"), ("/library/", "Library"), ("/analysis/", "Analysis"), ("/topics/", "Topics"),
+NAV_MORE = {"/analysis/", "/topics/", "/reflections/", "/horizon/", "/observatory/", "/methods/", "/simulate/"}   # under "More" on wide screens
+NAV = [("/", "Map"), ("/today/", "Today"), ("/thesis/", "Thesis"), ("/ingenuity/", "Ingenuity"), ("/library/", "Library"), ("/analysis/", "Analysis"), ("/topics/", "Topics"),
        ("/questions/", "Questions"), ("/reflections/", "Reflections"), ("/uncharted/", "Uncharted"), ("/horizon/", "Horizon"), ("/conversation/", "Conversation"), ("/observatory/", "Observatory"), ("/simulate/", "Simulate"), ("/methods/", "Methods")]
 ICONS = {
     "search": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
@@ -270,6 +270,8 @@ class Site:
         self.leaps = rj(os.path.join(data, "leaps.json"), {}) or {}
         self.trends = rj(os.path.join(data, "trends.json"), {}) or {}
         self.thesis_d = rj(os.path.join(data, "thesis.json"), {}) or {}
+        self.ingen_d = rj(os.path.join(data, "ingenuity.json"), {}) or {}
+        self.ingen_cfg = rj(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config", "ingenuity.json"), {}) or {}
         self.state = rj(os.path.join(data, "state.json"), {}) or {}
         self.runlog = rj(os.path.join(data, "runlog.json"), []) or []
         self.schedule = cron_schedule()
@@ -549,6 +551,7 @@ class Site:
         self.uncharted()
         self.horizon()
         self.thesis_page()
+        self.ingenuity()
         self.simulate()
         self.analysis()
         self.observatory()
@@ -769,6 +772,80 @@ class Site:
                   desc=f"{name}'s questions for the person it searches for, and their replies.", active="/conversation/")
 
     # ── fitness versus truth: a playable model ─────────────────
+    def ingenuity(self):
+        """What people achieved before modern science, sorted by capability, with the discoveries Wren has found on each."""
+        cfg = self.ingen_cfg
+        caps, traits = cfg.get("capabilities") or [], {t["id"]: t for t in cfg.get("traits") or []}
+        if not caps:
+            return
+        who = self.persona_name()
+        placed = (self.ingen_d.get("caps") or {})
+        when = lambda y: (f"c. {abs(y):,} BCE" if y <= -10000 else f"c. {abs(y)} BCE") if y < 0 else f"c. {y} CE"
+        # Timeline: one row per capability; time runs left to right on a logarithmic scale of years ago,
+        # so the long prehistory is compressed and the crowded last three thousand years get room.
+        NOW, A0, A1 = 2026, 12500, 450
+        W, L, R, RH, TOP = 1000, 222, 24, 32, 28
+        X = lambda y: L + (math.log(A0) - math.log(max(NOW - y, A1))) / (math.log(A0) - math.log(A1)) * (W - L - R)
+        H = TOP + RH * len(caps) + 8
+        svg = [f'<svg class="itl" viewBox="0 0 {W} {H}" role="img" aria-label="Timeline of landmark achievements by capability, from about 9500 BCE to 1450 CE">']
+        for y in (-9000, -5000, -3000, -1000, 1, 1000):
+            x = X(y)
+            svg.append(f'<line class="g" x1="{x:.1f}" x2="{x:.1f}" y1="{TOP - 6}" y2="{H - 6}"/><text class="tk" x="{x:.1f}" y="{TOP - 12}" text-anchor="middle">{"1 CE" if y == 1 else when(y)[3:]}</text>')
+        for r, c in enumerate(caps):
+            y = TOP + r * RH + RH / 2
+            svg.append(f'<g class="row" data-traits="{E(" ".join(c.get("traits") or []))}"><a href="#cap-{E(c["id"])}"><text class="rl" x="{L - 12}" y="{y + 4:.1f}" text-anchor="end">{E(c["name"])}</text></a>'
+                       f'<line class="rb" x1="{L}" x2="{W - R}" y1="{y:.1f}" y2="{y:.1f}"/>')
+            for m in c.get("landmarks") or []:
+                svg.append(f'<a href="{E(m["url"])}" target="_blank" rel="noopener"><circle class="lm" cx="{X(m["year"]):.1f}" cy="{y:.1f}" r="6" '
+                           f'data-t="{E(m["name"])}" data-d="{E(when(m["year"]))}" data-l="{E(m["line"])}"/></a>')
+            svg.append("</g>")
+        svg.append("</svg>")
+        tl = "".join(svg)
+        tchips = "".join(f'<button class="fchip trait" data-trait="{E(k)}" title="{E(t["line"])}">{E(t["name"])}</button>' for k, t in traits.items())
+        cards = ""
+        total = 0
+        for c in caps:
+            found = [x for x in placed.get(c["id"], []) if x["id"] in self.items]
+            total += len(found)
+            lm = "".join(f'<li><span class="mono when">{E(when(m["year"]))}</span><div><a href="{E(m["url"])}" target="_blank" rel="noopener">{E(m["name"])}</a>'
+                         f'<p>{E(m["line"])}</p></div></li>' for m in c.get("landmarks") or [])
+            row = lambda x: (f'<li><a href="{self.url(self.items[x["id"]])}">{E(self.items[x["id"]]["title"])}</a> {self.chip(self.items[x["id"]]["topic"])}</li>')
+            lib = ("".join(row(x) for x in found[:5])
+                   + (f'<li class="more"><details><summary class="small">{len(found) - 5} more</summary><ul class="plain">{"".join(row(x) for x in found[5:])}</ul></details></li>' if len(found) > 5 else ""))
+            tags = "".join(f'<span class="tag trait-tag">{E(traits[t]["name"])}</span>' for t in c.get("traits") or [] if t in traits)
+            cards += (f'<article class="panel pad cap" id="cap-{E(c["id"])}" data-traits="{E(" ".join(c.get("traits") or []))}"><h3>{E(c["name"])}</h3>'
+                      f'<p class="capline">{E(c["line"])}</p><div class="captags"><span class="muted xs">What it took</span>{tags}</div>'
+                      f'<h4 class="kicker">Landmarks</h4><ul class="plain lms">{lm}</ul>'
+                      f'<h4 class="kicker">From the library <span class="muted">· {len(found)}</span></h4>'
+                      + (f'<ul class="plain capfound">{lib}</ul>' if found else f'<p class="muted small">Nothing yet. {E(who)} files new discoveries here as they come in.</p>')
+                      + "</article>")
+        qs = [q for q in self.questions if q.get("topic") == "ancient" and q.get("pinned")]
+        qhtml = "".join(f'<li><a href="/questions/#{q["id"]}">{E(q["text"])}</a> <span class="muted small">· {len(q.get("evidence") or [])} pieces of evidence · {E(q["status"])}</span></li>' for q in qs)
+        upd = self.ingen_d.get("updated")
+        body = f"""<div class="wrap ingen">
+<section class="pagehead"><div class="kicker accent">Human ingenuity</div><h1>What people have been capable of</h1>
+<p class="lede">Long before modern science, people raised stones of many tonnes, predicted eclipses, crossed open ocean without instruments, made concrete that heals itself and soils that are still fertile. This page gathers what that record shows about the range of human capability, and what made it possible: curiosity, patient observation, ingenuity and ambition.</p>
+<p class="muted small">These are achievements of people, with the tools and knowledge of their time; that is the point. Claims stay with the evidence, and where scholars still disagree, the text says so.</p></section>
+
+<section class="panel pad"><h2 class="h3">Ten kinds of capability, across eleven thousand years</h2>
+<div class="ilegend"><span class="muted xs">What it took:</span>{tchips}<button class="fchip trait-clear" hidden>Show all</button></div>
+<div class="itlwrap">{tl}</div>
+<p class="muted xs">Each dot is a landmark achievement; hover for what it was, click to read more. Time is logarithmic: the deep past is compressed so the last three thousand years have room. Dates are approximate. Choose a quality above to see where it mattered.</p></section>
+
+<h2>The capabilities</h2>
+<p class="muted">Each holds a few landmarks, then the discoveries {E(who)} has found that bear on it ({total} so far{f", sorted {tm(upd)}" if upd else ""}), placed by meaning, not by keyword.</p>
+<div class="caps">{cards}</div>
+
+<section><h2>What {E(who)} is asking</h2>{f'<ul class="plain iqs">{qhtml}</ul>' if qhtml else '<p class="muted">Questions appear after the next run.</p>'}</section>
+
+<section class="panel pad ifut"><h2 class="h3">What might we become?</h2>
+<p>None of these needed a lab. They needed people who watched the same sky for generations, tried a recipe a hundred times, carried what they learned in songs and cords, and began works they would not see finished. Those capacities have not gone anywhere. The open question this page keeps asking is which conditions brought them out, and which of those conditions we could build again.</p></section>
+
+<section class="muted small"><h2>How this works</h2><p>The landmarks are a short, hand-checked list kept in the site's settings (config/ingenuity.json), each with a source. Discoveries are placed by the engine: it embeds a description of each capability once, then files every discovery from the ancient-cultures domain under the closest capability, and a discovery from another domain only if it matches at least as closely as the typical ancient one. No model writes anything on this page.</p></section>
+</div>"""
+        self.page("ingenuity/index.html", "Human ingenuity", body, desc="What people achieved before modern science, by kind of capability, what made it possible, and the research that bears on it.",
+                  active="/ingenuity/", head='<script src="/assets/charts.js" defer></script>', scripts='<script src="/assets/ingenuity.js" defer></script>')
+
     def simulate(self):
         body = """<div class="wrap sim">
 <section class="pagehead"><div class="kicker accent">A playable model</div><h1>Fitness versus truth</h1>
@@ -2331,6 +2408,8 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <li><b>Atlas.</b> A 2D layout of the embeddings: PCA initialisation, then k-nearest-neighbour attraction (k=8) with negative-sampling repulsion; warm-started each run so positions are stable; if a warm start drifts into a near-line that keeps fewer true neighbours than plain PCA, it is rebuilt from scratch.</li>
 <li><b>Map forms.</b> The home map can take five shapes built from the same data. Constellation is a force layout. Torus puts each domain in a slice of a ring (time around the slice, theme around the tube). Sphere puts discoveries on a surface (domain as longitude, time as latitude) and each concept or question at the mean of the unit vectors of what it connects, so one joining distant domains sits deeper. Time spiral stacks discoveries by the order they arrived. Meaning uses the atlas, with height for time. These shapes are ways to read the data, not claims about the world. Faint <i>kinship</i> threads join each discovery to its two closest neighbours by embedding similarity (cosine ≥ 0.4) where no relation was written down.</li>
 <li><b>Working thesis.</b> One idea the engine keeps revising (the <a href="/thesis/">Thesis</a> page). After each reflection, and at least weekly, one model call reads the 50 discoveries closest in meaning to the thesis and its pillars (embedding similarity), everything it already cites, the pinned questions and the owner's messages, and rewrites the statement, its pillars, each piece of evidence's stance (supports, qualifies, challenges) and what would change its mind. Only discoveries it was shown may be cited; every version is kept. The map's <i>Argument</i> form draws it.</li>
+<li><b>Thesis tests.</b> One pillar at a time is put under test: a question whose answer could count against it, with searches aimed at null results, failed replications and rival explanations, searched every run until it has been weighed in a revision or goes quiet. New evidence from a test triggers a revision.</li>
+<li><b>Human ingenuity.</b> The <a href="/ingenuity/">Ingenuity</a> page sorts discoveries into ten capabilities (config/ingenuity.json). Each capability's description is embedded once; every discovery in the ancient-cultures domain goes to its nearest capability by cosine similarity, and a discovery from another domain only if its similarity reaches the median of the ancient ones. The landmarks on that page are a hand-checked list with sources; no model writes them.</li>
 <li><b>Fitness versus truth.</b> The <a href="/simulate/">Simulate</a> page runs a small evolutionary game in the browser: two perceptual strategies with the same number of categories, one binning the resource quantity and one binning its payoff, compete under replicator dynamics.</li>
 <li><b>Themes.</b> Spherical k-means on normalised embeddings, k = √(n/2) clamped to 2–24, warm-started from the previous run's most central members. Named with class-based TF-IDF over concepts.</li>
 <li><b>Network.</b> Undirected graph of named relationships. PageRank (damping 0.85), betweenness (Brandes; sampled from 400 sources above 400 nodes), local clustering coefficient, connected components.</li>
