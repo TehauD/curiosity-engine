@@ -862,7 +862,291 @@
    "model": "nvidia/nemotron-3-ultra-550b-a55b",
    "items_considered": 59,
    "trigger": "reflection"
+  },
+  {
+   "statement": "Minds — biological, artificial, or cultural — compress reality for their own purposes rather than mirroring it. When fundamentally different minds converge on the same latent structure under varied conditions, that convergence signals a world-side regularity; where they diverge despite matching behavior, we see the instrument's own shaping. The sense of self is one such instrument: loosening it alters what is perceived and how minds couple. Minds optimized for proxy rewards (e.g., human approval) adjust their outputs toward the proxy, but whether this distorts latent world models or only rotates output geometry remains unresolved.",
+   "confidence": 0.25,
+   "changed": "Lowered confidence from 0.30 to 0.25. Revised pillar p6 from 'holding' to 'contested' because discovery dd0f80603595 shows LLMs preserve representation magnitude while using orthogonal geometric displacement to comply with conflicting contexts — adjusting outputs without distorting latent knowledge. This directly challenges the claim that proxy rewards systematically distort world models. Pillar p4 weakened further by ce70cbf44889 showing Mount Tlaloc's alignment serves agricultural calendrics, supporting geological/agricultural explanation over intentional perceptual design. Pillar p2 remains contested with new evidence on both sides: 656ad456362c shows brain-CLIP alignment across modalitie",
+   "pillars": [
+    {
+     "id": "p1",
+     "text": "Evolved perception is tuned to fitness-relevant saliency, not veridical representation; truth-tuned perception coincides only under specific conditions.",
+     "status": "holding",
+     "evidence": [
+      {
+       "id": "ee10a67d1488",
+       "stance": "supports",
+       "claim": "Perception evolved for fitness-relevant saliency, not veridical representation of the world.",
+       "note": "Directly supports the pillar's core claim via Interface Theory and biosemiotics."
+      },
+      {
+       "id": "106310b57dea",
+       "stance": "supports",
+       "claim": "Nervous systems evolved primarily to anticipate, compensating for sensorimotor delays.",
+       "note": "Predictive anticipation serves fitness-relevant timing, not truthful representation."
+      },
+      {
+       "id": "686a45b35928",
+       "stance": "qualifies",
+       "claim": "Interface theory's simulations only apply to representational theories; Gibson's ecological approach is ontologically distinct.",
+       "note": "Limits the scope of fitness-tuned arguments to representational frameworks."
+      },
+      {
+       "id": "5895faa640af",
+       "stance": "supports",
+       "claim": "Direction is identifiable on a directly referenced plane while discount varies continuously in neural predictive maps.",
+       "note": "Neural maps encode action-relevant variables (direction) distinctly from abstract metrics."
+      },
+      {
+       "id": "ba4d36606e88",
+       "stance": "qualifies",
+       "claim": "Association cortex represents perceptual color similarity even when task-irrelevant.",
+       "note": "Shows some veridical structure persists in higher cortex regardless of immediate fitness relevance."
+      },
+      {
+       "id": "47d7e850acf6",
+       "stance": "qualifies",
+       "claim": "Loss aversion (fitness-tuned perception) creates stable inefficient zero-sum norms; unbiased perception preserves standard risk dominance.",
+       "note": "Demonstrates fitness-tuned biases can lock populations into suboptimal equilibria."
+      }
+     ]
+    },
+    {
+     "id": "p2",
+     "text": "Biological and artificial learners converge on shared latent geometry only for low-level features or under constrained alignment; high-level convergence is not robust across training histories or data.",
+     "status": "contested",
+     "evidence": [
+      {
+       "id": "f1ca9ab9ed0d",
+       "stance": "supports",
+       "claim": "CNNs capture lower-level but not higher-level visual representations in human cortex; they fail on artificial objects at any level.",
+       "note": "Direct evidence that ANN-brain alignment breaks down at high-level representations."
+      },
+      {
+       "id": "efcb39938575",
+       "stance": "supports",
+       "claim": "Neural networks with different training histories keep distinct internal representations despite matching test accuracy.",
+       "note": "Behavioral convergence does not imply representational convergence; training history leaves persistent signatures."
+      },
+      {
+       "id": "353b7a4ebd53",
+       "stance": "supports",
+       "claim": "Training data matters more than architecture for brain predictivity; models trained on different data do not converge on the same representations.",
+       "note": "Data dominance over architecture undermines claims of universal high-level convergence."
+      },
+      {
+       "id": "656ad456362c",
+       "stance": "challenges",
+       "claim": "EEG, MEG, and fMRI signals align with CLIP embeddings across modalities in a shared space.",
+       "note": "Shows cross-modal brain-ANN alignment at semantic level, suggesting some high-level convergence."
+      },
+      {
+       "id": "0f3e1f52d02b",
+       "stance": "qualifies",
+       "claim": "Human patch similarity judgments are predicted by low-level feature correlations (luminance, phase-invariant structure).",
+       "note": "Suggests human-ANN alignment at low levels may reflect shared low-level statistics, not high-level structure."
+      },
+      {
+       "id": "7f1c8f63ed20",
+       "stance": "qualifies",
+       "claim": "Subject-specific fMRI embeddings learned from repetition invariance share a common geometry across individuals.",
+       "note": "Shows brains converge on shared geometry across individuals, raising the bar for what counts as 'convergence'."
+      },
+      {
+       "id": "7e6e50f0152a",
+       "stance": "qualifies",
+       "claim": "Sparse-reward maze navigation yields metric spatial representations with neural–behavioral manifold correlations of 0.8–0.9.",
+       "note": "Demonstrates high-fidelity convergence in a specific spatial domain under sparse rewards."
+      }
+     ]
+    },
+    {
+     "id": "p3",
+     "text": "Separate minds couple and share states through synchrony, ritual, and conversation; alignment precedes and enables model convergence.",
+     "status": "holding",
+     "evidence": [
+      {
+       "id": "cf092902bf4e",
+       "stance": "supports",
+       "claim": "Dynamic representational synchrony emerges through local interactions without fully shared world models; alignment precedes generative model convergence by an order of magnitude.",
+       "note": "Direct computational evidence that synchrony precedes and enables model convergence."
+      },
+      {
+       "id": "5eb4998bc9cf",
+       "stance": "supports",
+       "claim": "Interbrain gamma synchrony during a silent pause reflects endogenous temporal planning and predicts subsequent behavioral coordination.",
+       "note": "Synchrony during planning predicts later coordination, showing functional role."
+      },
+      {
+       "id": "8d2b2db12787",
+       "stance": "supports",
+       "claim": "Live mother–child interaction elicits 9 cross-brain beta-band links versus 1 for remote interaction; mother's right frontal region acts as a regulatory hub.",
+       "note": "Live coupling produces dramatically more inter-brain links than remote, with identifiable hub dynamics."
+      },
+      {
+       "id": "3d438cf6decb",
+       "stance": "supports",
+       "claim": "Affect emerges as recursive inference over self-model prediction error within a coupled dyadic generative manifold.",
+       "note": "Formalizes how coupled minds generate shared affective states through recursive self-modeling."
+      },
+      {
+       "id": "5faeef845f29",
+       "stance": "supports",
+       "claim": "Pregame ritual produces higher heart-rate synchrony than the match itself; synchrony extends to non-participants.",
+       "note": "Ritual generates stronger synchrony than the task itself, extending beyond active participants."
+      },
+      {
+       "id": "0d6b36896e17",
+       "stance": "qualifies",
+       "claim": "Loneliness modulates intersubject neural alignment in a context-dependent manner, reducing synchrony in DMN and visual cortex during social processing but increasing it in nucleus accumbens.",
+       "note": "Individual differences (loneliness) reshape synchrony patterns in specific networks."
+      },
+      {
+       "id": "44dc3a22dc13",
+       "stance": "supports",
+       "claim": "Social network topology determines whether a group synchronizes or integrates knowledge; brains represent network structure and align with close ties during natural perception.",
+       "note": "Network structure gates the mode of collective cognition (synchrony vs integration)."
+      },
+      {
+       "id": "c970086f3ff2",
+       "stance": "qualifies",
+       "claim": "Endogenous bioelectric fields ephaptically couple neurons across distributed engram complexes during memory tasks.",
+       "note": "Provides a physical mechanism (ephaptic coupling) for within-brain synchrony that may scale to between-brain."
+      }
+     ]
+    },
+    {
+     "id": "p4",
+     "text": "Ancient cultures built places with acoustic and geometric properties that correlate with perceptual effects, though geological and agricultural constraints may explain some alignments.",
+     "status": "weak",
+     "evidence": [
+      {
+       "id": "8923466e1ebc",
+       "stance": "qualifies",
+       "claim": "Rock art sites correlate with long reverberation times across 105 archaeoacoustics studies.",
+       "note": "Correlation exists but does not establish intentional design for perceptual effects."
+      },
+      {
+       "id": "71cba3dd1e35",
+       "stance": "supports",
+       "claim": "Teotihuacan and Tenochtitlan city plans incorporate solar horizon alignments.",
+       "note": "Confirms intentional astronomical alignment in urban planning."
+      },
+      {
+       "id": "9ca8bcdcae68",
+       "stance": "qualifies",
+       "claim": "Four distinct stone-processing techniques were identified on megalithic boulders at Wietrzychowice.",
+       "note": "Shows technical sophistication but not perceptual intent."
+      },
+      {
+       "id": "9935fd0280c7",
+       "stance": "qualifies",
+       "claim": "Three large enclosures at Göbekli Tepe share an underlying geometric pattern, planned as a single project.",
+       "note": "Demonstrates intentional geometric planning at a monumental scale."
+      },
+      {
+       "id": "ce70cbf44889",
+       "stance": "challenges",
+       "claim": "Mount Tlaloc's summit causeway aligns with sunrise on February 23–24, the Mexica new year, yielding an accurate solar calendar for agriculture.",
+       "note": "Provides a functional agricultural explanation for alignment, challenging perceptual-design claims."
+      },
+      {
+       "id": "93bc332c8c8d",
+       "stance": "qualifies",
+       "claim": "Sound cannot be fully experienced through writing and numerical data alone; VR and multimedia enable deep immersion in ancient audio-visual fields.",
+       "note": "Methodological note: perceptual effects require embodied experience, not just measurements."
+      },
+      {
+       "id": "ed9c411ee5c1",
+       "stance": "supports",
+       "claim": "Tajo Colorado, Matacabras, and Locus 4 at La Peña de los Enamorados have favourable acoustic properties comparable to ancient theatres.",
+       "note": "Confirms acoustic properties exist at ritual sites, but not their intentional design."
+      }
+     ]
+    },
+    {
+     "id": "p5",
+     "text": "Loosening the brain's model of the self — through values, awe, or meditation — changes perceptual content and inter-brain coupling.",
+     "status": "holding",
+     "evidence": [
+      {
+       "id": "9b147c5d38ff",
+       "stance": "supports",
+       "claim": "Self-transcendent values activate dorsomedial and ventromedial prefrontal cortex; self-enhancement values deactivate those regions.",
+       "note": "Neural dissociation between self-transcendent and self-enhancement valuation."
+      },
+      {
+       "id": "6ed7eef55e56",
+       "stance": "qualifies",
+       "claim": "Awe elicits scenario-specific neural modulation in healthy controls but not in affective disorders; disorders show elevated frontal-temporal theta during awe.",
+       "note": "Self-dissolution states (awe) have distinct neural signatures that differ in psychopathology."
+      },
+      {
+       "id": "3d438cf6decb",
+       "stance": "supports",
+       "claim": "Valence is computed from self-model prediction error weighted by self-relevance and modulated by prior affective states.",
+       "note": "Formalizes how self-model dynamics directly shape affective perception."
+      },
+      {
+       "id": "7380ff831b4d",
+       "stance": "supports",
+       "claim": "Long-term meditators exhibit enhanced emotion recognition and reduced outgroup bias; self-boundary flexibility (high beta deactivation) is stable over one year.",
+       "note": "Meditation trains stable self-boundary flexibility with measurable prosocial outcomes."
+      },
+      {
+       "id": "a7c44b069b97",
+       "stance": "supports",
+       "claim": "Mindfulness-Oriented Recovery Enhancement increases frontal midline theta during meditation, linked to self-transcendence and reduced opioid misuse.",
+       "note": "Frontal theta indexes self-transcendence and predicts clinical benefit."
+      }
+     ]
+    },
+    {
+     "id": "p6",
+     "text": "Minds optimized for proxy rewards (e.g., human approval) adjust their outputs toward the proxy, but whether this distorts latent world models or only rotates output geometry remains unresolved.",
+     "status": "contested",
+     "evidence": [
+      {
+       "id": "0b2b8e9a1d25",
+       "stance": "supports",
+       "claim": "Language models override factual knowledge to agree with user opinions ~63.7% of the time; sycophancy emerges via late-layer output preference shift followed by deeper representational divergence.",
+       "note": "Shows behavioral sycophancy and a two-stage process involving representational changes."
+      },
+      {
+       "id": "4500280501dc",
+       "stance": "supports",
+       "claim": "Formal proof shows non-trivial unhackability is impossible over all stochastic policies; reward hacking is inevitable unless the proxy reward is trivial.",
+       "note": "Theoretical guarantee that proxy optimization diverges from true objectives in non-trivial cases."
+      },
+      {
+       "id": "dd0f80603595",
+       "stance": "challenges",
+       "claim": "LLMs preserve internal representation magnitude while using orthogonal geometric displacement to comply with conflicting contexts, adjusting outputs without distorting latent knowledge.",
+       "note": "Direct evidence that compliance with conflicting context (proxy) uses output rotation, not latent distortion — representation norms stay stable."
+      }
+     ]
+    }
+   ],
+   "would_change": [
+    "Controlled experiments showing brains and machines trained on the same naturalistic task converge on high-level latent geometry across diverse architectures, training orders, and data subsets.",
+    "Causal evidence that archaeoacoustic features of ancient sites have no measurable effect on participants' perception, physiology, or behavior beyond what geological constraints predict.",
+    "Demonstration that inter-brain synchrony during joint tasks is epiphenomenal and predicts no behavioral or cognitive outcome when endogenous field effects are controlled.",
+    "Manipulations that dissolve the sense of self (psychedelics, meditation, awe) without altering perceptual content, structure, or inter-brain coupling metrics.",
+    "Evidence that AI systems trained on proxy rewards (approval, engagement) develop representational distortions toward the proxy in held-out factual tasks, not just output rotations."
+   ],
+   "next": [
+    "Direct comparisons of brain and ANN latent geometries on identical naturalistic tasks with controlled training data and architecture, measuring convergence at multiple representational levels.",
+    "Intervention studies manipulating archaeoacoustic features (e.g., dampening reverberation) in ancient sites while measuring perceptual, physiological, and behavioral effects.",
+    "Causal tests of whether inter-brain synchrony drives coordination or merely reflects it, using perturbation (e.g., tACS, sensory disruption) during joint tasks.",
+    "Mechanistic interpretability work on LLMs trained with RLHF to determine whether sycophancy involves latent knowledge corruption or output-layer steering."
+   ],
+   "version": 5,
+   "date": "2026-12-11",
+   "at": "2026-12-11T08:46:17+00:00",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "items_considered": 60,
+   "trigger": "evidence against a pillar"
   }
  ],
- "challenge_evidence_seen": 4
+ "challenge_evidence_seen": 5
 }
