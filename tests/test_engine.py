@@ -261,3 +261,17 @@ def test_mock_run_and_full_build(tmp_path):
     assert "People working here" in (site / "topics" / "ancient" / "index.html").read_text()
     mind = json.loads((site / "mind.json").read_text())
     assert sum(n.get("k") == "i" for n in mind["nodes"]) > 0
+
+
+def test_pace_guard():
+    """Backup slots only run when a planned run was dropped, and stand in for a missing full run."""
+    from datetime import datetime, timedelta, timezone
+    from engine.pace import decide
+    ago = lambda h: (datetime.now(timezone.utc) - timedelta(hours=h)).isoformat()
+    recent = [{"started": ago(9), "mode": "full"}, {"started": ago(1), "mode": "light"}]
+    assert decide("backup", recent) == "skip" and decide("light", recent) == "skip" and decide("full", recent) == "skip"
+    gap = [{"started": ago(9), "mode": "full"}, {"started": ago(4), "mode": "light"}]
+    assert decide("backup", gap) == "light" and decide("full", gap) == "full"
+    stale = [{"started": ago(20), "mode": "full"}, {"started": ago(5), "mode": "light"}]
+    assert decide("backup", stale) == "full" and decide("light", stale) == "full"
+    assert decide("backup", []) == "full"

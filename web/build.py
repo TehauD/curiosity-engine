@@ -107,7 +107,8 @@ def cron_schedule():
     path = os.path.join(ROOT, ".github", "workflows", "engine.yml")
     try:
         with open(path, encoding="utf-8") as f:
-            crons = re.findall(r'cron:\s*["\']([^"\']+)["\']', f.read())
+            # Backup slots only run when a planned one was dropped (engine/pace.py), so they are not shown as runs.
+            crons = [c for c, note in re.findall(r'cron:\s*["\']([^"\']+)["\'][ \t]*(#[^\n]*)?', f.read()) if "backup" not in note]
     except OSError:
         crons = []
     if not crons:
@@ -309,7 +310,7 @@ class Site:
         return f"/d/{it['slug']}/"
 
     def tvar(self, topic_id):
-        return f"var(--t{self.tidx.get(topic_id, 0) % 10})"
+        return f"var(--t{self.tidx.get(topic_id, 0) % 11})"
 
     def chip(self, topic_id):
         t = self.tmap.get(topic_id)
@@ -2909,7 +2910,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
                                "l": [[l["id"], l["relation"]] for l in it.get("links", []) if l["id"] in self.items],
                                "x": [[o, s] for o, s in acr.get(it["id"], [])[:3] if o in self.items],
                                "c": (it.get("concepts") or [])[:6]}
-        topics = {t["id"]: {"name": t["name"], "c": self.tidx[t["id"]] % 10, "url": f"/topics/{t['id']}/"} for t in self.topics}
+        topics = {t["id"]: {"name": t["name"], "c": self.tidx[t["id"]] % 11, "url": f"/topics/{t['id']}/"} for t in self.topics}
         self.write("trail.json", json.dumps({"items": items, "topics": topics, "order": [t["id"] for t in self.topics]}, separators=(",", ":")))
 
     def trail_page(self):

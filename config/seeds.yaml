@@ -87,12 +87,26 @@ topics:
     feeds: []
 
   - id: reality
-    name: "Fields, space & causality"
+    name: "Quantum, fields & causality"
     weight: 2
-    description: "The physics of what reality is made of: quantum entanglement and nonlocality, cause and effect (including indefinite causal order and the arrow of time), gravity and the nature of spacetime, fields, and ideas that space itself may emerge from something deeper. Experiments and theory, not speculation presented as fact."
+    description: "The physics of what reality is made of: quantum mechanics and its foundations (measurement, superposition, decoherence, what the wavefunction is), quantum information and computing as probes of nature, entanglement and nonlocality, cause and effect (including indefinite causal order and the arrow of time), gravity and the nature of spacetime, fields, and ideas that space itself may emerge from something deeper. Experiments and theory, not speculation presented as fact."
     queries: ["quantum entanglement experiment", "Bell test nonlocality", "indefinite causal order", "arrow of time physics",
-              "emergent spacetime entanglement", "quantum gravity experiment", "gravitational wave observations", "quantum field theory foundations"]
-    feeds: []
+              "emergent spacetime entanglement", "quantum gravity experiment", "gravitational wave observations", "quantum field theory foundations",
+              "quantum measurement problem experiment", "macroscopic quantum superposition", "quantum foundations interpretation test",
+              "quantum advantage experiment", "quantum information thermodynamics"]
+    feeds:
+      - "arxiv:quant-ph"   # arXiv: Quantum physics (newest unseen, triaged like everything else)
+
+  - id: math
+    name: "Mathematics & structure"
+    weight: 2
+    description: "Mathematics as discovery: new theorems and the ideas behind them, conjectures that fall and problems still open, symmetry and groups, topology, knots and geometry, numbers and primes, infinity, logic and proof (including computer- and AI-assisted proof), chaos and dynamical systems, the mathematics of quantum theory, and why mathematics describes the physical world so well; also how people in every culture counted, measured and reasoned. Ideas explained, not exercises."
+    queries: ["long-standing conjecture proved", "mathematics breakthrough proof", "computer-assisted proof", "formal proof AI theorem proving",
+              "topology in physics", "prime numbers new result", "symmetry group theory discovery", "unreasonable effectiveness of mathematics",
+              "mathematical structure of quantum mechanics", "history of mathematics ancient"]
+    feeds:
+      - "arxiv:math.HO"    # arXiv: History and overview of mathematics
+      - "arxiv:math-ph"    # arXiv: Mathematical physics
 
 
 # Questions you ask the engine directly. It adds each one, searches for it like its own questions, and never
@@ -177,6 +191,22 @@ asked:
     kind: limits
     settles: "Studies that separate truthfulness from approval in trained models and show when approval-based training trades one for the other, and what prevents it."
     queries: ["sycophancy language models", "reward hacking", "truthfulness language models"]
+  # Quantum physics and mathematics.
+  - text: "Is mathematics discovered or invented, and why does it fit quantum physics so precisely?"
+    topics: [math, reality]
+    kind: mechanism
+    settles: "Cases where mathematics developed with no physical motive later turned out to be exactly what a physical theory needed, set against cases where physics forced new mathematics, with an account of which way the influence ran."
+    queries: ["unreasonable effectiveness of mathematics physics", "pure mathematics later applied physics", "mathematical structure quantum theory origin"]
+  - text: "Where does the quantum world end: how large or warm can a superposition be before it vanishes?"
+    topics: [reality]
+    kind: limits
+    settles: "Experiments that hold ever larger, warmer or more complex objects in superposition and either find a limit beyond ordinary decoherence or keep extending the frontier."
+    queries: ["macroscopic quantum superposition", "objective collapse model test", "decoherence limit experiment"]
+  - text: "Can machines now find proofs that people could not, and what does that change about knowing something is true?"
+    topics: [math, latent]
+    kind: feasibility
+    settles: "A significant open problem settled by an AI or computer-assisted proof that has been formally verified and accepted by mathematicians."
+    queries: ["AI proves open conjecture", "formal verification Lean mathematics", "machine learning mathematical discovery"]
   # Evolution's rewiring of the human brain: basic science, not medicine.
   - text: "What did human accelerated regions change in how the brain builds itself?"
     topics: [mind, emergence]
@@ -268,7 +298,7 @@ autotune:
 # category feeds; light runs in between only search, and add less. Values here override the budget above.
 modes:
   full:  { max_new_items_per_run: 6, questions_per_run: 5, max_llm_calls_per_run: 90 }
-  light: { max_new_items_per_run: 4, questions_per_run: 3, max_llm_calls_per_run: 60 }
+  light: { max_new_items_per_run: 5, questions_per_run: 3, max_llm_calls_per_run: 60 }
 
 linking:
   min_similarity: 0.30           # cosine similarity needed to consider a connection
