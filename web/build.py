@@ -1522,7 +1522,10 @@ class Site:
         tags = lambda xs, pre: " ".join(f'<a class="tag" href="/{pre}/{slug(c)}/">{E(c)}</a>' if pre else f'<span class="tag">{E(c)}</span>' for c in xs)
         chasing = "".join(f'<li><a href="/questions/#{qid}">{E(self.qmap[qid]["text"])}</a></li>' for qid in it.get("answers", []) if qid in self.qmap)
         via = it.get("found_via") or {}
-        if via.get("question") in self.qmap:
+        who = self.people.P.get(via.get("person") or "") if getattr(self, "people", None) else None
+        if who:
+            via_txt = f'following the researcher <a href="{who["url"]}">{E(who["name"])}</a>, whose earlier work here proved valuable'
+        elif via.get("question") in self.qmap:
             via_txt = f'chasing the question <a href="/questions/#{via["question"]}">{E(self.qmap[via["question"]]["text"])}</a>'
         elif via.get("query", "").startswith("http"):
             via_txt = f'watching the feed <code>{E(via["query"])}</code>'
@@ -2798,6 +2801,8 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <li><b>Network.</b> Undirected graph of named relationships. PageRank (damping 0.85), betweenness (Brandes; sampled from 400 sources above 400 nodes), local clustering coefficient, connected components.</li>
 <li><b>Neighbours.</b> Top-8 cosine neighbours per discovery, shown on each dossier.</li>
 <li><b>People.</b> Each paper\'s authorships (names, ORCID iDs and affiliations as printed) come from OpenAlex, matched by identifier, and each author\'s public OpenAlex profile is refreshed every 45 days. People are told apart by OpenAlex id, never by name. Nothing beyond public scholarly metadata is collected; corrections go to OpenAlex.</li>
+<li><b>How people connect.</b> Two researchers are tied when they co-wrote a paper, when the engine wrote a relation between their papers, when their papers are close in meaning (embedding cosine 0.45 or more), when both papers build on a specific idea (a concept in at most six discoveries), or when they share an institution. Beyond co-authorship each person keeps their eight strongest ties; teams of more than twelve connect outward only through lead, senior and corresponding authors. Circles are found by weighted label propagation; bridges are people whose ties reach two or more other circles.</li>
+<li><b>Researcher watch.</b> Full runs ask OpenAlex, in one request, for the last 60 days of work by up to 40 researchers: the lead, senior and corresponding authors of the most valued discoveries, then anyone read more than once. What comes back is triaged like any other candidate, at most six a run. Following on the site is separate and stays in your browser.</li>
 <li><b>Open knowledge graph.</b> After each run the site writes a typed graph (notes, the works they describe, topics, concepts, questions, themes) as static JSON, JSON-LD and CSV under <a href="/api/">/api/v1/</a>. Every edge records its basis (model, embedding, metadata, search or derived), so a model\'s judgement is never presented as a fact. Discovery pages embed the same description as JSON-LD.</li>
 <li><b>Similarity.</b> 20,000 random pairs for the background distribution, compared with linked pairs.</li></ul></section>
 <section id="params"><h2>Parameters</h2><div class="tw"><table><thead><tr><th>Topic</th><th>Seed queries</th><th>Feeds</th></tr></thead><tbody>{topics}</tbody></table></div>

@@ -269,7 +269,7 @@ class Engine:
                 continue
             seen_now.add(u)
             out.append(cand)
-        for cand in self.recommended():
+        for cand in self.recommended() + self.watched():
             if cand["url"] and cand["url"] not in seen_now and not self.c.is_seen(cand["url"]):
                 seen_now.add(cand["url"])
                 out.append(cand)
@@ -326,6 +326,58 @@ class Engine:
             print(f"  s2rec {len(got):2}  ← like the best of {t['name']}")
             out += [{**c, "topic": tid, "query": f"like the best of {t['name']}", "question": None, "job": "s2rec"} for c in got]
         return out
+
+    def watch_list(self, limit=40):
+        """The researchers the engine follows: lead, senior and corresponding authors of its most valued discoveries,
+        then anyone it has read more than once. Returns {OpenAlex id: (name, topic)}."""
+        vals = self.known_values()
+        its = sorted(self.c.items.values(), key=lambda it: (-(vals.get(it["id"]) or 0), it.get("date") or ""))
+        count = Counter(a["openalex"] for it in its for a in (it.get("authority") or {}).get("authors") or [] if a.get("openalex"))
+        out = {}
+        for it in its:
+            if (vals.get(it["id"]) or 0) <= 0:
+                break
+            au = [a for a in (it.get("authority") or {}).get("authors") or [] if a.get("openalex")]
+            for a in [x for k, x in enumerate(au) if k in (0, len(au) - 1) or x.get("corresponding")]:
+                out.setdefault(a["openalex"], (a.get("name") or "", it["topic"]))
+            if len(out) >= limit:
+                return dict(list(out.items())[:limit])
+        for it in its:
+            for a in (it.get("authority") or {}).get("authors") or []:
+                if count.get(a.get("openalex"), 0) >= 2 and len(out) < limit:
+                    out.setdefault(a["openalex"], (a.get("name") or "", it["topic"]))
+        return out
+
+    def watched(self):
+        """Full runs check what the followed researchers have published lately (one OpenAlex request, no model calls)."""
+        oa = self.cfg["sources"].get("openalex") or {}
+        n = int(oa.get("watch", 0) or 0)
+        if self.mode != "full" or not n or not oa.get("enabled"):
+            return []
+        who = self.watch_list()
+        if not who:
+            return []
+        try:
+            got = (self._mock_watch(who) if self.mock else scholarly.openalex_by_authors(list(who), n, is_seen=self.c.is_seen))
+        except Exception as e:
+            print(f"  watch failed: {e}")
+            return []
+        out = []
+        for c in got:
+            k = next((a for a in c.pop("_authors", []) if a in who), None)
+            if not k or who[k][1] not in self.topics:
+                continue
+            out.append({**c, "topic": who[k][1], "query": f"new work by {who[k][0]}", "question": None, "job": "watch", "watched": k})
+        self.stats["watch_people"] = len(who)
+        self.stats["watch_candidates"] = len(out)
+        print(f"  watch {len(out):2}  ← new work by {len(who)} followed researchers")
+        return out
+
+    def _mock_watch(self, who):
+        k, (name, _) = next(iter(who.items()))
+        return [{"url": f"https://example.org/watch/{k}", "title": f"New results from {name or k}", "source": "OpenAlex",
+                 "text": "A new study by a followed researcher, extending their earlier work. " * 3, "published": "2026-12-05",
+                 "meta": {"authors": [name or "W. Example"], "venue": "Mock Letters"}, "_authors": [k]}]
 
     def _mock_recs(self, tid, best):
         return [{"url": f"https://example.org/s2/{tid}/{b['id']}-{k}", "title": f"Follow-up to {b['title'][:60]} ({k})", "source": "Semantic Scholar",
@@ -647,8 +699,10 @@ class Engine:
         }
         if found_auth:
             it["authority"] = found_auth
-        if cand.get("job") in ("oalex", "s2rec"):
-            it["found_via"]["service"] = {"oalex": "OpenAlex search", "s2rec": "Semantic Scholar recommendations"}[cand["job"]]
+        if cand.get("job") in ("oalex", "s2rec", "watch"):
+            it["found_via"]["service"] = {"oalex": "OpenAlex search", "s2rec": "Semantic Scholar recommendations", "watch": "Researcher watch (OpenAlex)"}[cand["job"]]
+        if cand.get("watched"):
+            it["found_via"]["person"] = cand["watched"]
         it.update(self._research_fields(res))
         it["claim_check"] = claims.check(it, text, cand.get("read_depth"))
         return it

@@ -7,7 +7,7 @@ const path = require("path");
 const site = path.resolve(process.argv[2] || "public");
 const PORT = 8800 + Math.floor(Math.random() * 100);
 const base = `http://127.0.0.1:${PORT}`;
-const PAGES = ["/", "/api/", "/people/", "/today/", "/thesis/", "/ingenuity/", "/library/", "/questions/", "/uncharted/", "/horizon/",
+const PAGES = ["/", "/api/", "/people/", "/people/network/", "/people/following/", "/today/", "/thesis/", "/ingenuity/", "/library/", "/questions/", "/uncharted/", "/horizon/",
   "/conversation/", "/analysis/", "/topics/", "/observatory/", "/simulate/", "/methods/"];
 const fails = [];
 const fail = m => { fails.push(m); console.log("FAIL", m); };
@@ -125,6 +125,20 @@ const fail = m => { fails.push(m); console.log("FAIL", m); };
       await Promise.all([p.waitForNavigation(), p.locator(".byline a.who").first().click()]);
       if (!/\/people\//.test(p.url()) || !(await p.locator("h2:text-is('Their work here')").count())) fail(`people: byline link went to ${p.url()}`);
     }
+
+    // The people network lays itself out, focuses a person, and following someone shows them on the Following page.
+    await p.goto(base + "/people/network/");
+    await p.waitForFunction(() => window.CEnet, null, { timeout: 20000 }).catch(() => fail("network: the layout never finished"));
+    const net = await p.evaluate(() => window.CEnet && [CEnet.n, CEnet.e]);
+    if (!net || !(net[0] > 0 && net[1] > 0)) fail(`network: ${JSON.stringify(net)}`);
+    const fid = await p.evaluate(async () => (await (await fetch("/people/network.json")).json()).nodes[0][6]);
+    await p.evaluate(id => CEnet.focus(id), fid);
+    if (!(await p.evaluate(() => CEnet.lit())) || (await p.locator("#nside:not([hidden]) .follow").count()) !== 1) fail("network: focusing a person showed no panel");
+    await p.click("#nside .follow");
+    await p.goto(base + "/people/following/");
+    await p.waitForSelector("#followApp .fcard", { timeout: 8000 }).catch(() => fail("following: a followed person is not listed"));
+    await p.click("#followApp .follow");
+    if (await p.locator("#followApp .fcard").count()) fail("following: unfollowing left the card");
 
     // The API page's explorer fetches the catalogue, and a discovery's JSON-LD is valid JSON.
     await p.goto(base + "/api/");

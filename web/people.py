@@ -45,6 +45,7 @@ class People:
         S = self.S
         P, inst = {}, {}
         self.by_item = {}
+        self.corr = {}
         named = defaultdict(set)   # normalised name -> OpenAlex keys, to fold name-only authors into a known person
 
         def person(key, name):
@@ -86,6 +87,7 @@ class People:
                     if o != k:
                         P[k]["co"][o] += 1
             self.by_item[it["id"]] = keys
+            self.corr[it["id"]] = {k for k, (_, a) in zip(keys, ppl) if a.get("corresponding")}
         for k, p in P.items():
             pr = self.prof.get(k) or {}
             if pr.get("missing"):
@@ -96,16 +98,186 @@ class People:
             p["last"] = max(S.items[i]["date"] for i in p["items"])
         # Readable, stable-enough URLs: the name, with the OpenAlex id added only when two people share a name.
         base = Counter(slug(p["name"]) for p in P.values())
+        base.update({"network": 2, "following": 2, "index-json": 2})   # never collide with the pages beside them
         for p in P.values():
             b = slug(p["name"])
             p["slug"] = b if base[b] == 1 else f"{b}-{p['key'].lower()}"
             p["url"] = f"/people/{p['slug']}/"
         self.P, self.inst = P, inst
+        self.network()
         self.countries = Counter()
         for p in P.values():
             cs = {a.get("country") for a in p["aff"].values() if a.get("country")}
             for c in cs:
                 self.countries[c] += 1
+
+
+    # ── the network: how the people connect through their work ──
+    KINDS = {"coauthor": 1, "linked": 2, "near": 4, "idea": 8, "colleague": 16}
+    TEAM = 12          # above this many authors, only the lead, senior and corresponding authors carry ties beyond the paper
+    NEAR = 0.45        # embedding cosine at which two papers count as near in meaning
+    KEEP = 8           # ties beyond co-authorship kept per person (strongest first)
+
+    def anchors(self, iid):
+        keys = self.by_item.get(iid) or []
+        if len(keys) <= self.TEAM:
+            return keys
+        return list(dict.fromkeys([keys[0], keys[-1], *sorted(self.corr.get(iid) or ())]))
+
+    def network(self):
+        """Ties between people, each with its reasons: co-authors (the same paper), linked work (the engine wrote a
+        relation between their papers), near in meaning (their papers are embedding neighbours), shared ideas (a
+        specific concept both papers use) and colleagues (the same institution on papers here). Then circles
+        (communities, by weighted label propagation) and brokers (people whose ties reach several circles)."""
+        S, P = self.S, self.P
+        T = defaultdict(lambda: {"w": 0.0, "k": 0, "why": []})
+
+        def tie(a, b, kind, w, why):
+            if a == b or a not in P or b not in P:
+                return
+            t = T[(a, b) if a < b else (b, a)]
+            t["w"] += w
+            t["k"] |= self.KINDS[kind]
+            if len(t["why"]) < 6:
+                t["why"].append((kind, *why))
+
+        for iid, keys in self.by_item.items():
+            if len(keys) <= self.TEAM:
+                for i, a in enumerate(keys):
+                    for b in keys[i + 1:]:
+                        tie(a, b, "coauthor", 1.0, (iid,))
+            else:
+                for b in keys[1:]:
+                    tie(keys[0], b, "coauthor", 1.0, (iid,))
+        for it in S.items.values():
+            for l in it.get("links") or []:
+                if not l.get("back") and l["id"] in S.items:
+                    for a in self.anchors(it["id"]):
+                        for b in self.anchors(l["id"]):
+                            tie(a, b, "linked", 0.8, (it["id"], l["id"], l.get("relation")))
+            for j, sim in ((S.A.get("neighbours") or {}).get(it["id"]) or [])[:3]:
+                if sim >= self.NEAR and j in S.items and it["id"] < j:
+                    for a in self.anchors(it["id"]):
+                        for b in self.anchors(j):
+                            tie(a, b, "near", round(sim - 0.25, 3), (it["id"], j, round(sim, 2)))
+        for c, its in S.concepts.items():
+            ids = sorted({x["id"] for x in its})
+            if 2 <= len(ids) <= 6:
+                for i, x in enumerate(ids):
+                    for y in ids[i + 1:]:
+                        for a in self.anchors(x):
+                            for b in self.anchors(y):
+                                tie(a, b, "idea", 0.25, (x, y, c))
+        for ik, I in self.inst.items():
+            ppl = sorted(I["people"])
+            if 2 <= len(ppl) <= 20:
+                for i, a in enumerate(ppl):
+                    for b in ppl[i + 1:]:
+                        if not set(P[a]["items"]) & set(P[b]["items"]):
+                            tie(a, b, "colleague", 0.3, (ik,))
+        # Keep it legible: co-authorship always; other ties only among each person's strongest few.
+        best = defaultdict(list)
+        for pair, t in T.items():
+            if t["k"] != 1:
+                for x in pair:
+                    best[x].append((t["w"], pair))
+        keep = set()
+        for x, lst in best.items():
+            keep.update(pair for _, pair in sorted(lst, reverse=True)[:self.KEEP])
+        self.ties = {pair: t for pair, t in T.items() if t["k"] & 1 or pair in keep}
+        self.adj = defaultdict(dict)
+        for (a, b), t in self.ties.items():
+            self.adj[a][b] = t
+            self.adj[b][a] = t
+        self.circles()
+
+    def circles(self):
+        P, adj = self.P, self.adj
+        lab = {k: k for k in P}
+        order = sorted(P)
+        for _ in range(25):
+            moved = 0
+            for k in order:
+                if not adj[k]:
+                    continue
+                score = Counter()
+                for o, t in adj[k].items():
+                    score[lab[o]] += t["w"]
+                top = max(score.values())
+                choice = min(l for l, v in score.items() if v >= top - 1e-9)
+                if choice != lab[k] and score[lab[k]] < top - 1e-9:
+                    lab[k] = choice
+                    moved += 1
+            if not moved:
+                break
+        groups = defaultdict(list)
+        for k, l in lab.items():
+            groups[l].append(k)
+        S = self.S
+        out = []
+        for members in groups.values():
+            items = sorted({i for k in members for i in P[k]["items"]})
+            if len(items) < 2:
+                continue
+            conc = Counter(c for i in items for c in set(S.items[i].get("concepts") or []))
+            shared = [c for c, n in conc.most_common() if n >= 2][:4] or [c for c, _ in conc.most_common(3)]
+            topics = Counter(S.items[i]["topic"] for i in items)
+            insts = Counter(a["name"] for k in members for a in P[k]["aff"].values())
+            lead = sorted(members, key=lambda k: (-sum(t["w"] for t in adj[k].values()), P[k]["name"]))
+            out.append({"members": members, "items": items, "concepts": shared, "topics": topics, "insts": insts, "lead": lead})
+        out.sort(key=lambda c: (-len(c["items"]), -len(c["members"]), c["lead"][0]))
+        self.circ = out
+        self.circle_of = {}
+        for n, c in enumerate(out):
+            c["n"] = n
+            for k in c["members"]:
+                self.circle_of[k] = n
+        # Brokers: people whose ties reach more than one circle, or more than one territory, through work beyond their own papers.
+        for k, p in P.items():
+            reach, tops = set(), set()
+            for o, t in adj[k].items():
+                if t["k"] == 1:
+                    continue
+                if o in self.circle_of:
+                    reach.add(self.circle_of[o])
+                tops.update(P[o]["topics"])
+            reach.discard(self.circle_of.get(k))
+            p["reach"], p["reach_topics"] = len(reach), len(tops | set(p["topics"]))
+        self.brokers = sorted((p for p in P.values() if p["reach"] >= 2 or p["reach_topics"] >= 3),
+                              key=lambda p: (-p["reach"], -p["reach_topics"], -len(p["items"]), p["name"]))
+
+    def circle_name(self, c):
+        return " · ".join(c["concepts"][:2]) or self.P[c["lead"][0]]["name"] + "’s circle"
+
+    def why(self, kind, *a):
+        S, P = self.S, self.P
+        it = lambda i: f'<a href="{S.url(S.items[i])}">{E(S.items[i]["title"])}</a>'
+        if kind == "coauthor":
+            return f"co-wrote {it(a[0])}"
+        if kind == "linked":
+            return f"{it(a[0])} {E((a[2] or 'relates').replace('_', ' '))} {it(a[1])}"
+        if kind == "near":
+            return f"{it(a[0])} and {it(a[1])} are close in meaning ({a[2]:.2f})"
+        if kind == "idea":
+            return f'both build on <a href="/concepts/{slug(a[2])}/">{E(a[2])}</a>'
+        if kind == "colleague":
+            I = self.inst.get(a[0])
+            return f"both at {org(I) if I else 'the same institution'}"
+        return ""
+
+    def network_data(self):
+        S, P = self.S, self.P
+        topics = [t["id"] for t in S.topics]
+        keys = sorted(P, key=lambda k: (-len(P[k]["items"]), P[k]["name"]))
+        idx = {k: i for i, k in enumerate(keys)}
+        nodes = [[P[k]["name"], P[k]["url"], topics.index(P[k]["topics"].most_common(1)[0][0]) if P[k]["topics"] and P[k]["topics"].most_common(1)[0][0] in topics else 0,
+                  len(P[k]["items"]), self.circle_of.get(k, -1), (next(iter(P[k]["aff"].values()), {}) or {}).get("name", ""), k, P[k]["reach"]] for k in keys]
+        edges = [[idx[a], idx[b], round(t["w"], 2), t["k"]] for (a, b), t in self.ties.items()]
+        circles = [{"name": self.circle_name(c), "n": len(c["members"]), "items": len(c["items"]),
+                    "topics": [topics.index(t) for t, _ in c["topics"].most_common() if t in topics]} for c in self.circ]
+        return {"fields": ["name", "url", "topic", "discoveries", "circle", "affiliation", "id", "reach"], "nodes": nodes,
+                "edge_fields": ["source", "target", "weight", "kinds"], "kinds": self.KINDS, "edges": edges, "circles": circles,
+                "topics": [t["name"] for t in S.topics]}
 
     # ── small pieces used elsewhere ──
     def byline(self, it, limit=8):
@@ -151,6 +323,8 @@ class People:
         for p in self.P.values():
             self.person_page(p)
         self.index_page()
+        self.network_page()
+        self.following_page()
 
     def person_page(self, p):
         S = self.S
@@ -178,12 +352,14 @@ class People:
             links.append(f'<a class="btn ghost sm" href="{E(p["orcid"])}" rel="external noopener">ORCID profile ↗</a>')
         links.append(f'<a class="btn ghost sm" href="https://arxiv.org/search/?searchtype=author&amp;query={E(p["name"].replace(" ", "+"))}" rel="external noopener">Search arXiv ↗</a>')
         n = len(its)
+        circle = self.person_circle(p)
         body = (f'<div class="pagehead"><div class="crumbs"><a href="/people/">People</a></div><div class="kicker">Researcher</div>'
                 f'<h1>{E(p["name"])}{self.orcid_badge(p)}</h1>'
                 f'<p class="lede">{"Wrote" if n == 1 else "Wrote or co-wrote"} {n} discover{"ies" if n != 1 else "y"} the engine has read, in {" ".join(S.chip(t) for t, _ in p["topics"].most_common())}.</p>'
-                f'<p class="actions">{"".join(links)}</p></div>'
+                f'<p class="actions"><button class="btn sm follow" data-follow="{E(p["key"])}" data-name="{E(p["name"])}" data-url="{p["url"]}" aria-pressed="false">Follow</button>{"".join(links)}</p></div>'
                 f'<div class="split"><article>'
                 f'<section class="block"><h2>Their work here</h2><div class="cards grid">{"".join(S.card(it) for it in its)}</div></section>'
+                + circle
                 + (f'<section class="block"><h2>Who they work with</h2><p class="note">Co-authors on the discoveries here. The number is how many they share.</p><p class="tags">'
                    + " ".join(f'<a class="tag" href="{o["url"]}">{E(o["name"])}<b>{c}</b></a>' for o, c in co) + "</p></section>" if co else "")
                 + (f'<section class="block"><h2>Ideas across their work here</h2><p class="tags">'
@@ -193,7 +369,84 @@ class People:
                 f'and <a href="https://openalex.org" rel="external">OpenAlex</a>; nothing else is collected. Something wrong, or two people merged into one? Author records are corrected at '
                 f'<a href="https://help.openalex.org/hc/en-us/articles/24397762024087" rel="external">OpenAlex</a>, and changes appear here within a few weeks.</p></aside></div>')
         S.page(f"people/{p['slug']}/index.html", p["name"], body, active="/people/", desc=f"{p['name']}: research read by the Discover engine.",
-               scripts='<script src="/assets/pages.js" defer></script>')
+               scripts='<script src="/assets/pages.js" defer></script><script src="/assets/follow.js" defer></script>')
+
+
+    def person_circle(self, p):
+        """Ties beyond their own papers, each with its reason, and the circle they belong to."""
+        k = p["key"]
+        ties = sorted(((o, t) for o, t in self.adj[k].items() if t["k"] != 1), key=lambda x: -x[1]["w"])
+        c = self.circ[self.circle_of[k]] if k in self.circle_of else None
+        if not ties and not c:
+            return ""
+        # Group people by the reason they connect, so one pair of papers is explained once.
+        groups = {}
+        for o, t in ties[:16]:
+            w = next((w for w in t["why"] if w[0] != "coauthor"), None)
+            if w:
+                groups.setdefault(self.why(*w), []).append(o)
+        rows = "".join(f'<li><div class="small">{why[:1].upper() + why[1:] if why[:1] != "<" else why}</div>'
+                       + ", ".join(f'<a class="t" href="{self.P[o]["url"]}">{E(self.P[o]["name"])}</a>' for o in os_) + "</li>"
+                       for why, os_ in list(groups.items())[:8])
+        circ = ""
+        if c:
+            others = [x for x in c["lead"] if x != k][:8]
+            circ = (f'<p>Part of the circle <a href="/people/network/#circle-{c["n"]}"><b>{E(self.circle_name(c))}</b></a>: {len(c["members"])} people across '
+                    f'{len(c["items"])} discoveries in {" ".join(self.S.chip(t) for t, _ in c["topics"].most_common(3))}. With '
+                    + ", ".join(f'<a href="{self.P[x]["url"]}">{E(self.P[x]["name"])}</a>' for x in others) + (" and others" if len(c["members"]) > 9 else "") + ".</p>")
+        broker = (f'<p class="note">A bridge: their work here reaches {p["reach"]} other circles.</p>' if p["reach"] >= 2 else "")
+        return (f'<section class="block"><div class="sechead"><h2>Their circle</h2><a class="small" href="/people/network/#p={E(k)}">See them in the network →</a></div>{circ}{broker}'
+                + (f'<p class="note">Connected through the work itself, beyond co-authorship: papers the engine linked, papers close in meaning, specific ideas they share, '
+                   f'or the same institution.</p><ul class="plain ties">{rows}</ul>' if rows else "") + "</section>")
+
+    def network_page(self):
+        S = self.S
+        S.write("people/network.json", json.dumps(self.network_data(), ensure_ascii=False, separators=(",", ":")))
+        kinds = [("coauthor", "Co-authors", "the same paper"), ("linked", "Linked work", "the engine wrote a relation between their papers"),
+                 ("near", "Close in meaning", "their papers are embedding neighbours"), ("idea", "Shared idea", "a specific concept in both papers"),
+                 ("colleague", "Same institution", "on papers here")]
+        ctl = "".join(f'<label class="kchk"><input type="checkbox" data-kind="{self.KINDS[k]}" checked> <i class="kl k-{k}"></i>{E(l)}</label>' for k, l, _ in kinds)
+        circ = "".join(
+            f'<article class="pcard circle" id="circle-{c["n"]}"><h3><a href="#circle-{c["n"]}" data-circle="{c["n"]}">{E(self.circle_name(c))}</a></h3>'
+            f'<p class="small muted">{len(c["members"])} people · {len(c["items"])} discoveries · {len(c["insts"])} institutions</p>'
+            f'<p class="chips">{" ".join(S.chip(t) for t, _ in c["topics"].most_common(3))}</p>'
+            f'<p class="small">' + ", ".join(f'<a href="{self.P[x]["url"]}">{E(self.P[x]["name"])}</a>' for x in c["lead"][:6]) + ("…" if len(c["members"]) > 6 else "") + "</p></article>"
+            for c in self.circ[:24])
+        brokers = "".join(self.card(p, f"reaches {p['reach']} circles" if p["reach"] >= 2 else f"ties into {p['reach_topics']} territories") for p in self.brokers[:12])
+        trows = "".join(f'<tr><td><a href="{self.P[a]["url"]}">{E(self.P[a]["name"])}</a></td><td><a href="{self.P[b]["url"]}">{E(self.P[b]["name"])}</a></td>'
+                        f'<td class="small">{"; ".join(dict.fromkeys(self.why(*w) for w in t["why"][:2]))}</td><td class="n">{t["w"]:.1f}</td></tr>'
+                        for (a, b), t in sorted(((pr, t) for pr, t in self.ties.items() if t["k"] != 1), key=lambda x: -x[1]["w"])[:60])
+        n_cross = sum(1 for t in self.ties.values() if t["k"] != 1)
+        body = f"""<div class="pagehead"><div class="crumbs"><a href="/people/">People</a></div><div class="kicker">The invisible colleges</div><h1>How the people connect</h1>
+<p class="lede">Research is a conversation between people who have often never met. Each dot is a researcher; each line, a reason their work belongs together. Groups that form are circles: people working, knowingly or not, on the same questions.</p>
+<div class="stats"><span><b>{len(self.P):,}</b> researchers</span><span><b>{n_cross:,}</b> ties beyond co-authorship</span><span><b>{len(self.circ)}</b> circles</span><span><b>{sum(1 for p in self.P.values() if p["reach"] >= 2)}</b> bridges between circles</span></div></div>
+<section class="block"><div class="netbar"><input type="search" id="nfind" placeholder="Find a person…" aria-label="Find a person in the network" list="nnames"><datalist id="nnames"></datalist>
+<div class="kchks" role="group" aria-label="Kinds of tie">{ctl}</div></div>
+<div class="netwrap"><canvas id="pnet" aria-label="Network of researchers. Use the circles and table below for the same information."></canvas><div class="nettip" id="ntip" hidden></div>
+<aside class="netside" id="nside" hidden></aside></div>
+<p class="note">Colour is each person's main territory; size is how many discoveries here they wrote. Solid lines join co-authors, dashed lines every other kind of tie. Scroll or pinch to zoom, drag to pan, click a person to see their ties. Very large teams are joined to the rest only through their lead, senior and corresponding authors.</p></section>
+<section class="block"><h2>Circles</h2><p class="note">Communities found in the ties (weighted label propagation), named by the ideas their discoveries share. Select one to light it up above.</p><div class="pcards">{circ}</div></section>
+{f'<section class="block"><h2>Bridges</h2><p class="note">People whose work connects circles or territories that otherwise stay apart: where new combinations are most likely to come from.</p><div class="pcards">{brokers}</div></section>' if brokers else ""}
+<section class="block"><details><summary>The strongest ties as a table</summary><div class="tw"><table class="sortable"><thead><tr><th>Person</th><th>Person</th><th>Why</th><th class="n" data-sort="num">Strength</th></tr></thead><tbody>{trows}</tbody></table></div></details>
+<p class="small muted">The same network as data: <a href="/people/network.json">network.json</a>, and every tie with its reasons in the <a href="/api/">open graph</a>.</p></section>"""
+        S.page("people/network/index.html", "How the people connect", body, active="/people/", desc="The network of researchers behind the discoveries: circles, bridges and the reasons they connect.",
+               scripts='<script src="/assets/pages.js" defer></script><script src="/assets/people-net.js" defer></script><script src="/assets/follow.js" defer></script>')
+
+    def following_page(self):
+        S = self.S
+        idx = {p["key"]: {"n": p["name"], "u": p["url"], "oa": p.get("openalex"), "a": self.affiliation_text(p),
+                          "i": [[i, S.items[i]["title"], S.url(S.items[i]), S.items[i].get("added") or S.items[i]["date"], S.items[i]["topic"]] for i in p["items"]]}
+               for p in self.P.values()}
+        S.write("people/index.json", json.dumps(idx, ensure_ascii=False, separators=(",", ":")))
+        body = ('<div class="pagehead"><div class="crumbs"><a href="/people/">People</a></div><div class="kicker">Yours alone</div><h1>Following</h1>'
+                '<p class="lede">Researchers you follow: what the engine has read from them, what is new since you last looked, and, when you ask, their latest papers anywhere. '
+                'Your list is kept in this browser only.</p></div>'
+                '<div id="followApp"><noscript><p class="muted">Following needs JavaScript.</p></noscript><p class="muted">Loading…</p></div>')
+        S.page("people/following/index.html", "Following", body, active="/people/", scripts='<script src="/assets/follow.js" defer></script>')
+
+    def affiliation_text(self, p):
+        a = next(iter(p["aff"].values()), None) or next(iter((p["profile"].get("institutions") or [])), None)
+        return a["name"] if a else ""
 
     def index_page(self):
         S = self.S
@@ -227,7 +480,10 @@ class People:
         body = f"""<div class="pagehead"><div class="kicker">The people behind the work</div><h1>People</h1>
 <p class="lede">Every discovery here began as someone's research. These are the {len(P):,} people who wrote the work the engine has read, from {len(self.inst):,} institutions in {len(self.countries)} countries.</p>
 <div class="stats"><span><b>{len(P):,}</b> researchers</span><span><b>{orc:,}</b> with an ORCID iD</span><span><b>{len(self.inst):,}</b> institutions</span><span><b>{len(self.countries)}</b> countries</span></div>
+<p class="actions"><a class="btn sm" href="/people/network/">How they connect →</a><a class="btn ghost sm" href="/people/following/">Following</a></p>
 <p class="note">Names and affiliations are as printed on each paper, via <a href="https://openalex.org" rel="external">OpenAlex</a>. People are told apart by their OpenAlex identity, not by name. Nothing beyond public scholarly metadata is collected.</p></div>
+<div id="followNew"></div>
+{self.circle_teaser()}
 {f'<section class="block"><h2>Across territories</h2><p class="note">People whose work here spans more than one territory: the ones already building the bridges the engine looks for.</p><div class="pcards">{"".join(self.card(p) for p in across)}</div></section>' if across else ""}
 {f'<section class="block"><h2>Returning voices</h2><p class="note">Authors the engine has read more than once.</p><div class="pcards">{"".join(self.card(p) for p in returning)}</div></section>' if returning else ""}
 {f'<section class="block"><h2>New this week</h2><p class="note">People whose work the engine read for the first time in the last seven days.</p><ul class="plain newppl">{new_html}</ul></section>' if new_html else ""}
@@ -237,7 +493,15 @@ class People:
 <div class="tw"><table class="sortable" id="ptable"><thead><tr><th data-sort="text">Name</th><th>Affiliation</th><th class="n" data-sort="num">Here</th><th data-sort="num">Territories</th><th data-sort="text">First seen</th></tr></thead><tbody>{rows}</tbody></table></div>
 {f'<p class="center"><button class="btn ghost sm" id="pall">Show all {len(P):,}</button></p>' if len(P) > 60 else ""}</section>"""
         S.page("people/index.html", "People", body, active="/people/", desc="The researchers behind the work the Discover engine reads: who they are, where they work, who they work with.",
-               scripts='<script src="/assets/pages.js" defer></script>')
+               scripts='<script src="/assets/pages.js" defer></script><script src="/assets/follow.js" defer></script>')
+
+    def circle_teaser(self):
+        if not self.circ:
+            return ""
+        cs = "".join(f'<li><a href="/people/network/#circle-{c["n"]}"><b>{E(self.circle_name(c))}</b></a> <span class="small muted">{len(c["members"])} people · {len(c["items"])} discoveries</span> '
+                     f'{" ".join(self.S.chip(t) for t, _ in c["topics"].most_common(2))}</li>' for c in self.circ[:8])
+        return (f'<section class="block"><div class="sechead"><h2>Circles forming</h2><a class="small" href="/people/network/">The whole network →</a></div>'
+                f'<p class="note">Groups of people whose work keeps meeting, through co-authorship, linked papers, shared ideas and close meaning.</p><ul class="plain circles">{cs}</ul></section>')
 
     # ── for the search index and the open graph ──
     def search_entries(self):

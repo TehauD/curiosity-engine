@@ -2,6 +2,7 @@
 
 OpenAlex search      - finds peer-reviewed journal and conference papers (with abstracts) for a query, so searches,
                        above all question searches, reach published work and not only preprints.
+OpenAlex watch       - the newest work by researchers whose earlier work here proved valuable (engine-side following).
 Semantic Scholar     - how later papers cite a discovery: why (background, method, result), whether the citation is
                        influential, and the sentence it appears in; plus papers similar to the engine's best finds.
                        Works without a key at low rates; set SEMANTIC_SCHOLAR_API_KEY for more.
@@ -65,6 +66,13 @@ def openalex_search(query, n, is_seen=None):
     works = ask(query)
     if not works and len(query.split()) > 4:
         works = ask(_key_terms(query))
+    out = _candidates(works, n, is_seen)
+    time.sleep(0.2)
+    return out
+
+
+def _candidates(works, n, is_seen=None):
+    """OpenAlex works -> candidates (url, title, abstract, provenance), skipping anything already seen."""
     out = []
     for w in works:
         doi = _strip_doi(w.get("doi"))
@@ -77,11 +85,25 @@ def openalex_search(query, n, is_seen=None):
                 "doi": doi, "arxiv_id": ax, "venue": a.get("venue"), "year": w.get("publication_year"),
                 "cited_by": a.get("cited_by"), "openalex": w.get("id"), "authority": a}
         out.append({"url": url, "title": clip(w.get("title") or "", 300), "text": clip(_abstract(w.get("abstract_inverted_index")), 2500),
-                    "source": "OpenAlex", "published": w.get("publication_date") or "", "meta": {k: v for k, v in meta.items() if v not in (None, [], "")}})
+                    "source": "OpenAlex", "published": w.get("publication_date") or "", "meta": {k: v for k, v in meta.items() if v not in (None, [], "")},
+                    "_authors": [x for x in (authority.short_id((a.get("author") or {}).get("id")) for a in (w.get("authorships") or [])) if x]})
         if len(out) >= n:
             break
-    time.sleep(0.2)
     return out
+
+
+def openalex_by_authors(ids, n, days=60, is_seen=None):
+    """The newest work (preprints included) by any of these OpenAlex author ids, from the last `days` days.
+    One request for up to 50 people. Each candidate carries the ids of its authors in `_authors`."""
+    if not ids:
+        return []
+    since = date.fromordinal(date.today().toordinal() - days).isoformat()
+    r = http_get(OPENALEX, params={
+        "filter": f"authorships.author.id:{'|'.join(ids[:50])},has_abstract:true,is_retracted:false,from_publication_date:{since}",
+        "sort": "publication_date:desc", "per_page": min(50, n * 4), "select": authority.FIELDS + ",publication_date,abstract_inverted_index",
+    }, timeout=30)
+    time.sleep(0.2)
+    return _candidates(r.json().get("results") or [], n, is_seen)
 
 
 # ── Semantic Scholar ─────────────────────────────────────────

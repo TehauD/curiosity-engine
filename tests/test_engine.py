@@ -261,6 +261,16 @@ def test_mock_run_and_full_build(tmp_path):
     assert "People working here" in (site / "topics" / "ancient" / "index.html").read_text()
     mind = json.loads((site / "mind.json").read_text())
     assert sum(n.get("k") == "i" for n in mind["nodes"]) > 0
+    net = json.loads((site / "people" / "network.json").read_text())
+    assert net["nodes"] and net["edges"] and net["circles"], "the people network is empty"
+    assert all(0 <= e[0] < len(net["nodes"]) and 0 <= e[1] < len(net["nodes"]) and e[3] for e in net["edges"])
+    assert any(e[3] != 1 for e in net["edges"]), "no ties beyond co-authorship"
+    assert (site / "people" / "network" / "index.html").exists() and (site / "people" / "following" / "index.html").exists()
+    assert json.loads((site / "people" / "index.json").read_text())
+    assert any("Their circle" in (d / "index.html").read_text() for d in (site / "people").iterdir() if (d / "index.html").exists())
+    watched = [it for it in json.loads(json.dumps(items)) if (it.get("found_via") or {}).get("service") == "Researcher watch (OpenAlex)"]
+    runlog = (data / "state.json").read_text()
+    assert watched or '"watch_people"' in runlog, "the full run did not check on followed researchers"
 
 
 def test_pace_guard():

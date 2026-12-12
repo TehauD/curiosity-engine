@@ -970,3 +970,27 @@ dl.facts.stack dd { margin: 0; }
   .timeline .tlr { order: 3; flex-basis: 100%; }
   .timeline #timeLabel { margin-left: auto; }
 }
+
+/* ── people network & following ── */
+.netbar { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; margin-bottom: .6rem; }
+.netbar input[type=search] { min-width: 14rem; }
+.kchks { display: flex; flex-wrap: wrap; gap: .2rem .9rem; font-size: .85rem; }
+.kchk { display: inline-flex; align-items: center; gap: .35rem; cursor: pointer; }
+.kl { display: inline-block; width: 18px; height: 0; border-top: 2px dashed var(--accent); opacity: .8; }
+.kl.k-coauthor { border-top: 2px solid var(--line-2); opacity: 1; }
+.netwrap { position: relative; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+#pnet { display: block; width: 100%; touch-action: none; cursor: grab; }
+.nettip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line-2); border-radius: 8px; padding: .4rem .6rem; font-size: .8rem; line-height: 1.4; box-shadow: 0 4px 14px rgba(0,0,0,.12); max-width: 220px; }
+.netside { position: absolute; top: .6rem; right: .6rem; width: min(19rem, calc(100% - 1.2rem)); max-height: calc(100% - 1.2rem); overflow: auto; background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--radius); padding: .7rem .9rem; box-shadow: 0 6px 20px rgba(0,0,0,.14); }
+.netside h3 { margin: 0 1.4rem .2rem 0; font-size: 1rem; }
+.netside h4 { margin: .6rem 0 .2rem; font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); }
+.netside li { margin: .15rem 0; font-size: .88rem; }
+.netside .close { position: absolute; top: .35rem; right: .55rem; font-size: 1.2rem; line-height: 1; }
+.pcard.circle.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+ul.ties li, ul.circles li { margin: .45rem 0; }
+.fgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: .8rem; }
+.fcard h3 { margin: 0; font-size: 1rem; }
+.fcard li { margin: .25rem 0; font-size: .9rem; }
+.pill.new { display: inline-block; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: .05rem .4rem; border-radius: 99px; background: var(--accent-soft); color: var(--accent); vertical-align: middle; }
+.btn.follow[aria-pressed="true"] { color: var(--accent); }
+@media (max-width: 640px) { .netside { position: static; width: auto; max-height: none; box-shadow: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; } }
