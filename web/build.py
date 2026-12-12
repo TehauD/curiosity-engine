@@ -38,8 +38,8 @@ STRENGTH_HELP = {
     "preliminary": "Early results, small samples, or judged from an abstract alone.",
     "anecdotal": "Opinion, demonstration or single observation without systematic evidence.",
 }
-NAV_MORE = {"/analysis/", "/topics/", "/reflections/", "/horizon/", "/observatory/", "/methods/", "/simulate/"}   # under "More" on wide screens
-NAV = [("/", "Map"), ("/today/", "Today"), ("/thesis/", "Thesis"), ("/ingenuity/", "Ingenuity"), ("/library/", "Library"), ("/analysis/", "Analysis"), ("/topics/", "Topics"),
+NAV_MORE = {"/trail/", "/analysis/", "/topics/", "/reflections/", "/horizon/", "/observatory/", "/methods/", "/simulate/"}   # under "More" on wide screens
+NAV = [("/", "Map"), ("/today/", "Today"), ("/thesis/", "Thesis"), ("/ingenuity/", "Ingenuity"), ("/library/", "Library"), ("/trail/", "Your trail"), ("/analysis/", "Analysis"), ("/topics/", "Topics"),
        ("/questions/", "Questions"), ("/reflections/", "Reflections"), ("/uncharted/", "Uncharted"), ("/horizon/", "Horizon"), ("/conversation/", "Conversation"), ("/observatory/", "Observatory"), ("/simulate/", "Simulate"), ("/methods/", "Methods")]
 ICONS = {
     "search": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
@@ -560,6 +560,7 @@ class Site:
         self.legal()
         self.data_page()
         self.saved_page()
+        self.trail_page()
         self.settings()
         self.search()
         self.feed()
@@ -1658,7 +1659,8 @@ class Site:
 {body_secs}
 </article><aside>{aside}</aside></div>
 <script type="application/json" id="cite-data">{cite_json}</script>"""
-        self.page(f"d/{it['slug']}/index.html", it["title"], body, desc=it["summary"][:200], active="/library/")
+        self.page(f"d/{it['slug']}/index.html", it["title"], body, desc=it["summary"][:200], active="/library/",
+                  scripts='<script src="/assets/trail.js" defer></script>')
 
     # ── library ────────────────────────────────────────────────
     def lib_row(self, it):
@@ -2883,6 +2885,30 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
                 f'arXiv metadata (titles, authors, abstracts) is used under arXiv\'s open metadata licence.</p></div>')
         self.page("data/index.html", "Data", body, active="/methods/")
 
+    def trail_data(self):
+        """Everything the trail page needs to suggest where to go next, computed in the browser from what the visitor
+        read (kept in their browser only): for each discovery its neighbours by meaning, written links, closest
+        matches in other topics, and concepts."""
+        nb = self.A.get("neighbours") or {}
+        acr = (self.A.get("across") or {}).get("items") or {}
+        items = {}
+        for it in self.items.values():
+            items[it["id"]] = {"t": it["title"], "u": self.url(it), "p": it["topic"], "d": it.get("date", ""),
+                               "n": [[o, s] for o, s in nb.get(it["id"], [])[:6] if o in self.items],
+                               "l": [[l["id"], l["relation"]] for l in it.get("links", []) if l["id"] in self.items],
+                               "x": [[o, s] for o, s in acr.get(it["id"], [])[:3] if o in self.items],
+                               "c": (it.get("concepts") or [])[:6]}
+        topics = {t["id"]: {"name": t["name"], "c": self.tidx[t["id"]] % 10, "url": f"/topics/{t['id']}/"} for t in self.topics}
+        self.write("trail.json", json.dumps({"items": items, "topics": topics, "order": [t["id"] for t in self.topics]}, separators=(",", ":")))
+
+    def trail_page(self):
+        self.trail_data()
+        body = ('<div class="pagehead"><div class="kicker">Yours alone</div><h1>Your trail</h1>'
+                '<p class="lede">The path you have taken through the discoveries, where it might lead next, and trails you can name, '
+                'order and share. All of it is kept in this browser only: nothing is sent anywhere, and clearing it here removes it.</p></div>'
+                '<div id="trailApp"><noscript><p class="muted">Trails need JavaScript.</p></noscript><p class="muted">Loading…</p></div>')
+        self.page("trail/index.html", "Your trail", body, active="/trail/", scripts='<script src="/assets/trail.js" defer></script>')
+
     def saved_page(self):
         body = ('<div class="pagehead"><div class="kicker">Your list</div><h1>Saved</h1><p class="lede">Discoveries you have starred. They are kept in this browser only; '
                 'export them from <a href="/settings/">Settings</a> to move them.</p></div>'
@@ -2914,7 +2940,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 {row("Time zone", "Times in your local zone or UTC.", seg("tz", [("local", "Local"), ("utc", "UTC")]))}
 {row("Library page size", "Rows per page in the Library.", seg("perPage", [(25, "25"), (50, "50"), (100, "100"), (250, "250")]))}
 {row("Open sources in a new tab", "Links to papers and articles open in a new tab.", sw("newtab"))}
-{row("Mark visited as read", "Dim discoveries you have already opened.", sw("markRead"))}
+{row("Remember what I read", "Dim discoveries you have opened and keep your trail. Kept only in this browser; nothing is sent anywhere.", sw("markRead"))}
 </fieldset>
 <fieldset><legend>3D map</legend>
 {row("Glow", "Bloom lighting in dark theme. Turn off for speed or clarity.", sw("bloom"))}

@@ -232,5 +232,9 @@ def test_mock_run_and_full_build(tmp_path):
     assert any('id="across"' in (d / "index.html").read_text() for d in list((site / "d").iterdir())[:20])
     page = next((site / "d").iterdir()) / "index.html"
     assert 'class="provcard"' in page.read_text() and "check the originals" in page.read_text()
+    trail = json.loads((site / "trail.json").read_text())
+    assert len(trail["items"]) == len(items) and set(trail["order"]) == set(trail["topics"])
+    assert any(v["n"] for v in trail["items"].values()), "trail data carries no neighbours to suggest from"
+    assert 'id="trailApp"' in (site / "trail" / "index.html").read_text() and "/assets/trail.js" in page.read_text()
     mind = json.loads((site / "mind.json").read_text())
     assert sum(n.get("k") == "i" for n in mind["nodes"]) > 0

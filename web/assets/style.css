@@ -891,3 +891,24 @@ svg.tg .tn text.short { display: none; }
 @media (max-width: 640px) { .bpair { grid-template-columns: 1fr; } .bmid { flex-direction: row; justify-content: flex-start; } }
 ul.bpairs, ul.bconcepts, ul.bleaps, ul.bqs { list-style: none; padding-left: 0; margin-left: 0; }
 .bleaps li, .bqs li { padding: .3rem 0; }
+
+/* ── your trail ── */
+.trailbar { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .7rem; font: .84rem var(--sans); margin: .3rem 0 .9rem;
+  padding: .45rem .7rem; border: 1px dashed var(--line-2); border-radius: 9px; background: var(--surface); }
+.trailbar .kicker { margin: 0; }
+#trailApp .block { margin: 0 0 2rem; }
+#trailApp .shared { margin: 0 0 2rem; border-color: var(--accent); }
+ul.nexts, ul.path, ul.terr { list-style: none; padding: 0; margin: .4rem 0; }
+ul.nexts li { padding: .55rem 0; border-bottom: 1px solid var(--line); }
+ul.nexts li .chip, ul.path li .chip, ol.tsteps li .chip { margin-left: .35rem; vertical-align: middle; }
+ul.path li, ul.terr li { padding: .2rem 0; }
+#trailApp .trail { margin: .8rem 0; }
+#trailApp .trail.active { border-color: var(--accent); }
+#trailApp .thead { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .8rem; }
+#trailApp .thead h3 { margin: 0; }
+ol.tsteps { margin: .6rem 0; padding-left: 1.4rem; }
+ol.tsteps li { padding: .3rem 0; }
+.tctl { display: inline-flex; gap: .25rem; margin-left: .4rem; vertical-align: middle; }
+.tctl .iconbtn { height: 1.6rem; min-width: 1.6rem; padding: 0 .3rem; font-size: .8rem; }
+.tctl .iconbtn[disabled] { opacity: .35; cursor: default; }
+.tacts { display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0 0; }

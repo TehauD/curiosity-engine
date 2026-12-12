@@ -87,6 +87,23 @@ const fail = m => { fails.push(m); console.log("FAIL", m); };
     await p.goto(base + href);
     for (const k of ["Evidence class", "Primary source", "Numbers checked"])
       if (!(await p.locator(`.provcard dt:text-is("${k}")`).count())) fail(`discovery ${href}: provenance card lacks ${k}`);
+
+    // Your trail: a visit is remembered, a trail can be started from a discovery, and it can be shared and saved back.
+    p.on("dialog", d => d.accept());
+    await p.click('.trailbar [data-a="start"]');
+    if (!(await p.locator(".trailbar >> text=step 1 of 1").count())) fail("trail: starting a trail on a discovery did not show step 1 of 1");
+    await p.goto(base + "/trail/");
+    await p.waitForSelector("#trailApp .nexts li", { timeout: 8000 }).catch(() => fail("trail: no suggestions after a visit"));
+    if ((await p.locator("#trailApp .nexts li a[href^='/d/']").count()) < 3) fail("trail: fewer than 3 suggestions of where next");
+    if ((await p.locator("#trailApp .trail").count()) !== 1) fail("trail: the started trail is not listed");
+    const sharedUrl = await p.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem("ce.trail")), t = s.trails[0];
+      return "/trail/#share=" + btoa(unescape(encodeURIComponent(JSON.stringify({ n: "Test share", s: t.steps })))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    });
+    await p.goto(base + sharedUrl);
+    await p.waitForSelector("#trailApp .shared", { timeout: 8000 }).catch(() => fail("trail: a share link did not show the shared trail"));
+    await p.click('#trailApp [data-a="keep"]').catch(() => {});
+    if ((await p.locator("#trailApp .trail").count()) !== 2) fail("trail: saving a shared trail did not add it");
   } finally {
     await b.close();
     srv.kill();
