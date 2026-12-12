@@ -52,13 +52,13 @@
     const saved = (() => { try { return JSON.parse(localStorage.getItem("ce:mapLens")) || {}; } catch { return {}; } })();
     const themes = D.themes || [];
     const state = { hidden: hiddenTopics(), sel: null, hl: new Set(), hlLinks: new Set(), rel: new Set(Object.keys(D.relations)),
-      layers: { c: true, q: true, t: saved.t ?? saved.arrange === "theme", k: saved.k ?? true }, upto: items.length,
+      layers: { c: true, q: true, t: saved.t ?? saved.arrange === "theme", k: saved.k ?? true, h: saved.h ?? true }, upto: items.length,
       color: saved.color || "topic", arrange: themes.length ? saved.arrange || "topic" : "topic",
       form: (saved.fv === 2 && saved.form) || "spiral", size: saved.size || "deg", edges: saved.edges || "all", ecol: saved.ecol || "rel",
       flow: saved.flow ?? true, surf: saved.surf ?? true };
     const urlForm = new URLSearchParams(location.search).get("form");
     if (["constellation", "torus", "sphere", "spiral", "field", "argument"].includes(urlForm)) state.form = urlForm;
-    const saveLens = () => { try { localStorage.setItem("ce:mapLens", JSON.stringify({ color: state.color, arrange: state.arrange, t: state.layers.t, k: state.layers.k,
+    const saveLens = () => { try { localStorage.setItem("ce:mapLens", JSON.stringify({ color: state.color, arrange: state.arrange, t: state.layers.t, k: state.layers.k, h: state.layers.h,
       fv: 2, form: state.form, size: state.size, edges: state.edges, ecol: state.ecol, flow: state.flow, surf: state.surf })); } catch {} };
 
     // Colour encodings. Ramps use the sequential scale from its third step up, so the faintest marks still read
@@ -297,7 +297,8 @@
       if (refit) { refit = false; if (state.form === "constellation") G.zoomToFit(1200, 60); }
       if (fitted) return;
       fitted = true;
-      if (want && want.startsWith("theme:")) focusTheme(themes.findIndex(t => "theme:" + t.id === want));
+      if (want && want.startsWith("hub:")) focusHub(HUBS.findIndex(h => h.id === want));
+      else if (want && want.startsWith("theme:")) focusTheme(themes.findIndex(t => "theme:" + t.id === want));
       else if (want && byId.get(want)) focus(byId.get(want));
       else if (!state.sel && state.form === "constellation") G.zoomToFit(1500, 60);
     });
@@ -311,7 +312,7 @@
       constellation: "Connections pull related discoveries together; each domain keeps its own territory.",
       torus: "Each domain is a slice of the ring, with time running around its slice. Each theme sits at its own angle around the tube, so a theme shared by several domains shows as a stripe. Links between domains arc through the hole; concepts gather there, nearer the axis the more domains they join.",
       sphere: "Every discovery lies on the surface: domain sets the longitude, time the latitude (oldest at the south). Concepts and questions sit inside, at the average of what they connect, so one that joins distant domains sinks toward the centre.",
-      spiral: "Time rises from the first discovery at the bottom to the latest at the top; each domain winds up its own strand, and each ring is a day, labelled with how many arrived. The bright disc is the moment you are looking at: drag the timeline or press Replay to watch the map grow. Long links reach back in time; questions ride the axis at the moment they were asked.",
+      spiral: "Time rises from the first discovery at the bottom to the latest at the top; each domain winds up its own strand, and each ring is a day, labelled with how many arrived. The bright disc is the moment you are looking at: drag the timeline or press Replay to watch the map grow. Long links reach back in time; questions ride the axis at the moment they were asked. Outside the strands, emerging hubs rise: ideas, circles and people that keep gathering discoveries, thickening as each one joins.",
       argument: "The working thesis at the top, the pillars it rests on around it, and the discoveries that bear on each pillar: support fans out beyond it (blue), qualifications hang below (grey), challenges press inward (orange). Pulses run from the evidence into the claim. Discoveries not yet tied to the thesis wait, dimmed, on the disc below.",
       field: "Placed by meaning alone: discoveries that read alike sit together, whatever their domain (a 2D map of the text embeddings). Height is when each arrived. Concepts and questions float above what they connect.",
     };
@@ -343,6 +344,7 @@
     const NTH = themes.length;
     const themeFrac = n => (NTH && n.cl >= 0 ? (n.cl + 0.5) / NTH : h01(n.id));
     let LP = {};   // the current form's dimensions, for guides and labels
+    let HUBP = null;   // where the time spiral puts each node, for the hubs that grow beside it
 
     const LAYOUT = {
       torus() {
@@ -408,6 +410,7 @@
             P.set(n.id, { x: rad * Math.cos(a), y: -H / 2 + tfrac(n) * H, z: rad * Math.sin(a) });
           }
         }
+        HUBP = P;
         return P;
       },
       field() {
@@ -702,7 +705,7 @@
     let nowDisc = null, nowEdge = null, nowLab = null;
     function placeNow() {
       const on = state.form === "spiral" && state.surf && LP.H;
-      nowG.visible = !!on; if (!on) return;
+      nowG.visible = !!on; if (!on) { drawHubs(); return; }
       const R = LP.Rc * 1.45;
       if (!nowDisc || nowDisc.userData.R !== R) {
         for (const o of nowG.children.slice()) { nowG.remove(o); o.geometry?.dispose(); o.material?.dispose?.(); }
@@ -717,7 +720,86 @@
       const k = Math.max(1, Math.min(items.length, state.upto)), n = items[k - 1];
       nowG.position.y = yAt(k - 1) + 1.5;
       nowLab.text = k === items.length ? `${short(n.d)} · now` : short(n.d);
+      drawHubs();
     }
+    // ── emerging hubs: stems beside the spiral that thicken as discoveries gather to an idea, a circle or a person ──
+    const HUBS = (D.hubs || []).map(h => ({ ...h, its: h.m.map(id => byId.get(id)).filter(Boolean).sort((a, b) => a.rank - b.rank) })).filter(h => h.its.length >= 2);
+    const hubG = new THREE.Group(); G.scene().add(hubG);
+    const HUBKIND = { concept: "idea", circle: "circle of researchers", person: "researcher" };
+    const angGap = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+    function drawHubs() {
+      for (const o of hubG.children.slice()) { hubG.remove(o); o.traverse(x => { x.geometry?.dispose(); x.material?.dispose?.(); }); }
+      const on = state.form === "spiral" && state.layers.h && HUBP && LP.H;
+      hubG.visible = !!on; if (!on) return;
+      const used = [], labs = [];
+      HUBS.forEach((h, i) => {
+        const vis = h.its.filter(n => n.rank < state.upto && HUBP.get(n.id));
+        h.geo = null;
+        if (!vis.length) return;
+        const a = circMean(vis.map(n => { const p = HUBP.get(n.id); return Math.atan2(p.z, p.x); }));
+        let R = LP.Rc * 1.68;
+        while (used.some(u => angGap(u.a, a) < 0.3 && Math.abs(u.R - R) < 12)) R += 16;
+        used.push({ a, R });
+        const x = R * Math.cos(a), z = R * Math.sin(a), col = topicColor(h.g);
+        const lit = !state.sel || state.sel.hub === i, op = lit ? 1 : 0.15;
+        const ys = vis.map(n => HUBP.get(n.id).y), top = ys[ys.length - 1] + 4;
+        for (let k = 0; k < vis.length; k++) {
+          const y0 = ys[k], y1 = k + 1 < vis.length ? ys[k + 1] : top, r = 0.6 + 0.95 * Math.sqrt(k + 1), hgt = Math.max(0.6, y1 - y0);
+          const seg = new THREE.Mesh(new THREE.CylinderGeometry(r, r, hgt, 12, 1), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.82 * op, depthWrite: false }));
+          seg.position.set(x, y0 + hgt / 2, z); hubG.add(seg);
+          const p = HUBP.get(vis[k].id);
+          const spoke = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(p.x, p.y, p.z), new THREE.Vector3(x, y0, z)]),
+            new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: (lit && state.sel ? 0.7 : 0.28) * op, depthWrite: false }));
+          hubG.add(spoke);
+        }
+        const rTop = 1.4 + 1.25 * Math.sqrt(vis.length), fresh = h.state !== "steady" && state.upto >= items.length;
+        const head = new THREE.Mesh(new THREE.SphereGeometry(rTop, 18, 12), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.95 * op }));
+        head.position.set(x, top, z); hubG.add(head);
+        const halo = new THREE.Mesh(new THREE.SphereGeometry(rTop * (fresh ? 2.6 : 1.8), 18, 12), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: (fresh ? 0.2 : 0.1) * op, depthWrite: false }));
+        halo.position.copy(head.position); hubG.add(halo);
+        // Labels: lifted past any nearby label already placed, so hubs that all grew lately do not pile up at the top.
+        const lh = Math.max(5, LP.H / 62);
+        let ly = top + rTop + lh;
+        while (labs.some(l => angGap(l.a, a) < 0.75 && Math.abs(l.y - ly) < lh * 1.5)) ly += lh * 1.6;
+        labs.push({ a, y: ly });
+        const lab = new SpriteText(`${fresh ? (h.state === "forming" ? "✦ " : "↗ ") : ""}${clip(h.t, 28)} · ${vis.length}`, lh, lit ? T.ink : T.ink3);
+        lab.fontWeight = "600"; lab.material.depthWrite = false; lab.material.opacity = lit ? 1 : 0.3;
+        lab.position.set(x * 1.08, ly, z * 1.08); hubG.add(lab);
+        if (ly > top + rTop + lh * 1.2) {
+          hubG.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, top + rTop, z), new THREE.Vector3(x * 1.08, ly - lh * 0.6, z * 1.08)]),
+            new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.45 * op, depthWrite: false })));
+        }
+        h.geo = { x, z, y0: ys[0], y1: top };
+      });
+    }
+    function focusHub(i) {
+      const h = HUBS[i]; if (!h) return;
+      if (state.form !== "spiral") setForm("spiral");
+      if (!state.layers.h) { state.layers.h = true; $('#filters [data-layer="h"]')?.setAttribute("aria-pressed", "true"); saveLens(); }
+      const ids = new Set(h.its.map(n => n.id));
+      state.sel = { hub: i, id: h.id }; state.hl = new Set(ids); state.hlLinks = new Set();
+      for (const l of G.graphData().links) if (ids.has(nid(l.source)) && ids.has(nid(l.target))) state.hlLinks.add(l);
+      applyHighlight();
+      inspectHub(i);
+      pauseOrbit();
+      if (h.geo) {
+        const c = { x: h.geo.x * 0.7, y: (h.geo.y0 + h.geo.y1) / 2, z: h.geo.z * 0.7 }, d = Math.max(160, (h.geo.y1 - h.geo.y0) * 1.6 + LP.Rc * 1.4);
+        const L = Math.hypot(h.geo.x, h.geo.z) || 1;
+        G.cameraPosition({ x: c.x + h.geo.x / L * d, y: c.y + d * 0.25, z: c.z + h.geo.z / L * d }, c, 1400);
+      }
+      history.replaceState(null, "", "?focus=" + encodeURIComponent(h.id));
+    }
+    function inspectHub(i) {
+      const h = HUBS[i], box = $("#inspector");
+      const st = { forming: "Forming: everything here arrived recently.", growing: `Growing: ${h.recent} of its ${h.n} discoveries arrived recently.`, steady: "Steady: it gathered early and holds." }[h.state];
+      let x = `<button class="x" aria-label="Close">×</button><div class="kicker" style="color:${topicColor(h.g)}">Emerging hub · ${HUBKIND[h.kind] || h.kind}</div><h2>${esc(h.t)}</h2>`
+        + `<p>${h.n} discoveries since ${nice(h.first)}${h.span > 1 ? `, across ${h.span} territories` : ""}. ${esc(st)}</p>`
+        + (h.kind === "circle" && h.who ? `<p class="small">${h.ppl} people, among them ${h.who.map(esc).join(", ")}.</p>` : "")
+        + `<div class="kicker">In the order they arrived</div>${h.its.map(n => nodeBtn(n.id)).join("")}`
+        + `<p><a class="btn" href="${esc(h.u)}">${h.kind === "concept" ? "All discoveries on this idea" : h.kind === "circle" ? "See the circle" : "Their page"} →</a></p>`;
+      box.innerHTML = x; box.hidden = false; box.scrollTop = 0;
+    }
+    window.CEhubs = { n: HUBS.length, drawn: () => hubG.children.length, focus: i => focusHub(i), sel: () => state.sel && state.sel.hub };
     function recolorNow() {
       if (!nowDisc) return;
       nowDisc.material.color.set(T.accent); nowDisc.material.opacity = dark() ? 0.07 : 0.06; nowEdge.material.color.set(T.accent); nowLab.color = T.accent;
@@ -777,6 +859,7 @@
       }
       placeTerritories();
       rebuildLinks();
+      drawHubs();
     }
 
     function focus(n, fly = true) {
@@ -894,6 +977,8 @@
     document.addEventListener("click", e => {
       const b = e.target.closest("[data-id]");
       const ti = b && b.dataset.id.startsWith("theme:") ? themes.findIndex(t => "theme:" + t.id === b.dataset.id) : -1;
+      const hi = b && b.dataset.id.startsWith("hub:") ? HUBS.findIndex(h => h.id === b.dataset.id) : -1;
+      if (hi >= 0) { e.preventDefault(); focusHub(hi); return; }
       if (ti >= 0) { e.preventDefault(); if (!state.layers.t) { state.layers.t = true; $('#filters [data-layer="t"]')?.setAttribute("aria-pressed", "true"); } focusTheme(ti); }
       else if (b && byId.get(b.dataset.id)) { e.preventDefault(); focus(byId.get(b.dataset.id)); $("#findResults").innerHTML = ""; }
       if (e.target.closest("#inspector .x")) clearFocus();
@@ -923,6 +1008,7 @@
       if (b.dataset.rel) on ? state.rel.add(b.dataset.rel) : state.rel.delete(b.dataset.rel);
       if (b.dataset.layer) { state.layers[b.dataset.layer] = on; saveLens(); }
       refresh();
+      if (b.dataset.layer === "h") drawHubs();
     });
     // Lens controls.
     const colorBy = $("#colorBy"), arrangeBy = $("#arrangeBy");
@@ -1021,7 +1107,7 @@
 
     // ── preferences: theme, glow, labels, motion, node size, hidden topics ──
     function retheme() {
-      T = CE.tokens(); reduce = reduceNow(); state.hidden = hiddenTopics(); recolorNow(); requestAnimationFrame(drawRibbon);
+      T = CE.tokens(); reduce = reduceNow(); state.hidden = hiddenTopics(); recolorNow(); drawHubs(); requestAnimationFrame(drawRibbon);
       G.backgroundColor(T.mapbg); stars.visible = dark(); setBloom();
       for (const n of D.nodes) {
         if (!n.__core) continue;
@@ -1061,7 +1147,7 @@
     // The engine's question for the site's owner, answered through a prefilled GitHub issue.
     if (me.ask && !me.ask.replied) head += `<div class="askmini"><div class="kicker gold">${esc(name || "The engine")} asks you</div><p>${esc(me.ask.text)}</p>
       <p class="links mono">${me.ask.answer ? `<a href="${esc(me.ask.answer)}" target="_blank" rel="noopener">Answer →</a> ` : ""}<a href="/conversation/">Conversation →</a></p></div>`;
-    const tabs = [["today", "Today"], ["notice", "What I notice"], ["themes", "Themes"]].filter(([k]) => k !== "themes" || (D.themes || []).length);
+    const tabs = [["today", "Today"], ["hubs", "Hubs"], ["notice", "What I notice"], ["themes", "Themes"]].filter(([k]) => (k !== "themes" || (D.themes || []).length) && (k !== "hubs" || (D.hubs || []).length));
     head += `<div class="ptabs" role="tablist">${tabs.map(([k, l], i) => `<button role="tab" data-tab="${k}" aria-selected="${i === 0}">${l}</button>`).join("")}</div>`;
 
     let notice = (D.insights || []).map(x => `<button class="insight" data-id="${esc(x.focus)}"><i class="k-${x.kind}" aria-hidden="true">${KIND[x.kind] || "·"}</i><span>${esc(x.text)}</span></button>`).join("");
@@ -1070,6 +1156,10 @@
     if (!notice) notice = `<p class="muted">Not enough on the map yet to notice patterns.</p>`;
     const themesPane = (D.themes || []).map((th, i) => `<button class="theme-row" data-id="theme:${esc(th.id)}"><i class="dot" style="--c:var(--t${i % 8})"></i><span><b>${esc(th.label)}</b><small>${th.size} discoveries${th.new ? ` · ${th.new} new` : ""}${Object.keys(th.topics || {}).length > 1 ? ` · ${Object.keys(th.topics).length} topics` : ""}</small></span></button>`).join("")
       + `<p class="muted small">Themes group discoveries by how alike they read, across topics. Choose one to see it on the map.</p>`;
+
+    const HK = { concept: "idea", circle: "circle", person: "researcher" }, HS = { forming: "✦ forming", growing: "↗ growing", steady: "steady" };
+    const hubsPane = (D.hubs || []).map(x => `<button class="theme-row hub-row" data-id="${esc(x.id)}"><i class="dot" style="--c:var(--t${(x.g || 0) % 11})"></i><span><b>${esc(x.t)}</b><small>${HK[x.kind] || x.kind} · ${x.n} discoveries${x.recent ? ` · ${x.recent} lately` : ""} · ${HS[x.state] || ""}</small></span></button>`).join("")
+      + `<p class="muted small">Hubs are ideas, circles of researchers and people that keep gathering discoveries. On the time spiral each rises beside the strands and thickens as discoveries join it; press Replay to watch them form.</p>`;
 
     let h = "";
     if (t) {
@@ -1081,7 +1171,7 @@
     }
     if (D.chasing.length) h += `<div class="kicker gold">Chasing</div><div class="list">${D.chasing.map(btn).join("")}</div>`;
     h += `<p class="links mono"><a href="/today/">Full digest →</a>${D.reflection ? ` <a href="${esc(D.reflection.u)}">Latest reflection →</a>` : ""}</p>`;
-    box.innerHTML = head + `<div class="pane" data-pane="today">${h}</div><div class="pane" data-pane="notice" hidden>${notice}</div><div class="pane" data-pane="themes" hidden>${themesPane}</div>`;
+    box.innerHTML = head + `<div class="pane" data-pane="today">${h}</div><div class="pane" data-pane="notice" hidden>${notice}</div><div class="pane" data-pane="hubs" hidden>${hubsPane}</div><div class="pane" data-pane="themes" hidden>${themesPane}</div>`;
     box.querySelector(".ptabs").addEventListener("click", e => {
       const b = e.target.closest("[data-tab]"); if (!b) return;
       box.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", String(x === b)));
@@ -1104,13 +1194,14 @@
     else if (mode === "ev") h = `<span class="lt">Strength of evidence</span>` + (X.STRN || []).slice().reverse().map((s, j) => `<span><i class="dot" style="--c:var(--o${3 - j})"></i>${s}</span>`).join("");
     else h = D.topics.map((t, i) => `<a href="${esc(t.u)}"${hid.has(t.id) ? ' class="off" title="Hidden in settings"' : ""}><i class="dot" style="--c:var(--t${i % 11})"></i>${esc(t.name)}</a>`).join("");
     if (X.form === "argument") h = `<span class="lt">Evidence on a pillar</span><span><i class="kinline" style="border-top:2px solid var(--r-agree)"></i>supports</span><span><i class="kinline" style="border-top:2px solid var(--r-context)"></i>qualifies</span><span><i class="kinline" style="border-top:2px solid var(--r-tension)"></i>challenges</span><span class="lt">Discoveries</span>` + h;
-    $("#legend").innerHTML = h + `<span><i class="glyph">◇</i>bridge concept</span><span><i class="glyph q">⬡</i>question</span><span><i class="kinline"></i>kinship</span>`;
+    $("#legend").innerHTML = h + `<span><i class="glyph">◇</i>bridge concept</span><span><i class="glyph q">⬡</i>question</span><span><i class="kinline"></i>kinship</span>${X.form === "spiral" && (D.hubs || []).length ? `<span><i class="glyph">▲</i>emerging hub</span>` : ""}`;
   }
 
   function renderFilters(D, st = {}) {
     $("#filters").innerHTML = Object.entries(D.relations).map(([k, r]) =>
       `<button data-rel="${k}" aria-pressed="true" title="${esc(r.meaning)}" style="--r:var(--r-${r.fam})"><i${r.dash ? ` class="${r.dash}"` : ""}></i>${esc(r.label)}</button>`).join("")
       + `<button data-layer="c" aria-pressed="true" class="layer">◇ bridges</button><button data-layer="q" aria-pressed="true" class="layer gold">⬡ questions</button>`
+      + ((D.hubs || []).length ? `<button data-layer="h" aria-pressed="${st.layers ? !!st.layers.h : true}" class="layer" title="Emerging hubs on the time spiral: ideas, circles and people that keep gathering discoveries">▲ hubs</button>` : "")
       + ((D.themes || []).length ? `<button data-layer="t" aria-pressed="${st.layers ? !!st.layers.t : false}" class="layer" title="Show themes: groups of discoveries that read alike">◯ themes</button>` : "");
   }
 })();

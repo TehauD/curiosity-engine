@@ -541,10 +541,10 @@ class Site:
             f.write(HEAD_JS + "\n")
         for name in ("_headers", "robots.txt"):
             shutil.copy(os.path.join(ROOT, "web", name), os.path.join(self.out, name))
+        self.people = PPL.People(self)
         self.mind()
         self.today()
         self.days()
-        self.people = PPL.People(self)
         for it in self.items.values():
             self.item_page(it)
         self.library()
@@ -599,6 +599,53 @@ class Site:
                 f'<span><b>{s["concepts"]:,}</b> shared concepts</span><span><b>{s["clusters"]}</b> themes</span>'
                 f'<span><b>{s["open"]}</b> questions under investigation</span><span><b>{s["evidence"]}</b> pieces of evidence</span>'
                 f'<span><b>{s["explored"]}</b> answered or partly answered</span>{last}</div>')
+
+    # ── emerging hubs: what keeps gathering discoveries ───────
+    def hubs(self, keep, top=10):
+        """Ideas, circles of researchers and people that keep drawing discoveries to them, ranked by how much of that
+        happened lately. Recent = the last third of the library's life (at least three days). State: forming (first
+        seen in that window), growing (two or more recent arrivals on an older base) or steady."""
+        its = [self.items[i] for i in keep]
+        if not its:
+            return []
+        d0, d1 = min(it["date"] for it in its), max(it["date"] for it in its)
+        span_days = (datetime.strptime(d1, "%Y-%m-%d") - datetime.strptime(d0, "%Y-%m-%d")).days
+        cut = (datetime.strptime(d1, "%Y-%m-%d") - timedelta(days=max(3, span_days // 3))).strftime("%Y-%m-%d")
+        topics = [t["id"] for t in self.topics]
+        cands = []
+
+        def add(kind, key, name, url, ids, extra=None):
+            ids = sorted({i for i in ids if i in keep}, key=lambda i: self.items[i]["date"])
+            if len(ids) < (2 if kind == "person" else 3):
+                return
+            tc = Counter(self.items[i]["topic"] for i in ids)
+            recent = sum(self.items[i]["date"] > cut for i in ids)
+            first = self.items[ids[0]]["date"]
+            state = "forming" if first > cut else "growing" if recent >= 2 else "steady"
+            score = recent * (1 + 0.5 * (len(tc) - 1)) + 0.25 * len(ids) + (0.5 if kind == "circle" else 0) - (0.75 if kind == "person" else 0)
+            cands.append({"id": f"hub:{kind}:{key}", "kind": kind, "t": name, "u": url, "m": ids, "n": len(ids), "recent": recent,
+                          "g": topics.index(tc.most_common(1)[0][0]) if tc.most_common(1)[0][0] in topics else 0, "span": len(tc),
+                          "state": state, "first": first, "last": self.items[ids[-1]]["date"], "score": round(score, 2), **(extra or {})})
+        for c, xs in self.concepts.items():
+            add("concept", slug(c), c, f"/concepts/{slug(c)}/", [x["id"] for x in xs])
+        PP = getattr(self, "people", None)
+        if PP:
+            for c in PP.circ:
+                add("circle", str(c["n"]), PP.circle_name(c), f"/people/network/#circle-{c['n']}", c["items"],
+                    {"ppl": len(c["members"]), "who": [PP.P[k]["name"] for k in c["lead"][:3]]})
+            for p in PP.P.values():
+                if len(p["items"]) >= 2:
+                    add("person", p["key"], p["name"], p["url"], p["items"])
+        cands.sort(key=lambda h: (-h["score"], -h["n"], h["t"]))
+        out = []
+        for h in cands:   # one hub per group of discoveries: skip near-duplicates of a stronger hub
+            m = set(h["m"])
+            if any(len(m & set(o["m"])) / len(m | set(o["m"])) >= 0.6 for o in out):
+                continue
+            out.append(h)
+            if len(out) >= top:
+                break
+        return out
 
     # ── the map: home page ─────────────────────────────────────
     def mind_data(self):
@@ -665,7 +712,7 @@ class Site:
                    "new": sum(1 for i in c.get("items", []) if i in self.items and self.items[i]["date"] >= (self.by_date[0]["date"] if self.by_date else "") )}
                   for c in self.clusters]
         return {
-            "themes": themes, "insights": self.insights(keep), "persona": self.persona_state(), "thesis": thesis,
+            "themes": themes, "insights": self.insights(keep), "persona": self.persona_state(), "thesis": thesis, "hubs": self.hubs(keep),
             "topics": [{"id": t["id"], "name": t["name"], "u": f"/topics/{t['id']}/"} for t in self.topics],
             "relations": {k: {"label": v[0], "fam": v[1], "dash": v[2], "meaning": v[3]} for k, v in RELATIONS.items()},
             "nodes": nodes, "links": links, "stats": self.counts(),

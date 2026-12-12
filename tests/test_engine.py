@@ -261,6 +261,8 @@ def test_mock_run_and_full_build(tmp_path):
     assert "People working here" in (site / "topics" / "ancient" / "index.html").read_text()
     mind = json.loads((site / "mind.json").read_text())
     assert sum(n.get("k") == "i" for n in mind["nodes"]) > 0
+    ids = {n["id"] for n in mind["nodes"]}
+    assert mind["hubs"] and all(set(h["m"]) <= ids and h["state"] in ("forming", "growing", "steady") for h in mind["hubs"]), "no emerging hubs, or a hub names unknown discoveries"
     net = json.loads((site / "people" / "network.json").read_text())
     assert net["nodes"] and net["edges"] and net["circles"], "the people network is empty"
     assert all(0 <= e[0] < len(net["nodes"]) and 0 <= e[1] < len(net["nodes"]) and e[3] for e in net["edges"])

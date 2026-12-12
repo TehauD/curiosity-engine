@@ -281,7 +281,7 @@
     document.getElementById("nnames").innerHTML = D.nodes.slice(0, 1500).map(n => `<option value="${esc(n[0])}">`).join("");
     const done = () => { if (!touched) frame(); draw(); window.CEnet = { n: N.length, e: E.length, ticks, focus: id => { const n = N.find(x => x.id === id); if (n) setFocus(n.i, true); return focus; }, lit: () => (lit() || new Set()).size }; route(); };
     if (reduce) { for (let i = 0; i < 260; i++) tick(); done(); return; }
-    for (let i = 0; i < 60; i++) tick();
+    for (let i = 0; i < 12; i++) tick();
     frame(); draw();
     const step = () => { for (let i = 0; i < 6; i++) tick(); if (!touched) frame(); draw(); if (ticks < 260) requestAnimationFrame(step); else done(); };
     requestAnimationFrame(step);
