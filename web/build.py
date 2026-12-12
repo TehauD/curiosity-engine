@@ -18,6 +18,9 @@ from urllib.parse import quote
 from xml.sax.saxutils import escape as xesc
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import openkg  # noqa: E402
 E = html.escape
 
 # Relation vocabulary: label, colour family (theme token), line style, meaning.
@@ -502,7 +505,7 @@ class Site:
         base = self.site.get("url", "").rstrip("/")
         canon = base + "/" + rel.replace("index.html", "") if base else ""
         footer = (f'<footer class="site"><div class="in"><span>{E(self.site.get("tagline", ""))}</span>'
-                  f'<span>Machine-written from public sources — check the originals. Notes <a href="/legal/#notes-licence" rel="license">CC BY 4.0</a> · <a href="/methods/">Methods</a> · <a href="/data/">Data</a> · '
+                  f'<span>Machine-written from public sources — check the originals. Notes <a href="/legal/#notes-licence" rel="license">CC BY 4.0</a> · <a href="/methods/">Methods</a> · <a href="/data/">Data</a> · <a href="/api/">API</a> · '
                   f'<a href="/runs/">Runs</a> · <a href="/settings/">Settings</a> · <a href="/feed.xml">Feed</a> · <a href="/legal/">Legal</a>'
                   f'<span class="nextrun" data-nextrun></span></span></div></footer>')
         main = body if body_class == "mind" else f'<div class="{width}">{body}</div>'
@@ -561,6 +564,7 @@ class Site:
         self.data_page()
         self.saved_page()
         self.trail_page()
+        openkg.build(self)
         self.settings()
         self.search()
         self.feed()
@@ -1627,7 +1631,7 @@ class Site:
             prov.append(("Embedded with", f'<code>{E(it["embed_model"])}</code>'))
         if it.get("deepened"):
             prov.append(("Re-read", tm(it["deepened"])))
-        prov.append(("Record", f'<a href="/data/items/{it["id"]}.json">JSON</a> · schema v{it.get("schema", 1)}'))
+        prov.append(("Record", f'<a href="/api/v1/discoveries/{it["id"]}.json">API</a> · <a href="/data/items/{it["id"]}.json">raw JSON</a> · schema v{it.get("schema", 1)}'))
         sec.append(("provenance", "Provenance", '<dl class="facts">' + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in prov) + "</dl>"))
 
         toc = "".join(f'<a href="#{a}">{E(t)}</a>' for a, t, _ in sec)
@@ -1660,6 +1664,7 @@ class Site:
 </article><aside>{aside}</aside></div>
 <script type="application/json" id="cite-data">{cite_json}</script>"""
         self.page(f"d/{it['slug']}/index.html", it["title"], body, desc=it["summary"][:200], active="/library/",
+                  head=f'<script type="application/ld+json">{jdump(openkg.item_jsonld(self, it))}</script>',
                   scripts='<script src="/assets/trail.js" defer></script>')
 
     # ── library ────────────────────────────────────────────────
@@ -2787,6 +2792,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <li><b>Themes.</b> Spherical k-means on normalised embeddings, k = √(n/2) clamped to 2–24, warm-started from the previous run's most central members. Named with class-based TF-IDF over concepts.</li>
 <li><b>Network.</b> Undirected graph of named relationships. PageRank (damping 0.85), betweenness (Brandes; sampled from 400 sources above 400 nodes), local clustering coefficient, connected components.</li>
 <li><b>Neighbours.</b> Top-8 cosine neighbours per discovery, shown on each dossier.</li>
+<li><b>Open knowledge graph.</b> After each run the site writes a typed graph (notes, the works they describe, topics, concepts, questions, themes) as static JSON, JSON-LD and CSV under <a href="/api/">/api/v1/</a>. Every edge records its basis (model, embedding, metadata, search or derived), so a model\'s judgement is never presented as a fact. Discovery pages embed the same description as JSON-LD.</li>
 <li><b>Similarity.</b> 20,000 random pairs for the background distribution, compared with linked pairs.</li></ul></section>
 <section id="params"><h2>Parameters</h2><div class="tw"><table><thead><tr><th>Topic</th><th>Seed queries</th><th>Feeds</th></tr></thead><tbody>{topics}</tbody></table></div>
 <details class="data"><summary>All configuration</summary><pre style="white-space:pre-wrap;font-size:.78rem">{E(json.dumps(P, indent=2))}</pre></details></section>
@@ -2878,7 +2884,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
                   ("answers[]", "ids of questions it is evidence for"), ("found_via, arm, triage_score, triage_reason, taste_p", "provenance"),
                   ("understand_model, embed_model, schema, deepened", "which models wrote it and when")]
         body = (f'<div class="wrap"><div class="pagehead"><div class="kicker">Data</div><h1>Download the corpus</h1><p class="lede">The full corpus is open. Files are rebuilt after every engine run '
-                f'({len(items):,} discoveries, {len(edges):,} connections). Each discovery is also at <code>/data/items/&lt;id&gt;.json</code>.</p></div>'
+                f'({len(items):,} discoveries, {len(edges):,} connections). Each discovery is also at <code>/data/items/&lt;id&gt;.json</code>. For a typed graph, JSON-LD and per-record endpoints, see the <a href="/api/">open knowledge graph &amp; API</a>.</p></div>'
                 f'<div class="tw"><table><thead><tr><th>File</th><th class="n">Size</th><th>Contents</th></tr></thead><tbody>{rows}</tbody></table></div>'
                 f'<h2>Discovery schema</h2><dl class="facts">{"".join(f"<dt><code>{E(k)}</code></dt><dd>{E(v)}</dd>" for k, v in schema)}</dl>'
                 f'<h2>Terms</h2><p>The engine\'s own notes (summaries, appraisals, connections, questions, digests and reflections) are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>: reuse them with credit to Discover and a link to the site. They are machine-generated and provided as is. Source texts belong to their authors; follow the links to the originals and cite them. Third-party metadata keeps its sources\' terms (see <a href="/legal/">Legal</a>). '

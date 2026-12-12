@@ -7,7 +7,7 @@ const path = require("path");
 const site = path.resolve(process.argv[2] || "public");
 const PORT = 8800 + Math.floor(Math.random() * 100);
 const base = `http://127.0.0.1:${PORT}`;
-const PAGES = ["/", "/today/", "/thesis/", "/ingenuity/", "/library/", "/questions/", "/uncharted/", "/horizon/",
+const PAGES = ["/", "/api/", "/today/", "/thesis/", "/ingenuity/", "/library/", "/questions/", "/uncharted/", "/horizon/",
   "/conversation/", "/analysis/", "/topics/", "/observatory/", "/simulate/", "/methods/"];
 const fails = [];
 const fail = m => { fails.push(m); console.log("FAIL", m); };
@@ -104,6 +104,17 @@ const fail = m => { fails.push(m); console.log("FAIL", m); };
     await p.waitForSelector("#trailApp .shared", { timeout: 8000 }).catch(() => fail("trail: a share link did not show the shared trail"));
     await p.click('#trailApp [data-a="keep"]').catch(() => {});
     if ((await p.locator("#trailApp .trail").count()) !== 2) fail("trail: saving a shared trail did not add it");
+
+    // The API page's explorer fetches the catalogue, and a discovery's JSON-LD is valid JSON.
+    await p.goto(base + "/api/");
+    await p.waitForFunction(() => /"endpoints"/.test(document.getElementById("apiOut").textContent), null, { timeout: 8000 })
+      .catch(() => fail("api: the explorer did not show the catalogue"));
+    await p.selectOption("#apiPath", "graph.json");
+    await p.waitForFunction(() => /"predicates"|"nodes"/.test(document.getElementById("apiOut").textContent), null, { timeout: 8000 })
+      .catch(() => fail("api: the explorer did not fetch the graph"));
+    await p.goto(base + href);
+    const ld = await p.evaluate(() => { try { return JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)["@type"]; } catch (e) { return String(e); } });
+    if (!Array.isArray(ld)) fail(`discovery JSON-LD did not parse: ${ld}`);
   } finally {
     await b.close();
     srv.kill();

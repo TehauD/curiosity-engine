@@ -236,5 +236,21 @@ def test_mock_run_and_full_build(tmp_path):
     assert len(trail["items"]) == len(items) and set(trail["order"]) == set(trail["topics"])
     assert any(v["n"] for v in trail["items"].values()), "trail data carries no neighbours to suggest from"
     assert 'id="trailApp"' in (site / "trail" / "index.html").read_text() and "/assets/trail.js" in page.read_text()
+    api = site / "api" / "v1"
+    idx = json.loads((api / "index.json").read_text())
+    assert idx["counts"]["nodes"]["discovery"] == len(items) and idx["counts"]["nodes"]["work"] >= 1
+    for ep in idx["endpoints"]:
+        if "{" not in ep["path"]:
+            assert (api / ep["path"].rsplit("/v1/", 1)[1]).exists(), ep["path"]
+    g = json.loads((api / "graph.json").read_text())["data"]
+    ids = {n["id"] for n in g["nodes"]}
+    assert all(e["s"] in ids and e["o"] in ids and e["basis"] for e in g["edges"]), "an edge points at a missing node or lacks its basis"
+    one = json.loads((api / "discoveries" / f"{items[0]['id']}.json").read_text())
+    assert one["kind"] == "discovery" and one["data"]["edges"]["out"] and one["jsonld"]["about"]["@type"] == "ScholarlyArticle"
+    assert not {"arm", "pull", "taste_p"} & set(one["data"]), "engine bookkeeping leaked into the API"
+    ld = json.loads((api / "graph.jsonld").read_text())
+    assert set(ld) == {"@context", "@graph"} and len(ld["@graph"]) > len(items)
+    assert json.loads((api / "openapi.json").read_text())["openapi"].startswith("3.")
+    assert "application/ld+json" in page.read_text() and (site / "api" / "index.html").exists()
     mind = json.loads((site / "mind.json").read_text())
     assert sum(n.get("k") == "i" for n in mind["nodes"]) > 0

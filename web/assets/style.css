@@ -912,3 +912,18 @@ ol.tsteps li { padding: .3rem 0; }
 .tctl .iconbtn { height: 1.6rem; min-width: 1.6rem; padding: 0 .3rem; font-size: .8rem; }
 .tctl .iconbtn[disabled] { opacity: .35; cursor: default; }
 .tacts { display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0 0; }
+
+/* ── open knowledge graph & API ── */
+.apitry { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: .4rem 0 .6rem; }
+.apitry select { max-width: 100%; }
+pre.apiout, pre.code { font: .78rem/1.5 var(--mono); background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px;
+  padding: .8rem 1rem; overflow: auto; white-space: pre; color: var(--ink); }
+pre.apiout { max-height: 26rem; }
+.basis { display: inline-block; font: 600 .7rem var(--mono); padding: .05rem .4rem; border-radius: 5px; border: 1px solid var(--line-2); color: var(--ink-2); background: var(--surface); }
+.basis.b-model { border-color: var(--t3); }
+.basis.b-embedding { border-color: var(--t0); }
+.basis.b-metadata, .basis.b-engine, .basis.b-search { border-color: var(--t5); }
+ul.bases { list-style: none; padding: 0; }
+ul.bases li { padding: .2rem 0; }
+td.nw { white-space: nowrap; }
+table.apitab { min-width: 36rem; }
