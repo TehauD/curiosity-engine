@@ -131,10 +131,8 @@
       ctx.strokeStyle = b.co ? line2 : accent;
       ctx.globalAlpha = (L ? 0.85 : b.co ? 0.55 : 0.22) * Math.min(1, 0.4 + wt / 2);
       ctx.lineWidth = b.co ? 1 : Math.min(2.5, 0.6 + wt * 0.6);
-      ctx.setLineDash(b.co ? [] : [3, 3]);
       ctx.stroke(b.path);
     }
-    ctx.setLineDash([]);
     ctx.globalAlpha = 1;
     const zr = Math.max(0.7, Math.min(2.2, Math.sqrt(view.k)));
     const dots = new Map();
@@ -309,12 +307,16 @@
     frame(); draw();
     // Settle within a time budget: about 12 ms of work a frame, and done after 260 steps or four seconds, whichever comes first.
     const t0 = performance.now();
-    let lastDraw = 0;
+    let lastDraw = 0, cost = 0, gone = false;
+    addEventListener("pagehide", () => (gone = true));
     const step = () => {
       const f0 = performance.now();
       do tick(); while (performance.now() - f0 < 12 && ticks < 260);
       window.CEnetStage = `ticks ${ticks}, hidden ${document.hidden}`;
-      if (!touched) frame(); draw();
+      if (gone) return;
+      if (!touched) frame();
+      // Animate the settling only where drawing is cheap; on slow machines draw once, at the end.
+      if (cost < 30 && performance.now() - lastDraw > 120) { const d0 = performance.now(); draw(); lastDraw = performance.now(); cost = lastDraw - d0; }
       if (ticks < 260 && performance.now() - t0 < 4000) next(step); else done();
     };
     // Animation frames pause in background tabs; fall back to timers there so the layout still finishes.
