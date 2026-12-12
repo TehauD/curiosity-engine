@@ -59,6 +59,24 @@ const fail = m => { fails.push(m); console.log("FAIL", m); };
     if (dots < 10 || cards < 5) fail(`ingenuity: ${dots} landmarks, ${cards} cards`);
     await p.click(".fchip.trait");
     if (!(await p.locator(".cap.dim").count())) fail("ingenuity: the trait filter dims nothing");
+    if ((await p.locator(".lsrc .psrc").count()) < 20) fail("ingenuity: fewer than 20 landmarks link a primary source");
+
+    // Topics: a relationship graph that answers selection, and maturity on every territory.
+    await p.goto(base + "/topics/");
+    const tn = await p.locator("svg.tg .tn").count(), te = await p.locator("svg.tg .te").count();
+    if (tn < 5 || te < 1) fail(`topics: graph has ${tn} topics and ${te} ties`);
+    await p.locator("svg.tg .tn").first().click();
+    if (!(await p.locator(".tgpanel h3").count())) fail("topics: selecting a topic shows nothing");
+    await p.evaluate(() => CEtopics.showEdge(0));
+    if (!(await p.locator(".tgpanel .tag, .tgpanel li").count())) fail("topics: selecting a tie shows no bridges");
+    if ((await p.locator(".tcard .mat").count()) !== tn) fail("topics: a territory has no maturity label");
+
+    // A discovery's page leads with its provenance.
+    await p.goto(base + "/library/");
+    const href = await p.locator('a[href^="/d/"]').first().getAttribute("href");
+    await p.goto(base + href);
+    for (const k of ["Evidence class", "Primary source", "Numbers checked"])
+      if (!(await p.locator(`.provcard dt:text-is("${k}")`).count())) fail(`discovery ${href}: provenance card lacks ${k}`);
   } finally {
     await b.close();
     srv.kill();

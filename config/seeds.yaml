@@ -211,8 +211,8 @@ budget:
   question_dormant_after: 8      # a question searched this often with no judged evidence goes dormant
   judge_pairs_per_run: 36        # question/discovery pairs the model checks per run (similarity only proposes them)
   max_minutes: 40               # stop starting new model work after this long, so a run always saves before the job limit
-  role_timeout: {reflect: 360}  # seconds per attempt; long reasoning calls get more patience but only one attempt per model
-  role_failovers: {reflect: 2}  # try at most two reasoning models per run before giving up until the next run
+  role_timeout: {reflect: 360, second: 240}  # seconds per attempt; long reasoning calls get more patience but only one attempt per model
+  role_failovers: {reflect: 2, second: 2}  # try at most two reasoning models per run before giving up until the next run
   hard_stop_minutes: 43         # no model call may run past this, whatever it is waiting for (the job is killed at 50)
   fulltext_chars: 14000          # how much of a paper's full text (results, limitations, methods first) is read
   dup_corpus: 0.93               # drop a candidate this similar to something already in the corpus (before any model reads it)
@@ -286,6 +286,11 @@ reflection:
 deepen:
   per_run: 4
 
+# Numbers in machine-written claims are checked against the source text (engine/claims.py). Older discoveries are
+# backfilled a few per run; no model calls, one arXiv fetch each.
+claim_check:
+  per_run: 40
+
 # How the engine learns from its own history (see engine/learn.py).
 learning:
   # What counts as value: substantive links (contradicts > extends > applies > supports; analogy only across topics),
@@ -315,6 +320,11 @@ models:
     - stepfun-ai/step-5-preview
     - moonshotai/kimi-k3.1-pro
     - mistralai/mistral-large-4-1t-a52b         # works but ~130s
+  second:          # a second opinion on evidence against the thesis: always a different family from 'understand'
+    - stepfun-ai/step-5-preview                 # 30.2s
+    - moonshotai/kimi-k3.1-pro
+    - mistralai/mistral-large-4-1t-a52b         # ~130s
+    - minimaxai/minimax-m3.1-flash
   embed:
     - nvidia/nemotron-3.5-embed-8b
     - nvidia/nemotron-3.5-embed-1b

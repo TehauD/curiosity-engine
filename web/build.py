@@ -796,8 +796,9 @@ class Site:
             svg.append(f'<g class="row" data-traits="{E(" ".join(c.get("traits") or []))}"><a href="#cap-{E(c["id"])}"><text class="rl" x="{L - 12}" y="{y + 4:.1f}" text-anchor="end">{E(c["name"])}</text></a>'
                        f'<line class="rb" x1="{L}" x2="{W - R}" y1="{y:.1f}" y2="{y:.1f}"/>')
             for m in c.get("landmarks") or []:
-                svg.append(f'<a href="{E(m["url"])}" target="_blank" rel="noopener"><circle class="lm" cx="{X(m["year"]):.1f}" cy="{y:.1f}" r="6" '
-                           f'data-t="{E(m["name"])}" data-d="{E(when(m["year"]))}" data-l="{E(m["line"])}"/></a>')
+                prim = (m.get("source") or {}).get("doi")
+                svg.append(f'<a href="{E("https://doi.org/" + prim if prim else m["url"])}" target="_blank" rel="noopener"><circle class="lm" cx="{X(m["year"]):.1f}" cy="{y:.1f}" r="6" '
+                           f'data-t="{E(m["name"])}" data-d="{E(when(m["year"]))}" data-l="{E(m["line"])}" data-s="{E((m.get("source") or {}).get("cite", ""))}"/></a>')
             svg.append("</g>")
         svg.append("</svg>")
         tl = "".join(svg)
@@ -807,8 +808,14 @@ class Site:
         for c in caps:
             found = [x for x in placed.get(c["id"], []) if x["id"] in self.items]
             total += len(found)
-            lm = "".join(f'<li><span class="mono when">{E(when(m["year"]))}</span><div><a href="{E(m["url"])}" target="_blank" rel="noopener">{E(m["name"])}</a>'
-                         f'<p>{E(m["line"])}</p></div></li>' for m in c.get("landmarks") or [])
+            def lmsrc(m):
+                sc = m.get("source") or {}
+                doi = f'https://doi.org/{quote(sc["doi"], safe="/:;()._-")}' if sc.get("doi") else ""
+                prim = (f'<a class="psrc" href="{E(doi)}" rel="external nofollow noopener" title="{E(sc.get("title", ""))}">'
+                        f'{E(sc["cite"])}, <i>{E(clip(sc.get("venue", ""), 50))}</i> ↗</a>' if doi else '<span class="muted">no primary study linked yet</span>')
+                return f'<p class="lsrc small">Primary source: {prim} · <a class="muted" href="{E(m["url"])}" target="_blank" rel="noopener">background</a></p>'
+            lm = "".join(f'<li><span class="mono when">{E(when(m["year"]))}</span><div><b>{E(m["name"])}</b>'
+                         f'<p>{E(m["line"])}</p>{lmsrc(m)}</div></li>' for m in c.get("landmarks") or [])
             row = lambda x: (f'<li><a href="{self.url(self.items[x["id"]])}">{E(self.items[x["id"]]["title"])}</a> {self.chip(self.items[x["id"]]["topic"])}</li>')
             lib = ("".join(row(x) for x in found[:5])
                    + (f'<li class="more"><details><summary class="small">{len(found) - 5} more</summary><ul class="plain">{"".join(row(x) for x in found[5:])}</ul></details></li>' if len(found) > 5 else ""))
@@ -841,7 +848,7 @@ class Site:
 <section class="panel pad ifut"><h2 class="h3">What might we become?</h2>
 <p>None of these needed a lab. They needed people who watched the same sky for generations, tried a recipe a hundred times, carried what they learned in songs and cords, and began works they would not see finished. Those capacities have not gone anywhere. The open question this page keeps asking is which conditions brought them out, and which of those conditions we could build again.</p></section>
 
-<section class="muted small"><h2>How this works</h2><p>The landmarks are a short, hand-checked list kept in the site's settings (config/ingenuity.json), each with a source. Discoveries are placed by the engine: it embeds a description of each capability once, then files every discovery from the ancient-cultures domain under the closest capability, and a discovery from another domain only if it matches at least as closely as the typical ancient one. No model writes anything on this page.</p></section>
+<section class="muted small"><h2>How this works</h2><p>The landmarks are a short, hand-checked list kept in the site's settings (config/ingenuity.json). Each links a primary or peer-reviewed study where one exists, its DOI checked against Crossref, plus a background page; the few without one say so. Discoveries are placed by the engine: it embeds a description of each capability once, then files every discovery from the ancient-cultures domain under the closest capability, and a discovery from another domain only if it matches at least as closely as the typical ancient one. No model writes anything on this page.</p></section>
 </div>"""
         self.page("ingenuity/index.html", "Human ingenuity", body, desc="What people achieved before modern science, by kind of capability, what made it possible, and the research that bears on it.",
                   active="/ingenuity/", head='<script src="/assets/charts.js" defer></script>', scripts='<script src="/assets/ingenuity.js" defer></script>')
@@ -960,8 +967,19 @@ class Site:
             num, _ = pnames.get(q["challenge"], ("?", ""))
             ev = [i for i in q.get("evidence", []) if i in self.items]
             notes = q.get("evidence_notes") or {}
+            def second(n):
+                two = (n or {}).get("second")
+                if not two:
+                    return ""
+                fam = E(two["model"].split("/")[0]) if two.get("model") else "another family"
+                if two.get("stance") == n.get("stance"):
+                    return f' <span class="judge ok" title="Judged again, blind, by a model from {fam}">✓ second family agrees</span>'
+                say = "saw no bearing" if two.get("stance") == "none" else f'says “{E(two["stance"])}”'
+                lead = "found only by the second family" if n.get("by_second") else f"second family {say}"
+                return f' <span class="judge split" title="{E(two.get("note") or "")}">⚖ judges differ: {lead}</span>'
             found = "".join(f'<li><a href="{self.url(self.items[i])}">{E(self.items[i]["title"])}</a>'
-                            + (f' <span class="muted small">— {E(notes[i]["note"])}</span>' if (notes.get(i) or {}).get("note") else "") + "</li>" for i in ev)
+                            + (f' <span class="muted small">— {E(notes[i]["note"])}</span>' if (notes.get(i) or {}).get("note") else "")
+                            + second(notes.get(i)) + "</li>" for i in ev)
             state = ("searching now" if live else {"explored": f"weighed in version {q.get('tested_in', '?')}", "dormant": "nothing found; set aside"}.get(q["status"], q["status"]))
             return (f'<li><div><a href="/questions/#{q["id"]}">{E(q["text"])}</a></div><div class="meta"><span>pillar {num}</span><span>{state}</span>'
                     f'<span>searched {q.get("searches", 0)}×</span><span>{len(ev)} found</span><span class="mono">{E(" · ".join(q.get("queries") or []))}</span></div>'
@@ -972,7 +990,8 @@ class Site:
         if tests:
             cur_t = live[0] if live else None
             lead = (f'<p>{E(who)} is trying to break pillar {pnames.get(cur_t["challenge"], ("?",))[0]}: each run it searches for null results, failed replications, rival '
-                    f'explanations and limits, and what it finds goes straight into the next revision.</p>' if cur_t else
+                    f'explanations and limits, and what it finds goes straight into the next revision. Every candidate is judged twice, '
+                    f'blind, by models from two different families, so the family that wrote the thesis is not the only one deciding what counts against it.</p>' if cur_t else
                     f'<p>No pillar is under test this moment; the next one is chosen after the coming run.</p>')
             testing = (f'<section><h2>Trying to prove it wrong</h2>{lead}<ul class="plain tests">{"".join(test_row(q, True) for q in live)}'
                        f'{"".join(test_row(q, False) for q in reversed(done))}</ul></section>')
@@ -1375,6 +1394,104 @@ class Site:
         note = f"{self.site['title']} ({datetime.now(timezone.utc).year}). {it['title']} [Machine-written research note]. {base}{self.url(it)}"
         return {"BibTeX": "\n".join(bib), "APA": apa, "This note": note}
 
+    # ── provenance ─────────────────────────────────────────────
+    @staticmethod
+    def ev_class(it):
+        """Where a discovery stands between established evidence and hypothesis, from its evidence grade and
+        publication record. (label, css key, one-line meaning)."""
+        ev = it.get("evidence") or {}
+        typ, st = ev.get("type"), ev.get("strength")
+        a = Site.auth(it) or {}
+        if a.get("retracted"):
+            return "Retracted", "bad", "Withdrawn by its authors or publisher. Not evidence for anything."
+        if typ in ("theory", "opinion") or st == "anecdotal":
+            if typ == "theory":
+                return "Hypothesis", "hyp", "A theoretical proposal or model. Not yet tested against observation in this work."
+            return "Opinion", "hyp", "An argument, demonstration or single observation, without systematic evidence."
+        peer = a.get("status") == "published"
+        if st == "strong" and peer:
+            return "Established", "est", "Strong design, clear results and published in a peer-reviewed venue."
+        if st in ("strong", "moderate"):
+            return "Supported", "sup", "Sound evidence with limits of scope, comparison or replication" + ("." if peer else ", not yet peer reviewed.")
+        return "Preliminary", "pre", "Early results, small samples, or judged from an abstract alone."
+
+    @staticmethod
+    def claim_flags(it, field, i):
+        for m in (it.get("claim_check") or {}).get("missing") or []:
+            if m.get("field") == field and m.get("i") == i:
+                return m.get("numbers") or []
+        return []
+
+    def flag_li(self, it, field, xs):
+        out = ""
+        for i, x in enumerate(xs):
+            miss = self.claim_flags(it, field, i)
+            mark = (f' <span class="cflag" title="Not found in the text the engine read: {E(", ".join(miss))}. Check this against the original.">'
+                    f'⚠ {E(", ".join(miss[:3]))}{"…" if len(miss) > 3 else ""} not in source text</span>') if miss else ""
+            out += f"<li>{E(x)}{mark}</li>"
+        return out
+
+    def claim_line(self, it):
+        c = it.get("claim_check")
+        if not c:
+            return "Not checked yet"
+        if not c.get("against"):
+            return '<span class="muted">No source text kept to check against</span>'
+        n, f = c.get("numbers", 0), c.get("found", 0)
+        where = {"full text": "the full text", "abstract": "the abstract", "page": "the web page", "summary": "the source summary"}.get(c["against"], E(c["against"]))
+        if not n:
+            return f'<span class="muted">No numbers to check (against {where})</span>'
+        if n == f:
+            return f'<span class="ok">✓</span> All {n} number{"s" if n != 1 else ""} found in {where} the engine read'
+        bad = n - f
+        first = (c.get("missing") or [{}])[0].get("field")
+        at = {"findings": "#findings", "key_claims": "#claims"}.get(first, "#top")
+        return (f'<span class="cflag">⚠ {bad} of {n}</span> number{"s" if n != 1 else ""} not found in {where}; '
+                f'<a href="{at}">marked with ⚠</a>, check them in the original')
+
+    def provenance_card(self, it):
+        """The first-class provenance block at the top of a discovery: where it comes from, who made it, how far the
+        evidence goes, whether the machine-written numbers match the source, and what agrees or disagrees with it."""
+        b, a = it.get("biblio") or {}, self.auth(it) or {}
+        lab, key, meaning = self.ev_class(it)
+        ev = it.get("evidence") or {}
+        rows = [("Evidence class", f'<span class="evc {key}">{lab}</span> <span class="muted">{E(meaning)}</span>')]
+        src = safe_url(a.get("published_doi")) or (f"https://doi.org/{b['doi']}" if b.get("doi") else "") or safe_url(it.get("url"))
+        venue = (f'Published in {E(clip(a.get("venue") or "a journal", 60))}' if a.get("status") == "published"
+                 else "Preprint, not yet peer reviewed" if a else E(it.get("source", "")))
+        pd = parse_date(it.get("published") or "")
+        when = f" · {tm(pd.isoformat())}" if pd else (f' · {a["year"]}' if a.get("year") else "")
+        rows.append(("Primary source", (f'<a href="{E(src)}" rel="external nofollow noopener">{venue}</a>' if src else venue) + when))
+        au = b.get("authors") or []
+        inst = a.get("institutions") or []
+        if au or inst:
+            who = E(", ".join(au[:3]) + (" et al." if len(au) > 3 else "")) if au else ""
+            if inst:
+                who += f'{" · " if who else ""}<span class="muted">{E("; ".join(inst[:2]))}{f" and {len(inst) - 2} more" if len(inst) > 2 else ""}</span>'
+            rows.append(("Authors", who))
+        conf = (f'{self.ev_badge(it)}' if ev.get("strength") else "—")
+        lim = len(it.get("limitations") or [])
+        depth = it.get("read_depth")
+        conf += (f' <span class="muted">· {lim} stated limitation{"s" if lim != 1 else ""}' if lim else ' <span class="muted">') + \
+                (f' · read from the {E(depth)}</span>' if depth else "</span>")
+        rows.append(("Confidence", conf))
+        rows.append(("Numbers checked", self.claim_line(it)))
+        rel = Counter(l["relation"] for l in it.get("links", []) if l["id"] in self.items)
+        back = Counter(l["relation"] for o in self.items.values() for l in o.get("links", []) if l["id"] == it["id"])
+        agree = rel["supports"] + rel["extends"] + back["supports"] + back["extends"]
+        tension = rel["contradicts"] + back["contradicts"]
+        if agree or tension:
+            rows.append(("Other findings", f'{agree} agree{"s" if agree == 1 else ""} or build on it · '
+                                           f'{f"<b>{tension} in tension</b>" if tension else "none in tension"} · <a href="#connections">see connections</a>'))
+        n = it.get("notices") or {}
+        if n.get("checked"):
+            k = len(n.get("items") or [])
+            rows.append(("Corrections", f'<a href="#standing">{k} notice{"s" if k != 1 else ""} in Crossref</a>' if k else
+                         f'<span class="muted">None in Crossref (checked {nice_date(n["checked"])})</span>'))
+        return (f'<div class="provcard" id="at-a-glance"><div class="kicker">Provenance at a glance</div><dl class="facts">'
+                + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows)
+                + '</dl><p class="note">Machine-written from public sources — check the originals.</p></div>')
+
     def item_page(self, it):
         b = it.get("biblio") or {}
         ev = it.get("evidence") or {}
@@ -1442,7 +1559,7 @@ class Site:
             me = f'<p><b>Method.</b> {E(it["method"])}</p>' if it.get("method") else ""
             sec.append(("design", "Question & method", f'<div class="prose">{rq}{me}</div>'))
         if it.get("findings"):
-            sec.append(("findings", "Findings", f'<ol class="findings">{li(it["findings"])}</ol>'))
+            sec.append(("findings", "Findings", f'<ol class="findings">{self.flag_li(it, "findings", it["findings"])}</ol>'))
         if ev.get("strength") or it.get("limitations"):
             rub = STRENGTH_HELP.get(ev.get("strength"), "")
             h = f'<p>{self.ev_badge(it)} {self.nov_badge(it)}</p>'
@@ -1460,7 +1577,8 @@ class Site:
         if cited:
             sec.append(("cited", "How later work cites it", cited))
         if it.get("key_claims"):
-            sec.append(("claims", "Key claims", f'<ul class="plain">{li(it["key_claims"])}</ul>'))
+            sec.append(("claims", "Key claims", f'<ul class="plain">{self.flag_li(it, "key_claims", it["key_claims"])}</ul>'
+                                                f'<p class="note">Numbers checked: {self.claim_line(it)}.</p>'))
         if it.get("abstract"):
             sec.append(("abstract", "Source abstract", f'<details><summary class="small muted">Show the original abstract (arXiv metadata)</summary><p class="abstract">{E(it["abstract"])}</p></details>'))
         cons = self.constellation(it)
@@ -1528,7 +1646,8 @@ class Site:
 <p class="actions">{f'<a class="btn" href="{E(safe_url(it["url"]))}" rel="external nofollow noopener">Read the source ↗</a>' if safe_url(it["url"]) else ''}{pdf}{disc}
 <button class="btn ghost" data-cite-open>Cite</button><button class="btn ghost star" data-id="{it['id']}" aria-pressed="false" style="font-size:.86rem">☆</button>
 <a class="btn ghost" href="/?focus={it['id']}">View in map</a></p>
-<p class="summary">{E(it['summary'])}</p>
+<p class="summary">{E(it['summary'])}{self.flag_li(it, "summary", [""]).replace("<li>", " ").replace("</li>", "") if self.claim_flags(it, "summary", 0) else ""}</p>
+{self.provenance_card(it)}
 {body_secs}
 </article><aside>{aside}</aside></div>
 <script type="application/json" id="cite-data">{cite_json}</script>"""
@@ -1581,17 +1700,140 @@ class Site:
                   head='<script src="/assets/charts.js" defer></script>', scripts='<script src="/assets/library.js" defer></script>')
 
     # ── topics, concepts, clusters ─────────────────────────────
+    # ── topic maturity and relationships ──────────────────────
+    MATURITY = [("seed", "Not started", "The engine has not filed anything here yet."),
+                ("frontier", "Frontier", "Early days: the engine has only begun filing here, so few discoveries is expected, not a gap."),
+                ("sparse", "Sparse", "Searched for a while, but few papers have passed the bar."),
+                ("growing", "Growing", "Filling in: enough discoveries to see themes, few ties to other topics yet."),
+                ("established", "Established", "A body of work with its own themes, questions and ties to other topics.")]
+
+    def maturity(self, tid):
+        """How far the engine has got in one topic, so an empty frontier reads as new, not neglected."""
+        its = [it for it in self.items.values() if it["topic"] == tid]
+        n = len(its)
+        cross = sum(1 for it in its for l in it.get("links", []) if l["id"] in self.items and self.items[l["id"]]["topic"] != tid)
+        qs = sum(1 for q in self.questions if q.get("status") == "open" and (q.get("topic") == tid or any(
+            self.items.get(e, {}).get("topic") == tid for e in q.get("evidence", []))))
+        first = min((it["date"] for it in its), default=None)
+        fd = parse_date(first) if first else None
+        days = (datetime.now(timezone.utc).date() - (fd.date() if isinstance(fd, datetime) else fd)).days if fd else 0
+        if n == 0:
+            key = "seed"
+        elif n < 5:
+            key = "frontier" if days < 21 else "sparse"
+        elif n < 15 or not cross:
+            key = "growing"
+        else:
+            key = "established"
+        k = [m[0] for m in self.MATURITY].index(key)
+        _, label, meaning = self.MATURITY[k]
+        W = sum(t.get("weight", 1) for t in self.topics) or 1
+        share = next((t.get("weight", 1) for t in self.topics if t["id"] == tid), 1) / W
+        lib = n / max(1, len(self.items))
+        return {"key": key, "label": label, "meaning": meaning, "step": min(k, 4) if key != "sparse" else 1, "n": n, "cross": cross,
+                "questions": qs, "first": first, "days": days, "share": share, "lib": lib, "catching_up": share - lib >= 0.05}
+
+    def maturity_html(self, m, long=False):
+        steps = ["frontier", "growing", "established"]
+        at = {"seed": 0, "frontier": 1, "sparse": 1, "growing": 2, "established": 3}[m["key"]]
+        meter = "".join(f'<i class="{"on" if j < at else ""}"></i>' for j in range(3))
+        since = f' First discovery {tm(m["first"])}.' if m.get("first") else ""
+        extra = (f'<p class="note">{E(m["meaning"])}{since}'
+                 + (f' The engine gives it extra reading slots while it catches up ({m["share"]:.0%} of the search effort, {m["lib"]:.0%} of the library).' if m["catching_up"] else "")
+                 + "</p>") if long else ""
+        return (f'<span class="mat {m["key"]}" title="{E(m["meaning"])}"><span class="mbar">{meter}</span>{E(m["label"])}</span>{extra}')
+
+    def topic_relations(self):
+        """Topic-to-topic ties: written links between their discoveries and concepts they share."""
+        tids = [t["id"] for t in self.topics]
+        pairs = defaultdict(lambda: {"links": [], "concepts": []})
+        for it in self.items.values():
+            for l in it.get("links", []):
+                o = self.items.get(l["id"])
+                if not o or l.get("back") or o["topic"] == it["topic"]:
+                    continue
+                a, b = sorted((it["topic"], o["topic"]), key=tids.index) if it["topic"] in tids and o["topic"] in tids else (None, None)
+                if a:
+                    pairs[(a, b)]["links"].append({"a": it["title"], "au": self.url(it), "b": o["title"], "bu": self.url(o),
+                                                   "rel": RELATIONS.get(l["relation"], RELATIONS["context"])[0]})
+        for c, its in self.concepts.items():
+            per = Counter(it["topic"] for it in its if it["topic"] in tids)
+            ts = sorted(per, key=tids.index)
+            for i, a in enumerate(ts):
+                for b in ts[i + 1:]:
+                    pairs[(a, b)]["concepts"].append([c, min(per[a], per[b]), f"/concepts/{slug(c)}/"])
+        edges = []
+        for (a, b), v in pairs.items():
+            v["concepts"].sort(key=lambda x: (-x[1], x[0]))
+            w = 3 * len(v["links"]) + len(v["concepts"])
+            if w:
+                edges.append({"a": a, "b": b, "w": w, "nl": len(v["links"]), "nc": len(v["concepts"]),
+                              "links": v["links"][:6], "concepts": v["concepts"][:10]})
+        edges.sort(key=lambda e: -e["w"])
+        return edges
+
+    def topic_graph(self, mats):
+        """An SVG of the topics as a ring, joined by their ties. Positions are fixed (a ring ordered so strongly tied
+        topics sit side by side), so the picture is the same on every visit and readable without motion."""
+        edges = self.topic_relations()
+        tids = [t["id"] for t in self.topics]
+        wt = defaultdict(int)
+        for e in edges:
+            wt[(e["a"], e["b"])] = wt[(e["b"], e["a"])] = e["w"]
+        order = [max(tids, key=lambda t: mats[t]["n"])]
+        while len(order) < len(tids):
+            last = order[-1]
+            order.append(max((t for t in tids if t not in order), key=lambda t: (wt[(last, t)], mats[t]["n"])))
+        W, H, R = 1200, 600, 235
+        cx, cy = W / 2, H / 2
+        pos = {}
+        for i, t in enumerate(order):
+            ang = -math.pi / 2 + 2 * math.pi * i / len(order)
+            pos[t] = (cx + R * 1.42 * math.cos(ang), cy + R * math.sin(ang), math.cos(ang))
+        mx = max((e["w"] for e in edges), default=1)
+        svg = [f'<svg viewBox="0 0 {W} {H}" class="tg" role="img" aria-label="Topics joined by shared concepts and written links">']
+        for i, e in enumerate(edges):
+            (x1, y1, _), (x2, y2, _) = pos[e["a"]], pos[e["b"]]
+            mx_, my_ = (x1 + x2) / 2, (y1 + y2) / 2
+            qx, qy = mx_ + (cx - mx_) * 0.35, my_ + (cy - my_) * 0.35  # bow toward the centre so lines don't stack on the ring
+            sw = 1.2 + 7 * (e["w"] / mx) ** 0.7
+            svg.append(f'<path class="te{" lk" if e["nl"] else ""}" data-e="{i}" d="M{x1:.1f},{y1:.1f} Q{qx:.1f},{qy:.1f} {x2:.1f},{y2:.1f}" style="stroke-width:{sw:.1f}px"><title>{E(self.tmap[e["a"]]["name"])} ↔ {E(self.tmap[e["b"]]["name"])}: {e["nc"]} shared concepts, {e["nl"]} written links</title></path>')
+            svg.append(f'<path class="hit" data-e="{i}" d="M{x1:.1f},{y1:.1f} Q{qx:.1f},{qy:.1f} {x2:.1f},{y2:.1f}"/>')
+        for t in order:
+            x, y, c = pos[t]
+            m = mats[t]
+            r = 9 + 3.2 * math.sqrt(m["n"])
+            anchor, lx = ("start", x + r + 8) if c > 0.2 else ("end", x - r - 8) if c < -0.2 else ("middle", x)
+            ly = y + 4 if anchor != "middle" else (y - r - 10 if y < cy else y + r + 20)
+            svg.append(f'<g class="tn {m["key"]}" data-t="{E(t)}" tabindex="0" role="button" aria-label="{E(self.tmap[t]["name"])}: {m["n"]} discoveries, {E(m["label"])}" style="--c:{self.tvar(t)}">'
+                       f'<circle class="halo" cx="{x:.1f}" cy="{y:.1f}" r="{r + 6:.1f}"/><circle class="dot" cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}"/>'
+                       f'<text class="full" x="{lx:.1f}" y="{ly:.1f}" text-anchor="{anchor}">{E(self.tmap[t]["name"])}</text>'
+                       f'<text class="short" x="{lx:.1f}" y="{ly + (8 if anchor != "middle" else 22 if y > cy else 0):.1f}" text-anchor="{anchor}">{E(self.tmap[t].get("short") or re.split(r"[,:&]", self.tmap[t]["name"])[0].strip())}</text>'
+                       f'<text class="sub" x="{lx:.1f}" y="{ly + 16:.1f}" text-anchor="{anchor}">{m["n"]} · {E(m["label"].lower())}</text></g>')
+        svg.append("</svg>")
+        data = {"edges": edges, "topics": {t: {"name": self.tmap[t]["name"], "url": f"/topics/{t}/", "n": mats[t]["n"], "label": mats[t]["label"],
+                                               "meaning": mats[t]["meaning"], "key": mats[t]["key"], "cross": mats[t]["cross"], "q": mats[t]["questions"],
+                                               "c": self.tvar(t)} for t in tids}}
+        rows = "".join(f'<tr><td>{self.chip(e["a"])} ↔ {self.chip(e["b"])}</td><td class="n">{e["nc"]}</td><td class="n">{e["nl"]}</td>'
+                       f'<td>{" · ".join(f"<a href=\"{c[2]}\">{E(c[0])}</a>" for c in e["concepts"][:4]) or "<span class=muted>—</span>"}</td></tr>' for e in edges[:15])
+        table = (f'<details class="tgtable"><summary class="small muted">Strongest ties as a table</summary><div class="tw"><table><thead><tr><th>Topics</th>'
+                 f'<th class="n">Shared concepts</th><th class="n">Written links</th><th>Bridging concepts</th></tr></thead><tbody>{rows}</tbody></table></div></details>')
+        return "".join(svg), data, table
+
     def topic_pages(self):
         rows = ""
+        mats = {t["id"]: self.maturity(t["id"]) for t in self.topics}
         weeks = sorted({week(it["date"]) for it in self.items.values()})
         arms = (self.bandit.get("arms") or {}).values()
         for t in self.topics:
             its = [it for it in self.by_date if it["topic"] == t["id"]]
             per = Counter(week(it["date"]) for it in its)
             spark = [per.get(w, 0) for w in weeks]
-            rows += (f'<article class="card" data-topic="{E(t["id"])}"><div class="head">{self.chip(t["id"])}</div>'
-                     f'<h3><a href="/topics/{t["id"]}/">{E(t["name"])}</a></h3><p>{E(t["description"])}</p>'
-                     f'<div class="meta"><span><b>{len(its)}</b> discoveries</span><span>{sum(len(it.get("links", [])) for it in its)} link ends</span></div>'
+            m = mats[t["id"]]
+            rows += (f'<article class="card tcard {m["key"]}" data-topic="{E(t["id"])}"><div class="head">{self.chip(t["id"])}{self.maturity_html(m)}</div>'
+                     f'<h3><a href="/topics/{t["id"]}/">{E(t["name"])}</a></h3><p class="clamp">{E(t["description"])}</p>'
+                     f'<div class="meta"><span><b>{len(its)}</b> discoveries</span><span>{m["cross"]} cross-topic links</span><span>{m["questions"]} open questions</span></div>'
+                     + (f'<p class="note">{E(m["meaning"])}{" First discovery " + tm(m["first"]) + "." if m.get("first") else ""}</p>' if m["key"] in ("seed", "frontier", "sparse") else "") +
                      f'<div data-spark="{",".join(map(str, spark))}" style="--c:{self.tvar(t["id"])}"></div></article>')
             # Per-topic page
             cc = Counter(c for it in its for c in it.get("concepts", [])).most_common(16)
@@ -1612,6 +1854,7 @@ class Site:
             data = {"weeks": weeks, "counts": spark, "ev": [ev.get(s, 0) for s in STRENGTH], "g": self.tidx[t["id"]],
                     "concepts": [[c, n] for c, n in cc], "sources": srcs}
             body = f"""<div class="pagehead"><div class="crumbs"><a href="/topics/">Topics</a></div><h1>{E(t['name'])}</h1><p class="lede">{E(t['description'])}</p>
+<div class="matline">{self.maturity_html(m, long=True)}</div>
 <div class="stats"><span><b>{len(its)}</b> discoveries</span><span><b>{len(cc)}</b>+ concepts</span><span><b>{sum(cross.values())}</b> link ends</span><span><b>{len(tarms)}</b> search queries</span></div>
 <p class="actions"><a class="btn" href="/library/?topic={E(t['id'])}">Open in Library</a><a class="btn ghost" href="/analysis/#atlas">See on the atlas</a></p></div>
 <div class="cols2"><section><h2>Discoveries per week</h2><div class="chart" id="tw"></div></section>
@@ -1629,11 +1872,22 @@ class Site:
                       head='<script src="/assets/charts.js" defer></script>', scripts='<script src="/assets/pages.js" defer></script>')
         top = sorted(self.concepts.items(), key=lambda kv: -len(kv[1]))
         cloud = " ".join(f'<a class="tag" href="/concepts/{slug(c)}/">{E(c)}<b>{len(v)}</b></a>' for c, v in top if len(v) >= 2)
+        svg, gdata, gtable = self.topic_graph(mats)
+        legend = "".join(f'<span>{self.maturity_html({"key": k, "label": l, "meaning": mn})}</span>' for k, l, mn in self.MATURITY if k != "seed")
         self.page("topics/index.html", "Topics", f'<div class="pagehead"><div class="kicker">Territories</div><h1>Topics</h1>'
-                  f'<p class="lede">The seed territories the engine explores, and the concepts that bridge them.</p></div><div class="cards grid">{rows}</div>'
+                  f'<p class="lede">The territories the engine explores and how they connect. Each line is a tie between two topics: concepts '
+                  f'their discoveries share, and links the engine wrote between them. Select a topic or a line to see what bridges them.</p></div>'
+                  f'<section class="tgwrap"><div class="tgfig">{svg}<div class="tglegend">{legend}<span class="small muted">Circle size = discoveries · thicker line = stronger tie · solid line = written links</span></div></div>'
+                  f'<aside class="tgpanel panel pad" aria-live="polite"><div class="kicker">Explore</div><p class="muted">Select a topic or a line. '
+                  f'The strongest tie right now is <b>{E(self.tmap[gdata["edges"][0]["a"]]["name"]) if gdata["edges"] else "—"}</b>'
+                  f'{(" ↔ <b>" + E(self.tmap[gdata["edges"][0]["b"]]["name"]) + "</b>") if gdata["edges"] else ""}.</p></aside></section>{gtable}'
+                  f'<script type="application/json" id="tgdata">{jdump(gdata)}</script>'
+                  f'<section class="block"><h2>Every territory</h2><p class="note">How far the engine has got in each: '
+                  f'<b>frontier</b> topics are newly opened, so few discoveries is expected; <b>sparse</b> ones have been searched for a while with little passing the bar.</p>'
+                  f'<div class="cards grid">{rows}</div></section>'
                   f'<section class="block"><div class="sechead"><h2>Shared concepts</h2><a href="/concepts/">All concepts →</a></div>'
                   f'<p class="note">Concepts that appear in two or more discoveries.</p><p class="tags">{cloud or "<span class=muted>Appear once two discoveries share a concept.</span>"}</p></section>',
-                  active="/topics/", head='<script src="/assets/charts.js" defer></script>', scripts='<script src="/assets/pages.js" defer></script>')
+                  active="/topics/", head='<script src="/assets/charts.js" defer></script>', scripts='<script src="/assets/pages.js" defer></script><script src="/assets/topics.js" defer></script>')
 
     def concept_stats(self):
         weeks = sorted({week(it["date"]) for it in self.items.values()})
@@ -2422,8 +2676,11 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <li><b>Atlas.</b> A 2D layout of the embeddings: PCA initialisation, then k-nearest-neighbour attraction (k=8) with negative-sampling repulsion; warm-started each run so positions are stable; if a warm start drifts into a near-line that keeps fewer true neighbours than plain PCA, it is rebuilt from scratch.</li>
 <li><b>Map forms.</b> The home map can take five shapes built from the same data. Constellation is a force layout. Torus puts each domain in a slice of a ring (time around the slice, theme around the tube). Sphere puts discoveries on a surface (domain as longitude, time as latitude) and each concept or question at the mean of the unit vectors of what it connects, so one joining distant domains sits deeper. Time spiral stacks discoveries by the order they arrived. Meaning uses the atlas, with height for time. These shapes are ways to read the data, not claims about the world. Faint <i>kinship</i> threads join each discovery to its two closest neighbours by embedding similarity (cosine ≥ 0.4) where no relation was written down.</li>
 <li><b>Working thesis.</b> One idea the engine keeps revising (the <a href="/thesis/">Thesis</a> page). After each reflection, and at least weekly, one model call reads the 50 discoveries closest in meaning to the thesis and its pillars (embedding similarity), everything it already cites, the pinned questions and the owner's messages, and rewrites the statement, its pillars, each piece of evidence's stance (supports, qualifies, challenges) and what would change its mind. Only discoveries it was shown may be cited; every version is kept. The map's <i>Argument</i> form draws it.</li>
-<li><b>Thesis tests.</b> One pillar at a time is put under test: a question whose answer could count against it, with searches aimed at null results, failed replications and rival explanations, searched every run until it has been weighed in a revision or goes quiet. New evidence from a test triggers a revision.</li>
-<li><b>Human ingenuity.</b> The <a href="/ingenuity/">Ingenuity</a> page sorts discoveries into ten capabilities (config/ingenuity.json). Each capability's description is embedded once; every discovery in the ancient-cultures domain goes to its nearest capability by cosine similarity, and a discovery from another domain only if its similarity reaches the median of the ancient ones. The landmarks on that page are a hand-checked list with sources; no model writes them.</li>
+<li><b>Thesis tests.</b> One pillar at a time is put under test: a question whose answer could count against it, with searches aimed at null results, failed replications and rival explanations, searched every run until it has been weighed in a revision or goes quiet. New evidence from a test triggers a revision. Each candidate is judged twice, blind: by the reading model and by a model from a different maker (config/seeds.yaml, models.second); a pair either accepts counts, and where they differ both verdicts are kept, shown on the Thesis page and passed to the revision.</li>
+<li><b>Number check.</b> Every number in a discovery's key claims, findings and summary is looked for in the text the engine read (full text, abstract or page), allowing for rounding, percent/fraction forms and numbers written as words. Numbers not found are marked ⚠ on the discovery's page. A mark means "not in what the engine read", not "wrong": tables and unread sections can hold it. No model is involved.</li>
+<li><b>Evidence class.</b> Each discovery's provenance card places it as Established (strong evidence, published in a peer-reviewed venue), Supported (moderate or strong), Preliminary, Hypothesis (theory, not yet tested here) or Opinion, from its evidence grade and OpenAlex publication record; a retraction overrides everything.</li>
+<li><b>Topic maturity.</b> Frontier: under five discoveries, first one under three weeks ago. Sparse: under five after that. Growing: under fifteen, or no links to other topics. Established: the rest. Ties between topics on the Topics page count shared concepts plus three per written cross-topic link.</li>
+<li><b>Human ingenuity.</b> The <a href="/ingenuity/">Ingenuity</a> page sorts discoveries into ten capabilities (config/ingenuity.json). Each capability's description is embedded once; every discovery in the ancient-cultures domain goes to its nearest capability by cosine similarity, and a discovery from another domain only if its similarity reaches the median of the ancient ones. The landmarks on that page are a hand-checked list, each with a primary study (DOI checked against Crossref) where one exists; no model writes them.</li>
 <li><b>Balance.</b> Domains whose share of the library trails their share of the search read first, and the one furthest behind may read its best candidate even when it falls one point short of the triage bar.</li>
 <li><b>Health and tests.</b> After every run a health check looks for patterns one run would not show (a stage skipped three runs running, four runs adding nothing, runs hitting the time limit) and reports them at the top of the <a href="/observatory/">Observatory</a> and in one GitHub issue that closes itself when they clear. Every code change is tested before it reaches a live run: the engine's logic, a full offline cycle, the whole build, and every main page in a browser.</li>
 <li><b>Fitness versus truth.</b> The <a href="/simulate/">Simulate</a> page runs a small evolutionary game in the browser: two perceptual strategies with the same number of categories, one binning the resource quantity and one binning its payoff, compete under replicator dynamics.</li>

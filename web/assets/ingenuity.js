@@ -2,7 +2,7 @@
 (() => {
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   document.querySelectorAll(".itl .lm").forEach(c => {
-    c.addEventListener("mousemove", ev => window.Charts && Charts.showTip(`<b>${esc(c.dataset.d)}</b><div><strong>${esc(c.dataset.t)}</strong></div><div class="small" style="max-width:280px">${esc(c.dataset.l)}</div>`, ev));
+    c.addEventListener("mousemove", ev => window.Charts && Charts.showTip(`<b>${esc(c.dataset.d)}</b><div><strong>${esc(c.dataset.t)}</strong></div><div class="small" style="max-width:280px">${esc(c.dataset.l)}</div>${c.dataset.s ? `<div class="small muted">Source: ${esc(c.dataset.s)}</div>` : ""}`, ev));
     c.addEventListener("mouseleave", () => window.Charts && Charts.hideTip());
   });
   const chips = [...document.querySelectorAll(".fchip.trait")], clear = document.querySelector(".trait-clear");

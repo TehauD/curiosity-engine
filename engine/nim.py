@@ -48,12 +48,34 @@ class NIM:
     }
     AVOID = ("vision", "vl", "guard", "safety", "reward", "coder", "code", "math", "audio", "parse", "rerank", "translate", "retriever")
 
+    @staticmethod
+    def family(model):
+        """The model's maker, from its id ("moonshotai/kimi-…" → "moonshotai"). Two families judge more independently
+        than two sizes of one family, which share training data and habits."""
+        return (model or "").removeprefix("mock/").split("/")[0]
+
+    def second_opinion(self, avoid):
+        """A chat model from a different family than `avoid`, for a second, independent judgement. The `second` list
+        in config/seeds.yaml comes first; then any listed chat model of another family. None if there is none."""
+        avail = set(getattr(self, "available", []) or [])
+        dead = getattr(self, "_dead", set())
+        pool = list(self.cfg["models"].get("second") or []) + [m for r in ("understand", "reflect", "triage") for m in self.cfg["models"].get(r) or []]
+        pick = next((m for m in dict.fromkeys(pool) if (m in avail or not avail) and m not in dead and self.family(m) != self.family(avoid)), None)
+        if pick:
+            self.models["second"] = pick
+            self._gave_up = getattr(self, "_gave_up", set()) - {"second"}
+        else:
+            self.models.pop("second", None)
+        return pick
+
     def resolve_models(self):
         r = self.s.get(f"{BASE}/models", timeout=30)
         r.raise_for_status()
         available = sorted(m["id"] for m in r.json().get("data", []))
         self.available = available
         for role, prefs in self.cfg["models"].items():
+            if role == "second":
+                continue  # chosen below, relative to the understand model
             pick = next((m for m in prefs if m in available), None)
             if not pick:
                 pick = self._fallback(role, available)
@@ -64,6 +86,8 @@ class NIM:
                 raise RuntimeError(f"No model for role '{role}' is available to this key. Tried: {prefs}. "
                                    f"Offered: {', '.join(available[:80])}")
             self.models[role] = pick
+        if not self.second_opinion(self.models.get("understand")):
+            print("::warning::No model of a second family is offered; thesis evidence is judged by one family only")
         return self.models
 
     def _fallback(self, role, available):
@@ -214,6 +238,11 @@ class NIM:
             self._gave_up = getattr(self, "_gave_up", set()) | {role}
             return False
         avail = getattr(self, "available", [])
+        if role == "second":  # stay outside the first judge's family
+            nxt = self.second_opinion(self.models.get("understand"))
+            if nxt:
+                print(f"::warning::{dead} is unavailable ({str(err)[:60]}); 'second' now uses {nxt}")
+            return bool(nxt)
         nxt = next((m for m in self.cfg["models"][role] if m in avail and m not in self._dead), None)
         if not nxt:
             self._gave_up = getattr(self, "_gave_up", set()) | {role}
@@ -266,7 +295,10 @@ class MockNIM(NIM):
         self.interval = 0
 
     def resolve_models(self):
-        self.models = {role: "mock/" + prefs[0] for role, prefs in self.cfg["models"].items()}
+        self.models = {role: "mock/" + prefs[0] for role, prefs in self.cfg["models"].items() if role != "second"}
+        self.available = ["mock/" + m for prefs in self.cfg["models"].values() for m in prefs]
+        self.cfg = {**self.cfg, "models": {r: ["mock/" + m for m in prefs] for r, prefs in self.cfg["models"].items()}}
+        self.second_opinion(self.models.get("understand"))
         return self.models
 
     def _count(self):
@@ -306,6 +338,8 @@ class MockNIM(NIM):
             rels = ["extends", "supports", "contradicts", "applies", "analogy"]
             return {"links": [{"p": j, "relation": rnd.choice(rels), "note": "This mock item bears on the other."} for j in range(meta["n"]) if rnd.random() < 0.4]}
         if task == "judge":
+            if role == "second":  # a different family: same pairs, its own verdicts
+                rnd = random.Random(hashlib.md5(("second" + user).encode()).hexdigest())
             return {"evidence": [{"p": j, "stance": rnd.choice(["for", "against", "partial"]), "note": "Mock: bears on the question."}
                                  for j in range(meta["n"]) if rnd.random() < 0.35]}
         if task == "digest":

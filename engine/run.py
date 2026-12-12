@@ -22,7 +22,7 @@ from datetime import datetime, timedelta
 import numpy as np
 import yaml
 
-from . import authority, forecast as FC, leaps as LP, owner, prompts as P, runlog, scholarly, thesis as TH
+from . import authority, claims, forecast as FC, leaps as LP, owner, prompts as P, runlog, scholarly, thesis as TH
 from .learn import Learner
 from .policy import Policy
 from .nim import NIM, BudgetExhausted, ContentRejected, MockNIM
@@ -650,6 +650,7 @@ class Engine:
         if cand.get("job") in ("oalex", "s2rec"):
             it["found_via"]["service"] = {"oalex": "OpenAlex search", "s2rec": "Semantic Scholar recommendations"}[cand["job"]]
         it.update(self._research_fields(res))
+        it["claim_check"] = claims.check(it, text, cand.get("read_depth"))
         return it
 
     # ── 4b. deepen: bring older items up to the current research schema ──
@@ -690,7 +691,7 @@ class Engine:
                            "text": f"{it['summary']} {it.get('why_it_matters', '')} Claims: {'; '.join(it.get('key_claims', []))}",
                            "meta": it.get("biblio") or {}}
             try:
-                res, _ = self._read(cand, it["topic"])
+                res, text = self._read(cand, it["topic"])
             except ValueError as e:
                 print(f"  deepen failed: {e}")
                 continue
@@ -710,6 +711,10 @@ class Engine:
                 it["fulltext_tried"] = iso()  # no HTML version (yet); don't ask again every run
             it["understand_model"] = self.nim.models.get("understand")
             it["deepened"] = iso()
+            if rec:  # checked against the paper; notes graded from the engine's own notes have no source to check
+                it["claim_check"] = claims.check(it, text, cand.get("read_depth"))
+            else:
+                it.pop("claim_check", None)
             self.c.touch(it["id"])
             done += 1
         full = sum(it.get("read_depth") == "full text" for it in old[:done])
@@ -717,6 +722,39 @@ class Engine:
         self.units["deepen"] += done
         if done:
             print(f"deepen: re-read {done} older discoveries ({sum(it.get('read_depth') == 'full text' for it in old[:done])} from full text)")
+
+    # ── 4c. claim check: numbers in older notes against their source text ──
+    def verify_claims(self):
+        """Backfill the number check for discoveries read before it existed. No model calls: it fetches the text the
+        note was written from (the arXiv full text or abstract, or the web page) and compares the numbers."""
+        n = int((self.cfg.get("claim_check") or {}).get("per_run", 20))
+        todo = sorted((it for it in self.c.items.values() if not it.get("claim_check")), key=lambda it: it["added"], reverse=True)[:n]
+        if not todo:
+            return
+        tally = Counter()
+        for it in todo:
+            if time.time() - self.t0 > float(self.b.get("max_minutes", 40)) * 60 * 0.5:
+                break  # the backfill is never worth a discovery; it waits for the next run
+            depth, text = it.get("read_depth"), ""
+            if self.mock:
+                text = it.get("abstract") or ""
+            elif depth == "full text":
+                full = arxiv_fulltext(it["url"] if it.get("source") == "arXiv" else
+                                      f"https://arxiv.org/abs/{(it.get('biblio') or {}).get('arxiv_id', '')}",
+                                      int(self.b.get("fulltext_chars", 14000)))
+                text = f"{it.get('abstract') or ''}\n\n{full}" if full else ""
+                time.sleep(1)  # arXiv asks automated clients to pace their requests
+            elif depth == "abstract":
+                text = it.get("abstract") or ""
+            elif depth == "page":
+                text = fetch_page_text(it["url"])
+            if depth == "full text" and not text:
+                continue  # the HTML was unreachable this time; try again next run rather than check the abstract alone
+            it["claim_check"] = claims.check(it, text, depth if text else None)
+            self.c.touch(it["id"])
+            tally["flagged" if it["claim_check"]["missing"] else "clean" if text else "no source"] += 1
+        if tally:
+            print("claim check: " + ", ".join(f"{v} {k}" for k, v in tally.items()))
 
     # ── 5. embed + 6. connect ──────────────────────────────────
     def migrate_meaning(self):
@@ -910,15 +948,11 @@ class Engine:
             except ValueError as e:
                 print(f"  evidence judging failed: {e}")
                 continue
-            yes = {}
-            for e in res.get("evidence") or []:
-                try:
-                    j = int(e.get("p"))
-                except (TypeError, ValueError, AttributeError):
-                    continue
-                if 0 <= j < len(batch):
-                    stance = str(e.get("stance", "partial")).lower()
-                    yes[j] = {"stance": stance if stance in ("for", "against", "partial") else "partial", "note": clip(str(e.get("note", "")), 300)}
+            yes = self._verdicts(res, len(batch))
+            first = self.nim.models.get("understand")
+            for j in yes:
+                yes[j]["judge"] = first
+            self._second_judge(batch, yes, first)
             for j, (q, iid) in enumerate(batch):
                 q["candidates"].remove(iid)
                 it = self.c.items[iid]
@@ -938,6 +972,61 @@ class Engine:
                         it["answers"].remove(q["id"])
                         self.c.touch(iid)
                     self.stats["evidence_judged_no"] += 1
+
+    @staticmethod
+    def _verdicts(res, n):
+        yes = {}
+        for e in res.get("evidence") or []:
+            try:
+                j = int(e.get("p"))
+            except (TypeError, ValueError, AttributeError):
+                continue
+            if 0 <= j < n:
+                stance = str(e.get("stance", "partial")).lower()
+                yes[j] = {"stance": stance if stance in ("for", "against", "partial") else "partial", "note": clip(str(e.get("note", "")), 300)}
+        return yes
+
+    def _second_judge(self, batch, yes, first):
+        """Evidence on a thesis pillar under test is judged again by a model of another family, blind to the first
+        verdict. The thesis is written by one family; letting the same family alone decide what counts against it
+        invites it to wave away awkward results. A pair either judge accepts counts as evidence; where they differ,
+        both verdicts are kept and shown, and the revision sees the disagreement."""
+        idx = [j for j, (q, _) in enumerate(batch) if q.get("challenge")]
+        if not idx:
+            return
+        second = self.nim.models.get("second")
+        if second and NIM.family(second) == NIM.family(first):  # the first judge failed over into the second's family
+            second = self.nim.second_opinion(first)
+        if not second:
+            for j in idx:
+                if j in yes:
+                    yes[j]["second"] = None
+            return
+        text = "\n\n".join(f"[{k}] QUESTION: {batch[j][0]['text']}\n    DISCOVERY: {self.c.items[batch[j][1]]['title']}: "
+                            f"{clip(self.c.items[batch[j][1]]['summary'], 300)}"
+                            f"{' Findings: ' + '; '.join(self.c.items[batch[j][1]].get('findings', [])[:3]) if self.c.items[batch[j][1]].get('findings') else ''}"
+                            f"{self._cited_line(self.c.items[batch[j][1]])}" for k, j in enumerate(idx))
+        try:
+            res = self.nim.chat("second", "judge", P.JUDGE_SYS, P.JUDGE_USER.format(pairs=text),
+                                max_tokens=2500 + 120 * len(idx), temperature=0.1, meta={"n": len(idx)})
+        except (ValueError, RuntimeError) as e:
+            print(f"  second judge ({second}) failed: {str(e)[:120]}; one family's verdict stands this time")
+            for j in idx:
+                if j in yes:
+                    yes[j]["second"] = None
+            return
+        two = self._verdicts(res, len(idx))
+        for k, j in enumerate(idx):
+            b = two.get(k)
+            self.stats["second_judged"] += 1
+            if j in yes:
+                yes[j]["second"] = {"model": second, "stance": b["stance"] if b else "none", "note": b["note"] if b else ""}
+                if not b or b["stance"] != yes[j]["stance"]:
+                    self.stats["judges_disagreed"] += 1
+            elif b:  # the first judge passed over it; the second family saw it bearing on the pillar
+                yes[j] = {**b, "judge": second, "second": {"model": first, "stance": "none", "note": ""}, "by_second": True}
+                self.stats["judges_disagreed"] += 1
+                self.stats["found_by_second"] += 1
 
     # ── 8. digest ──────────────────────────────────────────────
     def digest(self, new_items):
@@ -1144,7 +1233,15 @@ class Engine:
         def qline(q):
             head = f"- CHALLENGE to pillar {q['challenge']}: " if q.get("challenge") else "- "
             notes = q.get("evidence_notes") or {}
-            found = "".join(f"\n    found [{i}] ({(notes.get(i) or {}).get('stance', '?')}): {clip((notes.get(i) or {}).get('note', ''), 180)}"
+            def judged(n):
+                two = n.get("second") or {}
+                if not two:
+                    return n.get("stance", "?")
+                if two.get("stance") == n.get("stance"):
+                    return f"{n['stance']}; a second model family agrees"
+                return (f"{n.get('stance', '?')}; a second model family {'saw no bearing' if two.get('stance') == 'none' else 'says ' + two['stance']}"
+                        + (f": {clip(two.get('note', ''), 120)}" if two.get("note") else ""))
+            found = "".join(f"\n    found [{i}] ({judged(notes.get(i) or {})}): {clip((notes.get(i) or {}).get('note', ''), 180)}"
                             for i in q.get("evidence", [])[:6] if i in shown)
             return (head + f"{q['text']} ({q['status']}; searched {q.get('searches', 0)} times; {len(q.get('evidence', []))} pieces of evidence"
                     + (f"; answer: {clip((q.get('answer') or {}).get('text', ''), 200)}" if q.get("answer") else "") + ")" + found)
@@ -1548,6 +1645,7 @@ class Engine:
                 self.units["judge"] += self.stats["evidence_judged_yes"] + self.stats["evidence_judged_no"] - y0
             # Before planning, so the pillar under test is searched this run; one quick call.
             self._stage("challenge", self.challenge)
+            self._stage("claims", self.verify_claims)
             self._stage("ingenuity", self.ingenuity)  # early, cheap: no chat calls, one embedding when the list changes
             with self.timer("plan"):
                 queries = self.plan()

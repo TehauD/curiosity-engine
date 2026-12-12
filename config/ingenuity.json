@@ -1,5 +1,5 @@
 {
-  "_note": "The Ingenuity page (/ingenuity/). Each capability is a kind of thing people learned to do long before modern science. 'about' is what the engine embeds to sort discoveries into capabilities by meaning; 'landmarks' are well-documented examples, dated (negative years are BCE, approximate), each with a source to read. Add or correct freely: keep claims to what the evidence supports, and say 'suggests' where scholars still disagree.",
+  "_note": "The Ingenuity page (/ingenuity/). Each capability is a kind of thing people learned to do long before modern science. 'about' is what the engine embeds to sort discoveries into capabilities by meaning; 'landmarks' are well-documented examples, dated (negative years are BCE, approximate), each with a source to read: 'source' is a primary or peer-reviewed study whose DOI was checked against Crossref (Dec 2026), 'url' is general background. A landmark without a 'source' has no primary study linked yet. Add or correct freely: keep claims to what the evidence supports, and say 'suggests' where scholars still disagree.",
   "traits": [
     {"id": "observe", "name": "Patient observation", "line": "Watching the same thing for years, or across generations, until the pattern shows."},
     {"id": "experiment", "name": "Trial and error", "line": "Testing materials and methods, keeping what worked, without a theory to say why."},
@@ -13,54 +13,71 @@
      "line": "Calendars, eclipse prediction and planetary tables, built from naked-eye observation kept over centuries.",
      "about": "ancient astronomy: archaeoastronomy, ancient calendars, eclipse prediction, naked-eye observation of the Sun, Moon, planets and stars, and astronomical records kept by early cultures",
      "landmarks": [
-       {"year": -1600, "name": "Nebra sky disc", "line": "A Bronze Age bronze disc showing the Sun or Moon, a crescent and the Pleiades, perhaps used to keep the solar and lunar years in step.", "url": "https://en.wikipedia.org/wiki/Nebra_sky_disc"},
-       {"year": -300, "name": "Babylonian Jupiter tablets", "line": "Astronomers computed Jupiter's motion as the area under a velocity–time graph, a geometric method not seen again in Europe until the 14th century.", "url": "https://en.wikipedia.org/wiki/Babylonian_astronomy"},
-       {"year": 1100, "name": "Venus table of the Dresden Codex", "line": "Maya astronomers tabulated the cycle of Venus with corrections that kept it accurate over centuries.", "url": "https://en.wikipedia.org/wiki/Dresden_Codex"}
+       {"year": -1600, "name": "Nebra sky disc", "line": "A Bronze Age bronze disc showing the Sun or Moon, a crescent and the Pleiades, perhaps used to keep the solar and lunar years in step.", "source": {"doi": "10.1127/0935-1221/2011/0023-2140", "cite": "Ehser et al. 2011", "venue": "European Journal of Mineralogy", "title": "Provenance of the gold of the Early Bronze Age Nebra Sky Disk, central Germany: geochemical characterization of natural gold from Cornwall"},
+        "url": "https://en.wikipedia.org/wiki/Nebra_sky_disc"},
+       {"year": -300, "name": "Babylonian Jupiter tablets", "line": "Astronomers computed Jupiter's motion as the area under a velocity–time graph, a geometric method not seen again in Europe until the 14th century.", "source": {"doi": "10.1126/science.aad8085", "cite": "Ossendrijver 2016", "venue": "Science", "title": "Ancient Babylonian astronomers calculated Jupiter’s position from the area under a time-velocity graph"},
+        "url": "https://en.wikipedia.org/wiki/Babylonian_astronomy"},
+       {"year": 1100, "name": "Venus table of the Dresden Codex", "line": "Maya astronomers tabulated the cycle of Venus with corrections that kept it accurate over centuries.", "source": {"doi": "10.5876/9780870819803.c009", "cite": "Bricker & Bricker 2010", "venue": "Skywatching in the Ancient World", "title": "Chapter three When was the dresden codex venus table efficacious?"},
+        "url": "https://en.wikipedia.org/wiki/Dresden_Codex"}
      ]},
     {"id": "stone", "name": "Moving and shaping stone", "traits": ["organise", "ambition", "experiment"],
      "line": "Quarrying, carrying and fitting stones of many tonnes, with ropes, levers, sledges and organised labour.",
      "about": "megalithic construction: quarrying, transporting and raising great stones, stone-working techniques, monumental architecture and prehistoric engineering",
      "landmarks": [
-       {"year": -9500, "name": "Göbekli Tepe", "line": "Carved stone pillars up to about 5.5 m tall, raised by people who had not yet adopted farming or pottery.", "url": "https://en.wikipedia.org/wiki/G%C3%B6bekli_Tepe"},
-       {"year": -2500, "name": "Stonehenge's Altar Stone", "line": "A six-tonne stone brought some 700 km from northeast Scotland, a 2024 study found.", "url": "https://en.wikipedia.org/wiki/Stonehenge"},
-       {"year": 1450, "name": "Inca masonry", "line": "Polygonal blocks fitted so closely that no mortar was needed, in walls that have outlasted centuries of earthquakes.", "url": "https://en.wikipedia.org/wiki/Sacsayhuam%C3%A1n"}
+       {"year": -9500, "name": "Göbekli Tepe", "line": "Carved stone pillars up to about 5.5 m tall, raised by people who had not yet adopted farming or pottery.", "source": {"doi": "10.4312/dp.37.21", "cite": "Schmidt 2010", "venue": "Documenta Praehistorica", "title": "Göbekli Tepe – the Stone Age Sanctuaries. New results of ongoing excavations with a special focus on sculptures and high reliefs"},
+        "url": "https://en.wikipedia.org/wiki/G%C3%B6bekli_Tepe"},
+       {"year": -2500, "name": "Stonehenge's Altar Stone", "line": "A six-tonne stone brought some 700 km from northeast Scotland, a 2024 study found.", "source": {"doi": "10.1038/s41586-024-07652-1", "cite": "Clarke et al. 2024", "venue": "Nature", "title": "A Scottish provenance for the Altar Stone of Stonehenge"},
+        "url": "https://en.wikipedia.org/wiki/Stonehenge"},
+       {"year": 1450, "name": "Inca masonry", "line": "Polygonal blocks fitted so closely that no mortar was needed, in walls that have outlasted centuries of earthquakes.", "source": {"doi": "10.2307/991281", "cite": "Protzen & Nair 1997", "venue": "Journal of the Society of Architectural Historians", "title": "Who Taught the Inca Stonemasons Their Skills? A Comparison of Tiahuanaco and Inca Cut-Stone Masonry"},
+        "url": "https://en.wikipedia.org/wiki/Sacsayhuam%C3%A1n"}
      ]},
     {"id": "water", "name": "Mastering water", "traits": ["observe", "organise", "ambition"],
      "line": "Finding, moving and storing water across deserts and cities, by gravity alone.",
      "about": "ancient water management: qanats, aqueducts, irrigation canals, cisterns, dams, hydraulic engineering and water harvesting in early societies",
      "landmarks": [
-       {"year": -800, "name": "Qanats", "line": "Gently sloping tunnels that bring groundwater to the surface by gravity; some have run for centuries.", "url": "https://en.wikipedia.org/wiki/Qanat"},
-       {"year": -100, "name": "Petra's water system", "line": "A desert city supplied by channels, cisterns and dams that captured flash floods.", "url": "https://en.wikipedia.org/wiki/Petra"},
-       {"year": 50, "name": "The aqueduct to Nîmes", "line": "Including the Pont du Gard, it falls only about 12 metres over some 50 km.", "url": "https://en.wikipedia.org/wiki/Pont_du_Gard"}
+       {"year": -800, "name": "Qanats", "line": "Gently sloping tunnels that bring groundwater to the surface by gravity; some have run for centuries.", "source": {"doi": "10.1016/j.gsd.2023.100988", "cite": "Abadi et al. 2023", "venue": "Groundwater for Sustainable Development", "title": "Investigating socio-economic and hydrological sustainability of ancient Qanat water systems in arid regions of central Iran"},
+        "url": "https://en.wikipedia.org/wiki/Qanat"},
+       {"year": -100, "name": "Petra's water system", "line": "A desert city supplied by channels, cisterns and dams that captured flash floods.", "source": {"doi": "10.3390/w12123498", "cite": "Ortloff 2020", "venue": "Water", "title": "Hydraulic Engineering at 100 BC-AD 300 Nabataean Petra (Jordan)"},
+        "url": "https://en.wikipedia.org/wiki/Petra"},
+       {"year": 50, "name": "The aqueduct to Nîmes", "line": "Including the Pont du Gard, it falls only about 12 metres over some 50 km.", "source": {"doi": "10.2166/ws.2007.014", "cite": "Fonder & Xanthoulis 2007", "venue": "Water Supply", "title": "Roman aqueduct and hydraulic engineering: case of Nîmes aqueduct and its Pont du Gard bridge"},
+        "url": "https://en.wikipedia.org/wiki/Pont_du_Gard"}
      ]},
     {"id": "materials", "name": "Materials before chemistry", "traits": ["experiment", "transmit"],
      "line": "Concretes, glasses, pigments and metals that modern labs are still working out.",
      "about": "ancient materials and technology: Roman concrete, ancient glass, pigments, metallurgy, ceramics and alloys, archaeometry and the scientific analysis of ancient materials and how they were made",
      "landmarks": [
-       {"year": 100, "name": "Self-healing Roman concrete", "line": "Lime lumps left by hot mixing let Roman concrete seal its own cracks, a 2023 study found.", "url": "https://en.wikipedia.org/wiki/Roman_concrete"},
-       {"year": 350, "name": "The Lycurgus Cup", "line": "Glass that looks green in reflected light and red when lit from behind, from gold and silver nanoparticles.", "url": "https://en.wikipedia.org/wiki/Lycurgus_Cup"},
-       {"year": 800, "name": "Maya blue", "line": "A pigment that binds indigo into clay, so stable it has survived more than a thousand years of tropical weather.", "url": "https://en.wikipedia.org/wiki/Maya_blue"}
+       {"year": 100, "name": "Self-healing Roman concrete", "line": "Lime lumps left by hot mixing let Roman concrete seal its own cracks, a 2023 study found.", "source": {"doi": "10.1126/sciadv.add1602", "cite": "Seymour et al. 2023", "venue": "Science Advances", "title": "Hot mixing: Mechanistic insights into the durability of ancient Roman concrete"},
+        "url": "https://en.wikipedia.org/wiki/Roman_concrete"},
+       {"year": 350, "name": "The Lycurgus Cup", "line": "Glass that looks green in reflected light and red when lit from behind, from gold and silver nanoparticles.", "source": {"doi": "10.1007/bf03215599", "cite": "Freestone et al. 2007", "venue": "Gold Bulletin", "title": "The Lycurgus Cup — A Roman nanotechnology"},
+        "url": "https://en.wikipedia.org/wiki/Lycurgus_Cup"},
+       {"year": 800, "name": "Maya blue", "line": "A pigment that binds indigo into clay, so stable it has survived more than a thousand years of tropical weather.", "source": {"doi": "10.1126/science.273.5272.223", "cite": "José-Yacamán et al. 1996", "venue": "Science", "title": "Maya Blue Paint: An Ancient Nanostructured Material"},
+        "url": "https://en.wikipedia.org/wiki/Maya_blue"}
      ]},
     {"id": "wayfinding", "name": "Finding the way", "traits": ["observe", "transmit"],
      "line": "Crossing open ocean and wilderness by stars, swells, winds and birds, with no instruments.",
      "about": "ancient navigation and wayfinding: Polynesian and Austronesian voyaging, seafaring, celestial navigation, reading swells and winds, and early long-distance migration routes",
      "landmarks": [
-       {"year": -1300, "name": "Lapita voyagers", "line": "Crossed hundreds of kilometres of open ocean into the uninhabited islands of Remote Oceania.", "url": "https://en.wikipedia.org/wiki/Lapita_culture"},
-       {"year": 1000, "name": "Settling East Polynesia", "line": "Navigators reached the most remote islands of the Pacific, reading stars, swells and birds.", "url": "https://en.wikipedia.org/wiki/Polynesian_navigation"}
+       {"year": -1300, "name": "Lapita voyagers", "line": "Crossed hundreds of kilometres of open ocean into the uninhabited islands of Remote Oceania.", "source": {"doi": "10.1038/nature19844", "cite": "Skoglund et al. 2016", "venue": "Nature", "title": "Genomic insights into the peopling of the Southwest Pacific"},
+        "url": "https://en.wikipedia.org/wiki/Lapita_culture"},
+       {"year": 1000, "name": "Settling East Polynesia", "line": "Navigators reached the most remote islands of the Pacific, reading stars, swells and birds.", "source": {"doi": "10.1073/pnas.1015876108", "cite": "Wilmshurst et al. 2011", "venue": "Proceedings of the National Academy of Sciences", "title": "High-precision radiocarbon dating shows recent and rapid initial human colonization of East Polynesia"},
+        "url": "https://en.wikipedia.org/wiki/Polynesian_navigation"}
      ]},
     {"id": "machines", "name": "Machines and computers", "traits": ["experiment", "abstract"],
      "line": "Gears, automata and instruments that model the world or do work by themselves.",
      "about": "ancient machines and instruments: the Antikythera mechanism, gearing, automata, early scientific instruments and mechanical computation",
      "landmarks": [
-       {"year": -150, "name": "Antikythera mechanism", "line": "A hand-cranked bronze gearwork that predicted eclipses and the positions of the planets.", "url": "https://en.wikipedia.org/wiki/Antikythera_mechanism"},
+       {"year": -150, "name": "Antikythera mechanism", "line": "A hand-cranked bronze gearwork that predicted eclipses and the positions of the planets.", "source": {"doi": "10.1038/nature05357", "cite": "Freeth et al. 2006", "venue": "Nature", "title": "Decoding the ancient Greek astronomical calculator known as the Antikythera Mechanism"},
+        "url": "https://en.wikipedia.org/wiki/Antikythera_mechanism"},
        {"year": 60, "name": "Hero of Alexandria", "line": "Described a steam-spun sphere and a cart programmed by ropes wound on its axle.", "url": "https://en.wikipedia.org/wiki/Hero_of_Alexandria"},
-       {"year": 132, "name": "Zhang Heng's seismoscope", "line": "An instrument reported to signal the direction of a distant earthquake.", "url": "https://en.wikipedia.org/wiki/Seismometer"}
+       {"year": 132, "name": "Zhang Heng's seismoscope", "line": "An instrument reported to signal the direction of a distant earthquake.", "source": {"doi": "10.1007/978-1-4020-6460-9_5", "cite": "Yan 2007", "venue": "History Of Mechanism And Machine Science", "title": "Zhang Heng’s Seismoscope"},
+        "url": "https://en.wikipedia.org/wiki/Seismometer"}
      ]},
     {"id": "number", "name": "Measuring and reasoning", "traits": ["abstract", "observe"],
      "line": "Geometry, number systems and surveys: measuring fields, buildings and the Earth itself.",
      "about": "ancient mathematics and measurement: Babylonian, Egyptian, Greek, Indian and Maya mathematics, geometry, number systems, zero, surveying and units of measure",
      "landmarks": [
-       {"year": -1800, "name": "Plimpton 322", "line": "A Babylonian clay tablet listing Pythagorean triples, more than a thousand years before Pythagoras.", "url": "https://en.wikipedia.org/wiki/Plimpton_322"},
+       {"year": -1800, "name": "Plimpton 322", "line": "A Babylonian clay tablet listing Pythagorean triples, more than a thousand years before Pythagoras.", "source": {"doi": "10.1016/j.hm.2017.08.001", "cite": "Mansfield & Wildberger 2017", "venue": "Historia Mathematica", "title": "Plimpton 322 is Babylonian exact sexagesimal trigonometry"},
+        "url": "https://en.wikipedia.org/wiki/Plimpton_322"},
        {"year": -240, "name": "Eratosthenes measures the Earth", "line": "Estimated the Earth's circumference from the angles of shadows in two cities.", "url": "https://en.wikipedia.org/wiki/Eratosthenes"},
        {"year": 628, "name": "Brahmagupta's zero", "line": "Set out rules for arithmetic with zero and negative numbers.", "url": "https://en.wikipedia.org/wiki/Brahmagupta"}
      ]},
@@ -68,25 +85,32 @@
      "line": "Writing, knotted cords, songs and stories that carried exact knowledge across generations.",
      "about": "how ancient and traditional societies recorded and transmitted knowledge: early writing systems, oral traditions and their accuracy over time, songlines, khipu, mnemonic systems and indigenous knowledge",
      "landmarks": [
-       {"year": -5000, "name": "Oral memory of rising seas", "line": "Aboriginal Australian stories appear to describe coastlines drowned when seas rose, more than 7,000 years ago.", "url": "https://en.wikipedia.org/wiki/Australian_Aboriginal_mythology"},
+       {"year": -5000, "name": "Oral memory of rising seas", "line": "Aboriginal Australian stories appear to describe coastlines drowned when seas rose, more than 7,000 years ago.", "source": {"doi": "10.1080/00049182.2015.1077539", "cite": "Nunn & Reid 2016", "venue": "Australian Geographer", "title": "Aboriginal Memories of Inundation of the Australian Coast Dating from More than 7000 Years Ago"},
+        "url": "https://en.wikipedia.org/wiki/Australian_Aboriginal_mythology"},
        {"year": -3200, "name": "Cuneiform", "line": "Began as tallies of goods in Mesopotamia and became a way to keep laws, science and stories.", "url": "https://en.wikipedia.org/wiki/Cuneiform"},
-       {"year": 1400, "name": "Inca khipu", "line": "Knotted cords that kept the accounts of an empire without writing, and perhaps its stories too.", "url": "https://en.wikipedia.org/wiki/Quipu"}
+       {"year": 1400, "name": "Inca khipu", "line": "Knotted cords that kept the accounts of an empire without writing, and perhaps its stories too.", "source": {"doi": "10.1215/00141801-4260638", "cite": "Medrano & Urton 2018", "venue": "Ethnohistory", "title": "Toward the Decipherment of a Set of Mid-Colonial Khipus from the Santa Valley, Coastal Peru"},
+        "url": "https://en.wikipedia.org/wiki/Quipu"}
      ]},
     {"id": "land", "name": "Shaping living landscapes", "traits": ["experiment", "ambition", "observe"],
      "line": "Domesticating plants, building soils and engineering whole landscapes over thousands of years.",
      "about": "ancient agriculture and landscape engineering: plant and animal domestication, anthropogenic soils such as terra preta, ancient field systems, earthworks and managed forests",
      "landmarks": [
-       {"year": -7000, "name": "Maize from teosinte", "line": "Over thousands of years, farmers in Mexico turned a wild grass with a few hard kernels into maize.", "url": "https://en.wikipedia.org/wiki/Maize"},
-       {"year": 500, "name": "Terra preta", "line": "Amazonian peoples made dark, fertile soils from charcoal, pottery and waste that are still fertile today.", "url": "https://en.wikipedia.org/wiki/Terra_preta"},
-       {"year": 700, "name": "Casarabe earthworks", "line": "Lidar revealed towns, causeways and reservoirs in the Bolivian Amazon, built between about 500 and 1400 CE.", "url": "https://en.wikipedia.org/wiki/Casarabe_culture"}
+       {"year": -7000, "name": "Maize from teosinte", "line": "Over thousands of years, farmers in Mexico turned a wild grass with a few hard kernels into maize.", "source": {"doi": "10.1073/pnas.052125199", "cite": "Matsuoka et al. 2002", "venue": "Proceedings of the National Academy of Sciences", "title": "A single domestication for maize shown by multilocus microsatellite genotyping"},
+        "url": "https://en.wikipedia.org/wiki/Maize"},
+       {"year": 500, "name": "Terra preta", "line": "Amazonian peoples made dark, fertile soils from charcoal, pottery and waste that are still fertile today.", "source": {"doi": "10.1007/s001140000193", "cite": "Glaser et al. 2001", "venue": "Naturwissenschaften", "title": "The 'Terra Preta' phenomenon: a model for sustainable agriculture in the humid tropics"},
+        "url": "https://en.wikipedia.org/wiki/Terra_preta"},
+       {"year": 700, "name": "Casarabe earthworks", "line": "Lidar revealed towns, causeways and reservoirs in the Bolivian Amazon, built between about 500 and 1400 CE.", "source": {"doi": "10.1038/s41586-022-04780-4", "cite": "Prümers et al. 2022", "venue": "Nature", "title": "Lidar reveals pre-Hispanic low-density urbanism in the Bolivian Amazon"},
+        "url": "https://en.wikipedia.org/wiki/Casarabe_culture"}
      ]},
     {"id": "senses", "name": "Building for light and sound", "traits": ["observe", "ambition"],
      "line": "Places designed so that light, sound and space do something to the people inside.",
      "about": "ancient architecture designed for the senses: archaeoacoustics, light and solar alignments of buildings, theatre acoustics, and ritual spaces that shape perception",
      "landmarks": [
-       {"year": -3200, "name": "Newgrange", "line": "A passage tomb built so that the rising sun at the winter solstice shines down its passage into the inner chamber.", "url": "https://en.wikipedia.org/wiki/Newgrange"},
+       {"year": -3200, "name": "Newgrange", "line": "A passage tomb built so that the rising sun at the winter solstice shines down its passage into the inner chamber.", "source": {"doi": "10.1038/337343a0", "cite": "Ray 1989", "venue": "Nature", "title": "The winter solstice phenomenon at Newgrange, Ireland: accident or design?"},
+        "url": "https://en.wikipedia.org/wiki/Newgrange"},
        {"year": -900, "name": "Chavín de Huántar", "line": "Underground galleries and conch-shell trumpets that, acoustic studies suggest, were designed to shape sound for ritual.", "url": "https://en.wikipedia.org/wiki/Chav%C3%ADn_de_Hu%C3%A1ntar"},
-       {"year": -340, "name": "Theatre of Epidaurus", "line": "A whisper on stage carries to the back rows; a 2007 study suggested its stepped seats filter out low background noise.", "url": "https://en.wikipedia.org/wiki/Ancient_Theatre_of_Epidaurus"}
+       {"year": -340, "name": "Theatre of Epidaurus", "line": "A whisper on stage carries to the back rows; a 2007 study suggested its stepped seats filter out low background noise.", "source": {"doi": "10.1121/1.2709842", "cite": "Declercq & Dekeyser 2007", "venue": "The Journal of the Acoustical Society of America", "title": "Acoustic diffraction effects at the Hellenistic amphitheater of Epidaurus: Seat rows responsible for the marvelous acoustics"},
+        "url": "https://en.wikipedia.org/wiki/Ancient_Theatre_of_Epidaurus"}
      ]}
   ]
 }

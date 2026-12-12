@@ -15,7 +15,7 @@ import yaml
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from engine import health, thesis as TH  # noqa: E402
+from engine import claims, health, thesis as TH  # noqa: E402
 from engine.nim import NIM, BudgetExhausted  # noqa: E402
 from engine.run import Engine  # noqa: E402
 
@@ -127,6 +127,60 @@ def test_underfilled_domain_gets_one_near_miss():
     assert Engine.reserve_underfilled(e, good, cands, 7, d) == []   # already represented: no extra slot
 
 
+# ── claim check: numbers in machine-written notes against the source ──
+def test_claim_check_flags_a_changed_number_and_tolerates_rounding():
+    it = {"key_claims": ["Accuracy rose to 43% on 1,200 samples", "Works for SU(2) and GPT-4 in 3D"],
+          "findings": ["Error fell by 0.34 over twelve trials", "The model has 2.5 million parameters"],
+          "summary": "Recall reached 33.8 percent."}
+    src = "accuracy rose to 34 % on 1200 samples. Error fell 34 percent over twelve trials; 2,500,000 parameters; recall 33.8%"
+    r = claims.check(it, src, "full text")
+    assert [(m["field"], m["i"], m["numbers"]) for m in r["missing"]] == [("key_claims", 0, ["43"])]
+    assert r["numbers"] == 5 and r["found"] == 4          # identifiers such as SU(2), GPT-4, 3D are not checked
+    assert claims.check(it, "", None)["against"] is None   # no source text: nothing is claimed either way
+
+
+# ── a second model family judges evidence against the thesis ───
+def test_second_opinion_comes_from_another_family():
+    n = _nim()
+    n.available = n.available + ["moonshotai/kimi-k3.1-pro"]
+    assert NIM.family(n.second_opinion("nvidia/nemotron-3-ultra-550b-a55b")) != "nvidia"
+    assert NIM.family(n.second_opinion("stepfun-ai/step-5-preview")) not in ("stepfun-ai",)
+    n.available = ["nvidia/a", "nvidia/b"]
+    assert n.second_opinion("nvidia/a") is None and "second" not in n.models
+
+
+def test_second_judge_keeps_both_verdicts_and_adds_what_the_first_missed():
+    items = {i: {"title": i, "summary": "s", "findings": []} for i in ("a", "b", "c")}
+    calls = []
+
+    class FakeNIM:
+        models = {"understand": "nvidia/x", "second": "moonshotai/y"}
+
+        def chat(self, role, task, system, user, **kw):
+            calls.append(role)
+            return {"evidence": [{"p": 0, "stance": "against", "note": "cuts against"}, {"p": 1, "stance": "partial", "note": "missed"}]}
+
+    e = SimpleNamespace(nim=FakeNIM(), c=SimpleNamespace(items=items), stats=defaultdict(int),
+                        _cited_line=Engine._cited_line, _verdicts=Engine._verdicts)
+    pill, plain = {"text": "q", "challenge": "p1"}, {"text": "other"}
+    batch = [(pill, "a"), (pill, "b"), (plain, "c")]
+    yes = {0: {"stance": "for", "note": "supports", "judge": "nvidia/x"}}
+    Engine._second_judge(e, batch, yes, "nvidia/x")
+    assert calls == ["second"]                                   # one extra call, only for the pillar's pairs
+    assert yes[0]["stance"] == "for" and yes[0]["second"]["stance"] == "against"
+    assert yes[1]["by_second"] and yes[1]["judge"] == "moonshotai/y"
+    assert 2 not in yes and e.stats["judges_disagreed"] == 2
+
+
+def test_ingenuity_landmarks_cite_checked_primary_sources():
+    d = json.load(open(os.path.join(ROOT, "config", "ingenuity.json")))
+    lms = [m for c in d["capabilities"] for m in c["landmarks"]]
+    with_src = [m for m in lms if m.get("source")]
+    assert len(with_src) >= 20
+    for m in with_src:
+        assert m["source"]["doi"].startswith("10.") and m["source"]["cite"] and m["url"].startswith("https://")
+
+
 # ── end to end, offline ────────────────────────────────────────
 def test_mock_run_and_full_build(tmp_path):
     """A full engine cycle against a copy of the real data with the mock model, then the whole site."""
@@ -151,5 +205,11 @@ def test_mock_run_and_full_build(tmp_path):
     for page in ("index.html", "thesis/index.html", "ingenuity/index.html", "library/index.html", "questions/index.html",
                  "observatory/index.html", "simulate/index.html", "methods/index.html", "mind.json"):
         assert (site / page).exists(), page
+    items = [json.loads(f.read_text()) for f in (data / "items").glob("*.json")]
+    assert sum(1 for it in items if it.get("claim_check")) >= 20, "the claim check backfill did not run"
+    topics = (site / "topics" / "index.html").read_text()
+    assert 'id="tgdata"' in topics and 'class="mat ' in topics
+    page = next((site / "d").iterdir()) / "index.html"
+    assert 'class="provcard"' in page.read_text() and "check the originals" in page.read_text()
     mind = json.loads((site / "mind.json").read_text())
     assert sum(n.get("k") == "i" for n in mind["nodes"]) > 0
