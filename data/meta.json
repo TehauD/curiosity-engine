@@ -212,10 +212,12 @@
    "judge_pairs_per_run": 36,
    "max_minutes": 40,
    "role_timeout": {
-    "reflect": 360
+    "reflect": 360,
+    "second": 240
    },
    "role_failovers": {
-    "reflect": 2
+    "reflect": 2,
+    "second": 2
    },
    "hard_stop_minutes": 43,
    "fulltext_chars": 14000,
@@ -271,6 +273,12 @@
     "stepfun-ai/step-5-preview",
     "moonshotai/kimi-k3.1-pro",
     "mistralai/mistral-large-4-1t-a52b"
+   ],
+   "second": [
+    "stepfun-ai/step-5-preview",
+    "moonshotai/kimi-k3.1-pro",
+    "mistralai/mistral-large-4-1t-a52b",
+    "minimaxai/minimax-m3.1-flash"
    ],
    "embed": [
     "nvidia/nemotron-3.5-embed-8b",

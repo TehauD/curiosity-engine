@@ -1,67 +1,65 @@
 {
- "runs": 34,
+ "runs": 35,
  "models": {
   "triage": "nvidia/nemotron-3.5-bolt-e4b",
   "understand": "nvidia/nemotron-3-ultra-550b-a55b",
   "reflect": "nvidia/nemotron-3-ultra-550b-a55b",
-  "embed": "nvidia/nemotron-3.5-embed-8b"
+  "embed": "nvidia/nemotron-3.5-embed-8b",
+  "second": "stepfun-ai/step-5-preview"
  },
  "last_run": {
-  "at": "2026-12-12T02:47:21+00:00",
+  "at": "2026-12-12T03:09:53+00:00",
   "mode": "light",
   "cap": 60,
-  "added": 4,
-  "calls": 37,
+  "added": 3,
+  "calls": 25,
   "owner_replies": 0,
   "proposed": 0,
   "question_searches": 3,
-  "candidates": 56,
+  "candidates": 13,
   "dup_corpus": 0,
   "dup_batch": 0,
   "triage_unscored": 0,
-  "triage_rescored": 16,
-  "triage_flipped": 3,
-  "gated_off": 8,
-  "gated_on": 5,
-  "passed_triage": 27,
-  "read_full_text": 2,
-  "read_summary": 2,
-  "links": 1,
-  "link_pairs": 3,
+  "triage_rescored": 8,
+  "triage_flipped": 5,
+  "gated_off": 9,
+  "gated_on": 3,
+  "passed_triage": 3,
+  "read_full_text": 3,
+  "second_judged": 2,
   "evidence_judged_yes": 1,
-  "authority_checked": 4,
-  "authority_found": 3,
-  "notices_checked": 4,
-  "notices_found": 0,
-  "citations_checked": 4,
-  "started": "2026-12-12T02:34:25+00:00",
+  "evidence_judged_no": 3,
+  "citations_checked": 2,
+  "resolved": 1,
+  "started": "2026-12-12T02:50:34+00:00",
   "retries": 0,
   "budget_hit": false,
   "sources": {
-   "OpenAlex": 36,
-   "arXiv": 18,
-   "Wikipedia": 2
+   "arXiv": 13
   },
-  "skipped": {},
+  "skipped": {
+   "authority": "HTTPError: 429"
+  },
   "models": {
    "triage": "nvidia/nemotron-3.5-bolt-e4b",
    "understand": "nvidia/nemotron-3-ultra-550b-a55b",
    "reflect": "nvidia/nemotron-3-ultra-550b-a55b",
-   "embed": "nvidia/nemotron-3.5-embed-8b"
+   "embed": "nvidia/nemotron-3.5-embed-8b",
+   "second": "stepfun-ai/step-5-preview"
   },
-  "corpus": 178,
-  "trigger": "schedule",
-  "gh_run": 48919949550,
-  "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/48919949550",
+  "corpus": 181,
+  "trigger": "manual",
+  "gh_run": 48921572185,
+  "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/48921572185",
   "attempt": 1,
-  "policy_events": 307,
+  "policy_events": 322,
   "banked": 15,
   "bank_used": 0,
   "spent": {
-   "read": 7
+   "read": 6
   },
   "value": {
-   "read": 1.82
+   "read": 1.4
   },
   "alloc": {
    "read": 4,
@@ -73,26 +71,28 @@
    "meaning": 0.0,
    "migrate": 0.0,
    "listen": 0.4,
-   "challenge": 0.0,
+   "challenge": 47.6,
+   "claims": 18.6,
    "ingenuity": 0.0,
-   "plan": 2.2,
-   "gather": 164.4,
-   "triage": 126.1,
-   "read": 157.5,
-   "connect": 95.4,
-   "digest": 21.4,
+   "plan": 2.7,
+   "gather": 361.7,
+   "triage": 42.7,
+   "read": 117.5,
+   "connect": 65.5,
+   "digest": 16.0,
    "relink": 0.0,
    "deepen": 0.0,
-   "authority": 32.7,
-   "scrutiny": 17.7,
+   "authority": 12.1,
+   "scrutiny": 7.4,
    "leaps": 0.0,
    "rising": 0.0,
-   "resolve": 0.0,
+   "resolve": 49.0,
    "grade": 0.0,
-   "thesis": 158.0,
-   "learn": 2.9
+   "reflect": 290.2,
+   "thesis": 127.7,
+   "learn": 3.7
   },
-  "secs": 779
+  "secs": 1163
  },
  "history": [
   {
@@ -2634,15 +2634,102 @@
     "learn": 2.9
    },
    "secs": 779
+  },
+  {
+   "at": "2026-12-12T03:09:53+00:00",
+   "mode": "light",
+   "cap": 60,
+   "added": 3,
+   "calls": 25,
+   "owner_replies": 0,
+   "proposed": 0,
+   "question_searches": 3,
+   "candidates": 13,
+   "dup_corpus": 0,
+   "dup_batch": 0,
+   "triage_unscored": 0,
+   "triage_rescored": 8,
+   "triage_flipped": 5,
+   "gated_off": 9,
+   "gated_on": 3,
+   "passed_triage": 3,
+   "read_full_text": 3,
+   "second_judged": 2,
+   "evidence_judged_yes": 1,
+   "evidence_judged_no": 3,
+   "citations_checked": 2,
+   "resolved": 1,
+   "started": "2026-12-12T02:50:34+00:00",
+   "retries": 0,
+   "budget_hit": false,
+   "sources": {
+    "arXiv": 13
+   },
+   "skipped": {
+    "authority": "HTTPError: 429"
+   },
+   "models": {
+    "triage": "nvidia/nemotron-3.5-bolt-e4b",
+    "understand": "nvidia/nemotron-3-ultra-550b-a55b",
+    "reflect": "nvidia/nemotron-3-ultra-550b-a55b",
+    "embed": "nvidia/nemotron-3.5-embed-8b",
+    "second": "stepfun-ai/step-5-preview"
+   },
+   "corpus": 181,
+   "trigger": "manual",
+   "gh_run": 48921572185,
+   "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/48921572185",
+   "attempt": 1,
+   "policy_events": 322,
+   "banked": 15,
+   "bank_used": 0,
+   "spent": {
+    "read": 6
+   },
+   "value": {
+    "read": 1.4
+   },
+   "alloc": {
+    "read": 4,
+    "deepen": 1,
+    "judge": 12
+   },
+   "tuning": [],
+   "stages": {
+    "meaning": 0.0,
+    "migrate": 0.0,
+    "listen": 0.4,
+    "challenge": 47.6,
+    "claims": 18.6,
+    "ingenuity": 0.0,
+    "plan": 2.7,
+    "gather": 361.7,
+    "triage": 42.7,
+    "read": 117.5,
+    "connect": 65.5,
+    "digest": 16.0,
+    "relink": 0.0,
+    "deepen": 0.0,
+    "authority": 12.1,
+    "scrutiny": 7.4,
+    "leaps": 0.0,
+    "rising": 0.0,
+    "resolve": 49.0,
+    "grade": 0.0,
+    "reflect": 290.2,
+    "thesis": 127.7,
+    "learn": 3.7
+   },
+   "secs": 1163
   }
  ],
- "last_reflection": "2026-12-11T06:58:15+00:00",
+ "last_reflection": "2026-12-12T03:06:58+00:00",
  "migrated_context": "2026-12-06T19:31:18+00:00",
  "migrated_evidence": "2026-12-06T19:31:18+00:00",
  "source_gate": {
   "emergence|hn": [
    0.0,
-   7.993
+   8.753
   ],
   "latent|hn": [
    0.0,
@@ -2670,7 +2757,7 @@
   ],
   "ancient|hn": [
    0.0,
-   8.753
+   9.49
   ],
   "mind|wiki": [
    0.0,
@@ -2690,7 +2777,7 @@
   ],
   "earth|hn": [
    0.0,
-   6.401
+   7.209
   ],
   "latent|wiki": [
    0.0,
@@ -2843,38 +2930,6 @@
   ],
   "triage_pairs": [
    [
-    8.0,
-    8.0
-   ],
-   [
-    8.0,
-    5.0
-   ],
-   [
-    8.0,
-    7.0
-   ],
-   [
-    8.0,
-    6.0
-   ],
-   [
-    8.0,
-    8.0
-   ],
-   [
-    8.0,
-    7.0
-   ],
-   [
-    8.0,
-    7.0
-   ],
-   [
-    8.0,
-    5.0
-   ],
-   [
     7.0,
     8.0
    ],
@@ -3801,24 +3856,56 @@
    [
     7.0,
     2.0
+   ],
+   [
+    9.0,
+    8.0
+   ],
+   [
+    8.0,
+    8.0
+   ],
+   [
+    8.0,
+    5.0
+   ],
+   [
+    8.0,
+    4.0
+   ],
+   [
+    7.0,
+    2.0
+   ],
+   [
+    7.0,
+    6.0
+   ],
+   [
+    6.0,
+    0.0
+   ],
+   [
+    6.0,
+    9.0
    ]
   ],
   "rates": {
    "link_accept": 0.08289697870723008,
-   "triage_flip": 0.317,
-   "evidence_accept": 0.4718869179947917
+   "triage_flip": 0.383,
+   "evidence_accept": 0.3942264966966146
   }
  },
  "planner": {
   "acts": {
    "read": {
-    "yield": 0.2562,
-    "cost": 1.786,
-    "n": 26,
+    "yield": 0.2482,
+    "cost": 1.861,
+    "n": 27,
     "last": {
-     "calls": 7,
-     "value": 1.82,
-     "units": 4
+     "calls": 6,
+     "value": 1.4,
+     "units": 3
     }
    },
    "deepen": {
@@ -3843,7 +3930,7 @@
    }
   },
   "bank": 45,
-  "overhead": 31.0
+  "overhead": 26.8
  },
  "selfman": {
   "tuning": {
@@ -3885,8 +3972,8 @@
    },
    "rates": {
     "link_accept": 0.08289697870723008,
-    "triage_flip": 0.317,
-    "evidence_accept": 0.4718869179947917
+    "triage_flip": 0.383,
+    "evidence_accept": 0.3942264966966146
    },
    "history": [
     {
@@ -4021,16 +4108,16 @@
   "planner": {
    "acts": {
     "read": {
-     "yield": 0.2562,
-     "cost": 1.786,
-     "n": 26,
+     "yield": 0.2482,
+     "cost": 1.861,
+     "n": 27,
      "last": {
-      "calls": 7,
-      "value": 1.82,
-      "units": 4
+      "calls": 6,
+      "value": 1.4,
+      "units": 3
      },
-     "yield_now": 0.2593,
-     "cost_now": 1.786
+     "yield_now": 0.2518,
+     "cost_now": 1.861
     },
     "deepen": {
      "yield": 0.2132,
@@ -4062,10 +4149,10 @@
     }
    },
    "bank": 45,
-   "overhead": 31.0,
+   "overhead": 26.8,
    "enabled": true
   },
-  "at": "2026-12-12T02:47:21+00:00"
+  "at": "2026-12-12T03:09:53+00:00"
  },
  "owner_issues_read": [],
  "question_kinds_reviewed": true
