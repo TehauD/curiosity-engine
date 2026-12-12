@@ -54,12 +54,12 @@
     const state = { hidden: hiddenTopics(), sel: null, hl: new Set(), hlLinks: new Set(), rel: new Set(Object.keys(D.relations)),
       layers: { c: true, q: true, t: saved.t ?? saved.arrange === "theme", k: saved.k ?? true }, upto: items.length,
       color: saved.color || "topic", arrange: themes.length ? saved.arrange || "topic" : "topic",
-      form: saved.form || "constellation", size: saved.size || "deg", edges: saved.edges || "all", ecol: saved.ecol || "rel",
+      form: (saved.fv === 2 && saved.form) || "spiral", size: saved.size || "deg", edges: saved.edges || "all", ecol: saved.ecol || "rel",
       flow: saved.flow ?? true, surf: saved.surf ?? true };
     const urlForm = new URLSearchParams(location.search).get("form");
     if (["constellation", "torus", "sphere", "spiral", "field", "argument"].includes(urlForm)) state.form = urlForm;
     const saveLens = () => { try { localStorage.setItem("ce:mapLens", JSON.stringify({ color: state.color, arrange: state.arrange, t: state.layers.t, k: state.layers.k,
-      form: state.form, size: state.size, edges: state.edges, ecol: state.ecol, flow: state.flow, surf: state.surf })); } catch {} };
+      fv: 2, form: state.form, size: state.size, edges: state.edges, ecol: state.ecol, flow: state.flow, surf: state.surf })); } catch {} };
 
     // Colour encodings. Ramps use the sequential scale from its third step up, so the faintest marks still read
     // against the map; "most" is always the most prominent step in either theme.
@@ -274,6 +274,7 @@
         const s = tLabels[i], fixed = formLabel(i);
         s.visible = a[3] > 0 && !state.sel && P().labels !== "none" && (state.arrange !== "theme" || state.form !== "constellation") && (state.form !== "field");
         if (fixed) s.position.set(fixed.x, fixed.y, fixed.z); else if (a[3]) s.position.set(a[0] / a[3], a[4] + 16, a[2] / a[3]);
+        const h = state.form === "spiral" && LP.H ? Math.max(6, LP.H / 64) : 6; if (s.textHeight !== h) s.textHeight = h;
       });
       placeNebulae();
     };
@@ -310,7 +311,7 @@
       constellation: "Connections pull related discoveries together; each domain keeps its own territory.",
       torus: "Each domain is a slice of the ring, with time running around its slice. Each theme sits at its own angle around the tube, so a theme shared by several domains shows as a stripe. Links between domains arc through the hole; concepts gather there, nearer the axis the more domains they join.",
       sphere: "Every discovery lies on the surface: domain sets the longitude, time the latitude (oldest at the south). Concepts and questions sit inside, at the average of what they connect, so one that joins distant domains sinks toward the centre.",
-      spiral: "Time rises from the first discovery at the bottom to the latest at the top; each domain winds up its own strand. Long links reach back in time. Questions ride the axis at the moment they were asked.",
+      spiral: "Time rises from the first discovery at the bottom to the latest at the top; each domain winds up its own strand, and each ring is a day, labelled with how many arrived. The bright disc is the moment you are looking at: drag the timeline or press Replay to watch the map grow. Long links reach back in time; questions ride the axis at the moment they were asked.",
       argument: "The working thesis at the top, the pillars it rests on around it, and the discoveries that bear on each pillar: support fans out beyond it (blue), qualifications hang below (grey), challenges press inward (orange). Pulses run from the evidence into the claim. Discoveries not yet tied to the thesis wait, dimmed, on the disc below.",
       field: "Placed by meaning alone: discoveries that read alike sit together, whatever their domain (a 2D map of the text embeddings). Height is when each arrived. Concepts and questions float above what they connect.",
     };
@@ -319,6 +320,16 @@
     const itemNbrs = n => (adj.get(n.id) || []).filter(a => a.l.r !== "kin").map(a => byId.get(a.id)).filter(m => m && m.k === "i");
     const nRank = Math.max(1, items.length - 1);
     const tfrac = n => Math.max(0, Math.min(1, (n.rank ?? 0) / nRank));
+    // Days: the calendar behind the ranks, for the rings on the time spiral and the ribbon under the timeline.
+    const DAYS = [];
+    for (const n of items) {
+      const d = (n.d || "").slice(0, 10); let x = DAYS[DAYS.length - 1];
+      if (!x || x.d !== d) DAYS.push(x = { d, from: n.rank, to: n.rank, n: 0, by: {} });
+      x.to = n.rank; x.n++; x.by[n.g] = (x.by[n.g] || 0) + 1;
+    }
+    const dayOf = r => DAYS.find(x => r >= x.from && r <= x.to) || DAYS[DAYS.length - 1];
+    const multiYear = DAYS.length && DAYS[0].d.slice(0, 4) !== DAYS[DAYS.length - 1].d.slice(0, 4);
+    const short = d => { try { return new Date(d + "T00:00:00Z").toLocaleDateString(undefined, { day: "numeric", month: "short", ...(multiYear ? { year: "2-digit" } : {}), timeZone: "UTC" }); } catch { return d; } };
     // Domains as sectors: width grows with the number of discoveries, so small domains stay visible.
     const byTopic = D.topics.map(() => []);
     for (const n of items) (byTopic[n.g] || byTopic[0]).push(n);
@@ -484,7 +495,8 @@
     function frameView(ms) {
       if (!frameTo) return;
       let rb = 1; for (const p of frameTo.values()) rb = Math.max(rb, Math.hypot(p.x, p.y, p.z));
-      const e = VIEW[state.form] ?? 0.3, d = rb * (state.form === "argument" ? 2.6 : 3.3), k = d / Math.hypot(1, e);
+      const asp = G.camera().aspect || 1.6;
+      const e = VIEW[state.form] ?? 0.3, d = rb * (state.form === "argument" ? 2.6 : 3.3) * Math.max(1, 0.8 / asp), k = d / Math.hypot(1, e);
       G.cameraPosition({ x: 0, y: e * k, z: k }, { x: 0, y: 0, z: 0 }, ms);
     }
     function settled() { placeTerritories(); layoutLinks(); }
@@ -507,7 +519,7 @@
         else anim = { t0: performance.now(), dur: 1700, to, from: new Map(D.nodes.map(n => [n.id, { x: n.x || 0, y: n.y || 0, z: n.z || 0 }])) };
       }
       G.nodeVisibility(G.nodeVisibility());
-      syncForm(); showGuides(); applyHighlight();
+      syncForm(); showGuides(); applyHighlight(); placeNow();
     }
 
     // ── links: drawn as curves whose route depends on the form ──
@@ -659,7 +671,7 @@
           const pts = []; for (let q = 0; q <= 80; q++) { const f = q / 80, a = s.mid + LP.TW * f; pts.push(new THREE.Vector3(LP.Rc * Math.cos(a), -LP.H / 2 + f * LP.H, LP.Rc * Math.sin(a))); }
           guides.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: topicColor(i), transparent: true, opacity: dark() ? 0.35 : 0.5 })));
         });
-        timeTicks(LP.H, LP.Rc * 0.18);
+        dayRings();
       } else if (state.form === "argument") {
         const ring = new THREE.Mesh(new THREE.TorusGeometry(LP.Rp, 0.5, 6, 96), new THREE.MeshBasicMaterial({ color: T.ink3, transparent: true, opacity: dark() ? 0.3 : 0.4 }));
         ring.rotation.x = Math.PI / 2; ring.position.y = 40; guides.add(ring);
@@ -670,6 +682,45 @@
         g.material.transparent = true; g.material.opacity = dark() ? 0.08 : 0.12; g.material.depthWrite = false; guides.add(g);
         timeTicks(LP.H, 0, { x: -LP.W * 1.12, z: -LP.W * 1.12 });
       }
+    }
+    const yAt = r => -LP.H / 2 + Math.max(0, Math.min(1, r / nRank)) * LP.H;
+    function dayRings() {
+      const R = LP.Rc * 1.45, step = Math.max(1, Math.ceil(DAYS.length / 16)), big = Math.max(...DAYS.map(x => x.n), 1), half = LP.H / nRank / 2;
+      DAYS.forEach((x, i) => {
+        const y = x.from ? yAt(x.from) - half : yAt(0) - half;
+        const pts = []; for (let q = 0; q <= 96; q++) { const a = (q / 96) * TAU; pts.push(new THREE.Vector3(R * Math.cos(a), y, R * Math.sin(a))); }
+        guides.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
+          new THREE.LineBasicMaterial({ color: T.ink3, transparent: true, opacity: (dark() ? 0.12 : 0.18) + 0.25 * (x.n / big), depthWrite: false })));
+        if (i % step && i !== DAYS.length - 1) return;
+        const s = new SpriteText(`${short(x.d)}  ·  ${x.n}`, Math.max(4, LP.H / 50), T.ink2);
+        s.fontFace = "ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, monospace"; s.material.depthWrite = false; s.material.opacity = 0.85;
+        s.position.set(R + LP.H / 9, y + 3, 0); guides.add(s);
+      });
+    }
+    // The present moment on the spiral: a disc at the height the timeline points to, with its date.
+    const nowG = new THREE.Group(); G.scene().add(nowG);
+    let nowDisc = null, nowEdge = null, nowLab = null;
+    function placeNow() {
+      const on = state.form === "spiral" && state.surf && LP.H;
+      nowG.visible = !!on; if (!on) return;
+      const R = LP.Rc * 1.45;
+      if (!nowDisc || nowDisc.userData.R !== R) {
+        for (const o of nowG.children.slice()) { nowG.remove(o); o.geometry?.dispose(); o.material?.dispose?.(); }
+        nowDisc = new THREE.Mesh(new THREE.CircleGeometry(R, 72), new THREE.MeshBasicMaterial({ color: T.accent, transparent: true, opacity: dark() ? 0.07 : 0.06, side: THREE.DoubleSide, depthWrite: false }));
+        nowDisc.rotation.x = -Math.PI / 2; nowDisc.userData.R = R;
+        nowEdge = new THREE.Mesh(new THREE.TorusGeometry(R, 0.7, 6, 96), new THREE.MeshBasicMaterial({ color: T.accent, transparent: true, opacity: 0.75 }));
+        nowEdge.rotation.x = Math.PI / 2;
+        nowLab = new SpriteText("", Math.max(6, LP.H / 42), T.accent); nowLab.fontWeight = "600"; nowLab.material.depthWrite = false;
+        nowLab.position.set(-(R + LP.H / 8), 6, 0);
+        nowG.add(nowDisc, nowEdge, nowLab);
+      }
+      const k = Math.max(1, Math.min(items.length, state.upto)), n = items[k - 1];
+      nowG.position.y = yAt(k - 1) + 1.5;
+      nowLab.text = k === items.length ? `${short(n.d)} · now` : short(n.d);
+    }
+    function recolorNow() {
+      if (!nowDisc) return;
+      nowDisc.material.color.set(T.accent); nowDisc.material.opacity = dark() ? 0.07 : 0.06; nowEdge.material.color.set(T.accent); nowLab.color = T.accent;
     }
     function timeTicks(H, off, at = { x: 0, z: 0 }) {
       for (const q of [0, 0.25, 0.5, 0.75, 1]) {
@@ -696,7 +747,7 @@
     if (!D.thesis) { formBox?.querySelector('[data-form="argument"]')?.remove(); if (state.form === "argument") state.form = "constellation"; }
     addEventListener("keydown", e => {
       if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
-      const f = ["constellation", "torus", "sphere", "spiral", "field", "argument"][+e.key - 1];
+      const f = ["spiral", "constellation", "torus", "sphere", "field", "argument"][+e.key - 1];
       if (f && f !== state.form) setForm(f);
     });
     const bindSel = (id, key, after) => { const el2 = $(id); if (!el2) return; el2.value = state[key]; el2.addEventListener("change", () => { state[key] = el2.value; saveLens(); after(); }); };
@@ -705,7 +756,7 @@
     bindSel("#ecolBy", "ecol", () => rebuildLinks());
     const bindChk = (id, get, set) => { const c = $(id); if (!c) return; c.checked = get(); c.addEventListener("change", () => { set(c.checked); saveLens(); }); };
     bindChk("#flowOn", () => state.flow, v => { state.flow = v; rebuildLinks(); });
-    bindChk("#surfOn", () => state.surf, v => { state.surf = v; showGuides(); });
+    bindChk("#surfOn", () => state.surf, v => { state.surf = v; showGuides(); placeNow(); });
     bindChk("#kinOn", () => state.layers.k, v => { state.layers.k = v; rebuildLinks(); });
     function resize(n) {
       if (!n.__core || n.k !== "i") return;
@@ -894,21 +945,63 @@
       });
     }
     recolor();
-    const time = $("#time"), tl = $("#timeLabel"), play = $("#play");
+    const time = $("#time"), tl = $("#timeLabel"), play = $("#play"), rib = $("#timeRib");
     time.max = items.length; time.min = 1; time.value = items.length;
-    const showTime = () => { const k = +time.value; tl.textContent = `${nice(items[k - 1].d)} · ${k}/${items.length}`; };
-    showTime();
-    time.addEventListener("input", () => { state.upto = +time.value; showTime(); refresh(); });
+    const showTime = () => {
+      const k = +time.value, x = dayOf(k - 1);
+      tl.textContent = `${nice(items[k - 1].d)} · ${k}/${items.length}`;
+      time.setAttribute("aria-valuetext", `${nice(items[k - 1].d)}, discovery ${k} of ${items.length}`);
+      time.title = `${nice(x.d)}: ${x.n} discover${x.n === 1 ? "y" : "ies"} arrived`;
+    };
+    // The ribbon: one sliver per discovery in its domain's colour, oldest left, with a notch where each day begins.
+    // What lies past the timeline's position is faded, so scrubbing shows the map's growth as well as moving the disc.
+    function drawRibbon() {
+      if (!rib) return;
+      const dpr = devicePixelRatio || 1, W = rib.clientWidth, H = rib.clientHeight;
+      if (!W || !H) return;
+      rib.width = Math.round(W * dpr); rib.height = Math.round(H * dpr);
+      const c = rib.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+      const pad = 8, BH = H - 16, span = W - 2 * pad, w = span / Math.max(1, items.length), k = +time.value, hidden = state.hidden;
+      items.forEach((n, i) => {
+        c.globalAlpha = i < k ? (hidden.has(D.topics[n.g]?.id) ? 0.25 : 0.95) : 0.18;
+        c.fillStyle = topicColor(n.g); c.fillRect(pad + i * w, 2, Math.max(1, w - (w > 3 ? 0.6 : 0)), BH);
+      });
+      c.globalAlpha = 1;
+      c.fillStyle = T.accent; c.fillRect(pad, BH + 3, k * w, 2);
+      // A notch and a date where each day begins, skipping dates that would collide.
+      c.font = "10px ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, monospace"; c.textBaseline = "alphabetic";
+      let last = -1e9;
+      for (const x of DAYS) {
+        const px = pad + x.from * w;
+        c.fillStyle = T.ink3; if (x.from) c.fillRect(px - 0.75, 0, 1.5, BH + 6);
+        const t = short(x.d), tw = c.measureText(t).width;
+        if (px - last < tw + 10 || px + tw > W) continue;
+        c.fillStyle = x.from <= k - 1 ? T.ink2 : T.ink3; c.fillText(t, px + 3, H - 1); last = px;
+      }
+    }
+    const scrub = () => { state.upto = +time.value; showTime(); refresh(); placeNow(); drawRibbon(); };
+    showTime(); requestAnimationFrame(drawRibbon);
+    addEventListener("resize", drawRibbon);
+    time.addEventListener("input", scrub);
     let timer = null;
+    // On the spiral the camera climbs with the replay, so the newest layer is always in view.
+    const follow = (k, ms) => {
+      if (state.form !== "spiral" || !LP.H) return;
+      const cam = G.camera().position, tg = controls.target, y = yAt(k - 1), dy = y - tg.y;
+      G.cameraPosition({ x: cam.x, y: cam.y + dy, z: cam.z }, { x: tg.x, y, z: tg.z }, ms);
+    };
+    const stop = () => { clearInterval(timer); timer = null; play.textContent = "▶ Replay"; };
     play.addEventListener("click", () => {
-      if (timer) { clearInterval(timer); timer = null; play.textContent = "▶ replay"; return; }
+      if (timer) return stop();
       clearFocus(); controls.autoRotate = orbitOn();
-      let k = 1; play.textContent = "❚❚ pause";
+      let k = +time.value >= items.length ? 1 : +time.value; play.textContent = "❚❚ Pause";
+      time.value = k; scrub(); follow(k, 700);
       timer = setInterval(() => {
-        time.value = k; state.upto = k; showTime(); refresh();
-        if (++k > items.length) { clearInterval(timer); timer = null; play.textContent = "▶ replay"; }
+        time.value = k; scrub(); follow(k, 0);
+        if (++k > items.length) { stop(); if (state.form === "spiral") frameView(1400); }
       }, Math.max(40, 9000 / items.length));
     });
+    window.CEtime = { days: () => DAYS.map(x => ({ d: x.d, n: x.n })), upto: () => state.upto, nowY: () => nowG.visible ? nowG.position.y : null, set: k => { time.value = k; scrub(); } };
 
     // ── animation: fresh discoveries pulse, questions turn ───
     let frame = 0;
@@ -928,7 +1021,7 @@
 
     // ── preferences: theme, glow, labels, motion, node size, hidden topics ──
     function retheme() {
-      T = CE.tokens(); reduce = reduceNow(); state.hidden = hiddenTopics();
+      T = CE.tokens(); reduce = reduceNow(); state.hidden = hiddenTopics(); recolorNow(); requestAnimationFrame(drawRibbon);
       G.backgroundColor(T.mapbg); stars.visible = dark(); setBloom();
       for (const n of D.nodes) {
         if (!n.__core) continue;

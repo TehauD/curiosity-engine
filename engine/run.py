@@ -22,14 +22,14 @@ from datetime import datetime, timedelta
 import numpy as np
 import yaml
 
-from . import authority, claims, forecast as FC, leaps as LP, owner, prompts as P, runlog, scholarly, thesis as TH
+from . import authority, claims, forecast as FC, leaps as LP, owner, people, prompts as P, runlog, scholarly, thesis as TH
 from .learn import Learner
 from .policy import Policy
 from .nim import NIM, BudgetExhausted, ContentRejected, MockNIM
 from .autotune import Planner, Tuner
 from .sources import arxiv_fulltext, fetch_page_text, gather
 from .store import DATA, Corpus
-from .util import clip, iso, now, read_json, slugify, today, vec_decode, vec_encode
+from .util import clip, iso, now, read_json, slugify, today, vec_decode, vec_encode, write_json
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RELATIONS = {"extends", "supports", "contradicts", "applies", "analogy"}  # "context" (same topic) is no longer stored
@@ -1575,6 +1575,17 @@ class Engine:
             print(f"authority: checked {looked} papers in OpenAlex, {found} found")
         self.stats["authority_checked"], self.stats["authority_found"] = looked, found
 
+    def people(self):
+        """Public profiles (OpenAlex) of the people who wrote what the engine kept, so the site can show who did the work."""
+        path = self.c._p("people.json")
+        store = read_json(path, {}) or {}
+        n = int((self.cfg.get("people") or {}).get("per_run", 400))
+        asked, found = people.refresh(list(self.c.items.values()), store, limit=n, mock=self.mock)
+        if asked:
+            write_json(path, store)
+            print(f"people: looked up {asked} authors in OpenAlex, {found} found ({len(store)} known)")
+        self.stats["people_checked"], self.stats["people_found"] = asked, found
+
     def scrutiny(self):
         """How the wider literature treats what the engine has kept, without model calls: Crossref notices (corrections,
         retractions, expressions of concern) for published papers, and Semantic Scholar's record of who cites each
@@ -1732,6 +1743,7 @@ class Engine:
             with self.spend("deepen"):
                 self._stage("deepen", self.deepen)
             self._stage("authority", self.authority)
+            self._stage("people", self.people)
             self._stage("scrutiny", self.scrutiny)
             self._stage("leaps", self.leaps)
             self._stage("rising", self.rising)

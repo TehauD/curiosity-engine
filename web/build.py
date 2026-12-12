@@ -21,6 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import openkg  # noqa: E402
+import people as PPL  # noqa: E402
 E = html.escape
 
 # Relation vocabulary: label, colour family (theme token), line style, meaning.
@@ -42,7 +43,7 @@ STRENGTH_HELP = {
     "anecdotal": "Opinion, demonstration or single observation without systematic evidence.",
 }
 NAV_MORE = {"/trail/", "/analysis/", "/topics/", "/reflections/", "/horizon/", "/observatory/", "/methods/", "/simulate/"}   # under "More" on wide screens
-NAV = [("/", "Map"), ("/today/", "Today"), ("/thesis/", "Thesis"), ("/ingenuity/", "Ingenuity"), ("/library/", "Library"), ("/trail/", "Your trail"), ("/analysis/", "Analysis"), ("/topics/", "Topics"),
+NAV = [("/", "Map"), ("/today/", "Today"), ("/thesis/", "Thesis"), ("/ingenuity/", "Ingenuity"), ("/library/", "Library"), ("/people/", "People"), ("/trail/", "Your trail"), ("/analysis/", "Analysis"), ("/topics/", "Topics"),
        ("/questions/", "Questions"), ("/reflections/", "Reflections"), ("/uncharted/", "Uncharted"), ("/horizon/", "Horizon"), ("/conversation/", "Conversation"), ("/observatory/", "Observatory"), ("/simulate/", "Simulate"), ("/methods/", "Methods")]
 ICONS = {
     "search": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
@@ -542,6 +543,7 @@ class Site:
         self.mind()
         self.today()
         self.days()
+        self.people = PPL.People(self)
         for it in self.items.values():
             self.item_page(it)
         self.library()
@@ -564,6 +566,7 @@ class Site:
         self.data_page()
         self.saved_page()
         self.trail_page()
+        self.people.pages()
         openkg.build(self)
         self.settings()
         self.search()
@@ -1226,15 +1229,15 @@ class Site:
   <div class="dock glass">
     <div class="search-wrap"><input id="find" type="search" placeholder="Find in the map…  ( / )" autocomplete="off"><div id="findResults" class="find-results"></div></div>
     <div class="filters" id="filters"></div>
-    <div class="timeline"><button id="play" title="Replay how the map grew">▶ Replay</button><input id="time" type="range" min="0" max="0" value="0" aria-label="Timeline"><span id="timeLabel"></span></div>
+    <div class="timeline"><button id="play" title="Replay how the map grew, day by day">▶ Replay</button><div class="tlr"><canvas id="timeRib" aria-hidden="true"></canvas><input id="time" type="range" min="0" max="0" value="0" aria-label="Timeline: how far into the map's history to show"></div><span id="timeLabel"></span></div>
   </div>
   <div class="maplegend glass">
     <div class="lens">
     <div class="forms" id="formBy" role="radiogroup" aria-label="Shape of the map">
-      <button data-form="constellation" title="Constellation (1)"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2"/><circle cx="17" cy="6" r="2"/><circle cx="12" cy="17" r="2"/><path d="M6 7l11-1M6 7l6 10M17 6l-5 11"/></svg><span>Constellation</span></button>
-      <button data-form="torus" title="Torus (2)"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="5.5"/><ellipse cx="12" cy="11.4" rx="3.4" ry="1.6"/></svg><span>Torus</span></button>
-      <button data-form="sphere" title="Hologram sphere (3)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="8.5" ry="3"/><circle cx="12" cy="12" r="1.6"/></svg><span>Sphere</span></button>
-      <button data-form="spiral" title="Time spiral (4)"><svg viewBox="0 0 24 24"><path d="M5 20c6 0 14-1 14-3.5S5 14 5 11.5 19 9 19 6.5 11 3 6 3"/></svg><span>Time</span></button>
+      <button data-form="spiral" title="Time spiral (1)"><svg viewBox="0 0 24 24"><path d="M5 20c6 0 14-1 14-3.5S5 14 5 11.5 19 9 19 6.5 11 3 6 3"/></svg><span>Time</span></button>
+      <button data-form="constellation" title="Constellation (2)"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2"/><circle cx="17" cy="6" r="2"/><circle cx="12" cy="17" r="2"/><path d="M6 7l11-1M6 7l6 10M17 6l-5 11"/></svg><span>Constellation</span></button>
+      <button data-form="torus" title="Torus (3)"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="5.5"/><ellipse cx="12" cy="11.4" rx="3.4" ry="1.6"/></svg><span>Torus</span></button>
+      <button data-form="sphere" title="Hologram sphere (4)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="8.5" ry="3"/><circle cx="12" cy="12" r="1.6"/></svg><span>Sphere</span></button>
       <button data-form="field" title="Field of meaning (5)"><svg viewBox="0 0 24 24"><path d="M3 17l5-3 4 2 5-4 4 2M3 12l5-3 4 2 5-4 4 2"/></svg><span>Meaning</span></button>
       <button data-form="argument" title="The working thesis as an argument (6)"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2"/><path d="M12 6.5v3M12 9.5 5 14M12 9.5l7 4.5M12 9.5V14"/><circle cx="5" cy="15.5" r="1.6"/><circle cx="12" cy="15.5" r="1.6"/><circle cx="19" cy="15.5" r="1.6"/><path d="M3 20.5l2-3.4M7 20.5l-2-3.4M12 17.1v3.4M17 20.5l2-3.4"/></svg><span>Argument</span></button>
     </div>
@@ -1470,7 +1473,7 @@ class Site:
         au = b.get("authors") or []
         inst = a.get("institutions") or []
         if au or inst:
-            who = E(", ".join(au[:3]) + (" et al." if len(au) > 3 else "")) if au else ""
+            who = (self.people.short(it) or E(", ".join(au[:3]) + (" et al." if len(au) > 3 else ""))) if au or self.people.by_item.get(it["id"]) else ""
             if inst:
                 who += f'{" · " if who else ""}<span class="muted">{E("; ".join(inst[:2]))}{f" and {len(inst) - 2} more" if len(inst) > 2 else ""}</span>'
             rows.append(("Authors", who))
@@ -1648,7 +1651,7 @@ class Site:
             facts.append(("Centrality", f'{pr_rank} <span class="muted">PageRank</span>'))
         aside = (f'<div class="panel pad"><dl class="facts">{"".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in facts)}</dl></div>'
                  f'<nav class="panel pad toc" aria-label="On this page"><div class="kicker">On this page</div>{toc}</nav>')
-        byline = f'<p class="byline">{E(", ".join(au[:8]) + (f" and {len(au) - 8} more" if len(au) > 8 else ""))}</p>' if au else ""
+        byline = self.people.byline(it) or (f'<p class="byline">{E(", ".join(au[:8]) + (f" and {len(au) - 8} more" if len(au) > 8 else ""))}</p>' if au else "")
         body = f"""<div class="split"><article class="dossier keep" data-id="{it['id']}" data-topic="{E(it['topic'])}">
 <div class="crumbs"><a href="/library/">Library</a> / <a href="/topics/{E(it['topic'])}/">{E(self.tmap.get(it['topic'], {}).get('name', it['topic']))}</a></div>
 <h1>{E(it['title'])}</h1>
@@ -1962,6 +1965,7 @@ class Site:
 <section><h2>Sources</h2><div class="chart" id="tsrc"></div></section></div>
 <section class="block"><h2>Bridges to other topics</h2><p class="note">What joins this topic to each of the others: links the engine wrote, concepts both share, discoveries that read alike but have no link yet, and uncharted leaps. Strongest first.</p>
 <div class="tw"><table><thead><tr><th>Topic</th><th class="n">Written links</th><th class="n">Shared concepts</th><th class="n">Close, unlinked</th><th class="n">Leaps</th><th></th></tr></thead><tbody>{bridge_rows(t["id"])}</tbody></table></div></section>
+<section class="block"><h2>People working here</h2><p class="note">The researchers whose work the engine has read in this territory; the number is how many of their discoveries are here. <a href="/people/">Everyone →</a></p><p class="tags">{self.people.topic_people(t["id"]) or '<span class="muted">No authors recorded yet.</span>'}</p></section>
 <section class="block"><h2>Themes</h2><p class="note">Clusters of meaning that include this topic.</p><ul class="rows">{"".join(f'<li><span class="grow"><a href="/clusters/{c["id"]}/">{E(c["label"])}</a></span><span class="side">{c["topics"][t["id"]]} of {c["size"]}</span></li>' for c in tclusters) or '<li class=muted>Themes appear once the corpus is large enough.</li>'}</ul></section>
 <section class="block"><h2>How the engine searches here</h2><p class="note">Each query is a bandit arm; value is the average worth of what it found (0–1).</p>
 <div class="tw"><table class="sortable"><thead><tr><th data-sort="text">Query</th><th class="n" data-sort="num">Searches</th><th class="n" data-sort="num">Value</th><th>Status</th></tr></thead><tbody>{arm_rows or '<tr><td colspan=4 class=muted>No searches yet</td></tr>'}</tbody></table></div></section>
@@ -2792,6 +2796,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <li><b>Themes.</b> Spherical k-means on normalised embeddings, k = √(n/2) clamped to 2–24, warm-started from the previous run's most central members. Named with class-based TF-IDF over concepts.</li>
 <li><b>Network.</b> Undirected graph of named relationships. PageRank (damping 0.85), betweenness (Brandes; sampled from 400 sources above 400 nodes), local clustering coefficient, connected components.</li>
 <li><b>Neighbours.</b> Top-8 cosine neighbours per discovery, shown on each dossier.</li>
+<li><b>People.</b> Each paper\'s authorships (names, ORCID iDs and affiliations as printed) come from OpenAlex, matched by identifier, and each author\'s public OpenAlex profile is refreshed every 45 days. People are told apart by OpenAlex id, never by name. Nothing beyond public scholarly metadata is collected; corrections go to OpenAlex.</li>
 <li><b>Open knowledge graph.</b> After each run the site writes a typed graph (notes, the works they describe, topics, concepts, questions, themes) as static JSON, JSON-LD and CSV under <a href="/api/">/api/v1/</a>. Every edge records its basis (model, embedding, metadata, search or derived), so a model\'s judgement is never presented as a fact. Discovery pages embed the same description as JSON-LD.</li>
 <li><b>Similarity.</b> 20,000 random pairs for the background distribution, compared with linked pairs.</li></ul></section>
 <section id="params"><h2>Parameters</h2><div class="tw"><table><thead><tr><th>Topic</th><th>Seed queries</th><th>Feeds</th></tr></thead><tbody>{topics}</tbody></table></div>
@@ -2969,11 +2974,12 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
     def search(self):
         idx = [{"k": "page", "t": n, "u": h} for h, n in NAV] + [
             {"k": "page", "t": "Settings", "u": "/settings/"}, {"k": "page", "t": "Saved", "u": "/saved/"}, {"k": "page", "t": "Data downloads", "u": "/data/"},
-            {"k": "page", "t": "Archive", "u": "/days/"}, {"k": "page", "t": "Concepts", "u": "/concepts/"}]
+            {"k": "page", "t": "Archive", "u": "/days/"}, {"k": "page", "t": "Concepts", "u": "/concepts/"}, {"k": "page", "t": "Open knowledge graph & API", "u": "/api/"}]
         idx += [{"k": "topic", "t": t["name"], "s": t["description"], "u": f"/topics/{t['id']}/"} for t in self.topics]
         idx += [{"k": "theme", "t": c["label"], "s": f"{c['size']} discoveries · " + ", ".join(c["concepts"][:5]), "u": f"/clusters/{c['id']}/"} for c in self.clusters]
         idx += [{"k": "question", "t": q["text"], "s": q.get("why", ""), "u": f"/questions/#{q['id']}"} for q in self.questions if q["status"] != "retired"]
         idx += [{"k": "concept", "t": c, "s": f"{len(v)} discoveries", "u": f"/concepts/{slug(c)}/"} for c, v in self.concepts.items() if len(v) >= 2]
+        idx += self.people.search_entries()
         idx += [{"k": "discovery", "t": it["title"], "s": it["summary"], "c": it.get("concepts", []) + it.get("fields", []), "a": (it.get("biblio") or {}).get("authors", [])[:8],
                  "u": self.url(it), "tp": it["topic"], "d": it["date"], "ev": (it.get("evidence") or {}).get("strength", "")} for it in self.by_date]
         self.write("search.json", jdump(idx))
@@ -2981,7 +2987,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
         self.page("search/index.html", "Search",
                   '<div class="wrap"><div class="pagehead"><div class="kicker">Query</div><h1>Search</h1><p class="lede">Search titles, summaries, concepts, fields and authors. Use quotes for exact phrases and a minus sign to exclude a word.</p></div>'
                   f'<input id="q" class="search" type="search" placeholder="e.g. avalanche “neural network” -review" autofocus>'
-                  f'<div class="toolbar"><select id="qt"><option value="">All kinds</option><option>discovery</option><option>concept</option><option>question</option><option>theme</option><option>topic</option></select>'
+                  f'<div class="toolbar"><select id="qt"><option value="">All kinds</option><option>discovery</option><option>person</option><option>concept</option><option>question</option><option>theme</option><option>topic</option></select>'
                   f'<select id="qtp"><option value="">All topics</option>{opts}</select><select id="qev"><option value="">Any evidence</option>{"".join(f"<option>{s}</option>" for s in reversed(STRENGTH))}</select>'
                   '<span class="muted small grow" id="qn"></span></div><div id="results"></div></div>',
                   active="", scripts='<script src="/assets/search.js" defer></script>')

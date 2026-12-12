@@ -66,7 +66,14 @@ def due(it):
         return True
     if not a.get("found"):
         return _age_days(it.get("added") or it.get("date")) <= GIVE_UP_DAYS and _age_days(a.get("checked")) >= RETRY_MISSING_DAYS
+    if "authors" not in a:      # records from before authorships were kept: fetch them once
+        return True
     return _age_days(a.get("checked")) >= REFRESH_DAYS
+
+
+def short_id(url):
+    """https://openalex.org/A123 -> A123."""
+    return url.rsplit("/", 1)[-1] if url else None
 
 
 def summarise(w, matched_by):
@@ -85,6 +92,15 @@ def summarise(w, matched_by):
             c = i.get("country_code")
             if c and c not in countries:
                 countries.append(c)
+    authors = []
+    for a in (w.get("authorships") or [])[:60]:
+        au = a.get("author") or {}
+        if not au.get("display_name"):
+            continue
+        authors.append({"name": au["display_name"], "openalex": short_id(au.get("id")), "orcid": au.get("orcid") or None,
+                        "position": a.get("author_position"), "corresponding": bool(a.get("is_corresponding")),
+                        "institutions": [{"name": i.get("display_name"), "openalex": short_id(i.get("id")), "ror": i.get("ror"), "country": i.get("country_code")}
+                                         for i in (a.get("institutions") or [])[:4] if i.get("display_name")]})
     topic = w.get("primary_topic") or {}
     years = sorted(((y.get("year"), y.get("cited_by_count", 0)) for y in (w.get("counts_by_year") or []) if y.get("year")))
     return {
@@ -110,6 +126,7 @@ def summarise(w, matched_by):
         "oa_status": oa.get("oa_status"),
         "oa_url": oa.get("oa_url"),
         "institutions": insts[:12],
+        "authors": authors,
         "countries": countries[:12],
         "field": (topic.get("field") or {}).get("display_name"),
         "subfield": (topic.get("subfield") or {}).get("display_name"),
@@ -176,8 +193,12 @@ def _mock(todo):
             "oa_url": it["url"], "institutions": ["Mock University", "Institute of Examples"][: 1 + h % 2],
             "countries": ["NO"], "field": "Computer Science", "subfield": "Artificial Intelligence", "topic": "Mock topic",
             "citations_by_year": [[int(it["date"][:4]), cites]],
+            "authors": [{"name": n, "openalex": f"A{int(hashlib.md5(n.encode()).hexdigest(), 16) % 10 ** 9}", "orcid": None,
+                         "position": "first" if k == 0 else "middle", "corresponding": k == 0,
+                         "institutions": [{"name": "Mock University", "openalex": "I1", "ror": None, "country": "NO"}]}
+                        for k, n in enumerate((it.get("biblio") or {}).get("authors") or [])],
         }
     return len(todo), len(todo)
 
 
-__all__ = ["enrich", "identifiers", "due", "summarise", "lookup", "iso"]
+__all__ = ["enrich", "identifiers", "due", "summarise", "lookup", "iso", "short_id"]

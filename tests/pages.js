@@ -7,7 +7,7 @@ const path = require("path");
 const site = path.resolve(process.argv[2] || "public");
 const PORT = 8800 + Math.floor(Math.random() * 100);
 const base = `http://127.0.0.1:${PORT}`;
-const PAGES = ["/", "/api/", "/today/", "/thesis/", "/ingenuity/", "/library/", "/questions/", "/uncharted/", "/horizon/",
+const PAGES = ["/", "/api/", "/people/", "/today/", "/thesis/", "/ingenuity/", "/library/", "/questions/", "/uncharted/", "/horizon/",
   "/conversation/", "/analysis/", "/topics/", "/observatory/", "/simulate/", "/methods/"];
 const fails = [];
 const fail = m => { fails.push(m); console.log("FAIL", m); };
@@ -38,6 +38,14 @@ const fail = m => { fails.push(m); console.log("FAIL", m); };
     const p = await (await b.newContext({ viewport: { width: 1280, height: 860 } })).newPage();
     await p.goto(base + "/");
     await p.waitForFunction(() => window.CEmap, null, { timeout: 20000 });
+    // Time is the default form on a first visit, with a day for every ring and a "now" disc that follows the timeline.
+    if ((await p.evaluate(() => CEmap.form())) !== "spiral") fail(`map: opened in ${await p.evaluate(() => CEmap.form())}, not the time spiral`);
+    await p.waitForFunction(() => window.CEtime, null, { timeout: 10000 }).catch(() => fail("map: no timeline"));
+    const t = await p.evaluate(() => { const top = CEtime.nowY(), n = CEmap.items().length; CEtime.set(1); const bottom = CEtime.nowY(); CEtime.set(n);
+      return { top, bottom, days: CEtime.days().length, upto: CEtime.upto(), n, rib: document.getElementById("timeRib").width }; });
+    if (!(t.top > t.bottom)) fail(`map: the now disc does not rise with time (${t.bottom} → ${t.top})`);
+    if (t.days < 1 || t.upto !== t.n) fail(`map: timeline days ${t.days}, upto ${t.upto}/${t.n}`);
+    if (!t.rib) fail("map: the timeline ribbon was not drawn");
     const ranks = await p.evaluate(() => CEmap.items().map(n => n.rank));
     const n = ranks.length;
     if (n < 2) fail(`map: only ${n} discoveries`);
@@ -104,6 +112,19 @@ const fail = m => { fails.push(m); console.log("FAIL", m); };
     await p.waitForSelector("#trailApp .shared", { timeout: 8000 }).catch(() => fail("trail: a share link did not show the shared trail"));
     await p.click('#trailApp [data-a="keep"]').catch(() => {});
     if ((await p.locator("#trailApp .trail").count()) !== 2) fail("trail: saving a shared trail did not add it");
+
+    // People: a discovery's byline leads to its authors, and the full list filters.
+    await p.goto(base + "/people/");
+    const shown = await p.locator("#ptable tbody tr:not([hidden])").count();
+    const first = (await p.locator("#ptable tbody tr td a.t").first().textContent()).trim();
+    await p.fill("#pfind", first.toLowerCase());
+    const hits = await p.locator("#ptable tbody tr:not([hidden])").count();
+    if (!(hits >= 1 && hits < shown)) fail(`people: filtering for ${first} left ${hits} of ${shown}`);
+    await p.goto(base + href);
+    if (await p.locator(".byline a.who").count()) {
+      await Promise.all([p.waitForNavigation(), p.locator(".byline a.who").first().click()]);
+      if (!/\/people\//.test(p.url()) || !(await p.locator("h2:text-is('Their work here')").count())) fail(`people: byline link went to ${p.url()}`);
+    }
 
     // The API page's explorer fetches the catalogue, and a discovery's JSON-LD is valid JSON.
     await p.goto(base + "/api/");

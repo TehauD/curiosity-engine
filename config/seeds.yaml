@@ -289,6 +289,10 @@ deepen:
 
 # Numbers in machine-written claims are checked against the source text (engine/claims.py). Older discoveries are
 # backfilled a few per run; no model calls, one arXiv fetch each.
+# Public author profiles from OpenAlex (no model calls): people looked up per run, refreshed every 45 days.
+people:
+  per_run: 400
+
 claim_check:
   per_run: 40
 

@@ -252,5 +252,12 @@ def test_mock_run_and_full_build(tmp_path):
     assert set(ld) == {"@context", "@graph"} and len(ld["@graph"]) > len(items)
     assert json.loads((api / "openapi.json").read_text())["openapi"].startswith("3.")
     assert "application/ld+json" in page.read_text() and (site / "api" / "index.html").exists()
+    assert any((it.get("authority") or {}).get("authors") for it in items if (it.get("authority") or {}).get("found")), "authorships were not kept"
+    assert json.loads((data / "people.json").read_text()), "the people stage stored no profiles"
+    ppl = json.loads((api / "people.json").read_text())["data"]
+    assert ppl and (site / "people" / "index.html").exists()
+    assert (api / "people" / f"{ppl[0]['id']}.json").exists() and (site / ppl[0]["html"].split("://", 1)[-1].split("/", 1)[1] / "index.html").exists()
+    assert 'class="who"' in page.read_text(), "discovery bylines do not link to people"
+    assert "People working here" in (site / "topics" / "ancient" / "index.html").read_text()
     mind = json.loads((site / "mind.json").read_text())
     assert sum(n.get("k") == "i" for n in mind["nodes"]) > 0

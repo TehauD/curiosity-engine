@@ -59,3 +59,22 @@
     });
   }
 })();
+
+/* People: country codes shown as names in the reader's language, and the filter on the full list. */
+(() => {
+  let dn = null;
+  try { dn = new Intl.DisplayNames([navigator.language || "en"], { type: "region" }); } catch {}
+  if (dn) document.querySelectorAll(".cc[data-cc]").forEach(s => { try { const n = dn.of(s.dataset.cc); if (n) { s.textContent = n; s.title = s.dataset.cc; } } catch {} });
+  const f = document.getElementById("pfind"), rows = document.querySelectorAll("#ptable tbody tr"), all = document.getElementById("pall");
+  if (!f) return;
+  let full = false;   // the first 60 people show until a filter or "Show all" reaches the rest
+  const show = () => {
+    const q = f.value.trim().toLowerCase();
+    rows.forEach(r => { r.hidden = q ? !r.dataset.q.includes(q) : !full && r.hasAttribute("data-x"); });
+    if (all) all.hidden = full || !!q;
+  };
+  f.addEventListener("input", show);
+  all?.addEventListener("click", () => { full = true; show(); });
+  document.querySelector("#ptable thead")?.addEventListener("click", () => { full = true; show(); });   // a sort reaches everyone
+  show();
+})();

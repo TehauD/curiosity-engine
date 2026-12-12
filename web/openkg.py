@@ -26,6 +26,8 @@ KINDS = [
     ("concept", "DefinedTerm", "A concept named in one or more notes, normalised to lower case."),
     ("question", "Question", "An open or settled question the engine asked and searches for."),
     ("theme", "DefinedTerm", "A cluster of discoveries found by embedding similarity, recomputed each run."),
+    ("person", "Person", "A researcher who wrote a work: name, ORCID and OpenAlex id, as in the scholarly record."),
+    ("institution", "Organization", "An institution named in an author's affiliation on a paper, with its ROR id when it has one."),
 ]
 PREDICATES = [
     ("describes", "discovery", "work", "engine", "The note is about this work."),
@@ -36,6 +38,9 @@ PREDICATES = [
     ("evidence_for", "discovery", "question", "model", "Judged evidence for an engine question; for challenge questions, by two models from different families."),
     ("close_to", "discovery", "discovery", "embedding", "Close in meaning across two topics, but no relationship has been written yet. A lead, not a claim."),
     ("tied_to", "topic", "topic", "derived", "Counts of written links and shared concepts between two topics."),
+    ("authored", "person", "work", "metadata", "The person is an author of the work (from its authorships in OpenAlex, or the source's own author list)."),
+    ("affiliated_with", "person", "institution", "metadata", "The person gave this affiliation on at least one paper here."),
+    ("coauthor_of", "person", "person", "derived", "The two wrote at least one of these works together; `works` counts how many."),
 ]
 BASIS = {"engine": "how the site is built", "search": "the engine's own search configuration", "model": "a language model's judgement (check it)",
          "embedding": "vector similarity, no reading involved", "metadata": "bibliographic sources (arXiv, OpenAlex, Crossref)", "derived": "counted from the edges above"}
@@ -66,7 +71,8 @@ class OpenKG:
     def iri(self, kind, key):
         return {"discovery": f"{self.api}/discoveries/{key}.json", "topic": f"{self.api}/topics/{key}.json",
                 "concept": f"{self.api}/concepts/{key}.json", "question": f"{self.api}/questions.json#{key}",
-                "theme": f"{self.base}/clusters/{key}/", "work": f"{self.api}/works.json#{key}"}[kind]
+                "theme": f"{self.base}/clusters/{key}/", "work": f"{self.api}/works.json#{key}",
+                "person": f"{self.api}/people/{key}.json", "institution": f"{self.api}/institutions.json#{key}"}[kind]
 
     @staticmethod
     def work_key(it):
@@ -128,6 +134,25 @@ class OpenKG:
             for iid in q.get("evidence") or []:
                 if iid in S.items and (f"discovery:{iid}", f"question:{q['id']}") not in seen:
                     edge(f"discovery:{iid}", "evidence_for", f"question:{q['id']}", "model")
+        PP = getattr(S, "people", None)
+        if PP:
+            for k, p in PP.P.items():
+                node("person", k, p["name"], url=self.base + p["url"], orcid=p.get("orcid"), openalex=p.get("openalex"))
+                for iid in p["items"]:
+                    edge(f"person:{k}", "authored", f"work:{self.work_key(S.items[iid])}", "metadata")
+                for ik, a in p["aff"].items():
+                    i = PP.inst[ik]
+                    node("institution", ik, i["name"], ror=i.get("ror"), country=i.get("country"))
+                    edge(f"person:{k}", "affiliated_with", f"institution:{ik}", "metadata")
+            pairs = Counter()
+            for keys in PP.by_item.values():
+                ks = sorted(set(keys))
+                if len(ks) <= 40:   # huge collaborations would add thousands of edges that say little
+                    for i, a in enumerate(ks):
+                        for b in ks[i + 1:]:
+                            pairs[(a, b)] += 1
+            for (a, b), n in sorted(pairs.items()):
+                edge(f"person:{a}", "coauthor_of", f"person:{b}", "derived", works=n)
         linked = {frozenset((e["s"], e["o"])) for e in edges if e["p"] == "related"}
         for pair, rows in ((S.A.get("across") or {}).get("pairs") or {}).items():
             for a, b, s, lk in rows:
@@ -166,7 +191,7 @@ class OpenKG:
               "about": {"@id": self.iri("work", w["key"])} if not with_work else {
                   "@id": self.iri("work", w["key"]), "@type": "ScholarlyArticle", "name": w["title"], "url": w["url"], "sameAs": w["same_as"],
                   **({"datePublished": w["published"]} if w["published"] else {}),
-                  "author": [{"@type": "Person", "name": a} for a in w["authors"][:20]]},
+                  "author": self.ld_authors(it, w)},
               "isPartOf": {"@id": self.iri("topic", it["topic"]), "@type": "DefinedTerm", "name": S.tmap.get(it["topic"], {}).get("name", it["topic"])},
               "keywords": [{"@id": self.iri("concept", cslug(c)), "@type": "DefinedTerm", "name": c} for c in it.get("concepts") or []]}
         ev = it.get("evidence") or {}
@@ -179,12 +204,33 @@ class OpenKG:
             ld["ce:related"] = rel
         return ld
 
+    def ld_authors(self, it, w):
+        PP = getattr(self.S, "people", None)
+        keys = (PP.by_item.get(it["id"]) if PP else None) or []
+        if not keys:
+            return [{"@type": "Person", "name": a} for a in w["authors"][:20]]
+        out = []
+        for k in keys[:20]:
+            p = PP.P[k]
+            same = [x for x in (p.get("orcid"), f"https://openalex.org/{p['openalex']}" if p.get("openalex") else None) if x]
+            out.append({"@id": self.iri("person", k), "@type": "Person", "name": p["name"], "url": self.base + p["url"], **({"sameAs": same} if same else {})})
+        return out
+
     def jsonld(self, nodes):
         S = self.S
         g = [self.ld_discovery(it) for it in S.by_date]
         g += [{"@id": n["iri"], "@type": "DefinedTerm", "name": n["label"], "url": n["url"],
                "inDefinedTermSet": f"{self.api}/{'topics' if n['kind'] == 'topic' else 'concepts' if n['kind'] == 'concept' else 'themes'}.json"}
               for n in nodes if n["kind"] in ("topic", "concept", "theme")]
+        PP = getattr(S, "people", None)
+        if PP:
+            for k, p in PP.P.items():
+                same = [x for x in (p.get("orcid"), f"https://openalex.org/{p['openalex']}" if p.get("openalex") else None) if x]
+                g.append({"@id": self.iri("person", k), "@type": "Person", "name": p["name"], "url": self.base + p["url"], **({"sameAs": same} if same else {}),
+                          "affiliation": [{"@id": self.iri("institution", ik)} for ik in p["aff"]]})
+            for ik, i in PP.inst.items():
+                g.append({"@id": self.iri("institution", ik), "@type": "Organization", "name": i["name"], **({"sameAs": [i["ror"]]} if i.get("ror") else {}),
+                          **({"address": {"@type": "PostalAddress", "addressCountry": i["country"]}} if i.get("country") else {})})
         g += [{"@id": n["iri"], "@type": "Question", "text": n["label"], "url": n["url"], "ce:status": n.get("status")} for n in nodes if n["kind"] == "question"]
         for q in S.questions:
             for iid in q.get("evidence") or []:
@@ -278,6 +324,28 @@ class OpenKG:
         self.put("concepts.json", self.envelope("concepts", cl, count=len(cl)), "Every concept, how often and in how many territories it appears.")
         self.files.append(("concepts/{id}.json", "One concept: its discoveries, territories and the concepts it appears alongside."))
 
+        # people and institutions
+        PP = getattr(S, "people", None)
+        if PP:
+            pl = []
+            for k, p in PP.P.items():
+                pr = p["profile"]
+                rec = {"id": k, "name": p["name"], "iri": self.iri("person", k), "html": self.base + p["url"], "orcid": p.get("orcid"),
+                       "openalex": f"https://openalex.org/{p['openalex']}" if p.get("openalex") else None,
+                       "discoveries": p["items"], "works": [self.work_key(S.items[i]) for i in p["items"]], "topics": dict(p["topics"]),
+                       "affiliations": [{"id": ik, **{x: a.get(x) for x in ("name", "ror", "country")}, "as_of": a.get("date")} for ik, a in p["aff"].items()],
+                       "coauthors": [[o, n] for o, n in p["co"].most_common(50)], "first_seen": p["first"], "last_seen": p["last"],
+                       "record": {x: pr.get(x) for x in ("works", "cited_by", "institutions", "topics", "checked")} if pr else None}
+                self.put(f"people/{k}.json", self.envelope("person", rec))
+                pl.append({"id": k, "name": p["name"], "orcid": p.get("orcid"), "discoveries": len(p["items"]), "topics": list(p["topics"]),
+                           "affiliation": next(iter(p["aff"].values()), {}).get("name"), "html": rec["html"], "api": rec["iri"]})
+            pl.sort(key=lambda x: (-x["discoveries"], x["name"]))
+            self.put("people.json", self.envelope("people", pl, count=len(pl)), "The researchers who wrote the works: ORCID, affiliation, discoveries here, territories.")
+            self.files.append(("people/{id}.json", "One researcher: identifiers, discoveries and works here, affiliations as printed, co-authors, and their public OpenAlex record."))
+            il = [{"id": ik, "name": i["name"], "ror": i.get("ror"), "country": i.get("country"), "people": sorted(i["people"]), "discoveries": sorted(i["items"])}
+                  for ik, i in sorted(PP.inst.items(), key=lambda kv: (-len(kv[1]["people"]), kv[1]["name"]))]
+            self.put("institutions.json", self.envelope("institutions", il, count=len(il)), "Institutions in the authors' affiliations, with ROR ids, people and discoveries.")
+
         # questions, themes
         ql = [{k: v for k, v in q.items() if k not in ("vec", "candidates", "rejected", "queries", "searches", "last_searched", "embed_model")} | {"iri": self.iri("question", q["id"])}
               for q in S.questions]
@@ -300,7 +368,7 @@ class OpenKG:
         self.put("graph.json", self.envelope("graph", {"nodes": nodes, "edges": edges}, counts={"nodes": dict(kinds), "edges": dict(preds)},
                                              vocabulary={"kinds": {k: d for k, _, d in KINDS}, "predicates": {p: {"from": a, "to": b, "basis": bs, "means": d} for p, a, b, bs, d in PREDICATES},
                                                          "basis": BASIS}),
-                 "The whole typed graph: nodes of six kinds and edges of eight predicates, each with the basis of its assertion.")
+                 "The whole typed graph: nodes of eight kinds and edges of eleven predicates, each with the basis of its assertion.")
         self.put("graph.jsonld", json.dumps(self.jsonld(nodes), ensure_ascii=False), "The graph as JSON-LD (schema.org plus a small documented vocabulary), for RDF tools.", raw=True)
         buf = io.StringIO()
         w = SafeCSV(buf)
@@ -334,6 +402,9 @@ class OpenKG:
             "/topics/{id}.json": {"get": {"summary": "One territory", "parameters": idp("topic id"), "responses": ok("record")}},
             "/concepts.json": {"get": {"summary": "All concepts", "responses": ok("list")}},
             "/concepts/{id}.json": {"get": {"summary": "One concept", "parameters": idp("concept slug"), "responses": ok("record")}},
+            "/people.json": {"get": {"summary": "All researchers", "responses": ok("list")}},
+            "/people/{id}.json": {"get": {"summary": "One researcher", "parameters": idp("OpenAlex author id (A…) or n-<name>"), "responses": ok("record")}},
+            "/institutions.json": {"get": {"summary": "Institutions", "responses": ok("list")}},
             "/questions.json": {"get": {"summary": "The engine's questions", "responses": ok("list")}},
             "/themes.json": {"get": {"summary": "Embedding themes", "responses": ok("list")}},
             "/changes.json": {"get": {"summary": "Additions and re-reads by day", "responses": ok("list")}},
