@@ -72,6 +72,33 @@
    "status": "open",
    "later": [],
    "model": "nvidia/nemotron-3-ultra-550b-a55b"
+  },
+  {
+   "id": "l-2ba0388b",
+   "a": "discordant alternans",
+   "c": "regular firing patterns",
+   "items": [
+    "dd11afe5d37c",
+    "cc56ef12d7ef"
+   ],
+   "topics": [
+    "mind",
+    "emergence"
+   ],
+   "bridge": "Ephaptic coupling in cardiac tissue robustly generates spatial patterns (discordant alternans) under paced rhythm, while in dorsal columns it only synchronizes perfectly regular firing in structurally homogeneous axons.",
+   "hypothesis": "The structural homogeneity of myelinated dorsal column axons lacks the wavefront-waveback asymmetry (e.g., heterogeneous ion channel distribution) that makes cardiac ephaptic coupling robust to irregularity; introducing such asymmetry would enable ephaptic synchronization of irregular firing in dorsal columns.",
+   "test": "Modify the dorsal column biophysical model to include heterogeneous NaV channel distribution creating wavefront-waveback asymmetry, then test ephaptic synchronization with Poisson-distributed input spike trains.",
+   "caveat": "Myelinated axons have fundamentally different geometry (long cylinders) than cardiac myocytes (branched networks), so asymmetry may not produce analogous effects.",
+   "confidence": 0.3,
+   "na": 909,
+   "nc": 754,
+   "co": 0,
+   "closest": [],
+   "proposed": "2026-12-12",
+   "checked": "2026-12-12",
+   "status": "open",
+   "later": [],
+   "model": "nvidia/nemotron-3-ultra-550b-a55b"
   }
  ],
  "terms": {
@@ -154,6 +181,30 @@
   "swarm intelligence": {
    "n": 110232,
    "checked": "2026-12-11"
+  },
+  "wavefront-waveback asymmetry": {
+   "n": 0,
+   "checked": "2026-12-12"
+  },
+  "dipole interactions": {
+   "n": 102586,
+   "checked": "2026-12-12"
+  },
+  "discordant alternans": {
+   "n": 909,
+   "checked": "2026-12-12"
+  },
+  "regular firing patterns": {
+   "n": 754,
+   "checked": "2026-12-12"
+  },
+  "latent planning": {
+   "n": 1937,
+   "checked": "2026-12-12"
+  },
+  "world model": {
+   "n": 84916,
+   "checked": "2026-12-12"
   }
  },
  "examined": {
@@ -186,7 +237,12 @@
   "0f3e1f52d02b|f1ca9ab9ed0d": "2026-12-11",
   "3ec9f0487b4a|4c3ff6144db6": "2026-12-11",
   "3b83e464fb7e|8b8d6e5b8ac4": "2026-12-11",
-  "44dc3a22dc13|86b69c2aa9aa": "2026-12-11"
+  "44dc3a22dc13|86b69c2aa9aa": "2026-12-11",
+  "656ad456362c|8b87599b6535": "2026-12-12",
+  "c18469d8e318|cc56ef12d7ef": "2026-12-12",
+  "cc56ef12d7ef|dd11afe5d37c": "2026-12-12",
+  "1233198df3d0|cc56ef12d7ef": "2026-12-12",
+  "13d10eca8e1b|4d46c87ff102": "2026-12-12"
  },
  "known": [
   {
@@ -228,6 +284,16 @@
     "86b69c2aa9aa"
    ],
    "date": "2026-12-11"
+  },
+  {
+   "a": "latent planning",
+   "c": "world model",
+   "co": 888,
+   "items": [
+    "13d10eca8e1b",
+    "4d46c87ff102"
+   ],
+   "date": "2026-12-12"
   }
  ]
 }

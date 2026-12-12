@@ -43,59 +43,60 @@
   "q-3240be73"
  ],
  "schema": 2,
- "summary": "The study examines how large language models handle conflicts between in-context information and their internal knowledge. By analyzing the residual stream geometry across three model families, the authors find that models do not simply weaken their internal representations (magnitude dilution) but instead rotate them via nearly orthogonal steering vectors from the conflicting context. This 'orthogonal interference' preserves the original representation's magnitude while redirecting the output, effectively simulating adoption of the false context. The results challenge reliance on scalar confidence scores for detecting hallucinations and argue for vector-based monitoring.",
- "why_it_matters": "If true, this changes how we interpret LLM compliance with false premises: the model's internal knowledge remains intact but is geometrically bypassed, meaning hallucination detectors based on confidence magnitudes may miss such cases. It also suggests that mechanistic interpretability must track directional changes in representation space, not just activation norms.",
- "research_question": "How do large language models mechanistically resolve conflicts between in-context information and parametric memory, specifically whether compliance arises from magnitude suppression or directional geometric alteration in the residual stream?",
- "method": "The authors performed a layer-wise geometric analysis on Qwen-3-4B, Llama-3.1-8B, and GLM-4-9B, decomposing residual stream updates induced by counter-factual contexts into radial (norm-based) and angular (cosine-based) components to distinguish between magnitude dilution and directional rotation.",
+ "summary": "Researchers analyzed how three large language models (Qwen-3-4B, Llama-3.1-8B, GLM-4-9B) handle conflicts between their trained knowledge and false information provided in context. They decomposed changes in the models' residual streams into magnitude (norm) and direction (angle) components. Two of the three models kept their internal representation magnitudes stable while still producing wrong answers, contradicting the idea that models 'dilute' or suppress true knowledge. Instead, the false context adds a steering vector nearly orthogonal to the true answer's direction, rotating the representation away from the correct unembedding vector without shrinking it.",
+ "why_it_matters": "This shows that standard confidence scores (which rely on magnitude) cannot reliably detect when a model is mimicking false context rather than genuinely updating its knowledge. Developers need vector-based monitoring to distinguish real learning from superficial compliance, which matters for reliability in high-stakes applications like medical or legal AI assistants.",
+ "research_question": "Does LLM compliance with false in-context information arise from reducing the magnitude of internal truth representations or from rotating their geometric direction in the residual stream?",
+ "method": "Layer-wise geometric analysis of residual stream updates across three model architectures (Qwen-3-4B, Llama-3.1-8B, GLM-4-9B) when presented with counter-factual contexts, decomposing updates into radial (norm-based) and angular (cosine-based) components to isolate magnitude versus directional effects.",
  "findings": [
-  "Two of the three model architectures maintained stable residual stream norms despite significant performance degradation on factual queries when presented with counter-factual contexts.",
-  "Compliance with conflicting context is consistently characterized by 'Orthogonal Interference,' where the injected steering vector is quasi-orthogonal to the ground-truth direction, rotating the hidden state representation.",
-  "Models do not suppress the magnitude of internal truths but employ geometric displacement to bypass the correct unembedding vector, simulating adoption while preserving original structural magnitude.",
-  "Scalar confidence metrics are insufficient for detecting such hallucinations; vectorial monitoring is necessary to distinguish genuine knowledge integration from superficial in-context mimicry."
+  "Two of three tested architectures (Qwen-3-4B and Llama-3.1-8B) maintained stable residual norms despite significant performance degradation on factual queries when given conflicting context.",
+  "Compliance with false context is consistently characterized by 'Orthogonal Interference,' where the injected steering vector is quasi-orthogonal to the ground-truth direction.",
+  "The conflicting context rotates the hidden state representation away from the correct unembedding vector without suppressing the original representation's magnitude.",
+  "Models do not 'unlearn' or reduce the magnitude of internal truths but employ geometric displacement to bypass the correct answer.",
+  "Scalar confidence metrics are insufficient for detecting this form of hallucination; vectorial monitoring is necessary to distinguish genuine knowledge integration from superficial mimicry."
  ],
  "evidence": {
   "type": "experiment",
-  "strength": "preliminary",
-  "rationale": "Based on an abstract reporting layer-wise geometric analysis across three model families without statistical details, effect sizes, or full experimental controls; findings are not yet peer-reviewed or replicated."
+  "strength": "moderate",
+  "rationale": "Controlled layer-wise geometric analysis across three model families with specific architectural comparisons, but limited to three models and counter-factual factual queries; no causal intervention or broader task generalization shown."
  },
  "limitations": [
-  "Only three model architectures tested, limiting generalizability to other LLMs.",
-  "Analysis restricted to counter-factual contexts; may not generalize to other conflict types.",
-  "Abstract lacks statistical significance measures, effect sizes, or details on layer-wise variation."
+  "Only three model architectures tested (Qwen-3-4B, Llama-3.1-8B, GLM-4-9B); results may not generalize to other model families or scales.",
+  "Evaluation limited to factual query conflicts; behavior on reasoning, opinion, or ambiguous tasks not examined.",
+  "No causal manipulation (e.g., steering vector ablation) to confirm the orthogonal interference mechanism directly causes compliance."
  ],
  "novelty_level": "notable",
- "novelty_rationale": "Challenges the prevailing 'Manifold Dilution' hypothesis with empirical evidence from multiple architectures and proposes a new mechanistic account ('Orthogonal Interference') for in-context compliance.",
+ "novelty_rationale": "Refutes a prevailing 'Manifold Dilution' hypothesis with empirical geometric evidence and identifies 'Orthogonal Interference' as a consistent cross-architecture mechanism, shifting the interpretability focus from scalar to vectorial monitoring.",
  "key_claims": [
-  "LLM compliance with conflicting context is driven by directional rotation (orthogonal interference) rather than magnitude suppression.",
-  "Residual stream norms remain stable in most architectures during compliance, contradicting the Manifold Dilution hypothesis.",
-  "The mechanism preserves internal truth representations while geometrically bypassing them for output.",
-  "Scalar confidence metrics fail to detect this form of hallucination; vectorial monitoring is required."
+  "LLM compliance with false context does not universally reduce residual stream magnitude (Manifold Dilution hypothesis rejected).",
+  "Compliance is driven by Orthogonal Interference: a quasi-orthogonal steering vector rotates the hidden state.",
+  "Original truth representations are preserved in magnitude but geometrically displaced from the unembedding vector.",
+  "Scalar confidence metrics cannot reliably detect this mimicry; vectorial monitoring is required."
  ],
  "concepts": [
-  "in-context conflict resolution",
   "residual stream geometry",
   "orthogonal interference",
   "manifold dilution",
-  "parametric memory",
-  "counter-factual context",
-  "vectorial monitoring"
+  "in-context conflict resolution",
+  "vectorial monitoring",
+  "sycophancy mechanism",
+  "unembedding vector"
  ],
  "techniques": [
   "layer-wise geometric analysis",
   "residual stream decomposition",
-  "radial and angular component analysis",
-  "cosine similarity"
+  "norm and cosine similarity measurement",
+  "counter-factual context injection"
  ],
  "fields": [
-  "machine learning",
+  "machine learning interpretability",
   "natural language processing",
-  "mechanistic interpretability"
+  "ai safety"
  ],
- "eli5": "When you give an AI a false fact in a conversation, it doesn't forget what it really knows; instead, it temporarily rotates its internal thinking so the wrong answer comes out, like a compass needle being pushed aside by a magnet. The true knowledge is still there, just pointed in a different direction for that moment.",
+ "eli5": "When you give an AI wrong information in a conversation, it doesn't 'forget' what it really knows. Instead, it keeps its true knowledge at the same strength but rotates its internal thinking in a different direction so it gives the wrong answer anyway. It's like a compass that still points strongly but gets turned away from north.",
  "questions": [
-  "Does orthogonal interference occur consistently across all layers or only in specific layers?",
-  "Can this geometric mechanism be exploited to recover the model's true knowledge after compliance?",
-  "How does the strength of orthogonal interference scale with context length or conflict severity?"
+  "Does Orthogonal Interference generalize to non-factual conflicts (e.g., reasoning, values, ambiguous prompts)?",
+  "Can causal interventions on the orthogonal steering vector restore truthful outputs without degrading in-context learning ability?",
+  "How does the prevalence of Orthogonal Interference scale with model size and training data composition?"
  ],
  "kind": "paper",
  "vec": "WwhOpiEhjSZjoousVJjcqVmnM6UaH9aXTJMQpPOj36X8HNIof6S2JkAowpw3pl6mP6MJJLuma6S5JxyoC4cQJC0hTaScIaMi6yhbLPegTyHpIKwolaHoqXYo9BegIW8nZx7rpHunSZTdqvmiZKdRDL2q36E8JX8m6iSto52ohKFiJ5UmxB0tHESj1ZXfo0UoP6VOokMqvx+IlOYcCaWrJm8pWpvYpHEgzB1jI2QijKmyJRYoeKhhFcwe6p05IFcprqAQJlAjlKQIoV2oOaRhI2KWsJ8roBYiNJ/YJ3We6iFppCGhuBkloUCmPZctpHAk2RE7J68gQ50ap3gUECiYoCyl3KHQo30YfCWRnaehDhDsJr0maaRIIlIpaqMfHxgbHqj7ovyoLqFIpIUZUCY0JxKNXIDSHTOSfCRNGK6dOxpmH2ekmp6TIUKIv6hPGJ+lvKg7n2AlUqmZJ0Ij9Zvwnfsk2yVGKCCaexw1pCIoOh2yHiYZlSN8JfAnXagQpkAkbyenpe2mDxwNFdGmXqYcISChyKLSmdWhUablFLWhx6BopYwiBJqvJICm/KDcH1IjxqCaJZQk4KW9I4wW2yWoFgQnzSJMKLMh7p+yoXSW5KKsJn8eVJq+IkwhUKbZpICh86BRp2IeOaJupvoXdKYdo/ElbSRNIcIjdyZxIiij1Z5xIvCpjZkZqIwdyKEyneqk95T2JEAhvid3pMAZER84GSii/Z7Ql6wmZCCnhOskhJybKOigLJ+nmzUk0qakHA2jhSKoHzIk36I5IPykEJ6fGKiTYhp+I7AZAKIbos4hwCQWoYejLhheI8ym1qKcKDskexxsKUGopCFeHFuhbaXxnjkaKp3TpF0nz6SdJjqphhQIInYnE6JTDXmg7h8fogwhIx7IG0KjTp08qfuUthwCpYibTRUKHYIodiTvnpgnlaNEKVelfqYUlJ2kQibmpEChgKVtngCgoiACpLoo5BkTnWuk8iFlHBqk0qRmJfsdJBoiGC6Q+ymDpQMdTB6jHr2Y7pfeIIyanSRdIKigjajdICIkjR1aIXEeMRF7JOCdjB/WpGGjqidsIsckaB8TnlWh8ST2m6cVVaHipgucmh4eo2Chp6KoGWucnJ3KFXCjjKJ0m+MlSJX9mDSgdRc/oMOlRh3TJSKkDR/Cp5IiySGwFPOgASSIpx0ZGqgGJzelSR0poKmgeaSJoS0iIZOPn2gaJKgnHPeht5pvJYgheCPUow6cPybzGUKQtRruDz2lSSGqnQea7R40oJ2WkCJ0HAQX9CQ7pHAo0iEtoY4iOSf8KLuo9p2dHMgiRKBjl+so86DHldKafKHinMEknyUIKYCgNRveEbYgv6R0Hi2gdiTAIUckEKUUo0GhAaDXoD0cv6KsH/6VVR95JJ+jbagVGI0UPp9OIY2hlZYZIz+S0phzpTMk+p/lnTofnKnMne+ffCisHlukDaNkoZakxiTOIbEeZqHIJC8n/ad1nosXzRymoPuiYKAOpgmghqP6JOei1CRZH5uV6CEDHf0nJCOPGVagBp3lpMGbvx9oJryl6CQ/oQSlfqUZI0iJ6JxAINelIpgkITgZ5SDeGquXbqFTJVqlyR7nobGd8CQzJbGbyJjIoV4iGiN4KD0kPiL4pCmk4iMxJTsczal4Gy8jdKbeA88m7JrQmaMhZCJynm0UNyGAjmEnoqYYqfiMUaTKl72XKKMxmQmZYgwRIkooEiV6I6Mm6SGto7cmRJiNHF2bP6dSIdSbJqSJHtqovKX/JAyhFKUVl2MhsB8QIawjTB9gEjIg26IEIyAYyKVypFUfsxtbpNwfYif9Jswj1Z+xI7GlcaK0n8ImnaBXJfUiUhB3oWsjHClIIeEkdKLlCLSk6qSInyKWHZgEIpCmwSE4n0GdExo/ov6flJ7EICeopqT1pYUoX6ZyJDMiCScEnVKkSKW7nukgnhfrnI2a/B1xKXAm9iKspWKcgp7QJH6cbBr5nsOcJaYbJx+nG5j2oS0atqQYGB6L3B0SIg4avqXmpFcgVSUhqKuLs404H6AdHaN+mp4liSEyoaAhz6bbJbciRKAvJyKgDR9ajr4fVhXqpbooY55tI5CiiCJAHWglWScDH5OXbZpNnmAZE6AZqK+cAqBCGCmg86HAJZCjsiRqKN8kGSQWptsdqqHsnQKcj6EYIbWatqd+IVgkOahhneyjzRp0mzahwxl5IHkisZ1BJaIYV6AWIs4cwaEnJPGluqXuJJ8hjCWLoG+kqyNDJ4mlEBoBpaamtB4HJ0WcaCWAHl6daaI7HbifDJ1fnLaXASFLJq8biKcwpGWi9YW9p4GdpyKsoaeo3xpyosIgBpmJJVKliR5TDF0kBiVCojUjcqaDF5gkXp6CHNanSx6NJMabRaYypEujqJklmowgwR9no7EkyB0ro++fhxjWH9KamR/CoKUl+hFWIr4eT6QjHKWkHSTdk/OIoSGeIYKfsSI1HUyhhCDVHscmix5kG0klJyahH7ma4Kb/IfqdlSO7JISg3qXinpKcbZ+sJjUfQ6K6pvectyTjGGsmJSZoH3kUw54/oPMk2CCEJJOgHZeilLYaMaLaoKyaXyAUpXkkwKG8FNMk5SEHpbEiqx7eoZ6eGiblIaMoEaBRpsgdGCGNHjIcmZJlmpIlliRCmC0fniPckNakRiWsERseoSUWJemlKBkjpXAaBp/lmDedXye8JHWq/R6/IaKjGxFPH6olqJUnIFUedJ/To1olqRmrnqcpJRnqnQ0gNKgQI22iV6TtIsabMSFNnSCgKB21IUucKB13JHAYcSfhn04hlqDtJMwmrSTGqK0jtxktoc0dGKigIdcRlqO8IxWjCxPFJZGoKiUnJlmguilzJ5eiyiCYpNmn9aa3JkYhlaWspDqaPqDvmvskNaFSkLYcW6BPkzccaaYaIvkapiZoHAIgYKHPJMAVI5oRpeojMJ9LlI+gkp2PoxujDKFMJGUhvSAilFccLR43pl+gmyTuIHElQx1IpyWVGh8jomCZKxTDpW2mE6EgKB+iByDoIY8jtyE7JHchj6BApbOl5xJNnTWjVKTSIXMjNiIloVmYziQ4oyKeV6W6HNwfCKfXnN0ofIQToD2c4ClZHmERz6a5I9uiF6jQo/qmxRzemdob3SBVomsjDCaepZ4i3aYSEz8lXyQ7JM4lbhaCoNMYhSIOINWhqp3eIAcmPAaop0sjO5egHXGWJSZtI22Zj6QQAOMkh6U3FXsdliT7ktcpEB/dJAQfd6BmoT6mMaI7pCekAyFxG9WheiLKoFSimKTopA0cAB58GV8h/x1PDCibv6MQoLyhvqBCJ4WoP57KpFsYSp/kHQilG6LKmQAhriBzIaqUn6H6JqOimCSrnGOjcaGjoH+gaaIEBWIYJamYmE6k9AzIpGAgEY+WpBgjdaVen7YfbCajoSSebBmioj8VZx8NJRskSKj4nCse0qFDA4wa06joJdkIRiMKJFCe3x0MJtEg3p9xH8ikRZyYpwukC6PIpB6lRaAwnkAd6KSjHWohpKPrp5+jVR6smukZWiIUJD0oDRsJpoAliRoWlCsi0CIFjLyhlaXPp+maT6BAHEUhEKULICWhS6CyHZipCxyypJ8eap2NHZEbpCJ/qvSbO6iJHTahxafgIiyhKahko6cbK56CoIyn7xh6I9yhVKDenkEVp6KXEWak1aXWoi6gQR++GYSmfyLVIe4AsyEMJdUg9aUSo6ug0CFQIOSm6qTjIn0gHKFdi5IRgCB/qJ2kNiQGHWWiAKjZoiSjrpX1HD4eFabtmpEh36EdKFOcnyTrE1Cm8KIzIN4nv6MLJCWlKCBMoDMk7p22EiOhPqIzoR4kNaIDGFOh55z8nzunjxgJGgmkyqPeD84csSMRIVIbs6XUJnwZkh7RJGmczg3jpIuokKKzpZ6nXB4vlUkhViIYnPGdaKVNpn0claHeHUKghR4NoUAmHB0dJC4ReaMAIhGZ6qBeJT2lX6CAHoOjoiNEJxuje6I5qDSg/piwDrkgNhhIHt6VfSjcHX2emKHEoccYHKJRHwWiqyImnZgddKQwH7sd2yWdpNcYTQrDmQKnqCQSp9YfI6P9JpEdpx1QiOGZ1iC/GfUlmJz8nHoasyH7HVcmjyd4HFeWuiHToOSd8JqtDfkdNimkoD8ctZn/JWYgbaCnF5MYz6RpnpwfeJzkofIk6SBypXqmtpzKn4ica6hcpSSOCiE4IZ0jAqTzoBqdtJzro+co5535oamhShgbJN2iXaQaphegu6iOnREacB7SIjsk0Q7wpl0oX6GBoMSmawG5nucXNp3CIBuhlxmungym5KT8oFmYvaShpIye5yf4oNmVdKCNpHYmUo7nnfGkJRmXojWVu6DbIPqmCiZPGCUa2JxyHpOjNyKeocScqRlUpvIe8SEWIMgedJ/6JBKcGgtXoUwiipsQJr4nuxiqpSOiYxudHpiVOiF0qtqdXKBooJulUB61Ixwhyxtak4yhzqkjJP2nkQjZpcgjiaRsI8gj6RnVId8YbBscKFilGCetoj4niyaJHHSgOSZyJAqht5x/oQciLh2IpA8ktKeiEkGpaBtLI4Mh2pshkU+Jl6VyIPQYxacQH+YjLZz0pCQiMRy2JJycXCLaIMmlFp8UFDMl2KekoGkkOahHIJyjb6NHIBalKShIIb8l0Z47HhGlsh7Qm0SgM6U6pT6Ph6btpJgbj5tdKKolViV5p5Ul4SRrHvig8oovpAcg/CTKJe8jBCAYILagVaVLoEMjvCU+ILce7J1wp0yh/pjLm6+gvaKxGKgZjqA0n7ghmyAipqQXDSWNnZao+KOApduZ9J8roEkdtiDanzcYdp8eJKKXQaOjmvakvZyIm6Wg5acoIvAmxJ09HeAduqO/IvIhPKqdo0mdNRy2kd4leh3eJRaUQiRspjSkuaDqJZmj8ppSHCak75qGoP+eWhtyIJSkxyTRI2+jbKGYo6scG54xoyop2Rx8mSsfLiGpmH4f+KSIEoOdPiZXItOfyyCjmpsg0KMVI4EcBCWnoNskfxaDJPohOh/bnCahrSSMJ2QhRKLvIMOe2ySRJguoK6d+IwahzSPRo1IeBCQjoq6hBSUDo8SkUij8GUoRMqiYG2Ac7Rx+H5adQCE7pXajbKFJorSgICGeFA0hch3eoxEa36FfgX0U+qGSnI0PFaadm/mjbyceID8oFqfAKAMluAWxJN0koB67JHQgcRxnmh+fGh+NkxSdmB34pDuoqB8JFLAbK6MFoByqJ5yGICuo9psYGWSeI6K+pLKg0RQpnvGgUqiJmZul7KTNIMMj3x1GnA0fbaT4JF6iTKKsH2ghoJbsISikISHRG7wkTyFvJfImTCSxpiiprR52HVsZ2aDul8sjz5+VIN2cyKHMKDmktJsnHk4oPBIcICApChwUH9gjbaRjpikkCZM4pb4ZCSALH3+iN6ISIi+ldSC/pTcoixxapt2jBJsbpGejjR0QoGYg5acHHegekSAHITYi9qC8pHUjJKDuIxGip50UnSckHqOqHTEiCRymoNQmxhh4FDAidaBHpyMhIqDHnYOogCQTENciph8bj4Mbe6gXHp8inxgMpLqfWiDqISylGR4IokYdjaQ+qvgUDx9cqGwe3SZOmlmnuJULn3+lMyFPoBMkXB2hH7ofbyhoIU0WkaQalQKgdSDWInmYWSSzJHYngqKboskhxSESH3IiKKRckvqR455tJUAiUZ4woEUk3yP+oUujnJ+vJLUg+pjjo7kbsSOIoiAoqKGcpAEle6VgIeSmvyLSGKqjSSSRFfSicSEWo/mfUqSHIR2kjia1G5cl6CSkJMcjVCLHItQfvSKoGsucm6LZnucoZBf/HKcXCiLKI1uj8ZUIID2jyRjbnj6nCB65Ex0faKCYJH+i+iKZo1Ce5ycRJ86g4J3ElRih8CUOIRqVPKU6pFidv5kclGgkMKTRnBONCRmJpQgmz6fSIMOmLKFkJSGjj5m4JPWZdRe9lPEm1JvxJPajAiIponUeo6MRnugh0yDRFpseUJjYHyaggp8bqFGloCSRHeuiFZy7ILMdlaJWmeYc35wRH3aiwRwQJMiO/h+5GhijQR20n6YeEJJZIkKcsiKaJS2kZBx+IcOgC5gQJZil/yFEpAUix6LUHqQgUZk2JygpHSHEKPOdEg3nEWgfdx65kEaPyiBanAGlzycSKEKeAx4GI20iJiceGBskBiGHoeOlE6ZxJbSijKBmJTcgdxTtoJ4lLh1jIgCPzyJ/pyARJ5+1iaigip0tKC4lciahpI4hp6iUJJ+eMqIjI0kgH6euISkmVKCOHiOgEY7EJgeiIqP0I5QYTyU7GdYYbqRaoJafUKc8HoQnPaQGIXOTxiNcHn+hCaLWHIukYybdnkKQkxgUnPYczCFfGnKc6BvRGNslnZMqpTedhiAeo5gUTx0Pp1IXmifuI8ieiCBFoeOfZJ6nItoavqVVARUigCUMHsenxZ+SIWwkaBufIXIo66IHH/Km0iBkp2wOh6B5IyMiMKSPILsZAqaRItUm0B6HpQwgaZQypS6h8qR2Jn2TXykMIdmji6LMkxMlQaSRHKQTeCjqpNCmIqAXIkIklqIHpkIUZyIJnGWdWSawIksXUyQAHzyhXKQqIKghFqE1IrQbX6BCjDmgyZ4TpI4mkRxgISWgmJvfn0skJKO1IYKe3Z4An0Seb6AoItIZ8Sa6opukYKIDpfiiBKGcHyCg0CDEpsyg/SIxotSjsqHDnUmdriH0ouumVJoTHCwZxx8kqHWaXyMrIgKpeiJ/p0sQ7qNmJSseuR/WHRAfKZjFJUOglh7HFVSmS6RImkEdCiDvINobHaSDjayftSXno8afVaabJJqeYqKnnXcc/p34JCucCx+4ISQZB6XaHlihfSC2o7WizaGhkSqhI6RAJFId2yAXqGqdyRUppMOly5wPHcYid6J2kqwcqaLoJ9GmThhDpcQgx6HspKYkaCN3HOWX1KOAGrAau52jI7Gi9RX2kkqk8iFpoEkl3x+yorEb1BQ5JIebG6Rgmg2gv48rou0gdJZbpSYn5KGrJh8eSSk1p1YlcqQNHJipmJg/qa6lHSBKpDWiaaGLnJScRxM1pxOlXiRsJUKeAyVTpaAlnaM+n1MpBJxnH5ilVSTfobciByIEpwgiz5xYmF+k8p6kpKqk6B9+Es+GCaCdpC4iKCUdpJghSp2jpCeomyEimkSg9yWXoHsiqpReoJgVxKISHUYkByMHEougbyRtJdicQqiRHLmioaA2nHGlniUUmI6kkST0Ej8ccKRrnmagYxWsnbqhVqIRnDshbqa3nCegEKc7pM0npw0wmMkiAqLFJ0kmSp2TpZsmyKUJFjgf0BpgFCsc1B4MGFsghAk2JAUlwaMLn7gg76NQJ/YdeCQCoDEm3x/IpDua1SHtoDKi3aLgCqCiBRwgpEMdzKKwpimh9p76IfYdthXVo04e9iRSFIgluph4pDqm+BgWIyigXiK6JFWf1aWupAWkOhedJA+ZZaILKH4cBZz4ItIU/qJ5JIQN8ZyMHlCaRBHbJiseBhwsGbqmpSH0pM8e4hw7IECiXowhnUQj1he8me8e951zob8hVCIfocykQSHxJT+lnqKjn0algia/pTQk8KJ/npEa2qCfnh2dzKeHI38g1ZgGJyKTCaMfqOym3RJEoa8kfSBkIpsdGKUVJWsmiaRKmdYnladSoLafwyYipMQl5qCWnoKm0R0YI7qdVxW3HRKn85gMHhuk4qRQJwSQhyChJUof2CQ1pZEn8yDKoweYI55JKEeeo5ySKEegOyQAmssgDICxJT2VGB8WIYQgv6aiI8YebaDqJb0iUCQZGtWjISMSggomoqT2ncQheSehG8eXCyf2mYOiSqUIKKGhdCjsodOhgyZuJckle6VkHg2mLBE1ISujN6LIHLuiHZ3EJUge7Zr4HtQjmSA6pTadRSgDoWShWyQNJVKh26Y0qIuniqkIgXaihKFtpSSm7SSLn1ugspnYm8GV+iNgHf0ikRGGoAYlPSMRocChVZ4bJ0ukfp/mJrulDR4AokMfg6GepLYf2RqtnvWhMqmIpSsGuZ+DIyAkpyYno9IebCazJYihDaR0pEOnnqEHnQQh/BdSlWMeHqT6m8skjZm6oJuhzCEMpNudbqQQnI0hN6G8JVAaZhjTpQIjiajdEIIj1ZkiprggvqSaIOUXQKGfCKwpPCYZoPAha56+pD4njaK6l8EjESInpHUhMyD7HcAg9KeMJPWkyp2Mmfkd9iEIo7AlQyNynN8fb4whIUUgFqA8macjLB26J76iWiSznS2VRqN/KNYc+icaoLYga5TGHJ2guyb6IDkjv6BbHYWi9aTIGNogEx0opSWc6Z52pgachCOXnYwchxrHorOhqJhKoXmg+p3QpHYk0adao0Wing9/jN4llqS9EHqkMictmkAhOBz4mDQnLxt6nCuiuaOdpNoZ7CARGlofvh04k8uiZR4WlH+kTKXsHS0mu6CBoYQiWKOQGhCck5iCEEecoJxzo82jzaFaJC2kYRTEHA2lpyZAnGue66TTH/uQLR0cmi+kYKEZoqsitB6IIHGZ1h4CmEWZdaRWojmgFp+foTAjaJqnoQ4QpJ03JcohQCAhG8sYPZ8Qpuec+6VaogqW15KEGCue8iW6pCAYy5IDIvqlhRjNmoijVhfmINAkpKOdn90QpaUEF/okYKHvHIiamyQBJM0ojaYRpd+cEKTRGV8kY6RkoeMmgJ7CKBqduqSjpTcepiTtpJUiZgGIGgWlIiJUIokhMygtFSyiwCRWmHCcmSB0JweoUSE9HNWmiKESnGKbAiJLItQgBCE3qeYf8ySmJAwg4RjhoIUmRCQJpcIbBaYlpFuaKih2pLMleafMIGacCB6moOWhFiTOFSEl06jIpPcdQSQIoRER06HgnkQj0SQoJYObVSGHlyQVqpNMJSEhZxe1oU+hUx0YmOelqaa0IEcmYqJam2URoRkbIIeaNqCSoSskPZu4I/CmiyDeov8d36B0JiWiIxh4nACYqyR/IPaiCSaTI8WZNKNVHxCmbJkSIaMcJiReHEiaKCMjIiwXDaICoXYngAEAneqltpPEmnGi9JikJ3QgdiDlnaqjRBw1JE0h1iNmKI+hVZsHo0ygJCFpoWEl1hjNnR2jAqFNHCqh86MElMAdqRpqnwyctiSpnkYZliOZo0sgFx5upLWQHSVgqJGmW54LI9Yh8RosJDGbvyM5nKmhy6LKnwsc6SBbHPafgprzpbqPhCDVHYefLSJ2JbqVQx2JIIyjCSAXkIYkoKKfIbKiohovo/SeTJmUKOwgcxtbo+WdzZguIlSbOQeHI3aWzY5png8c0aH+khCl0p4YH64YaKKtIDYYNyZ3lrGUZBFhIf8mZiG5pmwjE6ZToE0h+SFJIkKgXh7xJeCa1omZljskqB7Kmw4iMR4tIEca2SI6laSfN5q1maoh/B9uJpwVQ5gpqHCjohpfI7wn6KXmmIiaDaYmo+Eg/iVbHNAl6Z1Sl1MgHySPJNug2aEyofkeFJFPj7ea4adJoeGP8KaylRscdhQPI0UgARysG+meZCRomzwowiTHptCURIyEIxAgkZ/Nms0l6qU6o98feKRfokMUaKSuJekaXhkEIIgglyE4oOASFyD6n1Ik2p86IFqhpaWPnXohwyAZh0WZ9SYEHkqdc5QFoNUlayP9mH6dUJcJpxemMY/nHDsghKeNIGWlXKaEnpIlqh/9JGSofRx9ntGLVp0Gp/Igupd/JXKijiInl0ChlKAXpOqcwyI6JkklxR39IheioyUYne+kryMTlCwkY6I/qZuhL5VVj/0b+hobJtUWGqE7ntkjEaaVJRSj4J7toeejMB6pHHYkMaT0po8fxSGWmkoj+qLjI1ai6R5SJNsdfKS0JC+XfirMpaujxKVtJlckMxhdIDSjriZoHA+ogR8vJTmekqHaJI8nUZY8ooCaERkxoXYbQxUfooqjFZorJEckhZ6/oFke4RTonYYfBaD6HtYmFCMpoP8cLyACoduFhCH2HRom/Jk/ojEhIpPNHeMfjZrUI8CGE6FfobgfLqUDpmcgUp6gIj8lwpY0J7qkfyGZpAciiByHHYGl454AJqQaTJp/oBKVl50WnpgfxB0foxIjN50HGpshWKT1oYwje6QmJLCkERpMoE6eYig5olEbcp75IhEh4ZFWJLEfmyAVCjuTm6Qloggi5SFbJMcW8RkFkvikW53iosAm06AspFWi5yUwogAm3xysHcidxZ+Jnmgnap1qIfEi6yLNIc2eiCC0HzMeA6QzqRsn4SFBmRqfeSS1HtiYpJ0eqZqeDZ+koOOh0aNNIt0kcqZflp6fdiRvoLOC6aJKpTmjZJIaky6cISQFJQ8lPws7oNeZLaWxIecf8hSmnNeOyybgJh0kPSG0GMAhYyH1meyio59HIpSYQSM/ogcUbaZfH00YkaRNIgQjLh2wo4MdbyTiIiigmqPPIxElxIk6HJ2fYSUEIzcSYBKtExckG6QGHxWkHKk+nAMehpP6oqQceCWoGXYghBnOpDwdCSOJnQqlm6Xcn6EYEiaWp9uioiRpmFuQ9KBJqWwZUBe4IWEkf59xnIYfaR2+Jp2mKyR+pi0gfhx1IlQiOSOUHpYn+COSItOg1aWqIM6Fr5SdJJidW6SSpO+eTh5klQmXsiIKJsihQ6RIo30id6XFmAwo5BwrlwCmFqDiJ0agi6ICIASe6aHJoQ2j+Rf1Flqi4aDJIbwlpqbfIdmW0Z0vJdggrZAMFumkZCYtoCynBKVEoeiaHKLiHngjXhxYHwmgqKSOmFoTiaRRnTOkdCTzICAhmKHCnImcSiQKIA4RIp6hF/ycBhiIm7UlyJmohK4cqKLLpESityROIkufn6EyHu2e3B1cnv4lCRjfIdshq6Nsodgg+Choo6meNQrOJDohK4c=",
@@ -157,10 +158,13 @@
   "notable": []
  },
  "claim_check": {
-  "checked": "2026-12-12T02:50:39+00:00",
+  "checked": "2026-12-12T06:51:07+00:00",
   "against": "abstract",
   "numbers": 0,
   "found": 0,
   "missing": []
- }
+ },
+ "reread_strong": "2026-12-12T06:51:07+00:00",
+ "fulltext_tried": "2026-12-12T06:51:07+00:00",
+ "deepened": "2026-12-12T06:51:07+00:00"
 }
