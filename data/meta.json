@@ -151,8 +151,8 @@
   },
   {
    "id": "reality",
-   "name": "Fields, space & causality",
-   "description": "The physics of what reality is made of: quantum entanglement and nonlocality, cause and effect (including indefinite causal order and the arrow of time), gravity and the nature of spacetime, fields, and ideas that space itself may emerge from something deeper. Experiments and theory, not speculation presented as fact.",
+   "name": "Quantum, fields & causality",
+   "description": "The physics of what reality is made of: quantum mechanics and its foundations (measurement, superposition, decoherence, what the wavefunction is), quantum information and computing as probes of nature, entanglement and nonlocality, cause and effect (including indefinite causal order and the arrow of time), gravity and the nature of spacetime, fields, and ideas that space itself may emerge from something deeper. Experiments and theory, not speculation presented as fact.",
    "queries": [
     "quantum entanglement experiment",
     "Bell test nonlocality",
@@ -161,9 +161,37 @@
     "emergent spacetime entanglement",
     "quantum gravity experiment",
     "gravitational wave observations",
-    "quantum field theory foundations"
+    "quantum field theory foundations",
+    "quantum measurement problem experiment",
+    "macroscopic quantum superposition",
+    "quantum foundations interpretation test",
+    "quantum advantage experiment",
+    "quantum information thermodynamics"
    ],
-   "feeds": []
+   "feeds": [
+    "arxiv:quant-ph"
+   ]
+  },
+  {
+   "id": "math",
+   "name": "Mathematics & structure",
+   "description": "Mathematics as discovery: new theorems and the ideas behind them, conjectures that fall and problems still open, symmetry and groups, topology, knots and geometry, numbers and primes, infinity, logic and proof (including computer- and AI-assisted proof), chaos and dynamical systems, the mathematics of quantum theory, and why mathematics describes the physical world so well; also how people in every culture counted, measured and reasoned. Ideas explained, not exercises.",
+   "queries": [
+    "long-standing conjecture proved",
+    "mathematics breakthrough proof",
+    "computer-assisted proof",
+    "formal proof AI theorem proving",
+    "topology in physics",
+    "prime numbers new result",
+    "symmetry group theory discovery",
+    "unreasonable effectiveness of mathematics",
+    "mathematical structure of quantum mechanics",
+    "history of mathematics ancient"
+   ],
+   "feeds": [
+    "arxiv:math.HO",
+    "arxiv:math-ph"
+   ]
   }
  ],
  "params": {
@@ -202,7 +230,7 @@
   "budget": {
    "requests_per_minute": 30,
    "max_llm_calls_per_run": 60,
-   "max_new_items_per_run": 4,
+   "max_new_items_per_run": 5,
    "triage_threshold": 7,
    "underfilled_slots": 1,
    "underfilled_margin": 1,
@@ -296,7 +324,7 @@
     "max_llm_calls_per_run": 90
    },
    "light": {
-    "max_new_items_per_run": 4,
+    "max_new_items_per_run": 5,
     "questions_per_run": 3,
     "max_llm_calls_per_run": 60
    }
