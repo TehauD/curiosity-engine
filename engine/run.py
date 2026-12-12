@@ -1348,6 +1348,9 @@ class Engine:
         cfg = self.cfg.get("leaps") or {}
         if not cfg.get("enabled", True):
             return
+        if self.mock:  # offline: literature counts and papers come from a stand-in, never from OpenAlex
+            LP.oa_count = lambda *terms: 1000 * len(terms)
+            LP.oa_papers = lambda *a, **k: []
         L = LP.Leaps(self.c.leaps)
         changed = L.watch(n=int(cfg.get("watch_per_run", 3)))
         for l in changed:
