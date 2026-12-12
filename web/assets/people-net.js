@@ -276,7 +276,9 @@
   addEventListener("ce:prefs", () => requestAnimationFrame(draw));
 
   (async () => {
+    window.CEnetStage = "fetch";
     D = await (await fetch("/people/network.json")).json();
+    window.CEnetStage = "init";
     fit(); init();
     document.getElementById("nnames").innerHTML = D.nodes.slice(0, 1500).map(n => `<option value="${esc(n[0])}">`).join("");
     const done = () => { if (!touched) frame(); draw(); window.CEnet = { n: N.length, e: E.length, ticks, focus: id => { const n = N.find(x => x.id === id); if (n) setFocus(n.i, true); return focus; }, lit: () => (lit() || new Set()).size }; route(); };
@@ -288,9 +290,12 @@
     const step = () => {
       const f0 = performance.now();
       do tick(); while (performance.now() - f0 < 12 && ticks < 260);
+      window.CEnetStage = `ticks ${ticks}, hidden ${document.hidden}`;
       if (!touched) frame(); draw();
-      if (ticks < 260 && performance.now() - t0 < 4000) requestAnimationFrame(step); else done();
+      if (ticks < 260 && performance.now() - t0 < 4000) next(step); else done();
     };
-    requestAnimationFrame(step);
+    // Animation frames pause in background tabs; fall back to timers there so the layout still finishes.
+    const next = f => (document.hidden ? setTimeout(f, 0) : requestAnimationFrame(f));
+    next(step);
   })();
 })();

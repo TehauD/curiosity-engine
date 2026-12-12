@@ -132,7 +132,7 @@ const fail = m => { fails.push(m); console.log("FAIL", m); };
 
     // The people network lays itself out, focuses a person, and following someone shows them on the Following page.
     await p.goto(base + "/people/network/");
-    await p.waitForFunction(() => window.CEnet, null, { timeout: 20000 }).catch(() => fail("network: the layout never finished"));
+    await p.waitForFunction(() => window.CEnet, null, { timeout: 20000 }).catch(async () => fail(`network: the layout never finished (${await p.evaluate(() => window.CEnetStage + " · hidden " + document.hidden + " · " + document.readyState).catch(e => e.message)})`));
     const net = await p.evaluate(() => window.CEnet && [CEnet.n, CEnet.e]);
     if (!net || !(net[0] > 0 && net[1] > 0)) fail(`network: ${JSON.stringify(net)}`);
     const fid = await p.evaluate(async () => (await (await fetch("/people/network.json")).json()).nodes[0][6]);
