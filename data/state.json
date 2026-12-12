@@ -1,5 +1,5 @@
 {
- "runs": 36,
+ "runs": 37,
  "models": {
   "triage": "nvidia/nemotron-3.5-bolt-e4b",
   "understand": "nvidia/nemotron-3-ultra-550b-a55b",
@@ -8,41 +8,42 @@
   "second": "stepfun-ai/step-5-preview"
  },
  "last_run": {
-  "at": "2026-12-12T03:28:38+00:00",
+  "at": "2026-12-12T03:43:40+00:00",
   "mode": "light",
   "cap": 60,
   "added": 4,
-  "calls": 37,
+  "calls": 41,
   "owner_replies": 0,
   "question_searches": 3,
-  "candidates": 71,
+  "merged_versions": 3,
+  "candidates": 65,
   "dup_corpus": 0,
   "dup_batch": 0,
   "triage_unscored": 0,
   "triage_rescored": 16,
-  "triage_flipped": 6,
+  "triage_flipped": 1,
   "gated_off": 9,
   "gated_on": 4,
-  "passed_triage": 16,
+  "passed_triage": 26,
+  "read_summary": 3,
   "read_full_text": 1,
-  "read_summary": 2,
-  "read_abstract": 1,
-  "link_pairs": 4,
-  "evidence_judged_yes": 3,
-  "evidence_judged_no": 1,
-  "authority_checked": 5,
-  "authority_found": 4,
+  "links": 1,
+  "link_pairs": 9,
+  "second_judged": 1,
+  "judges_disagreed": 1,
+  "evidence_judged_yes": 2,
+  "bridge_links": 0,
+  "authority_checked": 0,
+  "authority_found": 0,
   "notices_checked": 4,
   "notices_found": 0,
   "citations_checked": 4,
-  "resolved": 1,
-  "started": "2026-12-12T03:19:19+00:00",
+  "started": "2026-12-12T03:30:21+00:00",
   "retries": 0,
   "budget_hit": false,
   "sources": {
-   "OpenAlex": 41,
-   "arXiv": 27,
-   "Wikipedia": 3
+   "arXiv": 26,
+   "OpenAlex": 39
   },
   "skipped": {},
   "models": {
@@ -52,52 +53,55 @@
    "embed": "nvidia/nemotron-3.5-embed-8b",
    "second": "stepfun-ai/step-5-preview"
   },
-  "corpus": 185,
+  "corpus": 189,
   "trigger": "manual",
-  "gh_run": 48924379762,
-  "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/48924379762",
+  "gh_run": 48925438366,
+  "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/48925438366",
   "attempt": 1,
-  "policy_events": 337,
+  "policy_events": 352,
   "banked": 15,
   "bank_used": 0,
   "spent": {
-   "read": 8
+   "read": 10,
+   "relink": 2
   },
   "value": {
-   "read": 2.14
+   "read": 2.43
   },
   "alloc": {
    "read": 4,
-   "deepen": 1,
+   "deepen": 2,
    "judge": 12
   },
-  "tuning": [],
+  "tuning": [
+   "link_min_similarity 0.52 → 0.54: only 9% of checked pairs became links"
+  ],
   "stages": {
    "meaning": 0.0,
    "migrate": 0.0,
-   "listen": 0.4,
+   "listen": 0.3,
    "challenge": 0.0,
-   "claims": 19.2,
+   "claims": 33.4,
    "ingenuity": 0.0,
-   "plan": 3.5,
-   "gather": 121.3,
-   "triage": 126.2,
-   "read": 149.9,
-   "connect": 77.6,
-   "digest": 17.0,
+   "plan": 3.1,
+   "gather": 124.0,
+   "triage": 114.3,
+   "read": 169.9,
+   "connect": 130.3,
+   "digest": 17.1,
    "relink": 0.0,
-   "bridge": 0.0,
+   "bridge": 41.5,
    "deepen": 0.0,
-   "authority": 0.5,
-   "scrutiny": 17.4,
+   "authority": 0.0,
+   "scrutiny": 19.3,
    "leaps": 0.0,
    "rising": 0.0,
-   "resolve": 26.3,
+   "resolve": 0.0,
    "grade": 0.0,
-   "thesis": 0.0,
+   "thesis": 146.1,
    "learn": 5.2
   },
-  "secs": 564
+  "secs": 805
  },
  "history": [
   {
@@ -2818,6 +2822,102 @@
     "learn": 5.2
    },
    "secs": 564
+  },
+  {
+   "at": "2026-12-12T03:43:40+00:00",
+   "mode": "light",
+   "cap": 60,
+   "added": 4,
+   "calls": 41,
+   "owner_replies": 0,
+   "question_searches": 3,
+   "merged_versions": 3,
+   "candidates": 65,
+   "dup_corpus": 0,
+   "dup_batch": 0,
+   "triage_unscored": 0,
+   "triage_rescored": 16,
+   "triage_flipped": 1,
+   "gated_off": 9,
+   "gated_on": 4,
+   "passed_triage": 26,
+   "read_summary": 3,
+   "read_full_text": 1,
+   "links": 1,
+   "link_pairs": 9,
+   "second_judged": 1,
+   "judges_disagreed": 1,
+   "evidence_judged_yes": 2,
+   "bridge_links": 0,
+   "authority_checked": 0,
+   "authority_found": 0,
+   "notices_checked": 4,
+   "notices_found": 0,
+   "citations_checked": 4,
+   "started": "2026-12-12T03:30:21+00:00",
+   "retries": 0,
+   "budget_hit": false,
+   "sources": {
+    "arXiv": 26,
+    "OpenAlex": 39
+   },
+   "skipped": {},
+   "models": {
+    "triage": "nvidia/nemotron-3.5-bolt-e4b",
+    "understand": "nvidia/nemotron-3-ultra-550b-a55b",
+    "reflect": "nvidia/nemotron-3-ultra-550b-a55b",
+    "embed": "nvidia/nemotron-3.5-embed-8b",
+    "second": "stepfun-ai/step-5-preview"
+   },
+   "corpus": 189,
+   "trigger": "manual",
+   "gh_run": 48925438366,
+   "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/48925438366",
+   "attempt": 1,
+   "policy_events": 352,
+   "banked": 15,
+   "bank_used": 0,
+   "spent": {
+    "read": 10,
+    "relink": 2
+   },
+   "value": {
+    "read": 2.43
+   },
+   "alloc": {
+    "read": 4,
+    "deepen": 2,
+    "judge": 12
+   },
+   "tuning": [
+    "link_min_similarity 0.52 → 0.54: only 9% of checked pairs became links"
+   ],
+   "stages": {
+    "meaning": 0.0,
+    "migrate": 0.0,
+    "listen": 0.3,
+    "challenge": 0.0,
+    "claims": 33.4,
+    "ingenuity": 0.0,
+    "plan": 3.1,
+    "gather": 124.0,
+    "triage": 114.3,
+    "read": 169.9,
+    "connect": 130.3,
+    "digest": 17.1,
+    "relink": 0.0,
+    "bridge": 41.5,
+    "deepen": 0.0,
+    "authority": 0.0,
+    "scrutiny": 19.3,
+    "leaps": 0.0,
+    "rising": 0.0,
+    "resolve": 0.0,
+    "grade": 0.0,
+    "thesis": 146.1,
+    "learn": 5.2
+   },
+   "secs": 805
   }
  ],
  "last_reflection": "2026-12-12T03:06:58+00:00",
@@ -2850,7 +2950,7 @@
   ],
   "terrain|hn": [
    0.0,
-   9.49
+   10.205
   ],
   "ancient|hn": [
    0.0,
@@ -2866,7 +2966,7 @@
   ],
   "mind|hn": [
    0.0,
-   7.209
+   7.993
   ],
   "cosmos|hn": [
    0.0,
@@ -2874,7 +2974,7 @@
   ],
   "earth|hn": [
    0.0,
-   7.209
+   7.993
   ],
   "latent|wiki": [
    0.0,
@@ -2886,12 +2986,12 @@
   ],
   "reality|hn": [
    0.0,
-   6.401
+   7.209
   ]
  },
  "tuning": {
   "values": {
-   "link_min_similarity": 0.52,
+   "link_min_similarity": 0.54,
    "shortlist_mult": 4.0,
    "triage_margin": 1.5,
    "question_dormant_after": 5,
@@ -3023,75 +3123,18 @@
     "from": 0.35,
     "to": 0.33,
     "why": "the model kept 62% of proposed evidence; propose more"
+   },
+   {
+    "at": "2026-12-12T03:43:46+00:00",
+    "knob": "link_min_similarity",
+    "from": 0.52,
+    "to": 0.54,
+    "why": "only 9% of checked pairs became links"
    }
   ],
   "triage_pairs": [
    [
     7.0,
-    6.0
-   ],
-   [
-    7.0,
-    8.0
-   ],
-   [
-    7.0,
-    7.0
-   ],
-   [
-    7.0,
-    8.0
-   ],
-   [
-    7.0,
-    8.0
-   ],
-   [
-    7.0,
-    5.0
-   ],
-   [
-    7.0,
-    7.0
-   ],
-   [
-    7.0,
-    5.0
-   ],
-   [
-    7.0,
-    5.0
-   ],
-   [
-    9.0,
-    8.0
-   ],
-   [
-    8.0,
-    9.0
-   ],
-   [
-    8.0,
-    9.0
-   ],
-   [
-    7.0,
-    5.0
-   ],
-   [
-    7.0,
-    3.0
-   ],
-   [
-    7.0,
-    2.0
-   ],
-   [
-    7.0,
-    6.0
-   ],
-   [
-    7.0,
     8.0
    ],
    [
@@ -3985,23 +4028,87 @@
    [
     7.0,
     6.0
+   ],
+   [
+    9.0,
+    8.0
+   ],
+   [
+    9.0,
+    8.0
+   ],
+   [
+    9.0,
+    9.0
+   ],
+   [
+    9.0,
+    9.0
+   ],
+   [
+    9.0,
+    9.0
+   ],
+   [
+    9.0,
+    8.0
+   ],
+   [
+    8.0,
+    7.0
+   ],
+   [
+    8.0,
+    8.0
+   ],
+   [
+    8.0,
+    7.0
+   ],
+   [
+    8.0,
+    6.0
+   ],
+   [
+    8.0,
+    7.0
+   ],
+   [
+    8.0,
+    9.0
+   ],
+   [
+    8.0,
+    8.0
+   ],
+   [
+    8.0,
+    7.0
+   ],
+   [
+    8.0,
+    8.0
+   ],
+   [
+    8.0,
+    9.0
    ]
   ],
   "rates": {
-   "link_accept": 0.08289697870723008,
-   "triage_flip": 0.367,
+   "link_accept": 0.09277192504858844,
+   "triage_flip": 0.317,
    "evidence_accept": 0.5187472228527994
   }
  },
  "planner": {
   "acts": {
    "read": {
-    "yield": 0.2549,
-    "cost": 1.91,
-    "n": 28,
+    "yield": 0.2508,
+    "cost": 2.117,
+    "n": 29,
     "last": {
-     "calls": 8,
-     "value": 2.138,
+     "calls": 10,
+     "value": 2.431,
      "units": 4
     }
    },
@@ -4016,23 +4123,23 @@
     }
    },
    "relink": {
-    "yield": 0.4843,
+    "yield": 0.3148,
     "cost": 0.335,
-    "n": 4,
+    "n": 5,
     "last": {
-     "calls": 4,
-     "value": 2.0,
-     "units": 10
+     "calls": 2,
+     "value": 0,
+     "units": 0
     }
    }
   },
   "bank": 45,
-  "overhead": 27.6
+  "overhead": 28.1
  },
  "selfman": {
   "tuning": {
    "values": {
-    "link_min_similarity": 0.52,
+    "link_min_similarity": 0.54,
     "question_match": 0.33,
     "triage_margin": 1.5,
     "shortlist_mult": 4.0,
@@ -4068,8 +4175,8 @@
     ]
    },
    "rates": {
-    "link_accept": 0.08289697870723008,
-    "triage_flip": 0.367,
+    "link_accept": 0.09277192504858844,
+    "triage_flip": 0.317,
     "evidence_accept": 0.5187472228527994
    },
    "history": [
@@ -4198,6 +4305,13 @@
      "from": 0.35,
      "to": 0.33,
      "why": "the model kept 62% of proposed evidence; propose more"
+    },
+    {
+     "at": "2026-12-12T03:43:46+00:00",
+     "knob": "link_min_similarity",
+     "from": 0.52,
+     "to": 0.54,
+     "why": "only 9% of checked pairs became links"
     }
    ],
    "enabled": true
@@ -4205,16 +4319,16 @@
   "planner": {
    "acts": {
     "read": {
-     "yield": 0.2549,
-     "cost": 1.91,
-     "n": 28,
+     "yield": 0.2508,
+     "cost": 2.117,
+     "n": 29,
      "last": {
-      "calls": 8,
-      "value": 2.138,
+      "calls": 10,
+      "value": 2.431,
       "units": 4
      },
-     "yield_now": 0.2579,
-     "cost_now": 1.91
+     "yield_now": 0.254,
+     "cost_now": 2.117
     },
     "deepen": {
      "yield": 0.2132,
@@ -4229,15 +4343,15 @@
      "cost_now": 1.017
     },
     "relink": {
-     "yield": 0.4843,
+     "yield": 0.3148,
      "cost": 0.335,
-     "n": 4,
+     "n": 5,
      "last": {
-      "calls": 4,
-      "value": 2.0,
-      "units": 10
+      "calls": 2,
+      "value": 0,
+      "units": 0
      },
-     "yield_now": 0.3895,
+     "yield_now": 0.282,
      "cost_now": 0.335
     },
     "judge": {
@@ -4246,12 +4360,19 @@
     }
    },
    "bank": 45,
-   "overhead": 27.6,
+   "overhead": 28.1,
    "enabled": true
   },
-  "at": "2026-12-12T03:28:38+00:00"
+  "at": "2026-12-12T03:43:40+00:00"
  },
  "owner_issues_read": [],
  "question_kinds_reviewed": true,
- "bridges_asked": {}
+ "bridges_asked": {
+  "cdb7b668cec0|656ad456362c": "2026-12-12",
+  "7f1c8f63ed20|656ad456362c": "2026-12-12",
+  "fd2c4dc25220|d8d9045522c5": "2026-12-12",
+  "8923466e1ebc|93bc332c8c8d": "2026-12-12",
+  "bad23eb97533|3b83e464fb7e": "2026-12-12",
+  "40613731554b|a3b9407592cf": "2026-12-12"
+ }
 }
