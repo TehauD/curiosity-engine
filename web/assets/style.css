@@ -406,7 +406,7 @@ body.mind footer.site { display: none; }
 .hud { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
 .hud > * { pointer-events: auto; }
 .glass { background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(14px) saturate(150%); -webkit-backdrop-filter: blur(14px) saturate(150%); box-shadow: var(--shadow-lg); }
-.ticker { position: absolute; top: 4.1rem; left: 50%; transform: translateX(-50%); display: flex; gap: 1.2rem; white-space: nowrap; font-size: .78rem; color: var(--ink-3); pointer-events: none; }
+.ticker { position: absolute; top: 4.1rem; left: 50%; transform: translateX(-50%); z-index: 3; display: flex; gap: 1.2rem; white-space: nowrap; font-size: .78rem; color: var(--ink-3); pointer-events: none; padding: .3rem .9rem; border-radius: 99px; background: color-mix(in srgb, var(--bg) 72%, transparent); -webkit-backdrop-filter: blur(8px) saturate(1.2); backdrop-filter: blur(8px) saturate(1.2); }
 .ticker b { color: var(--ink); font-weight: 650; }
 .ticker .live i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--good); margin-right: .4rem; animation: blink 1.6s infinite; }
 @keyframes blink { 50% { opacity: .3; } }

@@ -759,14 +759,16 @@
         halo.position.copy(head.position); hubG.add(halo);
         // Labels: lifted past any nearby label already placed, so hubs that all grew lately do not pile up at the top.
         const lh = Math.max(5, LP.H / 62);
-        let ly = top + rTop + lh;
-        while (labs.some(l => angGap(l.a, a) < 0.75 && Math.abs(l.y - ly) < lh * 1.5)) ly += lh * 1.6;
-        labs.push({ a, y: ly });
+        // Lift at most twice, then step outward instead, so a crowd never climbs into the HUD above the spiral.
+        const base = top + rTop + lh, hit = (y, f) => labs.some(l => angGap(l.a, a) < 0.75 && Math.abs(l.y - y) < lh * 1.5 && Math.abs(l.f - f) < 0.12);
+        let ly = base, lf = 1.08;
+        for (let t = 0; t < 12 && hit(ly, lf); t++) { if (t < 2) ly = base + lh * 1.6 * (t + 1); else { ly = base + lh * 1.6 * (t % 3); lf = 1.08 + 0.14 * Math.floor((t + 1) / 3); } }
+        labs.push({ a, y: ly, f: lf });
         const lab = new SpriteText(`${fresh ? (h.state === "forming" ? "✦ " : "↗ ") : ""}${clip(h.t, 28)} · ${vis.length}`, lh, lit ? T.ink : T.ink3);
         lab.fontWeight = "600"; lab.material.depthWrite = false; lab.material.opacity = lit ? 1 : 0.3;
-        lab.position.set(x * 1.08, ly, z * 1.08); hubG.add(lab);
-        if (ly > top + rTop + lh * 1.2) {
-          hubG.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, top + rTop, z), new THREE.Vector3(x * 1.08, ly - lh * 0.6, z * 1.08)]),
+        lab.position.set(x * lf, ly, z * lf); hubG.add(lab);
+        if (ly > base + lh * 0.2 || lf > 1.1) {
+          hubG.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, top + rTop, z), new THREE.Vector3(x * lf, ly - lh * 0.6, z * lf)]),
             new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.45 * op, depthWrite: false })));
         }
         h.geo = { x, z, y0: ys[0], y1: top };
