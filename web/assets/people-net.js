@@ -113,30 +113,50 @@
     const L = lit();
     const on = i => !L || L.has(i);
     ctx.lineCap = "round";
+    // Batched: one path per (kind, strength band), and one per (territory, lit) for the dots, so a frame stays cheap
+    // even on a software-rendered canvas.
+    const bands = new Map();
     for (const e of E) {
       if (!(e.k & mask)) continue;
-      const both = on(e.s) && on(e.t);
-      if (L && !both) continue;
+      if (L && !(on(e.s) && on(e.t))) continue;
       if (focus >= 0 && e.s !== focus && e.t !== focus) continue;
+      const co = e.k & 1, w = Math.min(3, Math.round(e.w * 2)), key = co * 10 + w;
+      let b = bands.get(key);
+      if (!b) bands.set(key, b = { co, w, path: new Path2D() });
       const [ax, ay] = P(N[e.s]), [bx, by] = P(N[e.t]);
-      const co = e.k & 1;
-      ctx.strokeStyle = co ? line2 : accent;
-      ctx.globalAlpha = (L ? 0.85 : co ? 0.55 : 0.22) * Math.min(1, 0.4 + e.w / 2);
-      ctx.lineWidth = co ? 1 : Math.min(2.5, 0.6 + e.w * 0.6);
-      ctx.setLineDash(co ? [] : [3, 3]);
-      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+      b.path.moveTo(ax, ay); b.path.lineTo(bx, by);
+    }
+    for (const b of bands.values()) {
+      const wt = b.w / 2;
+      ctx.strokeStyle = b.co ? line2 : accent;
+      ctx.globalAlpha = (L ? 0.85 : b.co ? 0.55 : 0.22) * Math.min(1, 0.4 + wt / 2);
+      ctx.lineWidth = b.co ? 1 : Math.min(2.5, 0.6 + wt * 0.6);
+      ctx.setLineDash(b.co ? [] : [3, 3]);
+      ctx.stroke(b.path);
     }
     ctx.setLineDash([]);
     ctx.globalAlpha = 1;
     const zr = Math.max(0.7, Math.min(2.2, Math.sqrt(view.k)));
+    const dots = new Map();
     for (const n of N) {
       const [x, y] = P(n);
       if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
-      ctx.globalAlpha = on(n.i) ? 1 : 0.13;
-      ctx.fillStyle = topics[n.g] || ink3;
-      ctx.beginPath(); ctx.arc(x, y, n.r * zr, 0, 7); ctx.fill();
-      ctx.lineWidth = 1.5; ctx.strokeStyle = bg; ctx.stroke();
-      if (n.i === focus || n.i === hover) { ctx.lineWidth = 2; ctx.strokeStyle = ink; ctx.beginPath(); ctx.arc(x, y, n.r * zr + 3, 0, 7); ctx.stroke(); }
+      const key = n.g * 2 + (on(n.i) ? 1 : 0);
+      let d = dots.get(key);
+      if (!d) dots.set(key, d = { g: n.g, lit: on(n.i), path: new Path2D() });
+      d.path.moveTo(x + n.r * zr, y); d.path.arc(x, y, n.r * zr, 0, 7);
+    }
+    ctx.lineWidth = 1.5; ctx.strokeStyle = bg;
+    for (const d of [...dots.values()].sort((a, b) => a.lit - b.lit)) {
+      ctx.globalAlpha = d.lit ? 1 : 0.13;
+      ctx.fillStyle = topics[d.g] || ink3;
+      ctx.fill(d.path); ctx.stroke(d.path);
+    }
+    ctx.globalAlpha = 1;
+    for (const i of [focus, hover]) {
+      if (i < 0) continue;
+      const n = N[i], [x, y] = P(n);
+      ctx.lineWidth = 2; ctx.strokeStyle = ink; ctx.beginPath(); ctx.arc(x, y, n.r * zr + 3, 0, 7); ctx.stroke();
     }
     ctx.globalAlpha = 1;
     // Names: the focused neighbourhood, or the most-read people, more as you zoom in.
@@ -281,12 +301,15 @@
     window.CEnetStage = "init";
     fit(); init();
     document.getElementById("nnames").innerHTML = D.nodes.slice(0, 1500).map(n => `<option value="${esc(n[0])}">`).join("");
-    const done = () => { if (!touched) frame(); draw(); window.CEnet = { n: N.length, e: E.length, ticks, focus: id => { const n = N.find(x => x.id === id); if (n) setFocus(n.i, true); return focus; }, lit: () => (lit() || new Set()).size }; route(); };
+    const api = () => (window.CEnet = { n: N.length, e: E.length, ticks, settled: ticks >= 260, focus: id => { const n = N.find(x => x.id === id); if (n) setFocus(n.i, true); return focus; }, lit: () => (lit() || new Set()).size });
+    api();
+    const done = () => { if (!touched) frame(); draw(); api(); window.CEnet.settled = true; route(); };
     if (reduce) { for (let i = 0; i < 260; i++) tick(); done(); return; }
     for (let i = 0; i < 12; i++) tick();
     frame(); draw();
     // Settle within a time budget: about 12 ms of work a frame, and done after 260 steps or four seconds, whichever comes first.
     const t0 = performance.now();
+    let lastDraw = 0;
     const step = () => {
       const f0 = performance.now();
       do tick(); while (performance.now() - f0 < 12 && ticks < 260);
