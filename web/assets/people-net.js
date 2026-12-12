@@ -283,7 +283,14 @@
     if (reduce) { for (let i = 0; i < 260; i++) tick(); done(); return; }
     for (let i = 0; i < 12; i++) tick();
     frame(); draw();
-    const step = () => { for (let i = 0; i < 6; i++) tick(); if (!touched) frame(); draw(); if (ticks < 260) requestAnimationFrame(step); else done(); };
+    // Settle within a time budget: about 12 ms of work a frame, and done after 260 steps or four seconds, whichever comes first.
+    const t0 = performance.now();
+    const step = () => {
+      const f0 = performance.now();
+      do tick(); while (performance.now() - f0 < 12 && ticks < 260);
+      if (!touched) frame(); draw();
+      if (ticks < 260 && performance.now() - t0 < 4000) requestAnimationFrame(step); else done();
+    };
     requestAnimationFrame(step);
   })();
 })();
