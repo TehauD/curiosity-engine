@@ -845,6 +845,33 @@ class Engine:
                 plan.append((it, neigh))
             else:
                 it["linked"] = iso()  # nothing close enough to check
+        self._link_plan(plan, fresh)
+
+    def bridge(self):
+        """Cross-topic linking. Ordinary linking shows the model each discovery's nearest neighbours, which are nearly
+        always in its own topic, so links across topics are rarely even considered. Each run, the closest cross-topic
+        pairs with no link yet (from the last analysis) are put to the same linking call; each pair is asked once."""
+        n = int((self.cfg.get("linking") or {}).get("bridge_pairs_per_run", 6))
+        thr = float(self.cfg["linking"]["min_similarity"])
+        cross = (read_json(self.c._p("analysis.json"), {}) or {}).get("across", {}).get("pairs") or {}
+        asked = self.c.state.setdefault("bridges_asked", {})
+        I = self.c.items
+        cand = sorted(((sc, a, b) for rows in cross.values() for a, b, sc, lk in rows
+                       if not lk and sc >= thr and a in I and b in I and f"{a}|{b}" not in asked and f"{b}|{a}" not in asked
+                       and b not in {l["id"] for l in I[a].get("links", [])}), reverse=True)
+        if not cand or not self.reserve_ok(6):
+            return
+        group = defaultdict(list)
+        for sc, a, b in cand[:n]:
+            group[a].append((b, sc))
+            asked[f"{a}|{b}"] = today()
+        l0 = self.stats["links"]
+        self._link_plan([(I[a], nb) for a, nb in group.items()], set(group), mark=False)
+        made = self.stats["links"] - l0
+        self.stats["bridge_links"] += made
+        print(f"bridges: asked about {sum(len(v) for v in group.values())} close cross-topic pairs, {made} link{'s' if made != 1 else ''} written")
+
+    def _link_plan(self, plan, fresh, mark=True):
         # Several new items per call: fewer calls, and the reply budget scales with the number of pairs.
         for b in range(0, len(plan), 3):
             if not self.reserve_ok(4):
@@ -863,8 +890,9 @@ class Engine:
             except ValueError:
                 continue
             for it, _ in batch:
-                it["linked"] = iso()
-                self.c.touch(it["id"])
+                if mark:
+                    it["linked"] = iso()
+                    self.c.touch(it["id"])
             made = set()
             def unlink(a, b):
                 gone = False
@@ -1700,6 +1728,7 @@ class Engine:
                           min_yield=self.planner.yield_per_call("read") if self.mode == "light" else None)
             with self.spend("relink"):
                 self._stage("relink", self.relink)
+                self._stage("bridge", self.bridge)
             with self.spend("deepen"):
                 self._stage("deepen", self.deepen)
             self._stage("authority", self.authority)

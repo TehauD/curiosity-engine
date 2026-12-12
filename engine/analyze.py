@@ -201,6 +201,49 @@ def similarity(corpus, ids, V):
     return {"pairs": bins, "links": lbins, "topic_affinity": aff}
 
 
+def across(corpus, ids, V, per_pair=8, per_item=4, floor=0.25):
+    """Cross-topic exploration: for each pair of topics, the discoveries that read most alike across the divide
+    (whether or not a link was written), and for each discovery, its closest match in each other topic."""
+    pairs, best = {}, {}
+    if len(ids) < 2:
+        return {"pairs": pairs, "items": best}
+    topic = [corpus.items[i]["topic"] for i in ids]
+    linked = {(it["id"], l["id"]) for it in corpus.items.values() for l in it.get("links", [])}
+    S = V @ V.T
+    by = defaultdict(list)
+    for j, t in enumerate(topic):
+        by[t].append(j)
+    tops = sorted(by)
+    for x, a in enumerate(tops):
+        for b in tops[x + 1:]:
+            A, B = np.array(by[a]), np.array(by[b])
+            sub = S[np.ix_(A, B)]
+            flat = np.argsort(-sub, axis=None)[: per_pair * 3]
+            out, used = [], Counter()
+            for f in flat:
+                r, c = divmod(int(f), sub.shape[1])
+                s = float(sub[r, c])
+                ia, ib = ids[A[r]], ids[B[c]]
+                if s < floor or used[ia] >= 2 or used[ib] >= 2:  # keep the list varied: no discovery more than twice
+                    continue
+                used[ia] += 1
+                used[ib] += 1
+                out.append([ia, ib, round(s, 3), (ia, ib) in linked or (ib, ia) in linked])
+                if len(out) >= per_pair:
+                    break
+            pairs[f"{a}|{b}"] = out
+    for j, i in enumerate(ids):
+        row = []
+        for t in tops:
+            if t == topic[j]:
+                continue
+            k = max(by[t], key=lambda k: S[j, k])
+            if S[j, k] >= floor:
+                row.append([ids[k], round(float(S[j, k]), 3)])
+        best[i] = sorted(row, key=lambda r: -r[1])[:per_item]
+    return {"pairs": pairs, "items": best}
+
+
 def outliers(ids, V, nb, k=12):
     """Discoveries furthest from everything else: candidates for genuinely new territory."""
     if len(ids) < 4:
@@ -219,6 +262,7 @@ def analyse(corpus, model, path):
         "neighbours": nb, "clusters": cl, "item_cluster": item_cluster,
         "graph": graph_metrics(corpus), "similarity": similarity(corpus, ids, V) if ids else {},
         "outliers": outliers(ids, V, nb),
+        "across": across(corpus, ids, V),
     }
     write_json(path, out)
     return out

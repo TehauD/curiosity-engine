@@ -1,5 +1,15 @@
 /* Topics page: select a topic or a tie to see what bridges them. Works by mouse, touch and keyboard. */
 (() => {
+  const pick = document.querySelector(".bpick");
+  pick?.addEventListener("submit", ev => {
+    ev.preventDefault();
+    const order = pick.dataset.order.split(" "), a = pick.querySelector("#bpa").value, b = pick.querySelector("#bpb").value;
+    if (a === b) { pick.querySelector("#bpb").focus(); return; }
+    const [x, y] = [a, b].sort((p, q) => order.indexOf(p) - order.indexOf(q));
+    location.href = `/topics/${x}/${y}/`;
+  });
+})();
+(() => {
   const src = document.getElementById("tgdata"), panel = document.querySelector(".tgpanel"), svg = document.querySelector("svg.tg");
   if (!src || !panel || !svg) return;
   const D = JSON.parse(src.textContent), T = D.topics, Es = D.edges;
@@ -24,7 +34,7 @@
       ${mine.length ? `<div class="kicker" style="margin-top:.8rem">Strongest ties</div>` + mine.map((e, i) => { const o = e.a === t ? e.b : e.a;
         return `<div class="tie"><button class="linkish" data-e="${Es.indexOf(e)}">${esc(T[o].name)}</button> <span class="muted small">${e.nc} concept${e.nc === 1 ? "" : "s"} · ${e.nl} link${e.nl === 1 ? "" : "s"}</span>
           <div class="small muted">${e.concepts.slice(0, 3).map(c => esc(c[0])).join(" · ")}</div></div>`; }).join("") : `<p class="muted small">No ties to other topics yet.</p>`}
-      <p><a href="${T[t].url}">Open ${esc(T[t].name)} →</a></p>`;
+      <p><a href="${T[t].url}">Open ${esc(T[t].name)} →</a> <span class="muted small">· its bridges to every other topic are listed there</span></p>`;
     panel.querySelectorAll("[data-e]").forEach(b => b.addEventListener("click", () => showEdge(+b.dataset.e)));
   }
   function showEdge(i) {
@@ -32,7 +42,8 @@
     focus(null, i);
     panel.innerHTML = `<div class="kicker">Tie</div><p>${chip(e.a)} ↔ ${chip(e.b)}</p>
       <div class="kicker" style="margin-top:.6rem">Bridging concepts · ${e.nc}</div>${concepts(e)}
-      ${e.nl ? `<div class="kicker" style="margin-top:.6rem">Written links · ${e.nl}</div>${links(e)}` : `<p class="muted small">No written links between them yet; the tie is shared concepts only.</p>`}`;
+      ${e.nl ? `<div class="kicker" style="margin-top:.6rem">Written links · ${e.nl}</div>${links(e)}` : `<p class="muted small">No written links between them yet; the tie is shared concepts only.</p>`}
+      <p><a class="btn sm" href="${e.url}">Explore this bridge →</a></p>`;
   }
   nodes.forEach(n => {
     n.addEventListener("click", () => showTopic(n.dataset.t));

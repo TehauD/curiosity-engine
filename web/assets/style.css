@@ -873,3 +873,21 @@ svg.tg .tn text.short { display: none; }
 .judge.split { color: var(--t9); cursor: help; }
 .lsrc { margin: .15rem 0 0; color: var(--ink-3); }
 .lsrc .psrc { font-weight: 600; }
+
+/* cross-topic bridges */
+.bh { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; font-size: 1.6rem; }
+.bh .chip { font-size: 1.05rem; padding: .3rem .8rem; }
+.bh > span { color: var(--ink-3); }
+.bpairs { display: grid; gap: .6rem; }
+.bpair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: .4rem 1rem; align-items: start; padding: .7rem .8rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.bpair > .note { grid-column: 1 / -1; margin: 0; }
+.bpair p { margin: .2rem 0 0; }
+.bmid { display: flex; flex-direction: column; align-items: center; gap: .3rem; padding-top: .15rem; }
+.bpairs.across .bpair { grid-template-columns: minmax(0, 1fr) auto; }
+.bconcepts li { padding: .2rem 0; }
+.bpick { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .4rem 0 .2rem; }
+.bpick select { padding: .35rem .5rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; font-size: .9rem; }
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+@media (max-width: 640px) { .bpair { grid-template-columns: 1fr; } .bmid { flex-direction: row; justify-content: flex-start; } }
+ul.bpairs, ul.bconcepts, ul.bleaps, ul.bqs { list-style: none; padding-left: 0; margin-left: 0; }
+.bleaps li, .bqs li { padding: .3rem 0; }

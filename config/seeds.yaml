@@ -273,6 +273,7 @@ modes:
 linking:
   min_similarity: 0.30           # cosine similarity needed to consider a connection
   max_links_per_item: 4
+  bridge_pairs_per_run: 6        # close cross-topic pairs with no link yet, put to the linking model each run (each pair once)
   question_match: 0.35           # similarity for an item to count as evidence for a question
 
 reflection:

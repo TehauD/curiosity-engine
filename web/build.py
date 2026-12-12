@@ -1589,6 +1589,13 @@ class Site:
         if nbrows:
             sec.append(("neighbours", "Semantic neighbours", f'<p class="note">The closest discoveries by meaning (cosine similarity of text embeddings), whether or not a relationship was written down.</p>'
                                                             f'<div class="tw"><table class="sortable"><thead><tr><th data-sort="text">Discovery</th><th>Topic</th><th class="n" data-sort="num">Similarity</th><th></th></tr></thead><tbody>{nbrows}</tbody></table></div>'))
+        acr = [(self.items[o], sc) for o, sc in ((self.A.get("across") or {}).get("items") or {}).get(it["id"], []) if o in self.items]
+        if acr:
+            rows_ = "".join(f'<li class="bpair"><div><a href="{self.url(o)}">{E(o["title"])}</a> {self.chip(o["topic"])}'
+                            f'<p class="small muted">{E(clip(o.get("summary", ""), 150))}</p></div><div class="bmid"><span class="xs muted nowrap" title="Cosine similarity of the two embeddings">'
+                            f'<span class="simbar"><i style="width:{max(0, min(1, sc)) * 100:.0f}%"></i></span>{sc:.2f}</span>'
+                            f'<a class="small" href="{self.pair_url(it["topic"], o["topic"])}">the bridge →</a></div></li>' for o, sc in acr)
+            sec.append(("across", "Across the map", f'<p class="note">The closest discovery in each other territory, by meaning. A place to look for a connection, not a claim that one exists.</p><ul class="plain bpairs across">{rows_}</ul>'))
         if it.get("questions"):
             sec.append(("raises", "Open questions it raises", f'<ul class="plain">{li(it["questions"])}</ul>'))
         if chasing:
@@ -1767,7 +1774,7 @@ class Site:
             v["concepts"].sort(key=lambda x: (-x[1], x[0]))
             w = 3 * len(v["links"]) + len(v["concepts"])
             if w:
-                edges.append({"a": a, "b": b, "w": w, "nl": len(v["links"]), "nc": len(v["concepts"]),
+                edges.append({"a": a, "b": b, "w": w, "url": self.pair_url(a, b), "nl": len(v["links"]), "nc": len(v["concepts"]),
                               "links": v["links"][:6], "concepts": v["concepts"][:10]})
         edges.sort(key=lambda e: -e["w"])
         return edges
@@ -1815,14 +1822,100 @@ class Site:
                                                "meaning": mats[t]["meaning"], "key": mats[t]["key"], "cross": mats[t]["cross"], "q": mats[t]["questions"],
                                                "c": self.tvar(t)} for t in tids}}
         rows = "".join(f'<tr><td>{self.chip(e["a"])} ↔ {self.chip(e["b"])}</td><td class="n">{e["nc"]}</td><td class="n">{e["nl"]}</td>'
-                       f'<td>{" · ".join(f"<a href=\"{c[2]}\">{E(c[0])}</a>" for c in e["concepts"][:4]) or "<span class=muted>—</span>"}</td></tr>' for e in edges[:15])
+                       f'<td>{" · ".join(f"<a href=\"{c[2]}\">{E(c[0])}</a>" for c in e["concepts"][:4]) or "<span class=muted>—</span>"}</td><td><a href="{e['url']}">Explore →</a></td></tr>' for e in edges[:15])
         table = (f'<details class="tgtable"><summary class="small muted">Strongest ties as a table</summary><div class="tw"><table><thead><tr><th>Topics</th>'
-                 f'<th class="n">Shared concepts</th><th class="n">Written links</th><th>Bridging concepts</th></tr></thead><tbody>{rows}</tbody></table></div></details>')
+                 f'<th class="n">Shared concepts</th><th class="n">Written links</th><th>Bridging concepts</th><th></th></tr></thead><tbody>{rows}</tbody></table></div></details>')
         return "".join(svg), data, table
+
+    # ── cross-topic exploration ────────────────────────────────
+    def pair_url(self, a, b):
+        tids = [t["id"] for t in self.topics]
+        a, b = sorted((a, b), key=lambda t: tids.index(t) if t in tids else 99)
+        return f"/topics/{a}/{b}/"
+
+    def bridges(self, edges):
+        """Everything that joins each pair of topics, from every source the site has."""
+        tids = [t["id"] for t in self.topics]
+        E_ = {(e["a"], e["b"]): e for e in edges}
+        cross = (self.A.get("across") or {}).get("pairs") or {}
+        aff = (self.A.get("similarity") or {}).get("topic_affinity") or {}
+        leaps = self.leaps.get("leaps") or []
+        out = {}
+        for i, a in enumerate(tids):
+            for b in tids[i + 1:]:
+                e = E_.get((a, b)) or {"links": [], "concepts": [], "nl": 0, "nc": 0, "w": 0}
+                cp = cross.get(f"{a}|{b}") or [[y, x, sc, lk] for x, y, sc, lk in cross.get(f"{b}|{a}") or []]
+                cp = [[x, y, sc, lk] for x, y, sc, lk in cp if x in self.items and y in self.items]
+                lp = [l for l in leaps if set(l.get("topics") or []) == {a, b} and all(k in self.items for k in l["items"])]
+                qs = [q for q in self.questions if q.get("status") in ("open", "answered", "explored")
+                      and {a, b} <= {self.items[k]["topic"] for k in q.get("evidence", []) if k in self.items}]
+                out[(a, b)] = {"a": a, "b": b, "edge": e, "close": cp, "leaps": lp, "questions": qs,
+                               "affinity": (aff.get(a) or {}).get(b), "unlinked": sum(1 for x in cp if not x[3])}
+        return out
+
+    def bridge_pages(self, mats, br):
+        for (a, b), d in br.items():
+            e = d["edge"]
+            ta, tb = self.tmap[a], self.tmap[b]
+            title = f'{ta["name"]} ↔ {tb["name"]}'
+            per = {t: Counter(c for it in self.items.values() if it["topic"] == t for c in it.get("concepts", [])) for t in (a, b)}
+            concepts = "".join(f'<li><a class="tag" href="{c[2]}">{E(c[0])}</a> <span class="muted small">{per[a][c[0]]} in {E(ta["name"])} · {per[b][c[0]]} in {E(tb["name"])}</span></li>'
+                               for c in e["concepts"]) or '<li class="muted">No concept is shared yet.</li>'
+            def pair_row(x, y, sc=None, rel=None, note=""):
+                ox, oy = self.items[x], self.items[y]
+                side = lambda o: f'<div><a href="{self.url(o)}">{E(o["title"])}</a> {self.chip(o["topic"])}<p class="small muted">{E(clip(o.get("summary", ""), 160))}</p></div>'
+                mid = (self.rel_mark(rel) if rel else "") + (f'<span class="xs muted nowrap" title="Cosine similarity of the two embeddings"><span class="simbar"><i style="width:{max(0, min(1, sc)) * 100:.0f}%"></i></span>{sc:.2f}</span>' if sc is not None else "")
+                return f'<li class="bpair">{side(ox)}<div class="bmid">{mid}</div>{side(oy)}{f"<p class=note>{E(note)}</p>" if note else ""}</li>'
+            written = []
+            for it in self.items.values():
+                if it["topic"] not in (a, b):
+                    continue
+                for l in it.get("links", []):
+                    o = self.items.get(l["id"])
+                    if o and not l.get("back") and {it["topic"], o["topic"]} == {a, b}:
+                        written.append(pair_row(it["id"], o["id"], l.get("score"), l["relation"], l.get("note", "")))
+            unl = [x for x in d["close"] if not x[3]]
+            close = "".join(pair_row(x, y, sc) for x, y, sc, _ in unl)
+            leaps = "".join(f'<li><a href="/uncharted/#{E(l["id"])}"><b>{E(l["a"])}</b> × <b>{E(l["c"])}</b></a><p class="small">{E(l["hypothesis"])}</p></li>' for l in d["leaps"])
+            qs = "".join(f'<li><a href="/questions/#{q["id"]}">{E(q["text"])}</a> <span class="muted small">{E(q["status"])}</span></li>' for q in d["questions"])
+            aff = d["affinity"]
+            n_w = len(written)
+            lead = (f'{n_w} written link{"s" if n_w != 1 else ""}, {e["nc"]} shared concept{"s" if e["nc"] != 1 else ""}, '
+                    f'{len(unl)} close pair{"s" if len(unl) != 1 else ""} with no link written yet, {len(d["leaps"])} uncharted leap{"s" if len(d["leaps"]) != 1 else ""} '
+                    f'and {len(d["questions"])} question{"s" if len(d["questions"]) != 1 else ""} drawing on both.')
+            if not (n_w or e["nc"] or unl or d["leaps"]):
+                lead += " Nothing joins these two yet. With " + ", ".join(f'{mats[t]["n"]} discoveries in {E(self.tmap[t]["name"])}' for t in (a, b)) + ", that may simply be too early."
+            sim = (f'<span><b>{aff:.2f}</b> similarity of the two topics as a whole</span>' if isinstance(aff, (int, float)) else "")
+            others = "".join(f'<a class="chip" style="--c:{self.tvar(t["id"])}" href="{self.pair_url(a, t["id"])}">{E(t["name"])}</a>' for t in self.topics if t["id"] not in (a, b))
+            body = f"""<div class="pagehead"><div class="crumbs"><a href="/topics/">Topics</a> / Bridge</div>
+<h1 class="bh">{self.chip(a)}<span aria-hidden="true">↔</span>{self.chip(b)}</h1>
+<p class="lede">What joins {E(ta['name'])} and {E(tb['name'])}: {lead}</p>
+<div class="stats"><span>{self.maturity_html(mats[a])} {E(ta['name'])}</span><span>{self.maturity_html(mats[b])} {E(tb['name'])}</span>{sim}</div></div>
+<div class="cols2"><section><h2>Bridging concepts</h2><p class="note">Concepts tagged in discoveries on both sides.</p><ul class="plain bconcepts">{concepts}</ul></section>
+<section><h2>Questions drawing on both</h2><p class="note">Open or settled questions with evidence from each side.</p><ul class="plain bqs">{qs or '<li class="muted">None yet.</li>'}</ul>
+<h2>Uncharted leaps</h2><p class="note">Ideas that join the two which almost nobody has published on.</p><ul class="plain bleaps">{leaps or '<li class="muted">None proposed between these two yet.</li>'}</ul></section></div>
+<section class="block"><h2>Written links</h2><p class="note">Relationships the engine found and described between a discovery on each side.</p><ul class="plain bpairs">{"".join(written) or '<li class="muted">None yet.</li>'}</ul></section>
+<section class="block"><h2>Close, but not yet linked</h2><p class="note">Discoveries on either side that read most alike (cosine similarity of their embeddings), where no link has been written. Similarity of wording and subject, not a claim that one bears on the other: a place to look.</p>
+<ul class="plain bpairs">{close or '<li class="muted">No close pairs above 0.25 similarity.</li>'}</ul></section>
+<section class="block"><h2>Other bridges</h2><p class="note">{E(ta['name'])} with:</p><p class="chips">{others}</p></section>"""
+            self.page(f"topics/{a}/{b}/index.html", title, body, desc=f"What joins {ta['name']} and {tb['name']}.", active="/topics/")
 
     def topic_pages(self):
         rows = ""
         mats = {t["id"]: self.maturity(t["id"]) for t in self.topics}
+        br = self.bridges(self.topic_relations())
+        self.bridge_pages(mats, br)
+        def bridge_rows(tid):
+            rows_ = []
+            for (a, b), d in br.items():
+                if tid not in (a, b):
+                    continue
+                o = b if a == tid else a
+                e = d["edge"]
+                score = 3 * e["nl"] + e["nc"] + d["unlinked"] + 2 * len(d["leaps"])
+                rows_.append((score, f'<tr><td>{self.chip(o)}</td><td class="n">{e["nl"]}</td><td class="n">{e["nc"]}</td><td class="n">{d["unlinked"]}</td>'
+                                     f'<td class="n">{len(d["leaps"])}</td><td><a href="{self.pair_url(tid, o)}">Explore →</a></td></tr>'))
+            return "".join(r for _, r in sorted(rows_, key=lambda r: -r[0]))
         weeks = sorted({week(it["date"]) for it in self.items.values()})
         arms = (self.bandit.get("arms") or {}).values()
         for t in self.topics:
@@ -1845,7 +1938,6 @@ class Site:
                     o = self.items.get(l["id"])
                     if o:
                         cross[o["topic"]] += 1
-            ctab = "".join(f'<tr><td>{self.chip(k)}</td><td class="n">{v}</td></tr>' for k, v in cross.most_common())
             top_conn = sorted(its, key=lambda it: -len(it.get("links", [])))[:8]
             tarms = sorted((a for a in arms if a.get("topic") == t["id"]), key=lambda a: -(a.get("value") or 0))
             arm_rows = "".join(f'<tr><td>{E(a["query"])}{" <span class=badge>learned</span>" if a.get("origin") == "learned" else ""}</td><td class="n">{a["pulls"]}</td>'
@@ -1861,8 +1953,9 @@ class Site:
 <section><h2>Evidence strength</h2><div class="chart" id="tev"></div></section>
 <section><h2>Top concepts</h2><div class="chart" id="tcc"></div></section>
 <section><h2>Sources</h2><div class="chart" id="tsrc"></div></section></div>
-<div class="cols2"><section><h2>Connections to other topics</h2><p class="note">Where this topic's links lead.</p><div class="tw"><table><thead><tr><th>Topic</th><th class="n">Links</th></tr></thead><tbody>{ctab or '<tr><td colspan=2 class=muted>None yet</td></tr>'}</tbody></table></div></section>
-<section><h2>Themes</h2><p class="note">Clusters of meaning that include this topic.</p><ul class="rows">{"".join(f'<li><span class="grow"><a href="/clusters/{c["id"]}/">{E(c["label"])}</a></span><span class="side">{c["topics"][t["id"]]} of {c["size"]}</span></li>' for c in tclusters) or '<li class=muted>Themes appear once the corpus is large enough.</li>'}</ul></section></div>
+<section class="block"><h2>Bridges to other topics</h2><p class="note">What joins this topic to each of the others: links the engine wrote, concepts both share, discoveries that read alike but have no link yet, and uncharted leaps. Strongest first.</p>
+<div class="tw"><table><thead><tr><th>Topic</th><th class="n">Written links</th><th class="n">Shared concepts</th><th class="n">Close, unlinked</th><th class="n">Leaps</th><th></th></tr></thead><tbody>{bridge_rows(t["id"])}</tbody></table></div></section>
+<section class="block"><h2>Themes</h2><p class="note">Clusters of meaning that include this topic.</p><ul class="rows">{"".join(f'<li><span class="grow"><a href="/clusters/{c["id"]}/">{E(c["label"])}</a></span><span class="side">{c["topics"][t["id"]]} of {c["size"]}</span></li>' for c in tclusters) or '<li class=muted>Themes appear once the corpus is large enough.</li>'}</ul></section>
 <section class="block"><h2>How the engine searches here</h2><p class="note">Each query is a bandit arm; value is the average worth of what it found (0–1).</p>
 <div class="tw"><table class="sortable"><thead><tr><th data-sort="text">Query</th><th class="n" data-sort="num">Searches</th><th class="n" data-sort="num">Value</th><th>Status</th></tr></thead><tbody>{arm_rows or '<tr><td colspan=4 class=muted>No searches yet</td></tr>'}</tbody></table></div></section>
 <section class="block"><h2>Most connected</h2><div class="cards grid">{"".join(self.card(it, False) for it in top_conn)}</div>
@@ -1873,10 +1966,14 @@ class Site:
         top = sorted(self.concepts.items(), key=lambda kv: -len(kv[1]))
         cloud = " ".join(f'<a class="tag" href="/concepts/{slug(c)}/">{E(c)}<b>{len(v)}</b></a>' for c, v in top if len(v) >= 2)
         svg, gdata, gtable = self.topic_graph(mats)
+        opts = lambda pick: "".join(f'<option value="{E(t["id"])}"{" selected" if k == pick else ""}>{E(t["name"])}</option>' for k, t in enumerate(self.topics))
         legend = "".join(f'<span>{self.maturity_html({"key": k, "label": l, "meaning": mn})}</span>' for k, l, mn in self.MATURITY if k != "seed")
         self.page("topics/index.html", "Topics", f'<div class="pagehead"><div class="kicker">Territories</div><h1>Topics</h1>'
                   f'<p class="lede">The territories the engine explores and how they connect. Each line is a tie between two topics: concepts '
                   f'their discoveries share, and links the engine wrote between them. Select a topic or a line to see what bridges them.</p></div>'
+                  f'<form class="toolbar bpick" data-order="{E(" ".join(t["id"] for t in self.topics))}"><label class="small muted" for="bpa">Compare</label>'
+                  f'<select id="bpa">{opts(0)}</select><label class="small muted" for="bpb">with</label><select id="bpb">{opts(1)}</select>'
+                  f'<button class="btn sm" type="submit">See the bridge →</button></form>'
                   f'<section class="tgwrap"><div class="tgfig">{svg}<div class="tglegend">{legend}<span class="small muted">Circle size = discoveries · thicker line = stronger tie · solid line = written links</span></div></div>'
                   f'<aside class="tgpanel panel pad" aria-live="polite"><div class="kicker">Explore</div><p class="muted">Select a topic or a line. '
                   f'The strongest tie right now is <b>{E(self.tmap[gdata["edges"][0]["a"]]["name"]) if gdata["edges"] else "—"}</b>'
@@ -2679,6 +2776,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <li><b>Thesis tests.</b> One pillar at a time is put under test: a question whose answer could count against it, with searches aimed at null results, failed replications and rival explanations, searched every run until it has been weighed in a revision or goes quiet. New evidence from a test triggers a revision. Each candidate is judged twice, blind: by the reading model and by a model from a different maker (config/seeds.yaml, models.second); a pair either accepts counts, and where they differ both verdicts are kept, shown on the Thesis page and passed to the revision.</li>
 <li><b>Number check.</b> Every number in a discovery's key claims, findings and summary is looked for in the text the engine read (full text, abstract or page), allowing for rounding, percent/fraction forms and numbers written as words. Numbers not found are marked ⚠ on the discovery's page. A mark means "not in what the engine read", not "wrong": tables and unread sections can hold it. No model is involved.</li>
 <li><b>Evidence class.</b> Each discovery's provenance card places it as Established (strong evidence, published in a peer-reviewed venue), Supported (moderate or strong), Preliminary, Hypothesis (theory, not yet tested here) or Opinion, from its evidence grade and OpenAlex publication record; a retraction overrides everything.</li>
+<li><b>Bridges between topics.</b> Each pair of topics has a page joining what the engine has: written links, shared concepts, uncharted leaps, questions with evidence from both, and the discoveries on either side that read most alike (cosine similarity of embeddings, at least 0.25) with no link written. Every discovery lists its closest match in each other topic. Because ordinary linking only shows the model a discovery's nearest neighbours, which are nearly always in its own topic, each run also puts the {E(str((self.params.get('linking') or {}).get('bridge_pairs_per_run', 6)))} closest unlinked cross-topic pairs to the linking model, each pair once.</li>
 <li><b>Topic maturity.</b> Frontier: under five discoveries, first one under three weeks ago. Sparse: under five after that. Growing: under fifteen, or no links to other topics. Established: the rest. Ties between topics on the Topics page count shared concepts plus three per written cross-topic link.</li>
 <li><b>Human ingenuity.</b> The <a href="/ingenuity/">Ingenuity</a> page sorts discoveries into ten capabilities (config/ingenuity.json). Each capability's description is embedded once; every discovery in the ancient-cultures domain goes to its nearest capability by cosine similarity, and a discovery from another domain only if its similarity reaches the median of the ancient ones. The landmarks on that page are a hand-checked list, each with a primary study (DOI checked against Crossref) where one exists; no model writes them.</li>
 <li><b>Balance.</b> Domains whose share of the library trails their share of the search read first, and the one furthest behind may read its best candidate even when it falls one point short of the triage bar.</li>

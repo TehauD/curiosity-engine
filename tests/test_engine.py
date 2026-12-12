@@ -15,7 +15,7 @@ import yaml
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from engine import claims, health, thesis as TH  # noqa: E402
+from engine import analyze, claims, health, thesis as TH  # noqa: E402
 from engine.nim import NIM, BudgetExhausted  # noqa: E402
 from engine.run import Engine  # noqa: E402
 
@@ -181,6 +181,22 @@ def test_ingenuity_landmarks_cite_checked_primary_sources():
         assert m["source"]["doi"].startswith("10.") and m["source"]["cite"] and m["url"].startswith("https://")
 
 
+# ── cross-topic exploration ────────────────────────────────────
+def test_across_finds_close_pairs_between_topics_and_flags_written_links():
+    import numpy as np
+    V = np.array([[1, 0, 0], [0.9, 0.1, 0], [0, 1, 0], [0.95, 0, 0.05], [0, 0.2, 1]], dtype=np.float32)
+    V /= np.linalg.norm(V, axis=1, keepdims=True)
+    ids = ["a1", "a2", "a3", "b1", "b2"]
+    items = {i: {"id": i, "topic": i[0], "links": []} for i in ids}
+    items["a1"]["links"] = [{"id": "b1", "relation": "supports"}]
+    out = analyze.across(SimpleNamespace(items=items), ids, V)
+    top = out["pairs"]["a|b"][0]
+    assert top[:2] == ["a1", "b1"] and top[3] is True          # the closest pair, already linked
+    assert any(not lk for *_, lk in out["pairs"]["a|b"])        # and close pairs with no link yet
+    assert out["items"]["a3"] == [] or out["items"]["a3"][0][0] in ("b1", "b2")
+    assert out["items"]["b1"][0][0] == "a1"                     # its closest discovery in the other topic
+
+
 # ── end to end, offline ────────────────────────────────────────
 def test_mock_run_and_full_build(tmp_path):
     """A full engine cycle against a copy of the real data with the mock model, then the whole site."""
@@ -209,6 +225,11 @@ def test_mock_run_and_full_build(tmp_path):
     assert sum(1 for it in items if it.get("claim_check")) >= 20, "the claim check backfill did not run"
     topics = (site / "topics" / "index.html").read_text()
     assert 'id="tgdata"' in topics and 'class="mat ' in topics
+    st = json.loads((data / "state.json").read_text())
+    assert st.get("bridges_asked"), "the bridge step asked about no cross-topic pairs"
+    assert (site / "topics" / "sound" / "ancient" / "index.html").exists()
+    assert "Bridges to other topics" in (site / "topics" / "ancient" / "index.html").read_text()
+    assert any('id="across"' in (d / "index.html").read_text() for d in list((site / "d").iterdir())[:20])
     page = next((site / "d").iterdir()) / "index.html"
     assert 'class="provcard"' in page.read_text() and "check the originals" in page.read_text()
     mind = json.loads((site / "mind.json").read_text())

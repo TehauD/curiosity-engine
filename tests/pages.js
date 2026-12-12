@@ -71,6 +71,16 @@ const fail = m => { fails.push(m); console.log("FAIL", m); };
     if (!(await p.locator(".tgpanel .tag, .tgpanel li").count())) fail("topics: selecting a tie shows no bridges");
     if ((await p.locator(".tcard .mat").count()) !== tn) fail("topics: a territory has no maturity label");
 
+    // Comparing two territories leads to the page of what joins them.
+    await p.goto(base + "/topics/");
+    const ids = await p.$$eval("#bpa option", o => o.map(x => x.value));
+    await p.selectOption("#bpa", ids[ids.length - 1]);
+    await p.selectOption("#bpb", ids[0]);
+    await Promise.all([p.waitForNavigation(), p.click(".bpick button")]);
+    if (!p.url().endsWith(`/topics/${ids[0]}/${ids[ids.length - 1]}/`)) fail(`topics: the comparison went to ${p.url()}`);
+    for (const h of ["Bridging concepts", "Written links", "Close, but not yet linked"])
+      if (!(await p.locator(`h2:text-is("${h}")`).count())) fail(`bridge page: no "${h}" section`);
+
     // A discovery's page leads with its provenance.
     await p.goto(base + "/library/");
     const href = await p.locator('a[href^="/d/"]').first().getAttribute("href");
