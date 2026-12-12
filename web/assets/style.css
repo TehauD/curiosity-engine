@@ -50,12 +50,16 @@
   --serif: "Iowan Old Style", "Charter", "Source Serif 4", Georgia, "Times New Roman", serif;
   --mono: ui-monospace, "JetBrains Mono", "SF Mono", "Cascadia Code", Menlo, monospace;
   --read: var(--sans);
-  --fs: 16px; --measure: 46rem; --wide: 76rem; --gap: 1rem; --radius: 12px;
+  /* Fluid scale: the root size grows with the viewport (16px on phones and laptops, up to 20px on very large screens),
+     and every rem-based size, container width included, grows with it. The text-size setting multiplies it. */
+  --fs-k: 1; --fs: calc(var(--fs-k) * clamp(16px, 11.5px + 0.33vw, 20px));
+  --measure: 43rem; --wide: 80rem; --gap: clamp(.8rem, .5rem + .6vw, 1.3rem); --radius: 12px;
+  --pad-x: clamp(1rem, 4vw, 3rem);
 }
-:root[data-size="s"] { --fs: 14.5px; }
-:root[data-size="l"] { --fs: 17.5px; }
-:root[data-size="xl"] { --fs: 19px; }
-:root[data-width="wide"] { --measure: 58rem; --wide: 92rem; }
+:root[data-size="s"] { --fs-k: .9; }
+:root[data-size="l"] { --fs-k: 1.1; }
+:root[data-size="xl"] { --fs-k: 1.2; }
+:root[data-width="wide"] { --measure: 50rem; --wide: 104rem; }
 :root[data-font="serif"] { --read: var(--serif); }
 :root[data-density="compact"] { --gap: .65rem; }
 
@@ -69,8 +73,10 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .mono { font-family: var(--mono); }
 .num { font-variant-numeric: tabular-nums; }
 h1, h2, h3, h4 { font-weight: 650; letter-spacing: -.02em; line-height: 1.18; color: var(--ink); }
-h1 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); margin: .3em 0 .4em; letter-spacing: -.03em; }
-h2 { font-size: 1.28rem; margin: 2.2em 0 .6em; }
+h1 { font-size: clamp(1.9rem, 1.15rem + 2.3vw, 3.4rem); margin: .3em 0 .4em; letter-spacing: -.03em; line-height: 1.08; max-width: 24ch; }
+h2 { font-size: clamp(1.22rem, 1.05rem + .45vw, 1.5rem); margin: 2.2em 0 .6em; }
+h1, h2, h3, h4 { text-wrap: balance; }
+p, li, dd, blockquote { text-wrap: pretty; }
 h3 { font-size: 1.05rem; margin: .4em 0; }
 h3 a, h2 a { color: inherit; }
 p { margin: .6em 0; }
@@ -83,7 +89,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
 .nowrap { white-space: nowrap; }
 .kicker { font: 600 .72rem var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--ink-3); margin: 0 0 .2rem; }
 .kicker.accent { color: var(--accent); }
-.lede { font-size: 1.12rem; color: var(--ink-2); max-width: var(--measure); }
+.lede { font-size: clamp(1.06rem, .98rem + .25vw, 1.22rem); color: var(--ink-2); max-width: var(--measure); }
 .prose { font-family: var(--read); max-width: var(--measure); }
 .prose p, .prose li { font-size: 1.04rem; line-height: 1.7; color: var(--ink); }
 .prose h2 { font-family: var(--sans); }
@@ -91,7 +97,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
 /* ── header ──────────────────────────────────────────────── */
 .top { position: sticky; top: 0; z-index: 40; background: var(--glass); backdrop-filter: saturate(160%) blur(14px); -webkit-backdrop-filter: saturate(160%) blur(14px);
   border-bottom: 1px solid var(--line); }
-.top .in { display: flex; align-items: center; gap: .4rem 1.4rem; max-width: var(--wide); margin: 0 auto; padding: .6rem clamp(.9rem, 3vw, 1.6rem); }
+.top .in { display: flex; align-items: center; gap: .4rem 1.4rem; max-width: calc(var(--wide) + 2 * var(--pad-x)); margin: 0 auto; padding: .6rem var(--pad-x); }
 .brand { display: flex; align-items: center; gap: .55rem; font-weight: 700; font-size: 1.05rem; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; }
 .brand:hover { text-decoration: none; }
 .brand .mark { width: 1.35rem; height: 1.35rem; flex: none; }
@@ -127,7 +133,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
   .search-btn .lbl, .search-btn kbd { display: none; }
 }
 
-main { padding: 1.6rem clamp(.9rem, 3vw, 1.6rem) 5rem; }
+main { padding: clamp(1.2rem, .8rem + 1.5vw, 2.6rem) var(--pad-x) 5rem; }
 .wrap { max-width: var(--measure); margin: 0 auto; }
 .wide { max-width: var(--wide); margin: 0 auto; }
 footer.site { border-top: 1px solid var(--line); color: var(--ink-3); font-size: .82rem; padding: 1.6rem 1rem 3rem; }
@@ -188,7 +194,7 @@ select { max-width: 100%; }
 
 /* ── cards & lists ───────────────────────────────────────── */
 .cards { display: grid; gap: var(--gap); margin: 1rem 0; }
-.cards.grid { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }
+.cards.grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
 .card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .95rem 1.1rem 1rem; box-shadow: var(--shadow);
   transition: border-color .15s, box-shadow .15s; }
 .card:hover { border-color: var(--line-2); box-shadow: var(--shadow-lg); }
@@ -994,3 +1000,38 @@ ul.ties li, ul.circles li { margin: .45rem 0; }
 .pill.new { display: inline-block; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: .05rem .4rem; border-radius: 99px; background: var(--accent-soft); color: var(--accent); vertical-align: middle; }
 .btn.follow[aria-pressed="true"] { color: var(--accent); }
 @media (max-width: 640px) { .netside { position: static; width: auto; max-height: none; box-shadow: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; } }
+
+/* ── fluid layout layer ──
+   Cards size their own type from their width (container queries); the Today page puts its story beside the day at a
+   glance on wide screens and stacks them on narrow ones. */
+.card { container-type: inline-size; }
+@container (min-width: 21rem) { .card h3 { font-size: 1.12rem; } .card p { font-size: .96rem; } }
+.dayhead { margin-bottom: .6rem; }
+.dayhead h1 { max-width: 28ch; }
+.dayhero { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1.2rem, 1rem + 2vw, 3.5rem); align-items: start; }
+.dayhero .prose p { font-size: clamp(1.02rem, .97rem + .2vw, 1.14rem); line-height: 1.72; }
+.dside { display: grid; gap: var(--gap); }
+.dside .panel { margin: 0; }
+.daysum .stats { font-size: .84rem; }
+.leadlist { margin: .4rem 0 0; padding-left: 1.2rem; display: grid; gap: .75rem; }
+.leadlist li::marker { color: var(--ink-3); font: 600 .8rem var(--mono); }
+.leadlist .t { font-weight: 600; color: var(--ink); line-height: 1.35; }
+.leadlist .small { margin-top: .2rem; line-height: 1.45; }
+.dayall { margin-top: 2.4rem; }
+@media (min-width: 64rem) {
+  .dayhero { grid-template-columns: minmax(0, var(--measure)) minmax(17rem, 1fr); }
+  .dside { position: sticky; top: 5.2rem; max-height: calc(100vh - 6rem); overflow: auto; overscroll-behavior: contain; }
+}
+@media (max-width: 40rem) {
+  /* One swipeable row of figures instead of a wall of them. */
+  .stats { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 1rem; font-size: .82rem; white-space: nowrap;
+    margin-inline: calc(-1 * var(--pad-x)); padding-inline: var(--pad-x); scroll-padding-inline: var(--pad-x); scroll-snap-type: x proximity;
+    mask-image: linear-gradient(90deg, transparent 0, #000 var(--pad-x), #000 calc(100% - 2rem), transparent); }
+  .stats::-webkit-scrollbar { display: none; }
+  .stats > * { scroll-snap-align: start; }
+  .nav a, .navmore > summary { font-size: .95rem; padding: .5rem .7rem; }
+}
+/* Running text never exceeds a comfortable measure, however wide the column around it. */
+.dossier .summary, .dossier > p, .dossier section > p, .dossier .prose, .dossier li, .split > article > section > p { max-width: var(--measure); }
+.ptabs { overflow-x: auto; scrollbar-width: none; }
+.ptabs button { white-space: nowrap; }

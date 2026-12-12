@@ -1328,14 +1328,24 @@ class Site:
         evs = " · ".join(f"{ev[s]} {s}" for s in reversed(STRENGTH) if ev.get(s))
         name = lambda t: E(self.tmap.get(t, {}).get("name", t))
         leg = "".join(f'<span><i style="--c:{self.tvar(t)}"></i>{name(t)} {n}</span>' for t, n in tops.most_common())
-        return (f'<div class="panel pad" style="margin:1rem 0"><div class="stats" style="margin:0"><span><b>{len(items)}</b> discoveries</span>'
+        return (f'<div class="panel pad daysum"><div class="kicker">The day at a glance</div><div class="stats" style="margin:0"><span><b>{len(items)}</b> discoveries</span>'
                 f'<span><b>{nl}</b> new connections</span><span><b>{len(tops)}</b> topics</span>{f"<span>evidence: {evs}</span>" if evs else ""}</div>'
                 f'<div class="mix" style="height:8px;margin:.7rem 0 .3rem">{bars}</div>'
                 f'<div class="legend">{leg}</div></div>')
 
     def digest_block(self, d):
+        """The day: headline across the top; the story and the engine's thought on the left; the day at a glance and
+        where to start on the right (stacked below on narrow screens); then every discovery."""
         items = [self.items[i] for i in d["items"] if i in self.items][::-1]
-        return self.digest_head(d) + self.day_summary(items) + f'<div class="cards grid">{"".join(self.card(it) for it in items)}</div>'
+        val = lambda it: (lambda v: (v.get("value") if isinstance(v, dict) else v) or 0)(self.values.get(it["id"]))
+        leads = sorted(items, key=lambda it: (-val(it), -(it.get("novelty") or 0)))[:5]
+        lead = "".join(f'<li><a class="t" href="{self.url(it)}">{E(it["title"])}</a><div class="small muted">{self.chip(it["topic"])} {E(clip(it.get("why_it_matters") or it.get("summary") or "", 140))}</div></li>'
+                       for it in leads)
+        side = (f'<aside class="dside">{self.day_summary(items)}'
+                + (f'<section class="panel pad"><div class="kicker">Start with</div><ol class="leadlist">{lead}</ol></section>' if lead else "") + "</aside>")
+        return (f'<header class="dayhead"><div class="kicker accent">{nice_date(d["date"])}</div><h1>{E(d.get("headline") or "The day in discovery")}</h1></header>'
+                f'<div class="dayhero"><div class="dmain"><div class="prose lede">{self.paras(d.get("narrative", ""))}</div>{self.voice(d.get("thought"))}</div>{side}</div>'
+                f'<h2 class="dayall">All {len(items)} discoveries</h2><div class="cards grid">{"".join(self.card(it) for it in items)}</div>')
 
     def today(self):
         if self.digests:
