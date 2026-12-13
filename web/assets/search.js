@@ -7,7 +7,11 @@
   const q = $("#q"), out = $("#results"), P = new URLSearchParams(location.search);
   q.value = P.get("q") || "";
   const parse = s => (s.toLowerCase().match(/-?"[^"]+"|\S+/g) || []).map(t => ({ neg: t.startsWith("-") && t.length > 1, t: t.replace(/^-/, "").replace(/"/g, "") })).filter(x => x.t);
-  const hl = (text, terms) => { let h = esc(text); terms.filter(x => !x.neg && x.t.length > 1).forEach(({ t }) => { h = h.replace(new RegExp(`(${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "ig"), "<mark>$1</mark>"); }); return h; };
+  const hl = (text, terms) => {
+    const ts = terms.filter(x => !x.neg && x.t.length > 1).map(({ t }) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    if (!ts.length) return esc(text);
+    return String(text ?? "").split(new RegExp(`(${ts.join("|")})`, "ig")).map((p, i) => i % 2 ? `<mark>${esc(p)}</mark>` : esc(p)).join("");
+  };
   function run() {
     const terms = parse(q.value), kind = $("#qt").value, tp = $("#qtp").value, ev = $("#qev").value;
     const p = new URLSearchParams(); if (q.value) p.set("q", q.value); history.replaceState(null, "", location.pathname + (p.toString() ? "?" + p : ""));

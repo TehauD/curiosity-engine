@@ -238,9 +238,9 @@
     return s + (x.k === "page" ? 1 : 0);
   }
   function hl(text, terms) {
-    let h = esc(text);
-    terms.forEach(t => { if (t.length > 1) h = h.replace(new RegExp(`(${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "ig"), "<mark>$1</mark>"); });
-    return h;
+    const ts = terms.filter(t => t.length > 1).map(t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    if (!ts.length) return esc(text);
+    return String(text ?? "").split(new RegExp(`(${ts.join("|")})`, "ig")).map((p, i) => i % 2 ? `<mark>${esc(p)}</mark>` : esc(p)).join("");
   }
   function searchIdx(q, n = 30) {
     const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -369,7 +369,7 @@
     // Settings page actions
     $("#prefsExport")?.addEventListener("click", () => download("discover-settings.json", JSON.stringify({ prefs, saved: saved() }, null, 2), "application/json"));
     $("#prefsImport")?.addEventListener("change", async e => {
-      try { const d = JSON.parse(await e.target.files[0].text()); if (d.prefs) { prefs = { ...DEFAULTS, ...d.prefs }; store(KEY, prefs); } if (d.saved) store(SAVED, d.saved); apply(); syncControls(); syncStars(); toast("Settings imported"); }
+      try { const d = JSON.parse(await e.target.files[0].text()); if (d.prefs && typeof d.prefs === "object") { const ok = Object.fromEntries(Object.entries(d.prefs).filter(([k, v]) => Object.hasOwn(DEFAULTS, k) && typeof v === typeof DEFAULTS[k])); prefs = { ...DEFAULTS, ...ok }; store(KEY, prefs); } if (d.saved && typeof d.saved === "object" && !Array.isArray(d.saved)) store(SAVED, d.saved); apply(); syncControls(); syncStars(); toast("Settings imported"); }
       catch { toast("That file could not be read"); }
     });
     $("#prefsReset")?.addEventListener("click", () => { if (confirm("Reset all display settings to defaults?")) { prefs = { ...DEFAULTS }; store(KEY, prefs); apply(); syncControls(); formatDates(); toast("Settings reset"); dispatchEvent(new CustomEvent("ce:prefs", { detail: { key: "*", prefs } })); } });

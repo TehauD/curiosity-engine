@@ -88,7 +88,7 @@
           for (const w of r.results || []) {
             for (const a of w.authorships || []) {
               const k = (a.author?.id || "").split("/").pop();
-              if (chunk.includes(k)) (latest[k] ||= []).length < 6 && latest[k].push({ t: w.title, d: w.publication_date, u: w.doi || w.id, v: w.primary_location?.source?.display_name });
+              if (chunk.includes(k)) (latest[k] ||= []).length < 6 && latest[k].push({ t: w.title, d: w.publication_date, u: /^https?:\/\//i.test(w.doi || w.id || "") ? (w.doi || w.id) : "https://openalex.org/", v: w.primary_location?.source?.display_name });
             }
           }
         }

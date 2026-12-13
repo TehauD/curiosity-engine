@@ -186,14 +186,43 @@ def _host(url):
     return m.group(1) if m else "feed"
 
 
+def public_url(url):
+    """True if `url` is http(s) and its host resolves only to public internet addresses: a link found in a story
+    must never make the engine reach the runner's own machine, a private network or a cloud metadata service."""
+    import ipaddress, socket
+    from urllib.parse import urlsplit
+    try:
+        u = urlsplit(url or "")
+        if u.scheme not in ("http", "https") or not u.hostname or u.username or u.password:
+            return False
+        port = u.port or (443 if u.scheme == "https" else 80)
+        if port not in (80, 443, 8080, 8443):
+            return False
+        addrs = {a[4][0] for a in socket.getaddrinfo(u.hostname, port, proto=socket.IPPROTO_TCP)}
+        return bool(addrs) and all(ipaddress.ip_address(a.split("%")[0]).is_global for a in addrs)
+    except (ValueError, OSError):
+        return False
+
+
 def fetch_page_text(url, limit=5000):
     """Best-effort readable text for thin candidates (e.g. HN links)."""
     if not re.match(r"(?i)^https?://", url or ""):
         return ""
     try:
+        from urllib.parse import urljoin
         from .util import _session
-        # Stream with a hard cap: a hostile or huge page can't stall the run or exhaust memory.
-        with _session.get(url, timeout=20, headers={"Accept": "text/html"}, stream=True) as r:
+        # Redirects are followed by hand so every hop is checked; the stream has a hard cap, so a hostile or huge
+        # page can't stall the run or exhaust memory.
+        for _ in range(4):
+            if not public_url(url):
+                return ""
+            r = _session.get(url, timeout=20, headers={"Accept": "text/html"}, stream=True, allow_redirects=False)
+            if r.is_redirect and r.headers.get("Location"):
+                url = urljoin(url, r.headers["Location"]); r.close(); continue
+            break
+        else:
+            return ""
+        with r:
             if r.status_code != 200 or "html" not in r.headers.get("Content-Type", ""):
                 return ""
             raw, cap = b"", 2_000_000

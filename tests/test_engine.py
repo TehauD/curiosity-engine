@@ -287,3 +287,10 @@ def test_pace_guard():
     stale = [{"started": ago(20), "mode": "full"}, {"started": ago(5), "mode": "light"}]
     assert decide("backup", stale) == "full" and decide("light", stale) == "full"
     assert decide("backup", []) == "full"
+
+
+def test_page_fetch_refuses_private_addresses():
+    from engine.sources import public_url
+    for u in ["http://127.0.0.1/", "http://169.254.169.254/latest/meta-data", "http://localhost/", "http://10.1.2.3/",
+              "http://[::1]/", "https://a:b@example.com/", "file:///etc/passwd", "https://example.com:22/"]:
+        assert not public_url(u), u
