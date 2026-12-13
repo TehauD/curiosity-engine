@@ -950,9 +950,11 @@ details.moreppl[open] summary { color: var(--ink-3); }
 .pcard { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: .8rem 1rem; }
 .pcard h3 { margin: 0 0 .2rem; font-size: 1rem; }
 .pcard p { margin: .2rem 0; }
-a.orcid { display: inline-flex; align-items: center; justify-content: center; width: 1.15rem; height: 1.15rem; margin-left: .35rem; border-radius: 50%;
-  background: #a6ce39; color: #1b2508; font: 700 .58rem var(--sans); text-decoration: none; vertical-align: .12em; }
-h1 a.orcid { width: 1.6rem; height: 1.6rem; font-size: .8rem; vertical-align: .35em; }
+/* The badge is drawn 18px across but its touch target is 24px (WCAG 2.5.8): the extra is transparent padding. */
+a.orcid { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 24px; height: 24px; padding: 3px;
+  margin: -3px -3px -3px .15rem; border-radius: 50%; background: #a6ce39; background-clip: content-box; color: #1b2508; font: 700 .58rem var(--sans);
+  text-decoration: none; vertical-align: middle; }
+h1 a.orcid { width: 1.6rem; height: 1.6rem; padding: 0; margin: 0 0 0 .35rem; font-size: .8rem; vertical-align: .35em; }
 .cc { color: var(--ink-3); }
 ul.cbars li { display: grid; grid-template-columns: 9rem 1fr 2.5rem; align-items: center; gap: .6rem; padding: .15rem 0; font-size: .85rem; }
 ul.cbars .cc { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
