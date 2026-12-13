@@ -65,14 +65,14 @@
   const SM = D.self || {};
   if (SM.planner) {
     const P = SM.planner;
-    $("#selfPlan").innerHTML = `<div class="tw"><table><thead><tr><th>Work</th><th class="n" title="Value produced per model call (links weighted by kind, evidence kept, notes upgraded)">Value per call</th><th class="n">Calls each</th><th class="n">Last run</th></tr></thead><tbody>${
+    $("#selfPlan").innerHTML = `<div class="tw" tabindex="0"><table><thead><tr><th>Work</th><th class="n" title="Value produced per model call (links weighted by kind, evidence kept, notes upgraded)">Value per call</th><th class="n">Calls each</th><th class="n">Last run</th></tr></thead><tbody>${
       Object.entries(P.acts).sort((a, b) => b[1].yield_now - a[1].yield_now).map(([a, v]) => `<tr><td>${esc(ACT[a]?.[0] || a)}${v.n ? "" : ` <span class="xs muted">(prior)</span>`}</td><td class="n">${v.yield_now.toFixed(2)}</td><td class="n">${(+v.cost_now).toFixed(1)}</td>
         <td class="n small">${v.last ? `${v.last.units} ${esc(ACT[a]?.[v.last.units === 1 ? 1 : 2] || "")} · ${v.last.calls} call${v.last.calls === 1 ? "" : "s"}` : "–"}</td></tr>`).join("")}</tbody></table></div>
       <p class="small muted">Fixed work (planning, searching, triage, digest, reflection) takes about ${Math.round(P.overhead)} calls a run. Calls banked for the next full run: <b>${P.bank}</b>.</p>`;
   } else $("#selfPlan").innerHTML = `<p class="empty-msg">Starts with the next run.</p>`;
   if (SM.tuning) {
     const T = SM.tuning;
-    $("#selfTune").innerHTML = `<div class="tw"><table><thead><tr><th>Setting</th><th class="n">Now</th><th class="n">Started at</th><th class="n">Allowed</th></tr></thead><tbody>${
+    $("#selfTune").innerHTML = `<div class="tw" tabindex="0"><table><thead><tr><th>Setting</th><th class="n">Now</th><th class="n">Started at</th><th class="n">Allowed</th></tr></thead><tbody>${
       Object.entries(T.values).map(([k, v]) => { const [label, fmt, why] = KNOB[k] || [k, String, ""]; const b = T.bounds[k] || [];
         return `<tr><td>${esc(label)}<div class="xs muted">${esc(why)}</div></td><td class="n"${v !== T.defaults[k] ? ` style="color:var(--accent)"` : ""}>${esc(fmt(+v))}</td><td class="n muted">${esc(fmt(+T.defaults[k]))}</td><td class="n xs muted">${esc(fmt(+b[0]))} – ${esc(fmt(+b[1]))}</td></tr>`; }).join("")}</tbody></table></div>`;
     $("#selfHist").innerHTML = T.history?.length ? `<ul class="plain small">${T.history.slice().reverse().map(h => `<li><time datetime="${esc(h.at)}" data-f="datetime"></time> · <b>${esc(KNOB[h.knob]?.[0] || h.knob)}</b>: ${esc(KNOB[h.knob]?.[1](+h.from) ?? h.from)} → ${esc(KNOB[h.knob]?.[1](+h.to) ?? h.to)}, because ${esc(h.why)}</li>`).join("")}</ul>` : `<p class="small muted">No adjustments yet: settings move only once there is enough evidence.</p>`;

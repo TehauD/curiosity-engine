@@ -21,6 +21,9 @@
     if (y + h > innerHeight - 8) y = ev.clientY - h - 14;
     tip.style.left = x + "px"; tip.style.top = y + "px";
   }
+  // Every chart is named for screen readers by its section heading; a chart whose marks are links is a group of
+  // links, not a picture (a picture cannot hold controls).
+  const chartName = host => (host.getAttribute?.("aria-label") || host.closest("section, figure, .panel, .card, .small-panel")?.querySelector("h2, h3, h4, figcaption")?.textContent || "Chart").trim();
   const hideTip = () => tip && (tip.style.display = "none");
   const fmtN = v => v == null || isNaN(v) ? "–" : Math.abs(v) >= 1000 ? v.toLocaleString() : Number.isInteger(v) ? String(v) : v.toFixed(Math.abs(v) < 1 ? 2 : 1);
   const niceMax = v => { if (!v || v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; };
@@ -34,7 +37,7 @@
   }
   function tableView(host, head, rows, id) {
     const d = document.createElement("details"); d.className = "data";
-    d.innerHTML = `<summary>Table view</summary><div class="tw"><table class="sortable" ${id ? `id="${id}"` : ""}><thead><tr>${head.map((h, i) => `<th ${i ? 'class="n" data-sort="num"' : 'data-sort="text"'}>${esc(h)}</th>`).join("")}</tr></thead>
+    d.innerHTML = `<summary>Table view</summary><div class="tw" tabindex="0"><table class="sortable" ${id ? `id="${id}"` : ""}><thead><tr>${head.map((h, i) => `<th ${i ? 'class="n" data-sort="num"' : 'data-sort="text"'}>${esc(h)}</th>`).join("")}</tr></thead>
       <tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td ${i ? 'class="n"' : ""}>${typeof c === "number" ? fmtN(c) : esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
     host.appendChild(d);
   }
@@ -91,7 +94,7 @@
       if (!rows.length) { host.innerHTML = `<p class="empty-msg">Not enough data yet.</p>`; return; }
       const W = Math.max(300, host.clientWidth || 600), rh = 24, H = rows.length * rh + 6, lw = Math.min(labelW, W * 0.42), vw = 52;
       const max = fixedMax || Math.max(...rows.map(r => r.value)) || 1;
-      const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" }, host);
+      const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: rows.some(r => r.href) ? "group" : "img", "aria-label": chartName(host) }, host);
       rows.forEach((r, i) => {
         const y = i * rh + 3, w = Math.max(0, (r.value / max) * (W - lw - vw - 12));
         const a = r.href ? el("a", { href: r.href }, svg) : svg;
@@ -114,7 +117,7 @@
       if (!rows.length) { host.innerHTML = `<p class="empty-msg">Not enough data yet.</p>`; return; }
       legend(host, keys.map(k => ({ name: k.name, color: k.color(T) })));
       const W = Math.max(300, host.clientWidth || 600), rh = 26, H = rows.length * rh + 4, lw = Math.min(170, W * 0.36), iw = W - lw - 44;
-      const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" }, host);
+      const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: rows.some(r => r.href) ? "group" : "img", "aria-label": chartName(host) }, host);
       rows.forEach((r, i) => {
         const y = i * rh + 3, tot = r.parts.reduce((a, b) => a + b, 0) || 1;
         el("text", { x: lw - 8, y: y + 14, "text-anchor": "end", class: "lab" }, svg).textContent = r.label.length > 26 ? r.label.slice(0, 25) + "…" : r.label;
@@ -145,7 +148,7 @@
       const max = Math.max(...flat, 1e-9), min = relative && flat.length ? Math.min(...flat) : Math.min(0, ...flat);
       const ramp = T.seq.slice(1);
       const colr = v => ramp[Math.min(ramp.length - 1, Math.floor(((v - min) / (max - min || 1)) * (ramp.length - 0.001)))];
-      const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": title, style: `max-width:${W}px` }, host);
+      const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: rowHref || colHref ? "group" : "img", "aria-label": title, style: `max-width:${W}px` }, host);
       cols.forEach((c, j) => {
         const a = colHref ? el("a", { href: colHref(j) }, svg) : svg;
         el("text", { x: 0, y: 0, transform: `translate(${lw + j * cs + cs / 2 + 3},${th - 6}) rotate(-55)`, class: "ax" }, a).textContent = c.length > 18 ? c.slice(0, 17) + "…" : c;

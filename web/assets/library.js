@@ -188,8 +188,8 @@
     for (const r of rows) { const v = valueOf(r); if (v == null) { missing++; continue; } const i = bins.findIndex(b => v >= b[0] && (b[1] == null || v < b[1])); if (i >= 0) n[i]++; }
     const max = Math.max(1, ...n), sel = S[key];
     const on = b => sel && b[0] >= (sel.lo ?? -Infinity) && (sel.hi == null ? true : b[1] != null && b[1] <= sel.hi);
-    el.innerHTML = `<div class="fh-bars" data-f="${key}">${bins.map((b, i) => `<button class="fb" data-i="${i}" aria-pressed="${!!on(b)}" aria-label="${esc(fmt ? fmt(b) : b[2])}: ${n[i]}" title="${esc(fmt ? fmt(b) : b[2])}: ${n[i].toLocaleString()}">
-      <span class="fb-col"><i style="height:${pct(n[i], max)}%"></i></span><span class="fb-l">${esc(key === "y" ? shortYear(b) : b[2])}</span></button>`).join("")}</div>
+    el.innerHTML = `<div class="fh-bars" data-f="${key}">${bins.map((b, i) => `<button class="fb" data-i="${i}" aria-pressed="${!!on(b)}" title="${esc(fmt ? fmt(b) : b[2])}: ${n[i].toLocaleString()}">
+      <span class="fb-col"><i style="height:${pct(n[i], max)}%"></i></span><span class="fb-l" aria-hidden="true">${esc(key === "y" ? shortYear(b) : b[2])}</span><span class="sr">${esc(fmt ? fmt(b) : b[2])}: ${n[i]}</span></button>`).join("")}</div>
       <div class="xs muted fh-foot">${sel ? `<button class="linkish" data-clear="${key}">Clear range</button>` : "Drag across bars to pick a range"}${missing ? ` · ${missing.toLocaleString()} without data` : ""}</div>`;
   }
   function renderFacets() {
@@ -257,7 +257,7 @@
     $("#lcols") && ($("#lcols").hidden = S.view !== "table");
     const C = cols();
     if (S.view === "cards") $("#lout").innerHTML = `<div class="cards grid">${slice.map(cardHTML).join("")}</div>${slice.length ? "" : `<p class="muted">No discoveries match these filters.</p>`}`;
-    else $("#lout").innerHTML = `<div class="tw"><table data-managed><thead><tr>${C.map(c => `<th class="${c.n ? "n" : ""}" ${c.sort ? `data-k="${c.sort}" data-sort tabindex="0"` : ""} ${c.tip ? `title="${esc(c.tip)}"` : ""} ${S.sort === c.sort ? `aria-sort="${S.dir === "asc" ? "ascending" : "descending"}"` : ""}>${c.l}</th>`).join("")}</tr></thead>
+    else $("#lout").innerHTML = `<div class="tw" tabindex="0"><table data-managed><thead><tr>${C.map(c => `<th class="${c.n ? "n" : ""}" ${c.sort ? `data-k="${c.sort}" data-sort tabindex="0"` : ""} ${c.tip ? `title="${esc(c.tip)}"` : ""} ${S.sort === c.sort ? `aria-sort="${S.dir === "asc" ? "ascending" : "descending"}"` : ""}>${c.l}</th>`).join("")}</tr></thead>
       <tbody>${slice.map(r => rowHTML(r, C)).join("") || `<tr><td colspan="${C.length}" class="muted" style="padding:1.2rem">No discoveries match these filters.</td></tr>`}</tbody></table></div>`;
     $("#lpager").innerHTML = pages > 1 ? `<button class="btn ghost sm" ${S.page <= 1 ? "disabled" : ""} data-p="${S.page - 1}">← Previous</button><span class="muted">Page ${S.page} of ${pages}</span><button class="btn ghost sm" ${S.page >= pages ? "disabled" : ""} data-p="${S.page + 1}">Next →</button>` : "";
     CE.syncStars($("#lout")); CE.formatDates($("#lout"));

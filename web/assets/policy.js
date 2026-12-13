@@ -78,7 +78,7 @@
   const co = V.coef || {};
   const coefRows = [["Region already explored (density)", co.density, "negative = prefers fresh territory"], ["Times tried", co.tried, "negative = diminishing returns from repetition"],
     ...Object.entries(co.origins || {}).map(([k, v]) => [`Origin: ${k}`, v, ""]), ...Object.entries(co.topics || {}).map(([k, v]) => [`Topic: ${k}`, v, ""])];
-  $("#p-coef").innerHTML = `<div class="tw"><table><thead><tr><th>Feature</th><th class="n">Weight</th><th></th></tr></thead><tbody>${coefRows.map(([k, v, n]) =>
+  $("#p-coef").innerHTML = `<div class="tw" tabindex="0"><table><thead><tr><th>Feature</th><th class="n">Weight</th><th></th></tr></thead><tbody>${coefRows.map(([k, v, n]) =>
     `<tr><td>${esc(k)}</td><td class="n" style="color:${v > 0 ? "var(--good)" : v < 0 ? "var(--bad)" : "inherit"}">${v > 0 ? "+" : ""}${f(v, 3)}</td><td class="small muted">${esc(n)}</td></tr>`).join("")}</tbody></table></div>`;
   const q = Object.fromEntries(V.arms.map(a => [a.key, a.query]));
   $("#p-recent").innerHTML = (V.recent || []).slice().reverse().map(e => `<tr><td class="nowrap small"><time datetime="${esc(e.at)}" data-f="datetime"></time></td><td>${esc(e.topic)}</td><td>${esc(q[e.arm] || e.arm.split("|")[1])}</td>

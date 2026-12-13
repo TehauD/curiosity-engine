@@ -135,6 +135,7 @@ python -m engine.run --mock --data /tmp/demo        # offline run with fake sour
 python3 web/build.py --data /tmp/demo --out /tmp/site && python3 -m http.server -d /tmp/site
 python -m pytest -q tests                           # engine, build and site-data tests
 node tests/pages.js public                          # browser checks of every page (Playwright)
+node tests/audit.js public                          # accessibility (axe-core) and Lighthouse audits; needs axe-core and lighthouse from npm
 NVIDIA_API_KEY=nvapi-... python -m engine.run --check
 ```
 
@@ -144,7 +145,7 @@ engine/                  the loop: search, read, connect, reflect, learn (Python
 data/                    the corpus: plain JSON, versioned by git
 web/build.py             static site generator; web/people.py (people network), web/share.py (preview cards)
 web/assets/              the site's scripts and styles; vendor/ bundles three.js and 3d-force-graph (no npm)
-tests/                   pytest suite and Playwright page checks
+tests/                   pytest suite, Playwright page checks, accessibility and Lighthouse audits
 .github/workflows/       engine.yml (schedule), test.yml (CI), check.yml (key and model checks)
 ```
 

@@ -226,8 +226,11 @@ class NIM:
         raise ValueError(f"{task}: model did not return JSON")
 
     def _failover(self, role, err):
-        """A listed model can be undeployed for this account (404) or hang: move to the next one."""
-        if not any(k in str(err) for k in ("NIM 404", "NIM timeout", "NIM badjson")):
+        """A listed model can be undeployed for this account (404, 410), taken out of service by NVIDIA (a 400 that
+        says the function is DEGRADED or cannot be invoked) or hang: move to the next one."""
+        msg = str(err)
+        if not (any(k in msg for k in ("NIM 404", "NIM 410", "NIM timeout", "NIM badjson"))
+                or (msg.startswith("NIM 400") and any(k in msg.lower() for k in ("degraded", "cannot be invoked", "not deployed", "inactive")))):
             return False
         dead = self.models[role]
         self._dead = getattr(self, "_dead", set()) | {dead}

@@ -972,7 +972,7 @@ class Site:
         W, L, R, RH, TOP = 1000, 222, 24, 32, 28
         X = lambda y: L + (math.log(A0) - math.log(max(NOW - y, A1))) / (math.log(A0) - math.log(A1)) * (W - L - R)
         H = TOP + RH * len(caps) + 8
-        svg = [f'<svg class="itl" viewBox="0 0 {W} {H}" role="img" aria-label="Timeline of landmark achievements by capability, from about 9500 BCE to 1450 CE">']
+        svg = [f'<svg class="itl" viewBox="0 0 {W} {H}" role="group" aria-label="Timeline of landmark achievements by capability, from about 9500 BCE to 1450 CE">']
         for y in (-9000, -5000, -3000, -1000, 1, 1000):
             x = X(y)
             svg.append(f'<line class="g" x1="{x:.1f}" x2="{x:.1f}" y1="{TOP - 6}" y2="{H - 6}"/><text class="tk" x="{x:.1f}" y="{TOP - 12}" text-anchor="middle">{"1 CE" if y == 1 else when(y)[3:]}</text>')
@@ -982,7 +982,7 @@ class Site:
                        f'<line class="rb" x1="{L}" x2="{W - R}" y1="{y:.1f}" y2="{y:.1f}"/>')
             for m in c.get("landmarks") or []:
                 prim = (m.get("source") or {}).get("doi")
-                svg.append(f'<a href="{E("https://doi.org/" + prim if prim else m["url"])}" target="_blank" rel="noopener"><circle class="lm" cx="{X(m["year"]):.1f}" cy="{y:.1f}" r="6" '
+                svg.append(f'<a href="{E("https://doi.org/" + prim if prim else m["url"])}" target="_blank" rel="noopener" aria-label="{E(m["name"])}, {E(when(m["year"]))}"><circle class="lm" cx="{X(m["year"]):.1f}" cy="{y:.1f}" r="6" '
                            f'data-t="{E(m["name"])}" data-d="{E(when(m["year"]))}" data-l="{E(m["line"])}" data-s="{E((m.get("source") or {}).get("cite", ""))}"/></a>')
             svg.append("</g>")
         svg.append("</svg>")
@@ -1290,7 +1290,7 @@ class Site:
                  'year, because OpenAlex keeps adding sources and raw counts rise for everything. Rising means its share grew at least 25% in the last complete '
                  f'year{f" ({yr})" if yr else ""}; ideas speeding up from their earlier pace rank higher. A phrase can also match unrelated work, so treat these as leads.</p>')
         if rising:
-            body += ('<div class="tw"><table class="risetab"><thead><tr><th>Idea</th><th>Share, by year</th><th class="n">Last year</th><th class="n">Before that</th>'
+            body += ('<div class="tw" tabindex="0"><table class="risetab"><thead><tr><th>Idea</th><th>Share, by year</th><th class="n">Last year</th><th class="n">Before that</th>'
                      '<th class="n">Papers last year</th><th>Where it came from</th></tr></thead><tbody>' + "".join(row(t) for t in rising[:20]) + "</tbody></table></div>")
         else:
             body += f'<p class="muted">{"Nothing rising among the " + str(len(T)) + " ideas tracked so far." if T else "Nothing tracked yet: ideas are looked up on each full run."}</p>'
@@ -1344,7 +1344,7 @@ class Site:
                  f'Once 12 predictions have been graded, stated confidences are adjusted to match how often {E(name)}\'s predictions at that confidence actually came true '
                  '(Platt scaling, pulled toward the stated value while the record is short); both numbers are shown.</p>')
         if rec:
-            body += ('<div class="tw"><table><thead><tr><th>Stated confidence</th><th class="n">Graded</th><th class="n">Came true</th><th class="n">Average stated</th></tr></thead><tbody>'
+            body += ('<div class="tw" tabindex="0"><table><thead><tr><th>Stated confidence</th><th class="n">Graded</th><th class="n">Came true</th><th class="n">Average stated</th></tr></thead><tbody>'
                      + "".join(f'<tr><td>{l}</td><td class="n">{n}</td><td class="n">{h} ({h / n:.0%})</td><td class="n">{s:.0%}</td></tr>' for l, n, h, s in rec) + "</tbody></table></div>")
         body += (f'<p class="small">{nb} graded so far. ' + (f'Calibration fitted on {cal["n"]} on {tm(cal["fitted"])}.' if cal else f'Calibration starts at 12 ({max(0, 12 - nb)} to go).') + "</p>")
         self.page("horizon/index.html", "Horizon", f'<div class="wrap">{body}</div>', desc="Rising research fields and dated, graded predictions, with the engine's track record.", active="/horizon/")
@@ -1560,7 +1560,7 @@ class Site:
                 sat.append(("c", c, "concept"))
         if not sat:
             return ""
-        parts = [f'<svg class="constellation" viewBox="0 0 {W} {H}" role="img" aria-label="Connections of this discovery">']
+        parts = [f'<svg class="constellation" viewBox="0 0 {W} {H}" role="group" aria-label="Connections of this discovery">']
         n = len(sat)
         nodes_svg = []
         for k, (kind, obj, rel) in enumerate(sat):
@@ -1831,7 +1831,7 @@ class Site:
             sec.append(("connections", "Connections", f'<p class="note">Specific relationships the engine found and described between this and other discoveries.</p><ul class="conns">{conns}</ul>'))
         if nbrows:
             sec.append(("neighbours", "Semantic neighbours", f'<p class="note">The closest discoveries by meaning (cosine similarity of text embeddings), whether or not a relationship was written down.</p>'
-                                                            f'<div class="tw"><table class="sortable"><thead><tr><th data-sort="text">Discovery</th><th>Topic</th><th class="n" data-sort="num">Similarity</th><th></th></tr></thead><tbody>{nbrows}</tbody></table></div>'))
+                                                            f'<div class="tw" tabindex="0"><table class="sortable"><thead><tr><th data-sort="text">Discovery</th><th>Topic</th><th class="n" data-sort="num">Similarity</th><th></th></tr></thead><tbody>{nbrows}</tbody></table></div>'))
         acr = [(self.items[o], sc) for o, sc in ((self.A.get("across") or {}).get("items") or {}).get(it["id"], []) if o in self.items]
         if acr:
             rows_ = "".join(f'<li class="bpair"><div><a href="{self.url(o)}">{E(o["title"])}</a> {self.chip(o["topic"])}'
@@ -2048,7 +2048,7 @@ class Site:
             ang = -math.pi / 2 + 2 * math.pi * i / len(order)
             pos[t] = (cx + R * 1.42 * math.cos(ang), cy + R * math.sin(ang), math.cos(ang))
         mx = max((e["w"] for e in edges), default=1)
-        svg = [f'<svg viewBox="0 0 {W} {H}" class="tg" role="img" aria-label="Topics joined by shared concepts and written links">']
+        svg = [f'<svg viewBox="0 0 {W} {H}" class="tg" role="group" aria-label="Topics joined by shared concepts and written links">']
         for i, e in enumerate(edges):
             (x1, y1, _), (x2, y2, _) = pos[e["a"]], pos[e["b"]]
             mx_, my_ = (x1 + x2) / 2, (y1 + y2) / 2
@@ -2062,10 +2062,10 @@ class Site:
             r = 9 + 3.2 * math.sqrt(m["n"])
             anchor, lx = ("start", x + r + 8) if c > 0.2 else ("end", x - r - 8) if c < -0.2 else ("middle", x)
             ly = y + 4 if anchor != "middle" else (y - r - 10 if y < cy else y + r + 20)
-            svg.append(f'<g class="tn {m["key"]}" data-t="{E(t)}" tabindex="0" role="button" aria-label="{E(self.tmap[t]["name"])}: {m["n"]} discoveries, {E(m["label"])}" style="--c:{self.tvar(t)}">'
+            svg.append(f'<g class="tn {m["key"]}" data-t="{E(t)}" tabindex="0" role="button" style="--c:{self.tvar(t)}">'
                        f'<circle class="halo" cx="{x:.1f}" cy="{y:.1f}" r="{r + 6:.1f}"/><circle class="dot" cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}"/>'
                        f'<text class="full" x="{lx:.1f}" y="{ly:.1f}" text-anchor="{anchor}">{E(self.tmap[t]["name"])}</text>'
-                       f'<text class="short" x="{lx:.1f}" y="{ly + (8 if anchor != "middle" else 22 if y > cy else 0):.1f}" text-anchor="{anchor}">{E(self.tmap[t].get("short") or re.split(r"[,:&]", self.tmap[t]["name"])[0].strip())}</text>'
+                       f'<text class="short" aria-hidden="true" x="{lx:.1f}" y="{ly + (8 if anchor != "middle" else 22 if y > cy else 0):.1f}" text-anchor="{anchor}">{E(self.tmap[t].get("short") or re.split(r"[,:&]", self.tmap[t]["name"])[0].strip())}</text>'
                        f'<text class="sub" x="{lx:.1f}" y="{ly + 16:.1f}" text-anchor="{anchor}">{m["n"]} · {E(m["label"].lower())}</text></g>')
         svg.append("</svg>")
         data = {"edges": edges, "topics": {t: {"name": self.tmap[t]["name"], "url": f"/topics/{t}/", "n": mats[t]["n"], "label": mats[t]["label"],
@@ -2073,7 +2073,7 @@ class Site:
                                                "c": self.tvar(t)} for t in tids}}
         rows = "".join(f'<tr><td>{self.chip(e["a"])} ↔ {self.chip(e["b"])}</td><td class="n">{e["nc"]}</td><td class="n">{e["nl"]}</td>'
                        f'<td>{" · ".join(f"<a href=\"{c[2]}\">{E(c[0])}</a>" for c in e["concepts"][:4]) or "<span class=muted>—</span>"}</td><td><a href="{e['url']}">Explore →</a></td></tr>' for e in edges[:15])
-        table = (f'<details class="tgtable"><summary class="small muted">Strongest ties as a table</summary><div class="tw"><table><thead><tr><th>Topics</th>'
+        table = (f'<details class="tgtable"><summary class="small muted">Strongest ties as a table</summary><div class="tw" tabindex="0"><table><thead><tr><th>Topics</th>'
                  f'<th class="n">Shared concepts</th><th class="n">Written links</th><th>Bridging concepts</th><th></th></tr></thead><tbody>{rows}</tbody></table></div></details>')
         return "".join(svg), data, table
 
@@ -2204,11 +2204,11 @@ class Site:
 <section><h2>Top concepts</h2><div class="chart" id="tcc"></div></section>
 <section><h2>Sources</h2><div class="chart" id="tsrc"></div></section></div>
 <section class="block"><h2>Bridges to other topics</h2><p class="note">What joins this topic to each of the others: links the engine wrote, concepts both share, discoveries that read alike but have no link yet, and uncharted leaps. Strongest first.</p>
-<div class="tw"><table><thead><tr><th>Topic</th><th class="n">Written links</th><th class="n">Shared concepts</th><th class="n">Close, unlinked</th><th class="n">Leaps</th><th></th></tr></thead><tbody>{bridge_rows(t["id"])}</tbody></table></div></section>
+<div class="tw" tabindex="0"><table><thead><tr><th>Topic</th><th class="n">Written links</th><th class="n">Shared concepts</th><th class="n">Close, unlinked</th><th class="n">Leaps</th><th></th></tr></thead><tbody>{bridge_rows(t["id"])}</tbody></table></div></section>
 <section class="block"><h2>People working here</h2><p class="note">The researchers whose work the engine has read in this territory; the number is how many of their discoveries are here. <a href="/people/">Everyone →</a></p><p class="tags">{self.people.topic_people(t["id"]) or '<span class="muted">No authors recorded yet.</span>'}</p></section>
 <section class="block"><h2>Themes</h2><p class="note">Clusters of meaning that include this topic.</p><ul class="rows">{"".join(f'<li><span class="grow"><a href="/clusters/{c["id"]}/">{E(c["label"])}</a></span><span class="side">{c["topics"][t["id"]]} of {c["size"]}</span></li>' for c in tclusters) or '<li class=muted>Themes appear once the corpus is large enough.</li>'}</ul></section>
 <section class="block"><h2>How the engine searches here</h2><p class="note">Each query is a bandit arm; value is the average worth of what it found (0–1).</p>
-<div class="tw"><table class="sortable"><thead><tr><th data-sort="text">Query</th><th class="n" data-sort="num">Searches</th><th class="n" data-sort="num">Value</th><th>Status</th></tr></thead><tbody>{arm_rows or '<tr><td colspan=4 class=muted>No searches yet</td></tr>'}</tbody></table></div></section>
+<div class="tw" tabindex="0"><table class="sortable"><thead><tr><th data-sort="text">Query</th><th class="n" data-sort="num">Searches</th><th class="n" data-sort="num">Value</th><th>Status</th></tr></thead><tbody>{arm_rows or '<tr><td colspan=4 class=muted>No searches yet</td></tr>'}</tbody></table></div></section>
 <section class="block"><h2>Most connected</h2><div class="cards grid">{"".join(self.card(it, False) for it in top_conn)}</div>
 <p><a href="/library/?topic={E(t['id'])}">All {len(its)} discoveries in this topic →</a></p></section>
 <script type="application/json" id="tdata">{jdump(data)}</script>"""
@@ -2274,7 +2274,7 @@ class Site:
         self.page("concepts/index.html", "Concepts", f'<div class="pagehead"><div class="crumbs"><a href="/topics/">Topics</a></div><h1>Concepts</h1>'
                   f'<p class="lede">Every concept the engine has tagged, with how often it appears, how many topics it bridges, and its recent trend.</p></div>'
                   f'<div class="toolbar"><input type="search" id="cfilter" placeholder="Filter concepts…" class="grow"><button class="btn ghost sm" data-csv="ctable">Download CSV</button></div>'
-                  f'<div class="tw"><table class="sortable" id="ctable"><thead><tr><th data-sort="text">Concept</th><th class="n" data-sort="num">Discoveries</th><th class="n" data-sort="num">Topics</th>'
+                  f'<div class="tw" tabindex="0"><table class="sortable" id="ctable"><thead><tr><th data-sort="text">Concept</th><th class="n" data-sort="num">Discoveries</th><th class="n" data-sort="num">Topics</th>'
                   f'<th data-sort="text">First seen</th><th>Last 12 weeks</th></tr></thead><tbody>{rows}</tbody></table></div>',
                   active="/topics/", head='<script src="/assets/charts.js" defer></script>', scripts='<script src="/assets/pages.js" defer></script>')
 
@@ -2608,7 +2608,7 @@ class Site:
 <section><h3>Open access</h3><p class="note">How each paper can be read for free, if at all.</p><div class="chart" id="c-oa"></div></section>
 <section><h3>Venues</h3><p class="note">Journals and conferences that published papers in the corpus.</p><div class="chart" id="c-ven"></div></section>
 <section><h3>Institutions</h3><p class="note">Author affiliations, counted once per paper.</p><div class="chart" id="c-ins"></div></section></div>
-<h3>Most cited</h3><div class="tw"><table class="sortable"><thead><tr><th data-sort="text">Discovery</th><th>Topic</th><th data-sort="text">Venue</th><th class="n" data-sort="num">Citations</th><th class="n" data-sort="num">FWCI</th><th class="n" data-sort="num">Percentile</th></tr></thead><tbody id="topCited"></tbody></table></div>
+<h3>Most cited</h3><div class="tw" tabindex="0"><table class="sortable"><thead><tr><th data-sort="text">Discovery</th><th>Topic</th><th data-sort="text">Venue</th><th class="n" data-sort="num">Citations</th><th class="n" data-sort="num">FWCI</th><th class="n" data-sort="num">Percentile</th></tr></thead><tbody id="topCited"></tbody></table></div>
 </section>"""
 
     def analysis(self):
@@ -2657,7 +2657,7 @@ class Site:
 <section class="block" id="atlas"><h2>Semantic atlas</h2>
 <p class="note">Every discovery placed by meaning: similar ideas sit close together (a 2D layout of text embeddings that preserves nearest neighbours). Colour and shape show topic; switch to colour by evidence strength or highlight a theme. Scroll or pinch to zoom, drag to pan, click a point to open it.</p>
 <div class="toolbar"><div class="seg" id="atlasMode"><button data-v="topic" aria-pressed="true">Topic</button><button data-v="ev" aria-pressed="false">Evidence</button><button data-v="links" aria-pressed="false">Connectedness</button></div>
-<select id="atlasCluster"><option value="-1">Highlight a theme…</option></select><input type="search" id="atlasFind" placeholder="Highlight titles…" class="grow"></div>
+<select id="atlasCluster" aria-label="Highlight a theme"><option value="-1">Highlight a theme…</option></select><input type="search" id="atlasFind" aria-label="Highlight titles" placeholder="Highlight titles…" class="grow"></div>
 <div class="atlas-wrap"><canvas id="atlasCv"></canvas><div class="atlas-zoom"><button class="iconbtn" id="azIn" aria-label="Zoom in">+</button><button class="iconbtn" id="azOut" aria-label="Zoom out">−</button><button class="iconbtn" id="azReset" aria-label="Reset view">⟲</button></div></div>
 <div class="legend" id="atlasLegend"></div></section>
 
@@ -2680,7 +2680,7 @@ class Site:
 <div class="cols2"><section><h3>Links between topics</h3><p class="note">Count of connections between each pair of topics; the diagonal is links within a topic.</p><div class="chart" id="c-tl"></div></section>
 <section><h3>Semantic affinity between topics</h3><p class="note">Cosine similarity of topic centroids: how close the territories are in meaning, regardless of explicit links.</p><div class="chart" id="c-aff"></div></section></div>
 <h3>Most central discoveries</h3><p class="note">PageRank measures overall importance in the web; betweenness measures how often a discovery sits on the shortest path between others (a broker between areas).</p>
-<div class="tw"><table class="sortable" id="central"><thead><tr><th data-sort="text">Discovery</th><th>Topic</th><th class="n" data-sort="num">PageRank</th><th class="n" data-sort="num">Betweenness</th><th class="n" data-sort="num">Links</th></tr></thead><tbody id="centralBody"></tbody></table></div></section>
+<div class="tw" tabindex="0"><table class="sortable" id="central"><thead><tr><th data-sort="text">Discovery</th><th>Topic</th><th class="n" data-sort="num">PageRank</th><th class="n" data-sort="num">Betweenness</th><th class="n" data-sort="num">Links</th></tr></thead><tbody id="centralBody"></tbody></table></div></section>
 
 <section class="block" id="similarity"><h2>Similarity</h2><p class="note">Left: similarity between random pairs of discoveries (the background). Right: similarity of pairs the engine actually linked. Links should sit well to the right of the background; if they don't, the linking threshold is too loose.</p>
 <div class="chart" id="c-sim"></div></section>
@@ -2692,7 +2692,7 @@ class Site:
 <section><h3>arXiv categories</h3><div class="chart" id="c-cats"></div></section></div></section>
 
 <section class="block" id="frontier"><h2>Frontier</h2><p class="note">Discoveries furthest from everything else in the corpus (lowest similarity to their nearest neighbours). These are the edges of the known map: candidates for new territory, or noise.</p>
-<div class="tw"><table class="sortable"><thead><tr><th data-sort="text">Discovery</th><th>Topic</th><th class="n" data-sort="num">Isolation</th></tr></thead><tbody id="frontierBody"></tbody></table></div></section>
+<div class="tw" tabindex="0"><table class="sortable"><thead><tr><th data-sort="text">Discovery</th><th>Topic</th><th class="n" data-sort="num">Isolation</th></tr></thead><tbody id="frontierBody"></tbody></table></div></section>
 
 <section class="block" id="timing"><h2>Timing</h2><p class="note">Delay between a source's publication and the engine finding it, in weeks ({d['lag_n']} with a known publication date). Short delays mean it is reading the frontier; long ones mean it is mining the archive.</p>
 <div class="chart" id="c-lag"></div></section>"""
@@ -2781,7 +2781,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <div class="toolbar"><select id="p-topic" aria-label="Topic"></select><label class="small muted"><input type="checkbox" id="p-retired"> Show retired</label></div>
 <div class="chart" id="p-arms"></div>
 <h3>What the model has learned</h3><p class="note">Coefficients of the reward model for the interpretable features (the remaining {24} capture query meaning).</p><div id="p-coef"></div>
-<h3>Recent decisions</h3><div class="tw" style="max-height:420px;overflow:auto"><table class="sortable"><thead><tr><th data-sort="text">When</th><th>Topic</th><th data-sort="text">Query</th><th class="n" data-sort="num">Probability</th><th class="n" data-sort="num">Expected</th><th class="n" data-sort="num">Reward</th><th>Kind</th></tr></thead><tbody id="p-recent"></tbody></table></div>
+<h3>Recent decisions</h3><div class="tw" tabindex="0" style="max-height:420px;overflow:auto"><table class="sortable"><thead><tr><th data-sort="text">When</th><th>Topic</th><th data-sort="text">Query</th><th class="n" data-sort="num">Probability</th><th class="n" data-sort="num">Expected</th><th class="n" data-sort="num">Reward</th><th>Kind</th></tr></thead><tbody id="p-recent"></tbody></table></div>
 </section>"""
 
     # ── runs: history, logs, the next scheduled turn ───────────
@@ -3010,11 +3010,11 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <section id="voice"><h2>Voice</h2><p>{E(persona_line)}</p></section>
 <section id="pipeline"><h2>Pipeline</h2><div class="figure">{flow}</div><ol class="steps">{steps_html}</ol></section>
 <section id="models"><h2>Models</h2><p class="note">Current model per role. Each role lists fallbacks; a model that is unavailable or keeps failing is skipped automatically.</p>
-<div class="tw"><table><thead><tr><th>Role</th><th>Model</th></tr></thead><tbody>{models}</tbody></table></div>
-{f'<h3>Notes written per model</h3><div class="tw"><table><thead><tr><th>Model</th><th class="n">Discoveries</th></tr></thead><tbody>{um_rows}</tbody></table></div>' if um_rows else ''}</section>
+<div class="tw" tabindex="0"><table><thead><tr><th>Role</th><th>Model</th></tr></thead><tbody>{models}</tbody></table></div>
+{f'<h3>Notes written per model</h3><div class="tw" tabindex="0"><table><thead><tr><th>Model</th><th class="n">Discoveries</th></tr></thead><tbody>{um_rows}</tbody></table></div>' if um_rows else ''}</section>
 <section id="scrutiny"><h2>Checking against the literature</h2><p>No model calls are involved. Every month each published paper's DOI is checked in Crossref for corrections, retractions and expressions of concern, including the Retraction Watch database. A retracted paper is flagged on its page and stops counting as evidence for any question. Once a discovery is three weeks old, Semantic Scholar is asked who cites it, why (background, method or result), whether the citation is influential, and the sentence it appears in. The sentences from papers citing it for its results are shown on its page and given to the model when it judges whether the discovery bears on a question, so evidence rests partly on what other researchers wrote about it.</p></section>
 <section id="appraisal"><h2>Appraisal</h2><p>Each discovery's evidence is graded by the reading model from what the source text shows. Most sources are read from their abstract, so grades are conservative and provisional.</p>
-<div class="tw"><table><thead><tr><th>Strength</th><th>Meaning</th></tr></thead><tbody>{rub}</tbody></table></div>
+<div class="tw" tabindex="0"><table><thead><tr><th>Strength</th><th>Meaning</th></tr></thead><tbody>{rub}</tbody></table></div>
 <p>Novelty is judged on a four-step scale (incremental, notable, significant, landmark) with a one-line rationale. Separately, the engine measures <em>distance from the corpus</em>: one minus the similarity to the nearest earlier discovery.</p></section>
 <section id="relations"><h2>Relationships</h2><p>When two discoveries are close in meaning, the model names how they relate, or rejects the pair as superficial:</p><ul class="plain">{rels}</ul></section>
 <section id="value"><h2>Value & learning</h2><p>Five days after arriving, a discovery is scored by what happened next: <code>{E(reward)}</code>. Values train three things: the search bandit (Beta posteriors per query; weak queries rest after {ln.get('rest_after_pulls', 12)} searches), a logistic-regression taste model on candidate embeddings (time-based 75/25 holdout, blended in only when its AUC beats chance), and prediction calibration (Brier score). See the <a href="/observatory/">Observatory</a>.</p>
@@ -3041,11 +3041,11 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <li><b>Researcher watch.</b> Full runs ask OpenAlex, in one request, for the last 60 days of work by up to 40 researchers: the lead, senior and corresponding authors of the most valued discoveries, then anyone read more than once. What comes back is triaged like any other candidate, at most six a run. Following on the site is separate and stays in your browser.</li>
 <li><b>Open knowledge graph.</b> After each run the site writes a typed graph (notes, the works they describe, topics, concepts, questions, themes) as static JSON, JSON-LD and CSV under <a href="/api/">/api/v1/</a>. Every edge records its basis (model, embedding, metadata, search or derived), so a model\'s judgement is never presented as a fact. Discovery pages embed the same description as JSON-LD.</li>
 <li><b>Similarity.</b> 20,000 random pairs for the background distribution, compared with linked pairs.</li></ul></section>
-<section id="params"><h2>Parameters</h2><div class="tw"><table><thead><tr><th>Topic</th><th>Seed queries</th><th>Feeds</th></tr></thead><tbody>{topics}</tbody></table></div>
+<section id="params"><h2>Parameters</h2><div class="tw" tabindex="0"><table><thead><tr><th>Topic</th><th>Seed queries</th><th>Feeds</th></tr></thead><tbody>{topics}</tbody></table></div>
 <details class="data"><summary>All configuration</summary><pre style="white-space:pre-wrap;font-size:.78rem">{E(json.dumps(P, indent=2))}</pre></details></section>
 <section id="runs"><h2>Run log</h2><p class="note">The most recent runs. Charts, per-stage timings, console logs and the next scheduled run are on the <a href="/runs/">Runs</a> page. Calls are model API calls (hard cap {b.get('max_llm_calls_per_run', 90)} per run, ≤{b.get('requests_per_minute', 30)}/min).</p>
 <div class="toolbar"><button class="btn ghost sm" data-csv="runlog">Download CSV</button></div>
-<div class="tw" style="max-height:420px;overflow:auto"><table class="sortable" id="runlog"><thead><tr><th data-sort="text">Run</th><th class="n" data-sort="num">Candidates</th><th class="n" data-sort="num">Passed triage</th><th class="n" data-sort="num">Added</th><th class="n" data-sort="num">Links</th><th class="n" data-sort="num">Calls</th></tr></thead><tbody>{run_rows}</tbody></table></div></section>
+<div class="tw" tabindex="0" style="max-height:420px;overflow:auto"><table class="sortable" id="runlog"><thead><tr><th data-sort="text">Run</th><th class="n" data-sort="num">Candidates</th><th class="n" data-sort="num">Passed triage</th><th class="n" data-sort="num">Added</th><th class="n" data-sort="num">Links</th><th class="n" data-sort="num">Calls</th></tr></thead><tbody>{run_rows}</tbody></table></div></section>
 <section id="authority"><h2>Authority metadata</h2>
 <p>Every paper is looked up in <a href="https://openalex.org" rel="external nofollow noopener">OpenAlex</a>, an open index of scholarly works, by its DOI or arXiv id (never by title, so a record is never attached to the wrong paper). From it the dossier shows:</p>
 <ul class="plain"><li><b>Status</b>: <i>published</i> when OpenAlex lists a journal or conference version (usually peer reviewed, though standards vary), <i>preprint</i> otherwise, and a prominent warning if the work is flagged <i>retracted</i> (Retraction Watch data).</li>
@@ -3132,7 +3132,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
                   ("understand_model, embed_model, schema, deepened", "which models wrote it and when")]
         body = (f'<div class="wrap"><div class="pagehead"><div class="kicker">Data</div><h1>Download the corpus</h1><p class="lede">The full corpus is open. Files are rebuilt after every engine run '
                 f'({len(items):,} discoveries, {len(edges):,} connections). Each discovery is also at <code>/data/items/&lt;id&gt;.json</code>. For a typed graph, JSON-LD and per-record endpoints, see the <a href="/api/">open knowledge graph &amp; API</a>.</p></div>'
-                f'<div class="tw"><table><thead><tr><th>File</th><th class="n">Size</th><th>Contents</th></tr></thead><tbody>{rows}</tbody></table></div>'
+                f'<div class="tw" tabindex="0"><table><thead><tr><th>File</th><th class="n">Size</th><th>Contents</th></tr></thead><tbody>{rows}</tbody></table></div>'
                 f'<h2>Discovery schema</h2><dl class="facts">{"".join(f"<dt><code>{E(k)}</code></dt><dd>{E(v)}</dd>" for k, v in schema)}</dl>'
                 f'<h2>Terms</h2><p>The engine\'s own notes (summaries, appraisals, connections, questions, digests and reflections) are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>: reuse them with credit to Discover and a link to the site. They are machine-generated and provided as is. Source texts belong to their authors; follow the links to the originals and cite them. Third-party metadata keeps its sources\' terms (see <a href="/legal/">Legal</a>). '
                 f'arXiv metadata (titles, authors, abstracts) is used under arXiv\'s open metadata licence.</p></div>')

@@ -162,7 +162,7 @@
   const em = $("#c-emerging");
   const renderEmerging = () => {
     const T = CE.tokens();
-    em.innerHTML = D.emerging.length ? `<div class="tw"><table class="sortable"><thead><tr><th data-sort="text">Concept</th><th class="n" data-sort="num">Last 14 d</th><th class="n" data-sort="num">Prior 14 d</th><th class="n" data-sort="num">Growth</th><th>Trend</th></tr></thead><tbody>${D.emerging.map(([c, a, b, g, w]) =>
+    em.innerHTML = D.emerging.length ? `<div class="tw" tabindex="0"><table class="sortable"><thead><tr><th data-sort="text">Concept</th><th class="n" data-sort="num">Last 14 d</th><th class="n" data-sort="num">Prior 14 d</th><th class="n" data-sort="num">Growth</th><th>Trend</th></tr></thead><tbody>${D.emerging.map(([c, a, b, g, w]) =>
       `<tr><td><a class="t" href="/concepts/${c.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}/">${esc(c)}</a></td><td class="n">${a}</td><td class="n">${b}</td><td class="n" data-v="${g}">×${g}</td><td>${C.spark(w, T.accent, 80, 20)}</td></tr>`).join("")}</tbody></table></div>`
       : `<p class="empty-msg">Needs a few weeks of history.</p>`;
   };

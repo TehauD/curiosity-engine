@@ -38,3 +38,26 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Every main page in a browser
         run: node tests/pages.js public
+
+  audit:
+    # Accessibility (axe-core, every main page in both themes) and Lighthouse (mobile) on the built site.
+    # Serious or critical accessibility problems fail it, as do Lighthouse accessibility, best-practice or SEO
+    # scores under their floors; performance is reported in the run summary only. See tests/audit.js.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with: { python-version: "3.12", cache: pip }
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with: { node-version: "22" }
+      - run: pip install -r requirements.txt
+      - name: Build the site
+        run: python web/build.py
+      - name: Install a browser and the audit tools
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.63.0 axe-core@4.14.1 lighthouse@13.8.0
+          npx playwright install --with-deps chromium
+      - name: Accessibility and Lighthouse audits
+        run: node tests/audit.js public

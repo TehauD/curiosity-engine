@@ -94,6 +94,30 @@ def test_slow_role_gives_up_without_blocking_other_roles():
     assert n.chat("understand", "x", "s", "u") == {"ok": 1}   # the shared first model still serves reading
 
 
+def test_degraded_model_fails_over_to_the_next():
+    n, seen = _nim(), []
+    first, second = CFG["models"]["understand"][:2]
+
+    class R:
+        headers = {}
+
+        def __init__(self, code, text):
+            self.status_code, self.text = code, text
+
+        def json(self):
+            return {"choices": [{"message": {"content": '{"ok": 1}'}, "finish_reason": "stop"}]}
+
+    def post(url, json, timeout):
+        seen.append(json["model"])
+        if json["model"] == first:
+            return R(400, '{"status":400,"detail":"Function id \'x\': DEGRADED function cannot be invoked"}')
+        return R(200, "")
+
+    n.s.post = post
+    assert n.chat("understand", "x", "s", "u") == {"ok": 1}
+    assert seen == [first, second] and n.models["understand"] == second
+
+
 # ── health ─────────────────────────────────────────────────────
 def test_health_flags_repeated_skips_empty_runs_and_slowness():
     h = [{"skipped": {}, "added": 3, "secs": 600}] + [{"skipped": {"reflect": "timeout"}, "added": 0, "secs": 2700}] * 4

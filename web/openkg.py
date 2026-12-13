@@ -452,13 +452,13 @@ No key, no sign-up, nothing to install. Every edge says what asserted it, so a m
 <pre class="apiout" id="apiOut" tabindex="0" aria-live="polite">Choose an endpoint and fetch it.</pre></section>
 
 <section class="block"><h2>Endpoints</h2><p class="note">Base URL <code>{A}/</code>. Plain static files: cache them, mirror them, poll <code>changes.json</code> to stay in sync. Readable from any website (CORS is open).</p>
-<div class="tw"><table class="apitab"><thead><tr><th>Path</th><th class="n">Size</th><th>Contents</th></tr></thead><tbody>{rows}</tbody></table></div>
+<div class="tw" tabindex="0"><table class="apitab"><thead><tr><th>Path</th><th class="n">Size</th><th>Contents</th></tr></thead><tbody>{rows}</tbody></table></div>
 <p class="small muted">JSON responses share one envelope: <code>api</code>, <code>kind</code>, <code>generated</code>, <code>license</code>, <code>docs</code>, then <code>data</code>. The older flat exports remain on the <a href="/data/">Data</a> page.</p></section>
 
 <section class="block"><h2>The graph model</h2>
 <p>The graph separates the engine's <b>note</b> on a source from the <b>work</b> itself. A work is keyed by its DOI, else its arXiv id, else its URL, so two notes about one paper meet at one node and your own data can join on standard identifiers.</p>
-<h3>Node kinds</h3><div class="tw"><table class="apitab"><thead><tr><th>Kind</th><th>Type</th><th class="n">Count</th><th>What it is</th></tr></thead><tbody>{krows}</tbody></table></div>
-<h3>Predicates</h3><div class="tw"><table class="apitab"><thead><tr><th>Predicate</th><th>From → to</th><th>Basis</th><th class="n">Count</th><th>Asserts</th></tr></thead><tbody>{prows}</tbody></table></div>
+<h3>Node kinds</h3><div class="tw" tabindex="0"><table class="apitab"><thead><tr><th>Kind</th><th>Type</th><th class="n">Count</th><th>What it is</th></tr></thead><tbody>{krows}</tbody></table></div>
+<h3>Predicates</h3><div class="tw" tabindex="0"><table class="apitab"><thead><tr><th>Predicate</th><th>From → to</th><th>Basis</th><th class="n">Count</th><th>Asserts</th></tr></thead><tbody>{prows}</tbody></table></div>
 <h3 id="basis">Basis: what asserted an edge</h3><ul class="plain bases">{brows}</ul>
 <h3 id="vocabulary">JSON-LD vocabulary</h3><p class="note">The JSON-LD uses schema.org wherever it has a term, and these where it does not. Each term's IRI is <code>{self.base}/api/#term</code>, an anchor on this page.</p>
 <dl class="facts vocab">{terms}</dl>
@@ -466,21 +466,21 @@ No key, no sign-up, nothing to install. Every edge says what asserted it, so a m
 <p class="note">Filter on <code>basis</code> to keep only what you trust: for instance, drop <code>model</code> edges to see only what embeddings and metadata say, or keep <code>close_to</code> out of anything you publish, since it marks pairs no one has read together yet.</p></section>
 
 <section class="block"><h2>Examples</h2><div class="cols2">
-<div><h3>Shell</h3><pre class="code">curl -s {A}/discoveries/{ex_id}.json \\
+<div><h3>Shell</h3><pre class="code" tabindex="0">curl -s {A}/discoveries/{ex_id}.json \\
   | jq '.data.edges.out[] | select(.basis != "embedding")'</pre>
-<h3>Python, standard library only</h3><pre class="code">import json, urllib.request
+<h3>Python, standard library only</h3><pre class="code" tabindex="0">import json, urllib.request
 g = json.load(urllib.request.urlopen("{A}/graph.json"))["data"]
 contradicts = [e for e in g["edges"]
                if e.get("relation") == "contradicts"]</pre></div>
-<div><h3>networkx</h3><pre class="code">import pandas as pd, networkx as nx
+<div><h3>networkx</h3><pre class="code" tabindex="0">import pandas as pd, networkx as nx
 e = pd.read_csv("{A}/edges.csv")
 G = nx.from_pandas_edgelist(e, "source", "target",
         edge_attr=True, create_using=nx.MultiDiGraph)</pre>
-<h3>RDF and SPARQL (rdflib)</h3><pre class="code">from rdflib import Graph
+<h3>RDF and SPARQL (rdflib)</h3><pre class="code" tabindex="0">from rdflib import Graph
 g = Graph().parse("{A}/graph.jsonld", format="json-ld")
 q = 'SELECT ?n WHERE {{ ?n a &lt;https://schema.org/Question&gt; }}'
 print(len(list(g.query(q))))</pre>
-<h3>JavaScript, from any page</h3><pre class="code">const r = await fetch("{A}/topics.json");
+<h3>JavaScript, from any page</h3><pre class="code" tabindex="0">const r = await fetch("{A}/topics.json");
 const {{ data }} = await r.json();</pre></div></div></section>
 
 <section class="block"><h2>Terms and stability</h2><ul>

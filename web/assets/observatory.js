@@ -19,7 +19,7 @@
   const empty = (el, text) => (el.innerHTML = `<p class="muted small empty">${text}</p>`);
   const table = (el, head, rows) => {
     const d = document.createElement("details"); d.className = "datatable";
-    d.innerHTML = `<summary>Show data as table</summary><div class="tw"><table><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    d.innerHTML = `<summary>Show data as table</summary><div class="tw" tabindex="0"><table><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
     el.appendChild(d);
   };
   const legend = (el, items) => { const l = document.createElement("div"); l.className = "chart-legend mono"; l.innerHTML = items.map(i => `<span><i style="--c:${i.color}" class="${i.dash ? "dash" : ""}"></i>${esc(i.name)}</span>`).join(""); el.appendChild(l); };
@@ -32,7 +32,8 @@
     yMax = yMax ?? (Math.max(...vals) * 1.08 || 1);
     if (!(yMax > yMin)) yMax = yMin + 1;
     const X = i => m.l + (x.length < 2 ? (W - m.l - m.r) / 2 : (i / (x.length - 1)) * (W - m.l - m.r)), Y = v => m.t + (1 - (v - yMin) / (yMax - yMin)) * (H - m.t - m.b);
-    const root = svg("svg", { viewBox: `0 0 ${W} ${H}`, class: "chart-svg", role: "img" });
+    const root = svg("svg", { viewBox: `0 0 ${W} ${H}`, class: "chart-svg", role: "img",
+      "aria-label": (el.closest("section, .small-panel, .panel")?.querySelector("h2, h3, h4")?.textContent || "Chart").trim() + ": " + series.map(s => s.name).join(", ") });
     for (let k = 0; k <= 4; k++) { const v = yMin + (k / 4) * (yMax - yMin), y = Y(v);
       svg("line", { x1: m.l, x2: W - m.r, y1: y, y2: y, stroke: GRID }, root);
       svg("text", { x: m.l - 8, y: y + 4, "text-anchor": "end", class: "ax" }, root).textContent = yFmt(v); }
@@ -139,8 +140,8 @@
     const maxV = Math.max(...arms.map(a => a.value || 0), 0.01);
     const row = a => `<tr><td><i class="dot" style="--c:${TC(a.g)}"></i>${esc(a.topic)}</td><td>${esc(a.q)} ${a.origin === "learned" ? '<span class="badge">invented</span>' : ""}</td>
       <td class="mono">${a.pulls}</td><td><span class="vbar"><i style="width:${((a.value || 0) / maxV) * 100}%"></i></span><span class="mono">${f2(a.value)}</span></td><td class="mono ${a.status}">${a.status === "resting" ? "◌ resting" : "● active"}</td></tr>`;
-    ab.innerHTML = `<div class="tw"><table class="arms"><thead><tr><th>Topic</th><th>Query</th><th>Searches</th><th>Value per search</th><th>Status</th></tr></thead>
-      <tbody>${arms.slice(0, 12).map(row).join("")}</tbody></table></div>${arms.length > 12 ? `<details class="datatable"><summary>All ${arms.length} queries</summary><div class="tw"><table class="arms"><tbody>${arms.slice(12).map(row).join("")}</tbody></table></div></details>` : ""}`;
+    ab.innerHTML = `<div class="tw" tabindex="0"><table class="arms"><thead><tr><th>Topic</th><th>Query</th><th>Searches</th><th>Value per search</th><th>Status</th></tr></thead>
+      <tbody>${arms.slice(0, 12).map(row).join("")}</tbody></table></div>${arms.length > 12 ? `<details class="datatable"><summary>All ${arms.length} queries</summary><div class="tw" tabindex="0"><table class="arms"><tbody>${arms.slice(12).map(row).join("")}</tbody></table></div></details>` : ""}`;
   }
 
   // Calibration: reliability diagram
