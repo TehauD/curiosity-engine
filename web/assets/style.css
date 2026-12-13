@@ -1039,3 +1039,21 @@ ul.ties li, ul.circles li { margin: .45rem 0; }
 .legaltoc ol { margin: 0; padding-left: 1.2rem; columns: 2 14rem; column-gap: 2rem; font-size: .92rem; }
 .legaltoc li { break-inside: avoid; margin: .15rem 0; }
 .legal h2[id], .legal h3 { scroll-margin-top: 5rem; }
+
+/* Home page poster: a still of the time spiral, drawn into the page, shown until the 3D map takes over. */
+#poster { position: fixed; inset: 0; z-index: 1; display: grid; place-items: center; background: var(--map-bg); transition: opacity .8s ease; pointer-events: none; }
+#poster.gone { opacity: 0; }
+#poster .poster-svg { width: min(92vw, 88svh); height: auto; animation: posterBreathe 2.6s ease-in-out infinite; }
+#poster .ring { fill: none; stroke: var(--line); stroke-width: 1.2; }
+#poster .g0 { fill: var(--t0); } #poster .g1 { fill: var(--t1); } #poster .g2 { fill: var(--t2); } #poster .g3 { fill: var(--t3); }
+#poster .g4 { fill: var(--t4); } #poster .g5 { fill: var(--t5); } #poster .g6 { fill: var(--t6); } #poster .g7 { fill: var(--t7); }
+#poster .g8 { fill: var(--t8); } #poster .g9 { fill: var(--t9); } #poster .g10 { fill: var(--t10); }
+#poster .go { display: none; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: auto; z-index: 11; }
+#poster.tap .go { display: inline-flex; }
+#poster.tap .poster-svg { animation: none; opacity: .55; }
+@keyframes posterBreathe { 50% { opacity: .62; } }
+.intro-pill { position: absolute; left: 50%; top: 6.6rem; transform: translateX(-50%); padding: .4rem 1rem; border-radius: 99px; font-size: .85rem; font-weight: 600;
+  color: var(--ink); white-space: nowrap; pointer-events: none; animation: pillIn .5s ease both; transition: opacity .6s ease; }
+.intro-pill.out { opacity: 0; }
+@keyframes pillIn { from { opacity: 0; transform: translate(-50%, -.4rem); } }
+@media (prefers-reduced-motion: reduce) { #poster .poster-svg, .intro-pill { animation: none; } #poster { transition: none; } }

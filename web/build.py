@@ -655,7 +655,7 @@ class Site:
                 fp = os.path.join(d, f)
                 with open(fp, "rb") as fh:
                     ver["/" + os.path.relpath(fp, self.out).replace(os.sep, "/")] = hashlib.sha256(fh.read()).hexdigest()[:10]
-        ref = re.compile(r'((?:src|href)=")(/assets/[^"?#]+)(")')
+        ref = re.compile(r'((?:src|href|data-lib)=")(/assets/[^"?#]+)(")')
         base = self.site.get("url", "").rstrip("/")
         urls = []
         for d, _, fs in os.walk(self.out):
@@ -1375,7 +1375,8 @@ class Site:
         self.write("mind.json", jdump(self.mind_data()))
         s = self.counts()
         body = f"""
-<div id="mind" aria-label="Interactive 3D map of every discovery and how they connect"></div>
+<div id="mind" data-lib="/assets/vendor/mind-vendor.js" aria-label="Interactive 3D map of every discovery and how they connect"></div>
+<div id="poster" aria-hidden="true">{self.poster_svg()}<button class="btn go" id="posterGo" type="button">Explore the 3D map</button></div>
 <div class="hud" id="hud">
   <div class="ticker" id="ticker">
     <span><b>{s['nodes']:,}</b> discoveries</span><span><b>{s['links']:,}</b> connections</span>
@@ -1412,8 +1413,35 @@ class Site:
   </div>
 </div>
 <noscript><p class="nojs">The map needs JavaScript. <a href="/today/">Read today's discoveries</a> or browse the <a href="/library/">library</a>.</p></noscript>"""
+        # The 3D library is not in the page: mind.js loads it after the first paint (or on a tap, on slow connections),
+        # so the poster and the map's data arrive first.
         self.page("index.html", "", body, active="/", body_class="mind",
-                  scripts='<script src="/assets/vendor/mind-vendor.js" defer></script><script src="/assets/mind.js" defer></script>')
+                  head='<link rel="preload" href="/mind.json" as="fetch" crossorigin>',
+                  scripts='<script src="/assets/mind.js" defer></script>')
+
+    def poster_svg(self):
+        """A still of the time spiral, drawn into the page so the home page shows the map at once, before any script."""
+        import hashlib
+        items = list(reversed(self.by_date[:900]))
+        if not items:
+            return ""
+        topics = [t["id"] for t in self.topics]
+        nt, n, tw = max(1, len(topics)), len(items), math.pi * 1.1
+        top, bot, rx, ry = 150.0, 850.0, 250.0, 52.0
+        rings = "".join(f'<ellipse class="ring" cx="500" cy="{bot - f * (bot - top):.0f}" rx="{rx * 1.18:.0f}" ry="{ry * 1.18:.0f}"/>' for f in (0, .25, .5, .75, 1))
+        dots = []
+        for i, it in enumerate(items):
+            tf = i / max(1, n - 1)
+            g = topics.index(it["topic"]) if it["topic"] in topics else 0
+            h = int(hashlib.md5(it["id"].encode()).hexdigest()[:8], 16) / 2 ** 32
+            a = (g + 0.15 + 0.7 * h) / nt * 2 * math.pi + tw * tf
+            rr = 0.82 + 0.36 * ((h * 7.31) % 1)
+            depth = (math.sin(a) + 1) / 2
+            dots.append((depth, f'<circle class="g{g % 11}" cx="{500 + rx * rr * math.cos(a):.1f}" cy="{bot - tf * (bot - top) + ry * rr * math.sin(a):.1f}" '
+                                f'r="{2.4 + 3.2 * depth:.1f}" opacity="{0.3 + 0.65 * depth:.2f}"/>'))
+        dots.sort(key=lambda d: d[0])
+        return (f'<svg class="poster-svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet">{rings}'
+                f'<line class="ring" x1="500" y1="{top - 40:.0f}" x2="500" y2="{bot + 40:.0f}"/>{"".join(d for _, d in dots)}</svg>')
 
     # ── reading pages ──────────────────────────────────────────
     def digest_head(self, d, h="h1"):

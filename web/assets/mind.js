@@ -13,6 +13,23 @@
 
   const ITEM_PARTICLES = { contradicts: 4, extends: 2, supports: 1, analogy: 1, applies: 1, context: 0, evidence: 1, concept: 0 };
 
+  // The 3D library (about 1.6 MB) is fetched only after the first paint, so the poster and the map's data come first.
+  // On a slow connection or with data saver on, it waits for a tap.
+  const poster = $("#poster");
+  const slow = (() => { const c = navigator.connection; return !!c && (c.saveData || /2g|3g/.test(c.effectiveType || "")); })();
+  const libGo = slow
+    ? new Promise(res => { poster?.classList.add("tap"); $("#posterGo")?.addEventListener("click", () => { poster.classList.remove("tap"); res(); }, { once: true }); })
+    : new Promise(res => requestAnimationFrame(() => setTimeout(res, 0)));
+  let libP = null;
+  const libReady = () => libP ||= libGo.then(() => new Promise(res => {
+    if (window.MindLib) return res(true);
+    const sc = document.createElement("script");
+    sc.src = $("#mind").dataset.lib; sc.onload = () => res(!!window.MindLib); sc.onerror = () => res(false);
+    document.head.appendChild(sc);
+  }));
+  libReady();
+  const posterOff = () => { if (!poster) return; poster.classList.add("gone"); setTimeout(() => poster.remove(), 900); };
+
   fetch("/mind.json").then(r => r.json()).then(start).catch(e => { console.error(e); message("The map could not load."); });
 
   function message(text) {
@@ -22,7 +39,7 @@
     document.body.appendChild(m);
   }
 
-  function start(D) {
+  async function start(D) {
     const byId = new Map(D.nodes.map(n => [n.id, n]));
     const adj = new Map(D.nodes.map(n => [n.id, []]));
     for (const l of D.links) {
@@ -89,7 +106,8 @@
     renderLegend(D, state.color, lensCtx);
     renderFilters(D, state);
     if (!items.length) return message("The mind is still forming. The engine publishes its first discoveries within a few hours.");
-    if (!webgl() || !window.MindLib) return message("Your browser can't draw the 3D map.");
+    if (!webgl()) return message("Your browser can't draw the 3D map.");
+    if (!(await libReady())) return message("The 3D map could not load.");
 
     const { THREE, ForceGraph3D, SpriteText, UnrealBloomPass } = window.MindLib;
     const el = $("#mind");
@@ -220,6 +238,9 @@
     const cluster = alpha => { for (const n of fnodes) { const c = centerOf(n); if (!c) continue; const k = (state.arrange === "theme" ? 0.2 : 0.09) * alpha; n.vx += (c.x - n.x) * k; n.vy += (c.y - n.y) * k; n.vz += (c.z - n.z) * k; } };
     cluster.initialize = ns => (fnodes = ns);
     G.d3Force("cluster", cluster);
+
+    // Phones have 3× screens; drawing at 1.5× is sharp enough and much lighter on the GPU.
+    G.renderer().setPixelRatio(Math.min(devicePixelRatio || 1, innerWidth < 700 ? 1.5 : 2));
 
     // Glow.
     const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.75, 0.45, 0.32);
@@ -1126,6 +1147,48 @@
         if (++k > items.length) { stop(); if (state.form === "spiral") frameView(1400); }
       }, Math.max(40, 9000 / items.length));
     });
+    // First visit: the map grows from its first discovery to today in a few seconds. Later visits replay only what
+    // arrived since. Any touch, scroll or key ends it at once; reduced motion, a shared view or a focus link skip it.
+    const params = new URLSearchParams(location.search);
+    const seenKey = "ce:mapSeen", seen = (() => { try { return localStorage.getItem(seenKey); } catch { return null; } })();
+    try { localStorage.setItem(seenKey, items.at(-1).d); } catch {}
+    const k0 = seen == null || params.has("intro") ? 1 : items.findIndex(n => n.d > seen) + 1;
+    const introOk = params.has("intro") || (!navigator.webdriver && !reduce && !params.has("focus") && !params.has("form") && state.form === "spiral");
+    let introOn = false;
+    function intro(from) {
+      const n = items.length, dur = Math.min(4200, 1000 + (n - from) * 22);
+      const pill = document.createElement("div");
+      pill.className = "intro-pill glass";
+      pill.textContent = from <= 1 ? `Watch ${n} discoveries arrive · tap to skip` : `✦ ${n - from + 1} new since your last visit`;
+      $("#hud").appendChild(pill);
+      // On a phone the panels fill the top of the screen: sit just above the dock instead.
+      const dock = document.querySelector(".dock");
+      if (innerWidth < 700 && dock) { pill.style.top = "auto"; pill.style.bottom = Math.round(innerHeight - dock.getBoundingClientRect().top + 10) + "px"; }
+      introOn = true;
+      const evs = ["pointerdown", "wheel", "keydown", "touchstart"];
+      const end = skip => {
+        if (!introOn) return; introOn = false;
+        evs.forEach(e => removeEventListener(e, skipper, true));
+        time.value = n; scrub(); if (skip) frameView(600);
+        pill.classList.add("out"); setTimeout(() => pill.remove(), skip ? 400 : 2400);
+      };
+      const skipper = () => end(true);
+      evs.forEach(e => addEventListener(e, skipper, { capture: true, passive: true }));
+      time.value = from; scrub(); frameView(0);   // the whole spiral stays in view while it fills
+      let t0 = 0, last = from, lastAt = 0;
+      const step = now => {
+        if (!introOn) return;
+        t0 ||= now;
+        const p = Math.min(1, (now - t0) / dur), k = Math.round(from + (n - from) * (1 - Math.pow(1 - p, 3)));
+        if (k !== last && now - lastAt > 45) { last = k; lastAt = now; time.value = k; scrub(); }
+        if (p < 1) requestAnimationFrame(step); else end(false);
+      };
+      setTimeout(() => requestAnimationFrame(step), 700);
+    }
+    if (introOk && k0 >= 1 && k0 <= items.length) { time.value = k0; scrub(); setTimeout(() => intro(k0), 50); }
+    requestAnimationFrame(() => requestAnimationFrame(posterOff));
+
+    window.CEintro = { on: () => introOn };
     window.CEtime = { days: () => DAYS.map(x => ({ d: x.d, n: x.n })), upto: () => state.upto, nowY: () => nowG.visible ? nowG.position.y : null, set: k => { time.value = k; scrub(); } };
 
     // ── animation: fresh discoveries pulse, questions turn ───

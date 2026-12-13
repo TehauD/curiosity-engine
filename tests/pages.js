@@ -66,6 +66,15 @@ const fail = m => { fails.push(m); console.log("FAIL", m); };
       if (big < 1) fail(`map ${f}: everything in one place`);
     }
 
+    // The home page shows its poster before any script, and the first-visit intro grows the map to today.
+    if (!(await p.evaluate(() => !document.getElementById("poster")))) fail("map: the poster did not hand over to the 3D map");
+    await p.goto(base + "/?intro=1");
+    await p.waitForFunction(() => window.CEintro && CEintro.on(), null, { timeout: 20000 }).catch(() => fail("map: the intro did not start"));
+    const early = await p.evaluate(() => CEtime.upto());
+    await p.waitForFunction(() => !CEintro.on(), null, { timeout: 15000 }).catch(() => fail("map: the intro did not finish"));
+    const fin = await p.evaluate(() => [CEtime.upto(), CEmap.items().length]);
+    if (!(early < fin[1] && fin[0] === fin[1])) fail(`map: intro went ${early} → ${fin[0]} of ${fin[1]}`);
+
     // The Ingenuity page's timeline and filter.
     await p.goto(base + "/ingenuity/");
     const dots = await p.locator(".itl .lm").count(), cards = await p.locator(".cap").count();
