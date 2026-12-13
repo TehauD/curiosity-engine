@@ -48,9 +48,9 @@ const fail = m => { fails.push(m); console.log("FAIL", m); };
     if (t.days < 1 || t.upto !== t.n) fail(`map: timeline days ${t.days}, upto ${t.upto}/${t.n}`);
     if (!t.rib) fail("map: the timeline ribbon was not drawn");
     // Emerging hubs: drawn on the spiral, fewer early in the timeline, and one can be focused from the panel.
-    const hb = await p.evaluate(() => { if (!window.CEhubs || !CEhubs.n) return null; const full = CEhubs.drawn(); CEtime.set(2); const early = CEhubs.drawn();
-      CEtime.set(CEmap.items().length); CEhubs.focus(0); return { full, early, sel: CEhubs.sel() }; });
-    if (hb && !(hb.full > 0 && hb.early < hb.full && hb.sel === 0)) fail(`map: hubs ${JSON.stringify(hb)}`);
+    const hb = await p.evaluate(() => { if (!window.CEhubs || !CEhubs.n) return null; const full = CEhubs.drawn(), overlaps = CEhubs.overlaps(), shown = CEhubs.labels().filter(l => l.show).length; CEtime.set(2); const early = CEhubs.drawn();
+      CEtime.set(CEmap.items().length); CEhubs.focus(0); return { full, early, sel: CEhubs.sel(), overlaps, shown }; });
+    if (hb && !(hb.full > 0 && hb.early < hb.full && hb.sel === 0 && hb.overlaps === 0 && hb.shown > 0)) fail(`map: hubs ${JSON.stringify(hb)}`);
     const ranks = await p.evaluate(() => CEmap.items().map(n => n.rank));
     const n = ranks.length;
     if (n < 2) fail(`map: only ${n} discoveries`);

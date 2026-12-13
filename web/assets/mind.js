@@ -726,12 +726,44 @@
     const HUBS = (D.hubs || []).map(h => ({ ...h, its: h.m.map(id => byId.get(id)).filter(Boolean).sort((a, b) => a.rank - b.rank) })).filter(h => h.its.length >= 2);
     const hubG = new THREE.Group(); G.scene().add(hubG);
     const HUBKIND = { concept: "idea", circle: "circle of researchers", person: "researcher" };
+    // Hub labels that the camera has turned into each other slide apart on screen, or fade until there is room.
+    const HUBLAB = [], _v = new THREE.Vector3();
+    function declutterHubs(snap) {
+      if (!hubG.visible || !HUBLAB.length) return;
+      const cam = G.camera(), W = el.clientWidth, H = el.clientHeight, k = H / (2 * Math.tan(cam.fov * Math.PI / 360));
+      const box = (L, dy) => {
+        _v.set(L.x, L.y + dy, L.z); const d = _v.distanceTo(cam.position); _v.project(cam);
+        if (_v.z > 1) return null;
+        const px = k / d, w = L.lab.scale.x * px / 2 + 4, h = L.lab.scale.y * px / 2 + 2, cx = (_v.x + 1) * W / 2, cy = (1 - _v.y) * H / 2;
+        return [cx - w, cy - h, cx + w, cy + h];
+      };
+      const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+      const placed = [];
+      for (const L of HUBLAB) {
+        const steps = [L.dy, 0, 1, -1, 2, -2, 3].map((n, i) => i ? n * L.lh * 1.3 : n);
+        let pick = null, b0 = null;
+        for (const dy of steps) { const b = box(L, dy); if (!b) break; if (!placed.some(p => hit(p, b))) { pick = dy; b0 = b; break; } }
+        L.box = b0; if (pick !== null) { L.dy = pick; placed.push(b0); }
+        L.show = pick !== null;
+      }
+      for (const L of HUBLAB) {
+        L.cur += snap ? L.dy - L.cur : (L.dy - L.cur) * 0.35;
+        L.lab.position.y = L.y + L.cur;
+        const target = L.show ? L.op : 0;
+        L.lab.material.opacity += snap ? target - L.lab.material.opacity : (target - L.lab.material.opacity) * 0.3;
+        const lift = L.y + L.cur - L.base;
+        if (L.line) {
+          const a = L.line.geometry.attributes.position; a.setY(1, L.y + L.cur - L.lh * 0.6); a.needsUpdate = true;
+          L.line.visible = L.show && (lift > L.lh * 0.2 || L.far);
+        }
+      }
+    }
     const angGap = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
     function drawHubs() {
       for (const o of hubG.children.slice()) { hubG.remove(o); o.traverse(x => { x.geometry?.dispose(); x.material?.dispose?.(); }); }
       const on = state.form === "spiral" && state.layers.h && HUBP && LP.H;
       hubG.visible = !!on; if (!on) return;
-      const used = [], labs = [];
+      const used = [], labs = []; HUBLAB.length = 0;
       HUBS.forEach((h, i) => {
         const vis = h.its.filter(n => n.rank < state.upto && HUBP.get(n.id));
         h.geo = null;
@@ -767,12 +799,14 @@
         const lab = new SpriteText(`${fresh ? (h.state === "forming" ? "✦ " : "↗ ") : ""}${clip(h.t, 28)} · ${vis.length}`, lh, lit ? T.ink : T.ink3);
         lab.fontWeight = "600"; lab.material.depthWrite = false; lab.material.opacity = lit ? 1 : 0.3;
         lab.position.set(x * lf, ly, z * lf); hubG.add(lab);
-        if (ly > base + lh * 0.2 || lf > 1.1) {
-          hubG.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, top + rTop, z), new THREE.Vector3(x * lf, ly - lh * 0.6, z * lf)]),
-            new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.45 * op, depthWrite: false })));
-        }
+        const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, top + rTop, z), new THREE.Vector3(x * lf, ly - lh * 0.6, z * lf)]),
+          new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.45 * op, depthWrite: false }));
+        line.visible = ly > base + lh * 0.2 || lf > 1.1; hubG.add(line);
+        HUBLAB.push({ lab, line, x: x * lf, y: ly, z: z * lf, base, lh, far: lf > 1.1, op: lab.material.opacity, dy: 0, cur: 0, show: true, pr: (lit && state.sel ? 1e3 : 0) + vis.length + (fresh ? 0.5 : 0), i });
         h.geo = { x, z, y0: ys[0], y1: top };
       });
+      HUBLAB.sort((a, b) => b.pr - a.pr);
+      declutterHubs(true);
     }
     function focusHub(i) {
       const h = HUBS[i]; if (!h) return;
@@ -801,7 +835,10 @@
         + `<p><a class="btn" href="${esc(h.u)}">${h.kind === "concept" ? "All discoveries on this idea" : h.kind === "circle" ? "See the circle" : "Their page"} →</a></p>`;
       box.innerHTML = x; box.hidden = false; box.scrollTop = 0;
     }
-    window.CEhubs = { n: HUBS.length, drawn: () => hubG.children.length, focus: i => focusHub(i), sel: () => state.sel && state.sel.hub };
+    window.CEhubs = {
+      labels: () => HUBLAB.map(L => ({ i: L.i, show: L.show })),
+      overlaps: () => { const b = HUBLAB.filter(L => L.show && L.box).map(L => L.box); let c = 0; for (let i = 0; i < b.length; i++) for (let j = i + 1; j < b.length; j++) if (b[i][0] < b[j][2] && b[j][0] < b[i][2] && b[i][1] < b[j][3] && b[j][1] < b[i][3]) c++; return c; },
+      n: HUBS.length, drawn: () => hubG.children.length, focus: i => focusHub(i), sel: () => state.sel && state.sel.hub };
     function recolorNow() {
       if (!nowDisc) return;
       nowDisc.material.color.set(T.accent); nowDisc.material.opacity = dark() ? 0.07 : 0.06; nowEdge.material.color.set(T.accent); nowLab.color = T.accent;
@@ -1104,6 +1141,7 @@
       if (anim || (state.form === "constellation" && performance.now() - lastTick < 400)) layoutLinks();
       if (pulses.length) movePulses(t);
       if (++frame % 30 === 0) placeTerritories();
+      if (frame % 4 === 0) declutterHubs(reduce);
       requestAnimationFrame(tick);
     })();
 
