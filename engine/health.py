@@ -39,6 +39,11 @@ def check(history, failed=None):
                 why = h[-1]["skipped"][k]
                 out.append({"key": f"skip:{k}", "title": f"The '{k}' stage has been skipped in the last {run} runs",
                             "detail": f"Latest reason: {why}" if why else "No reason was recorded."})
+        for m, why in sorted((h[-1].get("retired") or {}).items()):
+            out.append({"key": f"retired:{m}", "title": f"Model {m} has been unavailable for a week and was retired",
+                        "detail": f"Unavailable since {str((why or {}).get('down_since'))[:10]}: {(why or {}).get('reason') or 'no reason given'}. "
+                                  "Runs use the next model on its list and re-check this one once a day; it returns by itself if it "
+                                  "answers again. To stop the daily re-check, remove it from config/seeds.yaml → models."})
         empty = 0
         for r in reversed(h):
             if r.get("added", 0):

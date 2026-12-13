@@ -19,6 +19,7 @@ sys.path.insert(0, ROOT)
 from engine import analyze, claims, health, thesis as TH  # noqa: E402
 from engine.nim import NIM, BudgetExhausted  # noqa: E402
 from engine.run import Engine  # noqa: E402
+from engine.util import iso  # noqa: E402
 
 CFG = yaml.safe_load(open(os.path.join(ROOT, "config", "seeds.yaml")))
 
@@ -116,6 +117,25 @@ def test_degraded_model_fails_over_to_the_next():
     n.s.post = post
     assert n.chat("understand", "x", "s", "u") == {"ok": 1}
     assert seen == [first, second] and n.models["understand"] == second
+
+
+def test_model_down_for_a_week_is_retired_rechecked_daily_and_restored():
+    n = _nim()
+    first, second = CFG["models"]["understand"][:2]
+    week_ago = "2026-01-01T00:00:00+00:00"
+    n.mark_down(first, "NIM 400: DEGRADED function cannot be invoked")
+    assert first in n.health and not n.retired(first)              # one day down is not yet a retirement
+    n.health[first].update(down_since=week_ago, last_down=iso())   # down for a week, failed again today
+    assert n.retired(first) and n.ordered([first, second]) == [second, first]
+    assert n.ordered([first, second], "embed") == [first, second]  # the embedding model is never retired
+    n.health[first]["last_probe"] = week_ago                       # its daily re-check is due: one try at its place
+    assert not n.retired(first) and n.ordered([first, second]) == [first, second]
+    assert first in n.retired_now()
+    n.mark_ok(first)                                               # it answered: back in its place, record cleared
+    assert not n.retired(first) and "down_since" not in n.health[first] and n.health[first]["last_ok"]
+    assert not NIM.unavailable("NIM timeout: x did not answer") and NIM.unavailable("NIM 404: not found")
+    keys = {p["key"] for p in health.check([{"retired": {first: {"down_since": week_ago, "reason": "DEGRADED"}}, "added": 1}])}
+    assert f"retired:{first}" in keys
 
 
 # ── health ─────────────────────────────────────────────────────

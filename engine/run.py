@@ -1820,9 +1820,10 @@ class Engine:
             st = self.c.state
             st["runs"] = st.get("runs", 0) + 1
             st["models"] = self.nim.models
+            st["model_health"] = {m: h for m, h in getattr(self.nim, "health", {}).items() if h}
             run = {"at": iso(), "mode": self.mode, "cap": self.nim.max_calls, "added": len([i for i in new_items if i["id"] in self.c.items]), "calls": self.nim.calls, **self.stats,
                    "started": self.started, "retries": getattr(self.nim, "retries", 0), "budget_hit": self.budget_hit,
-                   "sources": dict(self.sources), "skipped": self.skipped, "models": dict(self.nim.models), "corpus": len(self.c.items),
+                   "sources": dict(self.sources), "skipped": self.skipped, "models": dict(self.nim.models), "retired": self.nim.retired_now() if hasattr(self.nim, "retired_now") else {}, "corpus": len(self.c.items),
                    **runlog.github()}
             with self.timer("learn"):
                 self.learn(run)
@@ -2011,7 +2012,12 @@ def main():
             print("::warning::NVIDIA_API_KEY does not start with 'nvapi-'. Make sure the secret is the API key itself, not its key ID.")
         nim = NIM(cfg, key)
     check_key_expiry(cfg)
+    # Which models have been unavailable, and since when: a model down for a week is retired to the end of its list.
+    nim.health = dict((read_json(os.path.join(args.data, "state.json"), {}) or {}).get("model_health") or {})
     models = nim.resolve_models()
+    for m, h in nim.retired_now().items():
+        print(f"::warning::{m} has been unavailable since {str(h.get('down_since'))[:10]}; retired to the end of its list "
+              f"and re-checked once a day. Consider removing it from config/seeds.yaml → models.")
     for role, m in models.items():
         print(f"model {role:10} → {m}")
     if args.bench_triage:
