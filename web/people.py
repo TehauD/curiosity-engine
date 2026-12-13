@@ -350,6 +350,7 @@ class People:
             links.append(f'<a class="btn ghost sm" href="https://openalex.org/{p["openalex"]}" rel="external noopener">All their work (OpenAlex) ↗</a>')
         if p.get("orcid"):
             links.append(f'<a class="btn ghost sm" href="{E(p["orcid"])}" rel="external noopener">ORCID profile ↗</a>')
+        links.append(f'<a class="btn ghost sm" href="{p["url"]}feed.xml" title="New discoveries of theirs, in any feed reader">Feed</a>')
         links.append(f'<a class="btn ghost sm" href="https://arxiv.org/search/?searchtype=author&amp;query={E(p["name"].replace(" ", "+"))}" rel="external noopener">Search arXiv ↗</a>')
         n = len(its)
         circle = self.person_circle(p)
@@ -368,7 +369,9 @@ class People:
                 f'<p class="small muted pnote">This page exists because {E(p["name"])} is an author of work the engine read. It shows only public scholarly metadata, from the papers '
                 f'and <a href="https://openalex.org" rel="external">OpenAlex</a>; nothing else is collected. Something wrong, or two people merged into one? Author records are corrected at '
                 f'<a href="https://help.openalex.org/hc/en-us/articles/24397762024087" rel="external">OpenAlex</a>, and changes appear here within a few weeks.</p></aside></div>')
+        self.person_feed(p, its)
         S.page(f"people/{p['slug']}/index.html", p["name"], body, active="/people/", desc=f"{p['name']}: research read by the Discover engine.",
+               head=f'<link rel="alternate" type="application/atom+xml" href="{p["url"]}feed.xml" title="{E(p["name"])} on {E(S.site["title"])}">',
                scripts='<script src="/assets/pages.js" defer></script><script src="/assets/follow.js" defer></script>')
 
 
@@ -431,6 +434,21 @@ class People:
 <p class="small muted">The same network as data: <a href="/people/network.json">network.json</a>, and every tie with its reasons in the <a href="/api/">open graph</a>.</p></section>"""
         S.page("people/network/index.html", "How the people connect", body, active="/people/", desc="The network of researchers behind the discoveries: circles, bridges and the reasons they connect.",
                scripts='<script src="/assets/pages.js" defer></script><script src="/assets/people-net.js" defer></script><script src="/assets/follow.js" defer></script>')
+
+    def person_feed(self, p, its):
+        """An Atom feed per researcher: their discoveries here, newest first, so anyone can follow them in a feed reader."""
+        S, base = self.S, self.S.site.get("url", "").rstrip("/")
+        its = sorted(its, key=lambda it: it.get("added") or it["date"], reverse=True)
+        when = lambda it: it.get("added") or it["date"] + "T00:00:00Z"
+        entries = "".join(
+            f'<entry><title>{E(it["title"])}</title><link href="{E(base + S.url(it))}"/><id>{E(base + S.url(it))}</id><updated>{E(when(it))}</updated>'
+            + "".join(f"<author><name>{E(a)}</name></author>" for a in ((it.get("biblio") or {}).get("authors") or [])[:6])
+            + f'<category term="{E(it["topic"])}"/><summary>{E(it.get("summary", ""))}</summary></entry>' for it in its[:50])
+        S.write(f"people/{p['slug']}/feed.xml",
+                f'<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom"><title>{E(p["name"])} on {E(S.site["title"])}</title>'
+                f'<subtitle>New discoveries by {E(p["name"])} read by the Discover engine.</subtitle>'
+                f'<link href="{E(base + p["url"])}"/><link rel="self" href="{E(base + p["url"])}feed.xml"/><id>{E(base + p["url"])}</id>'
+                f'<updated>{E(when(its[0]) if its else "1970-01-01T00:00:00Z")}</updated>{entries}</feed>')
 
     def following_page(self):
         S = self.S

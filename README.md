@@ -40,7 +40,8 @@ Also on the site:
 - **Thesis**, **Questions**, **Uncharted** (proposed links between fields that rarely meet), **Horizon** (graded forecasts and rising fields), **Ingenuity**, **Conversation** (exchanges with the site's owner) and **Reflections**.
 - **Library**: the whole corpus as a sortable, filterable research table with crossfiltered facets for publication standing, exportable as CSV and BibTeX.
 - **Analysis**, **Observatory** and **Runs**: themes, network structure, publication standing, whether the engine is learning, and the record of every run.
-- **People** and **Following**: a page per researcher with their circle and ties; the researchers you follow are kept in your own browser.
+- **People** and **Following**: a page per researcher with their circle, ties and an Atom feed of their work here; the researchers you follow are kept in your own browser and can be exported as OPML for any feed reader.
+- **Accessible map**: the 3D map is a labelled picture with a text version first in the page (counts, latest discoveries, open questions); discoveries opened from the keyboard move focus to their details, and Escape returns it.
 - **Methods**, **Data**, **API**, **Feed** and **Legal**: every step and parameter, open exports (JSON, CSV, BibTeX, GraphML, JSON-LD), and the terms the material is used under.
 
 The site is responsive from phones to wide screens, light or dark, with settings for text size, width, density, contrast, motion and more. It installs as an app, and every page has a link-preview card. Press `⌘K` or `/` to search, and `?` for shortcuts.

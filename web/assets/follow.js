@@ -67,13 +67,19 @@
         + [...d.i].sort((a, b) => b[3] < a[3] ? -1 : 1).map(i => `<li>${nw.has(i[0]) ? '<span class="pill new">new</span> ' : ""}<a href="${esc(i[2])}">${esc(i[1])}</a> <span class="xs muted">${day(i[3])}</span></li>`).join("")
         + `</ul>${latest && latest[k] ? `<h4>Latest anywhere</h4><ul class="plain">${latest[k].map(w => `<li><a href="${esc(w.u)}" rel="external noopener">${esc(w.t)}</a> <span class="xs muted">${day(w.d)}${w.v ? " · " + esc(w.v) : ""}</span></li>`).join("") || '<li class="small muted">Nothing in the last 90 days.</li>'}</ul>` : ""}</article>`;
     }).join("");
-    app.innerHTML = `<div class="toolbar"><button class="btn sm" id="fLatest"${oa.length ? "" : " disabled"}>Check their latest papers</button> <button class="btn ghost sm" id="fSeen">Mark all as seen</button></div>`
+    app.innerHTML = `<div class="toolbar"><button class="btn sm" id="fLatest"${oa.length ? "" : " disabled"}>Check their latest papers</button> <button class="btn ghost sm" id="fSeen">Mark all as seen</button> <button class="btn ghost sm" id="fOpml" title="One file with every researcher's feed: import it into any feed reader">Feeds for a reader (OPML)</button></div>`
       + `<p class="small muted">“Check their latest papers” asks <a href="https://openalex.org" rel="external">OpenAlex</a> from your browser for work published in the last 90 days. Only the researchers’ public OpenAlex ids are sent.</p>`
       + `<div class="fgrid">${rows}</div>`;
     paint(app);
   }
   app?.addEventListener("click", async e => {
-    if (e.target.id === "fSeen") {
+    if (e.target.id === "fOpml") {
+      const ppl = Object.values(load().people).filter(p => /^\/people\/[^/]+\/$/.test(p.u || ""));
+      const x = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+      const body = ppl.map(p => `<outline type="rss" text="${x(p.n)}" title="${x(p.n)}" xmlUrl="${x(location.origin + p.u + "feed.xml")}" htmlUrl="${x(location.origin + p.u)}"/>`).join("\n    ");
+      CE.download("discover-following.opml", `<?xml version="1.0" encoding="UTF-8"?>\n<opml version="2.0">\n  <head><title>Following on Discover</title></head>\n  <body>\n    ${body}\n  </body>\n</opml>\n`, "text/x-opml");
+      toast(`${ppl.length} feed${ppl.length === 1 ? "" : "s"} saved: import the file into your feed reader`);
+    } else if (e.target.id === "fSeen") {
       const s = load(); Object.values(s.people).forEach(p => p.seen = new Date().toISOString()); save(s); render(); toast("All marked as seen");
     } else if (e.target.id === "fLatest") {
       const ids = Object.keys(load().people).filter(k => k[0] === "A");

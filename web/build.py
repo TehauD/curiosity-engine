@@ -1394,7 +1394,8 @@ class Site:
         self.write("mind.json", jdump(self.mind_data()))
         s = self.counts()
         body = f"""
-<div id="mind" data-lib="/assets/vendor/mind-vendor.js" aria-label="Interactive 3D map of every discovery and how they connect"></div>
+{self.map_text(s)}
+<div id="mind" data-lib="/assets/vendor/mind-vendor.js" role="img" aria-label="3D map of {s['nodes']:,} discoveries and how they connect. The same information is in the text version above and on the Today, Library and Questions pages."></div>
 <div id="poster" aria-hidden="true">{self.poster_svg()}<button class="btn go" id="posterGo" type="button">Explore the 3D map</button></div>
 <div class="hud" id="hud">
   <div class="ticker" id="ticker">
@@ -1403,7 +1404,7 @@ class Site:
     {f'<span class="live"><i></i>last cycle {tm(s["last"], "datetime")}</span>' if s['last'] else ''}
   </div>
   <section class="hpanel left glass" id="today"><button class="collapse" id="todayToggle" aria-expanded="true">Today ▾</button><div class="inner" id="todayInner"></div></section>
-  <section class="hpanel right glass" id="inspector" hidden></section>
+  <section class="hpanel right glass" id="inspector" role="region" aria-label="Selected on the map" hidden></section>
   <div class="dock glass">
     <div class="search-wrap"><input id="find" type="search" placeholder="Find in the map…  ( / )" autocomplete="off"><div id="findResults" class="find-results"></div></div>
     <div class="filters" id="filters"></div>
@@ -1419,7 +1420,7 @@ class Site:
       <button data-form="field" title="Field of meaning (5)"><svg viewBox="0 0 24 24"><path d="M3 17l5-3 4 2 5-4 4 2M3 12l5-3 4 2 5-4 4 2"/></svg><span>Meaning</span></button>
       <button data-form="argument" title="The working thesis as an argument (6)"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2"/><path d="M12 6.5v3M12 9.5 5 14M12 9.5l7 4.5M12 9.5V14"/><circle cx="5" cy="15.5" r="1.6"/><circle cx="12" cy="15.5" r="1.6"/><circle cx="19" cy="15.5" r="1.6"/><path d="M3 20.5l2-3.4M7 20.5l-2-3.4M12 17.1v3.4M17 20.5l2-3.4"/></svg><span>Argument</span></button>
     </div>
-    <p class="formnote" id="formNote"></p>
+    <p class="formnote" id="formNote" aria-live="polite"></p>
     <label>Colour <select id="colorBy"><option value="topic">topic</option><option value="theme">theme</option><option value="age">age</option><option value="value">value</option><option value="nov">novelty</option><option value="ev">evidence</option></select></label>
     <details class="lmore"><summary>Links, size, motion</summary>
     <label>Size <select id="sizeBy"><option value="deg">connections</option><option value="value">value</option><option value="nov">novelty</option><option value="same">equal</option></select></label>
@@ -1437,6 +1438,22 @@ class Site:
         self.page("index.html", "", body, active="/", body_class="mind",
                   head='<link rel="preload" href="/mind.json" as="fetch" crossorigin>',
                   scripts='<script src="/assets/mind.js" defer></script>')
+
+    def map_text(self, s):
+        """The map as text, first in the page: what screen readers read, and a panel that appears for keyboard users
+        when they tab into it. The 3D map itself is a picture of the same data."""
+        latest = "".join(f'<li><a href="{self.url(it)}">{E(it["title"])}</a> <span class="muted">{E((self.tmap.get(it["topic"]) or {}).get("name", ""))}, {E(it["date"])}</span></li>'
+                         for it in self.by_date[:12])
+        q = [x for x in self.questions if x["status"] == "open"][:5]
+        qs = "".join(f'<li><a href="/questions/#{E(x["id"])}">{E(x["text"])}</a></li>' for x in q)
+        return (f'<section class="maptext" id="mapText" aria-labelledby="mapTextH"><h1 id="mapTextH">{E(self.site["title"])}: a living map of discovery</h1>'
+                f'<p>{s["nodes"]:,} discoveries, {s["links"]:,} connections between them, {s["concepts"]} shared concepts and {s["open"]} open questions. '
+                f'The 3D map shows them over time; everything in it is also here as text.</p>'
+                f'<ul class="plain"><li><a href="/today/">Today\'s discoveries and digest</a></li><li><a href="/library/">The whole library, as a table</a></li>'
+                f'<li><a href="/questions/">Questions under investigation</a></li><li><a href="/people/network/">How the researchers connect</a></li><li><a href="/topics/">Topics and how they relate</a></li></ul>'
+                f'<h2>Latest discoveries</h2><ol class="plain">{latest}</ol>'
+                + (f'<h2>Open questions</h2><ul class="plain">{qs}</ul>' if qs else "")
+                + '<p><a href="#find">Go to the map\'s search</a> · <a href="#main">Back to the top</a></p></section>')
 
     def poster_svg(self):
         """A still of the time spiral, drawn into the page so the home page shows the map at once, before any script."""

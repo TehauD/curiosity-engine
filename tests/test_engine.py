@@ -270,6 +270,9 @@ def test_mock_run_and_full_build(tmp_path):
     assert any(e[3] != 1 for e in net["edges"]), "no ties beyond co-authorship"
     assert (site / "people" / "network" / "index.html").exists() and (site / "people" / "following" / "index.html").exists()
     assert json.loads((site / "people" / "index.json").read_text())
+    import xml.etree.ElementTree as ET
+    feeds = list((site / "people").glob("*/feed.xml"))
+    assert feeds and all(ET.parse(f).getroot().find("{http://www.w3.org/2005/Atom}entry") is not None for f in feeds[:50]), "researcher feeds missing or empty"
     assert any("Their circle" in (d / "index.html").read_text() for d in (site / "people").iterdir() if (d / "index.html").exists())
     watched = [it for it in json.loads(json.dumps(items)) if (it.get("found_via") or {}).get("service") == "Researcher watch (OpenAlex)"]
     runlog = (data / "state.json").read_text()

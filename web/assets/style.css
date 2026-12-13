@@ -1035,7 +1035,7 @@ ul.ties li, ul.circles li { margin: .45rem 0; }
 .dossier .summary, .dossier > p, .dossier section > p, .dossier .prose, .dossier li, .split > article > section > p { max-width: var(--measure); }
 .ptabs { overflow-x: auto; scrollbar-width: none; }
 .ptabs button { white-space: nowrap; }
-.legaltoc { margin: 1.2rem 0 2rem; padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: var(--r, 12px); background: var(--panel); }
+.legaltoc { margin: 1.2rem 0 2rem; padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: var(--r, 12px); background: var(--surface); }
 .legaltoc ol { margin: 0; padding-left: 1.2rem; columns: 2 14rem; column-gap: 2rem; font-size: .92rem; }
 .legaltoc li { break-inside: avoid; margin: .15rem 0; }
 .legal h2[id], .legal h3 { scroll-margin-top: 5rem; }
@@ -1057,3 +1057,13 @@ ul.ties li, ul.circles li { margin: .45rem 0; }
 .intro-pill.out { opacity: 0; }
 @keyframes pillIn { from { opacity: 0; transform: translate(-50%, -.4rem); } }
 @media (prefers-reduced-motion: reduce) { #poster .poster-svg, .intro-pill { animation: none; } #poster { transition: none; } }
+
+/* The map as text: read by screen readers; shown as a panel when a keyboard user tabs into it. */
+.maptext { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.maptext:focus-within { position: fixed; z-index: 30; inset: 4.5rem auto auto 50%; transform: translateX(-50%); width: min(42rem, calc(100vw - 2rem)); height: auto;
+  max-height: calc(100svh - 6rem); overflow: auto; clip: auto; white-space: normal; padding: 1.2rem 1.4rem; border-radius: 16px;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 18px 48px rgba(0,0,0,.18); }
+.maptext h1 { font-size: 1.35rem; margin: 0 0 .4rem; } .maptext h2 { font-size: 1rem; margin: 1rem 0 .3rem; }
+.maptext li { margin: .2rem 0; }
+#inspector h2:focus { outline: none; }
+#inspector h2:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }

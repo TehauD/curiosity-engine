@@ -66,6 +66,19 @@ const fail = m => { fails.push(m); console.log("FAIL", m); };
       if (big < 1) fail(`map ${f}: everything in one place`);
     }
 
+    // Accessibility: the map is a labelled picture, with the same content as text first in the page; a discovery
+    // opened from the keyboard moves focus to the inspector's heading.
+    const a11y = await p.evaluate(() => ({ role: document.getElementById("mind").getAttribute("role"), h1: document.querySelector("#mapText h1")?.textContent || "",
+      links: document.querySelectorAll("#mapText ol a").length }));
+    if (a11y.role !== "img" || !a11y.h1 || a11y.links < 1) fail(`map: text alternative ${JSON.stringify(a11y)}`);
+    await p.focus("#find"); await p.keyboard.type(await p.evaluate(() => CEmap.items().length ? document.querySelector("#mapText ol a").textContent.slice(0, 12) : ""));
+    await p.keyboard.press("Enter"); await p.waitForTimeout(400);
+    const focused = await p.evaluate(() => document.activeElement?.closest("#inspector") ? document.activeElement.tagName : document.activeElement?.id || document.activeElement?.tagName);
+    if (focused !== "H2") fail(`map: keyboard selection left focus on ${focused}, not the inspector heading`);
+    await p.keyboard.press("Escape"); await p.waitForTimeout(200);
+    const back = await p.evaluate(() => document.activeElement?.id || document.activeElement?.tagName);
+    if (back !== "find") fail(`map: closing the inspector left focus on ${back}, not the search box`);
+
     // The home page shows its poster before any script, and the first-visit intro grows the map to today.
     if (!(await p.evaluate(() => !document.getElementById("poster")))) fail("map: the poster did not hand over to the 3D map");
     await p.goto(base + "/?intro=1");

@@ -28,6 +28,19 @@
     document.head.appendChild(sc);
   }));
   libReady();
+  // Keyboard and screen-reader use: when something is opened from the keyboard (find, Enter on a list item, the
+  // panels' buttons), focus moves to the inspector's heading so it is read out; closing it returns focus.
+  let kbd = false, from = null;
+  addEventListener("keydown", () => { kbd = true; }, true);
+  addEventListener("pointerdown", () => { kbd = false; }, true);
+  const insp = $("#inspector");
+  if (insp) new MutationObserver(() => {
+    if (!insp.hidden && kbd) {
+      const h = insp.querySelector("h2");
+      if (h && document.activeElement !== h) { if (!insp.contains(document.activeElement)) from = document.activeElement; h.tabIndex = -1; h.focus({ preventScroll: true }); }
+    }
+  }).observe(insp, { attributes: true, attributeFilter: ["hidden"], childList: true });
+
   const posterOff = () => { if (!poster) return; poster.classList.add("gone"); setTimeout(() => poster.remove(), 900); };
 
   fetch("/mind.json").then(r => r.json()).then(start).catch(e => { console.error(e); message("The map could not load."); });
@@ -987,7 +1000,10 @@
       if (!state.sel) return;
       state.sel = null; state.hl.clear(); state.hlLinks.clear();
       applyHighlight();
+      const back = insp && insp.contains(document.activeElement) ? from : null;
       $("#inspector").hidden = true;
+      if (back?.isConnected) back.focus({ preventScroll: true });
+      from = null;
       history.replaceState(null, "", location.pathname);
     }
 
@@ -1056,7 +1072,7 @@
     find.addEventListener("keydown", e => { if (e.key === "Enter") res.querySelector("[data-id]")?.click(); });
     addEventListener("keydown", e => {
       if (e.key === "/" && document.activeElement !== find) { e.preventDefault(); find.focus(); }
-      if (e.key === "Escape") { clearFocus(); find.blur(); res.innerHTML = ""; }
+      if (e.key === "Escape") { const inInsp = insp?.contains(document.activeElement); clearFocus(); if (!inInsp) find.blur(); res.innerHTML = ""; }
     });
 
     // ── filters + timeline ───────────────────────────────────
@@ -1158,7 +1174,7 @@
     function intro(from) {
       const n = items.length, dur = Math.min(4200, 1000 + (n - from) * 22);
       const pill = document.createElement("div");
-      pill.className = "intro-pill glass";
+      pill.className = "intro-pill glass"; pill.setAttribute("role", "status");
       pill.textContent = from <= 1 ? `Watch ${n} discoveries arrive · tap to skip` : `✦ ${n - from + 1} new since your last visit`;
       $("#hud").appendChild(pill);
       // On a phone the panels fill the top of the screen: sit just above the dock instead.
