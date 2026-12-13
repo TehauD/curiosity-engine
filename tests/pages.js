@@ -35,6 +35,22 @@ const fail = m => { fails.push(m); console.log("FAIL", m); };
       await ctx.close();
     }
 
+    // Responsive layout: no page scrolls sideways on the narrowest phones, a common phone or a small tablet, and the
+    // header stays one row.
+    for (const w of [320, 375, 768]) {
+      const ctx = await b.newContext({ viewport: { width: w, height: 760 } });
+      await ctx.addInitScript(() => localStorage.setItem("ce:mapSeen", "1"));
+      const rp = await ctx.newPage();
+      for (const u of PAGES) {
+        await rp.goto(base + u, { waitUntil: "load" }); await rp.waitForTimeout(u === "/" ? 1200 : 300);
+        const r = await rp.evaluate(() => ({ sw: document.documentElement.scrollWidth, vw: document.documentElement.clientWidth,
+          hdr: document.querySelector("header.top")?.getBoundingClientRect().height || 0 }));
+        if (r.sw > r.vw + 1) fail(`${w}px ${u}: the page scrolls sideways (${r.sw}px wide)`);
+        if (r.hdr > 72) fail(`${w}px ${u}: the header wraps (${Math.round(r.hdr)}px tall)`);
+      }
+      await ctx.close();
+    }
+
     // The map: every form must place discoveries apart, and the timeline must order them.
     const p = await (await b.newContext({ viewport: { width: 1280, height: 860 } })).newPage();
     await p.goto(base + "/");

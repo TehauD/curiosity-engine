@@ -589,7 +589,7 @@ class Site:
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%231b64be'/><g fill='white'><circle cx='9' cy='20' r='2.6'/><circle cx='15' cy='11' r='2.6'/><circle cx='23' cy='15' r='2.6'/></g></svg>">
 <script src="/assets/app.js" defer></script>{head}</head><body class="{body_class}">
 <a class="sr" href="#main">Skip to content</a>
-<header class="top"><div class="in"><a class="brand" href="/">{LOGO}{E(self.site['title'])}</a><nav class="nav" aria-label="Main">{links}</nav>
+<header class="top"><div class="in"><a class="brand" href="/">{LOGO}<span class="bname">{E(self.site["title"])}</span></a><nav class="nav" aria-label="Main">{links}</nav>
 <div class="tools"><button class="iconbtn search-btn" data-palette title="Search (⌘K or /)">{ICONS['search']}<span class="lbl">Search</span><kbd>⌘K</kbd></button>
 <a class="iconbtn" href="/saved/" title="Saved discoveries">{ICONS['star']}<span class="count" id="savedCount"></span></a>
 <button class="iconbtn" id="themeBtn" title="Toggle theme (t)">{ICONS['moon']}</button>
