@@ -419,3 +419,12 @@ def test_page_fetch_refuses_private_addresses():
     for u in ["http://127.0.0.1/", "http://169.254.169.254/latest/meta-data", "http://localhost/", "http://10.1.2.3/",
               "http://[::1]/", "https://a:b@example.com/", "file:///etc/passwd", "https://example.com:22/"]:
         assert not public_url(u), u
+
+
+def test_triage_salvage_keeps_complete_scores_from_a_cut_off_reply():
+    from engine.run import Engine
+    cut = '{"scores":[{"i":0,"score":7.5,"reason":"new method"},{"i":1,"score":3,"reason":"survey"},{"i":2,"sco'
+    got = Engine.salvage_scores(cut + '\n{"i":0,"score":2,"reason":"draft in reasoning"}')
+    assert got == {"scores": [{"i": 0, "score": 7.5, "reason": "new method"}, {"i": 1, "score": 3.0, "reason": "survey"}]}
+    assert Engine.salvage_scores('{"scores":[{"i":0,"sc') is None
+    assert Engine.salvage_scores('{"i":0,"score":42}') is None

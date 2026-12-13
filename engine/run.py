@@ -421,6 +421,21 @@ class Engine:
         print(f"prefilter: {len(keep)}/{len(cands)} kept ({dup_c} already in the corpus, {dup_b} duplicates within the run)")
         return keep
 
+    @staticmethod
+    def salvage_scores(text):
+        """Recover the complete {"i", "score", ...} entries from a triage reply cut off mid-list; the first
+        entry for each candidate wins, so a draft in the model's reasoning never overrides its answer."""
+        seen = {}
+        for obj in re.findall(r"\{[^{}]*\}", text or ""):
+            try:
+                sc = json.loads(obj)
+                k, v = int(sc["i"]), float(sc["score"])
+            except (ValueError, KeyError, TypeError):
+                continue
+            if 0 <= v <= 10:
+                seen.setdefault(k, {"i": k, "score": v, "reason": str(sc.get("reason", ""))})
+        return {"scores": list(seen.values())} if seen else None
+
     def _score_chunk(self, chunk, t, qline, role="triage"):
         def tag(x):
             m = x.get("meta") or {}
@@ -434,7 +449,8 @@ class Engine:
             res = self.nim.chat(
                 role, "triage", P.TRIAGE_SYS,
                 P.TRIAGE_USER.format(topic=t["name"], description=t["description"], question_line=qline, candidates=lines),
-                max_tokens=(150 + 60 * len(chunk)) if role == "triage" else 3000 + 120 * len(chunk), temperature=0.1, meta={"n": len(chunk)})
+                max_tokens=(150 + 60 * len(chunk)) if role == "triage" else 3000 + 120 * len(chunk), temperature=0.1, meta={"n": len(chunk)},
+                salvage=self.salvage_scores)
         except ContentRejected:
             if len(chunk) == 1:
                 print(f"  triage: content screen refused {chunk[0]['title'][:70]!r}, skipped")
