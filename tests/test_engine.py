@@ -1,6 +1,7 @@
 """Fast checks of the engine's own logic (no network, no model calls). Run: python -m pytest -q tests"""
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -273,6 +274,14 @@ def test_mock_run_and_full_build(tmp_path):
     watched = [it for it in json.loads(json.dumps(items)) if (it.get("found_via") or {}).get("service") == "Researcher watch (OpenAlex)"]
     runlog = (data / "state.json").read_text()
     assert watched or '"watch_people"' in runlog, "the full run did not check on followed researchers"
+    # Link previews: a picture card for the site and for each discovery, named in the page's meta tags.
+    sys.path.insert(0, os.path.join(ROOT, "web"))
+    import share
+    if share.available():
+        assert (site / "og" / "default.png").stat().st_size > 5000
+        page = next((site / "d").iterdir()) / "index.html"
+        m = re.search(r'og:image" content="[^"]*/og/d/([^"]+\.png)"', page.read_text())
+        assert m and (site / "og" / "d" / m.group(1)).exists() and 'summary_large_image' in page.read_text()
 
 
 def test_pace_guard():

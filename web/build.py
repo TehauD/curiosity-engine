@@ -22,6 +22,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import openkg  # noqa: E402
 import people as PPL  # noqa: E402
+import share as SHARE  # noqa: E402
 E = html.escape
 
 # Relation vocabulary: label, colour family (theme token), line style, meaning.
@@ -561,7 +562,7 @@ class Site:
                 f'<div class="meta"><span>{E(it["source"])}</span>{f"<span>{E(au)}</span>" if au else ""}'
                 f'<span>{tm(it["added"])}</span>{links}</div></article>')
 
-    def page(self, rel, title, body, desc="", active="", body_class="", head="", scripts="", width="wide"):
+    def page(self, rel, title, body, desc="", active="", body_class="", head="", scripts="", width="wide", image=None, image_alt=""):
         link = lambda h, n: f'<a href="{h}"{" class=on" if h == active else ""}{" aria-current=page" if h == active else ""}>{n}</a>'
         links = ("".join(link(h, n) for h, n in NAV if h not in NAV_MORE)
                  + f'<details class="navmore"><summary{" class=on" if active in NAV_MORE else ""}>More</summary><div class="navpop">'
@@ -581,7 +582,8 @@ class Site:
 <script src="/assets/boot.js"></script>
 <meta name="theme-color" content="#f6f7f9">
 <title>{full}</title><meta name="description" content="{d}">
-<meta property="og:title" content="{full}"><meta property="og:description" content="{d}"><meta property="og:type" content="website">
+<meta property="og:title" content="{full}"><meta property="og:description" content="{d}"><meta property="og:type" content="{"article" if image else "website"}">
+<meta property="og:site_name" content="{E(self.site['title'])}">{f'<meta property="og:url" content="{E(canon)}">' if canon else ''}{self.og_meta(image, image_alt or title, base)}
 {f'<link rel="canonical" href="{E(canon)}">' if canon else ''}
 <link rel="stylesheet" href="/assets/style.css"><link rel="manifest" href="/manifest.webmanifest"><link rel="alternate" type="application/atom+xml" href="/feed.xml" title="{E(self.site['title'])}">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%231b64be'/><g fill='white'><circle cx='9' cy='20' r='2.6'/><circle cx='15' cy='11' r='2.6'/><circle cx='23' cy='15' r='2.6'/></g></svg>">
@@ -607,6 +609,7 @@ class Site:
         for name in ("_headers", "robots.txt"):
             shutil.copy(os.path.join(ROOT, "web", name), os.path.join(self.out, name))
         self.people = PPL.People(self)
+        self.share_cards()
         self.mind()
         self.today()
         self.days()
@@ -643,6 +646,22 @@ class Site:
         self.page("404.html", "Not found", '<div class="wrap"><h1>Lost in the corpus</h1><p>That page doesn\'t exist. <a href="/">Back to the map</a> or press <kbd>/</kbd> to search.</p></div>')
         self.finish()
         print(f"built {len(self.items)} items, {len(self.digests)} days, {len(self.questions)} questions, {len(self.clusters)} clusters → {self.out}")
+
+    def share_cards(self):
+        """Link-preview pictures: one for the site, one per discovery (see share.py). Skipped without Pillow."""
+        self.og_default, self.og_cards = None, None
+        if not SHARE.available():
+            print("share cards skipped: Pillow is not installed")
+            return
+        self.og_cards = SHARE.Cards(self.site, list(reversed(self.by_date[:900])), [t["id"] for t in self.topics], self.out)
+        self.og_default = self.og_cards.default()
+
+    def og_meta(self, image, alt, base):
+        image = image or self.og_default
+        if not image or not base:
+            return '<meta name="twitter:card" content="summary">'
+        return (f'<meta property="og:image" content="{E(base + image)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+                f'<meta property="og:image:alt" content="{E(clip(alt, 200))}"><meta name="twitter:card" content="summary_large_image">')
 
     def finish(self):
         """Last pass over the output: version asset links so browsers can cache them for a year, then write the
@@ -1865,7 +1884,12 @@ class Site:
 {body_secs}
 </article><aside>{aside}</aside></div>
 <script type="application/json" id="cite-data">{cite_json}</script>"""
-        self.page(f"d/{it['slug']}/index.html", it["title"], body, desc=it["summary"][:200], active="/library/",
+        card = None
+        if self.og_cards:
+            year = (it.get("biblio") or {}).get("year") or (it.get("published") or it.get("date") or "")[:4]
+            card = self.og_cards.item(it, (self.tmap.get(it["topic"]) or {}).get("name", ""), self.authors(it, 3), year)
+        self.page(f"d/{it['slug']}/index.html", it["title"], body, desc=it["summary"][:200], active="/library/", image=card,
+                  image_alt=f"{it['title']}: a discovery on Discover",
                   head=f'<script type="application/ld+json">{jdump(openkg.item_jsonld(self, it))}</script>',
                   scripts='<script src="/assets/trail.js" defer></script>')
 
