@@ -287,9 +287,9 @@ Notes are machine-generated and provided as is, without warranty. If you reuse t
 </ul>
 
 <h2 id="privacy">Privacy</h2>
-<p>The site sets no cookies and runs no analytics or advertising. Your preferences, saved items, reading trail and the researchers you follow are kept in your own browser's local storage and never sent to Discover;
+<p>The site sets no cookies and runs no advertising. It counts visits with <a href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a>, which records page views and performance in aggregate without cookies, local storage or fingerprinting. Your preferences, saved items, reading trail and the researchers you follow are kept in your own browser's local storage and never sent to Discover;
 you can export or clear them in <a href="/settings/">Settings</a>.</p>
-<p>Pages load nothing from third parties, with one exception you choose: on <a href="/people/following/">Following</a>, "Check their latest papers" asks OpenAlex directly from your browser
+<p>Apart from that counter, pages load nothing from third parties, with one exception you choose: on <a href="/people/following/">Following</a>, "Check their latest papers" asks OpenAlex directly from your browser
 for recent work by the researchers you follow. That request sends their public OpenAlex ids, and, as with any web request, your IP address, to OpenAlex under
 <a href="https://openalex.org">its terms</a>. Nothing is sent unless you press the button.</p>
 <p>Like any website, the hosting provider (Cloudflare) processes standard request data, such as IP addresses, to deliver pages and protect the site. For researchers' data, see <a href="#researchers">Researchers on this site</a>.</p>
