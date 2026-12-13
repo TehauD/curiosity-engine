@@ -18,7 +18,8 @@ TRIAGE_USER = """Topic: {topic} - {description}
 Candidates:
 {candidates}
 
-Score each candidate 0-10 for how worth adding to the corpus it is (novelty x substance x relevance).
+Score each candidate 0-10 for how worth adding to the corpus it is (novelty x substance x relevance), judged on its content.
+Dates and citation counts are shown for context: the engine weighs how recent and active each work is itself, so do not mark work down for its age.
 Return JSON: {{"scores": [{{"i": <index>, "score": <0-10>, "reason": "<5-10 words>"}}]}}"""
 
 UNDERSTAND_SYS = VOICE + (

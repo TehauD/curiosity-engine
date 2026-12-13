@@ -220,6 +220,14 @@ class NIM:
                 print(f"    · retrying with max_tokens={budget}")
                 continue
             if choice.get("finish_reason") == "length":
+                # Even with twice the room it said nothing at all: a model that thinks through every reply. Two of
+                # those in a run count against it like two unusable replies, so the role moves to its next model.
+                if not strip_think(text).strip():
+                    bad = getattr(self, "_bad_json", {})
+                    bad[self.models[role]] = bad.get(self.models[role], 0) + 1
+                    self._bad_json = bad
+                    if bad[self.models[role]] >= 2 and self._failover(role, RuntimeError("NIM badjson: replies empty, out of room")):
+                        return self.chat(role, task, system, user, max_tokens, temperature, meta, salvage)
                 raise ValueError(f"{task}: reply did not fit in {budget} tokens")
             attempt += 1
             if attempt == 1:

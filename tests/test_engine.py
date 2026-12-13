@@ -16,7 +16,7 @@ import yaml
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from engine import analyze, claims, health, thesis as TH  # noqa: E402
+from engine import analyze, claims, currency as CUR, health, thesis as TH  # noqa: E402
 from engine.nim import NIM, BudgetExhausted  # noqa: E402
 from engine.run import Engine  # noqa: E402
 from engine.util import iso  # noqa: E402
@@ -136,6 +136,75 @@ def test_model_down_for_a_week_is_retired_rechecked_daily_and_restored():
     assert not NIM.unavailable("NIM timeout: x did not answer") and NIM.unavailable("NIM 404: not found")
     keys = {p["key"] for p in health.check([{"retired": {first: {"down_since": week_ago, "reason": "DEGRADED"}}, "added": 1}])}
     assert f"retired:{first}" in keys
+
+
+def test_model_that_thinks_through_every_reply_is_moved_past():
+    n, seen = _nim(), []
+    first, second = CFG["models"]["understand"][:2]
+
+    class R:
+        status_code, headers, text = 200, {}, ""
+
+        def __init__(self, model):
+            self.model = model
+
+        def json(self):
+            if self.model == first:   # all thinking, no answer, even with twice the room
+                return {"choices": [{"message": {"content": ""}, "finish_reason": "length"}]}
+            return {"choices": [{"message": {"content": '{"ok": 1}'}, "finish_reason": "stop"}]}
+
+    def post(url, json, timeout):
+        seen.append(json["model"])
+        return R(json["model"])
+
+    n.s.post = post
+    with pytest.raises(ValueError):
+        n.chat("understand", "x", "s", "u")            # first strike: this request is lost
+    assert n.chat("understand", "x", "s", "u") == {"ok": 1}   # second strike moves the role on, and it answers
+    assert n.models["understand"] == second and seen.count(first) == 4
+
+
+def test_currency_weighs_age_and_current_activity():
+    from datetime import date
+    T = date(2026, 12, 13)
+
+    def adj(pub, recent=0, fwci=0, question=False):
+        x = {"published": pub, "meta": {"authority": {"citations_by_year": [[2025, recent // 2], [2026, recent - recent // 2]], "fwci": fwci}}}
+        if question:
+            x["question"] = "q-1"
+        return CUR.currency(x, CFG.get("currency"), T)[0]
+
+    assert adj("2026-12-08") > 0                       # brand new: a small bonus
+    assert adj("2026-09-10") == 0                      # within the grace period: as the model scored it
+    assert adj("2024-12-01") < adj("2025-12-10") < 0   # older loses more...
+    assert adj("2021-06-01") >= -CFG["currency"]["max_penalty"]       # ...up to a cap
+    assert adj("2024-12-01", recent=12) > adj("2024-12-01")           # still being cited: points back
+    assert adj("2014-05-01", recent=200, fwci=4) == 0                 # a classic still in use loses nothing
+    assert adj("2021-06-01", question=True) > adj("2021-06-01")       # softer for evidence on an open question
+    assert CUR.currency({"title": "no date"}, None, T)[0] == 0         # undated sources are left alone
+    xs = [{"published": "2021-06-01", "triage": 8.0}]
+    CUR.apply(xs, CFG.get("currency"), T)
+    CUR.apply(xs, CFG.get("currency"), T)               # applying twice does not adjust twice
+    assert xs[0]["triage_model"] == 8.0 and xs[0]["triage"] == 8.0 + xs[0]["currency"] < 8.0
+
+
+def test_triage_rescue_scores_a_shortlist_when_the_fast_model_fails():
+    calls = []
+
+    def score(chunk, t, qline, role="triage"):
+        calls.append((role, len(chunk)))
+        if role == "understand":
+            for x in chunk:
+                x["triage"] = 8.0
+        return 0
+
+    eng = SimpleNamespace(topics={"t": {"name": "T", "description": "d"}}, c=SimpleNamespace(questions=[], mark_seen=lambda u: None),
+                          b={"max_new_items_per_run": 5}, stats=Counter(), reserve_ok=lambda n: True, _score_chunk=score)
+    cands = [{"topic": "t", "url": f"u{i}", "title": f"c{i}"} for i in range(30)]
+    Engine.score_candidates(eng, cands)
+    assert eng.stats["triage_rescued"] == 10                       # 2 x the run's reading slots, by the strong model
+    assert eng.stats["triage_unscored"] == 20 and all(r == "understand" for r, _ in calls if r != "triage")
+    assert [x.get("triage") for x in cands[:10]] == [8.0] * 10    # each group's best search matches first
 
 
 # ── health ─────────────────────────────────────────────────────

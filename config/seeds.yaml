@@ -298,6 +298,19 @@ autotune:
   bank_max_use: 30     # most a full run draws
 # Two kinds of run (see .github/workflows/engine.yml). Full runs follow arXiv's daily announcement and read the
 # category feeds; light runs in between only search, and add less. Values here override the budget above.
+# How current a candidate is (engine/currency.py). The triage model scores content 0-10; this adds or takes away a
+# few points for how recent and active the work is, so the corpus reflects research happening now.
+currency:
+  grace_months: 6       # no age penalty for work this recent
+  age_slope: 1.3        # points lost per doubling of age past the grace period...
+  max_penalty: 2.5      # ...up to this many
+  cites_credit: 1.2     # points won back per tenfold of citations in the last two years (still-active work)
+  fwci_at: 2.0          # cited at least this many times its field's average...
+  fwci_credit: 0.5      # ...wins back this much too
+  fresh_days: 45        # work this new...
+  fresh_bonus: 0.5      # ...gets this bonus
+  question_factor: 0.5  # evidence for an open question carries only this share of the age penalty
+
 modes:
   full:  { max_new_items_per_run: 6, questions_per_run: 5, max_llm_calls_per_run: 90 }
   light: { max_new_items_per_run: 5, questions_per_run: 3, max_llm_calls_per_run: 60 }

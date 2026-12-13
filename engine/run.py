@@ -22,7 +22,7 @@ from datetime import datetime, timedelta
 import numpy as np
 import yaml
 
-from . import authority, claims, forecast as FC, leaps as LP, owner, people, prompts as P, runlog, scholarly, thesis as TH
+from . import authority, claims, currency as CUR, forecast as FC, leaps as LP, owner, people, prompts as P, runlog, scholarly, thesis as TH
 from .learn import Learner
 from .policy import Policy
 from .nim import NIM, BudgetExhausted, ContentRejected, MockNIM
@@ -244,7 +244,7 @@ class Engine:
         gate = self.c.state.setdefault("source_gate", {})
         hits = defaultdict(int)
         for x in cands:
-            if x.get("job") in self.GATED and x.get("triage", 0) >= thr:
+            if x.get("job") in self.GATED and x.get("triage_model", x.get("triage", 0)) >= thr:
                 hits[f"{x.get('topic') or 'question'}|{x['job']}"] += 1
         decay = float(self.b.get("source_gate_decay", 0.97))  # old evidence fades, so a source can earn its way back
         report = []
@@ -425,7 +425,10 @@ class Engine:
         def tag(x):
             m = x.get("meta") or {}
             v = f", published in {m['venue']}" if m.get("venue") else ""
-            return f"{x['source']}{v}{', cited ' + str(m['cited_by']) + 'x' if m.get('cited_by') else ''}"
+            when = CUR.age_label(x)
+            rc = CUR.recent_citations(x)
+            return (f"{x['source']}{v}{', ' + when if when else ''}{', cited ' + str(m['cited_by']) + 'x' if m.get('cited_by') else ''}"
+                    f"{f' ({rc} in the last two years)' if rc else ''}")
         lines = "\n".join(f"[{k}] ({tag(x)}) {x['title']} - {clip(x['text'], 350)}" for k, x in enumerate(chunk))
         try:
             res = self.nim.chat(
@@ -448,6 +451,7 @@ class Engine:
                 k = int(sc.get("i", -1))
                 if 0 <= k < len(chunk):
                     chunk[k]["triage"] = float(sc.get("score", 0))
+                    chunk[k].pop("_cur_applied", None)
                     chunk[k]["triage_reason"] = str(sc.get("reason", ""))[:120]
                     got += 1
             except (TypeError, ValueError, AttributeError):
@@ -479,6 +483,30 @@ class Engine:
             if mark_seen:
                 for x in group:
                     self.c.mark_seen(x["url"])
+        unscored = [x for x in cands if x.get("triage") is None]
+        # Rescue: when the triage models fail on most of a run (all down, or all thinking past their room), the strongest
+        # model scores a shortlist (each group's best search matches, round-robin), so the run still reads its best.
+        if len(unscored) >= 6 and len(unscored) > 0.5 * len(cands) and self.reserve_ok(30):
+            per = defaultdict(list)
+            for x in unscored:
+                per[ctx[id(x)][0]].append(x)
+            short, lists = [], list(per.values())
+            want = max(8, 2 * int(self.b.get("max_new_items_per_run", 10)))
+            while len(short) < want and any(lists):
+                for g in lists:
+                    if g and len(short) < want:
+                        short.append(g.pop(0))
+            by = defaultdict(list)
+            for x in short:
+                by[ctx[id(x)][0]].append(x)
+            print(f"triage rescue: {len(unscored)}/{len(cands)} unscored; the strongest model scores {len(short)} of them")
+            for group in by.values():
+                _, t, qline = ctx[id(group[0])]
+                for i in range(0, len(group), 10):
+                    if not self.reserve_ok(25):
+                        break
+                    self._score_chunk(group[i : i + 10], t, qline, role="understand")
+            self.stats["triage_rescued"] = sum(x.get("triage") is not None for x in short)
         self.stats["triage_unscored"] = sum(x.get("triage") is None for x in cands)
         return ctx
 
@@ -502,6 +530,7 @@ class Engine:
                 if not self.reserve_ok(25):
                     break
                 self._score_chunk(group[i : i + 10], t, qline, role="understand")
+        CUR.apply(short, self.cfg.get("currency"))
         moved = sum((x["triage"] >= thr) != (x["triage_fast"] >= thr) for x in short)
         self.rescore_pairs += [(x["triage_fast"], x["triage"]) for x in short if x.get("triage") is not None]
         self.stats["triage_rescored"], self.stats["triage_flipped"] = len(short), moved
@@ -510,7 +539,15 @@ class Engine:
     def triage(self, cands):
         cands = self.prefilter(cands)
         ctx = self.score_candidates(cands)
+        # The model judged content; how current and active the work is adjusts the score (engine/currency.py).
+        CUR.apply(cands, self.cfg.get("currency"))
         self.rescore_shortlist(cands, ctx)
+        CUR.apply(cands, self.cfg.get("currency"))
+        adj = [x["currency"] for x in cands if x.get("currency") is not None]
+        if adj:
+            self.stats["currency_mean"] = round(sum(adj) / len(adj), 2)
+            self.stats["currency_lowered"] = sum(a < 0 for a in adj)
+            print(f"currency: mean adjustment {self.stats['currency_mean']:+.2f}; {self.stats['currency_lowered']} of {len(adj)} lowered for age")
         self.update_gate(cands)
         thr = float(self.b.get("triage_threshold", 6))
         good = sorted((x for x in cands if x.get("triage", 0) >= thr), key=lambda x: -x["triage"])
@@ -687,7 +724,8 @@ class Engine:
             # arXiv abstracts are openly licensed metadata; keep them for reference. Other text is not stored.
             "abstract": clip(cand["text"], 3000) if cand["source"] == "arXiv" else "",
             "read_depth": cand.get("read_depth"),
-            "triage_score": cand.get("triage"),
+            "triage_score": cand.get("triage_model", cand.get("triage")),
+            "currency": cand.get("currency"),
             "triage_reason": cand.get("triage_reason", ""),
             "taste_p": cand.get("taste_p"),
             "arm": cand.get("arm"),
