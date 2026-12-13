@@ -1086,3 +1086,8 @@ ul.ties li, ul.circles li { margin: .45rem 0; }
   .brand .bname { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .top .in { column-gap: .6rem; }
 }
+/* The People page shows the network straight under its header; a circle picked from "Circles forming" is marked. */
+.nethead { margin: 1.4rem 0 .5rem; }
+.nethead + section.netblock { margin-top: 0; }
+ul.circles li.circle { border-radius: 8px; padding: .15rem .4rem; margin-inline: -.4rem; }
+ul.circles li.circle.on { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }

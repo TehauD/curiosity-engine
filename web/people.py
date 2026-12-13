@@ -402,13 +402,22 @@ class People:
                 + (f'<p class="note">Connected through the work itself, beyond co-authorship: papers the engine linked, papers close in meaning, specific ideas they share, '
                    f'or the same institution.</p><ul class="plain ties">{rows}</ul>' if rows else "") + "</section>")
 
-    def network_page(self):
-        S = self.S
-        S.write("people/network.json", json.dumps(self.network_data(), ensure_ascii=False, separators=(",", ":")))
+    def net_block(self, more=""):
+        """The interactive network: find a person, toggle kinds of tie, pan and zoom, click for a person's ties.
+        Shown on the People page and the network page (people-net.js, data in people/network.json)."""
         kinds = [("coauthor", "Co-authors", "the same paper"), ("linked", "Linked work", "the engine wrote a relation between their papers"),
                  ("near", "Close in meaning", "their papers are embedding neighbours"), ("idea", "Shared idea", "a specific concept in both papers"),
                  ("colleague", "Same institution", "on papers here")]
         ctl = "".join(f'<label class="kchk"><input type="checkbox" data-kind="{self.KINDS[k]}" checked> <i class="kl k-{k}"></i>{E(l)}</label>' for k, l, _ in kinds)
+        return f"""<section class="block netblock"><div class="netbar"><input type="search" id="nfind" placeholder="Find a person…" aria-label="Find a person in the network" list="nnames"><datalist id="nnames"></datalist>
+<div class="kchks" role="group" aria-label="Kinds of tie">{ctl}</div></div>
+<div class="netwrap"><canvas id="pnet" role="img" aria-label="Network of researchers. The circles and the people list on this site give the same information as text."></canvas><div class="nettip" id="ntip" hidden></div>
+<aside class="netside" id="nside" hidden></aside></div>
+<p class="note">Colour is each person's main territory; size is how many discoveries here they wrote. Grey lines join co-authors; blue lines are every other kind of tie. Scroll or pinch to zoom, drag to pan, click a person to see their ties. Very large teams are joined to the rest only through their lead, senior and corresponding authors.{more}</p></section>"""
+
+    def network_page(self):
+        S = self.S
+        S.write("people/network.json", json.dumps(self.network_data(), ensure_ascii=False, separators=(",", ":")))
         circ = "".join(
             f'<article class="pcard circle" id="circle-{c["n"]}"><h3><a href="#circle-{c["n"]}" data-circle="{c["n"]}">{E(self.circle_name(c))}</a></h3>'
             f'<p class="small muted">{len(c["members"])} people · {len(c["items"])} discoveries · {len(c["insts"])} institutions</p>'
@@ -423,11 +432,7 @@ class People:
         body = f"""<div class="pagehead"><div class="crumbs"><a href="/people/">People</a></div><div class="kicker">The invisible colleges</div><h1>How the people connect</h1>
 <p class="lede">Research is a conversation between people who have often never met. Each dot is a researcher; each line, a reason their work belongs together. Groups that form are circles: people working, knowingly or not, on the same questions.</p>
 <div class="stats"><span><b>{len(self.P):,}</b> researchers</span><span><b>{n_cross:,}</b> ties beyond co-authorship</span><span><b>{len(self.circ)}</b> circles</span><span><b>{sum(1 for p in self.P.values() if p["reach"] >= 2)}</b> bridges between circles</span></div></div>
-<section class="block"><div class="netbar"><input type="search" id="nfind" placeholder="Find a person…" aria-label="Find a person in the network" list="nnames"><datalist id="nnames"></datalist>
-<div class="kchks" role="group" aria-label="Kinds of tie">{ctl}</div></div>
-<div class="netwrap"><canvas id="pnet" aria-label="Network of researchers. Use the circles and table below for the same information."></canvas><div class="nettip" id="ntip" hidden></div>
-<aside class="netside" id="nside" hidden></aside></div>
-<p class="note">Colour is each person's main territory; size is how many discoveries here they wrote. Grey lines join co-authors; blue lines are every other kind of tie. Scroll or pinch to zoom, drag to pan, click a person to see their ties. Very large teams are joined to the rest only through their lead, senior and corresponding authors.</p></section>
+{self.net_block()}
 <section class="block"><h2>Circles</h2><p class="note">Communities found in the ties (weighted label propagation), named by the ideas their discoveries share. Select one to light it up above.</p><div class="pcards">{circ}</div></section>
 {f'<section class="block"><h2>Bridges</h2><p class="note">People whose work connects circles or territories that otherwise stay apart: where new combinations are most likely to come from.</p><div class="pcards">{brokers}</div></section>' if brokers else ""}
 <section class="block"><details><summary>The strongest ties as a table</summary><div class="tw" tabindex="0"><table class="sortable"><thead><tr><th>Person</th><th>Person</th><th>Why</th><th class="n" data-sort="num">Strength</th></tr></thead><tbody>{trows}</tbody></table></div></details>
@@ -498,8 +503,10 @@ class People:
         body = f"""<div class="pagehead"><div class="kicker">The people behind the work</div><h1>People</h1>
 <p class="lede">Every discovery here began as someone's research. These are the {len(P):,} people who wrote the work the engine has read, from {len(self.inst):,} institutions in {len(self.countries)} countries.</p>
 <div class="stats"><span><b>{len(P):,}</b> researchers</span><span><b>{orc:,}</b> with an ORCID iD</span><span><b>{len(self.inst):,}</b> institutions</span><span><b>{len(self.countries)}</b> countries</span></div>
-<p class="actions"><a class="btn sm" href="/people/network/">How they connect →</a><a class="btn ghost sm" href="/people/following/">Following</a></p>
-<p class="note">Names and affiliations are as printed on each paper, via <a href="https://openalex.org" rel="external">OpenAlex</a>. People are told apart by their OpenAlex identity, not by name. Nothing beyond public scholarly metadata is collected.</p></div>
+</div>
+{f'<h2 class="nethead">How they connect</h2>' + self.net_block(' <a href="/people/network/">The whole network: circles, bridges and every tie →</a>') if self.circ or self.ties else ""}
+<p class="actions"><a class="btn ghost sm" href="/people/following/">Following</a></p>
+<p class="note">Names and affiliations are as printed on each paper, via <a href="https://openalex.org" rel="external">OpenAlex</a>. People are told apart by their OpenAlex identity, not by name. Nothing beyond public scholarly metadata is collected.</p>
 <div id="followNew"></div>
 {self.circle_teaser()}
 {f'<section class="block"><h2>Across territories</h2><p class="note">People whose work here spans more than one territory: the ones already building the bridges the engine looks for.</p><div class="pcards">{"".join(self.card(p) for p in across)}</div></section>' if across else ""}
@@ -511,15 +518,15 @@ class People:
 <div class="tw" tabindex="0"><table class="sortable" id="ptable"><thead><tr><th data-sort="text">Name</th><th>Affiliation</th><th class="n" data-sort="num">Here</th><th data-sort="num">Territories</th><th data-sort="text">First seen</th></tr></thead><tbody>{rows}</tbody></table></div>
 {f'<p class="center"><button class="btn ghost sm" id="pall">Show all {len(P):,}</button></p>' if len(P) > 60 else ""}</section>"""
         S.page("people/index.html", "People", body, active="/people/", desc="The researchers behind the work the Discover engine reads: who they are, where they work, who they work with.",
-               scripts='<script src="/assets/pages.js" defer></script><script src="/assets/follow.js" defer></script>')
+               scripts='<script src="/assets/pages.js" defer></script><script src="/assets/people-net.js" defer></script><script src="/assets/follow.js" defer></script>')
 
     def circle_teaser(self):
         if not self.circ:
             return ""
-        cs = "".join(f'<li><a href="/people/network/#circle-{c["n"]}"><b>{E(self.circle_name(c))}</b></a> <span class="small muted">{len(c["members"])} people · {len(c["items"])} discoveries</span> '
+        cs = "".join(f'<li id="circle-{c["n"]}" class="circle"><a href="/people/network/#circle-{c["n"]}" data-circle="{c["n"]}"><b>{E(self.circle_name(c))}</b></a> <span class="small muted">{len(c["members"])} people · {len(c["items"])} discoveries</span> '
                      f'{" ".join(self.S.chip(t) for t, _ in c["topics"].most_common(2))}</li>' for c in self.circ[:8])
         return (f'<section class="block"><div class="sechead"><h2>Circles forming</h2><a class="small" href="/people/network/">The whole network →</a></div>'
-                f'<p class="note">Groups of people whose work keeps meeting, through co-authorship, linked papers, shared ideas and close meaning.</p><ul class="plain circles">{cs}</ul></section>')
+                f'<p class="note">Groups of people whose work keeps meeting, through co-authorship, linked papers, shared ideas and close meaning. Select one to light it up in the network above.</p><ul class="plain circles">{cs}</ul></section>')
 
     # ── for the search index and the open graph ──
     def search_entries(self):

@@ -29,7 +29,7 @@ const fail = m => { fails.push(m); console.log("FAIL", m); };
         const r = await p.goto(base + u, { waitUntil: "load" });
         if (!r || r.status() !== 200) fail(`${theme} ${u}: HTTP ${r && r.status()}`);
         await p.waitForTimeout(u === "/" ? 4000 : 600);
-        if (u === "/people/network/") await p.waitForFunction(() => window.CEnet && CEnet.settled, null, { timeout: 15000 }).catch(() => fail(`${theme} ${u}: the layout did not settle`));
+        if (u === "/people/network/" || u === "/people/") await p.waitForFunction(() => window.CEnet && CEnet.settled, null, { timeout: 15000 }).catch(() => fail(`${theme} ${u}: the layout did not settle`));
         if (errs.length) fail(`${theme} ${u}: ${errs.slice(0, 3).join(" | ")}`);
       }
       await ctx.close();
