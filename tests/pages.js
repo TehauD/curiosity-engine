@@ -104,6 +104,47 @@ for (const dir of ["d", "people", "topics"]) {
 
     // The home page shows its poster before any script, and the first-visit intro grows the map to today.
     if (!(await p.evaluate(() => !document.getElementById("poster")))) fail("map: the poster did not hand over to the 3D map");
+
+    // Everything drawn on the map can be chosen: a hub, a day's label, a domain's label and the "now" disc each open
+    // their card when clicked where they are drawn; the key, the counts and Sample open theirs too.
+    const pick = async (k, i) => {
+      await p.goto(base + "/"); await p.waitForFunction(() => window.CEmap && CEmap.at, null, { timeout: 20000 }); await p.waitForTimeout(1500);
+      const at = await p.evaluate(([k, i]) => CEmap.at(k, i), [k, i]);
+      if (!at) return fail(`map: no ${k} drawn on screen to click`);
+      // Something drawn under a panel cannot be clicked there; the panels' own lists reach it instead.
+      if (!(await p.evaluate(([x, y]) => document.elementFromPoint(x, y)?.tagName === "CANVAS", at))) return null;
+      await p.mouse.click(at[0], at[1]); await p.waitForTimeout(500);
+      return p.evaluate(() => [CEmap.sel(), !document.getElementById("inspector").hidden]);
+    };
+    let clicked = 0;
+    for (const [k, i, want] of [["hub", 0, "hub:"], ["day", 0, "day:"], ["topic", 0, "topic:"], ["now", undefined, "day:"]]) {
+      const r = await pick(k, i);
+      if (r) clicked++;
+      if (r && !(String(r[0]).startsWith(want) && r[1])) fail(`map: clicking a ${k} selected ${r[0]} (card shown: ${r[1]})`);
+    }
+    if (clicked < 3) fail(`map: only ${clicked} of 4 drawn parts could be clicked where they are drawn`);
+    await p.keyboard.press("Escape");
+    await p.click('#legend [data-id^="topic:"]'); await p.waitForTimeout(300);
+    if (!String(await p.evaluate(() => CEmap.sel())).startsWith("topic:")) fail("map: a domain in the key does not pick it out");
+    await p.click('#inspector [data-step="first"]'); await p.waitForTimeout(300);
+    const s1 = await p.evaluate(() => document.querySelector("#inspector .stream .sq")?.textContent || "");
+    await p.keyboard.press("ArrowRight"); await p.waitForTimeout(300);
+    const s2 = await p.evaluate(() => document.querySelector("#inspector .stream .sq")?.textContent || "");
+    if (!/^1 of \d+/.test(s1) || !/^2 of \d+/.test(s2)) fail(`map: stepping through a domain went "${s1}" → "${s2}"`);
+    await p.keyboard.press("Escape");
+    for (const id of ["set:stream", "set:links", "set:concepts", "set:questions"]) {
+      await p.click(`#ticker [data-id="${id}"]`); await p.waitForTimeout(300);
+      if ((await p.evaluate(() => CEmap.sel())) !== id) fail(`map: the count ${id} does not open its set`);
+    }
+    await p.keyboard.press("Escape");
+    await p.click(".timeline [data-sample]"); await p.waitForTimeout(300);
+    if (!(await p.evaluate(() => CEmap.seq() && document.querySelector("#inspector .stream")))) fail("map: Sample did not open a discovery to step from");
+    // Links from other pages open their card on the map, in the default form too.
+    for (const f of [await p.evaluate(() => CEmap.items().at(-1).id), "topic:" + (await p.evaluate(() => document.querySelector('#legend [data-id^="topic:"]')?.dataset.id.slice(6) || "x"))]) {
+      await p.goto(base + "/?focus=" + encodeURIComponent(f)); await p.waitForFunction(() => window.CEmap && CEmap.sel, null, { timeout: 20000 });
+      await p.waitForFunction(f => CEmap.sel() === f, f, { timeout: 8000 }).catch(() => fail(`map: ?focus=${f} did not open its card`));
+    }
+
     await p.goto(base + "/?intro=1");
     await p.waitForFunction(() => window.CEintro && CEintro.on(), null, { timeout: 20000 }).catch(() => fail("map: the intro did not start"));
     const early = await p.evaluate(() => CEtime.upto());

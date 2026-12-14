@@ -1399,8 +1399,8 @@ class Site:
 <div id="poster" aria-hidden="true">{self.poster_svg()}<button class="btn go" id="posterGo" type="button">Explore the 3D map</button></div>
 <div class="hud" id="hud">
   <div class="ticker" id="ticker">
-    <span><b>{s['nodes']:,}</b> discoveries</span><span><b>{s['links']:,}</b> connections</span>
-    <span><b>{s['concepts']}</b> shared concepts</span><span><b>{s['open']}</b> open questions</span>
+    <button data-id="set:stream" disabled title="Step through every discovery, newest first"><b>{s['nodes']:,}</b> discoveries</button><button data-id="set:links" disabled title="Show the written connections"><b>{s['links']:,}</b> connections</button>
+    <button data-id="set:concepts" disabled title="Show the concepts that join discoveries"><b>{s['concepts']}</b> shared concepts</button><button data-id="set:questions" disabled title="Show the open questions"><b>{s['open']}</b> open questions</button>
     {f'<span class="live"><i></i>last cycle {tm(s["last"], "datetime")}</span>' if s['last'] else ''}
   </div>
   <section class="hpanel left glass" id="today"><button class="collapse" id="todayToggle" aria-expanded="true">Today ▾</button><div class="inner" id="todayInner"></div></section>
@@ -1408,7 +1408,7 @@ class Site:
   <div class="dock glass">
     <div class="search-wrap"><input id="find" type="search" placeholder="Find in the map…  ( / )" autocomplete="off"><div id="findResults" class="find-results"></div></div>
     <div class="filters" id="filters"></div>
-    <div class="timeline"><button id="play" title="Replay how the map grew, day by day">▶ Replay</button><div class="tlr"><canvas id="timeRib" aria-hidden="true"></canvas><input id="time" type="range" min="0" max="0" value="0" aria-label="Timeline: how far into the map's history to show"></div><span id="timeLabel"></span></div>
+    <div class="timeline"><button id="play" title="Replay how the map grew, day by day">▶ Replay</button><button data-sample title="Jump to a random discovery (R)">⤨ Sample</button><div class="tlr"><canvas id="timeRib" aria-hidden="true"></canvas><input id="time" type="range" min="0" max="0" value="0" aria-label="Timeline: how far into the map's history to show"></div><span id="timeLabel"></span></div>
   </div>
   <div class="maplegend glass">
     <div class="lens">
