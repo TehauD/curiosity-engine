@@ -7,10 +7,17 @@ const path = require("path");
 const site = path.resolve(process.argv[2] || "public");
 const PORT = 8800 + Math.floor(Math.random() * 100);
 const base = `http://127.0.0.1:${PORT}`;
-const PAGES = ["/", "/api/", "/people/", "/people/network/", "/people/following/", "/today/", "/thesis/", "/ingenuity/", "/library/", "/questions/", "/uncharted/", "/horizon/",
-  "/conversation/", "/analysis/", "/topics/", "/observatory/", "/simulate/", "/methods/"];
 const fails = [];
 const fail = m => { fails.push(m); console.log("FAIL", m); };
+const PAGES = ["/", "/api/", "/people/", "/people/network/", "/people/following/", "/today/", "/thesis/", "/ingenuity/", "/library/", "/questions/", "/uncharted/", "/horizon/",
+  "/conversation/", "/analysis/", "/topics/", "/observatory/", "/simulate/", "/methods/"];
+// One of each kind of detail page too (a discovery, a researcher, a topic), picked from the build.
+const fs = require("fs");
+for (const dir of ["d", "people", "topics"]) {
+  const sub = fs.existsSync(path.join(site, dir)) ? fs.readdirSync(path.join(site, dir)).sort()
+    .find(n => !["network", "following"].includes(n) && fs.existsSync(path.join(site, dir, n, "index.html"))) : null;
+  if (sub) PAGES.push(`/${dir}/${sub}/`); else fail(`no ${dir}/ detail page was built`);
+}
 
 (async () => {
   const srv = spawn("python3", ["-m", "http.server", String(PORT), "--bind", "127.0.0.1"], { cwd: site, stdio: "ignore" });

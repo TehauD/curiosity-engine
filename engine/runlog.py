@@ -16,7 +16,16 @@ _SECRET = [
 ]
 
 
+# The secrets the workflow hands the engine: their exact values are removed from saved logs whatever the text around
+# them looks like (the repository is public, and GitHub's own masking covers only its Actions logs, not data files).
+SECRET_ENV = ("NVIDIA_API_KEY", "SEMANTIC_SCHOLAR_API_KEY", "OPENALEX_API_KEY", "GITHUB_TOKEN")
+
+
 def scrub(line):
+    for name in SECRET_ENV:
+        v = (os.environ.get(name) or "").strip()
+        if len(v) >= 8:
+            line = line.replace(v, "•••")
     for rx, rep in _SECRET:
         line = rx.sub(rep, line)
     return line
