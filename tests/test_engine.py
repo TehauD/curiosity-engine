@@ -523,3 +523,27 @@ def test_an_unexpected_error_keeps_the_runs_work(tmp_path, monkeypatch):
     assert last.get("crashed", "").startswith("KeyError"), last
     after = len(list((data / "items").glob("*.json")))
     assert after > before and after == last["corpus"] and last["added"] == after - before
+
+
+def test_timer_schedule_matches_the_workflow():
+    """ops/timer starts the planned slots; its crons, its slot table and the workflow's schedule must agree."""
+    import yaml
+    wf = yaml.safe_load(open(os.path.join(ROOT, ".github", "workflows", "engine.yml")))
+    on = wf.get("on") or wf.get(True)
+    crons = [c["cron"] for c in on["schedule"]]
+    js = open(os.path.join(ROOT, "ops", "timer", "worker.js")).read()
+    toml = open(os.path.join(ROOT, "ops", "timer", "wrangler.toml")).read()
+    slots = dict(re.findall(r'"([^"]+)":\s*"(full|light)"', js.split("const SLOTS", 1)[1].split(";", 1)[0]))
+    assert slots == {crons[0]: "full", crons[1]: "light"}, slots
+    assert re.findall(r'"([^"]+)"', toml.split("crons", 1)[1].split("]", 1)[0]) == list(slots)
+    assert "slot" in on["workflow_dispatch"]["inputs"]
+
+
+def test_timer_runs_count_as_scheduled(monkeypatch):
+    from engine import runlog
+    monkeypatch.setenv("GITHUB_RUN_ID", "1"); monkeypatch.setenv("GITHUB_REPOSITORY", "o/r")
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "workflow_dispatch")
+    assert runlog.github()["trigger"] == "manual"
+    monkeypatch.setenv("CE_TRIGGER", "timer")
+    g = runlog.github()
+    assert g["trigger"] == "schedule" and g["via"] == "timer"

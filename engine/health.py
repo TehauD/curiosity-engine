@@ -69,8 +69,9 @@ def check(history, failed=None, site_failed=None, now=None):
             if n < planned * DROPPED_SHARE:
                 out.append({"key": "dropped", "title": f"GitHub started only {n} of the {planned} scheduled runs planned in the last {DROPPED_WINDOW_H} hours",
                             "detail": "GitHub runs scheduled workflows on a best-effort basis and drops many on busy hours; the backup "
-                                      "slots catch some of them. Fewer runs means fewer discoveries, not wrong ones. A run can always "
-                                      "be started by hand from the Actions tab (curiosity-engine → Run workflow)."})
+                                      "slots catch some of them. Fewer runs means fewer discoveries, not wrong ones. The timer in ops/timer "
+                                      "(a free Cloudflare Worker) starts every planned slot on time; see ops/timer/README.md. A run "
+                                      "can also be started by hand from the Actions tab (curiosity-engine → Run workflow)."})
         slow = [r for r in h[-SLOW_OF[1]:] if (r.get("secs") or 0) >= SLOW_SECS]
         if len(slow) >= SLOW_OF[0]:
             out.append({"key": "slow", "title": f"{len(slow)} of the last {min(len(h), SLOW_OF[1])} runs hit the time limit for model calls",

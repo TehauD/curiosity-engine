@@ -63,7 +63,10 @@ def github():
     rid, repo = os.environ.get("GITHUB_RUN_ID"), os.environ.get("GITHUB_REPOSITORY")
     if not (rid and repo and rid.isdigit() and re.fullmatch(r"[\w.-]+/[\w.-]+", repo)):
         return {"trigger": "local"}
-    return {"trigger": {"schedule": "schedule", "workflow_dispatch": "manual"}.get(os.environ.get("GITHUB_EVENT_NAME", ""), "other"),
+    # A run started by the timer (ops/timer) arrives as workflow_dispatch but stands in for a scheduled slot.
+    timer = os.environ.get("CE_TRIGGER") == "timer"
+    return {"trigger": "schedule" if timer else {"schedule": "schedule", "workflow_dispatch": "manual"}.get(os.environ.get("GITHUB_EVENT_NAME", ""), "other"),
+            **({"via": "timer"} if timer else {}),
             "gh_run": int(rid), "gh_url": f"https://github.com/{repo}/actions/runs/{rid}",
             "attempt": int(os.environ.get("GITHUB_RUN_ATTEMPT", "1") or 1)}
 

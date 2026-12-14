@@ -20,6 +20,12 @@ on:
         type: choice
         options: [full, light]
         default: full
+      slot:
+        # Set only by the timer (ops/timer): which planned slot this is, so engine/pace.py decides the mode exactly as
+        # it does for GitHub's own schedule (and skips a slot that GitHub's late-running schedule already covered).
+        description: "Leave blank. Planned slot (full, light or backup) when the run is started by the timer"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -57,21 +63,26 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}  # this run's own short-lived token: reads and closes the owner's replies to Wren
           MAX_ITEMS: ${{ inputs.max_items }}   # passed as data, never pasted into the script
           MODE: ${{ inputs.mode }}
+          SLOT: ${{ inputs.slot }}
           PYTHONUNBUFFERED: "1"  # so the log survives even if the job is stopped
           SCHEDULE: ${{ github.event.schedule }}
         run: |
-          if [ -z "$MODE" ]; then
+          if [ -n "$SLOT" ]; then
+            case "$SLOT" in (full|light|backup) ;; (*) echo "::error::slot must be full, light or backup"; exit 1;; esac
+            MODE=$(python -m engine.pace "$SLOT")
+            export CE_TRIGGER=timer   # recorded as a scheduled run (engine/runlog.py)
+          elif [ -z "$MODE" ]; then
             case "$SCHEDULE" in
               "")                       MODE=full ;;
               "41 1,13 * * *")          MODE=$(python -m engine.pace full) ;;
               "41 3,7,11,15,19,23 * * *") MODE=$(python -m engine.pace backup) ;;
               *)                        MODE=$(python -m engine.pace light) ;;
             esac
-            if [ "$MODE" = "skip" ]; then
-              echo "A run started recently; this slot is skipped (engine/pace.py)."
-              echo "skipped=true" >> "$GITHUB_OUTPUT"   # and so are the steps below: nothing to check, build or save
-              exit 0
-            fi
+          fi
+          if [ "$MODE" = "skip" ]; then
+            echo "A run started recently; this slot is skipped (engine/pace.py)."
+            echo "skipped=true" >> "$GITHUB_OUTPUT"   # and so are the steps below: nothing to check, build or save
+            exit 0
           fi
           case "$MODE" in (full|light) ;; (*) echo "::error::mode must be full or light"; exit 1;; esac
           if [ -n "$MAX_ITEMS" ]; then
