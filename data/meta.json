@@ -230,17 +230,18 @@
   },
   "budget": {
    "requests_per_minute": 30,
-   "max_llm_calls_per_run": 90,
-   "max_new_items_per_run": 6,
+   "max_llm_calls_per_run": 60,
+   "max_new_items_per_run": 5,
    "triage_threshold": 7,
    "underfilled_slots": 1,
    "underfilled_margin": 1,
    "triage_rescore": true,
-   "questions_per_run": 5,
+   "questions_per_run": 3,
    "question_dormant_after": 8,
    "judge_pairs_per_run": 36,
    "max_minutes": 40,
    "role_timeout": {
+    "triage": 120,
     "reflect": 360,
     "second": 240
    },
@@ -302,6 +303,7 @@
   "models": {
    "triage": [
     "nvidia/nemotron-3.5-bolt-e4b",
+    "nvidia/nemotron-3-ultra-550b-a55b",
     "nvidia/nemotron-3.5-lightning-30b-a3b",
     "minimaxai/minimax-m3.1-flash"
    ],
