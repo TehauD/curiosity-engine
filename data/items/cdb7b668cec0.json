@@ -236,58 +236,59 @@
  },
  "schema": 2,
  "summary": "Researchers found that embeddings from large language models (LLMs) of natural scene captions successfully predict and characterize human brain activity evoked by viewing those scenes. The mapping captures functional selectivities across different brain areas and is robust enough to reconstruct accurate scene captions from brain activity alone. Controlled comparisons show this alignment stems from LLMs' ability to integrate complex semantic information beyond individual words. Notably, deep networks trained to map images directly to LLM representations achieved better alignment with brain representations than many state-of-the-art vision models, despite using orders of magnitude less training data.",
- "why_it_matters": "This work provides a quantitative framework for studying how the brain extracts complex visual information, suggesting LLM embeddings capture a representational format that mirrors the brain's own processing of scenes. It bridges computational linguistics and visual neuroscience, offering a new tool for probing high-level visual cognition and for building brain-aligned AI systems.",
- "research_question": "Can large language model embeddings of scene captions quantitatively model the complex visual information the human brain extracts from natural scenes?",
- "method": "The authors measured brain activity (likely fMRI) while participants viewed natural scenes, then tested how well LLM embeddings of corresponding scene captions predicted this activity across brain regions. They performed controlled model comparisons to isolate the contribution of integrated semantic information versus single-word features. They also trained deep neural networks to transform raw images into LLM embedding space and benchmarked the resulting representations against a large set of state-of-the-art vision models for brain alignment.",
+ "why_it_matters": "This work provides a quantitative framework linking computational linguistics and visual neuroscience, suggesting LLM embeddings capture a representational format mirroring the brain's own processing of complex scenes. It offers a new tool for probing high-level visual cognition and for building brain-aligned AI systems that integrate semantic understanding with visual perception.",
+ "research_question": "How do high-level visual representations in the human brain relate to semantic embeddings from large language models?",
+ "method": "The study used LLM embeddings of natural scene captions to model and predict human brain activity (likely fMRI) evoked by viewing those scenes. Researchers performed controlled comparisons to isolate the contribution of semantic integration versus single-word information, and trained deep networks to map images directly to LLM representations to compare alignment with brain data against state-of-the-art vision models.",
  "findings": [
-  "LLM embeddings of scene captions successfully characterize brain activity evoked by viewing natural scenes.",
-  "The mapping captures selectivities of different brain areas and enables accurate reconstruction of scene captions from brain activity.",
-  "The brain-LLM alignment derives from LLMs' capacity to integrate complex information in captions beyond individual word meanings.",
-  "Networks trained to map images to LLM representations align better with brain representations than many state-of-the-art vision models, despite being trained on orders-of-magnitude less data."
+  "LLM embeddings of scene captions successfully predict and characterize human brain activity from natural scene viewing.",
+  "The mapping captures functional selectivities across different brain areas.",
+  "Scene captions can be accurately reconstructed from brain activity alone using LLM embeddings.",
+  "Alignment is driven by LLMs' integration of complex semantic information beyond individual words.",
+  "Deep networks mapping images to LLM representations achieved better brain alignment than many state-of-the-art vision models despite using orders of magnitude less training data."
  ],
  "evidence": {
   "type": "experiment",
-  "strength": "moderate",
-  "rationale": "The study combines multiple experimental validations (encoding, decoding, controlled model comparisons, and a separate network training benchmark) but the summary does not report statistical effect sizes, sample sizes, or replication details needed to assess robustness fully."
+  "strength": "preliminary",
+  "rationale": "Only a summary/abstract is provided; full methods, sample sizes, statistical details, and replication information are not available to assess evidence strength. (Graded from the engine's earlier notes.)"
  },
  "limitations": [
-  "Alignment is tested via language-derived embeddings (scene captions) rather than direct image-to-brain mapping, leaving the visual-to-semantic transformation implicit.",
-  "Results depend on the specific LLM and captioning procedure used; generalizability across LLMs or caption styles is not addressed.",
-  "Brain data likely comes from a limited participant pool; individual differences and population generalizability are unknown."
+  "Only summary available; no details on sample size, brain imaging modality, specific LLMs used, or statistical significance.",
+  "Generalization to other stimulus types, tasks, or populations not addressed.",
+  "Causal direction of alignment (brain-like representations in LLMs vs. LLMs capturing brain-relevant features) remains unclear."
  ],
  "novelty_level": "notable",
- "novelty_rationale": "Demonstrates that LLM semantic spaces, not just vision models, provide a powerful representational framework for high-level visual brain activity, and that this alignment arises from semantic integration rather than low-level features.",
+ "novelty_rationale": "Bridges computational linguistics and visual neuroscience by showing LLM semantic embeddings align with high-level visual brain representations better than vision-specific models, with a quantitative framework for brain-AI alignment.",
  "key_claims": [
   "LLM embeddings of scene captions predict and characterize brain activity from natural scene viewing.",
   "Brain area selectivities are captured by this mapping.",
   "Scene captions can be accurately reconstructed from brain activity using LLM embeddings.",
-  "The alignment is driven by LLMs' integration of complex semantic information beyond single words."
+  "Alignment is driven by LLMs' integration of complex semantic information beyond single words."
  ],
  "concepts": [
   "llm embeddings",
   "brain alignment",
-  "visual scene representation",
   "semantic integration",
-  "cross-modal mapping",
-  "representational similarity",
-  "neural encoding"
+  "visual cognition",
+  "cross-modal representation",
+  "brain encoding model",
+  "caption reconstruction"
  ],
  "techniques": [
-  "fmri",
-  "representational similarity analysis",
-  "deep neural networks",
-  "large language models"
+  "llm embedding",
+  "brain encoding model",
+  "caption reconstruction",
+  "deep network training"
  ],
  "fields": [
   "neuroscience",
   "machine learning",
-  "cognitive science"
+  "computational linguistics"
  ],
- "eli5": "Scientists found that the way large language models understand written descriptions of pictures matches how our brains process the actual pictures. They could even reconstruct the descriptions just from brain activity, and AI models trained to think like language models understood pictures more like humans do.",
+ "eli5": "Scientists found that the way large language models understand descriptions of pictures matches how our brains process those same pictures. They could even reconstruct what someone was looking at just from their brain activity.",
  "questions": [
-  "Do these findings generalize across different LLMs, captioning methods, and visual tasks?",
-  "How does the brain itself integrate visual and linguistic information during scene understanding?",
-  "Can this approach be extended to dynamic or interactive scene understanding?"
+  "Do these findings generalize to other types of visual stimuli beyond natural scenes?",
+  "What specific semantic features in LLM embeddings drive the alignment with brain representations?",
+  "Can this framework be extended to study dynamic visual processing or multimodal integration?"
  ],
  "kind": "paper",
  "vec": "uaJ8qEEakyYCnZOc3BDWqvIiKabpqPQih5wYG8YM8aIuHb8Jy6QVKZYoFKfGph2p/RU6qd+nJhw1KDWgYSbVpQMovamwIaoozh5iKc6jUiQiHDYl0pT1pWQoQKIKJWUhnKAxGHggKx03pMScyimKomummyXJJYSggyiUHACob6PfJA4oeSFOodinuaSvpLYlcqauo/8oIyQ9po0jtKa4pPQojR8QpqMd2yO9olUnGKghKf8ZyqcUJN0O2qBzHW0nXaLvIembBxjlIrykvqNzolilCyLDKN4W1KKuJxMh1xTxp+OnGaQrkGWl4ydPma4k0xlNK0Yhsx2Io0ulfCUwpL0dO6gsqLGa2pjoGqgh1CekJaUI9h/bJh2jiCC7h+eeRaIpnqynyKTGnVqXRCT2I5Oq6R9ooaSh1Rq3nR6l4SGaJiyiZJ9vpYOnJ6qJJDCnAqkEH/UhEqbQIkMhaCPuIkoYnZ5mIUgYpxi5Hx6grCQkpS4mrSXwIDIVE6T/prIiSaIko7adzSd3nFepqCEFJTolFaE7oWAgApsGm9ujxh3zpfYo06QXqIejP6A4FEkXxKTYIaSV4aWxHoUXH5k3JvMZ3qGjKNGjeRxGoEuhMaLjJ4An/5yaGt6Z3iRdH4IeBR1apDkouqUtpKEkHalWpX8k+iWEKO8UjiLPnHacPCBSoMiivhpxpqCgKagGoWendqQSmCEjvibWF98ZOCQhJk2fiZn+Jn8kriVgnjEg5CCClGwaxiTWoZshHqhKEJkimqQ8JtkmQ6QkqEWkeyWHJdEig6RaJvEcuaARIEMQCyB0oWOl5R1NoEelCSLDI+eXcB/HmWajcKAMpc8gZaFsopWZtgB9nSMZNJk+JGmm8xHmHOoh7hHGHz8m8SQ4IPko1yQ/lzWd/6dXqGgXhqiAICigYZxjpbslPSYpIySZfA/VHxCj9Cb2poYg2CCfHDEknqSBIMcocJ9oGB4oWJoQpZKaPiMUInOWdKIHKGGmaCI8KMOmsikmowakfyA4IcuahiQXo5SnuRVKIzQWdKnlpFCe5p3Tpb4VNCUUIDMYY6C1pNChpSdGo9ijWSAzIfudoadfErAmV6DDHpSlSqB1HfekXx/xoJOloKLvpPcNJKcHJnkcwRokFqEQOxzWjVWoyyhQpY0XCB7MoYmEZaL9INgcsJptpOekxJxIIWehLw94pNofyQ6djIecGigjI8mZgKROIhokmBtDINCV76PkpQsnJhr+oc8RgaJ5JfWm55ysqFufZB0CIZkmGw8KqIshcyMcp68oWx5MH5Mm+phmGdAdrRikHkkm8yDLoKomBpvipiOkxSD7JTgXmSZHIWyorh8DHC2oypxyJYAeT5meIQ0WuSEXGXmZ8Z92pZydtaBlnVEin6itnM6oO6RhohsXjB2EnIMldqBIoZSdf57wph+jH52DozWeSaQ+GbGIeR+KIdqbjCMEDtehvCBMqTGgzaONKXoo8KZ1HXQa7qGHGqyfDKeyo+2izqBkoMufYyaNHoAnOB84Jakj3pjzpS+jsiDpob8iraRCJAeneh4mFkweryRtJv2dhCA0IMEgLSj5o1AgLSewI7kUw5urpI0dwCAVlzajUB5iI1KiRqR3k58m/KeGHMAeNyY/Kf2nnB34ICmeTKagmT8bt6J0n1IjZqfDpLSk8h0xGoIm9SLjpFek3RCgoMWhiKU5n/Gg+5psH5mZtaitJX8VLiKnJbkkVKkjF+UgEJWSorWem6SPFrGJfZ0knuGjf6gwKHWksR0SoAUhbKT4IO+nQRSZnBWYPqVBiRmhtKJSo5WfaaboFxYi5h0gJnQdlCO6n1yl6hmYpu0hdiVJnNUOOqLfqR6khpiroYwmax7xHsShMCisJN2eFyBnHNAaap1/ngWhmaiOIPCgiiTvH5ehNZ2on7EgeBzjJvKefp5WooKcz5/xpYegdCGaHI2m2SLIJCQhwh9SFxedsR9aoZicPiD/pOAhIxywHYqgyKa4pEEkQZl8IPOkJSQNIM2f1qKyHF6ejiQPI/QYoR5FJCkiq6QHpmAfuCIUHO2jOg1sKLIcEiHRJZyhF5jhGJ2fESBUn3udvyTkI0+oMSQIphIiMiSXGzCaZaKsI9Khc5xTpJqoGp+fIPYebKbkJhcda6NeKAMkBpmlHQmjdw/jINSglB0VJE6lYKA5GKQiYiT6pYaaQyk4pOshjp3QqOElSibQJewVdxvSnxUNn5eTJ7oh7p0lJ60WFiQ/oPAisRyKIk6ng6A/qDOnuhnpJ50gbyfTobQeViPlJmIn5CXFpUyd0CE/IwcmmZvMIPOnUSWcnL2ipCHeDiej1RnvItQk7RpVJcGlbyVAGXMkLCCooU8Y0RzolR8ja6f4HOcYepAdJg0kkp8dFsqjzqQwJlUS8yWWJHQji6GlocGhT51wI7wk9ylWI/8eYiMamvieIaJXIWQjNyFEn18jPCWJn8GVRaQzGCGWdKH5nYcnPiVUoCkTiJiUJxAgLqeFI/AbqRNKk82mJqMYpZYfcxQ1InsfLaLvo6whzyH5oUomvyTSoYkhuRg4IiUlqqbPpMUmOplkI9cfi5/cIz6kICR6mQknU6HonpYb55cwpR0kBhUEHJciNR7bnhoneqUvGvwQE6HbI/alQiB2GKygIyJ5nvueM5/3ol6mfCEolXqkASWJJQGlAB3lpiKk1Z/3IaqlV53HJXilbiUmItgWEaSIIUwe0h/YGn0dApy2o8AkziI/JRgl6qR4pDeh8R1omSakBKTXJm4cNJknHK8WNKE/HScZEpxNIfgd5pyPm0OkMyWMJtgaj6Hvq2MixJ2QIBOkwqQ7I9GaCaL7oUsZyA9lJl2khh53JF0j/hlOJyqiv6RhouSkkSMnoQgi3J1LmPio5agPGTuaICAFJeqdeZ9vIQmcW50aH3igfyP2pMQmYqNIoIsawapVnjwltp7yFX8m2B75pRsfy6AuJHGi8CBDKKyi/p13HCummZylkpkgHaCNIF8drJ+1F9sgTpkUooymvyChH7SnGiHmoVUjfyaBKGOPUaWeHWql/ZSNppOlXByHHWEmlZ+rnZkcRiR2IIGgCaaHHt4Xd58zpQcnhiTtFQMb4yQOJdigNpmbIq2lfxaKHP2WlihwIXihPxu4JX8Z7ybjoOYhsaJDIZQkkSIdkfYhmqKmpPgjEKDCHzWZIBTmocEnQ6T8pqYddCHjIWcmz6WBIWGjnyR+I6MhK53CJucC4wiiIAuSwJygHTKhDRv+JKMbapz+pKqcpx5pHkqMvSU/pVYi259Cm5gWtRjSmMwiCpQNg08d/KZqnuuiEKRnHQGn8x/doWOkraK4odWlpqVpmg0Ru6FhpLCaAiecHPAdliIHJj2m4SSOnA8XgiT+JC6lQKbioeegPhzcpCYk0R0XnRINTpijIsyeoSUCpu8eMCFBkqgghyS2HhMfnaNbGhIZ85xTp3ecYBzBoNgbkaTrmVISQZ8VJh+KxCJuo8+jTSHQp8CinJxEJZKNKCHznZEl7qIwJDqmPafynqcccpO+mKchhSRdH28oNJ2FpNkaZ5pbnK4chCSCoBCkA6NKp9QZdKXOHGgj4p5Mp/8e0qGmouqk8KEgp5YgHJfnIzikFpStokwj2qNPpnslH5vQm5GjQahMI0OkPRROnmsUUB7EJ2+jA58SoS0ezKBZm9SbRKQ3pZgoox08InAMcyannCYaGyEXn+2aAqajAwIaoKC6HqanWhz3HcSehKRJJICUIhneoikiHpVFoDUgRKKyIv4JuJ2qF2eZyRl5m+2c5abzlICaeJ5gJfSX1qHdKIQmWqWSI94Sl6ESpP8eTacppBkXNJvvmGQcMyCFpDGcxSBPowMiaJ7xoGAcE6I8pGUdZpqoJEQhz54XowGWnxo/nqGcB5N/qUSmARmHoIkjRxm3IHWkHCMzIlgftZ63HD8hZRZrI1EkaxoDo4ihgCVio+yTs5xCJCSmNR+PGFKnUCbVlqwgA6VYKDUXI6QCptkeNya+oGUhMxkRFZUhvCUnlsaZDhJGIlggfZo2m14ar44eKeWaj6TZoCgoNJszpW+oeaLqGdaahqH3nUkex5wcJNadSScZIyEkgyDsD6AmrCBAISkkwyRzm40pWyjEoiuczR4qpsagwx6dHyWnOyfPpLycrqAAJfEmcBm9HmMccxIwHPQkSqKUHRciGCQ6oZGoniIxpFQdo6LWpRYguSMfoj+fw6N6nN6ofSYimyYlvppoDzahW5xJI56mraKznMijG6NKJWkd8iL2IysifpkSoV4kXZ/sIGeo5pP5mfoPN6JDHvYjGpFUp7ulTKS6nQmpiaUsohQfyKRZm7+QPCIAqIYlQSBBJdWd0Z2AodclCKN4lSipVR+PJQKYzKGCmZKk9qRBnMmhDaMJJCGgSx/NHlElMZXsJ1slN6DkpjclbSJlJGQkSJ9ylRIY+qWjHcGkNCMMp6oYFaAToyAeNRz8JEsbnyCrH9YdQKl0pRYZcyEcGDccNpjlHKWgFBgFpLKVjBuSI3uKvSMGI8KiRKOon5akwyhYnk6kH6BMJYAiFqG3meokSJ+6Ht6oVhiep0MlVxk7JW0hPx3rFjQjh5i5FkodWqYSpHqkQyAaHvim/CIEIFWkY50BF0aU56Osor4i3Ka8FCoYk541FfEWLiPpIKAlFZelpimgT6b1oUOdSqBsFaeguaQwoBGjQSQBJd8YqJuXoaYeNSAmIOwgnqDMkRoiwCKBJjwoiRGtJqKYGqDlmmycMSdboqMlayYzp02dbKCto5MlpKP+JPggtSQKIesepqLzl6kgURWEHI2lLiZnpe2f7CQTIvGiLaJaIhYaFai0HlmjHhzsIEkjMqVGG1WlgRX7E3cgCyPUnDUl9qO4pAik5ai3ISSjEKOTJU2ihSQWnDagjCfFp6GmIKaSHqGdvpa6oeAZ+CFbnVojbR+uIAQj5h7HIeSm4KGqpZudKaQBJFkUXh/Bo06n0R+ely8kjJ4nldARnCS4GtOP9yN/qKCbXKU7HK4goB14o7Oh8qW2I6WgDiegowmlDyT4Hd4mAqK0IISUFSUnH2gmGo/BGV2YqiOGI9Sc+qJqoyiblhhvEqYnfiNCo2YleaNKISUhax/vmlcdAaPDmn2gcqXcoG0oIySfnY8XIyEhHNiiiJ1cklIkD6MinFchBZ19pCYkISRPKFCeWKRIJyMVHiFbmy6alKAeCuGh355SI8okHCRKF1QmYiTdqU+ipp5eI14ao6GFJXGhRRNZmIqagBdRHv6kQ6KvHGMhKSS4pZyjUB6YJbohDKTKJlalK6B3pq2hjqV1KB6lDJkDHlYnxqTxpJ2aiCO5IfagJCGgJBwkEyGdGo+nSZ7yon6hOyCspkImqSApIWqiXKCdKP2gOiDqIOMmUKn6JaAhW6aep+ihVh0sHMcDh6fBnBAjrJlWny2oTJ+NHjUeTRuWpf8hMCXppzaZaKNUIzujKSHWoTUmMZ49nkwl45bxJkgnfSSUpEogziKtnt8kZB9PKNKcTg4woSYd/qGKpXMj85hsIUUnKCQWniqiD6N1plEVgCR2nkAmQadLlL+k2aVsI74Kb53FoOWcPB2uISkk2SHjpMScQ51CqXidyRnUp7kkUCQSpXGkfx1XJwahUCQfH2EgFiBGl2skhqAIEsgiYxHSozOmUZyzonMYXZ9dIuEiKCYhnsMc85SioKclIiNApOWi1aAxpKIdQiVWoWqMP6IwCiKoAhvlJXGkcJ3tn4kYjSNon2kiMiVrIguiT5qbnw6ko53DmT6kEBTUH+gkliHqnjqguhhYIXEdv6NnpdIhE50+IBGioSMGpSqhGiK8GM4moCArpTQpICNqHYOdZiO8HSwfHZQ7lCCnnh17GyycliDZJlWhVh90IIMd0SR6Ek2YIpbgHxyhDyFhJtWoRyHUIFgYS6AGoQoCWJMPGkeipaDdnCgjfqWZmzudTQ90oieSAiM5H8WkQqOSIauh9CP3oqAgqaAKIEqnFp5UIggji6JlJB8k1qPhkcMZ8CFFGMGiqKEmpCCf2SWJn5qi5yIkHeGfqKBfpJgJmiJvIkSi9qFoHgij6JwQIssjD6WjnqYJ0J5rID4fgCAjI7ahEx5SJFqfoySUnmOlgiGroP6O7qNcIRqZdKIkHdUTJCCIJcQk2Cd5pc+iH6J7pMchQaU4nYMnwaHQFCwmXCDbKOWlJhw5HIkbcRjAnA8Qw6fXJTSJNSK3I6UkwySHH1Sk5CA0ERAgsSInqMuhOCAEoAQgJBdeHt8hMCZLJBwliRTJJw0lDaiTmLylPB8SmvglnJ69pawkxqVTIxioKKCGHFMjjJ/mG7QVDKHFFZopX6aWoW4h2KRGoycUEZZXmH2mipyIn5olXaENAhWeH5u2p2Oh8SU8obscVBtOJO6fYZ5XHB6oQBp8nJYfJCMBlAOnNCPXmA4c0CEKoAYdgKa8F6qhvyJQHY0guB9EkRecTyRhpLoiBKjkJBMnwpvkoGaf5SblIMcgRaiFJqGgkaYGIyylwR/UoW0n6iHhpugQxKJ0FicMXaS4JssYMSWbnLsdd6ilnnEjT5jSodgolSNboVGgJqMAjNwf+qRWonUOTx3roIKVHR9QJoIgnKS5oImhRRpAFr4ojKQXoDIoEiGmp7SfJh0gmFKgoRk/JlOcZyaPqJAjVx8WJZik3peIlnegnpdSD+UkK6LSpGwXwSKSoluhz5/5n0+dvpIsHkWg8qGUo4WgyB3pnEIcBCCxpGueTB9Zo6EdIplKHnGdghltJHMdCZ4IoYqgbqEEo1ko05xAICIo9x2TnEEdL6WeGZuo6ZuoJN0gHCLaISUb3CMcpaGcUyFCIgmkIKBdoiIl36cxGN2j2RyqHpWdPyVXIO6X7qdWIigeNJyoJLOmo5/YpBQWyaEGG8yYERhVpdgiciK+pLCjRR9MIbIgMxwXoncoMSOlJWGnFSSiIZQkG6IjINqgAx5gkISg6qTupmYdryNSKOiozCDRJM2mMpyDGoKgig5MF1od+aPYINeTKAwApPyfFx+hpe6hUaSxIbwbdaYdJCeiWieAoLWak6M3lQuoXaTSpVolZB3tp7Qcr6Stl1EkDpCDpfQfSCloIWajOyQIHZui4qe2oTglBqVkKByRFilwIzMcZidnpjKhDx57p3ick6aNJBCnwZxrli0cKZSDqBUlixcNqZcbmBzqHCiogiZwoEAgJyQdnxMedRLtoA+ZkiWKo9GU2CBVqLQcpic4n7OZ2hqSlKqif6eYpUqdxpRrl7+jHyFzojIhBp0fmPcbOSTqls+SAiHfF02V6KNdpaocEpjTo6ElWh2uoKWkLyd9npSQgqLcpJ8nKBe+IBgD5ZaDHFIgzJqYnD6hm5YJICcirqiHnUKcMaXRJlQlN56fmPAikCAUpFAcPSVYnm2aeKVMpFak+aCooqqc+aUtI28cfqaUngshWqORInegl5rrpDMkUKDJInSk2Jvaj6Sb36IQJoKktyGcpdUiAyKCHWGgviXwJioQEKcQo80VGKG0HhSovp/LIMAauKAJIUqhvJ4EoVYkvKJUo54gAiKUJsygVZ+MGBCWtCBqHZ8m/yNRqPMgQhVKHQ+YUSfeIHwcA6WamZSiBCPBnvUdeRmuHOkeuyRxIa+e8KYJIfoVeJrik9ejeB0eIUGpo5uAmySghyQlo1gf2KZDHryghBojG5wbsaCLFhYcIaGhHl4op6FtI4unZSXwofElSKS5nJOfv5ooI/8gs6YXp4IhIZfOHr8cBCRfo5wiiRs3plkhb6O6Hu4ZaB+eI5ycICKAlBqfxqEDIV6krSUUJkQlTqErJO0myqTliTUk3SBeIG4hpQmbpRMcDqQ1HiGjTieZIOwVfZq+IkelOKZ7IOgj4B27H92elKOyIlwho6RApVwZH6SAm1+TvKFwpKMdv6MqnX4nX5rhGIQiaByroxghI5DBGzOkeSNCHOSgbaVrppqg7KEWKCIkgaG4mIahRCQVFLWkqx7dIPUdmSSBFlsXAqV4pRAlZyGIJvej+Z1ooSSnQiV1maqi/CC1pAklHaQHHwYkRqMnHWqlq6VaGNqcuZ9doc2kOqQAJGwfIx+QnGedQp7tpZ4cEiSMmNYiZSCQI7MgIKA3JH8oqJ2fnlMjzx/MpSajoybxnQYZuaJ8JEaK5BvWEWeRHae/oSsk9RkCGGie55/XnhojmaBTIb4pGheDoGwQcRTNHw2YY6PYoosibSElHMYlnhOnpVegsqRRkuQkx6DhIUskF53fH2ggkwx+n5OlXqC/JIQmfQ+KoJGl4xe0KJ4iz52vJCcfvqbjHW6YrSWWIqQdm6FeJA+mgyS6omgkR54Tn1+VAJ+PoV2kjaN/pbihnROGonqdiiZYJ+oa46HXnbikxSCmJMsfJyQSJXYUgKVgpN6hPyYTINckcp4cmBCfzptIpLYYaZqMo3YlNiOvJ9gkbJq8nn6ekx7qIJWkzZu0knMkcKBSoI+ieaQ5JPcdSJjFJRwIP5zpJjCmKRqiIeAgF6EBnFcboSDCH4ag5JbMmMaV6J7rnooFoA/coX+cYR1/puoO4aEIFq0omCfpJFedCpqanJylv6gqoCGl5p08pw6lKiCbGnEkuJ7bJF0dDaQlJHmkb6cFpLuh/Z9YpDghbKhMIpylHiCnlWcirRhzIM0gQiQ4nbghyponHkckx6AaqGWbz6QBJdskS5WVBJ6nlJ92IsUkkaSloDqdyp0eGA4lviT6jZcmvqDLIC8h45q1ouabxp/8JCYhC5iUpHKe+J+WJOElJSgxHCojUSW7I9sjgx1dJM2bbRfuHXmlMiQIoW2j/hSmJGqXeCUCpg2iIyiGJRchnpxPGewnjiJrqB8UiKRRpyalpSVBDqsmUBifIaadE6H4p8gcPyPmoToX8xicFzsgOSMomhqjMBhhHSQg0ySRJkek1CHjIDol9SabJleMgZegI5eZjaGmnLOi5KQ3IlUlb6NnG9ug65txHoCVOqELoPgmvRkiJaCdWqiOoLSkp6SZJGWhISQmJBKceybYHvMfbCK+I6Ea8iC2F92mP6SiILIkkaemnF6Ipp8doC2j1aA4pHKj8KUJIHKfmRZhoO0hBJoIIQofOBzfIXihyaIbJKOj0R1BHQOquCHrouKiuaI5I9Mkp51sIM6kCiQMpbCd76F2IpaVfR+LFQsm3QIfpB8h1Z/CnzwhEiQ5HpSkQaCppDWobKBvnoog/pVAJwKY3Z+Fo80fbyNbnuuhwJkmFbGnEaCtnFscPySuI5QVcaExJKgkLZoIJHygtRuIHE8orZ/mHyKi8aMEo5MZaCTjoeihNR+Xl/OkO5uSKg0WlB0SHcYnQotfk9+n85wQpTecAaUcJueiYSAKpM2eXSOQGNIhoR8ZIXwoIiDsG4+UcabFnz+lISN8JbQcvJU/HVWnWqEqIEoaIpr4p7ejPJ2UoE+e6JZBoqwle6F9mHWgGByNIB0WRYwYmX2ZlCR5nBsjnxtApLypoaWipEic7J2YH/IesaWsiCuYPBEKIeQcB6fYpL2l5SHloeYkdgwKgRCegaasoBgYYJASHsoZtSaYG6qgZKQmIGqcraIWpIMUU5xcpvqfWp6Io+8nXBxWpOgcuJzSF6Ymm6YQKIKg9pn6mswZ8yUOKJafSpJSFjqdc5tMoRclNZ5xp2adFp9XHHij0CE5GtEMYaBwo1YplZzRnKWkvhltoXgGAZ1WmyQlth/MGvKlAZi0HqMldCcTHP2luR4Ro40kkxyqIHSiFh3UoU2jSJlEKC+ZTiOcoIOg8SZoHAGdN56TpBQjFyKaoZicDqHCHFQbwKTGFjKQRiXvIbMkcqNZIeYMNR17H3+j0KUsJfKmhBrdkpKlJyaol0ggX5R9ogUZ4p7cmW+hG55zJWiecZw/JjKbK6TEJjqmeijUpUSjVqbbICgkXSUNKcufciezoo0PJB5jo3QoMZwxFGoloyCrIUmfyiCVo4UP2htrpP0hRxrQo7+DN5hQKC2ihyaMpG8RTaDaIUChTiXamvEh1o9Hm0skMCKGFaIh7qNro7AmTaEmGh2iuZoNHUGhRKajmo+ceaMfqLAhMptkFOwg46QwneekWqAoolOh9RjuIoehHhq3HjUcEqi0oLMh0SRKpf0UWh2JJZuOoxybJtQiO6Qcn4yX/xQIJn6lVKEIpdMkmyaPl/0hiqI4I6gkQyTcIN6iEiDpmOOfaxzXHo8hWZcyKACji6GoJHKnfaLTl6YhxRa+qKsZNyJGohohGKWOJBqkayBdnXKi0Z4zITUlYZ3IIcMkVSbfnmOQD6F2qYEd3KMDKPelhCO8H/ggsSMNIK8adCW4paulsp2QJych0h1GiDwceqM8nSKcByOtDIecg6CRomCllp3gH68jxSQtFOGkMKDXkhubqZuCnmEfcyjpny0gBiUwIcwgeCQHkwCoQBncJFGanSN0oUOloCAFHOocVh+HJbOiV6DWnZSg3aLtJSCkPR3uKa+abhtulogg0CLRImch6KVLoCYo0KGooIWkaaV+lmyMYaJaH2SdPxzGI3KbviO5pQSgo6QioP0cgyTRp0EeRCDDnM2nsw7gmKofi442qYOcBqIOnjkg/R+6mWwhOyO5IEEelg97nMySNh9qIlWWoRi+IkAk9iXvEDgZfZL8JFYf3Z0IIfWceJtYHTiYdiERHBSbCSXgHFmh96GDndilF6USJH+hf56ZHLwhRaTFI+2c0CD9pxCgx5sjJo4agJmHGo4kHSVmmUYhKZuaIoAiwSRdlpmkSx9qIBmdXxpJJ0aeW5+vozunKqNaGZ4eWaM4pI4lW5tWnW0izKJToZ2gsiJTIT0dXpqop+8a9h9/oISkrZmco6UaHJnKFKqYD5oVp7shIhpzoPqjbyKNgu+c+R+KHDeUtCTInyQp+iQcnpsfv6hwpA0hkiXJpwMbFCIlGASdR5Y=",
@@ -355,11 +356,5 @@
    }
   ]
  },
- "claim_check": {
-  "checked": "2026-12-12T02:50:51+00:00",
-  "against": null,
-  "numbers": 0,
-  "found": 0,
-  "missing": []
- }
+ "deepened": "2026-12-15T21:20:04+00:00"
 }

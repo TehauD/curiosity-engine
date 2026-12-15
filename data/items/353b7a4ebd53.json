@@ -192,28 +192,28 @@
  },
  "schema": 2,
  "summary": "Researchers compared 224 diverse computer vision models to see what makes their internal representations align with human brain activity. They found that model architecture (CNNs vs Transformers) and training objective (contrastive vs vision-language) made little difference to brain predictivity when other factors were controlled. Instead, the visual training diet — the images and labels the models learned from — had the largest and most consistent effect. Many models reached similarly high brain predictivity despite having different internal representations, suggesting current brain-model comparison methods may be too flexible.",
- "why_it_matters": "This challenges the common assumption that specific architectures or training objectives are key to building brain-like visual systems. For neuroscientists and AI researchers, it shifts focus toward training data as the primary driver of brain alignment, and warns that high brain predictivity alone may not validate a model's mechanistic similarity to the brain.",
- "research_question": "Which inductive biases — architecture, training objective, or training data — most strongly shape the emergence of brain-aligned visual representations in artificial neural networks?",
- "method": "A controlled large-scale benchmark comparing 224 diverse computer vision models across architectures (CNNs, Transformers) and training objectives (contrastive, vision-language, supervised). Brain predictivity was measured using representational similarity analysis and regression against neural data, requiring over 1.8 billion regressions and 50,300 representational similarity analyses.",
+ "why_it_matters": "This shifts the focus for both neuroscientists and AI researchers from model design choices to training data as the primary lever for achieving brain-like representations. It also cautions that high brain predictivity alone may not validate a model as a mechanistic account of visual processing.",
+ "research_question": "What factors—model architecture, training objective, or training data—most strongly determine the alignment between artificial visual representations and human brain activity?",
+ "method": "Researchers benchmarked 224 diverse computer vision models spanning convolutional and transformer architectures, trained with contrastive or vision-language objectives on varied datasets, and measured each model's brain predictivity against human neural responses to visual stimuli.",
  "findings": [
-  "Models with qualitatively different architectures (CNNs versus Transformers) achieved near equivalent brain predictivity when other factors were held constant.",
-  "Models with different task objectives (purely visual contrastive learning versus vision-language alignment) also achieved near equivalent brain predictivity.",
-  "Variation across visual training diets yielded the largest and most consistent effect on brain predictivity.",
-  "Many models achieved similarly high brain predictivity despite clear variation in their underlying representations.",
-  "The study performed over 1.8 billion regressions and 50.3 thousand representational similarity analyses across the model set."
+  "Visual training diet had the largest and most consistent effect on brain predictivity across 224 models.",
+  "Model architecture (CNN vs Transformer) did not determine brain predictivity when other factors were controlled.",
+  "Training objective (contrastive vs vision-language) did not determine brain predictivity when other factors were controlled.",
+  "Many models reached similarly high brain predictivity despite having different internal representations.",
+  "Standard brain-model alignment metrics may be too flexible, conflating mechanistically distinct representations."
  ],
  "evidence": {
   "type": "benchmark",
-  "strength": "strong",
-  "rationale": "The study uses a massive controlled comparison (224 models, 1.8B regressions, 50K RSAs) that isolates specific factors while holding others constant, providing robust empirical evidence for its claims."
+  "strength": "moderate",
+  "rationale": "Large-scale systematic comparison of 224 models provides substantial empirical evidence, but the summary lacks statistical detail and the findings rely on current brain predictivity metrics which the authors themselves suggest may be overly flexible. (Graded from the engine's earlier notes.)"
  },
  "limitations": [
-  "High brain predictivity across diverse models suggests current evaluation metrics may be insufficiently sensitive to distinguish mechanistic similarity from superficial alignment.",
-  "The analysis focuses on high-level visual representation; lower-level visual processing or other cognitive domains may show different patterns.",
-  "Training diet effects are identified as dominant but the specific properties of training data that drive brain alignment remain unspecified."
+  "Brain predictivity metrics may conflate mechanistically distinct representations, limiting mechanistic interpretation.",
+  "Study limited to high-level visual representation; generalizability to other domains or lower-level processing is unknown.",
+  "Specific controls for 'other factors' and the exact brain predictivity measures are not detailed in the summary."
  ],
- "novelty_level": "significant",
- "novelty_rationale": "This is the largest controlled comparison of its kind and directly overturns prevailing assumptions about architecture and objective primacy, establishing training data as the key factor for brain alignment.",
+ "novelty_level": "notable",
+ "novelty_rationale": "Challenges the prevailing assumption that architecture or training objective are key to brain-like representations, identifying training data as the primary driver and highlighting a potential confound in brain-model comparison methods.",
  "key_claims": [
   "Architecture (CNN vs Transformer) does not determine brain predictivity when other factors are controlled.",
   "Training objective (contrastive vs vision-language) does not determine brain predictivity when other factors are controlled.",
@@ -221,29 +221,29 @@
   "Standard brain-model alignment metrics may be too flexible, conflating mechanistically distinct representations."
  ],
  "concepts": [
-  "inductive biases",
   "brain predictivity",
-  "representational similarity analysis",
   "visual training diet",
-  "emergent brain alignment",
-  "model comparison",
-  "neural encoding"
+  "inductive biases",
+  "model architecture",
+  "training objective",
+  "representation alignment",
+  "mechanistic similarity"
  ],
  "techniques": [
-  "representational similarity analysis",
-  "linear regression encoding models",
-  "large-scale model benchmarking"
+  "large-scale model benchmarking",
+  "brain-model alignment metrics",
+  "representation similarity analysis"
  ],
  "fields": [
-  "computational neuroscience",
+  "neuroscience",
   "computer vision",
   "machine learning"
  ],
- "eli5": "Scientists tested over 200 different AI vision systems to see which ones think most like human brains. Surprisingly, the type of AI architecture or how it was trained didn't matter much — what mattered most was what images the AI practiced on. Many very different AIs scored equally well on brain-likeness, which suggests the test itself might be too easy.",
+ "eli5": "Scientists tested over 200 AI vision models to see which ones process images like the human brain. They found that what the AI was trained on matters much more than how the AI was built.",
  "questions": [
-  "What specific properties of visual training diets (e.g., diversity, label structure, ecological validity) drive brain alignment?",
-  "Can new evaluation metrics be developed that better distinguish mechanistic similarity from superficial representational overlap?",
-  "Do these findings generalize beyond high-level vision to other cognitive domains or sensory modalities?"
+  "How do specific properties of the visual training diet shape representational geometry in models and brains?",
+  "Can brain-model alignment metrics be refined to distinguish mechanistic similarity from superficial predictivity?",
+  "Do these findings extend beyond high-level vision to other sensory or cognitive domains?"
  ],
  "kind": "paper",
  "vec": "VKPBp00eiScaGEuhOyffqvahm6V2Hq0kyKY3po6Z7qBbp+ggxaT6Jt0nn57Kp10ZYp6FoCqhfJULKqGhICc4o8UhaKhJpLAfWCQnKoyacCGyILkp4SFxpe0owiH9IeEnNB0FpuOeLqEBqIUf75cPIZGnhxuEJD6kEyd6oBOl56RnKN0meBSjFsKkw6aopCkoKqYvJKMq+qMwnWEX0ZyNJPIqYiKnpqElbSDtoD2aVakgLMEjLqIiIpSZCpRPoaUoxJ9TIgwcao8tpLKqLalum7+WPSipIDwc95hSKJkk8iOvonOKE5+tGqGSnaBPnAwm1qP/JtMiQ6QzpxUaEiTwG3OklqCEDEifqiDFm7em0iOOIVEmUyAIKE4NIZxgDMYbj6oKpHaoE6mwEz8ZrCAVJyijdyIloU4b8iSXlJYa3KQNoAekXhPwJmGof6YzocWj1KNYGUso+KroJl8jMCB7nh6iJSf1JPSkaZ2VIAsnuZpzJFwWSKCXJgooIxFmqLYg7hw5o3WlryQJHYGkpCTXoToeD6ZeoYKWVSH9oiqniiOMpIMkNJ26oCQfIqRDiF0i1KSUKKUlzZppHeKllyWhKa8bKh0eJQOZrwM9JM+ahqZ6Jw0olKioIuAmGSkwJN2aOinWpygnUqSUIMigsaippI4ljyYCKE8oACLOpLgk9CDwmBKqgSG+qBakhqfYpn0WpKVFJB8YlCXlovAc5CTgo6SjEKSNJCmgWylMHoUjMRISGAsflCmGIXGiDKJRHHMWWp1yphMnc6TCpr+n8SXeJAkTuSD7JpoXfKgTKI4h4iQApfGn76FzoqKjuxy2I9CgGibso7KldSRaIRskriKVHTKhzKB4pgmXX59IJAigcxroHlug1qXFJ1UklCIQJaojO6DymAwckKeZqS6ewaVBHA2cGyfwo+oovB4qJ2Ao0aRbk7+kmiJQoWykFSbCneIkz6SaoRQj4KNQo14mOp2UpKwkzRx5mMKdkqJhn7enmSKRmpmfaynjpOwfIBsREvKnNCfDItmpkCTSJXQYaKdsGseh2qMioy2l8pdIHeWRGCZ5pROlayMBoAejEKeDnHcjxKLknVkks5ogoL8WBya5n9KbeKRco4kcFqOYouOQHahgJJOaIydOogOl+KVpp4EfbikboC+lVyRrpRWi4Ze2JImlCaNFpZykQBwAJPyk9yF5nCmfOCTPJFkm4QVtGlqgXqFmI+UgTpwgGeGoDKJXpJ8Y+iQumUkfbZ5xIvKaMKMuD2uixaWLHZ8cC6jFo1UdBqQ7od4kiaAWH+4ahZ2xpCilCp7kINYh/iCrqNMmrhwlHPWhRKPhJR4d5yS3IcupUCe5o36e4CdCKnkVbyXWIV4pVRjFl3aepZ8DprEYBKVXJOMiBaCgIJWnIKTyFqshZiT3FAgbjqZXpm6kTaNlqGgkjqX9nQKm2Z01I10l6hUypAmnNRgIoLsjCSR5pHMnRRzJJYUlRKuVJXuCbJ/zIJWdW6BSAAekOpCqn/CgTia/JB4fu5Bwn24dCBTMklAcMCQ1oAqYiKZeKkKe9R6OJDmg9SUEJcagFSQzoIkeCB1HoCUhISRAlrykrKMtpMofMiicJvyVgSDLpFujpKFvHdMmdprUJFaWvKEFKBionKTAofgk96Q4I3Qg5ZpZKHsn3p6snBuh3CDDpHsiVh98ILyjwpuinICZYZlSFNei5B1koCKh0ptmIcuZNCAEKMEbdZtwI10h0hlWoAQl3aTQGxIiFZ/yGEKlFyCLGXePkpa1mmUndKOqISWoniJxoM2laaHHILIQNaMip8wb3ZvZovIgJRIVKD8XMiHuouqmbp2TpaqYDSRwJzgleZ8aI5QhSB/vpHUdeSHlnwCklyMTpXoh3x3gJPsiVaLEoEufQZ4OHU2nNaIrpCulR6S3o4Uk9SeBlT2lkxRDpqMQAyINqBeifZ46Dkmj7CQFIE0jPiGcpZQabx1dIkuoe6SMnVmQ9p8rJYsfwaIWqCIneKDuksIgWiXzIMgSP6GWovSkdxxPnx4hfBDnIfik26TvnJOcyiHDlnqXQ6FFI4OkTpbXJ1kgWCQfnGCdzyQoopwMYSWxJzeoHyXlC/Imfyl7lB+oBKWPJkkhhyMVpEiogqIFpRif7KbUJK+h2STSKcCVqpYCJEqkORy0IO0fvSMpoTqmTqJooCqjrxlUpPuibSJWo+0e7CaCop4lBybzJ/CZK5mcnm4iBaQ6Jy+h6BxxlXCalCTakXsdiKKyHSildZ+Sn3qpASKNJhqgpyaGpDUnrB0IHWMiHSeIpIahh5aoJtEiZBqEH6ao4CYCpxegPCK/HQegDaTyJRMgNp8Cnf2e6yVSIu0lyyWXHCAo3hI1pOghN55epG4nBKC6IwIpzQW8ImmiAaTYF1ORwhlAHwQkbJbJpLWjg5zhI1AnsCd+ojeenyYeH1ofuw3kGq0fuSMoJYcnpaWsH4Mj1aHqnm6bFp51Jcok1B5OpeIigyKMJwWXraYPIgKgLyDmm6Kg/x1uoZCjmh0xINEcECNiooylR54fJQEmdSF7pbud6p87nWQlRKO2nDoiaJVkISYmNKMFlEGnQaTLHYWgPqRNIHoLEBDPpIUlsJyElDghxCNEJDEmE6aZoBsiMyUtocAjlJlsnqalciRIoWemLajEnIClyCOpIYmgAShbJaGhFB0PIkSbD55gm0QXGZ2NHhan3yYQF4KYr6UAJWAd9SZUoaajrCEipfeZTSRVn0YhpJz2ocak2qXcm2eck6HSHWAeEqIMjbMei6j0kCqV8pr1GucjVBz0IboYW5tjJmGiBxxGpzmdaySOnI6jsKGDKEIg3KdeoIydOyIpI1eoVZ0fHBmfwhpZJRWk2aD/JDsSZSHnnw8n5xbHmQqnmZlLlf2Q4CT6Gsen1ZwFFNIkCqg4kswioiAqoISibKR9numgfKO8nt8lwJxeIZ+fhiacowgklCD3oDanxISgHTEjuiDkII2e8qSXnhqcyyTomI0exxpaJe8kAqAfpI2qhSUhoPGjHx0dp8MgTij5JF4mYpiyn3Km5p1mmx+daCH7nj0mtJ55IGiepCnIJK0k4qntIRggoJ8aB3AkJR4tp0+RAyL6IsOiEqGJodegP6WDpeUgbiFgKLEWlySKkWuhHSbPpVQlLp1jHp4kiyaBH8GZWKRppMgSxp/+Gqmg8Jn9o/oljJmHnRIK0SGGnXQi752JIdSfo6BGIv0jQBjvI/cgxCDrG04g1JcgIXSnfiAXIYeWOY9BpuyjOSOemaQbrQu+ppwmFZaJHV8RLRWbIBsfxJ07nyMgCZ1OoQuibqNuIR2niqS9mnalqhqDpJkWThuAH3ylWR0DpWwhaCdmHD6c9iMrG6emmSaTGBChHxO1nSClUJ3bIE2WDxumpbEhH6MYpa4glqBhJaaoNCWDFFgefiN5IIAg7Sc1INIe+qVzi0IeIp86pF6ecqBBHsWeUqL+DCOpWyRBG9GXQZoAqTKkq5kPpW6nOKYrJoeZqSQmH8ManyAlmysYCKNGIjYitqHmHZig5B5gI+IjXR72C+oUABZrIOchtJZfnRSlW6RtplEjUqg9JROjviBRJNKheyZun3SoaKNlpXyeN6TcFaQeniECoUghDqW9ok4QyaU1IrWhPaNhnE6k8qBNImWkEA+4JLykGqevG7kcdSRLIGmiA5XKoqobOKHtI/yUoSjsnkoldiHCJNoeL6hapAsg6p3HFjukPSS3mGkVtBxrpfal6iEEpcsjWiAqnwiZZxwnFtmez5goIUCi3KeQFV4g56SJJmSg/KDZHogi6J+kH2AoCKI3IqwhQSK5pq4hc6IjpTsen6epphIkTqQFHasVH5mXFwukZRluJc2gIKXqpxIVNRnnIJkdKCQMlXWdKyPCJjunPY7ao/mYZhEBpg0iSyRdIpKWqiGgIBIdWSFfHNecg6WDJDuiXpRFpCymVCCyon6fOB5MJi+jJKRAp9+o7iJWHn2kFaaqJdOglA0Dm9afc50xpucahx0HnUgdACLlHsijlKLCGbClQ56MIxgaA6IbJQiMjab/nwQZGpoMpMuhZp1eH88eryM/pZYfvyBCGiglxh/dHRCiiRaGHp+f5COcnZwlqyEeoowkeyMDnlIcF5iDps+f3KJOIQGchB90npkesqRTIvyTHZzCE4WjAJjOnq4Ue6GHnvMLO6AenuemBRhZoeekJaVfHymTmiHMo90XNqdxoG6b5h2OH3slop+glZqLcKD7IzMgeSl7peyarJ2pm3cjCCRbImAjrZ43piQhMB4PHtypkBjFmnyTL5slJQKYcCLwobSj76X3oKudoqJPpAimjCL2ndOcJySEppIjKJ4JIAWccyVlqEApIqmBnQCqdCT4I2UgDyIZJISmeqVFpOCcRZ9wIRQh+iBbFicidSUFJ6Ik+aBYpA0WoaJYJ+Ikwae/qPqiVqGvoDGjDaV/oscgeyFDFr+fzKHXJG4doRLoooclFKiSJNkl6SAyouckVp/eGISe/BekoYwa/ZYdIUihwiB/Js4gTiX1olalPiQrnUCn16EiINwipR+jlOgmXaYoG8SmHZz/H4cjfo4IHh2ZRCGcm4GiwqLyIeQnn6PCoP2lryH0kYOj0SScKMijAqJQHpcjxKk2p44cnCNxn1ugRadCHG6H7CkTHmglSSTXoX8Whai1o0QlVaCRnTglOqOvoHwf7iS9HhucKqCmBVUcXJiGH0sfAZ76GOcmaiVDKfog8pVFIuKiZZ0YHfed3CcIoi4iYyMmnwAgDZ4onEMd1aJ9HmAQcxllpP2aQBmOoqQjcCPCIpGb5BqJpIiizSGDG1QdgqLOHvCTBKCfGnwl8B0eGtUmoKCxIEIh1yMRIgMhqCThoM4iNBsFpeUjbabwmiqXt6b9I6+VTaKJm3yf0hkVp7IdbajJjb0SIJn6HdQiIyICojAdhyWpm6YXzx0PltqcM6KqI9Sm8KSaI2cCyCfTGEainp1bm6sgoaV0HpejKScTnJ8hzaOYpFGg150CpPIkRh7fpa2WvZ4WJh6jxCi2G6io3BiqHz8o9KBGnYYWESi0pK6cdqHRoIYgxSOgIYmZHhsIpD4RWZ0lprQmIyl5pdaTXaQykaoi4x7fnawk1KNWnUqhEiIlIDqIuBDMmVCm3Z+BHVuoT5t6oP0iPJqInJsXD6Kynl8j8iHKJJ8joaiiJqWgAZ7lImImCyYPo6kffx+BIqGmiZZ7ocskvh4TqDOgj6KbIRQl85btDRSo1iTlIROkV5wVlFuebB0apCYW3CQDp/gQvyDtHC0howI4JPChYKRepKwiAqRdJXmkxp+tokYngqSWjxqbBSDumjIVHyB5H8ooyB94HVynwaKcnrql9yWKnfUjCqAdJvKjWR/BIh2iICT3Ilsoe6RAJyUoSqC9qDOYRKOuncSkLKQWn6MgJp5Vnp+eoKRAI6Kk3hYEI6AnoiY6oxIiph+qo7+UsSNQIy6WsZ2fJK8jgZ6jIqIXNSKMpJ4jrhxeodsjxSN0H8GM5B7SpWGZ857zouckQphjI1giPynondCkZCIHhowkAxlUoxShiJizonCgf6iyB56gaCMhIDOlr6KJHoucOJIaJK4dxqM8qnadZhhPpD4jVh4AIgygbhmDKNEeQCSXmIgeuiG+IroWqSE4kk0UwSHwHG+lE6JwIkQj5RCPJDAmqSjJnI8htZtzplIgYyZvpYgOTiLNGWCcLiFzpe2XGyHImC2lKSWGIRUepyDcGcaZQRqvJDwobiVnHt2c1p1TI0ucBqJ3HLyg+B7ylkIiQiU1nfUUpZ3vnSQflhxvobEg5KDtKGahxhAZpWWhgyQamUUp2JgPpYklVSQ0HW8gKiF0IlsdS50zoZylQhynJFAd3ZA5I6SgGqGlGCckxiRTnRYeuxvlHtWY5JI7IZynw6ACImIe1aKjoPKcmaMHpfmctR9LpPIkIKUYnH0clKEeotWgqyNqISaepKTrJe6eCKVwnGsijJ8YJkCkVBTdIcmhyJt6m2MbsqMmohAW8BLPIu+kjZijGOKf6SSRGtWcY6DKGVAV/xx1pBif+yKnJAoZH6OdpGWgv529F5WdWJtcIKGcG58aGzUkUhbvIwmleqU9FLiijCK2pDqhgRiIHGYaSCGrHcGkF6agmxegC5qBm2Ii3SCCpjMkgRlYpMCQ/aB4ou4YeJ1CpKKSqhxxJ/Se/yLMJmceKSHKpd+k9aXnJr6leZxBIz6hSx3yIpIUB5scJv2l4CIzpsOW9SFhoSgVQqSMJAIk3Z0THgMf4pmTGLog3BhmIIOd+qErpQ4lHh+BlzocfqGPHgSleaMbmnsmLhf9J4yfU6iOFQAqAqFdHuUhhKcTlwoeqhuXGwCauqZUm7wJlhg6JAiix6hiov6e1yWnoHgc0Z8BoAqfap9tIs6mi6K+pAeQqxl8Ik2gICPXmPWiESZVo5IjChK7J3uSjiOFJWmbqRn5Bq8IUSUppTkgHyTcl4snMJZ4pWURiySQKM4g2KbiJhAfg6hNIQKYgSJEmVEkgyBJqLQivKKxoPEdxqWSHvafZCSpIkOi358VpvQa7hhgog8plxv3nlUcH4XVIGsfmab3pUajZh6fpTmLyKQNHEsk0aQrlGOk9qHfCMso7hRQnuQnQiICpMaj9x+fnGmiKp+8IoEMz6NmplEiEiUoIcyfoyStErKj56JZIkci+x0toGsexSHvmCOk8Jxgn6qfByRsnWGivCOfp+kmWqEKJNEclyEQoFMd7R0nFFQfnB4UnAWeQyAaJ7qdHZ9cpgegTad4FkSU+Ca5J3EotSJHmnyfz6bwJMikPhzVHbcc7CCLHDgjGSHMmVUgRZypmAejPZEuo70gaR3tE38g8gwBJEKgqib9JN6kyKTUmEWZGp91JY8UGib5GhuhvJJVIdcXXx0qo0gmQiA7AeKjUCMCn7Ef7x0Iqe8niSV+HSqkpiaJHQohg6aXpG+hOiO8mI4lKx23pWMkKyDKJ9ahz5vFITSjlaGjHTMATqaeoV2V4BWvHU6VgJ9ApHoZCiE7I3wgBaFIJT2cnqYAl/qhVSYWo9mhx6I4o9ioJaOknSsc8p6/pa4eVaJKGecflpyPoi4aXyTpHi4dJaC0lrqj26XwoOMkM6bwI7Yg4h95mMmdxiRgoFAg2aFHok2kFKj+GJykdyS6GCOhLiZ3qIkgj56zqEMlyppBqBemaCZCIrQlX6BIpVeQpIsvpKQgGhkgogKJuZcdopqbcySHo92igh6kJSGmcprUjb4dgyAUJf8ZewzCm3CgkaIwoIIeg6Y4J8eluiKbkV6pXaXapO+kjKJbpMsjj6A2n1EKKKQamwYkS5jIoxQkuaBfH28bTaBpIiCjPaHWIewj5Z4AoKMav6K8m0Qf1KLbGcgf9xfamm8jKCoCmjoh9yMoJGGVmyEzn8GnLZ7RnFiguqYBHmAg0Izrn2khwaRNmpOkx6J2qPwZHaZmFLigvpwopGEZV6K3JNyjwiF/nr0TKRuZJV6W1SQEJTsZa5gZpTimA59hIGqdVZ6eo+cNn57UIkoYCRjJpj6hHqQYGeAamZWaJoUhYKjiH3IWaSS6IZchoCP3pPgkURsvIWcQryJSJtmWvaIqpAedvCTFmWsZWqWIJIIgSxTkoUujF6gpHdyicxTAFSuhlptBoAGkrqRomTgU/ZZAGvohxqhBIomgoyELl6+TTp3ZGjUgth0+HSAeiKAKJYOWmBwnojYkd6IznDMcu5F6mXsfsh1WoimH9Rx7ol6j1B8QpBChgYWFo8sgYx1/nzWcAiQdI3GgwiBvl+2aKaTfIz2mGCb/Id0gf6NcHCCjdqQbHYSYPqGRHHahQiRSpuWalpQCGdecaSivH7Wj9SDgnxsgryVBIksg/iKeIW0gU5/yoUkdRaUOpFAd3qKGpWOU8KGuqOQRmZ8Hpo8e0icxHlAmCCEwpN0n8yJjHqEdJyT4ocul96BTo48ddqAjJwIjLiENm2ic+Bn6GdunPxmhoEEajiSApAohtKL/pbImZJ7lnZkaeSJUEa+h5SAhos+YChl7pHkidqSCjkYhHqPiJJuoiqNck+8bU55loIOkK5mAnZaXv52cpV2lpKVVHeAYqSDXo0IdpZu5JdCb/aWjHU4ppBojIxYiFyG3oL6iXJ5zCk+ZdhmQHIydOBxKp2QY/ab/lacaAiTNJsyhtiT/oBAX5CAVIB4jbp2FpBCkqpMQnO8cdZ+aIqkg4yITHngcqZOnHl+N3J5DoLQdi6dzHCifzqbLIZMedBAfpfCa9CDBJKInUx1DGa6kCCZrKCueLaRvH0ooVqFGlz0ghBzsIvUdHR+pJAqmJCUSH8oWzSDdpbmaop9NIHScgRBNnsoa7Z5nIv6mwiTpIicWDqEgoAsjHCYjJQgWIyJ9JJ4ksqcYp+WhBSPSFDIhnhxTpfWgCyANo5qVuB5docImlyU3JMkU2hgAoASdcx0zofUb6pxDJAolwxIRFGqg8aOOJO8hRqGmIP8er5ngJeCnIB/wI3wg5RTdmeUMG6btn9+cqSHxHVujUSMpJMcdgp50o4QjNI9wpf0jypwemSwqzCFWHjekqR0TpfKkk54en9+kxpy5myMOICfdGiWd/KQWJiecqKZBnzak9aMjGFShg6W2nfUacxFUH1KkYpYtIGwinCDwnQyaoKBOIHygWKEmG72g258Ap4yRlqMsJu2H2RUkpAOlsZ3tIocenxvLGNGhNiJZHuoh+o1romAo+CD5Imic+KBFmYiYoJVgGb4M4KJmEniloyQcJPUa7BXKIBklRiROIKubPyCLIqGb/w6DFjWo155opVueJBsqIjCjXiVVpjCiUSQeDrUOxB3+nB0oRKHAqEkcF6H3o2WjOyTsnq8fl50bHuAiXp43qKEiyiV3oHWcZCWTnQSkGyAHGuAV6Zpgne8kZJmxFHighiOloCMja6apJIuNyqUAJZahZqEVI5aFTaToG3QlixdLHFWdtgwXoI4eEhCHnzsk3xgtJ6+kLKYrol4c36bEJ9mlv5zyHXAb0huoImGidpwYFsukQyMRJr+m6qKFnZcijaaJGaiiWaErJHujI6WuoWkhIaLgm68Y4B96ISIkDCIMHZuccZxQIBeiCqWUHmQkmp28mAWdxRJXmpQiKKL4GmEmlBNoIMucH5WWpFMk6Ywonl4hABHeoB0oOZ96o2EhdJR1mPWjvyfkoGUlF5FGIYWpFRiipAUXUCL0ICmkFyWBG9IfgSV0HRGgTZ6AGNekqZeJHeqXVR3YorCjyp08JPYdTqbKogKi+oz2H4EjOR1HkJukKRmEGHWYgCCOGWOlT6B0qLmg6I26KTAjDSR0HY0gniEIIG6ocp7+oiYY+ZbfJf0ZNwo2olMb36FFGPUlXyVzJZQn+h2gIXGcKpy7pT6k6aSPoS8nvxswKGWjl6GpHSOmDhRoqKOhTqFrogcjBSLcpImdj6WFI74i3JgPI4MdoRtmHXqf9B5+odMieR64pqmmI6TUoCKf55lLIWMko6QGIh2jWx5NJUOj9ZmjFh2jVYpgpCEi24ynpKOkxqdlGUal36EHJDiiLijRoo2en6S0FEigG6IvpVuecKUPpQufRSSpkR0kJxxPn4Ei4KS0Hg4jpafol8mc3By5Fd8jsiQIJQegAyH7GpOkgRl5pTolMRrYor8YNKQYJJySRxwToSuhzqSEqJAlqSVjD+CfeSVxocQXKISYHiCi7qD9ggejFyQHHq6gByUAGwKnK6I3GLah+iVpHwMdtZP+EFKawqKpJAsStyKAp++ecycAJxwgyqHHmZYjFx6yoIqliyFWGeweX6mbnXiiWCb/nBUkwZ9eJaccACHZHfilX51bGjGaWpdaHYmmVieGILMmGKNYHUufPpkLI8Kie5sZJc6ijBw4Jr8cEhsPJjMf3yPvIQUgLajnGLApqCQ8JCIYvCdQmnwYmB4XlUYiwRjxG+QlRCM/I8sde56Mp2umdRwEoaGRgaCgJKuktaXSJhiigyF7pLOewqUQnHylZCb1oFiapJ1woUkYxhDJEKQfRh1blFolU6iIIo6mVSAOlymhxqWgpUAZV6Bco92Vfx94FDUidKIImQGgyg8hpFOcdiTsJf4enhojoBcgvhjtpkiWYqBmpk+gspXdIzCgZKUQJXAkUSDEJD+d/CQ2IgendCAiHNsjgCjRoHyesKFJH5QorR6wn/gYVJ+mI4OgGBbelh6gPQY1JfekAJxVIqik0g/ZoVYh2ialpSUkDR6CIpyViBJYKS2ktx1YlbMgs6YjmicosRqGKOUfcSbpIlcgYhpZpjsg7qDEJGOYXh6BIq0cnCE+oTmgZB12o3ajT5cboU0bVJgvpGWdcSLklIwkcaX7G7Ee4KBUpQyauR02oWwTUyHPG9uk8CTPINolB50nBvickRrHpLshQCAIIY6hD54CmP2n7iIIJZEdECcsnoOhuaRmGV8hryCOHReoBSTAo1MjNp9oJGqlXaAzJbePTiP4G9UgpRkBHhIbrqDqEdgmxKTVlJelw6QBpqmi1yKmju+UHqMYJfAenyMMpY6YtaJDlwkXvyBDoBSklB+hnlGDEJ1XHGOka6QhpgCWnaR7IEKZk6EqJRYjuhM2IOIgsJR4pieehhFnGjccFB3nlrSk6CC3kPAVNySZJBokkZncKMKi6aQom44ZtZrpIH6cW5Vzn/+aExymnP+hDKhzIAUZhSQDFQYm0KTNJb8cj5s2qFSn16QgKAodpR2RHXsl/qC3IAKhqZ70HTucWCG1IBWm5Z5NI8Ma5R/8IzSlb6H7Hy2mxqcoka6h35hgE7kh4gnRIR0ox6PJphghvCK+HnCfEiXXpMuYuJoQJKmgshx5HfKaQySHnyukvJOspXIm2x8WGvOiSSMtJQqcvCFYGOYfXBgzp7QoLh6ODdqUrqW9pjog+CZbpEWcYySEJiOgMaQ=",
@@ -318,11 +318,5 @@
    }
   ]
  },
- "claim_check": {
-  "checked": "2026-12-12T02:50:51+00:00",
-  "against": null,
-  "numbers": 0,
-  "found": 0,
-  "missing": []
- }
+ "deepened": "2026-12-15T21:17:15+00:00"
 }
