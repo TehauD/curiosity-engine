@@ -30,14 +30,17 @@ The research belongs to its authors. What the engine adds is a lens: which work 
 
 | | |
 |---|---|
-| ![People and how they connect](docs/images/people-network.webp) | ![Today](docs/images/today.webp) |
-| **People** (`/people/`): the network opens the page: 1,000+ researchers joined by co-authorship, linked work, closeness in meaning, shared ideas and shared institutions. Circles are detected automatically; bridges connect them. Follow anyone to be told about their new work. | **Today** (`/today/`): the day's digest in the engine's own voice, the day at a glance, where to start, and every new discovery. |
-| ![Discovery dossier](docs/images/dossier.webp) | **Dossiers** (`/d/…`): one research note per discovery, with its publication standing (status, venue, citations), an appraisal of evidence and novelty, how later work cites it, key claims, its constellation of connections, semantic neighbours, provenance and citations in BibTeX and APA. |
+| ![People and how they connect](docs/images/people-network.webp) | ![Horizon: rising fields with the discoveries and people behind each](docs/images/horizon.webp) |
+| **People** (`/people/`): the network opens the page: 1,000+ researchers joined by co-authorship, linked work, closeness in meaning, shared ideas and shared institutions. Circles are detected automatically; bridges connect them. Follow anyone to be told about their new work. | **Horizon** (`/horizon/`): fields whose share of all published research is growing fastest, each with the discoveries here that belong to it, the people behind them and a link onto the map; then dated predictions, graded later, and the engine's track record. |
+| ![Today](docs/images/today.webp) | ![Discovery dossier](docs/images/dossier.webp) |
+| **Today** (`/today/`): the day's digest in the engine's own voice, the day at a glance, where to start, and every new discovery. | **Dossiers** (`/d/…`): one research note per discovery, with its publication standing (status, venue, citations), an appraisal of evidence and novelty, how later work cites it, key claims, its constellation of connections, semantic neighbours, provenance and citations in BibTeX and APA. |
+
+**Map, People and Horizon** lead the navigation and lead into each other: what is arriving, who is behind it, and where it is heading. On the map, a discovery's card names its researchers and any rising field it belongs to, and each opens its own set to step through; Horizon and each researcher's page link back onto the map.
 
 Also on the site:
 
 - **Map** (home): the corpus in 3D, in six forms: the time spiral, a constellation, a torus, a sphere, a field of meaning, and the working thesis as an argument. Filter by relation, colour by topic, theme, age, value or evidence, and replay how the map grew. First-time visitors watch the spiral fill; returning visitors see only what is new since their last visit.
-- **Thesis**, **Questions**, **Uncharted** (proposed links between fields that rarely meet), **Horizon** (graded forecasts and rising fields), **Ingenuity**, **Conversation** (exchanges with the site's owner) and **Reflections**.
+- **Thesis**, **Questions**, **Uncharted** (proposed links between fields that rarely meet), **Ingenuity**, **Conversation** (exchanges with the site's owner) and **Reflections**.
 - **Library**: the whole corpus as a sortable, filterable research table with crossfiltered facets for publication standing, exportable as CSV and BibTeX.
 - **Analysis**, **Observatory** and **Runs**: themes, network structure, publication standing, whether the engine is learning, and the record of every run.
 - **People** and **Following**: a page per researcher with their circle, ties and an Atom feed of their work here; the researchers you follow are kept in your own browser and can be exported as OPML for any feed reader.
