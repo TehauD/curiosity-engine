@@ -43,9 +43,11 @@ STRENGTH_HELP = {
     "preliminary": "Early results, small samples, or judged from an abstract alone.",
     "anecdotal": "Opinion, demonstration or single observation without systematic evidence.",
 }
-NAV_MORE = {"/trail/", "/analysis/", "/topics/", "/reflections/", "/horizon/", "/observatory/", "/methods/", "/simulate/"}   # under "More" on wide screens
-NAV = [("/", "Map"), ("/today/", "Today"), ("/thesis/", "Thesis"), ("/ingenuity/", "Ingenuity"), ("/library/", "Library"), ("/people/", "People"), ("/trail/", "Your trail"), ("/analysis/", "Analysis"), ("/topics/", "Topics"),
-       ("/questions/", "Questions"), ("/reflections/", "Reflections"), ("/uncharted/", "Uncharted"), ("/horizon/", "Horizon"), ("/conversation/", "Conversation"), ("/observatory/", "Observatory"), ("/simulate/", "Simulate"), ("/methods/", "Methods")]
+# Most used first: the map (what is arriving), the people behind it and the horizon (where it is heading).
+NAV_MORE = {"/conversation/", "/ingenuity/", "/uncharted/", "/topics/", "/analysis/", "/reflections/", "/trail/", "/observatory/", "/simulate/", "/methods/"}   # under "More" on wide screens
+NAV = [("/", "Map"), ("/people/", "People"), ("/horizon/", "Horizon"), ("/today/", "Today"), ("/thesis/", "Thesis"), ("/library/", "Library"), ("/questions/", "Questions"),
+       ("/conversation/", "Conversation"), ("/ingenuity/", "Ingenuity"), ("/uncharted/", "Uncharted"), ("/topics/", "Topics"), ("/analysis/", "Analysis"),
+       ("/reflections/", "Reflections"), ("/trail/", "Your trail"), ("/observatory/", "Observatory"), ("/simulate/", "Simulate"), ("/methods/", "Methods")]
 ICONS = {
     "search": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
     "star": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
@@ -94,6 +96,12 @@ def parse_date(s):
         except ValueError:
             pass
     return None
+
+
+def similar_ask(a, b):
+    """Word overlap of two questions (as engine/owner.py measures it): rephrasings of one question score high."""
+    A, B = (set(re.findall(r"[a-z][a-z'-]{3,}", x.lower())) for x in (a, b))
+    return len(A & B) / len(A | B) if A and B else 0.0
 
 
 def clip(s, n):
@@ -782,6 +790,18 @@ class Site:
         keep = {it["id"] for it in items}
         topics = [t["id"] for t in self.topics]
         nodes, links = [], []
+        # The people and rising fields behind each discovery, so the map can open either from a discovery's card.
+        PP = self.people
+        rise = [r for r in self.rising() if any(i in keep for i in r["ids"])]
+        hz = defaultdict(list)
+        for k, r in enumerate(rise):
+            for i in r["ids"]:
+                hz[i].append(k)
+        who = {}
+        for it in items:
+            for k in PP.anchors(it["id"]):
+                if k in PP.P:
+                    who.setdefault(PP.P[k]["slug"], [PP.P[k]["name"], []])[1].append(it["id"])
         for it in items:
             deg = sum(1 for l in it.get("links", []) if l["id"] in keep)
             cl = self.item_cluster.get(it["id"])
@@ -789,7 +809,8 @@ class Site:
                           "cl": next((i for i, c in enumerate(self.clusters) if c["id"] == cl), -1),
                           "v": self.values.get(it["id"]), "nov": it.get("novelty"),
                           "tp": it["topic"], "d": it["date"], "deg": deg, "s": clip(it["summary"], 320), "w": clip(it.get("why_it_matters", ""), 220),
-                          "src": it["source"], "u": self.url(it), "ev": (it.get("evidence") or {}).get("strength"), "au": self.authors(it, 2),
+                          "src": it["source"], "u": self.url(it), "ev": (it.get("evidence") or {}).get("strength"), "pp": [PP.P[k]["slug"] for k in PP.anchors(it["id"])[:3] if k in PP.P],
+                          "np": len(PP.by_item.get(it["id"]) or []), **({"hz": hz[it["id"]]} if it["id"] in hz else {}),
                           **({"a": self.atlas_pos[it["id"]]} if it["id"] in self.atlas_pos else {})})
             for l in it.get("links", []):
                 if not l.get("back") and l["id"] in keep:
@@ -841,6 +862,8 @@ class Site:
                    "new": sum(1 for i in c.get("items", []) if i in self.items and self.items[i]["date"] >= (self.by_date[0]["date"] if self.by_date else "") )}
                   for c in self.clusters]
         return {
+            "who": who, "rising": [{"key": r["key"], "term": r["term"], "g1": r["m"]["g1"], "year": r["m"]["year"], "papers": r["m"]["papers"],
+                                    "share": r["m"]["share"]} for r in rise],
             "themes": themes, "insights": self.insights(keep), "persona": self.persona_state(), "thesis": thesis, "hubs": self.hubs(keep),
             "topics": [{"id": t["id"], "name": t["name"], "u": f"/topics/{t['id']}/"} for t in self.topics],
             "relations": {k: {"label": v[0], "fam": v[1], "dash": v[2], "meaning": v[3]} for k, v in RELATIONS.items()},
@@ -926,14 +949,20 @@ class Site:
                 f'evidence like anything else: it will say so when the research points elsewhere.</p></div>')
         cur = ""
         if ask and not ask["replied"]:
-            cur = (f'<div class="panel pad askcard"><div class="kicker gold">{E(name)} asks you</div><p class="askq">{E(ask["text"])}</p>'
+            cur = (f'<div class="panel pad askcard"><div class="kicker gold">{E(name)} asks its owner</div><p class="askq">{E(ask["text"])}</p>'
                    + (f'<p class="muted small">{E(ask["why"])}</p>' if ask["why"] else "")
                    + (f'<p><a class="btn" href="{E(ask["answer"])}" target="_blank" rel="noopener">Answer on GitHub →</a></p>' if ask["answer"] else "")
-                   + '<p class="muted xs">Answers are public. Only replies from the repository\'s owner are read.</p></div>')
+                   + '<p class="muted xs">For the owner of this site: only their replies are read, and answers are public.</p></div>')
+        # A question asked again in other words is shown once, as last asked.
+        engine = [t for t in self.dialogue if t.get("who") == "engine"]
+        again = {t["id"] for k, t in enumerate(engine) if any(similar_ask(t["text"], u["text"]) >= 0.5 for u in engine[k + 1:])}
+        answered = {t.get("about") for t in self.dialogue if t.get("who") == "owner"}
         turns = ""
         for t in self.dialogue:
             if cur and ask and t["id"] == ask["id"]:
                 continue  # shown in the card above
+            if t["id"] in again and t["id"] not in answered:
+                continue
             if t.get("who") == "engine":
                 spark = [self.items[i] for i in t.get("from") or [] if i in self.items]
                 turns += (f'<div class="turn engine" id="{E(t["id"])}"><div class="who">{E(name)} <span class="muted xs">{tm(t["date"])}'
@@ -1270,28 +1299,64 @@ class Site:
         return (f'<svg class="spark" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{tip}"><title>{tip}</title>'
                 f'<polyline points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in pts)}"/><circle cx="{pts[-1][0]:.1f}" cy="{pts[-1][1]:.1f}" r="2.6"/></svg>')
 
+    def rising_ticker(self):
+        drawn = {it["id"] for it in self.by_date[:900]}
+        n = sum(1 for r in self.rising() if any(i in drawn for i in r["ids"]))
+        return f'<button data-id="set:rising" disabled title="Fields growing fastest across all published research, and what here belongs to them"><b>{n}</b> rising field{"s" if n != 1 else ""}</button>' if n else ""
+
+    def lenses(self, here):
+        """The three ways into the corpus, shown together on each, so that one leads to the others."""
+        L = [("/", "Map", "what is arriving"), ("/people/", "People", "who is behind it"), ("/horizon/", "Horizon", "where it is heading")]
+        return ('<nav class="lenses" aria-label="Three ways in">' + "".join(
+            (f'<span class="on" aria-current="page"><b>{n}</b> {d}</span>' if h == here else f'<a href="{h}"><b>{n}</b> {d}</a>') for h, n, d in L) + "</nav>")
+
+    def rising(self):
+        """Rising fields (Horizon), each with the discoveries here that mention it and the people who wrote them:
+        the thread that ties the map, the people and the horizon together."""
+        if hasattr(self, "_rising"):
+            return self._rising
+        out = []
+        T = sorted((t for t in (self.trends.get("terms") or {}).values() if (t.get("m") or {}).get("rising")), key=lambda t: -t["m"]["score"])
+        for t in T[:20]:
+            rx = re.compile(r"(?<![\w-])" + re.escape(t["term"].lower()) + r"(?![\w-])")
+            ids = [t["item"]] if t.get("item") in self.items else []
+            ids += [it["id"] for it in self.by_date if it["id"] not in ids
+                    and rx.search(" ".join([it.get("title", ""), it.get("summary", ""), " ".join(it.get("concepts") or [])]).lower())]
+            # and the discoveries closest in meaning to the one it came from, which are likely about the same thing
+            ids += [j for j, sim in (self.A.get("neighbours") or {}).get(t.get("item"), []) if sim >= 0.45 and j in self.items and j not in ids][:4]
+            PP = getattr(self, "people", None)
+            who = Counter(k for i in ids for k in (PP.anchors(i) if PP else []) if PP and k in PP.P)
+            out.append({**t, "key": slug(t["term"]), "ids": ids, "who": [PP.P[k] for k, _ in who.most_common(6)] if PP else []})
+        self._rising = out
+        return out
+
     def horizon(self):
         name = self.persona_name()
         T = list((self.trends.get("terms") or {}).values())
-        rising = sorted((t for t in T if (t.get("m") or {}).get("rising")), key=lambda t: -t["m"]["score"])
+        rising = self.rising()
         pct = lambda x: f"{x:+.0%}"
-        def row(t):
-            m, it = t["m"], self.items.get(t.get("item") or "")
-            src = f'<a href="{self.url(it)}">{E(clip(it["title"], 60))}</a>' if it else ""
-            chip = "<br>" + self.chip(t["topic"]) if t.get("topic") in self.tmap else ""
-            return (f'<tr><td><b>{E(t["term"])}</b>{chip}</td>'
-                    f'<td>{self.spark(m["share"], t["term"])}</td><td class="n">{pct(m["g1"] - 1)}</td><td class="n">{pct(m["g3"] - 1)}/yr</td>'
-                    f'<td class="n">{m["papers"]:,}</td><td class="small">{src}</td></tr>')
+        def card(t):
+            m = t["m"]
+            its = [self.items[i] for i in t["ids"] if i in self.items]
+            src = ", ".join(f'<a href="{self.url(it)}">{E(clip(it["title"], 70))}</a>' for it in its[:3]) + (f" and {len(its) - 3} more" if len(its) > 3 else "")
+            who = ", ".join(f'<a href="{p["url"]}">{E(p["name"])}</a>' for p in t["who"][:5])
+            return (f'<article class="panel pad rise" id="rise-{t["key"]}"><div class="risehead"><div><h3>{E(t["term"])}</h3>'
+                    f'{self.chip(t["topic"]) if t.get("topic") in self.tmap else ""}</div>{self.spark(m["share"], t["term"])}</div>'
+                    f'<p class="risenums"><b>{pct(m["g1"] - 1)}</b> growth in its share of all papers in {m["year"]} · {pct(m["g3"] - 1)}/yr before that · {m["papers"]:,} papers</p>'
+                    + (f'<p class="small"><span class="muted">Seen here in</span> {src}</p>' if src else "")
+                    + (f'<p class="small"><span class="muted">People behind it</span> {who}</p>' if who else "")
+                    + (f'<p class="small"><a href="/?focus=rise:{t["key"]}">See it on the map →</a></p>' if its else "")
+                    + "</article>")
         yr = rising[0]["m"]["year"] if rising else None
         body = (f'<div class="pagehead"><div class="kicker">Forecasting</div><h1>Horizon</h1>'
                 f'<p class="lede">What may be coming: research areas from {E(name)}\'s reading whose share of everything published is growing fastest, '
-                f'and the dated predictions {E(name)} makes, graded against the wider literature, with its track record kept in the open.</p></div>')
+                f'and the dated predictions {E(name)} makes, graded against the wider literature, with its track record kept in the open.</p>{self.lenses("/horizon/")}</div>')
         body += ('<h2>Rising fields</h2><p class="muted small">Each idea is looked up in OpenAlex by year and counted as a share of all papers published that '
                  'year, because OpenAlex keeps adding sources and raw counts rise for everything. Rising means its share grew at least 25% in the last complete '
-                 f'year{f" ({yr})" if yr else ""}; ideas speeding up from their earlier pace rank higher. A phrase can also match unrelated work, so treat these as leads.</p>')
+                 f'year{f" ({yr})" if yr else ""}; ideas speeding up from their earlier pace rank higher. Each lists the discoveries here that mention it or sit '
+                 'closest in meaning to where it was found, and the people who wrote them. A phrase can also match unrelated work, so treat these as leads.</p>')
         if rising:
-            body += ('<div class="tw" tabindex="0"><table class="risetab"><thead><tr><th>Idea</th><th>Share, by year</th><th class="n">Last year</th><th class="n">Before that</th>'
-                     '<th class="n">Papers last year</th><th>Where it came from</th></tr></thead><tbody>' + "".join(row(t) for t in rising[:20]) + "</tbody></table></div>")
+            body += '<div class="risegrid">' + "".join(card(t) for t in rising) + "</div>"
         else:
             body += f'<p class="muted">{"Nothing rising among the " + str(len(T)) + " ideas tracked so far." if T else "Nothing tracked yet: ideas are looked up on each full run."}</p>'
         steady = sorted((t for t in T if t.get("m") and not t["m"].get("rising")), key=lambda t: -t["m"]["score"])
@@ -1399,8 +1464,8 @@ class Site:
 <div id="poster" aria-hidden="true">{self.poster_svg()}<button class="btn go" id="posterGo" type="button">Explore the 3D map</button></div>
 <div class="hud" id="hud">
   <div class="ticker" id="ticker">
-    <span><b>{s['nodes']:,}</b> discoveries</span><span><b>{s['links']:,}</b> connections</span>
-    <span><b>{s['concepts']}</b> shared concepts</span><span><b>{s['open']}</b> open questions</span>
+    <button data-id="set:stream" disabled title="Step through every discovery, newest first"><b>{s['nodes']:,}</b> discoveries</button><button data-id="set:links" disabled title="Show the written connections"><b>{s['links']:,}</b> connections</button>
+    <button data-id="set:concepts" disabled title="Show the concepts that join discoveries"><b>{s['concepts']}</b> shared concepts</button><button data-id="set:questions" disabled title="Show the open questions"><b>{s['open']}</b> open questions</button>{self.rising_ticker()}
     {f'<span class="live"><i></i>last cycle {tm(s["last"], "datetime")}</span>' if s['last'] else ''}
   </div>
   <section class="hpanel left glass" id="today"><button class="collapse" id="todayToggle" aria-expanded="true">Today ▾</button><div class="inner" id="todayInner"></div></section>
@@ -1408,7 +1473,7 @@ class Site:
   <div class="dock glass">
     <div class="search-wrap"><input id="find" type="search" placeholder="Find in the map…  ( / )" autocomplete="off"><div id="findResults" class="find-results"></div></div>
     <div class="filters" id="filters"></div>
-    <div class="timeline"><button id="play" title="Replay how the map grew, day by day">▶ Replay</button><div class="tlr"><canvas id="timeRib" aria-hidden="true"></canvas><input id="time" type="range" min="0" max="0" value="0" aria-label="Timeline: how far into the map's history to show"></div><span id="timeLabel"></span></div>
+    <div class="timeline"><button id="play" title="Replay how the map grew, day by day">▶ Replay</button><button data-sample title="Jump to a random discovery (R)">⤨ Sample</button><div class="tlr"><canvas id="timeRib" aria-hidden="true"></canvas><input id="time" type="range" min="0" max="0" value="0" aria-label="Timeline: how far into the map's history to show"></div><span id="timeLabel"></span></div>
   </div>
   <div class="maplegend glass">
     <div class="lens">
@@ -3033,7 +3098,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <li><b>Topic maturity.</b> Frontier: under five discoveries, first one under three weeks ago. Sparse: under five after that. Growing: under fifteen, or no links to other topics. Established: the rest. Ties between topics on the Topics page count shared concepts plus three per written cross-topic link.</li>
 <li><b>Human ingenuity.</b> The <a href="/ingenuity/">Ingenuity</a> page sorts discoveries into ten capabilities (config/ingenuity.json). Each capability's description is embedded once; every discovery in the ancient-cultures domain goes to its nearest capability by cosine similarity, and a discovery from another domain only if its similarity reaches the median of the ancient ones. The landmarks on that page are a hand-checked list, each with a primary study (DOI checked against Crossref) where one exists; no model writes them.</li>
 <li><b>Balance.</b> Domains whose share of the library trails their share of the search read first, and the one furthest behind may read its best candidate even when it falls one point short of the triage bar.</li>
-<li><b>Health and tests.</b> After every run a health check looks for patterns one run would not show (a stage skipped three runs running, four runs adding nothing, runs hitting the time limit) and reports them at the top of the <a href="/observatory/">Observatory</a> and in one GitHub issue that closes itself when they clear. Every code change is tested before it reaches a live run: the engine's logic, a full offline cycle, the whole build, and every main page in a browser.</li>
+<li><b>Health and tests.</b> After every run a health check looks for patterns one run would not show (a stage skipped three runs running, four runs adding nothing, runs hitting the time limit, GitHub dropping most scheduled runs, a run stopped early by an unexpected error) and reports them at the top of the <a href="/observatory/">Observatory</a> and in one GitHub issue that closes itself when they clear. A run that stops early still saves what it did, and every data file is checked before it is saved to the repository. Every code change is tested before it reaches a live run: the engine's logic, a full offline cycle, the whole build with hostile text in it, every internal link, and every main page in a browser.</li>
 <li><b>Fitness versus truth.</b> The <a href="/simulate/">Simulate</a> page runs a small evolutionary game in the browser: two perceptual strategies with the same number of categories, one binning the resource quantity and one binning its payoff, compete under replicator dynamics.</li>
 <li><b>Themes.</b> Spherical k-means on normalised embeddings, k = √(n/2) clamped to 2–24, warm-started from the previous run's most central members. Named with class-based TF-IDF over concepts.</li>
 <li><b>Network.</b> Undirected graph of named relationships. PageRank (damping 0.85), betweenness (Brandes; sampled from 400 sources above 400 nodes), local clustering coefficient, connected components.</li>

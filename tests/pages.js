@@ -7,10 +7,17 @@ const path = require("path");
 const site = path.resolve(process.argv[2] || "public");
 const PORT = 8800 + Math.floor(Math.random() * 100);
 const base = `http://127.0.0.1:${PORT}`;
-const PAGES = ["/", "/api/", "/people/", "/people/network/", "/people/following/", "/today/", "/thesis/", "/ingenuity/", "/library/", "/questions/", "/uncharted/", "/horizon/",
-  "/conversation/", "/analysis/", "/topics/", "/observatory/", "/simulate/", "/methods/"];
 const fails = [];
 const fail = m => { fails.push(m); console.log("FAIL", m); };
+const PAGES = ["/", "/api/", "/people/", "/people/network/", "/people/following/", "/today/", "/thesis/", "/ingenuity/", "/library/", "/questions/", "/uncharted/", "/horizon/",
+  "/conversation/", "/analysis/", "/topics/", "/observatory/", "/simulate/", "/methods/"];
+// One of each kind of detail page too (a discovery, a researcher, a topic), picked from the build.
+const fs = require("fs");
+for (const dir of ["d", "people", "topics"]) {
+  const sub = fs.existsSync(path.join(site, dir)) ? fs.readdirSync(path.join(site, dir)).sort()
+    .find(n => !["network", "following"].includes(n) && fs.existsSync(path.join(site, dir, n, "index.html"))) : null;
+  if (sub) PAGES.push(`/${dir}/${sub}/`); else fail(`no ${dir}/ detail page was built`);
+}
 
 (async () => {
   const srv = spawn("python3", ["-m", "http.server", String(PORT), "--bind", "127.0.0.1"], { cwd: site, stdio: "ignore" });
@@ -97,6 +104,63 @@ const fail = m => { fails.push(m); console.log("FAIL", m); };
 
     // The home page shows its poster before any script, and the first-visit intro grows the map to today.
     if (!(await p.evaluate(() => !document.getElementById("poster")))) fail("map: the poster did not hand over to the 3D map");
+
+    // Everything drawn on the map can be chosen: a hub, a day's label, a domain's label and the "now" disc each open
+    // their card when clicked where they are drawn; the key, the counts and Sample open theirs too.
+    const pick = async (k, i) => {
+      await p.goto(base + "/"); await p.waitForFunction(() => window.CEmap && CEmap.at, null, { timeout: 20000 }); await p.waitForTimeout(1500);
+      const at = await p.evaluate(([k, i]) => CEmap.at(k, i), [k, i]);
+      if (!at) return fail(`map: no ${k} drawn on screen to click`);
+      // Something drawn under a panel cannot be clicked there; the panels' own lists reach it instead.
+      if (!(await p.evaluate(([x, y]) => document.elementFromPoint(x, y)?.tagName === "CANVAS", at))) return null;
+      await p.mouse.click(at[0], at[1]); await p.waitForTimeout(500);
+      return p.evaluate(() => [CEmap.sel(), !document.getElementById("inspector").hidden]);
+    };
+    let clicked = 0;
+    for (const [k, i, want] of [["hub", 0, "hub:"], ["day", 0, "day:"], ["topic", 0, "topic:"], ["now", undefined, "day:"]]) {
+      const r = await pick(k, i);
+      if (r) clicked++;
+      if (r && !(String(r[0]).startsWith(want) && r[1])) fail(`map: clicking a ${k} selected ${r[0]} (card shown: ${r[1]})`);
+    }
+    if (clicked < 3) fail(`map: only ${clicked} of 4 drawn parts could be clicked where they are drawn`);
+    await p.keyboard.press("Escape");
+    await p.click('#legend [data-id^="topic:"]'); await p.waitForTimeout(300);
+    if (!String(await p.evaluate(() => CEmap.sel())).startsWith("topic:")) fail("map: a domain in the key does not pick it out");
+    await p.click('#inspector [data-step="first"]'); await p.waitForTimeout(300);
+    const s1 = await p.evaluate(() => document.querySelector("#inspector .stream .sq")?.textContent || "");
+    await p.keyboard.press("ArrowRight"); await p.waitForTimeout(300);
+    const s2 = await p.evaluate(() => document.querySelector("#inspector .stream .sq")?.textContent || "");
+    if (!/^1 of \d+/.test(s1) || !/^2 of \d+/.test(s2)) fail(`map: stepping through a domain went "${s1}" → "${s2}"`);
+    await p.keyboard.press("Escape");
+    for (const id of ["set:stream", "set:links", "set:concepts", "set:questions", ...(await p.$('#ticker [data-id="set:rising"]') ? ["set:rising"] : [])]) {
+      await p.click(`#ticker [data-id="${id}"]`); await p.waitForTimeout(300);
+      if ((await p.evaluate(() => CEmap.sel())) !== id) fail(`map: the count ${id} does not open its set`);
+    }
+    await p.keyboard.press("Escape");
+    await p.click(".timeline [data-sample]"); await p.waitForTimeout(300);
+    if (!(await p.evaluate(() => CEmap.seq() && document.querySelector("#inspector .stream")))) fail("map: Sample did not open a discovery to step from");
+    // A discovery's card names its people, and each opens their work as a set on the map.
+    const withPeople = await p.evaluate(async () => (await (await fetch("/mind.json")).json()).nodes.find(n => n.k === "i" && (n.pp || []).length)?.id);
+    if (withPeople) {
+      await p.goto(base + "/?focus=" + withPeople); await p.waitForFunction(id => window.CEmap && CEmap.sel && CEmap.sel() === id, withPeople, { timeout: 20000 });
+      await p.click('#inspector [data-id^="au:"]'); await p.waitForTimeout(300);
+      if (!String(await p.evaluate(() => CEmap.sel())).startsWith("au:")) fail("map: a person on a discovery's card does not open their work");
+    }
+    // Links from other pages open their card on the map, in the default form too: a discovery, a domain, a person (People) and a rising field (Horizon).
+    const fromPages = await p.evaluate(async () => {
+      const get = async u => new DOMParser().parseFromString(await (await fetch(u)).text(), "text/html");
+      const hz = (await get("/horizon/")).querySelector('a[href^="/?focus=rise:"]')?.getAttribute("href");
+      const ppl = [...(await get("/people/")).querySelectorAll("#ptable a.t")].slice(0, 15).map(a => a.getAttribute("href"));
+      let au = null;
+      for (const u of ppl) { au = (await get(u)).querySelector('a[href^="/?focus=au:"]')?.getAttribute("href"); if (au) break; }
+      return [hz, au].filter(Boolean).map(h => decodeURIComponent(h.slice(h.indexOf("=") + 1)));
+    });
+    if (fromPages.length < 2) fail(`map: Horizon or People pages carry no link onto the map (${fromPages})`);
+    for (const f of [await p.evaluate(() => CEmap.items().at(-1).id), "topic:" + (await p.evaluate(() => document.querySelector('#legend [data-id^="topic:"]')?.dataset.id.slice(6) || "x")), ...fromPages]) {
+      await p.goto(base + "/?focus=" + encodeURIComponent(f)); await p.waitForFunction(() => window.CEmap && CEmap.sel, null, { timeout: 20000 });
+      await p.waitForFunction(f => CEmap.sel() === f, f, { timeout: 8000 }).catch(() => fail(`map: ?focus=${f} did not open its card`));
+    }
+
     await p.goto(base + "/?intro=1");
     await p.waitForFunction(() => window.CEintro && CEintro.on(), null, { timeout: 20000 }).catch(() => fail("map: the intro did not start"));
     const early = await p.evaluate(() => CEtime.upto());

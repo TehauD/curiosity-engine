@@ -25,13 +25,24 @@ SLOW_SECS = 2580     # 43 minutes: the model calls' hard stop; the job is killed
 SLOW_OF = (2, 3)     # slow in 2 of the last 3 runs
 
 
-def check(history, failed=None):
+PLANNED_PER_DAY = 6  # full and light slots in .github/workflows/engine.yml (backups only stand in for dropped ones)
+DROPPED_WINDOW_H = 48
+DROPPED_SHARE = 1 / 3  # fewer scheduled runs than this share of the planned ones is reported
+
+
+def check(history, failed=None, site_failed=None, now=None):
     """Problems in the most recent runs, newest first in each list. Each: {key, title, detail}."""
     h = [r for r in history if isinstance(r, dict)]
     out = []
+    if site_failed:
+        out.append({"key": "site", "title": "The site did not build with the latest data",
+                    "detail": f"See {site_failed}. The run's data was saved; the live site keeps its last good build until this is fixed."})
     if failed:
         out.append({"key": "failed", "title": "The last run failed or was stopped before it could save",
                     "detail": f"See {failed}. Its discoveries, if any, were lost; the next run starts from the last saved state."})
+    if h and h[-1].get("crashed"):
+        out.append({"key": "crashed", "title": "The last run stopped early on an unexpected error",
+                    "detail": f"{h[-1]['crashed']}. What it had done by then was saved; see the run's log for where it stopped."})
     if h:
         for k in sorted((h[-1].get("skipped") or {}).keys()):
             run = _run_streak(h, k)
@@ -52,11 +63,39 @@ def check(history, failed=None):
         if empty >= EMPTY_STREAK:
             out.append({"key": "empty", "title": f"The last {empty} runs added no discoveries",
                         "detail": "Searches may be returning nothing new, triage may be too strict, or reading may be failing."})
+        dropped = _scheduled_runs(h, now)
+        if dropped is not None:
+            n, planned = dropped
+            if n < planned * DROPPED_SHARE:
+                out.append({"key": "dropped", "title": f"GitHub started only {n} of the {planned} scheduled runs planned in the last {DROPPED_WINDOW_H} hours",
+                            "detail": "GitHub runs scheduled workflows on a best-effort basis and drops many on busy hours; the backup "
+                                      "slots catch some of them. Fewer runs means fewer discoveries, not wrong ones. The timer in ops/timer "
+                                      "(a free Cloudflare Worker) starts every planned slot on time; see ops/timer/README.md. A run "
+                                      "can also be started by hand from the Actions tab (curiosity-engine → Run workflow)."})
         slow = [r for r in h[-SLOW_OF[1]:] if (r.get("secs") or 0) >= SLOW_SECS]
         if len(slow) >= SLOW_OF[0]:
             out.append({"key": "slow", "title": f"{len(slow)} of the last {min(len(h), SLOW_OF[1])} runs hit the time limit for model calls",
                         "detail": "Usually a slow or unavailable model service. Runs still save, but later stages may be cut short."})
     return out
+
+
+def _scheduled_runs(h, now=None):
+    """(scheduled runs in the window, planned) — or None while the history is too short to tell."""
+    from datetime import datetime, timedelta, timezone
+
+    def when(r):
+        try:
+            t = datetime.fromisoformat(str(r.get("started") or r.get("at")).replace("Z", "+00:00"))
+            return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
+        except ValueError:
+            return None
+    now = now or datetime.now(timezone.utc)
+    times = [(when(r), r) for r in h]
+    times = [(t, r) for t, r in times if t]
+    if not times or min(t for t, _ in times) > now - timedelta(hours=DROPPED_WINDOW_H):
+        return None
+    n = sum(1 for t, r in times if t >= now - timedelta(hours=DROPPED_WINDOW_H) and r.get("trigger") == "schedule")
+    return n, PLANNED_PER_DAY * DROPPED_WINDOW_H // 24
 
 
 def _run_streak(h, stage):
@@ -114,11 +153,12 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default=DATA)
     ap.add_argument("--failed", nargs="?", const="this run", default=None, help="the run failed (optionally: its URL)")
+    ap.add_argument("--site-failed", default=None, help="the site did not build with this run's data (its URL)")
     ap.add_argument("--no-issue", action="store_true")
     a = ap.parse_args(argv)
     history = (read_json(os.path.join(a.data, "state.json"), {}) or {}).get("history") or []
-    probs = check(history, a.failed)
-    rep = report(probs, history, a.failed)
+    probs = check(history, a.failed, a.site_failed)
+    rep = report(probs, history, a.failed or a.site_failed)
     write_json(os.path.join(a.data, "health.json"), rep)
     print(f"health: {'all clear' if not probs else '; '.join(p['title'] for p in probs)}")
     if not a.no_issue:

@@ -1870,6 +1870,14 @@ class Engine:
             for it in new_items:
                 if it["id"] not in self.c.items and it.get("vec"):
                     self.c.add_item(it)
+        except Exception as e:  # noqa: BLE001 — an unexpected error must not throw away what the run already did
+            import traceback
+            self.crashed = f"{type(e).__name__}: {str(e)[:300]}"
+            print(f"::error::the run stopped early: {self.crashed}")
+            traceback.print_exc(file=sys.stdout)
+            for it in new_items:
+                if it["id"] not in self.c.items and it.get("vec"):
+                    self.c.add_item(it)
         finally:
             st = self.c.state
             st["runs"] = st.get("runs", 0) + 1
@@ -1878,6 +1886,7 @@ class Engine:
             run = {"at": iso(), "mode": self.mode, "cap": self.nim.max_calls, "added": len([i for i in new_items if i["id"] in self.c.items]), "calls": self.nim.calls, **self.stats,
                    "started": self.started, "retries": getattr(self.nim, "retries", 0), "budget_hit": self.budget_hit,
                    "sources": dict(self.sources), "skipped": self.skipped, "models": dict(self.nim.models), "retired": self.nim.retired_now() if hasattr(self.nim, "retired_now") else {}, "corpus": len(self.c.items),
+                   **({"crashed": self.crashed} if getattr(self, "crashed", None) else {}),
                    **runlog.github()}
             with self.timer("learn"):
                 self.learn(run)

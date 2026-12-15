@@ -113,7 +113,8 @@ Report vulnerabilities privately: see [SECURITY.md](SECURITY.md).
    - Build output directory: `public`
    - Environment variable: `PYTHON_VERSION` = `3.12`
    - *Custom domains*: add your domain.
-5. **Recommended.** In the repository's Settings → Code security, turn on private vulnerability reporting, secret scanning with push protection, and Dependabot alerts.
+5. **Runs on time (optional, free).** GitHub drops many scheduled runs on busy hours. A small Cloudflare Worker in [`ops/timer`](ops/timer/README.md) starts every planned slot on time; GitHub's schedule stays as the backup. It needs one GitHub token limited to this repository's Actions.
+6. **Recommended.** In the repository's Settings → Code security, turn on private vulnerability reporting, secret scanning with push protection, and Dependabot alerts.
 
 Every engine run commits to `data/`, and Pages rebuilds the site.
 

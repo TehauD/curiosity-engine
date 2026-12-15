@@ -345,7 +345,12 @@ class People:
         if p["corr"]:
             facts.append(("Corresponding author", f'on {p["corr"]} of these'))
         facts.append(("First seen here", S_tm(p["first"])))
+        rising = [r for r in S.rising() if p in r["who"] or any(i in r["ids"] for i in p["items"])]
+        if rising:
+            facts.append(("On the horizon", ", ".join(f'<a href="/horizon/#rise-{r["key"]}">{E(r["term"])}</a>' for r in rising[:4])))
         links = []
+        if self.on_map(p):
+            links.append(f'<a class="btn ghost sm" href="/?focus=au:{p["slug"]}">On the map</a>')
         if p.get("openalex"):
             links.append(f'<a class="btn ghost sm" href="https://openalex.org/{p["openalex"]}" rel="external noopener">All their work (OpenAlex) ↗</a>')
         if p.get("orcid"):
@@ -503,12 +508,13 @@ class People:
         body = f"""<div class="pagehead"><div class="kicker">The people behind the work</div><h1>People</h1>
 <p class="lede">Every discovery here began as someone's research. These are the {len(P):,} people who wrote the work the engine has read, from {len(self.inst):,} institutions in {len(self.countries)} countries.</p>
 <div class="stats"><span><b>{len(P):,}</b> researchers</span><span><b>{orc:,}</b> with an ORCID iD</span><span><b>{len(self.inst):,}</b> institutions</span><span><b>{len(self.countries)}</b> countries</span></div>
-</div>
+{S.lenses("/people/")}</div>
 {f'<h2 class="nethead">How they connect</h2>' + self.net_block(' <a href="/people/network/">The whole network: circles, bridges and every tie →</a>') if self.circ or self.ties else ""}
 <p class="actions"><a class="btn ghost sm" href="/people/following/">Following</a></p>
 <p class="note">Names and affiliations are as printed on each paper, via <a href="https://openalex.org" rel="external">OpenAlex</a>. People are told apart by their OpenAlex identity, not by name. Nothing beyond public scholarly metadata is collected.</p>
 <div id="followNew"></div>
 {self.circle_teaser()}
+{self.rising_block()}
 {f'<section class="block"><h2>Across territories</h2><p class="note">People whose work here spans more than one territory: the ones already building the bridges the engine looks for.</p><div class="pcards">{"".join(self.card(p) for p in across)}</div></section>' if across else ""}
 {f'<section class="block"><h2>Returning voices</h2><p class="note">Authors the engine has read more than once.</p><div class="pcards">{"".join(self.card(p) for p in returning)}</div></section>' if returning else ""}
 {f'<section class="block"><h2>New this week</h2><p class="note">People whose work the engine read for the first time in the last seven days.</p><ul class="plain newppl">{new_html}</ul></section>' if new_html else ""}
@@ -519,6 +525,23 @@ class People:
 {f'<p class="center"><button class="btn ghost sm" id="pall">Show all {len(P):,}</button></p>' if len(P) > 60 else ""}</section>"""
         S.page("people/index.html", "People", body, active="/people/", desc="The researchers behind the work the Discover engine reads: who they are, where they work, who they work with.",
                scripts='<script src="/assets/pages.js" defer></script><script src="/assets/people-net.js" defer></script><script src="/assets/follow.js" defer></script>')
+
+    def rising_block(self):
+        """The people behind the fields Horizon sees rising: where the people and the horizon meet."""
+        R = [r for r in self.S.rising() if r["who"]]
+        if not R:
+            return ""
+        li = "".join(f'<li><a class="t" href="/horizon/#rise-{r["key"]}">{E(r["term"])}</a> <span class="muted small">{r["m"]["g1"] - 1:+.0%} in {r["m"]["year"]}</span>'
+                     f'<div class="small">' + ", ".join(f'<a href="{p["url"]}">{E(p["name"])}</a>' for p in r["who"][:6]) + "</div></li>" for r in R[:8])
+        return ('<section class="block"><h2>Behind rising fields</h2><p class="note">People whose work here touches a field that <a href="/horizon/">Horizon</a> '
+                f'sees growing fastest as a share of everything published.</p><ul class="plain newppl">{li}</ul></section>')
+
+    def on_map(self, p):
+        """Whether any of their discoveries is drawn on the map with them named on it (the map names lead, senior and corresponding authors of large teams)."""
+        if not hasattr(self, "_drawn"):
+            self._drawn = {it["id"] for it in self.S.by_date[:900]}
+        drawn = self._drawn
+        return any(i in drawn and p["key"] in self.anchors(i) for i in p["items"])
 
     def circle_teaser(self):
         if not self.circ:

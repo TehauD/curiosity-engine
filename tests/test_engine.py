@@ -327,11 +327,25 @@ def test_mock_run_and_full_build(tmp_path):
         assert "Traceback" not in r.stdout
         skipped = [l for l in r.stdout.splitlines() if "skipped this run" in l]
         assert not skipped, skipped
+    from engine import verify
+    assert verify.problems(str(data)) == [], "the cycle left data that would be refused before a push"
+    # Hostile text from a feed must reach the pages as text, never as markup or a script link.
+    victim = sorted((data / "items").glob("*.json"))[0]
+    it = json.loads(victim.read_text())
+    it["title"] = 'Hostile </script><script>alert(1)</script> "><img src=x onerror=alert(2)> title'
+    it["summary"] = "<iframe src=javascript:alert(3)></iframe> summary"
+    it.setdefault("meta", {})["pdf"] = "javascript:alert(4)"
+    victim.write_text(json.dumps(it))
     qs = json.loads((data / "questions.json").read_text())
     assert any(q.get("challenge") for q in qs), "no pillar of the thesis is under test after a full cycle"
     assert json.loads((data / "ingenuity.json").read_text()).get("caps"), "ingenuity sorting produced nothing"
     r = subprocess.run([sys.executable, "web/build.py", "--data", str(data), "--out", str(site)], cwd=ROOT, capture_output=True, text=True, timeout=600)
     assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-3000:]
+    for f in site.rglob("*.html"):
+        h = f.read_text()
+        assert not re.search(r"<script>alert|<img src=x|<iframe src=javascript|onerror=alert\(2\)>|(?:href|src)=\"javascript:", h), f
+    assert any("&lt;img src=x onerror=alert(2)&gt;" in f.read_text() for f in (site / "d").rglob("index.html")), "the hostile title never reached a page"
+    assert _broken_links(site) == [], "pages link to files the build did not write"
     for page in ("index.html", "thesis/index.html", "ingenuity/index.html", "library/index.html", "questions/index.html",
                  "observatory/index.html", "simulate/index.html", "methods/index.html", "mind.json"):
         assert (site / page).exists(), page
@@ -400,13 +414,36 @@ def test_mock_run_and_full_build(tmp_path):
         assert m and (site / "og" / "d" / m.group(1)).exists() and 'summary_large_image' in page.read_text()
 
 
+def _broken_links(site):
+    """Site-relative href/src targets in the built pages that have no file behind them."""
+    from urllib.parse import unquote
+    files = {str(p.relative_to(site)).replace(os.sep, "/") for p in site.rglob("*") if p.is_file()}
+    bad = set()
+    for f in site.rglob("*.html"):
+        rel = str(f.parent.relative_to(site)).replace(os.sep, "/")
+        for u in re.findall(r'(?:href|src)="([^"#?]+)', f.read_text()):
+            if re.match(r"[a-z][a-z0-9+.-]*:", u, re.I):
+                continue
+            t = unquote(u) if u.startswith("/") else "/" + os.path.normpath(os.path.join(rel, unquote(u))).replace(os.sep, "/")
+            t = t.lstrip("/")
+            if t in ("", ".") or t.endswith("/"):
+                t = (t if t not in ("", ".") else "") + "index.html"
+            if t not in files and t + "/index.html" not in files:
+                bad.add(f"{u} (in {f.relative_to(site)})")
+    return sorted(bad)[:20]
+
+
 def test_pace_guard():
     """Backup slots only run when a planned run was dropped, and stand in for a missing full run."""
     from datetime import datetime, timedelta, timezone
     from engine.pace import decide
     ago = lambda h: (datetime.now(timezone.utc) - timedelta(hours=h)).isoformat()
     recent = [{"started": ago(9), "mode": "full"}, {"started": ago(1), "mode": "light"}]
-    assert decide("backup", recent) == "skip" and decide("light", recent) == "skip" and decide("full", recent) == "skip"
+    assert decide("backup", recent) == "skip" and decide("light", recent) == "skip"
+    # A delayed light run just before the planned full one must not swallow it; a full run that already ran does.
+    assert decide("full", recent) == "full"
+    assert decide("full", [{"started": ago(2), "mode": "full"}]) == "skip"
+    assert decide("full", [{"started": ago(9), "mode": "full"}, {"started": ago(0.2), "mode": "light"}]) == "skip"
     gap = [{"started": ago(9), "mode": "full"}, {"started": ago(4), "mode": "light"}]
     assert decide("backup", gap) == "light" and decide("full", gap) == "full"
     stale = [{"started": ago(20), "mode": "full"}, {"started": ago(5), "mode": "light"}]
@@ -428,3 +465,103 @@ def test_triage_salvage_keeps_complete_scores_from_a_cut_off_reply():
     assert got == {"scores": [{"i": 0, "score": 7.5, "reason": "new method"}, {"i": 1, "score": 3.0, "reason": "survey"}]}
     assert Engine.salvage_scores('{"scores":[{"i":0,"sc') is None
     assert Engine.salvage_scores('{"i":0,"score":42}') is None
+
+
+def test_run_log_never_keeps_a_secret(monkeypatch):
+    from engine import runlog
+    monkeypatch.setenv("OPENALEX_API_KEY", "oa-secret-12345")
+    monkeypatch.setenv("GITHUB_TOKEN", "ghs_abcdefghijklmnop")
+    line = runlog.scrub("GET https://api.openalex.org/works?search=x&api_key=oa-secret-12345 token ghs_abcdefghijklmnop nvapi-AbC_12")
+    assert "oa-secret-12345" not in line and "ghs_abcdefghijklmnop" not in line and "AbC_12" not in line
+
+
+def test_health_reports_a_crash_a_failed_build_and_dropped_schedules():
+    from datetime import datetime, timedelta, timezone
+    now = datetime(2026, 12, 14, 12, tzinfo=timezone.utc)
+    at = lambda h, trig="schedule": {"started": (now - timedelta(hours=h)).isoformat(), "trigger": trig, "added": 1, "skipped": {}}
+    keys = lambda hist, **kw: {p["key"] for p in health.check(hist, now=now, **kw)}
+    assert "crashed" in keys([at(1) | {"crashed": "KeyError: 'x'"}])
+    assert "site" in keys([at(1)], site_failed="url")
+    sparse = [at(60), at(40), at(20, "manual"), at(3)]
+    assert "dropped" in keys(sparse)
+    assert "dropped" not in keys([at(60)] + [at(h) for h in range(2, 48, 4)])
+    assert "dropped" not in keys([at(20), at(3)])   # less than two days of history: too soon to tell
+
+
+def test_data_check_refuses_broken_or_misshapen_files(tmp_path):
+    from engine import verify
+    (tmp_path / "items").mkdir()
+    (tmp_path / "state.json").write_text('{"history": []}')
+    (tmp_path / "items" / "abc.json").write_text('{"id": "abc", "title": "T", "url": "https://x"}')
+    assert verify.problems(str(tmp_path)) == []
+    (tmp_path / "questions.json").write_text('[{"id": "q1", "text": "Why?"},')   # cut off mid-write
+    (tmp_path / "items" / "def.json").write_text('{"id": "other", "title": "T", "url": "https://x"}')
+    (tmp_path / "seen.json").write_text("[]")
+    found = " | ".join(verify.problems(str(tmp_path)))
+    assert "questions.json" in found and "def.json" in found and "seen.json" in found
+    assert verify.main(["--data", str(tmp_path)]) == 1
+
+
+def test_an_unexpected_error_keeps_the_runs_work(tmp_path, monkeypatch):
+    """An unexpected error outside the optional stages stops the run early, but what it read is saved and the error
+    recorded, so the workflow still commits it and the health check reports it."""
+    from engine import run as R
+    from engine.nim import MockNIM
+    from engine.store import Corpus
+    data = tmp_path / "data"
+    shutil.copytree(os.path.join(ROOT, "data"), data)
+    before = len(list((data / "items").glob("*.json")))
+    cfg = R.load_cfg()
+    cfg["budget"].update((cfg.get("modes") or {}).get("light") or {})
+    nim = MockNIM(cfg)
+    nim.resolve_models()
+    monkeypatch.chdir(ROOT)
+    monkeypatch.setattr(R.Engine, "match_questions", lambda self, items: (_ for _ in ()).throw(KeyError("boom")))
+    eng = R.Engine(cfg, Corpus(str(data)), nim, mock=True, mode="light")
+    eng.run()
+    last = json.loads((data / "state.json").read_text())["history"][-1]
+    assert last.get("crashed", "").startswith("KeyError"), last
+    after = len(list((data / "items").glob("*.json")))
+    assert after > before and after == last["corpus"] and last["added"] == after - before
+
+
+def test_timer_schedule_matches_the_workflow():
+    """ops/timer starts the planned slots; its crons, its slot table and the workflow's schedule must agree."""
+    import yaml
+    wf = yaml.safe_load(open(os.path.join(ROOT, ".github", "workflows", "engine.yml")))
+    on = wf.get("on") or wf.get(True)
+    crons = [c["cron"] for c in on["schedule"]]
+    js = open(os.path.join(ROOT, "ops", "timer", "worker.js")).read()
+    toml = open(os.path.join(ROOT, "ops", "timer", "wrangler.toml")).read()
+    slots = dict(re.findall(r'"([^"]+)":\s*"(full|light)"', js.split("const SLOTS", 1)[1].split(";", 1)[0]))
+    assert slots == {crons[0]: "full", crons[1]: "light"}, slots
+    assert re.findall(r'"([^"]+)"', toml.split("crons", 1)[1].split("]", 1)[0]) == list(slots)
+    assert "slot" in on["workflow_dispatch"]["inputs"]
+
+
+def test_timer_runs_count_as_scheduled(monkeypatch):
+    from engine import runlog
+    monkeypatch.setenv("GITHUB_RUN_ID", "1"); monkeypatch.setenv("GITHUB_REPOSITORY", "o/r")
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "workflow_dispatch")
+    assert runlog.github()["trigger"] == "manual"
+    monkeypatch.setenv("CE_TRIGGER", "timer")
+    g = runlog.github()
+    assert g["trigger"] == "schedule" and g["via"] == "timer"
+
+
+def test_one_question_for_the_owner_stands_at_a_time(monkeypatch):
+    from engine import owner
+    q = "When you stand in a Neolithic passage tomb, do you sense the geometry was meant to be felt in the body?"
+    d = [{"id": "w-1", "who": "engine", "text": q, "date": "2026-12-10"}]
+    say = lambda t: {"ask_owner": {"text": t, "why": "", "from": []}}
+    monkeypatch.setattr(owner, "today", lambda: "2026-12-12")
+    # unanswered and under a week old: it stays up
+    assert owner.ask(d, say("Does deep time feel close to you when you look at the night sky?"), {}, "2026-12-12") is None
+    # a week on, a rephrasing is still refused, a new subject is asked
+    monkeypatch.setattr(owner, "today", lambda: "2026-12-18")
+    assert owner.ask(d, say("When you walk in a Neolithic passage tomb, do you sense its geometry was meant to be felt in the body?"), {}, "x") is None
+    assert owner.ask(d, say("Does deep time feel close to you when you look at the night sky?"), {}, "x")
+    # once answered, the next question need not wait
+    d.append({"id": "o-1", "who": "owner", "text": "yes", "about": d[-1]["id"], "date": "2026-12-18"})
+    assert owner.ask(d, say("What makes a place feel like it has been listened to?"), {}, "x")
+    assert "not answered yet" in owner.transcript(d) and owner.transcript(d).count("not answered yet") == 2
