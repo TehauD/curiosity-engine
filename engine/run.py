@@ -461,6 +461,14 @@ class Engine:
         except ValueError as e:
             print(f"  triage chunk skipped: {e}")
             return 0
+        except RuntimeError as e:
+            # Every model for the role timed out or is unavailable: skip this chunk. What stays unscored is picked up
+            # by the rescue below (the strongest model scores a shortlist), so a slow model never stops the run.
+            if not NIM.model_failed(e):
+                raise
+            print(f"  triage chunk skipped: {e}")
+            self.stats["triage_model_failed"] += 1
+            return 0
         got = 0
         for sc in res.get("scores", []):
             try:
@@ -535,6 +543,8 @@ class Engine:
         short = sorted((x for x in cands if (x.get("triage") or 0) >= thr - margin), key=lambda x: -x["triage"])[: max(8, int(mult * limit))]
         if not short or not self.b.get("triage_rescore", True) or not self.reserve_ok(30):
             return
+        if self.nim.models.get("triage") == self.nim.models.get("understand"):
+            return  # triage already ran on the strongest model (the fast ones are down): asking it twice adds nothing
         for x in short:
             x["triage_fast"] = x["triage"]
         groups = defaultdict(list)
@@ -1818,10 +1828,15 @@ class Engine:
                         print(f"  content screen refused {cand['title'][:70]!r}, skipped")
                         self.stats["content_refused"] += 1
                         continue
-                    except ValueError as e:
+                    except (ValueError, RuntimeError) as e:
+                        if isinstance(e, RuntimeError) and not NIM.model_failed(e):
+                            raise
                         print(f"  understand failed: {e}")
                         self.stats["read_failed"] += 1
                         self.c.seen.pop(Corpus.item_id(cand["url"]), None)  # retry next run
+                        if self.nim.gave_up("understand"):
+                            print("  reading stops: no reading model answers this run; the rest wait for the next")
+                            break
                         continue
                     new_items.append(it)
                     print(f"  + [{it['topic']}] {it['title']}")

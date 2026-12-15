@@ -207,6 +207,39 @@ def test_triage_rescue_scores_a_shortlist_when_the_fast_model_fails():
     assert [x.get("triage") for x in cands[:10]] == [8.0] * 10    # each group's best search matches first
 
 
+def test_triage_model_timeout_skips_the_chunk_instead_of_stopping_the_run(monkeypatch):
+    monkeypatch.setattr("engine.nim.time.sleep", lambda s: None)
+    n, seen = _nim(), []
+    n.models["triage"] = CFG["models"]["triage"][-1]
+    n.available = [n.models["triage"]]                        # the only triage model offered: nowhere to fail over to
+
+    def post(url, json, timeout):
+        seen.append(json["model"])
+        raise requests.Timeout()
+
+    n.s.post = post
+    eng = SimpleNamespace(nim=n, stats=Counter(), salvage_scores=lambda text: None)
+    chunk = [{"source": "arXiv", "title": f"c{i}", "text": "t", "meta": {}} for i in range(3)]
+    assert Engine._score_chunk(eng, chunk, {"name": "T", "description": "d"}, "") == 0
+    assert eng.stats["triage_model_failed"] == 1 and len(seen) == 2   # two stalls, then the chunk is skipped
+    assert Engine._score_chunk(eng, chunk, {"name": "T", "description": "d"}, "") == 0
+    assert len(seen) == 2 and n.gave_up("triage")             # the role gave up: no more waiting on it this run
+    assert NIM.model_failed(RuntimeError("NIM 503: x")) and not NIM.model_failed(RuntimeError("bug"))
+    with pytest.raises(RuntimeError):                         # an engine bug still surfaces
+        Engine._score_chunk(SimpleNamespace(nim=SimpleNamespace(chat=lambda *a, **k: (_ for _ in ()).throw(RuntimeError("bug"))),
+                                            stats=Counter(), salvage_scores=None), chunk, {"name": "T", "description": "d"}, "")
+
+
+def test_arxiv_archives_without_a_subject_are_feeds():
+    from engine.sources import arxiv_feed_categories as cats
+    assert cats("arxiv:quant-ph") == ["quant-ph"] and cats("arxiv:math-ph") == ["math-ph"]
+    assert cats("arxiv:cs.SD") == ["cs.SD"] and cats("https://rss.arxiv.org/rss/cs.SD+gr-qc") == ["cs.SD", "gr-qc"]
+    assert cats("https://example.org/feed.xml") is None and cats("arxiv:") is None
+    for t in CFG["topics"]:                                   # every arXiv feed in the config is read through the API
+        for f in t.get("feeds") or []:
+            assert not f.startswith("arxiv:") or cats(f), f
+
+
 # ── health ─────────────────────────────────────────────────────
 def test_health_flags_repeated_skips_empty_runs_and_slowness():
     h = [{"skipped": {}, "added": 3, "secs": 600}] + [{"skipped": {"reflect": "timeout"}, "added": 0, "secs": 2700}] * 4

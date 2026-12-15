@@ -241,7 +241,7 @@ budget:
   question_dormant_after: 8      # a question searched this often with no judged evidence goes dormant
   judge_pairs_per_run: 36        # question/discovery pairs the model checks per run (similarity only proposes them)
   max_minutes: 40               # stop starting new model work after this long, so a run always saves before the job limit
-  role_timeout: {reflect: 360, second: 240}  # seconds per attempt; long reasoning calls get more patience but only one attempt per model
+  role_timeout: {triage: 120, reflect: 360, second: 240}  # seconds per attempt; long reasoning calls get more patience but only one attempt per model
   role_failovers: {reflect: 2, second: 2}  # try at most two reasoning models per run before giving up until the next run
   hard_stop_minutes: 43         # no model call may run past this, whatever it is waiting for (the job is killed at 50)
   retire_after_days: 7          # a model NVIDIA reports unavailable this long, with no success since, moves to the end of its list
@@ -357,9 +357,10 @@ learning:
 models:
   # Ordered by a benchmark with this key (Dec 2026): fast, working models first.
   triage:          # fast, good at JSON
-    - nvidia/nemotron-3.5-bolt-e4b              # 2.6s
-    - nvidia/nemotron-3.5-lightning-30b-a3b     # 6.6s
-    - minimaxai/minimax-m3.1-flash
+    - nvidia/nemotron-3.5-bolt-e4b              # 2.6s; DEGRADED at NVIDIA since 13 Dec 2026, returns by itself when it answers
+    - nvidia/nemotron-3-ultra-550b-a55b         # ~25s per 12 candidates; the reference the fast models are judged against
+    - nvidia/nemotron-3.5-lightning-30b-a3b     # 6.6s when it answers; since 13 Dec it thinks past the token limit
+    - minimaxai/minimax-m3.1-flash              # slow (minutes per call) and often empty: last resort
   understand:      # clear writer, fast enough for ~20 calls a run
     - nvidia/nemotron-3-ultra-550b-a55b         # 22.5s, reliable JSON
     - stepfun-ai/step-5-preview                 # 30.2s

@@ -100,8 +100,9 @@ def arxiv_lookup(ids):
 
 # arXiv category feeds: rss.arxiv.org/rss/cs.SD (or "arxiv:cs.SD", or "cs.SD+eess.AS") are read through the API instead
 # of RSS. The RSS feed only holds the latest announcement and is empty on weekends; the API lists recent submissions
-# every day, with full metadata (DOI, PDF, journal ref).
-_ARXIV_FEED = re.compile(r"^(?:arxiv:|https?://(?:rss|export)\.arxiv\.org/(?:rss|atom)/)([A-Za-z-]+\.[A-Za-z-]+(?:\+[A-Za-z-]+\.[A-Za-z-]+)*)/?$", re.I)
+# every day, with full metadata (DOI, PDF, journal ref). Archives without subjects (quant-ph, math-ph, gr-qc) count too.
+_ARXIV_CAT = r"[A-Za-z-]+(?:\.[A-Za-z-]+)?"
+_ARXIV_FEED = re.compile(rf"^(?:arxiv:|https?://(?:rss|export)\.arxiv\.org/(?:rss|atom)/)({_ARXIV_CAT}(?:\+{_ARXIV_CAT})*)/?$", re.I)
 
 
 def arxiv_feed_categories(url):

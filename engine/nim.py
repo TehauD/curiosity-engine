@@ -245,6 +245,15 @@ class NIM:
 
     # ── retiring models that stay unavailable ───────────────────
     @staticmethod
+    def model_failed(err):
+        """A model call that failed on NVIDIA's side (timed out, refused, out of models for the role), as opposed to
+        a bug in the engine. A stage can skip one request for this and carry on."""
+        return isinstance(err, RuntimeError) and str(err).startswith("NIM ")
+
+    def gave_up(self, role):
+        return role in getattr(self, "_gave_up", set())
+
+    @staticmethod
     def unavailable(msg):
         """NVIDIA says the model cannot be used at all (undeployed, gone, or taken out of service), as opposed to a
         slow or garbled reply, which can be bad luck and never counts towards retirement."""
