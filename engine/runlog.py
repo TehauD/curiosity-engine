@@ -16,7 +16,16 @@ _SECRET = [
 ]
 
 
+# The secrets the workflow hands the engine: their exact values are removed from saved logs whatever the text around
+# them looks like (the repository is public, and GitHub's own masking covers only its Actions logs, not data files).
+SECRET_ENV = ("NVIDIA_API_KEY", "SEMANTIC_SCHOLAR_API_KEY", "OPENALEX_API_KEY", "GITHUB_TOKEN")
+
+
 def scrub(line):
+    for name in SECRET_ENV:
+        v = (os.environ.get(name) or "").strip()
+        if len(v) >= 8:
+            line = line.replace(v, "•••")
     for rx, rep in _SECRET:
         line = rx.sub(rep, line)
     return line
@@ -54,7 +63,10 @@ def github():
     rid, repo = os.environ.get("GITHUB_RUN_ID"), os.environ.get("GITHUB_REPOSITORY")
     if not (rid and repo and rid.isdigit() and re.fullmatch(r"[\w.-]+/[\w.-]+", repo)):
         return {"trigger": "local"}
-    return {"trigger": {"schedule": "schedule", "workflow_dispatch": "manual"}.get(os.environ.get("GITHUB_EVENT_NAME", ""), "other"),
+    # A run started by the timer (ops/timer) arrives as workflow_dispatch but stands in for a scheduled slot.
+    timer = os.environ.get("CE_TRIGGER") == "timer"
+    return {"trigger": "schedule" if timer else {"schedule": "schedule", "workflow_dispatch": "manual"}.get(os.environ.get("GITHUB_EVENT_NAME", ""), "other"),
+            **({"via": "timer"} if timer else {}),
             "gh_run": int(rid), "gh_url": f"https://github.com/{repo}/actions/runs/{rid}",
             "attempt": int(os.environ.get("GITHUB_RUN_ATTEMPT", "1") or 1)}
 

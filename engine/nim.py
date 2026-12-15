@@ -5,10 +5,11 @@ import random
 from collections import Counter
 import re
 import time
+from datetime import datetime, timezone
 
 import requests
 
-from .util import extract_json, strip_think
+from .util import extract_json, iso, strip_think
 
 BASE = "https://integrate.api.nvidia.com/v1"
 
@@ -34,6 +35,11 @@ class NIM:
         self.calls = 0
         self.retries = 0      # network errors and 429/5xx back-offs, for the run log
         self.models = {}
+        # Model health across runs (kept in data/state.json → model_health by the engine): when each model was first
+        # and last reported unavailable, when it last answered, when it was last re-checked. See retired().
+        self.health = {}
+        self.retire_days = float(b.get("retire_after_days", 7))
+        self.probe_hours = float(b.get("retired_probe_hours", 24))
         self._last = 0.0
         self.s = requests.Session()
         self.s.headers.update({"Authorization": f"Bearer {api_key}", "Accept": "application/json"})
@@ -60,7 +66,7 @@ class NIM:
         avail = set(getattr(self, "available", []) or [])
         dead = getattr(self, "_dead", set())
         pool = list(self.cfg["models"].get("second") or []) + [m for r in ("understand", "reflect", "triage") for m in self.cfg["models"].get(r) or []]
-        pick = next((m for m in dict.fromkeys(pool) if (m in avail or not avail) and m not in dead and self.family(m) != self.family(avoid)), None)
+        pick = next((m for m in self.ordered(dict.fromkeys(pool)) if (m in avail or not avail) and m not in dead and self.family(m) != self.family(avoid)), None)
         if pick:
             self.models["second"] = pick
             self._gave_up = getattr(self, "_gave_up", set()) - {"second"}
@@ -76,7 +82,10 @@ class NIM:
         for role, prefs in self.cfg["models"].items():
             if role == "second":
                 continue  # chosen below, relative to the understand model
-            pick = next((m for m in prefs if m in available), None)
+            pick = next((m for m in self.ordered(prefs, role) if m in available), None)
+            if pick and self.retired(pick):
+                self.health.setdefault(pick, {})["last_probe"] = iso()
+                print(f"  re-checking retired model {pick} for '{role}' (unavailable since {self.health[pick].get('down_since', '?')[:10]})")
             if not pick:
                 pick = self._fallback(role, available)
                 if pick:
@@ -148,6 +157,7 @@ class NIM:
                 raise ContentRejected(f"NIM {r.status_code}: {r.text[:200]}")
             if r.status_code >= 400:
                 raise RuntimeError(f"NIM {r.status_code}: {r.text[:400]}")
+            self.mark_ok(payload.get("model"))
             return r.json()
         raise RuntimeError(f"NIM {path} failed after retries")
 
@@ -210,6 +220,14 @@ class NIM:
                 print(f"    · retrying with max_tokens={budget}")
                 continue
             if choice.get("finish_reason") == "length":
+                # Even with twice the room it said nothing at all: a model that thinks through every reply. Two of
+                # those in a run count against it like two unusable replies, so the role moves to its next model.
+                if not strip_think(text).strip():
+                    bad = getattr(self, "_bad_json", {})
+                    bad[self.models[role]] = bad.get(self.models[role], 0) + 1
+                    self._bad_json = bad
+                    if bad[self.models[role]] >= 2 and self._failover(role, RuntimeError("NIM badjson: replies empty, out of room")):
+                        return self.chat(role, task, system, user, max_tokens, temperature, meta, salvage)
                 raise ValueError(f"{task}: reply did not fit in {budget} tokens")
             attempt += 1
             if attempt == 1:
@@ -225,15 +243,70 @@ class NIM:
             return self.chat(role, task, system, user, max_tokens, temperature, meta, salvage)
         raise ValueError(f"{task}: model did not return JSON")
 
+    # ── retiring models that stay unavailable ───────────────────
+    @staticmethod
+    def unavailable(msg):
+        """NVIDIA says the model cannot be used at all (undeployed, gone, or taken out of service), as opposed to a
+        slow or garbled reply, which can be bad luck and never counts towards retirement."""
+        msg = str(msg)
+        return any(k in msg for k in ("NIM 404", "NIM 410")) or (
+            msg.startswith("NIM 400") and any(k in msg.lower() for k in ("degraded", "cannot be invoked", "not deployed", "inactive")))
+
+    def mark_down(self, model, msg):
+        h = self.health.setdefault(model, {})
+        now = iso()
+        h.setdefault("down_since", now)
+        h["last_down"], h["reason"] = now, " ".join(str(msg).split())[:160]
+        h["fails"] = int(h.get("fails", 0)) + 1
+
+    def mark_ok(self, model):
+        h = self.health.get(model)
+        if model and h is not None and "down_since" in h:
+            if self.retired(model, probe=False):
+                print(f"::notice::{model} answers again; it is back in its place")
+            for k in ("down_since", "last_down", "reason", "fails", "last_probe"):
+                h.pop(k, None)
+            h["last_ok"] = iso()
+
+    def _age_hours(self, t):
+        try:
+            d = datetime.fromisoformat(str(t).replace("Z", "+00:00"))
+            return (datetime.now(timezone.utc) - (d if d.tzinfo else d.replace(tzinfo=timezone.utc))).total_seconds() / 3600
+        except (TypeError, ValueError):
+            return 0.0
+
+    def retired(self, model, probe=True):
+        """Unavailable for retire_after_days with no success since. With probe=True a retired model whose daily
+        re-check is due counts as not retired, so it gets one try at its usual place."""
+        h = self.health.get(model) or {}
+        if "down_since" not in h or self._age_hours(h["down_since"]) < self.retire_days * 24:
+            return False
+        if probe and self._age_hours(h.get("last_probe") or h.get("last_down") or "") >= self.probe_hours:
+            return False
+        return True
+
+    def ordered(self, models, role=None):
+        """A role's list with retired models moved to the end (still there if nothing else answers). The embedding
+        model is never retired: changing it changes every stored vector."""
+        models = list(models)
+        if role == "embed":
+            return models
+        return [m for m in models if not self.retired(m)] + [m for m in models if self.retired(m)]
+
+    def retired_now(self):
+        """Models retired from use, with when they went down and why, for the run log and the health check."""
+        return {m: {k: h.get(k) for k in ("down_since", "last_down", "reason")} for m, h in self.health.items() if self.retired(m, probe=False)}
+
     def _failover(self, role, err):
         """A listed model can be undeployed for this account (404, 410), taken out of service by NVIDIA (a 400 that
         says the function is DEGRADED or cannot be invoked) or hang: move to the next one."""
         msg = str(err)
-        if not (any(k in msg for k in ("NIM 404", "NIM 410", "NIM timeout", "NIM badjson"))
-                or (msg.startswith("NIM 400") and any(k in msg.lower() for k in ("degraded", "cannot be invoked", "not deployed", "inactive")))):
+        if not (self.unavailable(msg) or any(k in msg for k in ("NIM timeout", "NIM badjson"))):
             return False
         dead = self.models[role]
         self._dead = getattr(self, "_dead", set()) | {dead}
+        if self.unavailable(msg):
+            self.mark_down(dead, msg)
         tries = self._tries = getattr(self, "_tries", Counter())
         tries[role] += 1
         if tries[role] >= int((self.cfg["budget"].get("role_failovers") or {}).get(role, 9)):
@@ -246,7 +319,7 @@ class NIM:
             if nxt:
                 print(f"::warning::{dead} is unavailable ({str(err)[:60]}); 'second' now uses {nxt}")
             return bool(nxt)
-        nxt = next((m for m in self.cfg["models"][role] if m in avail and m not in self._dead), None)
+        nxt = next((m for m in self.ordered(self.cfg["models"][role], role) if m in avail and m not in self._dead), None)
         if not nxt:
             self._gave_up = getattr(self, "_gave_up", set()) | {role}
             return False

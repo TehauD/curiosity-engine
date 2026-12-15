@@ -20,6 +20,12 @@ on:
         type: choice
         options: [full, light]
         default: full
+      slot:
+        # Set only by the timer (ops/timer): which planned slot this is, so engine/pace.py decides the mode exactly as
+        # it does for GitHub's own schedule (and skips a slot that GitHub's late-running schedule already covered).
+        description: "Leave blank. Planned slot (full, light or backup) when the run is started by the timer"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -48,6 +54,7 @@ jobs:
       - run: pip install -r requirements.txt
 
       - name: Turn the loop once
+        id: loop
         timeout-minutes: 46   # under the job's 50, so the health step below can still report a stuck run
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
@@ -56,17 +63,26 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}  # this run's own short-lived token: reads and closes the owner's replies to Wren
           MAX_ITEMS: ${{ inputs.max_items }}   # passed as data, never pasted into the script
           MODE: ${{ inputs.mode }}
+          SLOT: ${{ inputs.slot }}
           PYTHONUNBUFFERED: "1"  # so the log survives even if the job is stopped
           SCHEDULE: ${{ github.event.schedule }}
         run: |
-          if [ -z "$MODE" ]; then
+          if [ -n "$SLOT" ]; then
+            case "$SLOT" in (full|light|backup) ;; (*) echo "::error::slot must be full, light or backup"; exit 1;; esac
+            MODE=$(python -m engine.pace "$SLOT")
+            export CE_TRIGGER=timer   # recorded as a scheduled run (engine/runlog.py)
+          elif [ -z "$MODE" ]; then
             case "$SCHEDULE" in
               "")                       MODE=full ;;
               "41 1,13 * * *")          MODE=$(python -m engine.pace full) ;;
               "41 3,7,11,15,19,23 * * *") MODE=$(python -m engine.pace backup) ;;
               *)                        MODE=$(python -m engine.pace light) ;;
             esac
-            if [ "$MODE" = "skip" ]; then echo "A run started recently; this slot is skipped (engine/pace.py)."; exit 0; fi
+          fi
+          if [ "$MODE" = "skip" ]; then
+            echo "A run started recently; this slot is skipped (engine/pace.py)."
+            echo "skipped=true" >> "$GITHUB_OUTPUT"   # and so are the steps below: nothing to check, build or save
+            exit 0
           fi
           case "$MODE" in (full|light) ;; (*) echo "::error::mode must be full or light"; exit 1;; esac
           if [ -n "$MAX_ITEMS" ]; then
@@ -77,29 +93,51 @@ jobs:
           fi
 
       - name: Check the engine's health
+        if: steps.loop.outputs.skipped != 'true'
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ github.token }}  # opens, updates or closes the one engine-health issue
         run: python -m engine.health
 
+      # A build that fails on this run's data must not throw the run away: the data is still saved (Cloudflare keeps
+      # serving the last good build until the site builds again), and the job fails at the end so it is seen.
       - name: Check the site still builds
+        id: build
+        if: steps.loop.outputs.skipped != 'true'
+        continue-on-error: true
         run: python web/build.py
 
       - name: Commit discoveries
+        if: steps.loop.outputs.skipped != 'true'
         run: |
           git config user.name  "curiosity-engine[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python -m engine.verify || { echo "::error::This run's data failed its checks; nothing was saved."; exit 1; }
           git add data
           if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
           git commit -m "discover: run $(date -u +'%Y-%m-%d %H:%M') UTC"
           # Shared files (state, digest, learner) can still collide if two runs overlap. Keep this run's version of a
-          # conflicting file rather than losing the whole run, and fail loudly if it still can't be saved.
+          # conflicting file rather than losing the whole run, check the merged data still reads, and fail loudly if
+          # it still can't be saved.
           for i in 1 2 3; do
-            if git pull --rebase -X theirs && git push; then exit 0; fi
+            if git pull --rebase -X theirs; then
+              if python -m engine.verify; then
+                if git push; then exit 0; fi
+              else
+                echo "::error::Merging with the newer data broke a data file; nothing was pushed."
+                exit 1
+              fi
+            fi
             git rebase --abort 2>/dev/null || true
             sleep $((i * 5))
           done
           echo "::error::Could not save this run's discoveries to the repository."
+          exit 1
+
+      - name: Fail if the site did not build
+        if: steps.build.outcome == 'failure'
+        run: |
+          echo "::error::The site did not build with this run's data (the data was saved). See the build step's log."
           exit 1
 
       - name: Report a failed run
@@ -107,4 +145,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: python -m engine.health --failed "$RUN_URL"
+          BUILD: ${{ steps.build.outcome }}
+        run: |
+          if [ "$BUILD" = "failure" ]; then python -m engine.health --site-failed "$RUN_URL"
+          else python -m engine.health --failed "$RUN_URL"; fi
