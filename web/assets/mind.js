@@ -1281,11 +1281,12 @@
       tLabels.forEach(o => shown(o) && objs.push(o)); neb.forEach(b => { shown(b.lab) && objs.push(b.lab); shown(b.m) && objs.push(b.m); });
       let best = null;
       for (const h of ray.intersectObjects(objs, false)) {
-        // A label is aimed at more precisely than a ring or a strand, so it beats a link under it.
-        const p = h.object.userData.pick, rk = h.object.isSprite ? Math.min(RANK[p.k] ?? 9, 1) : RANK[p.k] ?? 9;
+        // Text is aimed at precisely, so any label beats a shape under it (a forming hub's faint halo is wide); among
+        // labels the nearest, drawn in front, wins (hits come nearest first); among shapes, the more specific kind.
+        const p = h.object.userData.pick, rk = h.object.isSprite ? 0 : 1 + (RANK[p.k] ?? 9);
         if (!best || rk < best.rk) best = { rk, p };
       }
-      if (!best || best.rk > RANK.edge) { const e = pickEdge(px, py); if (e) best = { rk: RANK.edge, p: e }; }
+      if (!best || best.rk > 1 + RANK.edge) { const e = pickEdge(px, py); if (e) best = { rk: 1 + RANK.edge, p: e }; }
       return best && best.p;
     }
     function act(p) {
