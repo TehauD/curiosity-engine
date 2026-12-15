@@ -1047,6 +1047,10 @@
         h += `<div class="kicker" style="color:${topicColor(n.g)}">${esc(D.topics[n.g]?.name || "Discovery")}</div>
           <h2>${esc(n.t)}</h2><div class="meta mono"><span>${esc(n.src)}</span><span>${nice(n.d)}</span><span>${rels.length} synapse${rels.length === 1 ? "" : "s"}</span></div>
           <p>${esc(n.s)}</p>${n.w ? `<p class="why">${esc(n.w)}</p>` : ""}`;
+        // The people behind it and any rising field it belongs to: each opens its own set on the map.
+        const pp = (n.pp || []).filter(k => D.who?.[k]);
+        if (pp.length) h += `<div class="kicker">People</div><div class="tags">${pp.map(k => `<button class="tag" data-id="au:${esc(k)}" title="Their discoveries on the map">${esc(D.who[k][0])}${D.who[k][1].length > 1 ? `<b>${D.who[k][1].length}</b>` : ""}</button>`).join(" ")}${n.np > pp.length ? ` <span class="muted small">and ${n.np - pp.length} more</span>` : ""}</div>`;
+        if ((n.hz || []).length) h += `<div class="kicker">On the horizon</div><div class="tags">${n.hz.map(k => D.rising[k]).filter(Boolean).map(r => `<button class="tag" data-id="rise:${esc(r.key)}" title="A rising field: its share of all published research grew ${pctOf(r.g1)} in ${r.year}">↗ ${esc(r.term)} <b>${pctOf(r.g1)}</b></button>`).join(" ")}</div>`;
         // Where discoveries crowd together, list the others under the pointer so each one can still be reached.
         h += alsoHere;
         if (rels.length) h += `<div class="kicker">Synapses</div><ul class="syn">${rels.map(a => `<li style="--r:var(--r-${D.relations[a.l.r]?.fam || "context"})"><span class="rel mono">${esc(relLabel(a.l.r))}</span>${nodeBtn(a.id)}${a.l.n ? `<div class="note">${esc(a.l.n)}</div>` : ""}</li>`).join("")}</ul>`;
@@ -1155,7 +1159,39 @@
       selectSet("ev:" + st, its0, its => `<div class="kicker">Strength of evidence</div><h2>${esc(st[0].toUpperCase() + st.slice(1))}</h2>
           <div class="meta mono"><span>${its0.length} discoveries</span></div>${mixOf(its0)}${stepBtns(its)}${listOf(its)}`, { label: st + " evidence" });
     }
+    function focusPerson(k) {
+      const w = D.who?.[k]; if (!w) return false;
+      const its0 = w[1].map(id => byId.get(id)).filter(Boolean);
+      const fields = (D.rising || []).filter((r, i) => its0.some(m => (m.hz || []).includes(i)));
+      const co = {}; for (const m of its0) for (const o of m.pp || []) if (o !== k && D.who[o]) co[o] = (co[o] || 0) + 1;
+      selectSet("au:" + k, its0, its => `<div class="kicker">Researcher</div><h2>${esc(w[0])}</h2>
+          <div class="meta mono"><span>${its0.length} discover${its0.length === 1 ? "y" : "ies"} on the map</span></div>
+          ${mixOf(its0)}${stepBtns(its)}<div class="kicker">Their work here</div>${listOf(its)}
+          ${fields.length ? `<div class="kicker">On the horizon</div><div class="tags">${fields.map(r => `<button class="tag" data-id="rise:${esc(r.key)}">↗ ${esc(r.term)}</button>`).join(" ")}</div>` : ""}
+          ${Object.keys(co).length ? `<div class="kicker">With</div><div class="tags">${Object.entries(co).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([o]) => `<button class="tag" data-id="au:${esc(o)}">${esc(D.who[o][0])}</button>`).join(" ")}</div>` : ""}
+          <p class="setacts"><a class="btn ghost sm" href="/people/${esc(k)}/">Profile →</a></p>`, { label: w[0] });
+      return true;
+    }
+    function focusRise(key) {
+      const i = (D.rising || []).findIndex(r => r.key === key), r = D.rising?.[i]; if (!r) return false;
+      const its0 = items.filter(m => (m.hz || []).includes(i));
+      const ppl = {}; for (const m of its0) for (const o of m.pp || []) if (D.who[o]) ppl[o] = (ppl[o] || 0) + 1;
+      selectSet("rise:" + key, its0, its => `<div class="kicker">Rising field · Horizon</div><h2>${esc(r.term)}</h2>
+          <div class="meta mono"><span>share of all papers ${pctOf(r.g1)} in ${r.year}</span><span>${(+r.papers).toLocaleString()} papers</span><span>${its0.length} here</span></div>
+          <p class="muted">Its share of everything published is growing fast. These are the discoveries here that mention it or read closest to where it was found.</p>
+          ${stepBtns(its)}${listOf(its)}
+          ${Object.keys(ppl).length ? `<div class="kicker">People behind it</div><div class="tags">${Object.entries(ppl).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([o]) => `<button class="tag" data-id="au:${esc(o)}">${esc(D.who[o][0])}</button>`).join(" ")}</div>` : ""}
+          <p class="setacts"><a class="btn ghost sm" href="/horizon/#rise-${esc(key)}">On Horizon →</a></p>`, { label: r.term });
+      return true;
+    }
     function focusAll(kind) {
+      if (kind === "rising") {
+        const R = D.rising || [], its0 = items.filter(m => (m.hz || []).length);
+        return selectSet("set:rising", its0, its => `<div class="kicker">Horizon</div><h2>${R.length} rising field${R.length === 1 ? "" : "s"}</h2>
+            <p class="muted">Fields whose share of all published research grew fastest last year, found in this reading. Choose one to see what here belongs to it.</p>
+            ${R.map(r => `<button class="nb" data-id="rise:${esc(r.key)}"><i class="glyph">↗</i><span>${esc(r.term)}</span><em class="mono sim">${pctOf(r.g1)}</em></button>`).join("")}
+            ${stepBtns(its)}<p class="setacts"><a class="btn ghost sm" href="/horizon/">Horizon →</a></p>`, { label: "rising fields" });
+      }
       if (kind === "stream") return selectSet("set:stream", items, its => `<div class="kicker">The stream</div><h2>Everything, newest first</h2>
           <div class="meta mono"><span>${its.length} discoveries in view</span><span>${DAYS.length} days</span></div>
           ${mixOf(its)}${stepBtns(its)}<div class="kicker">Latest arrivals</div>${listOf(its)}`, { label: "all discoveries, newest first", fly: false });
@@ -1316,10 +1352,10 @@
       const hi = id.startsWith("hub:") ? HUBS.findIndex(h => h.id === id) : -1;
       if (hi >= 0) { e.preventDefault(); focusHub(hi); return; }
       if (ti >= 0) { e.preventDefault(); if (!state.layers.t) { state.layers.t = true; $('#filters [data-layer="t"]')?.setAttribute("aria-pressed", "true"); } focusTheme(ti); return; }
-      if (openKey(id)) { e.preventDefault(); return; }
+      if (openKey(id)) { e.preventDefault(); $("#findResults").innerHTML = ""; return; }
       if (byId.get(id)) { e.preventDefault(); focus(byId.get(id)); $("#findResults").innerHTML = ""; }
     });
-    // Keys of the form "topic:sound", "day:2026-12-13", "edge:12", "ev:strong", "set:stream": also used in ?focus= links.
+    // Keys of the form "topic:sound", "day:2026-12-13", "edge:12", "ev:strong", "set:stream", "au:<person>", "rise:<field>": also used in ?focus= links.
     function openKey(id) {
       const [k, v] = [id.slice(0, id.indexOf(":")), id.slice(id.indexOf(":") + 1)];
       if (k === "topic") { const g = D.topics.findIndex(t => t.id === v); if (g < 0) return false; focusTopic(g); return true; }
@@ -1327,6 +1363,8 @@
       if (k === "edge") { const l = G.graphData().links[+v]; if (!l) return false; focusEdge(l); return true; }
       if (k === "ev") { focusStrength(v); return true; }
       if (k === "set") { focusAll(v); return true; }
+      if (k === "au") return focusPerson(v);
+      if (k === "rise") return focusRise(v);
       return false;
     }
     // "Only this domain" is a passing filter, shown in the filter row until it is cleared.
@@ -1351,7 +1389,13 @@
       if (!q) { res.innerHTML = ""; return; }
       const hits = D.nodes.filter(n => n.t.toLowerCase().includes(q) || (n.s || "").toLowerCase().includes(q))
         .sort((a, b) => (b.t.toLowerCase().includes(q) - a.t.toLowerCase().includes(q)) || (b.deg || b.n || 0) - (a.deg || a.n || 0)).slice(0, 8);
-      res.innerHTML = hits.length ? hits.map(n => nodeBtn(n.id)).join("") : `<div class="muted small">No match yet.</div>`;
+      // People and rising fields are found too, each opening its set.
+      const ppl = Object.entries(D.who || {}).filter(([, w]) => w[0].toLowerCase().includes(q)).sort((a, b) => b[1][1].length - a[1][1].length).slice(0, 4)
+        .map(([k, w]) => `<button class="nb" data-id="au:${esc(k)}"><i class="glyph" aria-hidden="true">☺</i><span>${esc(w[0])} <em class="muted">researcher · ${w[1].length}</em></span></button>`);
+      const fields = (D.rising || []).filter(r => r.term.toLowerCase().includes(q)).slice(0, 3)
+        .map(r => `<button class="nb" data-id="rise:${esc(r.key)}"><i class="glyph" aria-hidden="true">↗</i><span>${esc(r.term)} <em class="muted">rising field</em></span></button>`);
+      const all = [...fields, ...hits.map(n => nodeBtn(n.id)), ...ppl];
+      res.innerHTML = all.length ? all.join("") : `<div class="muted small">No match yet.</div>`;
     });
     find.addEventListener("keydown", e => { if (e.key === "Enter") res.querySelector("[data-id]")?.click(); });
     addEventListener("keydown", e => {
@@ -1534,6 +1578,7 @@
   }
 
   // ── HUD panels (no WebGL needed) ───────────────────────────
+  const pctOf = g1 => `${g1 >= 1 ? "+" : "−"}${Math.round(Math.abs(g1 - 1) * 100)}%`;
   const KIND = { rising: "↗", leap: "✧", theme: "◯", bridge: "⇄", tension: "⚡", frontier: "·", question: "⬡", novel: "✦" };
   function renderToday(D) {
     const box = $("#todayInner"), t = D.today, me = D.persona || {}, name = me.name || "";
@@ -1548,9 +1593,11 @@
       ${me.why ? `<div class="pwhy">${esc(me.why)}</div>` : ""}</div></div>`;
     if (me.thought) head += `<blockquote class="pthought">${esc(me.thought)}</blockquote>`;
     // The engine's question for the site's owner, answered through a prefilled GitHub issue.
-    if (me.ask && !me.ask.replied) head += `<div class="askmini"><div class="kicker gold">${esc(name || "The engine")} asks you</div><p>${esc(me.ask.text)}</p>
-      <p class="links mono">${me.ask.answer ? `<a href="${esc(me.ask.answer)}" target="_blank" rel="noopener">Answer →</a> ` : ""}<a href="/conversation/">Conversation →</a></p></div>`;
-    const tabs = [["today", "Today"], ["hubs", "Hubs"], ["notice", "What I notice"], ["themes", "Themes"]].filter(([k]) => (k !== "themes" || (D.themes || []).length) && (k !== "hubs" || (D.hubs || []).length));
+    // Asked of the site's owner; anyone can read it, and the owner answers from the Conversation page.
+    if (me.ask && !me.ask.replied) head += `<div class="askmini"><div class="kicker gold">${esc(name || "The engine")} wonders</div><p>${esc(me.ask.text)}</p>
+      <p class="links mono"><a href="/conversation/">Conversation →</a></p></div>`;
+    const tabs = [["today", "Today"], ["hubs", "Hubs"], ["horizon", "Horizon"], ["notice", "What I notice"], ["themes", "Themes"]]
+      .filter(([k]) => (k !== "themes" || (D.themes || []).length) && (k !== "hubs" || (D.hubs || []).length) && (k !== "horizon" || (D.rising || []).length));
     head += `<div class="ptabs" role="tablist">${tabs.map(([k, l], i) => `<button role="tab" data-tab="${k}" aria-selected="${i === 0}">${l}</button>`).join("")}</div>`;
 
     let notice = (D.insights || []).map(x => `<button class="insight" data-id="${esc(x.focus)}"><i class="k-${x.kind}" aria-hidden="true">${KIND[x.kind] || "·"}</i><span>${esc(x.text)}</span></button>`).join("");
@@ -1564,6 +1611,9 @@
     const hubsPane = (D.hubs || []).map(x => `<button class="theme-row hub-row" data-id="${esc(x.id)}"><i class="dot" style="--c:var(--t${(x.g || 0) % 11})"></i><span><b>${esc(x.t)}</b><small>${HK[x.kind] || x.kind} · ${x.n} discoveries${x.recent ? ` · ${x.recent} lately` : ""} · ${HS[x.state] || ""}</small></span></button>`).join("")
       + `<p class="muted small">Hubs are ideas, circles of researchers and people that keep gathering discoveries. On the time spiral each rises beside the strands and thickens as discoveries join it; press Replay to watch them form.</p>`;
 
+    const horizonPane = (D.rising || []).map(r => `<button class="theme-row" data-id="rise:${esc(r.key)}"><i class="glyph" aria-hidden="true">↗</i><span><b>${esc(r.term)}</b><small>${pctOf(r.g1)} as a share of all papers in ${r.year} · ${(D.nodes.filter(n => (n.hz || []).includes(D.rising.indexOf(r)))).length} here</small></span></button>`).join("")
+      + `<p class="muted small">Fields growing fastest across all published research, found in ${esc(name || "the engine")}'s reading. Choose one to see the discoveries and people behind it. <a href="/horizon/">Horizon →</a></p>`;
+
     let h = "";
     if (t) {
       const first = (t.narrative || "").split(/\n\s*\n/)[0];
@@ -1574,7 +1624,7 @@
     }
     if (D.chasing.length) h += `<div class="kicker gold">Chasing</div><div class="list">${D.chasing.map(btn).join("")}</div>`;
     h += `<p class="links mono"><a href="/today/">Full digest →</a>${D.reflection ? ` <a href="${esc(D.reflection.u)}">Latest reflection →</a>` : ""}</p>`;
-    box.innerHTML = head + `<div class="pane" data-pane="today">${h}</div><div class="pane" data-pane="notice" hidden>${notice}</div><div class="pane" data-pane="hubs" hidden>${hubsPane}</div><div class="pane" data-pane="themes" hidden>${themesPane}</div>`;
+    box.innerHTML = head + `<div class="pane" data-pane="today">${h}</div><div class="pane" data-pane="notice" hidden>${notice}</div><div class="pane" data-pane="hubs" hidden>${hubsPane}</div><div class="pane" data-pane="horizon" hidden>${horizonPane}</div><div class="pane" data-pane="themes" hidden>${themesPane}</div>`;
     box.querySelector(".ptabs").addEventListener("click", e => {
       const b = e.target.closest("[data-tab]"); if (!b) return;
       box.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", String(x === b)));

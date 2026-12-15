@@ -700,7 +700,22 @@ footer.site .nextrun::before { content: " · "; }
 .predc { font: 500 1rem/1.5 var(--read); color: var(--ink); margin: .4rem 0; max-width: var(--measure); }
 
 /* Horizon table on phones: keep the idea, its curve and last year's growth */
-@media (max-width: 640px) { .risetab th:nth-child(n+4), .risetab td:nth-child(n+4) { display: none; } .risetab svg { max-width: 34vw; } }
+.risegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: .9rem; margin: 1rem 0 1.4rem; }
+.rise { margin: 0; scroll-margin-top: 5rem; }
+.rise:target { outline: 2px solid var(--accent); outline-offset: 2px; }
+.risehead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: .4rem .8rem; }
+.risehead > div { min-width: 0; }
+.risehead h3 { margin: 0 0 .3rem; font-size: 1.05rem; }
+.risehead svg { flex: none; max-width: 100%; }
+.risenums { font-size: .88rem; color: var(--ink-2); margin: .5rem 0; }
+.risenums b { color: var(--ink); font-size: 1.05rem; }
+.rise p.small { margin: .35rem 0; }
+.lenses { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0 0; }
+.lenses a, .lenses span { font-size: .85rem; padding: .35rem .7rem; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); text-decoration: none; background: var(--surface); }
+.lenses a:hover { border-color: var(--accent); color: var(--ink); }
+.lenses b { color: var(--ink); font-weight: 600; }
+.lenses .on { border-color: var(--accent); background: var(--accent-soft); }
+.lenses .on b { color: var(--accent); }
 
 /* ── map forms: shape picker, notes, link options ───────────── */
 .maplegend { max-height: calc(100vh - 14rem); overflow: auto; width: 17rem; }

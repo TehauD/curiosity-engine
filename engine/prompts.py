@@ -208,7 +208,8 @@ return papers: 2-4 words, no rare compound phrases. Learn from the questions tha
 "ask_owner" is the one question you leave for the owner on the site. Ask about how they see or experience something your
 reading touches (perception, connection between people, place, deep time, the ancient past, wonder): something only they
 can answer, not a quiz and not a question the papers could settle. It should invite a few honest sentences. Their answer is
-published on the site, so never ask about their health, work, money, family or anything that would identify them. If they
+published on the site, so never ask about their health, work, money, family or anything that would identify them. If your
+last question is not answered yet, it stays up: ask something on a different subject, not the same question in new words. If they
 have written to you, answer them in your essay (honestly, including where the evidence points elsewhere), let what they
 said shape your questions and queries (write "owner" in a question's "from" when it grew from their words), and let your
 question to them follow on from theirs."""

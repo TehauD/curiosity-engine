@@ -132,15 +132,31 @@ for (const dir of ["d", "people", "topics"]) {
     const s2 = await p.evaluate(() => document.querySelector("#inspector .stream .sq")?.textContent || "");
     if (!/^1 of \d+/.test(s1) || !/^2 of \d+/.test(s2)) fail(`map: stepping through a domain went "${s1}" → "${s2}"`);
     await p.keyboard.press("Escape");
-    for (const id of ["set:stream", "set:links", "set:concepts", "set:questions"]) {
+    for (const id of ["set:stream", "set:links", "set:concepts", "set:questions", ...(await p.$('#ticker [data-id="set:rising"]') ? ["set:rising"] : [])]) {
       await p.click(`#ticker [data-id="${id}"]`); await p.waitForTimeout(300);
       if ((await p.evaluate(() => CEmap.sel())) !== id) fail(`map: the count ${id} does not open its set`);
     }
     await p.keyboard.press("Escape");
     await p.click(".timeline [data-sample]"); await p.waitForTimeout(300);
     if (!(await p.evaluate(() => CEmap.seq() && document.querySelector("#inspector .stream")))) fail("map: Sample did not open a discovery to step from");
-    // Links from other pages open their card on the map, in the default form too.
-    for (const f of [await p.evaluate(() => CEmap.items().at(-1).id), "topic:" + (await p.evaluate(() => document.querySelector('#legend [data-id^="topic:"]')?.dataset.id.slice(6) || "x"))]) {
+    // A discovery's card names its people, and each opens their work as a set on the map.
+    const withPeople = await p.evaluate(async () => (await (await fetch("/mind.json")).json()).nodes.find(n => n.k === "i" && (n.pp || []).length)?.id);
+    if (withPeople) {
+      await p.goto(base + "/?focus=" + withPeople); await p.waitForFunction(id => window.CEmap && CEmap.sel && CEmap.sel() === id, withPeople, { timeout: 20000 });
+      await p.click('#inspector [data-id^="au:"]'); await p.waitForTimeout(300);
+      if (!String(await p.evaluate(() => CEmap.sel())).startsWith("au:")) fail("map: a person on a discovery's card does not open their work");
+    }
+    // Links from other pages open their card on the map, in the default form too: a discovery, a domain, a person (People) and a rising field (Horizon).
+    const fromPages = await p.evaluate(async () => {
+      const get = async u => new DOMParser().parseFromString(await (await fetch(u)).text(), "text/html");
+      const hz = (await get("/horizon/")).querySelector('a[href^="/?focus=rise:"]')?.getAttribute("href");
+      const ppl = [...(await get("/people/")).querySelectorAll("#ptable a.t")].slice(0, 15).map(a => a.getAttribute("href"));
+      let au = null;
+      for (const u of ppl) { au = (await get(u)).querySelector('a[href^="/?focus=au:"]')?.getAttribute("href"); if (au) break; }
+      return [hz, au].filter(Boolean).map(h => decodeURIComponent(h.slice(h.indexOf("=") + 1)));
+    });
+    if (fromPages.length < 2) fail(`map: Horizon or People pages carry no link onto the map (${fromPages})`);
+    for (const f of [await p.evaluate(() => CEmap.items().at(-1).id), "topic:" + (await p.evaluate(() => document.querySelector('#legend [data-id^="topic:"]')?.dataset.id.slice(6) || "x")), ...fromPages]) {
       await p.goto(base + "/?focus=" + encodeURIComponent(f)); await p.waitForFunction(() => window.CEmap && CEmap.sel, null, { timeout: 20000 });
       await p.waitForFunction(f => CEmap.sel() === f, f, { timeout: 8000 }).catch(() => fail(`map: ?focus=${f} did not open its card`));
     }

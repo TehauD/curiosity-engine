@@ -547,3 +547,21 @@ def test_timer_runs_count_as_scheduled(monkeypatch):
     monkeypatch.setenv("CE_TRIGGER", "timer")
     g = runlog.github()
     assert g["trigger"] == "schedule" and g["via"] == "timer"
+
+
+def test_one_question_for_the_owner_stands_at_a_time(monkeypatch):
+    from engine import owner
+    q = "When you stand in a Neolithic passage tomb, do you sense the geometry was meant to be felt in the body?"
+    d = [{"id": "w-1", "who": "engine", "text": q, "date": "2026-12-10"}]
+    say = lambda t: {"ask_owner": {"text": t, "why": "", "from": []}}
+    monkeypatch.setattr(owner, "today", lambda: "2026-12-12")
+    # unanswered and under a week old: it stays up
+    assert owner.ask(d, say("Does deep time feel close to you when you look at the night sky?"), {}, "2026-12-12") is None
+    # a week on, a rephrasing is still refused, a new subject is asked
+    monkeypatch.setattr(owner, "today", lambda: "2026-12-18")
+    assert owner.ask(d, say("When you walk in a Neolithic passage tomb, do you sense its geometry was meant to be felt in the body?"), {}, "x") is None
+    assert owner.ask(d, say("Does deep time feel close to you when you look at the night sky?"), {}, "x")
+    # once answered, the next question need not wait
+    d.append({"id": "o-1", "who": "owner", "text": "yes", "about": d[-1]["id"], "date": "2026-12-18"})
+    assert owner.ask(d, say("What makes a place feel like it has been listened to?"), {}, "x")
+    assert "not answered yet" in owner.transcript(d) and owner.transcript(d).count("not answered yet") == 2
