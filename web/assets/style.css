@@ -50,9 +50,11 @@
   --serif: "Iowan Old Style", "Charter", "Source Serif 4", Georgia, "Times New Roman", serif;
   --mono: ui-monospace, "JetBrains Mono", "SF Mono", "Cascadia Code", Menlo, monospace;
   --read: var(--sans);
-  /* Fluid scale: the root size grows with the viewport (16px on phones and laptops, up to 20px on very large screens),
-     and every rem-based size, container width included, grows with it. The text-size setting multiplies it. */
-  --fs-k: 1; --fs: calc(var(--fs-k) * clamp(16px, 11.5px + 0.33vw, 20px));
+  /* The whole page scales with the window: laptops read at 16-17px, and large displays keep the same composition,
+     larger, instead of a small column in an empty screen; short, wide windows are held back by their height.
+     Every size below is in rem, so it follows; the text-size setting multiplies it. */
+  --fs-k: 1; --fs: calc(var(--fs-k) * clamp(16px, min(6px + 0.75vw, 4px + 1.6vh), 26px));
+  --t-lede: clamp(1.06rem, .98rem + .25vw, 1.22rem);
   --measure: 43rem; --wide: 80rem; --gap: clamp(.8rem, .5rem + .6vw, 1.3rem); --radius: 12px;
   --pad-x: clamp(1rem, 4vw, 3rem);
   --fs-min: 12px;   /* floor for small UI text (chips, badges, kickers, captions): fluid above it, never tinier on phones */
@@ -80,6 +82,8 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .num { font-variant-numeric: tabular-nums; }
 h1, h2, h3, h4 { font-weight: 650; letter-spacing: -.02em; line-height: 1.18; color: var(--ink); }
 h1 { font-size: clamp(1.9rem, 1.15rem + 2.3vw, 3.4rem); margin: .3em 0 .4em; letter-spacing: -.03em; line-height: 1.08; max-width: 24ch; }
+/* A long title (a day's headline, a paper) steps down a size, so it reads as a title, not a wall. */
+h1.long { font-size: clamp(1.7rem, 1.05rem + 1.5vw, 2.6rem); line-height: 1.12; max-width: 32ch; }
 h2 { font-size: clamp(1.22rem, 1.05rem + .45vw, 1.5rem); margin: 2.2em 0 .6em; }
 h1, h2, h3, h4 { text-wrap: balance; }
 p, li, dd, blockquote { text-wrap: pretty; }
@@ -95,7 +99,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
 .nowrap { white-space: nowrap; }
 .kicker { font: 600 max(var(--fs-min), .72rem) var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--ink-3); margin: 0 0 .2rem; }
 .kicker.accent { color: var(--accent); }
-.lede { font-size: clamp(1.06rem, .98rem + .25vw, 1.22rem); color: var(--ink-2); max-width: var(--measure); }
+.lede { font-size: var(--t-lede); color: var(--ink-2); max-width: var(--measure); }
 .prose { font-family: var(--read); max-width: var(--measure); }
 .prose p, .prose li { font-size: 1.04rem; line-height: 1.7; color: var(--ink); }
 .prose h2 { font-family: var(--sans); }
@@ -749,7 +753,7 @@ footer.site .nextrun::before { content: " · "; }
 }
 
 /* ── working thesis ─────────────────────────────────────────── */
-.thesis-st { font: 500 1.22rem/1.55 var(--read); color: var(--ink); max-width: var(--measure); margin: .6rem 0 1rem; }
+.thesis-st { font: 400 var(--t-lede)/1.6 var(--read); color: var(--ink); max-width: var(--measure); margin: .6rem 0 1rem; }
 .tconf { display: grid; grid-template-columns: auto minmax(0, 14rem) auto; align-items: center; gap: .7rem; font-size: .82rem; color: var(--ink-2); }
 .tconf b { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--accent) var(--w), var(--surface-2) var(--w)); }
 .tconf em { font-style: normal; color: var(--ink); }
@@ -1127,3 +1131,6 @@ ul.circles li.circle.on { background: var(--accent-soft); box-shadow: inset 3px 
 .hpanel.right .tmix { margin: .3rem 0 .5rem; }
 #legend .lg { min-height: 24px; align-items: center; }
 #legend .lg .dot, #legend .lg .glyph, #legend .lg .kinline { flex: none; }
+
+/* Tiles inside a reading column: fewer, roomier columns rather than many cramped ones. */
+.wrap .tiles { grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr)); }

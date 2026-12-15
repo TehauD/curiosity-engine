@@ -98,6 +98,15 @@ def parse_date(s):
     return None
 
 
+def whole_sentences(s):
+    """Text that stops mid-sentence (cut by a length limit) shown up to its last complete sentence."""
+    s = s.strip()
+    if not s or s[-1] in ".?!…\"”')":
+        return s
+    end = max(s.rfind(". "), s.rfind("? "), s.rfind("! "))
+    return s[:end + 1] if end > len(s) // 3 else s + "…"
+
+
 def similar_ask(a, b):
     """Word overlap of two questions (as engine/owner.py measures it): rephrasings of one question score high."""
     A, B = (set(re.findall(r"[a-z][a-z'-]{3,}", x.lower())) for x in (a, b))
@@ -584,6 +593,8 @@ class Site:
                   f'<span>Machine-written from public sources — check the originals. Notes <a href="/legal/#notes-licence" rel="license">CC BY 4.0</a> · <a href="/methods/">Methods</a> · <a href="/data/">Data</a> · <a href="/api/">API</a> · '
                   f'<a href="/runs/">Runs</a> · <a href="/settings/">Settings</a> · <a href="/feed.xml">Feed</a> · <a href="/legal/">Legal</a>'
                   f'<span class="nextrun" data-nextrun></span></span></div></footer>')
+        # A long plain-text title gets the smaller title size.
+        body = re.sub(r"<h1>([^<]{56,})</h1>", r'<h1 class="long">\1</h1>', body)
         main = body if body_class == "mind" else f'<div class="{width}">{body}</div>'
         self.write(rel, f"""<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1131,6 +1142,8 @@ class Site:
         seed, vs = self.thesis_seed(), self.thesis_d.get("versions") or []
         name = self.thesis_d.get("name") or seed.get("name") or "The working thesis"
         if vs:
+            # Earlier runs cut long statements at a fixed length, sometimes mid-word: show them to their last whole sentence.
+            vs = [{**v, "statement": whole_sentences(v.get("statement") or "")} for v in vs]
             return name, vs[-1], vs
         if not seed.get("statement"):
             return name, None, []

@@ -315,7 +315,7 @@ What the site's owner has said to you (their view, not evidence):
 {conversation}
 
 Revise the thesis. Return JSON:
-{{"statement": "the thesis in 2-4 plain sentences: what it claims, specific enough that evidence could count against it",
+{{"statement": "the thesis in 2-4 plain sentences, under 600 characters in all: what it claims, specific enough that evidence could count against it (details belong in the pillars)",
   "confidence": 0.0-1.0 (how well the evidence you have seen supports the whole statement; most ideas this broad deserve well under 0.5),
   "changed": "1-3 sentences: what you changed from the last version and why, or why nothing changed",
   "pillars": [{{"id": "keep the existing id (p1, p2, ...) for a pillar you keep or reword; 'new' for a new one",

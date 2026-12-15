@@ -80,9 +80,20 @@ def clean(res, prev, shown, max_pillars=6, per_pillar=8):
     except (TypeError, ValueError):
         conf = None
     lst = lambda k, n: [str(x)[:300] for x in (res.get(k) or []) if str(x).strip()][:n]
-    return {"statement": re.sub(r"\s+", " ", str(res["statement"])).strip()[:900], "confidence": conf,
+    return {"statement": whole_sentences(re.sub(r"\s+", " ", str(res["statement"])).strip(), 700), "confidence": conf,
             "changed": str(res.get("changed") or "")[:700], "pillars": pillars,
             "would_change": lst("would_change", 5), "next": lst("next", 4)}
+
+
+def whole_sentences(s, n):
+    """At most n characters, ending on a sentence boundary: never a word cut in half."""
+    if len(s) <= n:
+        return s
+    cut = s[:n]
+    end = max(cut.rfind(". "), cut.rfind("? "), cut.rfind("! "), cut.rfind("; "))
+    if end > n // 3:
+        return cut[:end + 1].rstrip(";") + ("" if cut[end] in ".?!" else ".")
+    return cut[:cut.rfind(" ")].rstrip(",;:") + "…"
 
 
 RANK = {"weak": 0, "contested": 1, "new": 2, "holding": 3}

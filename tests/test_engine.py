@@ -565,3 +565,12 @@ def test_one_question_for_the_owner_stands_at_a_time(monkeypatch):
     d.append({"id": "o-1", "who": "owner", "text": "yes", "about": d[-1]["id"], "date": "2026-12-18"})
     assert owner.ask(d, say("What makes a place feel like it has been listened to?"), {}, "x")
     assert "not answered yet" in owner.transcript(d) and owner.transcript(d).count("not answered yet") == 2
+
+
+def test_thesis_statement_never_ends_mid_word():
+    from engine.thesis import whole_sentences
+    long = "First claim holds here. " * 20 + "And whether extended optimisation matters"
+    out = whole_sentences(long, 300)
+    assert len(out) <= 300 and out.endswith(".")
+    assert whole_sentences("Short and whole.", 300) == "Short and whole."
+    assert whole_sentences("word " * 100, 60).endswith("…")
