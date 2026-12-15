@@ -1094,7 +1094,9 @@ ul.ties li, ul.circles li { margin: .45rem 0; }
 #inspector h2:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 
 /* Touch targets are at least 24px tall (WCAG 2.5.8). */
-.chip { min-height: 24px; }
+.chip { min-height: 24px; max-width: 100%; }
+/* a long topic name wraps inside its chip rather than pushing the page wider on a phone */
+@media (max-width: 480px) { .chip { white-space: normal; } }
 
 /* The smallest phones (≤360px): the header keeps one row by showing the mark without the name (still read out). */
 @media (max-width: 22.5rem) {
