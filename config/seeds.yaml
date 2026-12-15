@@ -244,6 +244,8 @@ budget:
   role_timeout: {reflect: 360, second: 240}  # seconds per attempt; long reasoning calls get more patience but only one attempt per model
   role_failovers: {reflect: 2, second: 2}  # try at most two reasoning models per run before giving up until the next run
   hard_stop_minutes: 43         # no model call may run past this, whatever it is waiting for (the job is killed at 50)
+  retire_after_days: 7          # a model NVIDIA reports unavailable this long, with no success since, moves to the end of its list
+  retired_probe_hours: 24       # ...and gets one re-check this often, so it comes back by itself once it answers
   fulltext_chars: 14000          # how much of a paper's full text (results, limitations, methods first) is read
   dup_corpus: 0.93               # drop a candidate this similar to something already in the corpus (before any model reads it)
   dup_batch: 0.95                # ... or to another candidate in the same run
@@ -296,6 +298,19 @@ autotune:
   bank_max_use: 30     # most a full run draws
 # Two kinds of run (see .github/workflows/engine.yml). Full runs follow arXiv's daily announcement and read the
 # category feeds; light runs in between only search, and add less. Values here override the budget above.
+# How current a candidate is (engine/currency.py). The triage model scores content 0-10; this adds or takes away a
+# few points for how recent and active the work is, so the corpus reflects research happening now.
+currency:
+  grace_months: 6       # no age penalty for work this recent
+  age_slope: 1.3        # points lost per doubling of age past the grace period...
+  max_penalty: 2.5      # ...up to this many
+  cites_credit: 1.2     # points won back per tenfold of citations in the last two years (still-active work)
+  fwci_at: 2.0          # cited at least this many times its field's average...
+  fwci_credit: 0.5      # ...wins back this much too
+  fresh_days: 45        # work this new...
+  fresh_bonus: 0.5      # ...gets this bonus
+  question_factor: 0.5  # evidence for an open question carries only this share of the age penalty
+
 modes:
   full:  { max_new_items_per_run: 6, questions_per_run: 5, max_llm_calls_per_run: 90 }
   light: { max_new_items_per_run: 5, questions_per_run: 3, max_llm_calls_per_run: 60 }

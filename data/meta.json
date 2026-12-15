@@ -212,7 +212,8 @@
    "openalex": {
     "enabled": true,
     "per_query": 3,
-    "per_question": 4
+    "per_question": 4,
+    "watch": 6
    },
    "semantic_scholar": {
     "recommend": true,
@@ -248,12 +249,25 @@
     "second": 2
    },
    "hard_stop_minutes": 43,
+   "retire_after_days": 7,
+   "retired_probe_hours": 24,
    "fulltext_chars": 14000,
    "dup_corpus": 0.93,
    "dup_batch": 0.95,
    "source_gate_min": 0.2,
    "source_gate_floor": 0.12,
    "migrate_per_run": 160
+  },
+  "currency": {
+   "grace_months": 6,
+   "age_slope": 1.3,
+   "max_penalty": 2.5,
+   "cites_credit": 1.2,
+   "fwci_at": 2.0,
+   "fwci_credit": 0.5,
+   "fresh_days": 45,
+   "fresh_bonus": 0.5,
+   "question_factor": 0.5
   },
   "linking": {
    "min_similarity": 0.3,

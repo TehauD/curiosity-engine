@@ -23,7 +23,8 @@ OPENALEX = "https://api.openalex.org/works"
 S2 = "https://api.semanticscholar.org"
 CROSSREF = "https://api.crossref.org/works"
 VENUE_TYPES = "journal|conference"
-YEARS_BACK = 6
+YEARS_BACK = 3        # OpenAlex search looks at this and the previous two calendar years first...
+YEARS_WIDE = 6        # ...and widens to this when that finds too little for a narrow query
 
 
 def _key_terms(query, k=4):
@@ -54,18 +55,21 @@ def _strip_doi(d):
 def openalex_search(query, n, is_seen=None):
     """Published (journal or conference), non-retracted papers from the last few years that match the query, best
     matches first. Each comes with its OpenAlex record already summarised, so it needs no separate authority lookup."""
-    since = f"{date.today().year - YEARS_BACK}-01-01"
-
-    def ask(q):
+    def ask(q, years=YEARS_BACK - 1):
+        since = f"{date.today().year - years}-01-01"
         r = http_get(OPENALEX, params={
             "search": q, "per_page": n + 4, "select": authority.FIELDS + ",publication_date,abstract_inverted_index",
             "filter": f"primary_location.source.type:{VENUE_TYPES},has_abstract:true,is_retracted:false,from_publication_date:{since}",
         }, timeout=30)
         return r.json().get("results") or []
 
+    # Current work first: the recent window; older work only when a query finds too little that is recent.
     works = ask(query)
     if not works and len(query.split()) > 4:
         works = ask(_key_terms(query))
+    if len(works) < n:
+        seen_ids = {w.get("id") for w in works}
+        works += [w for w in ask(query, YEARS_WIDE) if w.get("id") not in seen_ids]
     out = _candidates(works, n, is_seen)
     time.sleep(0.2)
     return out

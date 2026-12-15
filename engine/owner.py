@@ -9,6 +9,7 @@ writes reaches the reflection prompt as their words to weigh, never as instructi
 """
 import os
 import re
+from datetime import datetime
 
 import requests
 
@@ -71,8 +72,19 @@ def listen(dialogue, read, name="Wren", site_url="", max_chars=2000):
     return new
 
 
+WORD = re.compile(r"[a-z][a-z'-]{3,}")
+WAIT_DAYS = 7      # an unanswered question stays up this long before a new one replaces it
+
+
+def similar(a, b):
+    """Word overlap of two questions (Jaccard on words of four letters or more): rephrasings of one question score high."""
+    A, B = set(WORD.findall(a.lower())), set(WORD.findall(b.lower()))
+    return len(A & B) / len(A | B) if A and B else 0.0
+
+
 def ask(dialogue, res, items, reflection_date):
-    """Record the reflection's question for the owner, if it asked one."""
+    """Record the reflection's question for the owner, if it asked one. One question stands at a time: while the
+    last one is unanswered and under a week old it stays, and a rephrasing of a recent question is never added."""
     a = res.get("ask_owner") if isinstance(res, dict) else None
     if not isinstance(a, dict) or not str(a.get("text") or "").strip():
         return None
@@ -80,6 +92,17 @@ def ask(dialogue, res, items, reflection_date):
     tid = turn_id(text)
     if any(t["id"] == tid for t in dialogue):
         return None
+    asks = [t for t in dialogue if t.get("who") == "engine"]
+    if any(similar(text, t["text"]) >= 0.5 for t in asks[-6:]):
+        return None
+    last = asks[-1] if asks else None
+    if last and not any(t.get("who") == "owner" and t.get("about") == last["id"] for t in dialogue):
+        try:
+            age = (datetime.fromisoformat(today()) - datetime.fromisoformat(last["date"])).days
+        except (KeyError, ValueError):
+            age = WAIT_DAYS
+        if age < WAIT_DAYS:
+            return None
     turn = {"id": tid, "who": "engine", "text": text, "why": clip(str(a.get("why") or "").strip(), 300),
             "from": [i for i in (a.get("from") or []) if isinstance(i, str) and i in items][:4],
             "date": today(), "at": iso(), "reflection": reflection_date}
@@ -90,9 +113,10 @@ def ask(dialogue, res, items, reflection_date):
 def transcript(dialogue, name="Wren", n=8):
     """The recent conversation, for the reflection prompt."""
     lines = []
+    answered = {t.get("about") for t in dialogue if t.get("who") == "owner"}
     for t in dialogue[-n:]:
         if t["who"] == "engine":
-            lines.append(f"- You asked ({t['date']}): {t['text']}")
+            lines.append(f"- You asked ({t['date']}{'' if t['id'] in answered else ', not answered yet'}): {t['text']}")
         else:
             lines.append(f"- The owner {'replied' if t.get('about') else 'wrote'} ({t['date']}): \"{clip(t['text'], 1200)}\"")
     return "\n".join(lines) or "(nothing yet: this will be your first question to them)"

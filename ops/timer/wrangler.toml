@@ -1,0 +1,13 @@
+# Deploy from this folder with `npx wrangler deploy` (or paste worker.js into a new Worker in the dashboard and add the
+# two cron triggers below by hand). See README.md.
+name = "curiosity-engine-timer"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false   # no public URL: only the cron triggers run it
+
+[triggers]
+# UTC. Same slots as .github/workflows/engine.yml: full runs after arXiv's daily announcement, light runs in between.
+crons = ["41 1,13 * * *", "41 5,9,17,21 * * *"]
+
+[observability]
+enabled = true   # keep the timer's log lines (Workers → curiosity-engine-timer → Logs)

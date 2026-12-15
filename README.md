@@ -30,8 +30,8 @@ The research belongs to its authors. What the engine adds is a lens: which work 
 
 | | |
 |---|---|
-| ![People network](docs/images/people-network.webp) | ![Today](docs/images/today.webp) |
-| **People network** (`/people/network/`): 1,000+ researchers joined by co-authorship, linked work, closeness in meaning, shared ideas and shared institutions. Circles are detected automatically; bridges connect them. Follow anyone to be told about their new work. | **Today** (`/today/`): the day's digest in the engine's own voice, the day at a glance, where to start, and every new discovery. |
+| ![People and how they connect](docs/images/people-network.webp) | ![Today](docs/images/today.webp) |
+| **People** (`/people/`): the network opens the page: 1,000+ researchers joined by co-authorship, linked work, closeness in meaning, shared ideas and shared institutions. Circles are detected automatically; bridges connect them. Follow anyone to be told about their new work. | **Today** (`/today/`): the day's digest in the engine's own voice, the day at a glance, where to start, and every new discovery. |
 | ![Discovery dossier](docs/images/dossier.webp) | **Dossiers** (`/d/…`): one research note per discovery, with its publication standing (status, venue, citations), an appraisal of evidence and novelty, how later work cites it, key claims, its constellation of connections, semantic neighbours, provenance and citations in BibTeX and APA. |
 
 Also on the site:
@@ -59,7 +59,7 @@ plan → search → triage → understand → embed → connect → match questi
 |---|---|---|
 | Search | — | arXiv (half by relevance, half newest), OpenAlex, Semantic Scholar recommendations, Hacker News, Wikipedia and topic feeds, for each topic and each open question. Hacker News and Wikipedia are switched on per topic by a learned gate. Full runs also check on researchers behind valued work (researcher watch) |
 | Prefilter | `embed` | Every candidate is embedded once; near-duplicates are dropped before any model reads them |
-| Triage | `triage` | Scores candidates 0–10 for novelty × substance × relevance; the strongest model re-checks the shortlist near the bar |
+| Triage | `triage` | Scores candidates' content 0–10 for novelty × substance × relevance, then adjusts for how current the work is (age, citations in the last two years, field-weighted impact; see `engine/currency.py`); the strongest model re-checks the shortlist near the bar |
 | Understand | `understand` | Reads the full text where arXiv has an HTML version (results, limitations and methods first), otherwise the abstract, and writes the structured research note |
 | Connect | `embed` + `understand` | Vector similarity proposes neighbours; the model names the specific relation. Sharing a topic is not a link |
 | Judge | `understand` | Decides whether a discovery really bears on an open question, and whether it points toward yes, no, or is partial |
@@ -113,7 +113,8 @@ Report vulnerabilities privately: see [SECURITY.md](SECURITY.md).
    - Build output directory: `public`
    - Environment variable: `PYTHON_VERSION` = `3.12`
    - *Custom domains*: add your domain.
-5. **Recommended.** In the repository's Settings → Code security, turn on private vulnerability reporting, secret scanning with push protection, and Dependabot alerts.
+5. **Runs on time (optional, free).** GitHub drops many scheduled runs on busy hours. A small Cloudflare Worker in [`ops/timer`](ops/timer/README.md) starts every planned slot on time; GitHub's schedule stays as the backup. It needs one GitHub token limited to this repository's Actions.
+6. **Recommended.** In the repository's Settings → Code security, turn on private vulnerability reporting, secret scanning with push protection, and Dependabot alerts.
 
 Every engine run commits to `data/`, and Pages rebuilds the site.
 
