@@ -75,8 +75,10 @@ For a numbered pair, give a link only if one of these holds, with the NEW item a
 - extends: it builds directly on the other's result or method, or answers a question the other leaves open
 - applies: it uses the other's method or result as a tool in a new setting
 - supports: it independently corroborates the same specific claim with different evidence (not merely a similar aim)
-- analogy: the same mechanism or structure appears in a different field (not a shared topic or technique)
-Omit every other pair, including "both study X" or "both use Y".
+- analogy: the same mechanism or structure appears in a different field (not a shared topic, technique or word)
+Omit every other pair, including "both study X" or "both use Y". A shared term is not a shared idea: many words mean
+different things in different fields ("coherence" in optics is a property of light, in climate records it is regions
+changing together). Link only if what the term names is the same thing in both, and say what that thing is.
 Each note is one specific sentence, at most 25 words, about the NEW item: "This ...", naming what in the other it bears on.
 Return JSON only: {{"links": [{{"p": <pair number>, "relation": "...", "note": "..."}}]}}"""
 
@@ -159,8 +161,8 @@ Your earlier predictions that have been graded (claim | your confidence | outcom
 Your forecasting record so far (how often predictions at each stated confidence came true):
 {record}
 
-Rising fields: ideas from your reading whose share of all published papers (OpenAlex) is growing fastest (term | domain |
-papers last complete year | share growth that year | yearly growth in the three years before):
+Rising fields: ideas from your reading whose share of the papers in their own field (OpenAlex) is growing fastest (term |
+domain | field it is counted in | papers last complete year | share growth that year | yearly growth in the three years before):
 {rising}
 
 How your search queries have performed (topic | query | searches | value per search, 0-1):
@@ -182,7 +184,7 @@ Return JSON:
      "resolves_if": "exactly what a paper must report for this to count as true, decided now", "queries": ["2-3 searches of 2-4 words that would find it"],
      "confidence": 0.0-1.0, "days": 14-60}},
    {{"kind": "count", "claim": "the same in words", "term": "an established research term from the rising fields below (searched as an exact phrase)",
-     "change": "the predicted change in its share of all papers, e.g. 0.2 for at least +20%, -0.1 for at least -10%",
+     "change": "the predicted change in its share of its field's papers, e.g. 0.2 for at least +20%, -0.1 for at least -10%",
      "confidence": 0.0-1.0, "days": 30-180}}
  ],
  "ask_owner": {{"text": "one question for the site's owner", "why": "one sentence: what in your reading made you want to ask", "from": ["ids of the discoveries behind it"]}}
@@ -271,7 +273,9 @@ LEAP_SYS = VOICE + (
     " You look for connections nobody has published yet, in the tradition of Swanson's literature-based discovery: two"
     " literatures that never cite each other but share a mechanism, a structure or a measurement, so that something known"
     " in one could explain, predict or measure something in the other. You are strict: a vague analogy ('both involve"
-    " networks', 'both are complex systems') is not a connection. Most pairs you are shown have nothing worth proposing; say so."
+    " networks', 'both are complex systems') is not a connection, and neither is a shared word: the same term often names"
+    " different things in different fields ('coherence' of light in optics, of regions changing together in climate records)."
+    " Check that the mechanism is the same in both, not just its name. Most pairs you are shown have nothing worth proposing; say so."
 )
 
 LEAP_USER = """Pairs of discoveries from different domains that the engine found alike (p | domain A: title | summary | concepts ‖ domain B: ... | the engine's note, if any):
@@ -285,7 +289,7 @@ Return JSON:
   "bridge": "the shared mechanism or structure that links a to c, in one sentence",
   "hypothesis": "1-2 plain sentences: the connection between a and c that seems never to have been tested, and what it would mean",
   "test": "one sentence: the study or measurement that would test it",
-  "caveat": "one sentence: the strongest reason it may be wrong, trivial, or already known under another name",
+  "caveat": "one sentence: the strongest reason it may be wrong, trivial, a shared word rather than a shared mechanism, or already known under another name",
   "confidence": 0.0-1.0}}]}}
 "a" and "c" will be searched in the scholarly literature, each on its own and together: use real, widely used terms that
 hundreds of papers use, never a method applied to an object ("neural network for X") or a coined description. The pair

@@ -1573,7 +1573,9 @@ class Engine:
                 continue
             if str(p.get("kind", "")).lower() == "count" or p.get("term"):
                 try:
-                    extra = None if self.mock else FC.new_count_prediction(p, iso())
+                    t = (self.c.trends.get("terms") or {}).get(str(p.get("term") or "").strip().lower()) or {}
+                    f = {"name": t["field"], "id": t["field_id"]} if t.get("field_id") else None
+                    extra = None if self.mock else FC.new_count_prediction(p, iso(), f)
                 except Exception as e:
                     print(f"  count prediction skipped: {type(e).__name__}")
                     extra = None
@@ -1638,48 +1640,66 @@ class Engine:
             self.c.state["calibration"] = cal
 
     # ── rising fields ──────────────────────────────────────────
+    def field_of(self, it):
+        """The OpenAlex field a discovery belongs to (its main topic's field), else the commonest field among its domain's
+        discoveries. A phrase is counted only within it, so a word that means something else in another field (coherence
+        in optics and in climate records) is not counted as the same idea. {"name", "id"}, or None if unknown."""
+        names = FC.fields()
+        name = ((it or {}).get("authority") or {}).get("field")
+        if name not in names and (it or {}).get("topic"):
+            c = Counter((x.get("authority") or {}).get("field") for x in self.c.items.values() if x.get("topic") == it["topic"])
+            name = next((n for n, _ in c.most_common() if n in names), None)
+        return {"name": name, "id": names[name]} if name in names else None
+
     def rising(self):
-        """Yearly share of all papers (OpenAlex) for ideas from the corpus; no model calls. Full runs only."""
+        """Yearly share of a field's papers (OpenAlex) for ideas from the corpus; no model calls. Full runs only, except
+        that counts made before they were kept to one field are redone in any run, since the Horizon page shows them."""
         cfg = self.cfg.get("rising") or {}
-        if not cfg.get("enabled", True) or self.mode != "full" or self.mock:
+        if not cfg.get("enabled", True) or self.mock:
             return
         T = self.c.trends.setdefault("terms", {})
+        redo = [(c, self.c.items.get(t.get("item")) or {"topic": t.get("topic")}) for c, t in T.items()
+                if "field" not in t and (t.get("m") or {}).get("rising")]
+        if self.mode != "full" and not redo:
+            return
         stale = FC._d(iso(now() - timedelta(days=int(cfg.get("recheck_days", 60)))))
         favour = set((self.cfg.get("leaps") or {}).get("favour") or [])
         cands = []
         for it in sorted(self.c.items.values(), key=lambda it: it["added"], reverse=True)[:120]:
             for c in it.get("concepts") or []:
                 c = c.strip().lower()
-                if 3 < len(c) <= 50 and len(c.split()) <= 4 and (c not in T or T[c].get("checked", "") < stale):
+                if 3 < len(c) <= 50 and len(c.split()) <= 4 and (c not in T or T[c].get("checked", "") < stale or "field" not in T[c]):
                     cands.append((-(it["topic"] in favour), c, it))
         for l in self.c.leaps.get("leaps") or []:
-            for c in (l["a"], l["c"]):
+            for c, i in zip((l["a"], l["c"]), l["items"]):  # each term belongs to the discovery on its own side
                 if c.lower() not in T:
-                    cands.append((-1, c.lower(), self.c.items.get(l["items"][0]) or {}))
-        seen, todo = set(), []
+                    cands.append((-1, c.lower(), self.c.items.get(i) or {}))
+        seen, todo = {c for c, _ in redo}, list(redo)
         for _, c, it in sorted(cands, key=lambda x: x[0]):
-            if c not in seen:
+            if c not in seen and len(todo) < len(redo) + (int(cfg.get("terms_per_run", 6)) if self.mode == "full" else 0):
                 seen.add(c)
                 todo.append((c, it))
         end = FC.last_complete_year()
-        totals = FC.total_series()
         n = 0
-        for c, it in todo[: int(cfg.get("terms_per_run", 6))]:
-            s = FC.year_series(c)
-            m = FC.momentum(s, totals, end, int(cfg.get("min_papers", 20)))
-            T[c] = {"term": c, "topic": it.get("topic"), "item": it.get("id"), "series": {y: s[y] for y in sorted(s) if int(y) >= end - 9},
-                    "checked": today(), "m": m}
+        for c, it in todo:
+            f = self.field_of(it)
+            fid = f["id"] if f else None
+            s = FC.year_series(c, fid)
+            m = FC.momentum(s, FC.total_series(fid), end, int(cfg.get("min_papers", 20)))
+            T[c] = {"term": c, "topic": it.get("topic"), "item": it.get("id"), "field": f["name"] if f else None, "field_id": fid,
+                    "series": {y: s[y] for y in sorted(s) if int(y) >= end - 9}, "checked": today(), "m": m}
             n += 1
         rising = sorted((t for t in T.values() if (t.get("m") or {}).get("rising")), key=lambda t: -t["m"]["score"])
         self.c.trends["updated"] = today()
         self.stats["rising_checked"] = n
-        print(f"rising: checked {n} terms in OpenAlex; {len(rising)} rising of {len(T)} tracked"
-              + (f" (top: {rising[0]['term']} {rising[0]['m']['g1'] - 1:+.0%})" if rising else ""))
+        print(f"rising: checked {n} terms in OpenAlex{f' ({len(redo)} re-counted within their field)' if redo else ''}; "
+              f"{len(rising)} rising of {len(T)} tracked" + (f" (top: {rising[0]['term']} {rising[0]['m']['g1'] - 1:+.0%})" if rising else ""))
 
     def rising_text(self, n=8):
         T = (self.c.trends.get("terms") or {}).values()
         top = sorted((t for t in T if (t.get("m") or {}).get("rising")), key=lambda t: -t["m"]["score"])[:n]
-        return "\n".join(f"- {t['term']} | {t.get('topic')} | {t['m']['papers']} | {t['m']['g1'] - 1:+.0%} | {t['m']['g3'] - 1:+.0%}/yr" for t in top) or "(none tracked yet)"
+        return "\n".join(f"- {t['term']} | {t.get('topic')} | {t.get('field') or 'all fields'} | {t['m']['papers']} | {t['m']['g1'] - 1:+.0%} | "
+                         f"{t['m']['g3'] - 1:+.0%}/yr" for t in top) or "(none tracked yet)"
 
     # ── the loop ───────────────────────────────────────────────
     def authority(self):

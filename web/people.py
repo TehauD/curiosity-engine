@@ -534,7 +534,7 @@ class People:
         li = "".join(f'<li><a class="t" href="/horizon/#rise-{r["key"]}">{E(r["term"])}</a> <span class="muted small">{r["m"]["g1"] - 1:+.0%} in {r["m"]["year"]}</span>'
                      f'<div class="small">' + ", ".join(f'<a href="{p["url"]}">{E(p["name"])}</a>' for p in r["who"][:6]) + "</div></li>" for r in R[:8])
         return ('<section class="block"><h2>Behind rising fields</h2><p class="note">People whose work here touches a field that <a href="/horizon/">Horizon</a> '
-                f'sees growing fastest as a share of everything published.</p><ul class="plain newppl">{li}</ul></section>')
+                f'sees growing fastest within their own field.</p><ul class="plain newppl">{li}</ul></section>')
 
     def on_map(self, p):
         """Whether any of their discoveries is drawn on the map with them named on it (the map names lead, senior and corresponding authors of large teams)."""

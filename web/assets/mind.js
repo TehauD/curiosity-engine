@@ -1050,7 +1050,7 @@
         // The people behind it and any rising field it belongs to: each opens its own set on the map.
         const pp = (n.pp || []).filter(k => D.who?.[k]);
         if (pp.length) h += `<div class="kicker">People</div><div class="tags">${pp.map(k => `<button class="tag" data-id="au:${esc(k)}" title="Their discoveries on the map">${esc(D.who[k][0])}${D.who[k][1].length > 1 ? `<b>${D.who[k][1].length}</b>` : ""}</button>`).join(" ")}${n.np > pp.length ? ` <span class="muted small">and ${n.np - pp.length} more</span>` : ""}</div>`;
-        if ((n.hz || []).length) h += `<div class="kicker">On the horizon</div><div class="tags">${n.hz.map(k => D.rising[k]).filter(Boolean).map(r => `<button class="tag" data-id="rise:${esc(r.key)}" title="A rising field: its share of all published research grew ${pctOf(r.g1)} in ${r.year}">↗ ${esc(r.term)} <b>${pctOf(r.g1)}</b></button>`).join(" ")}</div>`;
+        if ((n.hz || []).length) h += `<div class="kicker">On the horizon</div><div class="tags">${n.hz.map(k => D.rising[k]).filter(Boolean).map(r => `<button class="tag" data-id="rise:${esc(r.key)}" title="A rising field: its share of ${esc(r.field === "all" ? "all published research" : r.field + " papers")} grew ${pctOf(r.g1)} in ${r.year}">↗ ${esc(r.term)} <b>${pctOf(r.g1)}</b></button>`).join(" ")}</div>`;
         // Where discoveries crowd together, list the others under the pointer so each one can still be reached.
         h += alsoHere;
         if (rels.length) h += `<div class="kicker">Synapses</div><ul class="syn">${rels.map(a => `<li style="--r:var(--r-${D.relations[a.l.r]?.fam || "context"})"><span class="rel mono">${esc(relLabel(a.l.r))}</span>${nodeBtn(a.id)}${a.l.n ? `<div class="note">${esc(a.l.n)}</div>` : ""}</li>`).join("")}</ul>`;
@@ -1177,7 +1177,7 @@
       const its0 = items.filter(m => (m.hz || []).includes(i));
       const ppl = {}; for (const m of its0) for (const o of m.pp || []) if (D.who[o]) ppl[o] = (ppl[o] || 0) + 1;
       selectSet("rise:" + key, its0, its => `<div class="kicker">Rising field · Horizon</div><h2>${esc(r.term)}</h2>
-          <div class="meta mono"><span>share of all papers ${pctOf(r.g1)} in ${r.year}</span><span>${(+r.papers).toLocaleString()} papers</span><span>${its0.length} here</span></div>
+          <div class="meta mono"><span>share of ${esc(r.field || "all")} papers ${pctOf(r.g1)} in ${r.year}</span><span>${(+r.papers).toLocaleString()} papers</span><span>${its0.length} here</span></div>
           <p class="muted">Its share of everything published is growing fast. These are the discoveries here that mention it or read closest to where it was found.</p>
           ${stepBtns(its)}${listOf(its)}
           ${Object.keys(ppl).length ? `<div class="kicker">People behind it</div><div class="tags">${Object.entries(ppl).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([o]) => `<button class="tag" data-id="au:${esc(o)}">${esc(D.who[o][0])}</button>`).join(" ")}</div>` : ""}
@@ -1188,7 +1188,7 @@
       if (kind === "rising") {
         const R = D.rising || [], its0 = items.filter(m => (m.hz || []).length);
         return selectSet("set:rising", its0, its => `<div class="kicker">Horizon</div><h2>${R.length} rising field${R.length === 1 ? "" : "s"}</h2>
-            <p class="muted">Fields whose share of all published research grew fastest last year, found in this reading. Choose one to see what here belongs to it.</p>
+            <p class="muted">Ideas from this reading whose share of their own field's papers grew fastest last year. Choose one to see what here belongs to it.</p>
             ${R.map(r => `<button class="nb" data-id="rise:${esc(r.key)}"><i class="glyph">↗</i><span>${esc(r.term)}</span><em class="mono sim">${pctOf(r.g1)}</em></button>`).join("")}
             ${stepBtns(its)}<p class="setacts"><a class="btn ghost sm" href="/horizon/">Horizon →</a></p>`, { label: "rising fields" });
       }
@@ -1611,8 +1611,8 @@
     const hubsPane = (D.hubs || []).map(x => `<button class="theme-row hub-row" data-id="${esc(x.id)}"><i class="dot" style="--c:var(--t${(x.g || 0) % 11})"></i><span><b>${esc(x.t)}</b><small>${HK[x.kind] || x.kind} · ${x.n} discoveries${x.recent ? ` · ${x.recent} lately` : ""} · ${HS[x.state] || ""}</small></span></button>`).join("")
       + `<p class="muted small">Hubs are ideas, circles of researchers and people that keep gathering discoveries. On the time spiral each rises beside the strands and thickens as discoveries join it; press Replay to watch them form.</p>`;
 
-    const horizonPane = (D.rising || []).map(r => `<button class="theme-row" data-id="rise:${esc(r.key)}"><i class="glyph" aria-hidden="true">↗</i><span><b>${esc(r.term)}</b><small>${pctOf(r.g1)} as a share of all papers in ${r.year} · ${(D.nodes.filter(n => (n.hz || []).includes(D.rising.indexOf(r)))).length} here</small></span></button>`).join("")
-      + `<p class="muted small">Fields growing fastest across all published research, found in ${esc(name || "the engine")}'s reading. Choose one to see the discoveries and people behind it. <a href="/horizon/">Horizon →</a></p>`;
+    const horizonPane = (D.rising || []).map(r => `<button class="theme-row" data-id="rise:${esc(r.key)}"><i class="glyph" aria-hidden="true">↗</i><span><b>${esc(r.term)}</b><small>${pctOf(r.g1)} as a share of ${esc(r.field || "all")} papers in ${r.year} · ${(D.nodes.filter(n => (n.hz || []).includes(D.rising.indexOf(r)))).length} here</small></span></button>`).join("")
+      + `<p class="muted small">Ideas from ${esc(name || "the engine")}'s reading growing fastest within their own field. Choose one to see the discoveries and people behind it. <a href="/horizon/">Horizon →</a></p>`;
 
     let h = "";
     if (t) {

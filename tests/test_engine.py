@@ -230,6 +230,43 @@ def test_triage_model_timeout_skips_the_chunk_instead_of_stopping_the_run(monkey
                                             stats=Counter(), salvage_scores=None), chunk, {"name": "T", "description": "d"}, "")
 
 
+def test_rising_ideas_are_counted_within_their_own_field(monkeypatch):
+    from engine import forecast as FC
+    calls = []
+    monkeypatch.setattr(FC, "fields", lambda: {"Earth and Planetary Sciences": "19", "Physics and Astronomy": "31"})
+    monkeypatch.setattr(FC, "year_series", lambda term, fid=None: calls.append((term, fid)) or {str(y): 100 + 10 * y % 7 for y in range(2016, 2026)})
+    monkeypatch.setattr(FC, "total_series", lambda fid=None: {str(y): 10_000 for y in range(2016, 2026)})
+    monkeypatch.setattr(FC, "last_complete_year", lambda d=None: 2025)
+    earth = {"Earth and Planetary Sciences"}
+    items = {"a": {"id": "a", "topic": "earth", "added": "2026-12-01", "concepts": ["regional asynchrony"], "authority": {"field": "Earth and Planetary Sciences"}},
+             "b": {"id": "b", "topic": "earth", "added": "2026-11-01", "concepts": []}}   # no OpenAlex field of its own
+    old = {"term": "spatial coherence", "topic": "earth", "item": "a", "m": {"rising": True, "score": 1.0, "g1": 1.67, "g3": 1.06}}
+    eng = SimpleNamespace(cfg={"rising": {"terms_per_run": 1, "min_papers": 1}, "leaps": {}}, mode="light", mock=False, stats=Counter(),
+                          c=SimpleNamespace(trends={"terms": {"spatial coherence": dict(old), "quiet": {"term": "quiet", "m": {"rising": False}}}},
+                                            items=items, leaps={}))
+    eng.field_of = lambda it: Engine.field_of(eng, it)
+    Engine.rising(eng)                       # a light run only re-counts what the Horizon page shows from before fields
+    assert calls == [("spatial coherence", "19")]
+    T = eng.c.trends["terms"]
+    assert T["spatial coherence"]["field"] in earth and T["spatial coherence"]["field_id"] == "19"
+    eng.mode = "full"
+    Engine.rising(eng)                       # a full run adds new ideas, each within its discovery's field
+    assert calls[1:] == [("regional asynchrony", "19")]
+    assert Engine.field_of(eng, items["b"])["name"] in earth   # no field of its own: its domain's commonest field
+    assert "field" not in T["quiet"]
+    seen = []
+    monkeypatch.setattr(FC, "http_get", lambda url, params=None, timeout=None: seen.append(params) or SimpleNamespace(json=lambda: {"meta": {"count": 3}}))
+    FC.count_window("spatial coherence", "2026-01-01", "2026-03-01", "19")
+    assert seen[0]["filter"].endswith(",primary_topic.field.id:19") and FC.total_window("2026-01-01", "2026-03-01", "19") == 3
+    sys.path.insert(0, os.path.join(ROOT, "web"))
+    import build                              # the Horizon list names only discoveries from the same field as the idea
+    site = SimpleNamespace(trends={"terms": {"spatial coherence": {**old, "field": "Earth and Planetary Sciences", "item": "a"}}}, items={
+        "a": items["a"], "o": {"id": "o", "title": "Spatial coherence of a laser beam", "authority": {"field": "Physics and Astronomy"}},
+        "c": {"id": "c", "title": "Spatial coherence of Holocene droughts", "authority": {"field": "Earth and Planetary Sciences"}}}, A={})
+    site.by_date = list(site.items.values())
+    assert build.Site.rising(site)[0]["ids"] == ["a", "c"]
+
+
 def test_arxiv_archives_without_a_subject_are_feeds():
     from engine.sources import arxiv_feed_categories as cats
     assert cats("arxiv:quant-ph") == ["quant-ph"] and cats("arxiv:math-ph") == ["math-ph"]

@@ -87,23 +87,30 @@ def _quote(t):
     return '"' + re.sub(r'["()]', " ", t).strip() + '"'
 
 
-def count_window(term, start, end):
+def _in_field(field_id):
+    """OpenAlex filter for papers whose main topic is in one field (its 26 fields: Physics and Astronomy, Earth and
+    Planetary Sciences, ...). A phrase is counted only where it means what it meant in the paper it came from:
+    "spatial coherence" is mostly optics and signal processing, and only a tenth of its papers are in the Earth sciences."""
+    return f",primary_topic.field.id:{field_id}" if field_id else ""
+
+
+def count_window(term, start, end, field_id=None):
     r = http_get(OA, params={"search": _quote(term), "per_page": 1, "select": "id",
-                             "filter": f"from_publication_date:{_d(start)},to_publication_date:{_d(end)}"}, timeout=30)
+                             "filter": f"from_publication_date:{_d(start)},to_publication_date:{_d(end)}{_in_field(field_id)}"}, timeout=30)
     return int((r.json().get("meta") or {}).get("count") or 0)
 
 
-def total_window(start, end):
-    k = (_d(start), _d(end))
+def total_window(start, end, field_id=None):
+    k = (_d(start), _d(end), field_id)
     if k not in _totals:
-        r = http_get(OA, params={"per_page": 1, "select": "id", "filter": f"from_publication_date:{k[0]},to_publication_date:{k[1]}"}, timeout=30)
+        r = http_get(OA, params={"per_page": 1, "select": "id", "filter": f"from_publication_date:{k[0]},to_publication_date:{k[1]}{_in_field(field_id)}"}, timeout=30)
         _totals[k] = int((r.json().get("meta") or {}).get("count") or 0)
     return _totals[k]
 
 
-def new_count_prediction(p, made):
+def new_count_prediction(p, made, field=None):
     """Fill in a count prediction's windows and measure its baseline now. Returns None if the term is too rare to
-    forecast (fewer than 10 papers in the baseline window)."""
+    forecast (fewer than 10 papers in the baseline window). `field` ({"name", "id"}) keeps the count to one field."""
     term = str(p.get("term") or "").strip()
     if not (2 < len(term) <= 60):
         return None
@@ -116,10 +123,12 @@ def new_count_prediction(p, made):
     b_end = m - timedelta(days=LAG_DAYS)
     b_start = b_end - timedelta(days=days - 1)
     t_start, t_end = m, m + timedelta(days=days - 1)
-    n, tot = count_window(term, b_start, b_end), total_window(b_start, b_end)
+    fid = (field or {}).get("id")
+    n, tot = count_window(term, b_start, b_end, fid), total_window(b_start, b_end, fid)
     if n < 10 or not tot:
         return None
     return {"kind": "count", "term": term, "change": round(change, 3), "window_days": days,
+            **({"field": field["name"], "field_id": fid} if fid else {}),
             "baseline": {"start": b_start.isoformat(), "end": b_end.isoformat(), "n": n, "total": tot},
             "target": {"start": t_start.isoformat(), "end": t_end.isoformat()},
             "due": datetime.combine(t_end + timedelta(days=LAG_DAYS), datetime.min.time(), tzinfo=timezone.utc).isoformat()}
@@ -127,7 +136,8 @@ def new_count_prediction(p, made):
 
 def grade_count(p):
     t = p["target"]
-    n, tot = count_window(p["term"], t["start"], t["end"]), total_window(t["start"], t["end"])
+    fid = p.get("field_id")
+    n, tot = count_window(p["term"], t["start"], t["end"], fid), total_window(t["start"], t["end"], fid)
     b = p["baseline"]
     if not tot or not b["total"]:
         return "unclear", None, "OpenAlex returned no totals for the window."
@@ -136,7 +146,8 @@ def grade_count(p):
     hit = got >= p["change"] if p["change"] >= 0 else got <= p["change"]
     t["n"], t["total"] = n, tot
     return ("hit" if hit else "miss"), round(got, 3), (
-        f"{p['term']}: {n:,} papers in {t['start']} to {t['end']} vs {b['n']:,} in the baseline window; as a share of all papers that is "
+        f"{p['term']}: {n:,} papers in {t['start']} to {t['end']} vs {b['n']:,} in the baseline window; as a share of all "
+        f"{p['field'] + ' ' if fid and p.get('field') else ''}papers that is "
         f"{got:+.0%} (predicted {p['change']:+.0%} or {'more' if p['change'] >= 0 else 'lower'}).")
 
 
@@ -191,16 +202,29 @@ def record(preds):
 
 
 # ── rising fields (5) ───────────────────────────────────────
-def year_series(term):
-    r = http_get(OA, params={"search": _quote(term), "group_by": "publication_year", "per_page": 200}, timeout=30)
+def _by_year(params):
+    r = http_get(OA, params={**params, "group_by": "publication_year", "per_page": 200}, timeout=30)
     return {str(g["key"]): int(g["count"]) for g in r.json().get("group_by") or [] if str(g.get("key", "")).isdigit()}
 
 
-def total_series():
-    if "years" not in _totals:
-        r = http_get(OA, params={"group_by": "publication_year", "per_page": 200}, timeout=30)
-        _totals["years"] = {str(g["key"]): int(g["count"]) for g in r.json().get("group_by") or [] if str(g.get("key", "")).isdigit()}
-    return _totals["years"]
+def year_series(term, field_id=None):
+    return _by_year({"search": _quote(term), **({"filter": _in_field(field_id)[1:]} if field_id else {})})
+
+
+def total_series(field_id=None):
+    """All papers per year, or all papers in one field: a field's share is measured against its own growth."""
+    k = ("years", field_id)
+    if k not in _totals:
+        _totals[k] = _by_year({"filter": _in_field(field_id)[1:]} if field_id else {})
+    return _totals[k]
+
+
+def fields():
+    """OpenAlex's 26 fields, {display name: id}. One request a run."""
+    if "fields" not in _totals:
+        r = http_get("https://api.openalex.org/fields", params={"per_page": 50, "select": "id,display_name"}, timeout=30)
+        _totals["fields"] = {f["display_name"]: f["id"].rsplit("/", 1)[-1] for f in r.json().get("results") or [] if f.get("id")}
+    return _totals["fields"]
 
 
 def last_complete_year(d=None):
