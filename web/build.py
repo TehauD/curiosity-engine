@@ -45,9 +45,9 @@ STRENGTH_HELP = {
     "anecdotal": "Opinion, demonstration or single observation without systematic evidence.",
 }
 # Most used first: the map (what is arriving), the people behind it and the horizon (where it is heading).
-NAV_MORE = {"/conversation/", "/ingenuity/", "/uncharted/", "/topics/", "/analysis/", "/reflections/", "/trail/", "/observatory/", "/simulate/", "/methods/"}   # under "More" on wide screens
-NAV = [("/", "Map"), ("/people/", "People"), ("/horizon/", "Horizon"), ("/world/", "World"), ("/today/", "Today"), ("/thesis/", "Thesis"), ("/library/", "Library"), ("/questions/", "Questions"),
-       ("/conversation/", "Conversation"), ("/ingenuity/", "Ingenuity"), ("/uncharted/", "Uncharted"), ("/topics/", "Topics"), ("/analysis/", "Analysis"),
+NAV_MORE = {"/world/", "/conversation/", "/ingenuity/", "/uncharted/", "/topics/", "/analysis/", "/reflections/", "/trail/", "/observatory/", "/simulate/", "/methods/"}   # under "More" on wide screens
+NAV = [("/", "Map"), ("/people/", "People"), ("/horizon/", "Horizon"), ("/today/", "Today"), ("/thesis/", "Thesis"), ("/library/", "Library"), ("/questions/", "Questions"),
+       ("/world/", "World"), ("/conversation/", "Conversation"), ("/ingenuity/", "Ingenuity"), ("/uncharted/", "Uncharted"), ("/topics/", "Topics"), ("/analysis/", "Analysis"),
        ("/reflections/", "Reflections"), ("/trail/", "Your trail"), ("/observatory/", "Observatory"), ("/simulate/", "Simulate"), ("/methods/", "Methods")]
 ICONS = {
     "search": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
@@ -825,7 +825,8 @@ class Site:
                           "tp": it["topic"], "d": it["date"], "deg": deg, "s": clip(it["summary"], 320), "w": clip(it.get("why_it_matters", ""), 220),
                           "src": it["source"], "u": self.url(it), "ev": (it.get("evidence") or {}).get("strength"), "pp": [PP.P[k]["slug"] for k in PP.anchors(it["id"])[:3] if k in PP.P],
                           "np": len(PP.by_item.get(it["id"]) or []), **({"hz": hz[it["id"]]} if it["id"] in hz else {}),
-                          **({"a": self.atlas_pos[it["id"]]} if it["id"] in self.atlas_pos else {})})
+                          **({"a": self.atlas_pos[it["id"]]} if it["id"] in self.atlas_pos else {}),
+                          **({"geo": g} if (g := self.world.node_geo(it["id"])) else {})})
             for l in it.get("links", []):
                 if not l.get("back") and l["id"] in keep:
                     links.append({"source": l["id"], "target": it["id"], "r": l["relation"], "w": l.get("score", 0.5), "n": l.get("note", "")})
@@ -881,7 +882,7 @@ class Site:
             "themes": themes, "insights": self.insights(keep), "persona": self.persona_state(), "thesis": thesis, "hubs": self.hubs(keep),
             "topics": [{"id": t["id"], "name": t["name"], "u": f"/topics/{t['id']}/"} for t in self.topics],
             "relations": {k: {"label": v[0], "fam": v[1], "dash": v[2], "meaning": v[3]} for k, v in RELATIONS.items()},
-            "nodes": nodes, "links": links, "stats": self.counts(),
+            "nodes": nodes, "links": links, "stats": self.counts(), "earth": {"w": self.world.w["w"], "h": self.world.w["h"]},
             "today": {"date": today["date"], "headline": today.get("headline", ""), "narrative": today.get("narrative", ""),
                       "items": [i for i in today["items"] if i in keep][::-1]} if today else None,
             "chasing": [q["id"] for q in self.questions if q["status"] == "open"][:6],
@@ -1321,10 +1322,9 @@ class Site:
         return f'<button data-id="set:rising" disabled title="Ideas growing fastest within their field of research, and what here belongs to them"><b>{n}</b> rising field{"s" if n != 1 else ""}</button>' if n else ""
 
     def lenses(self, here):
-        """The ways into the corpus, shown together on each, so that one leads to the others."""
-        L = [("/", "Map", "what is arriving"), ("/people/", "People", "who is behind it"), ("/horizon/", "Horizon", "where it is heading"),
-             ("/world/", "World", "where it happens")]
-        return ('<nav class="lenses" aria-label="Ways in">' + "".join(
+        """The three ways into the corpus, shown together on each, so that one leads to the others."""
+        L = [("/", "Map", "what is arriving"), ("/people/", "People", "who is behind it"), ("/horizon/", "Horizon", "where it is heading")]
+        return ('<nav class="lenses" aria-label="Three ways in">' + "".join(
             (f'<span class="on" aria-current="page"><b>{n}</b> {d}</span>' if h == here else f'<a href="{h}"><b>{n}</b> {d}</a>') for h, n, d in L) + "</nav>")
 
     def rising(self):
@@ -1485,6 +1485,7 @@ class Site:
 
     def mind(self):
         self.write("mind.json", jdump(self.mind_data()))
+        self.write("earth.json", jdump(self.world.earth()))
         s = self.counts()
         body = f"""
 {self.map_text(s)}
@@ -1512,6 +1513,7 @@ class Site:
       <button data-form="sphere" title="Hologram sphere (4)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="8.5" ry="3"/><circle cx="12" cy="12" r="1.6"/></svg><span>Sphere</span></button>
       <button data-form="field" title="Field of meaning (5)"><svg viewBox="0 0 24 24"><path d="M3 17l5-3 4 2 5-4 4 2M3 12l5-3 4 2 5-4 4 2"/></svg><span>Meaning</span></button>
       <button data-form="argument" title="The working thesis as an argument (6)"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2"/><path d="M12 6.5v3M12 9.5 5 14M12 9.5l7 4.5M12 9.5V14"/><circle cx="5" cy="15.5" r="1.6"/><circle cx="12" cy="15.5" r="1.6"/><circle cx="19" cy="15.5" r="1.6"/><path d="M3 20.5l2-3.4M7 20.5l-2-3.4M12 17.1v3.4M17 20.5l2-3.4"/></svg><span>Argument</span></button>
+      <button data-form="earth" title="On Earth (7)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-3 3.2-3 13.8 0 17M12 3.5c3 3.2 3 13.8 0 17"/></svg><span>Earth</span></button>
     </div>
     <p class="formnote" id="formNote" aria-live="polite"></p>
     <label>Colour <select id="colorBy"><option value="topic">topic</option><option value="theme">theme</option><option value="age">age</option><option value="value">value</option><option value="nov">novelty</option><option value="ev">evidence</option></select></label>
@@ -1543,7 +1545,7 @@ class Site:
                 f'<p>{s["nodes"]:,} discoveries, {s["links"]:,} connections between them, {s["concepts"]} shared concepts and {s["open"]} open questions. '
                 f'The 3D map shows them over time; everything in it is also here as text.</p>'
                 f'<ul class="plain"><li><a href="/today/">Today\'s discoveries and digest</a></li><li><a href="/library/">The whole library, as a table</a></li>'
-                f'<li><a href="/questions/">Questions under investigation</a></li><li><a href="/people/network/">How the researchers connect</a></li><li><a href="/topics/">Topics and how they relate</a></li></ul>'
+                f'<li><a href="/questions/">Questions under investigation</a></li><li><a href="/people/network/">How the researchers connect</a></li><li><a href="/world/">Where the research was done and what places it studied</a></li><li><a href="/topics/">Topics and how they relate</a></li></ul>'
                 f'<h2>Latest discoveries</h2><ol class="plain">{latest}</ol>'
                 + (f'<h2>Open questions</h2><ul class="plain">{qs}</ul>' if qs else "")
                 + '<p><a href="#find">Go to the map\'s search</a> · <a href="#main">Back to the top</a></p></section>')
@@ -3160,7 +3162,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <li><b>Open access</b> status and a link to a free copy, <b>institutions</b> of the authors, and OpenAlex's <b>field, subfield and topic</b>.</li></ul>
 <p>Records are refreshed every 21 days; papers too new to be indexed are retried every 3 days for up to 120 days. Discoveries from Wikipedia or general web links have no record. These are signals of standing, not of truth: a highly cited paper can be wrong, and a new preprint can be right.</p></section>
 <section id="world"><h2>Places</h2>
-<p>The <a href="/world/">World</a> page shows two kinds of place. <b>Where the work was done</b> is each paper's author affiliations as OpenAlex records them, with the institutions' locations from OpenAlex: where the authors worked, which need not be where the work happened. <b>Where it was about</b> is up to four places the reading model names from the text (a site, lake, region, sea or country studied, sampled or excavated; none for lab, theory or computation), each as "place, country" with its rough coordinates. Discoveries read before places were asked for are asked in batches of ten from their notes.</p>
+<p>The map's <a href="/?form=earth">Earth form</a> puts each discovery at the place it studied, or, if it names none, where its first author worked, with height for when it arrived; the <a href="/world/">World</a> page counts both kinds of place by country and region. <b>Where the work was done</b> is each paper's author affiliations as OpenAlex records them, with the institutions' locations from OpenAlex: where the authors worked, which need not be where the work happened. <b>Where it was about</b> is up to four places the reading model names from the text (a site, lake, region, sea or country studied, sampled or excavated; none for lab, theory or computation), each as "place, country" with its rough coordinates. Discoveries read before places were asked for are asked in batches of ten from their notes.</p>
 <p>Each named place is looked up on English Wikipedia: first as an article title, then the part before its first comma, then as a search. Disambiguation pages and articles without coordinates on Earth are skipped. A found point must fall inside the country the name gives, or within about 60 km of its outline (the 1:110m outlines are coarse), otherwise it is taken to be a different place of the same name and not used. When nothing is found, the model's own coordinates are used if they fall in the named country, and failing that the place is drawn at its country, as a ring. Places not found are tried again after 45 days.</p>
 <p>Country shapes are Natural Earth's 1:110m admin-0 countries (public domain), with countries too small for that scale kept as points from the 1:50m set, drawn in the Equal Earth projection so areas stay true. Borders follow Natural Earth and imply no view on disputed territory.</p></section>
 <section id="caveats"><h2>Limitations</h2><ul class="plain">

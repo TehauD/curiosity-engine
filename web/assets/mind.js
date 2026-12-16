@@ -87,7 +87,7 @@
       form: (saved.fv === 2 && saved.form) || "spiral", size: saved.size || "deg", edges: saved.edges || "all", ecol: saved.ecol || "rel",
       flow: saved.flow ?? true, surf: saved.surf ?? true };
     const urlForm = new URLSearchParams(location.search).get("form");
-    if (["constellation", "torus", "sphere", "spiral", "field", "argument"].includes(urlForm)) state.form = urlForm;
+    if (["constellation", "torus", "sphere", "spiral", "field", "argument", "earth"].includes(urlForm)) state.form = urlForm;
     const saveLens = () => { try { localStorage.setItem("ce:mapLens", JSON.stringify({ color: state.color, arrange: state.arrange, t: state.layers.t, k: state.layers.k, h: state.layers.h,
       fv: 2, form: state.form, size: state.size, edges: state.edges, ecol: state.ecol, flow: state.flow, surf: state.surf })); } catch {} };
 
@@ -309,7 +309,7 @@
       for (const n of items) { if (!nodeVisible(n) || n.x === undefined) continue; const a = acc[n.g]; if (!a) continue; a[0] += n.x; a[1] += n.y; a[2] += n.z; a[3]++; a[4] = Math.max(a[4], n.y); }
       acc.forEach((a, i) => {
         const s = tLabels[i], fixed = formLabel(i);
-        s.visible = a[3] > 0 && !state.sel && P().labels !== "none" && (state.arrange !== "theme" || state.form !== "constellation") && (state.form !== "field");
+        s.visible = a[3] > 0 && !state.sel && P().labels !== "none" && (state.arrange !== "theme" || state.form !== "constellation") && state.form !== "field" && state.form !== "earth";
         if (fixed) s.position.set(fixed.x, fixed.y, fixed.z); else if (a[3]) s.position.set(a[0] / a[3], a[4] + 16, a[2] / a[3]);
         const h = state.form === "spiral" && LP.H ? Math.max(6, LP.H / 64) : 6; if (s.textHeight !== h) s.textHeight = h;
       });
@@ -318,7 +318,7 @@
 
     // ── camera: slow orbit until the visitor takes the wheel ──
     const controls = G.controls();
-    const orbitOn = () => !reduce && !!P().orbit;
+    const orbitOn = () => !reduce && !!P().orbit && state.form !== "earth";   // a map keeps north up
     controls.autoRotate = orbitOn(); controls.autoRotateSpeed = 0.35;
     let idle;
     const pauseOrbit = () => { controls.autoRotate = false; clearTimeout(idle); if (orbitOn()) idle = setTimeout(() => !state.sel && (controls.autoRotate = orbitOn()), 30000); };
@@ -358,6 +358,7 @@
       spiral: "Time rises from the first discovery at the bottom to the latest at the top; each domain winds up its own strand, and each ring is a day, labelled with how many arrived. The bright disc is the moment you are looking at: drag the timeline or press Replay to watch the map grow. Long links reach back in time; questions ride the axis at the moment they were asked. Outside the strands, emerging hubs rise: ideas, circles and people that keep gathering discoveries, thickening as each one joins.",
       argument: "The working thesis at the top, the pillars it rests on around it, and the discoveries that bear on each pillar: support fans out beyond it (blue), qualifications hang below (grey), challenges press inward (orange). Pulses run from the evidence into the claim. Discoveries not yet tied to the thesis wait, dimmed, on the disc below.",
       field: "Placed by meaning alone: discoveries that read alike sit together, whatever their domain (a 2D map of the text embeddings). Height is when each arrived. Concepts and questions float above what they connect.",
+      earth: "Placed on Earth: each discovery at the place it studied (a lake, a desert, a sea, a dig) or, if it names none, where its first author worked. Height is when it arrived, so work on one place stacks into a column, and links arc between the places they join. Discoveries with no place yet wait in the row south of the map. Questions and bridge concepts are hidden here (their lines reach everywhere); the key brings them back. Counts by country and region are on the World page.",
     };
     const h01 = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return ((h >>> 0) % 100003) / 100003; };
     const circMean = as => { let x = 0, y = 0; for (const a of as) { x += Math.cos(a); y += Math.sin(a); } return Math.atan2(y, x); };
@@ -476,6 +477,33 @@
       },
     };
 
+    // Where on Earth: the place a discovery studied, or else where its first located author worked, in the World
+    // page's projection (Equal Earth, so no region looks bigger than it is); north is away from the viewer.
+    LAYOUT.earth = () => {
+      const MW = D.earth?.w || 1000, MH = D.earth?.h || 486.7, W = 240 + Math.sqrt(items.length) * 12, k = (2 * W) / MW, H = 90 + Math.sqrt(items.length) * 6, P = new Map();
+      LP = { W, H, k, MW, MH };
+      const off = items.filter(n => !n.geo).sort((a, b) => a.g - b.g || a.rank - b.rank), offAt = new Map(off.map((n, i) => [n.id, i]));
+      for (const n of items) {
+        const y = -H / 2 + tfrac(n) * H;
+        if (n.geo) {   // a little scatter, so work from one institution reads as a cluster, not one dot
+          const a = TAU * h01(n.id + "e"), r = (n.geo[2] === "a" ? 2.5 : 4) * Math.sqrt(h01(n.id + "j"));
+          P.set(n.id, { x: (n.geo[0] - MW / 2) * k + r * Math.cos(a), y, z: (n.geo[1] - MH / 2) * k + r * Math.sin(a) });
+        } else {
+          const f = off.length > 1 ? offAt.get(n.id) / (off.length - 1) : 0.5;
+          P.set(n.id, { x: (-0.85 + 1.7 * f) * W, y, z: (MH / 2) * k + 40 + (h01(n.id + "z") - 0.5) * 14 });
+        }
+      }
+      for (const n of D.nodes) {
+        if (n.k === "i") continue;
+        const its = itemNbrs(n);
+        if (!its.length) { P.set(n.id, { x: (h01(n.id) - 0.5) * W, y: H * 0.85, z: (h01(n.id + "z") - 0.5) * MH * k }); continue; }
+        const m = its.reduce((t, it) => { const p = P.get(it.id); t.x += p.x / its.length; t.z += p.z / its.length; return t; }, { x: 0, z: 0 });
+        P.set(n.id, { x: m.x, y: H / 2 + (n.k === "q" ? H * 0.55 : H * 0.2) + h01(n.id) * H * 0.15, z: m.z });
+      }
+      return P;
+    };
+    let EARTH = null, earthAsk = null;   // country outlines, fetched the first time the Earth form is shown
+
     LAYOUT.argument = () => {
       const pills = D.nodes.filter(n => n.k === "p"), m = Math.max(1, pills.length), P = new Map();
       const Rp = 150 + 14 * m, Ht = 150;
@@ -536,13 +564,13 @@
       if (k >= 1) { anim = null; settled(); }
     }
     // Each fixed form has a view that reads best: the torus and field from above, the sphere and spiral side-on.
-    const VIEW = { torus: 0.8, sphere: 0.3, spiral: 0.12, field: 0.75, argument: 0.45 };
+    const VIEW = { torus: 0.8, sphere: 0.3, spiral: 0.12, field: 0.75, argument: 0.45, earth: 1.7 };
     let frameTo = null;
     function frameView(ms) {
       if (!frameTo) return;
       let rb = 1; for (const p of frameTo.values()) rb = Math.max(rb, Math.hypot(p.x, p.y, p.z));
       const asp = G.camera().aspect || 1.6;
-      const e = VIEW[state.form] ?? 0.3, d = rb * (state.form === "argument" ? 2.6 : 3.3) * Math.max(1, 0.8 / asp), k = d / Math.hypot(1, e);
+      const e = VIEW[state.form] ?? 0.3, d = rb * (state.form === "argument" ? 2.6 : state.form === "earth" ? 2.3 : 3.3) * Math.max(1, 0.8 / asp), k = d / Math.hypot(1, e);
       G.cameraPosition({ x: 0, y: e * k, z: k }, { x: 0, y: 0, z: 0 }, ms);
     }
     function settled() { placeTerritories(); layoutLinks(); }
@@ -550,8 +578,16 @@
     window.CEmap = { form: () => state.form, setForm: f => setForm(f), items: () => items.map(n => ({ id: n.id, rank: n.rank, x: n.x, y: n.y, z: n.z })),
                      targets: f => { const keep = LP, P = LAYOUT[f](); LP = keep; return items.map(n => P.get(n.id)); } };
 
+    // On Earth, questions and bridge concepts start hidden: each has lines to discoveries all over the globe, which bury
+    // the geography. They come back on leaving, and the key turns them on meanwhile.
+    let earthLayers = null;
+    const setLayer = (k, on) => { state.layers[k] = on; $(`#filters [data-layer="${k}"]`)?.setAttribute("aria-pressed", String(on)); };
     function setForm(f, first = false) {
+      const was = state.form;
       state.form = f; saveLens();
+      if (f === "earth" && (first || was !== "earth")) { earthLayers = { c: state.layers.c, q: state.layers.q }; setLayer("c", false); setLayer("q", false); if (!first) refresh(); }
+      else if (f !== "earth" && earthLayers) { setLayer("c", earthLayers.c); setLayer("q", earthLayers.q); earthLayers = null; refresh(); }
+      controls.autoRotate = orbitOn() && !state.sel;
       if (!first) clearFocus();
       G.enableNodeDrag(f === "constellation");
       if (f === "constellation") {
@@ -659,6 +695,9 @@
         case "field":
           if (plain) return m;
           return { x: m.x, y: m.y + Math.hypot(a.x - b.x, a.z - b.z) * 0.25, z: m.z };   // arcs over the field
+        case "earth":
+          if (plain) return m;
+          return { x: m.x, y: m.y + Math.hypot(a.x - b.x, a.z - b.z) * (r === "kin" ? 0.12 : 0.35), z: m.z };   // like flight paths; faint kinship stays low
         default: {
           if (r !== "analogy") return m;
           const d = new THREE.Vector3(b.x - a.x, b.y - a.y, b.z - a.z), p = d.clone().cross(up).normalize().multiplyScalar(d.length() * 0.22);
@@ -730,6 +769,18 @@
         const g = new THREE.GridHelper(LP.W * 2.2, 22, T.ink3, T.ink3); g.position.y = -LP.H / 2 - 6;
         g.material.transparent = true; g.material.opacity = dark() ? 0.08 : 0.12; g.material.depthWrite = false; guides.add(g);
         timeTicks(LP.H, 0, { x: -LP.W * 1.12, z: -LP.W * 1.12 });
+      } else if (state.form === "earth") {
+        if (!EARTH) {
+          earthAsk = earthAsk || fetch("/earth.json").then(r => r.json()).then(j => { EARTH = j; if (state.form === "earth") showGuides(); }).catch(() => (earthAsk = null));
+          return;
+        }
+        const y = -LP.H / 2 - 6, X = v => (v - LP.MW / 2) * LP.k, Z = v => (v - LP.MH / 2) * LP.k, seg = [];
+        for (const L of EARTH.lines) for (let i = 0; i + 3 < L.length; i += 2) seg.push(X(L[i]), y, Z(L[i + 1]), X(L[i + 2]), y, Z(L[i + 3]));
+        const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(seg, 3));
+        guides.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: T.ink3, transparent: true, opacity: dark() ? 0.42 : 0.5, depthWrite: false })));
+        const edge = []; for (let i = 0; i + 1 < EARTH.sea.length; i += 2) edge.push(new THREE.Vector3(X(EARTH.sea[i]), y, Z(EARTH.sea[i + 1])));
+        guides.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(edge), new THREE.LineBasicMaterial({ color: T.ink3, transparent: true, opacity: dark() ? 0.22 : 0.3, depthWrite: false })));
+        timeTicks(LP.H, 0, { x: -LP.W * 1.06, z: -LP.MH / 2 * LP.k });
       }
     }
     const yAt = r => -LP.H / 2 + Math.max(0, Math.min(1, r / nRank)) * LP.H;
@@ -916,7 +967,7 @@
     if (!D.thesis) { formBox?.querySelector('[data-form="argument"]')?.remove(); if (state.form === "argument") state.form = "constellation"; }
     addEventListener("keydown", e => {
       if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
-      const f = ["spiral", "constellation", "torus", "sphere", "field", "argument"][+e.key - 1];
+      const f = ["spiral", "constellation", "torus", "sphere", "field", "argument", "earth"][+e.key - 1];
       if (f && f !== state.form) setForm(f);
     });
     const bindSel = (id, key, after) => { const el2 = $(id); if (!el2) return; el2.value = state[key]; el2.addEventListener("change", () => { state[key] = el2.value; saveLens(); after(); }); };
@@ -1050,6 +1101,7 @@
         // The people behind it and any rising field it belongs to: each opens its own set on the map.
         const pp = (n.pp || []).filter(k => D.who?.[k]);
         if (pp.length) h += `<div class="kicker">People</div><div class="tags">${pp.map(k => `<button class="tag" data-id="au:${esc(k)}" title="Their discoveries on the map">${esc(D.who[k][0])}${D.who[k][1].length > 1 ? `<b>${D.who[k][1].length}</b>` : ""}</button>`).join(" ")}${n.np > pp.length ? ` <span class="muted small">and ${n.np - pp.length} more</span>` : ""}</div>`;
+        if (n.geo) h += `<div class="kicker">On Earth</div><p class="small"><a href="${esc(n.geo[4])}">${esc(n.geo[3])}</a> <span class="muted">${n.geo[2] === "a" ? "the place it studied" : "where its authors worked"}</span>${state.form !== "earth" ? ` · <button class="linkish" data-form-go="earth">see it on Earth</button>` : ""}</p>`;
         if ((n.hz || []).length) h += `<div class="kicker">On the horizon</div><div class="tags">${n.hz.map(k => D.rising[k]).filter(Boolean).map(r => `<button class="tag" data-id="rise:${esc(r.key)}" title="A rising field: its share of ${esc(r.field === "all" ? "all published research" : r.field + " papers")} grew ${pctOf(r.g1)} in ${r.year}">↗ ${esc(r.term)} <b>${pctOf(r.g1)}</b></button>`).join(" ")}</div>`;
         // Where discoveries crowd together, list the others under the pointer so each one can still be reached.
         h += alsoHere;
@@ -1336,6 +1388,8 @@
       if (e.target.closest("#inspector .x")) { clearFocus(); return; }
       const st = e.target.closest("[data-step]"); if (st) { e.preventDefault(); step(st.dataset.step === "first" ? "first" : +st.dataset.step); return; }
       if (e.target.closest("[data-sample]")) { e.preventDefault(); sample(); return; }
+      const fg = e.target.closest("[data-form-go]");   // from a discovery's card: the same discovery, in another form
+      if (fg) { e.preventDefault(); const n = state.sel && state.sel.k === "i" ? state.sel : null; setForm(fg.dataset.formGo); if (n) setTimeout(() => focus(n), 1750); return; }
       const so = e.target.closest("[data-solo]");
       if (so) { e.preventDefault(); const g = +so.dataset.solo; state.solo = state.solo === g ? null : g; refresh(); placeNow(); drawRibbon(); renderSolo(); focusTopic(g); return; }
       const up = e.target.closest("[data-upto]");
@@ -1651,6 +1705,7 @@
     else h = D.topics.map((t, i) => X.live
       ? `<button class="lg${hid.has(t.id) ? " off" : ""}" data-id="topic:${esc(t.id)}"${hid.has(t.id) ? ' title="Hidden in settings"' : ""}><i class="dot" style="--c:var(--t${i % 11})"></i>${esc(t.name)}</button>`
       : `<a href="${esc(t.u)}"${hid.has(t.id) ? ' class="off" title="Hidden in settings"' : ""}><i class="dot" style="--c:var(--t${i % 11})"></i>${esc(t.name)}</a>`).join("");
+    if (X.form === "earth") h = `<a class="lg" href="/world/">Counts by country and region →</a>` + h;
     if (X.form === "argument") h = `<span class="lt">Evidence on a pillar</span><span><i class="kinline" style="border-top:2px solid var(--r-agree)"></i>supports</span><span><i class="kinline" style="border-top:2px solid var(--r-context)"></i>qualifies</span><span><i class="kinline" style="border-top:2px solid var(--r-tension)"></i>challenges</span><span class="lt">Discoveries</span>` + h;
     // The marks in the key switch their layer on and off, like the filter chips.
     const mark = (k, glyph, label) => X.live && X.layers ? `<button class="lg" data-lyr="${k}" aria-pressed="${!!X.layers[k]}" title="Show or hide ${label}s">${glyph}${label}</button>` : `<span>${glyph}${label}</span>`;

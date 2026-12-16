@@ -113,6 +113,34 @@ class World:
     def link_p(self, k):
         return f'<a href="/world/?place={E(k)}">{E(self.pname(self.places[k]))}</a>'
 
+    def node_geo(self, iid):
+        """Where the main map's Earth form puts a discovery: [x, y, "a" (the place it studied) or "d" (where its first
+        located author worked), what is there, its link on the World page], in the map's projected units; or None."""
+        for k in self.item_places.get(iid) or []:
+            p = self.places[k]
+            return [p["xy"][0], p["xy"][1], "a", self.pname(p), f"/world/?place={k}"]
+        a = (self.S.items[iid].get("authority") or {})
+        for au in a.get("authors") or []:
+            for i in au.get("institutions") or []:
+                r = self.inst.get(str(i.get("openalex") or "").rsplit("/", 1)[-1])
+                if r:
+                    return [r["xy"][0], r["xy"][1], "d", r["name"] + (f", {r['city']}" if r.get("city") and r["city"] not in r["name"] else ""), f"/world/?inst={r['id']}"]
+        for a2 in self.item_done.get(iid) or []:   # institutions not located yet: the authors' first country
+            c = self.by[a2]
+            return [c["x"], c["y"], "d", c["name"], f"/world/?c={a2}"]
+        return None
+
+    def earth(self):
+        """Country outlines for the main map's Earth form, simplified for a 3D scene and loaded only when it is opened."""
+        geo.world()
+        lines = []
+        for _, _, pts in geo._W["rings"]:
+            q = geo._simplify(pts + pts[:1], 0.8)
+            if len(q) >= 3:
+                lines.append([round(v, 1) for xy in q for v in xy])
+        nums = [float(v) for v in re.findall(r"-?\d+(?:\.\d+)?", self.w["sea"])]
+        return {"w": self.w["w"], "h": self.w["h"], "sea": [round(v, 1) for v in nums], "lines": lines}
+
     def facts(self, it):
         """The "Where" line of a discovery's provenance card, or "" when nothing is known."""
         done, about = self.item_done.get(it["id"]) or [], self.item_places.get(it["id"]) or []
@@ -265,9 +293,9 @@ class World:
                  f'Older discoveries are asked a few dozen at a time, so this layer fills in over the next day or so ({self.asked} of {len(S.items)} asked so far).</p>')
         ins = self.insights()
         body = (f'<div class="pagehead"><div class="kicker">Geography</div><h1>World</h1>'
-                f'<p class="lede">Where the research {E(name)} keeps was done, and the places on Earth it is about: the lakes, deserts, '
-                'cities, seas and excavations behind each finding. Read together, the two show whose ground is studied and from where.</p>'
-                f'{S.lenses("/world/")}</div>'
+                f'<p class="lede">Where the research {E(name)} keeps was done, and the places on Earth it is about (the lakes, deserts, '
+                'cities, seas and excavations behind each finding), counted by country and region. Read together, the two show whose ground is studied and from where.</p>'
+                '<p><a class="btn ghost wmapgo" href="/?form=earth">Each discovery in place, on the map →</a></p></div>'
                 + f'<div class="wtools">{seg}{chips}</div>'
                 '<a class="sr" href="#standout">Skip the map</a>'
                 f'<div class="world" data-layer="{layer}"><figure class="wfig"><div class="wscroll">{self.svg()}</div><div class="wtip" hidden></div>{legend}{empty}</figure>'

@@ -79,12 +79,14 @@ for (const dir of ["d", "people", "topics"]) {
     if (n < 2) fail(`map: only ${n} discoveries`);
     if (new Set(ranks).size !== n) fail(`map: timeline ranks are not distinct (${new Set(ranks).size} of ${n})`);
     const spread = a => { const m = a.reduce((s, v) => s + v, 0) / a.length; return Math.sqrt(a.reduce((s, v) => s + (v - m) ** 2, 0) / a.length); };
-    for (const f of ["torus", "sphere", "spiral", "field", "argument"]) {
+    for (const f of ["torus", "sphere", "spiral", "field", "argument", "earth"]) {
       const P = await p.evaluate(f => CEmap.targets(f), f);
       if (P.some(q => !q || ![q.x, q.y, q.z].every(Number.isFinite))) { fail(`map ${f}: a discovery has no position`); continue; }
       const sx = spread(P.map(q => q.x)), sy = spread(P.map(q => q.y)), sz = spread(P.map(q => q.z));
       const big = Math.max(sx, sy, sz);
       // Time sets the height in the sphere and spiral: their vertical spread must be real, not a flat layer.
+      // On Earth, discoveries spread east to west and north to south, not along one line.
+      if (f === "earth" && Math.min(sx, sz) < big * 0.15) fail(`map earth: not spread over the map (sd x ${sx.toFixed(1)}, z ${sz.toFixed(1)})`);
       if (["sphere", "spiral"].includes(f) && sy < big * 0.25) fail(`map ${f}: flat in height (sd y ${sy.toFixed(1)} vs ${big.toFixed(1)})`);
       if (big < 1) fail(`map ${f}: everything in one place`);
     }
