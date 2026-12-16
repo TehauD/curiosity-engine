@@ -1113,17 +1113,20 @@ class Engine:
             return 0
         jobs = sorted([(it["id"], l["id"], l) for it, l in pend] + [(a, b, None) for a, b in negs], key=lambda j: LC.order(j[0], j[1], salt="mix"))
         conf = asked = 0
-        for s in range(0, len(jobs), 20):
+        # Small batches: a reasoning model asked about 20+ pairs at once thinks past the time limit, and one timeout
+        # takes that model out for the whole run.
+        size = max(1, int(lk.get("confirm_chunk", 8)))
+        for s in range(0, len(jobs), size):
             if not self.reserve_ok(3):
                 break
-            chunk = jobs[s : s + 20]
+            chunk = jobs[s : s + size]
             groups = [f"NEW: {I[a]['title']}: {clip(I[a]['summary'], 320)}\n  [{k}] {I[b]['title']}: {clip(I[b]['summary'], 240)}"
                       for k, (a, b, _) in enumerate(chunk)]
             try:
                 res = self.nim.chat("second", "link", P.LINK_SYS, P.LINK_USER.format(groups="\n\n".join(groups)),
-                                    max_tokens=3000 + 150 * len(chunk), temperature=0.1, meta={"n": len(chunk)}, salvage=salvage_links)
+                                    max_tokens=1500 + 150 * len(chunk), temperature=0.1, meta={"n": len(chunk)}, salvage=salvage_links)
             except (ValueError, RuntimeError) as e:
-                print(f"  link check ({second}) failed: {str(e)[:120]}; those links wait, uncounted, for the next run")
+                print(f"  link check ({self.nim.models.get('second') or second}) failed: {str(e)[:120]}; those links wait, uncounted, for the next run")
                 break
             got = self._parse_links(res, len(chunk))
             for k, (a, b, l) in enumerate(chunk):
@@ -1132,7 +1135,7 @@ class Engine:
                     self.c.state.setdefault("second_negatives", []).append([a, b, r or ""])
                     self.stats["negatives_checked"] += 1
                     continue
-                v = {"model": second, "relation": r, "checked": today()}
+                v = {"model": self.nim.models.get("second") or second, "relation": r, "checked": today()}
                 l["second"] = v
                 for x in I[b].get("links", []):
                     if x["id"] == a and x.get("back"):
@@ -1146,7 +1149,7 @@ class Engine:
         if "second_negatives" in self.c.state:
             del self.c.state["second_negatives"][:-3000]
         if asked:
-            print(f"link check: a second model family ({second}) confirmed {conf} of {asked} links")
+            print(f"link check: a second model family ({self.nim.models.get('second') or second}) confirmed {conf} of {asked} links")
         return conf
 
     # ── 7. match items to open questions ───────────────────────

@@ -435,6 +435,29 @@ def test_second_family_checks_new_links_blind_and_samples_rejected_pairs():
     assert len(seen) == 2                                                          # nothing left to check: no call
 
 
+def test_link_check_sends_small_batches_and_records_the_model_that_answered():
+    ids = [f"n{i}" for i in range(21)]
+    items = {i: {"id": i, "title": i, "summary": "s", "added": i, "links": []} for i in ids}
+    for a, b in zip(ids[:20], ids[1:]):
+        items[a]["links"].append({"id": b, "relation": "extends", "note": "n"})
+    sizes = []
+
+    class FakeNIM:
+        models = {"understand": "nvidia/x", "second": "stepfun-ai/y"}
+
+        def chat(self, role, task, system, user, **kw):
+            self.models["second"] = "moonshotai/z"                                # failed over mid-run
+            pairs = re.findall(r"\[(\d+)\]", user)
+            sizes.append(len(pairs))
+            return {"links": [{"p": int(k), "relation": "supports", "note": "x"} for k in pairs]}
+
+    e = SimpleNamespace(nim=FakeNIM(), c=SimpleNamespace(items=items, touch=lambda i: None, state={}), stats=defaultdict(int),
+                        cfg={}, reserve_ok=lambda n: True, _parse_links=Engine._parse_links)
+    assert Engine.confirm_links(e) == 20
+    assert sizes == [8, 8, 4]                                                     # never one long request
+    assert {l["second"]["model"] for it in items.values() for l in it["links"]} == {"moonshotai/z"}
+
+
 def test_candidates_come_from_quantiles_and_include_another_domain(monkeypatch):
     from engine.autotune import Tuner
     import engine.run as R

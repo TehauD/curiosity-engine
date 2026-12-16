@@ -242,7 +242,7 @@ budget:
   judge_pairs_per_run: 36        # question/discovery pairs the model checks per run (similarity only proposes them)
   max_minutes: 40               # stop starting new model work after this long, so a run always saves before the job limit
   role_timeout: {triage: 120, reflect: 360, second: 240}  # seconds per attempt; long reasoning calls get more patience but only one attempt per model
-  role_failovers: {reflect: 2, second: 2}  # try at most two reasoning models per run before giving up until the next run
+  role_failovers: {reflect: 2, second: 3}  # reasoning models tried per run before giving up until the next run; 'second' gets a third family, as links count only once it answers
   hard_stop_minutes: 43         # no model call may run past this, whatever it is waiting for (the job is killed at 50)
   retire_after_days: 7          # a model NVIDIA reports unavailable this long, with no success since, moves to the end of its list
   retired_probe_hours: 24       # ...and gets one re-check this often, so it comes back by itself once it answers
@@ -333,6 +333,7 @@ linking:
   max_links_per_item: 4          # ...and among a discovery's nearest few
   cross_quantile: 0.85           # plus its nearest discovery in another domain, above this lower quantile (analogies)
   confirm_per_run: 40            # unchecked links put to the second family each run (new links are checked as they are made)
+  confirm_chunk: 8               # pairs per request to the second family: larger batches made reasoning models time out
   confirm_negatives: 6           # pairs the first model turned down, sampled into that check to measure what it misses
   bridge_pairs_per_run: 6        # close cross-topic pairs with no link yet, put to the linking model each run (each pair once)
   question_match: 0.35           # similarity for an item to count as evidence for a question
