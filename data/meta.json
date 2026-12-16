@@ -230,13 +230,13 @@
   },
   "budget": {
    "requests_per_minute": 30,
-   "max_llm_calls_per_run": 60,
-   "max_new_items_per_run": 5,
+   "max_llm_calls_per_run": 90,
+   "max_new_items_per_run": 6,
    "triage_threshold": 7,
    "underfilled_slots": 1,
    "underfilled_margin": 1,
    "triage_rescore": true,
-   "questions_per_run": 3,
+   "questions_per_run": 5,
    "question_dormant_after": 8,
    "judge_pairs_per_run": 36,
    "max_minutes": 40,
@@ -250,6 +250,10 @@
     "second": 3
    },
    "hard_stop_minutes": 43,
+   "reserve": {
+    "minutes": 8,
+    "calls": 12
+   },
    "retire_after_days": 7,
    "retired_probe_hours": 24,
    "fulltext_chars": 14000,
