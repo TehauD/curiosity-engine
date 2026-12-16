@@ -2235,6 +2235,10 @@ class Engine:
             # Before planning, so the pillar under test is searched this run; one quick call.
             self._stage("challenge", self.challenge)
             self._stage("claims", self.verify_claims)
+            # Links already waiting from earlier runs are checked before reading can use up the run's time: on a slow
+            # day reading alone takes all of it, and the check at the end never came (17 links waited three runs).
+            if (self.cfg.get("linking") or {}).get("confirm_waiting_first", True):
+                self._stage("confirm_waiting", self.confirm_links)
             self._stage("ingenuity", self.ingenuity)  # early, cheap: no chat calls, one embedding when the list changes
             with self.timer("plan"):
                 queries = self.plan()
