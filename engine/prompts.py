@@ -103,6 +103,52 @@ For each claim, in order, copy the single sentence of the source text above that
 written (at most 50 words; for a longer sentence, a continuous part of it). Give "" for a claim no sentence supports by itself.
 Return JSON only: {{"support": ["...", "..."]}}"""
 
+INVESTIGATE_SYS = VOICE + (
+    " You run an investigation the way a careful scientist would: you state the competing answers to a question as"
+    " hypotheses that could each be true, say what each predicts that the others do not, weigh each piece of evidence"
+    " against each hypothesis, and propose the experiment or observation that would tell them apart. You never favour a"
+    " hypothesis because it is more interesting, and you say plainly when evidence bears on none of them."
+)
+
+INVESTIGATE_USER = """Question: {question}
+Why it is asked: {why}
+What would settle it: {settles}
+
+Hypotheses so far (keep an id when you keep its hypothesis, even if you sharpen the wording; give a new one no id):
+{previous}
+
+Evidence gathered (id | title | evidence class | how it bears on the question | key claims):
+{evidence}
+
+Return JSON:
+{{
+ "hypotheses": [{{"id": "h1", "text": "one competing answer, a single sentence", "predicts": "a specific, checkable observation that would be seen if this is true and not if a rival is"}}],
+ "weighs": [{{"e": "<evidence id>", "h": "<hypothesis id>", "bears": "for | against | neutral", "why": "one sentence"}}],
+ "experiments": [{{"text": "a feasible study or observation", "measure": "what is measured", "expect": {{"h1": "the outcome if h1 holds", "h2": "the outcome if h2 holds"}}}}],
+ "summary": "two sentences: where the investigation stands and what is missing"
+}}
+2-4 hypotheses that are genuine rivals (as far as possible, if one holds the others do not); include the most plausible
+alternative to the favoured answer, and "neither: something else explains it" when the evidence leaves room for it.
+Weigh every evidence item against every hypothesis; "neutral" when it does not bear on that hypothesis.
+1-3 experiments, each with different expected outcomes under at least two hypotheses."""
+
+WEIGH_SYS = VOICE + (
+    " You weigh evidence against stated hypotheses, strictly. A piece of evidence bears for a hypothesis only if it"
+    " shows what that hypothesis predicts, and against it only if it shows what that hypothesis rules out. Sharing a"
+    " topic is not bearing on it: most pairs are neutral."
+)
+
+WEIGH_USER = """Question: {question}
+
+Hypotheses:
+{hypotheses}
+
+Evidence (id | title | evidence class | key claims):
+{evidence}
+
+For every evidence item and every hypothesis, say whether the evidence bears for it, against it, or is neutral.
+Return JSON only: {{"weighs": [{{"e": "<evidence id>", "h": "<hypothesis id>", "bears": "for | against | neutral", "why": "one sentence"}}]}}"""
+
 JUDGE_SYS = VOICE + (
     " You decide whether research findings bear on open questions. A finding bears on a question only if it supplies"
     " evidence, a result, a counterexample or a method that would change the answer. Sharing vocabulary is not enough."

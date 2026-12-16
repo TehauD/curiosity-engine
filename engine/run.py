@@ -23,7 +23,7 @@ from datetime import datetime, timedelta
 import numpy as np
 import yaml
 
-from . import authority, claims, currency as CUR, forecast as FC, geo, leaps as LP, linkcheck as LC, owner, people, prompts as P, runlog, scholarly, thesis as TH
+from . import authority, claims, currency as CUR, forecast as FC, geo, inquiry as IQ, leaps as LP, linkcheck as LC, owner, people, prompts as P, runlog, scholarly, thesis as TH
 from .learn import Learner
 from .policy import Policy
 from .nim import NIM, BudgetExhausted, ContentRejected, MockNIM
@@ -1796,6 +1796,88 @@ class Engine:
         self.stats["resolved"] += 1
         print(f"resolved: {q['text']!r} → {q['status']}")
 
+    # ── 10b. investigations: competing hypotheses for each question ──
+    def _ev_lines(self, q, notes=True):
+        I = self.c.items
+        out = []
+        for i in q.get("evidence") or []:
+            if i not in I:
+                continue
+            it, n = I[i], (q.get("evidence_notes") or {}).get(i) or {}
+            ev = it.get("evidence") or {}
+            bits = [i, it["title"], f"{ev.get('type', '?')}, {ev.get('strength', '?')}"]
+            if notes:
+                bits.append(f"{n.get('stance', '?')}: {n.get('note', '')}" if n else "?")
+            bits.append("; ".join(it.get("key_claims") or [])[:500])
+            out.append(" | ".join(bits))
+        return "\n".join(out)
+
+    def investigate(self):
+        """Turn questions with evidence into investigations (engine/inquiry.py): competing hypotheses, what each
+        predicts, how each piece of evidence bears on each, and experiments that would tell them apart. One family
+        frames it; a model of another family weighs the same evidence blind; only readings both agree on count.
+        Reframed when the evidence changes. A few questions a run, the cheap second checks first."""
+        cfg = self.cfg.get("investigation") or {}
+        if not cfg.get("enabled", True):
+            return
+        rank = {"open": 0, "explored": 1, "answered": 2}
+        todo = sorted(((IQ.needs(q, int(cfg.get("min_evidence", 2))), q) for q in self.c.questions), key=lambda x: (
+            x[0] != "check", rank.get(x[1].get("status"), 3), -len(x[1].get("evidence") or [])))
+        todo = [(n, q) for n, q in todo if n][: int(cfg.get("per_run", 3))]
+        done = Counter()
+        for need, q in todo:
+            if time.time() - self.t0 > float(self.b.get("max_minutes", 40)) * 60 * 0.7 or not self.reserve_ok(8):
+                break
+            ev = [i for i in q["evidence"] if i in self.c.items]
+            if need == "frame":
+                prev = q.get("investigation") or {}
+                before = "\n".join(f'{h["id"]}: {h["text"]}' for h in IQ.live(prev)) or "(none yet)"
+                try:
+                    res = self.nim.chat("understand", "investigate", P.INVESTIGATE_SYS,
+                                        P.INVESTIGATE_USER.format(question=q["text"], why=q.get("why") or "", settles=q.get("settles") or "(not stated)",
+                                                                  previous=before, evidence=self._ev_lines(q)),
+                                        max_tokens=5000, temperature=0.2, meta={"ev": ev, "prev": [h["id"] for h in IQ.live(prev)]})
+                except (ValueError, RuntimeError) as e:
+                    print(f"  investigation of {q['id']} failed: {str(e)[:120]}; trying again next run")
+                    break
+                framed = IQ.clean_frame(res, set(ev), prev, iso())
+                if not framed:
+                    print(f"  investigation of {q['id']}: the reply had fewer than two hypotheses; trying again next run")
+                    continue
+                hyps, weighs, exps, summary = framed
+                q["investigation"] = {"v": int(prev.get("v", 0)) + 1, "framed": iso(), "model": self.nim.models.get("understand"),
+                                      "evidence_seen": sorted(q["evidence"]), "hypotheses": hyps, "weighs": weighs, "experiments": exps,
+                                      "summary": summary, "checked": False, "history": prev.get("history") or []}
+                done["framed"] += 1
+            inv = q["investigation"]
+            first = inv.get("model") or self.nim.models.get("understand")
+            second = self.nim.models.get("second")
+            if second and NIM.family(second) == NIM.family(first):
+                second = self.nim.second_opinion(first)
+            if not second:
+                print("  investigation check: no model of another family available; readings wait, uncounted")
+                continue
+            hyp_txt = "\n".join(f'{h["id"]}: {h["text"]} (predicts: {h["predicts"]})' for h in IQ.live(inv))
+            try:
+                res = self.nim.chat("second", "weigh", P.WEIGH_SYS,
+                                    P.WEIGH_USER.format(question=q["text"], hypotheses=hyp_txt, evidence=self._ev_lines(q, notes=False)),
+                                    max_tokens=4000, temperature=0.1, meta={"ev": ev, "h": [h["id"] for h in IQ.live(inv)]})
+            except (ValueError, RuntimeError) as e:
+                print(f"  investigation check ({self.nim.models.get('second') or second}) failed: {str(e)[:120]}; readings wait, uncounted")
+                break
+            IQ.merge_second(inv, IQ.clean_weighs(res, {h["id"] for h in IQ.live(inv)}, set(ev)), self.nim.models.get("second") or second)
+            inv["checked"] = iso()
+            inv["history"] = (inv.get("history") or []) + [IQ.snapshot(inv, iso())]
+            del inv["history"][:-60]
+            state, lead = IQ.standing(inv)
+            done["checked"] += 1
+            done["agreed"] += sum(1 for w in inv["weighs"] if IQ.counted(w))
+            print(f"  investigation {q['id']}: {len(IQ.live(inv))} hypotheses, {state}{' (' + lead + ')' if lead else ''}")
+        self.stats["investigations_framed"] += done["framed"]
+        self.stats["investigations_checked"] += done["checked"]
+        if done:
+            print("investigations: " + ", ".join(f"{v} {k}" for k, v in done.items()))
+
     # ── 11. grade predictions that have come due ───────────────
     def prepare_predictions(self, preds):
         """Count predictions get their windows and baseline measured now (OpenAlex); paper predictions pass through."""
@@ -2222,6 +2304,7 @@ class Engine:
             self._stage("leaps", self.leaps)
             self._stage("rising", self.rising)
             self._stage("resolve", self.resolve)
+            self._stage("investigate", self.investigate)
             self._stage("grade", self.grade)
             if self.reflection_due():  # after resolve/grade, so what just happened can prompt a reflection now
                 print(f"reflecting: {self.reflect_trigger}")

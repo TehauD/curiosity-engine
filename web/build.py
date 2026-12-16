@@ -25,6 +25,7 @@ import openkg  # noqa: E402
 import people as PPL  # noqa: E402
 import share as SHARE  # noqa: E402
 import world as WORLD  # noqa: E402
+from engine import inquiry as IQ  # noqa: E402
 from engine import linkcheck as LC  # noqa: E402
 E = html.escape
 
@@ -47,10 +48,10 @@ STRENGTH_HELP = {
     "anecdotal": "Opinion, demonstration or single observation without systematic evidence.",
 }
 # Most used first: the map (what is arriving), the people behind it and the horizon (where it is heading).
-NAV_MORE = {"/world/", "/conversation/", "/ingenuity/", "/uncharted/", "/topics/", "/analysis/", "/reflections/", "/trail/", "/observatory/", "/simulate/", "/review/", "/methods/"}   # under "More" on wide screens
+NAV_MORE = {"/world/", "/conversation/", "/ingenuity/", "/uncharted/", "/topics/", "/analysis/", "/reflections/", "/trail/", "/observatory/", "/simulate/", "/investigations/", "/review/", "/methods/"}   # under "More" on wide screens
 NAV = [("/", "Map"), ("/people/", "People"), ("/horizon/", "Horizon"), ("/today/", "Today"), ("/thesis/", "Thesis"), ("/library/", "Library"), ("/evidence/", "Evidence"), ("/questions/", "Questions"),
        ("/world/", "World"), ("/conversation/", "Conversation"), ("/ingenuity/", "Ingenuity"), ("/uncharted/", "Uncharted"), ("/topics/", "Topics"), ("/analysis/", "Analysis"),
-       ("/reflections/", "Reflections"), ("/trail/", "Your trail"), ("/observatory/", "Observatory"), ("/simulate/", "Simulate"), ("/review/", "Review links"), ("/methods/", "Methods")]
+       ("/reflections/", "Reflections"), ("/trail/", "Your trail"), ("/observatory/", "Observatory"), ("/simulate/", "Simulate"), ("/investigations/", "Investigations"), ("/review/", "Review links"), ("/methods/", "Methods")]
 ICONS = {
     "search": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
     "star": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
@@ -691,6 +692,7 @@ class Site:
         self.data_page()
         self.saved_page()
         self.review_page()
+        self.investigation_pages()
         self.evidence_page()
         self.trail_page()
         self.people.pages()
@@ -2759,7 +2761,9 @@ class Site:
                     f'{searches}{searched}'
                     f'{rejected}{f"<span>{pend} waiting to be checked</span>" if pend else ""}</div>{ans}'
                     f'{f"<details><summary class=small>Show the evidence ({len(ev)})</summary><ul class=plain>{evh}</ul></details>" if ev else ""}'
-                    f'<p class="small" style="margin-bottom:0"><a href="/?focus={q["id"]}">View in map</a></p></article>')
+                    f'<p class="small" style="margin-bottom:0">'
+                    + (f'<a href="/investigations/{q["id"]}/">Open the investigation →</a> · ' if q.get("investigation") and IQ.live(q["investigation"]) else "")
+                    + f'<a href="/?focus={q["id"]}">View in map</a></p></article>')
         groups = [("Under investigation", "open"), ("Answered", "answered"), ("Partly answered", "explored"),
                   ("Paused: no evidence found", "dormant"), ("Retired by a reflection", "retired")]
         st = Counter(q["status"] for q in self.questions)
@@ -3458,6 +3462,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <li><b>Atlas.</b> A 2D layout of the embeddings: PCA initialisation, then k-nearest-neighbour attraction (k=8) with negative-sampling repulsion; warm-started each run so positions are stable; if a warm start drifts into a near-line that keeps fewer true neighbours than plain PCA, it is rebuilt from scratch. {self.atlas_quality()}</li>
 <li><b>Map forms.</b> The home map can take seven shapes built from the same data. Time spiral (the default) stacks discoveries by the order they arrived, each domain winding up its own strand. Constellation is a force layout. Torus puts each domain in a slice of a ring (time around the slice, theme around the tube). Sphere puts discoveries on a surface (domain as longitude, time as latitude) and each concept or question at the mean of the unit vectors of what it connects, so one joining distant domains sits deeper. Meaning uses the atlas (centred, scaled by its spread, and squeezed only at the edges so no outlier stretches it), with height for time. Argument arranges the evidence around the working thesis. Earth is a globe: each discovery stands over the place it studied, or else its authors' institution, at a height set by when it arrived (see <a href="#world">Places</a>). Except for Earth, these shapes are ways to read the data, not claims about the world. Faint <i>kinship</i> threads join each discovery to its two closest neighbours by embedding similarity (cosine ≥ 0.4) where no relation was written down.</li>
 <li><b>Working thesis.</b> One idea the engine keeps revising (the <a href="/thesis/">Thesis</a> page). After each reflection, and at least weekly, one model call reads the 50 discoveries closest in meaning to the thesis and its pillars (embedding similarity), everything it already cites, the pinned questions and the owner's messages, and rewrites the statement, its pillars, each piece of evidence's stance (supports, qualifies, challenges) and what would change its mind. Only discoveries it was shown may be cited; every version is kept. The map's <i>Argument</i> form draws it.</li>
+<li id="investigations"><b>Investigations.</b> A question with at least two pieces of evidence becomes an <a href="/investigations/">investigation</a>. The reading model states 2–4 rival hypotheses, what each predicts that the others do not, how each piece of evidence bears on each (for, against or neutral), and 1–3 experiments whose expected outcome differs between hypotheses (an “experiment” that predicts the same under every hypothesis is dropped). A model of another family is then shown the same hypotheses and evidence, without the first reading, and weighs them itself. A reading counts only where both families agree it is for or against; disagreements are shown as contested. Support for a hypothesis is the share of counted evidence bearing on it that supports it, with a 95% Wilson interval, and a hypothesis leads only when its interval lies wholly above every rival's (a rival with no counted evidence is not ruled out). Hypotheses keep their ids when an investigation is reframed with new evidence, so their support can be followed over time; dropped ones are kept as retired. Evidence items are counted, not weighted by quality, and are not independent experiments: the tally shows how a question is moving, not the probability that a hypothesis is true.</li>
 <li><b>Thesis tests.</b> One pillar at a time is put under test: a question whose answer could count against it, with searches aimed at null results, failed replications and rival explanations, searched every run until it has been weighed in a revision or goes quiet. New evidence from a test triggers a revision. Each candidate is judged twice, blind: by the reading model and by a model from a different maker (config/seeds.yaml, models.second); a pair either accepts counts, and where they differ both verdicts are kept, shown on the Thesis page and passed to the revision.</li>
 <li id="evidence"><b>Claim tracing.</b> For each key claim, the reading model copies the one sentence of the source that supports it, or says none does. The engine then looks for that sentence in the text it read, word for word apart from case, spacing and typographic quotes and dashes; a quote with an ellipsis must have every part there, in order, and a quote under five words does not count. A claim is “traced” only when the sentence is found. A quote that is not in the source is kept and shown as such, because it is the clearest sign of a made-up claim, and its rate is published on the <a href="/evidence/">Evidence</a> page with a 95% interval. Older discoveries are traced a few each run against their source fetched again; a note written from a scholarly index's summary is traced against the abstract OpenAlex holds.</li>
 <li><b>Number check.</b> Every number in a discovery's key claims, findings and summary is looked for in the text the engine read (full text, abstract or page), allowing for rounding, percent/fraction forms and numbers written as words. Numbers not found are marked ⚠ on the discovery's page. A mark means "not in what the engine read", not "wrong": tables and unread sections can hold it. No model is involved.</li>
@@ -3675,6 +3680,147 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
                 '<a href="/methods/#evidence">Methods</a>.</p>')
         self.page("evidence/index.html", "Evidence", body, desc="Every claim the engine has written, traced to the passage of the source that supports it.",
                   active="/evidence/", scripts='<script src="/assets/evidence.js" defer></script>')
+
+    # ── investigations ─────────────────────────────────────────
+    STANDING = {"leads": ("Leads", "One hypothesis's interval lies wholly above every rival's."),
+                "undecided": ("Not yet decided", "The evidence counted so far does not separate the hypotheses."),
+                "unchecked": ("Awaiting a second reading", "Framed by one model family; a model of another family has not yet weighed the evidence.")}
+
+    def forest(self, inv, lead=None):
+        """A forest plot of each live hypothesis's support: the share of counted evidence bearing on it that supports it
+        (dot) and its 95% Wilson interval (line), on one 0-100% axis. Numbers are also written beside each row."""
+        S = IQ.support(inv)
+        hs = IQ.live(inv)
+        W, L, R, row = 640, 46, 150, 34
+        H = 30 + row * len(hs)
+        x = lambda v: L + (W - L - R) * v
+        g = "".join(f'<line x1="{x(t):.1f}" x2="{x(t):.1f}" y1="18" y2="{H - 6}" stroke="var(--grid)"/>'
+                    f'<text x="{x(t):.1f}" y="12" text-anchor="middle" class="ax">{t:.0%}</text>' for t in (0, 0.25, 0.5, 0.75, 1))
+        for k, h in enumerate(hs):
+            v, y = S[h["id"]], 30 + row * k + row / 2 - 4
+            lab = f'<text x="0" y="{y + 4:.1f}" class="hl">{h["id"].upper()}</text>'
+            if v["n"]:
+                tip = f'{h["id"].upper()}: {v["for"]} for, {v["against"]} against; {v["share"]:.0%} (95% interval {v["lo"]:.0%}–{v["hi"]:.0%})'
+                strong = ' stroke-width="3"' if h["id"] == lead else ' stroke-width="2"'
+                g += (f'<g><title>{E(tip)}</title>{lab}<line x1="{x(v["lo"]):.1f}" x2="{x(v["hi"]):.1f}" y1="{y:.1f}" y2="{y:.1f}" stroke="var(--accent)"{strong} stroke-linecap="round"/>'
+                      f'<circle cx="{x(v["share"]):.1f}" cy="{y:.1f}" r="5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>'
+                      f'<text x="{W - R + 12}" y="{y + 4:.1f}" class="nv">{v["for"]} for · {v["against"]} against</text></g>')
+            else:
+                g += f'<g>{lab}<text x="{x(0) + 4:.1f}" y="{y + 4:.1f}" class="nv muted">no counted evidence yet</text></g>'
+        return (f'<svg class="forest" viewBox="0 0 {W} {H}" role="img" aria-label="Support for each hypothesis with 95% intervals; the same figures are listed below">{g}</svg>')
+
+    def history_svg(self, inv):
+        """How each hypothesis's support moved over the investigation's history: share (line) and interval (band) per
+        reading, one small chart per hypothesis on a shared 0-100% axis."""
+        hist = [h for h in inv.get("history") or [] if h.get("s")]
+        if len(hist) < 2:
+            return '<p class="note">The history starts once the investigation has been reweighed with new evidence.</p>'
+        out = ""
+        for h in IQ.live(inv):
+            pts = []
+            for k, snap in enumerate(hist):
+                f, a = (snap["s"].get(h["id"]) or [0, 0])
+                ci = LC.wilson(f, f + a)
+                pts.append((k, f / (f + a) if f + a else None, ci, snap))
+            W, H, P = 220, 70, 6
+            xx = lambda k: P + (W - 2 * P) * (k / max(1, len(hist) - 1))
+            yy = lambda v: H - P - (H - 2 * P) * v
+            band = [(xx(k), yy(ci[1]), yy(ci[0])) for k, v, ci, _ in pts if ci]
+            poly = (" ".join(f"{a:.1f},{b:.1f}" for a, b, _ in band) + " " + " ".join(f"{a:.1f},{c:.1f}" for a, _, c in reversed(band))) if len(band) > 1 else ""
+            line = " ".join(f"{xx(k):.1f},{yy(v):.1f}" for k, v, _, _ in pts if v is not None)
+            dots = "".join(f'<circle cx="{xx(k):.1f}" cy="{yy(v):.1f}" r="3" fill="var(--accent)"><title>{E(tm(sn["at"]))}: {v:.0%} of {sn["n"]} pieces of evidence</title></circle>'
+                           for k, v, _, sn in pts if v is not None)
+            out += (f'<figure class="hist"><figcaption class="xs">{h["id"].upper()}</figcaption><svg viewBox="0 0 {W} {H}" role="img" aria-label="Support for {h["id"].upper()} over {len(hist)} readings">'
+                    f'<line x1="{P}" x2="{W - P}" y1="{yy(0.5):.1f}" y2="{yy(0.5):.1f}" stroke="var(--grid)"/>'
+                    + (f'<polygon points="{poly}" fill="var(--accent-soft)"/>' if poly else "")
+                    + (f'<polyline points="{line}" fill="none" stroke="var(--accent)" stroke-width="2"/>' if line else "") + dots + '</svg></figure>')
+        return f'<div class="hists">{out}</div><p class="note">Share supporting each hypothesis at each reading, with its 95% interval as a band; the faint line marks 50%.</p>'
+
+    def investigation_pages(self):
+        Q = [q for q in self.questions if q.get("investigation") and IQ.live(q["investigation"])]
+        STANCE_SYM = {"for": ("▲", "for"), "against": ("▼", "against"), "neutral": ("·", "neutral")}
+        cards, follow = [], {}
+        for q in Q:
+            inv = q["investigation"]
+            state, lead = IQ.standing(inv)
+            S = IQ.support(inv)
+            hs = IQ.live(inv)
+            lab, meaning = self.STANDING[state]
+            follow[q["id"]] = {"v": inv.get("v", 1), "n": len(inv.get("evidence_seen") or []), "t": clip(q["text"], 140), "u": f"/investigations/{q['id']}/"}
+            ldh = next((h for h in hs if h["id"] == lead), None)
+            head = (f'<p class="standing st-{state}"><b>{lab}{": " + ldh["id"].upper() if ldh else ""}</b> <span class="muted">{meaning}</span></p>')
+            hyp = "".join(
+                f'<li id="{h["id"]}"><b>{h["id"].upper()}</b> {E(h["text"])}'
+                + (f'<p class="xs muted">{S[h["id"]]["for"]} for · {S[h["id"]]["against"]} against · {S[h["id"]]["share"]:.0%} (95% interval {S[h["id"]]["lo"]:.0%}–{S[h["id"]]["hi"]:.0%})</p>'
+                   if S[h["id"]]["n"] else '<p class="xs muted">No counted evidence yet.</p>')
+                + (f'<p class="small"><b>Predicts:</b> {E(h["predicts"])}</p>' if h.get("predicts") else "") + '</li>' for h in hs)
+            ev = [i for i in inv.get("evidence_seen") or [] if i in self.items]
+            W = {(w["e"], w["h"]): w for w in inv.get("weighs") or []}
+            def cell(e, h):
+                w = W.get((e, h))
+                if not w:
+                    return '<td class="c muted" title="Not weighed">–</td>'
+                a, b = w.get("bears"), w.get("second")
+                if b is None:
+                    sym, cls, txt = "…", "muted", f"First family: {a}. The second has not read it yet."
+                elif IQ.counted(w):
+                    sym, cls, txt = STANCE_SYM[a][0], a, f"Both families: {a}."
+                elif IQ.contested(w):
+                    sym, cls, txt = "?", "contested", f"Contested: one family read {a}, the other {b}. Not counted."
+                else:
+                    sym, cls, txt = "·", "muted", "Both families: neutral."
+                return f'<td class="c {cls}" title="{E(txt + (" " + w["why"] if w.get("why") else ""))}">{sym}<span class="sr"> {E(txt)}</span></td>'
+            mrows = "".join(f'<tr><th scope="row"><a href="{self.url(self.items[e])}">{E(clip(self.items[e]["title"], 90))}</a> '
+                            f'<span class="evc {self.ev_class(self.items[e])[1]}">{self.ev_class(self.items[e])[0]}</span></th>'
+                            + "".join(cell(e, h["id"]) for h in hs) + '</tr>' for e in ev)
+            matrix = ('<div class="tw" tabindex="0"><table class="evmatrix"><thead><tr><th scope="col">Evidence</th>'
+                      + "".join(f'<th scope="col" class="c">{h["id"].upper()}</th>' for h in hs) + f'</tr></thead><tbody>{mrows}</tbody></table></div>'
+                      '<p class="note evlegend"><span><b class="for">▲</b> both model families read it as supporting the hypothesis</span> '
+                      '<span><b class="against">▼</b> both read it as against</span> <span><b>?</b> the families disagree: not counted</span> '
+                      '<span><b>·</b> neutral</span> <span><b>…</b> waiting for the second family</span> Hover a cell for the reasons.</p>')
+            def exp_li(x):
+                meas = f' <span class="small muted">Measure: {E(x["measure"])}</span>' if x.get("measure") else ""
+                return (f'<li><p><b>{E(x["text"])}</b>{meas}</p><dl class="facts xs">'
+                        + "".join(f'<dt>If {k.upper()} holds</dt><dd>{E(v)}</dd>' for k, v in x["expect"].items()) + '</dl></li>')
+            exps = "".join(exp_li(x) for x in inv.get("experiments") or [])
+            retired = [h for h in inv.get("hypotheses") or [] if h.get("retired")]
+            ret = ('<details class="small"><summary>Retired hypotheses (' + str(len(retired)) + ')</summary><ul class="plain">'
+                   + "".join(f'<li><b>{h["id"].upper()}</b> {E(h["text"])} <span class="muted">retired {tm(h["retired"])}</span></li>' for h in retired)
+                   + '</ul></details>') if retired else ""
+            ans = q.get("answer") or {}
+            body = (f'<div class="wrap"><div class="pagehead"><div class="kicker"><a href="/investigations/">Investigation</a> · {E(q["status"])}</div>'
+                    f'<h1>{E(q["text"])}</h1>'
+                    + (f'<p class="lede">{E(inv["summary"])}</p>' if inv.get("summary") else "")
+                    + f'</div>{head}<p class="actions"><button class="btn ghost sm" data-follow-inv="{q["id"]}" data-v="{inv.get("v", 1)}" data-n="{len(inv.get("evidence_seen") or [])}" aria-pressed="false">Follow</button> '
+                    f'<a class="btn ghost sm" href="/questions/#{q["id"]}">The question</a></p>'
+                    + (f'<p class="settles"><b>What would settle it:</b> {E(q["settles"])}</p>' if q.get("settles") else "")
+                    + f'<section><h2>Hypotheses</h2>{self.forest(inv, lead)}<ol class="hyps">{hyp}</ol>'
+                    '<p class="note">Support is the share of counted evidence bearing on a hypothesis that supports it, with a 95% Wilson interval. A piece of '
+                    'evidence counts only where two model families, each reading it separately, agree it is for or against. A hypothesis leads only when its '
+                    'interval lies wholly above every rival\'s. Evidence items are not independent experiments and are not weighted by quality: this is a '
+                    'tally of how the question is moving, not a probability.</p>' + ret + '</section>'
+                    f'<section><h2>Evidence against each hypothesis</h2>{matrix}</section>'
+                    + (f'<section><h2>Experiments that would tell them apart</h2><ol class="exps">{exps}</ol></section>' if exps else "")
+                    + f'<section><h2>How support has moved</h2>{self.history_svg(inv)}</section>'
+                    + (f'<section><h2>The engine\'s answer so far</h2><div class="prose">{self.paras(ans["text"])}</div><p class="note">Confidence {E(ans.get("confidence", "?"))}, {tm(ans.get("date", ""))}.</p></section>' if ans.get("text") else "")
+                    + f'<p class="note">Framed by <code>{E(inv.get("model") or "?")}</code>, version {inv.get("v", 1)}, {tm(inv.get("framed", ""))}; '
+                    f'evidence weighed blind by <code>{E(inv.get("second_model") or "—")}</code>{(", " + tm(inv["checked"])) if inv.get("checked") else ""}.</p></div>')
+            self.page(f"investigations/{q['id']}/index.html", f"Investigation: {clip(q['text'], 70)}", body, desc=clip(q["text"], 200),
+                      active="/investigations/", scripts='<script src="/assets/investigations.js" defer></script>')
+            cards.append((state, q, lead, S, hs))
+        order = {"leads": 0, "undecided": 1, "unchecked": 2}
+        cards.sort(key=lambda c: (order[c[0]], -len(c[1]["investigation"].get("evidence_seen") or [])))
+        lis = "".join(f'<li class="panel pad invcard"><div class="kicker">{self.STANDING[st][0]}{": " + ld.upper() if ld else ""} · {len(hs)} hypotheses · '
+                      f'{len(q["investigation"].get("evidence_seen") or [])} pieces of evidence</div><h3><a href="/investigations/{q["id"]}/">{E(q["text"])}</a></h3>'
+                      f'{self.forest(q["investigation"], ld)}</li>' for st, q, ld, S, hs in cards)
+        body = (f'<div class="wrap"><div class="pagehead"><div class="kicker">Inquiry</div><h1>Investigations</h1><p class="lede">Each question with evidence becomes an '
+                'investigation: rival hypotheses, what each predicts, how every piece of evidence bears on each, and the experiments that would tell them apart. '
+                'Two model families weigh the evidence separately; only what both agree on counts. Follow one to see when it moves.</p></div>'
+                '<section id="invFollowing" hidden><h2>Following</h2><ul class="plain" id="invFollowList"></ul></section>'
+                + (f'<ul class="plain invcards">{lis}</ul>' if lis else '<p class="muted">No investigation yet: questions become investigations once they have two pieces of evidence.</p>')
+                + f'<script type="application/json" id="inv-index">{jdump(follow)}</script></div>')
+        self.page("investigations/index.html", "Investigations", body, desc="Open questions as investigations: rival hypotheses, evidence, predictions and experiments.",
+                  active="/investigations/", scripts='<script src="/assets/investigations.js" defer></script>')
 
     def review_page(self):
         """Blind review of link pairs: a random sample from each stratum (linkcheck.review_sample), shown without what any

@@ -980,3 +980,73 @@ def test_evidence_trail_shows_each_claim_with_its_passage():
     assert "Found word for word in the full text, section “Results”" in h and "Open at this passage" in h
     assert "is not in the full text the engine read" in h and "No single sentence" in h and "Not traced to the source yet" in h
     assert "Only northern lakes." in h and "No confirmed finding in this library is in tension" in h
+
+
+def test_investigations_count_only_what_two_families_agree_on():
+    from engine import inquiry as IQ
+    ev = {"e1", "e2", "e3", "e4"}
+    res = {"hypotheses": [{"id": "h1", "text": "A", "predicts": "pa"}, {"id": "h9", "text": "B", "predicts": "pb"}, {"text": ""}],
+           "weighs": [{"e": "e1", "h": "h1", "bears": "for"}, {"e": "e2", "h": "h1", "bears": "for"}, {"e": "e3", "h": "h1", "bears": "for"},
+                      {"e": "e4", "h": "h1", "bears": "for"}, {"e": "e1", "h": "h9", "bears": "against"}, {"e": "e2", "h": "h9", "bears": "against"},
+                      {"e": "zz", "h": "h1", "bears": "for"}, {"e": "e1", "h": "h1", "bears": "against"}],
+           "experiments": [{"text": "x", "expect": {"h1": "up", "h9": "down"}}, {"text": "y", "expect": {"h1": "up", "h9": "up"}}]}
+    hyps, weighs, exps, _ = IQ.clean_frame(res, ev, {}, "t0")
+    assert [h["id"] for h in hyps] == ["h1", "h2"]                                 # a new hypothesis gets the next free id...
+    assert {w["h"] for w in weighs} == {"h1", "h2"} and exps[0]["expect"] == {"h1": "up", "h2": "down"}   # ...and its readings follow it
+    assert len(weighs) == 6 and all(w["second"] is None for w in weighs)          # unknown evidence and repeats dropped
+    assert [x["text"] for x in exps] == ["x"]                                      # an experiment must tell hypotheses apart
+    inv = {"hypotheses": hyps, "weighs": weighs, "evidence_seen": sorted(ev)}
+    assert IQ.standing(inv) == ("unchecked", None)
+    IQ.merge_second(inv, [{"e": "e1", "h": "h1", "bears": "for"}, {"e": "e2", "h": "h1", "bears": "for"}, {"e": "e3", "h": "h1", "bears": "for"},
+                          {"e": "e4", "h": "h1", "bears": "against"}, {"e": "e1", "h": "h2", "bears": "against"}, {"e": "e2", "h": "h2", "bears": "against"}], "m2")
+    inv["checked"] = "t1"
+    assert IQ.tally(inv) == {"h1": (3, 0), "h2": (0, 2)}                           # e4 contested: not counted
+    assert IQ.contested(next(w for w in inv["weighs"] if w["e"] == "e4"))
+    S = IQ.support(inv)
+    assert S["h1"]["share"] == 1.0 and S["h2"]["share"] == 0.0
+    assert IQ.standing(inv) == ("undecided", None)                                 # 3 for v 2 against: the intervals still overlap
+    more = [{"e": f"x{k}", "h": h, "bears": b, "second": b} for k in range(6) for h, b in (("h1", "for"), ("h2", "against"))]
+    inv["weighs"] += more
+    S = IQ.support(inv)
+    assert S["h1"]["lo"] > S["h2"]["hi"] and IQ.standing(inv) == ("leads", "h1")
+    # one rival with no counted evidence at all is not ruled out
+    inv["hypotheses"].append({"id": "h3", "text": "C", "predicts": ""})
+    assert IQ.standing(inv) == ("undecided", None)
+    # a reframing keeps ids, retires what it drops, and the question is framed again only when its evidence changes
+    hyps2, *_ = IQ.clean_frame({"hypotheses": [{"id": "h2", "text": "B, sharper"}, {"text": "D"}]}, ev, inv, "t2")
+    assert {h["id"]: bool(h.get("retired")) for h in hyps2} == {"h2": False, "h4": False, "h1": True, "h3": True}
+    q = {"status": "open", "evidence": ["e1", "e2"], "investigation": {"evidence_seen": ["e1", "e2"], "checked": "t"}}
+    assert IQ.needs(q) is None and IQ.needs({**q, "evidence": ["e1", "e2", "e3"]}) == "frame"
+    assert IQ.needs({**q, "investigation": {"evidence_seen": ["e1", "e2"]}}) == "check" and IQ.needs({**q, "status": "retired"}) is None
+
+
+def test_investigate_stage_frames_then_has_another_family_weigh_blind():
+    items = {i: {"id": i, "title": i, "key_claims": ["c"], "evidence": {"type": "experiment", "strength": "moderate"}} for i in ("e1", "e2")}
+    q = {"id": "q1", "text": "Q?", "status": "open", "evidence": ["e1", "e2"], "evidence_notes": {"e1": {"stance": "for", "note": "n"}}}
+    seen = []
+
+    class FakeNIM:
+        models = {"understand": "nvidia/x", "second": "moonshotai/y"}
+
+        def chat(self, role, task, system, user, **kw):
+            seen.append((role, task, user))
+            if task == "investigate":
+                return {"hypotheses": [{"id": "h1", "text": "yes", "predicts": "p"}, {"id": "h2", "text": "no", "predicts": "q"}],
+                        "weighs": [{"e": "e1", "h": "h1", "bears": "for"}, {"e": "e2", "h": "h2", "bears": "for"}],
+                        "experiments": [], "summary": "s"}
+            return {"weighs": [{"e": "e1", "h": "h1", "bears": "for"}, {"e": "e2", "h": "h2", "bears": "against"}]}
+
+        @staticmethod
+        def second_opinion(first):
+            return None
+
+    e = SimpleNamespace(nim=FakeNIM(), c=SimpleNamespace(items=items, questions=[q]), cfg={}, b={}, t0=time.time(),
+                        stats=defaultdict(int), reserve_ok=lambda n: True)
+    e._ev_lines = lambda q, notes=True: Engine._ev_lines(e, q, notes)
+    Engine.investigate(e)
+    assert [(r, t) for r, t, _ in seen] == [("understand", "investigate"), ("second", "weigh")]
+    assert "for: n" in seen[0][2] and "for: n" not in seen[1][2]                   # the second family never sees the first's reading
+    inv = q["investigation"]
+    assert inv["checked"] and inv["v"] == 1 and len(inv["history"]) == 1 and inv["history"][0]["s"] == {"h1": [1, 0], "h2": [0, 0]}
+    Engine.investigate(e)
+    assert len(seen) == 2                                                          # nothing changed: nothing asked

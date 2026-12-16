@@ -10,7 +10,7 @@ const base = `http://127.0.0.1:${PORT}`;
 const fails = [];
 const fail = m => { fails.push(m); console.log("FAIL", m); };
 const PAGES = ["/", "/api/", "/people/", "/people/network/", "/people/following/", "/today/", "/thesis/", "/ingenuity/", "/library/", "/questions/", "/uncharted/", "/horizon/", "/world/",
-  "/conversation/", "/analysis/", "/topics/", "/observatory/", "/simulate/", "/methods/", "/evidence/", "/review/"];
+  "/conversation/", "/analysis/", "/topics/", "/observatory/", "/simulate/", "/methods/", "/evidence/", "/review/", "/investigations/"];
 // One of each kind of detail page too (a discovery, a researcher, a topic), picked from the build.
 const fs = require("fs");
 for (const dir of ["d", "people", "topics"]) {
@@ -127,9 +127,9 @@ for (const dir of ["d", "people", "topics"]) {
     let clicked = 0;
     for (const [k, i, want] of [["hub", 0, "hub:"], ["day", 0, "day:"], ["topic", 0, "topic:"], ["now", undefined, "day:"]]) {
       let r = await pick(k, i);
-      // A discovery drawn in front of a domain's label rightly takes the click; each run's new data moves them, so try
-      // the other domains' labels before calling it a failure.
-      for (let j = 1; k === "topic" && j < 11 && !(r && String(r[0]).startsWith(want)); j++) { const r2 = await pick(k, j, true); if (r2) r = r2; }
+      // A discovery drawn in front of a domain's or a hub's label rightly takes the click; each run's new data moves
+      // them, so try the other labels of that kind before calling it a failure.
+      for (let j = 1; (k === "topic" || k === "hub") && j < 11 && !(r && String(r[0]).startsWith(want)); j++) { const r2 = await pick(k, j, true); if (r2) r = r2; }
       // Likewise a hub's label can sit over the date of the present moment: the ring itself is then the place to click.
       if (k === "now" && !(r && String(r[0]).startsWith(want))) { const r2 = await pick(k, "edge", true); if (r2) r = r2; }
       if (r) clicked++;

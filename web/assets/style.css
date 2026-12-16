@@ -1231,3 +1231,28 @@ ol.claims { padding-left: 1.3rem; display: grid; gap: .8rem; }
 .evtools { flex-wrap: wrap; gap: .5rem; align-items: center; }
 .evtools select, .evtools input { font: inherit; font-size: .82rem; }
 #evtable td:first-child { min-width: 18rem; }
+
+/* Investigations */
+.forest { width: 100%; max-width: 640px; height: auto; display: block; margin: .4rem 0 .6rem; overflow: visible; }
+.forest .ax { font: 500 10px var(--sans); fill: var(--ink-3); }
+.forest .hl { font: 700 12px var(--sans); fill: var(--ink); }
+.forest .nv { font: 500 11px var(--sans); fill: var(--ink-2); }
+.standing { margin: .2rem 0 .6rem; }
+.standing.st-leads b { color: var(--good); }
+ol.hyps { padding-left: 0; list-style: none; display: grid; gap: .6rem; }
+ol.hyps p { margin: .15rem 0; }
+.evmatrix td.c, .evmatrix th.c { text-align: center; min-width: 3rem; }
+.evmatrix td.for { color: var(--good); font-weight: 700; }
+.evmatrix td.against { color: var(--bad); font-weight: 700; }
+.evmatrix td.contested { color: var(--ink); font-weight: 700; background: var(--surface-2); }
+ol.exps { display: grid; gap: .6rem; }
+ol.exps .facts { margin: .2rem 0 0; }
+.hists { display: flex; flex-wrap: wrap; gap: 1rem; }
+.hist { margin: 0; width: 220px; }
+.hist svg { width: 100%; height: auto; border-bottom: 1px solid var(--axis); }
+.invcards { display: grid; gap: 1rem; }
+.invcard h3 { margin: .25rem 0 .3rem; font-size: 1.05rem; }
+.evmatrix th[scope="row"] { white-space: normal; min-width: 14rem; max-width: 34rem; font-weight: 500; }
+.invcards { list-style: none; padding: 0; }
+.evlegend span { margin-right: .7rem; white-space: nowrap; }
+.evlegend .for { color: var(--good); } .evlegend .against { color: var(--bad); }

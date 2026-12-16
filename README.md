@@ -44,6 +44,7 @@ The research belongs to its authors. What the engine adds is a lens: which work 
 Also on the site:
 
 - **Map** (home): the corpus in 3D, in seven forms: the time spiral, a constellation, a torus, a sphere, a field of meaning, the working thesis as an argument, and the Earth. Filter by relation, colour by topic, theme, age, value or evidence, and replay how the map grew. First-time visitors watch the spiral fill; returning visitors see only what is new since their last visit.
+- **Investigations**: each question with evidence as rival hypotheses, what each predicts, an evidence-by-hypothesis matrix weighed separately by two model families, the experiments that would tell them apart, and how support has moved (with 95% intervals). Follow one to see when it moves.
 - **Thesis**, **Questions**, **Uncharted** (proposed links between fields that rarely meet), **Ingenuity**, **Conversation** (exchanges with the site's owner) and **Reflections**.
 - **Evidence**: every key claim with its trail back to the source (the supporting passage, opened in the original where the browser can), its number check, evidence class and any finding in tension. **Review links** puts a random sample of pairs to the site's owner, blind, as the yardstick for linking.
 - **Library**: the whole corpus as a sortable, filterable research table with crossfiltered facets for publication standing, exportable as CSV and BibTeX.

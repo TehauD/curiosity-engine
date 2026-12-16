@@ -426,6 +426,18 @@ class MockNIM(NIM):
                 "eli5": "A simple explanation of the mock finding.",
                 "places": rnd.choice([[], [], [MOCK_PLACES[rnd.randrange(len(MOCK_PLACES))]]]),
             }
+        if task == "investigate":  # two rivals, keeping earlier ids; every item weighed; one discriminating experiment
+            hs = (meta.get("prev") or [])[:2] + ["", ""]
+            hyps = [{"id": hs[0] or None, "text": "The effect is real and general.", "predicts": "It appears in every setting tested."},
+                    {"id": hs[1] or None, "text": "Neither: the effect is an artefact of the setting.", "predicts": "It vanishes under a changed setting."}]
+            ids = [h or f"h{k + 1}" for k, h in enumerate(hs[:2])]
+            return {"hypotheses": [{**h, "id": i} for h, i in zip(hyps, ids)],
+                    "weighs": [{"e": e, "h": h, "bears": rnd.choice(["for", "against", "neutral"]), "why": "Mock."} for e in meta["ev"] for h in ids],
+                    "experiments": [{"text": "Repeat it in a new setting.", "measure": "effect size", "expect": {ids[0]: "same effect", ids[1]: "no effect"}}],
+                    "summary": "Mock: two rivals, not yet separated."}
+        if task == "weigh":
+            rnd = random.Random(hashlib.md5(("second" + user).encode()).hexdigest())
+            return {"weighs": [{"e": e, "h": h, "bears": rnd.choice(["for", "against", "neutral"]), "why": "Mock."} for e in meta["ev"] for h in meta["h"]]}
         if task == "trace":  # quote the source's opening words for the first claim, find nothing for the rest
             words = (meta.get("text") or "").split()
             return {"support": [" ".join(words[:12])] + [""] * (meta["n"] - 1)}

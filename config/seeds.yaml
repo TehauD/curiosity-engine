@@ -358,6 +358,13 @@ deepen:
 people:
   per_run: 400
 
+investigation:
+  # Questions with evidence become investigations: rival hypotheses, how each piece of evidence bears on each (read by
+  # two model families; only readings both agree on count), and experiments that would tell them apart (engine/inquiry.py).
+  enabled: true
+  min_evidence: 2                # a question needs this many pieces of evidence to be framed
+  per_run: 3                     # questions framed or checked per run (two model calls each; a check alone is one)
+
 claim_check:
   per_run: 40
   trace_per_run: 8               # older discoveries whose key claims are traced to a supporting sentence each run (one model call each)
