@@ -89,9 +89,59 @@ class Engine:
         self.gate_used = {}
 
     def reserve_ok(self, need=6):
-        if time.time() - self.t0 > float(self.b.get("max_minutes", 40)) * 60:
-            return False  # leave time to save before the job's time limit
+        held = (getattr(self, "hold", None) or (0, 0))[0]
+        if time.time() - self.t0 > (float(self.b.get("max_minutes", 40)) - held) * 60:
+            return False  # leave time to save before the job's time limit, and the reserve for the stages that need it
+        if getattr(self, "until", None) and time.time() > self.until:
+            return False  # a reserved stage's share is spent; the next stage gets the rest
         return self.nim.calls < self.nim.max_calls - need
+
+    def late_ok(self, frac):
+        """Whether a late, optional stage may start more work: inside the reserve its own share decides, elsewhere the
+        old rule (only in the first `frac` of the run)."""
+        if getattr(self, "until", None):
+            return time.time() < self.until
+        return time.time() - self.t0 <= float(self.b.get("max_minutes", 40)) * 60 * frac
+
+    # ── the reserve: time and calls kept back for investigations and claim tracing ──
+    # On a slow day reading alone took the whole run, and the stages after it never came. A few minutes and calls are
+    # held back from everything else; when the rest of the run ends (done, or out of its smaller budget) they are
+    # released and those stages run, each with its own share.
+    RESERVED = (("investigate", "investigate", 0.6), ("trace", "trace_claims", 1.0))
+
+    def hold_reserve(self):
+        rv = self.b.get("reserve") or {}
+        m, k = float(rv.get("minutes", 0)), int(rv.get("calls", 0))
+        if m <= 0 and k <= 0:
+            return
+        self.hold = (m, k)
+        self.nim.deadline -= m * 60
+        self.nim.max_calls -= k
+
+    def release_reserve(self):
+        m, k = getattr(self, "hold", None) or (0, 0)
+        self.nim.deadline += m * 60
+        self.nim.max_calls += k
+        self.hold = None
+
+    def run_reserved(self):
+        """The reserved stages, after everything else. Each gets its share of the time left to the run's soft end
+        (and at least what it would have got from the reserve alone); what one leaves unused passes to the next."""
+        held = (getattr(self, "hold", None) or (0, 0))[0]
+        self.release_reserve()
+        # The usual soft end, or the whole reserve from now if the rest ran up to its own limit; never past the point
+        # where calls stop for good, with a minute to spare.
+        end = min(self.nim.deadline - 60, max(self.t0 + float(self.b.get("max_minutes", 40)) * 60, time.time() + held * 60))
+        try:
+            for name, fn, share in self.RESERVED:
+                now = time.time()
+                self.until = now + max(0.0, end - now) * share if share < 1 else end
+                if held and self.until <= now:
+                    print(f"{name}: no time left this run, even in the reserve")
+                    continue
+                self._stage(name, getattr(self, fn))
+        finally:
+            self.until = None
 
     @contextmanager
     def spend(self, act):
@@ -938,7 +988,7 @@ class Engine:
                       key=lambda it: it["added"], reverse=True)[: int(cfg.get("trace_per_run", 5))]
         tally = Counter()
         for it in todo:
-            if time.time() - self.t0 > float(self.b.get("max_minutes", 40)) * 60 * 0.6 or not self.reserve_ok(6):
+            if not self.late_ok(0.6) or not self.reserve_ok(6):
                 break  # never worth a discovery; it waits for the next run
             text, depth = self._source_text(it)
             if not text:
@@ -1838,7 +1888,7 @@ class Engine:
         todo = [(n, q) for n, q in todo if n][: int(cfg.get("per_run", 3))]
         done = Counter()
         for need, q in todo:
-            if time.time() - self.t0 > float(self.b.get("max_minutes", 40)) * 60 * 0.7 or not self.reserve_ok(8):
+            if not self.late_ok(0.7) or not self.reserve_ok(8):
                 break
             ev = [i for i in q["evidence"] if i in self.c.items]
             if need == "frame":
@@ -2233,102 +2283,109 @@ class Engine:
     def run(self):
         new_items = []
         try:
-            self._stage("meaning", self.migrate_meaning)
-            self._stage("migrate", self.migrate_embeddings)
-            self.mode_max_items = int(self.b.get("max_new_items_per_run", 6))
-            self._stage("listen", self.listen)
-            self.allocate()
-            if any(q.get("candidates") for q in self.c.open_questions()):
-                y0 = self.stats["evidence_judged_yes"] + self.stats["evidence_judged_no"]
-                with self.spend("judge"):
-                    self._stage("judge", self.judge_evidence)
-                self.gain["judge"] += self.stats["evidence_judged_yes"]
-                self.units["judge"] += self.stats["evidence_judged_yes"] + self.stats["evidence_judged_no"] - y0
-            # Before planning, so the pillar under test is searched this run; one quick call.
-            self._stage("challenge", self.challenge)
-            self._stage("claims", self.verify_claims)
-            # Links already waiting from earlier runs are checked before reading can use up the run's time: on a slow
-            # day reading alone takes all of it, and the check at the end never came (17 links waited three runs).
-            if (self.cfg.get("linking") or {}).get("confirm_waiting_first", True):
-                self._stage("confirm_waiting", self.confirm_links)
-            self._stage("ingenuity", self.ingenuity)  # early, cheap: no chat calls, one embedding when the list changes
-            with self.timer("plan"):
-                queries = self.plan()
-            print(f"plan: {len(queries)} queries")
-            with self.timer("gather"):
-                cands = self.gather(queries)
-            print(f"gather: {len(cands)} new candidates")
-            with self.timer("triage"):
-                picked = self.triage(cands)
-            quiet = len(cands) < int(self.b.get("quiet_candidates", 4))
-            if quiet:
-                print(f"quiet run: only {len(cands)} new candidates")
-            with self.timer("read"), self.spend("read"):
-                for cand in picked:
-                    if not self.reserve_ok(12):
-                        break
-                    try:
-                        it = self.understand(cand)
-                    except ContentRejected:
-                        print(f"  content screen refused {cand['title'][:70]!r}, skipped")
-                        self.stats["content_refused"] += 1
-                        continue
-                    except (ValueError, RuntimeError) as e:
-                        if isinstance(e, RuntimeError) and not NIM.model_failed(e):
-                            raise
-                        print(f"  understand failed: {e}")
-                        self.stats["read_failed"] += 1
-                        self.c.seen.pop(Corpus.item_id(cand["url"]), None)  # retry next run
-                        if self.nim.gave_up("understand"):
-                            print("  reading stops: no reading model answers this run; the rest wait for the next")
+            self.hold_reserve()
+            try:
+                self._stage("meaning", self.migrate_meaning)
+                self._stage("migrate", self.migrate_embeddings)
+                self.mode_max_items = int(self.b.get("max_new_items_per_run", 6))
+                self._stage("listen", self.listen)
+                self.allocate()
+                if any(q.get("candidates") for q in self.c.open_questions()):
+                    y0 = self.stats["evidence_judged_yes"] + self.stats["evidence_judged_no"]
+                    with self.spend("judge"):
+                        self._stage("judge", self.judge_evidence)
+                    self.gain["judge"] += self.stats["evidence_judged_yes"]
+                    self.units["judge"] += self.stats["evidence_judged_yes"] + self.stats["evidence_judged_no"] - y0
+                # Before planning, so the pillar under test is searched this run; one quick call.
+                self._stage("challenge", self.challenge)
+                self._stage("claims", self.verify_claims)
+                # Links already waiting from earlier runs are checked before reading can use up the run's time: on a slow
+                # day reading alone takes all of it, and the check at the end never came (17 links waited three runs).
+                if (self.cfg.get("linking") or {}).get("confirm_waiting_first", True):
+                    self._stage("confirm_waiting", self.confirm_links)
+                self._stage("ingenuity", self.ingenuity)  # early, cheap: no chat calls, one embedding when the list changes
+                with self.timer("plan"):
+                    queries = self.plan()
+                print(f"plan: {len(queries)} queries")
+                with self.timer("gather"):
+                    cands = self.gather(queries)
+                print(f"gather: {len(cands)} new candidates")
+                with self.timer("triage"):
+                    picked = self.triage(cands)
+                quiet = len(cands) < int(self.b.get("quiet_candidates", 4))
+                if quiet:
+                    print(f"quiet run: only {len(cands)} new candidates")
+                with self.timer("read"), self.spend("read"):
+                    for cand in picked:
+                        if not self.reserve_ok(12):
                             break
-                        continue
-                    new_items.append(it)
-                    print(f"  + [{it['topic']}] {it['title']}")
-            if new_items:
-                with self.timer("connect"), self.spend("read"):
-                    self.embed_items(new_items)
-                    ids, M = self.c.vectors(self.nim.models["embed"])
+                        try:
+                            it = self.understand(cand)
+                        except ContentRejected:
+                            print(f"  content screen refused {cand['title'][:70]!r}, skipped")
+                            self.stats["content_refused"] += 1
+                            continue
+                        except (ValueError, RuntimeError) as e:
+                            if isinstance(e, RuntimeError) and not NIM.model_failed(e):
+                                raise
+                            print(f"  understand failed: {e}")
+                            self.stats["read_failed"] += 1
+                            self.c.seen.pop(Corpus.item_id(cand["url"]), None)  # retry next run
+                            if self.nim.gave_up("understand"):
+                                print("  reading stops: no reading model answers this run; the rest wait for the next")
+                                break
+                            continue
+                        new_items.append(it)
+                        print(f"  + [{it['topic']}] {it['title']}")
+                if new_items:
+                    with self.timer("connect"), self.spend("read"):
+                        self.embed_items(new_items)
+                        ids, M = self.c.vectors(self.nim.models["embed"])
+                        for it in new_items:
+                            it["novelty"] = round(1 - float((M @ vec_decode(it["vec"])).max()), 3) if len(ids) else 1.0
+                        for it in new_items:
+                            self.c.add_item(it)
+                        self.confirm_links(self.connect(new_items))  # counted below only once a second family agrees
+                        self.match_questions(new_items)
                     for it in new_items:
-                        it["novelty"] = round(1 - float((M @ vec_decode(it["vec"])).max()), 3) if len(ids) else 1.0
-                    for it in new_items:
-                        self.c.add_item(it)
-                    self.confirm_links(self.connect(new_items))  # counted below only once a second family agrees
-                    self.match_questions(new_items)
+                        self.gain["read"] += (self.L.link_score(it) + 0.5 * bool(it.get("answers"))
+                                              + 0.3 * min(1.0, (it.get("novelty") or 0) / 0.5))
+                    self.units["read"] += len(new_items)
+                    self._stage("digest", self.digest, new_items)
+                # Re-plan the maintenance work with what is actually left. A light run spends it only on work that has paid
+                # as well per call as reading new papers; the rest is banked for the next full run.
+                left = self.nim.max_calls - self.nim.calls
+                self.allocate(budget=left, overhead=8, only=("deepen", "relink"),
+                              min_yield=self.planner.yield_per_call("read") if self.mode == "light" else None)
+                with self.spend("relink"):
+                    self._stage("relink", self.relink)
+                    self._stage("bridge", self.bridge)
+                self._stage("confirm", self.confirm_links, None, True)
+                with self.spend("deepen"):
+                    self._stage("deepen", self.deepen)
+                self._stage("authority", self.authority)
+                self._stage("people", self.people)
+                with self.spend("places"):
+                    self._stage("places", self.places)
+                self._stage("scrutiny", self.scrutiny)
+                self._stage("leaps", self.leaps)
+                self._stage("rising", self.rising)
+                self._stage("resolve", self.resolve)
+                self._stage("grade", self.grade)
+                if self.reflection_due():  # after resolve/grade, so what just happened can prompt a reflection now
+                    print(f"reflecting: {self.reflect_trigger}")
+                    self._stage("reflect", self.reflect)
+                    self.reflected = "reflect" not in self.skipped
+                self._stage("thesis", self.thesis)
+                if not any(q.get("challenge") and q["status"] == "open" for q in self.c.questions):
+                    self._stage("challenge", self.challenge)  # the next pillar's turn, if a revision just closed a test
+            except BudgetExhausted as e:
+                self.budget_hit = True
+                print(f"budget reached ({e}); saving what we have" + (", then the reserved stages" if getattr(self, "hold", None) else ""))
                 for it in new_items:
-                    self.gain["read"] += (self.L.link_score(it) + 0.5 * bool(it.get("answers"))
-                                          + 0.3 * min(1.0, (it.get("novelty") or 0) / 0.5))
-                self.units["read"] += len(new_items)
-                self._stage("digest", self.digest, new_items)
-            # Re-plan the maintenance work with what is actually left. A light run spends it only on work that has paid
-            # as well per call as reading new papers; the rest is banked for the next full run.
-            left = self.nim.max_calls - self.nim.calls
-            self.allocate(budget=left, overhead=8, only=("deepen", "relink"),
-                          min_yield=self.planner.yield_per_call("read") if self.mode == "light" else None)
-            with self.spend("relink"):
-                self._stage("relink", self.relink)
-                self._stage("bridge", self.bridge)
-            self._stage("confirm", self.confirm_links, None, True)
-            with self.spend("deepen"):
-                self._stage("deepen", self.deepen)
-            self._stage("trace", self.trace_claims)
-            self._stage("authority", self.authority)
-            self._stage("people", self.people)
-            with self.spend("places"):
-                self._stage("places", self.places)
-            self._stage("scrutiny", self.scrutiny)
-            self._stage("leaps", self.leaps)
-            self._stage("rising", self.rising)
-            self._stage("resolve", self.resolve)
-            self._stage("investigate", self.investigate)
-            self._stage("grade", self.grade)
-            if self.reflection_due():  # after resolve/grade, so what just happened can prompt a reflection now
-                print(f"reflecting: {self.reflect_trigger}")
-                self._stage("reflect", self.reflect)
-                self.reflected = "reflect" not in self.skipped
-            self._stage("thesis", self.thesis)
-            if not any(q.get("challenge") and q["status"] == "open" for q in self.c.questions):
-                self._stage("challenge", self.challenge)  # the next pillar's turn, if a revision just closed a test
+                    if it["id"] not in self.c.items and it.get("vec"):
+                        self.c.add_item(it)
+            self.run_reserved()
         except BudgetExhausted as e:
             self.budget_hit = True
             print(f"budget reached ({e}); saving what we have")

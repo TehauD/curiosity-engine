@@ -984,6 +984,7 @@ def test_older_discoveries_are_traced_a_few_a_run():
 
     e = SimpleNamespace(nim=FakeNIM(), c=SimpleNamespace(items=items, touch=lambda i: None), cfg={"claim_check": {"trace_per_run": 5}},
                         b={}, t0=time.time(), mock=True, reserve_ok=lambda n: True)
+    e.late_ok = lambda frac: Engine.late_ok(e, frac)
     e._source_text = lambda it, summary=True: Engine._source_text(e, it, summary)
     Engine.trace_claims(e)
     for i in ("a", "b"):
@@ -1074,6 +1075,7 @@ def test_investigate_stage_frames_then_has_another_family_weigh_blind():
 
     e = SimpleNamespace(nim=FakeNIM(), c=SimpleNamespace(items=items, questions=[q]), cfg={}, b={}, t0=time.time(),
                         stats=defaultdict(int), reserve_ok=lambda n: True)
+    e.late_ok = lambda frac: Engine.late_ok(e, frac)
     e._ev_lines = lambda q, notes=True: Engine._ev_lines(e, q, notes)
     Engine.investigate(e)
     assert [(r, t) for r, t, _ in seen] == [("understand", "investigate"), ("second", "weigh")]
@@ -1119,3 +1121,27 @@ def test_explorer_walks_terms_questions_and_links_and_offers_distinct_starts():
     assert st["Which result holds?"]["e"] == "q:q2"
     assert len({s["e"] for s in d["starts"]}) == len(d["starts"])                 # no place offered twice
     assert st["The newest discovery"]["e"] == "d:c"
+
+
+def test_a_reserve_is_held_for_investigations_and_tracing():
+    now = time.time()
+    nim = SimpleNamespace(calls=0, max_calls=60, deadline=now + 43 * 60)
+    e = SimpleNamespace(nim=nim, b={"max_minutes": 40, "reserve": {"minutes": 8, "calls": 12}}, t0=now - 33 * 60, hold=None, until=None)
+    for f in ("reserve_ok", "late_ok", "hold_reserve", "release_reserve", "run_reserved"):
+        setattr(e, f, getattr(Engine, f).__get__(e))
+    e.RESERVED = Engine.RESERVED
+    e.hold_reserve()
+    assert nim.max_calls == 48 and round((nim.deadline - now) / 60) == 35
+    assert not e.reserve_ok(1)                                    # 33 minutes in: past the 32 left to everything else
+    assert not e.late_ok(0.7)                                     # and past the old rule for late stages
+    seen = []
+
+    def stage(name, fn):
+        seen.append((name, e.reserve_ok(1), e.late_ok(0.7), nim.max_calls, round((e.until - time.time()) / 60, 1)))
+    e._stage, e.investigate, e.trace_claims = stage, None, None
+    e.run_reserved()
+    (n1, ok1, late1, calls1, left1), (n2, ok2, late2, calls2, left2) = seen
+    assert (n1, n2) == ("investigate", "trace") and ok1 and late1 and ok2 and late2   # each may work inside its share
+    assert calls1 == 60 and round((nim.deadline - now) / 60) == 43                   # the calls and time held back are released
+    assert 4.5 <= left1 <= 5.0 and 7.5 <= left2 <= 8.0                                # 60% of the 8 minutes, then all that is left
+    assert e.until is None and e.hold is None
