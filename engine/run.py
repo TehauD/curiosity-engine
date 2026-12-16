@@ -107,7 +107,9 @@ class Engine:
     # On a slow day reading alone took the whole run, and the stages after it never came. A few minutes and calls are
     # held back from everything else; when the rest of the run ends (done, or out of its smaller budget) they are
     # released and those stages run, each with its own share.
-    RESERVED = (("investigate", "investigate", 0.6), ("trace", "trace_claims", 1.0))
+    # Tracing first, with a capped share: it stops cleanly after any discovery, while one investigation (two slow
+    # calls) cannot stop halfway and, run first, once took the whole reserve. Investigations get everything left.
+    RESERVED = (("trace", "trace_claims", 0.35), ("investigate", "investigate", 1.0))
 
     def hold_reserve(self):
         rv = self.b.get("reserve") or {}

@@ -1141,7 +1141,20 @@ def test_a_reserve_is_held_for_investigations_and_tracing():
     e._stage, e.investigate, e.trace_claims = stage, None, None
     e.run_reserved()
     (n1, ok1, late1, calls1, left1), (n2, ok2, late2, calls2, left2) = seen
-    assert (n1, n2) == ("investigate", "trace") and ok1 and late1 and ok2 and late2   # each may work inside its share
+    assert (n1, n2) == ("trace", "investigate") and ok1 and late1 and ok2 and late2   # each may work inside its share
     assert calls1 == 60 and round((nim.deadline - now) / 60) == 43                   # the calls and time held back are released
-    assert 4.5 <= left1 <= 5.0 and 7.5 <= left2 <= 8.0                                # 60% of the 8 minutes, then all that is left
+    assert 2.5 <= left1 <= 2.8 and 7.5 <= left2 <= 8.0                                # tracing a capped share, investigations the rest
     assert e.until is None and e.hold is None
+
+
+def test_a_day_counts_the_connections_confirmed_that_day():
+    sys.path.insert(0, os.path.join(ROOT, "web"))
+    import build
+    old = {"id": "o", "topic": "x", "links": [{"id": "n", "relation": "supports", "second": {"checked": "2026-12-16"}},
+                                              {"id": "n", "relation": "extends", "back": True, "second": {"checked": "2026-12-16"}},
+                                              {"id": "p", "relation": "extends", "second": {"checked": "2026-12-15"}}]}
+    new = {"id": "n", "topic": "x", "links": []}
+    site = SimpleNamespace(items={"o": old, "n": new}, tmap={}, tvar=lambda t: "var(--t0)")
+    h = build.Site.day_summary(site, [new], "2026-12-16")
+    assert "<b>1</b> connection confirmed" in h                                     # an older discovery's link, confirmed today
+    assert "<b>0</b> connections confirmed" in build.Site.day_summary(site, [new], "2026-12-14")

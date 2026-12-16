@@ -1796,18 +1796,21 @@ class Site:
         name = (self.params.get("persona") or self.config_persona()).get("name") or "The engine"
         return f'<blockquote class="pthought">{E(label) + " " if label else ""}{E(text)}<cite>— {E(name)}</cite></blockquote>'
 
-    def day_summary(self, items):
+    def day_summary(self, items, date=""):
         if not items:
             return ""
         tops = Counter(it["topic"] for it in items)
         ev = Counter((it.get("evidence") or {}).get("strength") for it in items if it.get("evidence"))
-        nl = sum(len([l for l in it.get("links", []) if not l.get("back")]) for it in items)
+        # A connection is new on the day it was confirmed, wherever its two discoveries sit: most are confirmed a run
+        # or more after they were written, so counting only links on the day's own discoveries showed 0 on a day ten
+        # were confirmed.
+        nl = sum(1 for it in self.items.values() for l in it.get("links", []) if not l.get("back") and date and (l.get("second") or {}).get("checked") == date)
         bars = "".join(f'<i style="--c:{self.tvar(t)};flex:{n}" title="{E(self.tmap.get(t, {}).get("name", t))}: {n}"></i>' for t, n in tops.most_common())
         evs = " · ".join(f"{ev[s]} {s}" for s in reversed(STRENGTH) if ev.get(s))
         name = lambda t: E(self.tmap.get(t, {}).get("name", t))
         leg = "".join(f'<span><i style="--c:{self.tvar(t)}"></i>{name(t)} {n}</span>' for t, n in tops.most_common())
         return (f'<div class="panel pad daysum"><div class="kicker">The day at a glance</div><div class="stats" style="margin:0"><span><b>{len(items)}</b> discoveries</span>'
-                f'<span><b>{nl}</b> new connections</span><span><b>{len(tops)}</b> topics</span>{f"<span>evidence: {evs}</span>" if evs else ""}</div>'
+                f'<span title="Links between discoveries confirmed by a second model family on this day, wherever they sit in the library"><b>{nl}</b> connection{"" if nl == 1 else "s"} confirmed</span><span><b>{len(tops)}</b> topics</span>{f"<span>evidence: {evs}</span>" if evs else ""}</div>'
                 f'<div class="mix" style="height:8px;margin:.7rem 0 .3rem">{bars}</div>'
                 f'<div class="legend">{leg}</div></div>')
 
@@ -1819,7 +1822,7 @@ class Site:
         leads = sorted(items, key=lambda it: (-val(it), -(it.get("novelty") or 0)))[:5]
         lead = "".join(f'<li><a class="t" href="{self.url(it)}">{E(it["title"])}</a><div class="small muted">{self.chip(it["topic"])} {E(clip(it.get("why_it_matters") or it.get("summary") or "", 140))}</div></li>'
                        for it in leads)
-        side = (f'<aside class="dside">{self.day_summary(items)}'
+        side = (f'<aside class="dside">{self.day_summary(items, d.get("date", ""))}'
                 + (f'<section class="panel pad"><div class="kicker">Start with</div><ol class="leadlist">{lead}</ol></section>' if lead else "") + "</aside>")
         return (f'<header class="dayhead"><div class="kicker accent">{nice_date(d["date"])}</div><h1>{E(d.get("headline") or "The day in discovery")}</h1></header>'
                 f'<div class="dayhero"><div class="dmain"><div class="prose lede">{self.paras(d.get("narrative", ""))}</div>{self.voice(d.get("thought"))}</div>{side}</div>'

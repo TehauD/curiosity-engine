@@ -244,7 +244,7 @@ budget:
   role_timeout: {triage: 120, reflect: 360, second: 240}  # seconds per attempt; long reasoning calls get more patience but only one attempt per model
   role_failovers: {reflect: 2, second: 3}  # reasoning models tried per run before giving up until the next run; 'second' gets a third family, as links count only once it answers
   hard_stop_minutes: 43         # no model call may run past this, whatever it is waiting for (the job is killed at 50)
-  reserve: {minutes: 8, calls: 12}  # held back from reading and upkeep for investigations, then claim tracing, run last in every run
+  reserve: {minutes: 8, calls: 12}  # held back from reading and upkeep for claim tracing then investigations, run last in every run
   retire_after_days: 7          # a model NVIDIA reports unavailable this long, with no success since, moves to the end of its list
   retired_probe_hours: 24       # ...and gets one re-check this often, so it comes back by itself once it answers
   fulltext_chars: 14000          # how much of a paper's full text (results, limitations, methods first) is read
