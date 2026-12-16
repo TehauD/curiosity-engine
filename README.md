@@ -20,8 +20,8 @@ The research belongs to its authors. What the engine adds is a lens: which work 
 ## What it does
 
 - **Reads open research continuously.** Six times a day, on GitHub Actions, it searches arXiv, OpenAlex, Semantic Scholar, Hacker News, Wikipedia and topic feeds across eleven domains, and reads the best candidates in full where an open version exists.
-- **Writes a research note for each discovery:** the question, method, findings with their numbers, the strength of the evidence, limitations, novelty and key claims, checked against the source.
-- **Connects what it reads.** It names specific relations between discoveries (extends, supports, contradicts, applies, analogy across fields) and keeps only substantive ones. It also maps the people behind the work.
+- **Writes a research note for each discovery:** the question, method, findings with their numbers, the strength of the evidence, limitations, novelty and key claims, checked against the source: each key claim is traced to the sentence of the source that supports it, found there word for word.
+- **Connects what it reads.** It names specific relations between discoveries (extends, supports, contradicts, applies, analogy across fields) and keeps only substantive ones: a link counts once a model of another family, shown the pair blind, agrees, or the site's owner does in a blind review. It also maps the people behind the work.
 - **Asks and pursues questions.** Open questions steer the search. Evidence is judged for and against them, and they are answered once enough has gathered. Dated predictions are graded later.
 - **Learns where to look.** The language models are fixed; the engine's own judgment learns: what proved valuable, which searches pay off, and a taste model for what will matter.
 - **Publishes everything** as a fast static site with open data, an API and a feed, and costs nothing to run: it uses NVIDIA's free API tier, GitHub Actions and Cloudflare Pages.
@@ -45,6 +45,7 @@ Also on the site:
 
 - **Map** (home): the corpus in 3D, in seven forms: the time spiral, a constellation, a torus, a sphere, a field of meaning, the working thesis as an argument, and the Earth. Filter by relation, colour by topic, theme, age, value or evidence, and replay how the map grew. First-time visitors watch the spiral fill; returning visitors see only what is new since their last visit.
 - **Thesis**, **Questions**, **Uncharted** (proposed links between fields that rarely meet), **Ingenuity**, **Conversation** (exchanges with the site's owner) and **Reflections**.
+- **Evidence**: every key claim with its trail back to the source (the supporting passage, opened in the original where the browser can), its number check, evidence class and any finding in tension. **Review links** puts a random sample of pairs to the site's owner, blind, as the yardstick for linking.
 - **Library**: the whole corpus as a sortable, filterable research table with crossfiltered facets for publication standing, exportable as CSV and BibTeX.
 - **Analysis**, **Observatory** and **Runs**: themes, network structure, publication standing, whether the engine is learning, and the record of every run.
 - **People** and **Following**: a page per researcher with their circle, ties and an Atom feed of their work here; the researchers you follow are kept in your own browser and can be exported as OPML for any feed reader.

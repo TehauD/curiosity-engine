@@ -10,6 +10,7 @@ Run:  python -m engine.run            (needs NVIDIA_API_KEY)
 import argparse
 import hashlib
 import json
+import math
 from contextlib import contextmanager
 import os
 import random
@@ -141,6 +142,29 @@ class Engine:
         for t in new:
             print(f"owner {'replied' if t.get('about') else 'wrote'} (issue #{t['issue']}): {clip(t['text'], 100)!r}")
         del read[:-200]
+        revs = self.c.reviews.setdefault("links", [])
+        try:
+            n = owner.link_reviews(revs, read, self.c.items, name=name, site_url=self.cfg["site"].get("url", ""))
+        except Exception as e:  # reading reviews is never worth a run
+            print(f"link reviews: could not read ({str(e)[:100]})")
+            n = 0
+        self.stats["link_reviews"] = n
+        if n:
+            print(f"link reviews: the owner reviewed {n} pair{'s' if n != 1 else ''}")
+        self.apply_reviews()
+        del read[:-200]
+
+    def apply_reviews(self):
+        """Put the owner's latest verdict on each reviewed pair onto its link, if one was written: a person's reading
+        decides whether a link counts (linkcheck.verdict). Pairs with no link stay as reviews only: they measure what
+        the engine misses, and a link is never written without a model's note on it."""
+        last = {LC.key(r["a"], r["b"]): r["label"] for r in self.c.reviews.get("links") or [] if r.get("label") in LC.LABELS}
+        for it in self.c.items.values():
+            for l in it.get("links", []):
+                lab = last.get(LC.key(it["id"], l["id"]))
+                if lab and l.get("human") != lab:
+                    l["human"] = lab
+                    self.c.touch(it["id"])
 
     # ── 1. plan ────────────────────────────────────────────────
     def add_asked(self):
@@ -773,6 +797,7 @@ class Engine:
             it["found_via"]["person"] = cand["watched"]
         it.update(self._research_fields(res))
         it["claim_check"] = claims.check(it, text, cand.get("read_depth"))
+        it["claim_support"] = claims.support(it["key_claims"], res.get("support"), text, cand.get("read_depth"))
         return it
 
     # ── 4b. deepen: bring older items up to the current research schema ──
@@ -839,8 +864,10 @@ class Engine:
             it["deepened"] = iso()
             if rec:  # checked against the paper; notes graded from the engine's own notes have no source to check
                 it["claim_check"] = claims.check(it, text, cand.get("read_depth"))
+                it["claim_support"] = claims.support(it["key_claims"], res.get("support"), text, cand.get("read_depth"))
             else:
                 it.pop("claim_check", None)
+                it.pop("claim_support", None)  # claims rewritten from the engine's own notes: traced later against the source
             self.c.touch(it["id"])
             done += 1
         full = sum(it.get("read_depth") == "full text" for it in old[:done])
@@ -866,19 +893,8 @@ class Engine:
         for it in todo:
             if time.time() - self.t0 > float(self.b.get("max_minutes", 40)) * 60 * 0.5:
                 break  # the backfill is never worth a discovery; it waits for the next run
-            depth, text = it.get("read_depth"), ""
-            if self.mock:
-                text = it.get("abstract") or ""
-            elif depth == "full text":
-                full = arxiv_fulltext(it["url"] if it.get("source") == "arXiv" else
-                                      f"https://arxiv.org/abs/{(it.get('biblio') or {}).get('arxiv_id', '')}",
-                                      int(self.b.get("fulltext_chars", 14000)))
-                text = f"{it.get('abstract') or ''}\n\n{full}" if full else ""
-                time.sleep(1)  # arXiv asks automated clients to pace their requests
-            elif depth == "abstract":
-                text = it.get("abstract") or ""
-            elif depth == "page":
-                text = fetch_page_text(it["url"])
+            depth = it.get("read_depth")
+            text, _ = self._source_text(it, summary=False)
             if (depth == "full text" or it.get("claim_check")) and not text:
                 continue  # the text was unreachable this time; try again next run rather than check less of it
             it["claim_check"] = claims.check(it, text, depth if text else None)
@@ -886,6 +902,68 @@ class Engine:
             tally["flagged" if it["claim_check"]["missing"] else "clean" if text else "no source"] += 1
         if tally:
             print("claim check: " + ", ".join(f"{v} {k}" for k, v in tally.items()))
+
+    def _source_text(self, it, summary=True):
+        """The text a discovery's note was written from, fetched again (only the arXiv abstract is stored), laid out as
+        at reading: the abstract, then the full text's sections. (text, what it is); text is "" when unreachable. With
+        `summary`, a note written from a scholarly index's summary gets that summary back from OpenAlex."""
+        depth, ab = it.get("read_depth"), it.get("abstract") or ""
+        if self.mock:
+            return ab or it.get("summary", ""), depth
+        if depth == "full text":
+            full = arxiv_fulltext(it["url"] if it.get("source") == "arXiv" else
+                                  f"https://arxiv.org/abs/{(it.get('biblio') or {}).get('arxiv_id', '')}",
+                                  int(self.b.get("fulltext_chars", 14000)))
+            time.sleep(1)  # arXiv asks automated clients to pace their requests
+            return (f"ABSTRACT\n{ab}\n\nFULL TEXT (selected sections)\n{full}" if full else ""), depth
+        if depth == "abstract":
+            return ab, depth
+        if depth == "page":
+            return fetch_page_text(it["url"]), depth
+        oa = str((it.get("biblio") or {}).get("openalex") or "").rsplit("/", 1)[-1]
+        if summary and depth == "summary" and re.fullmatch(r"W\d+", oa):
+            try:
+                w = http_get(f"https://api.openalex.org/works/{oa}", params={"select": "abstract_inverted_index"}).json()
+            except Exception:
+                return "", depth
+            return scholarly._abstract(w.get("abstract_inverted_index")), "abstract"
+        return "", depth
+
+    def trace_claims(self):
+        """Trace each key claim of older discoveries to the sentence of the source that supports it (discoveries read
+        now are traced as they are read). The reading model copies a sentence per claim; claims.support checks it is in
+        the text word for word. Newest first, a few a run, one discovery to a call."""
+        cfg = self.cfg.get("claim_check") or {}
+        todo = sorted((it for it in self.c.items.values() if it.get("key_claims") and "claim_support" not in it),
+                      key=lambda it: it["added"], reverse=True)[: int(cfg.get("trace_per_run", 5))]
+        tally = Counter()
+        for it in todo:
+            if time.time() - self.t0 > float(self.b.get("max_minutes", 40)) * 60 * 0.6 or not self.reserve_ok(6):
+                break  # never worth a discovery; it waits for the next run
+            text, depth = self._source_text(it)
+            if not text:
+                if it.get("read_depth") in ("full text", "page"):
+                    continue  # unreachable this time; try again next run
+                it["claim_support"] = claims.support(it["key_claims"], [], "", None)  # nothing kept to trace against
+                self.c.touch(it["id"])
+                tally["no source text"] += 1
+                continue
+            listing = "\n".join(f"{i + 1}. {c}" for i, c in enumerate(it["key_claims"]))
+            try:
+                res = self.nim.chat("understand", "trace", P.TRACE_SYS,
+                                    P.TRACE_USER.format(depth=depth, text=clip(text, int(self.b.get("fulltext_chars", 14000)) + 3000), claims=listing),
+                                    max_tokens=1500, temperature=0.1, meta={"n": len(it["key_claims"]), "text": text})
+            except (ValueError, RuntimeError) as e:
+                print(f"  claim tracing failed: {str(e)[:120]}; trying again next run")
+                break
+            it["claim_support"] = claims.support(it["key_claims"], (res or {}).get("support"), text, depth)
+            self.c.touch(it["id"])
+            got = it["claim_support"]["items"]
+            tally["traced"] += sum(1 for x in got if x["found"])
+            tally["quoted but not in the text"] += sum(1 for x in got if x["quote"] and not x["found"])
+            tally["no single sentence"] += sum(1 for x in got if not x["quote"])
+        if tally:
+            print("claim tracing: " + ", ".join(f"{v} {k}" for k, v in tally.items()))
 
     # ── 5. embed + 6. connect ──────────────────────────────────
     def migrate_meaning(self):
@@ -979,6 +1057,10 @@ class Engine:
         floor, cross = self.link_floor(M)
         k = int(lk.get("max_links_per_item", 4))
         topic = [self.c.items[i]["topic"] for i in ids]
+        pos = {i: j for j, i in enumerate(ids)}
+        terms = self.rare_terms()
+        unasked = self.c.state.setdefault("unasked_sample", [])
+        u_left = int(lk.get("unasked_per_run", 6))
         done, plan = set(), []
         for it in new_items:
             sims = M @ vec_decode(it["vec"])
@@ -986,13 +1068,55 @@ class Engine:
             ranked = [j for j in np.argsort(-sims) if ids[j] != it["id"] and ids[j] not in have and (ids[j], it["id"]) not in done]
             near = [j for j in ranked if sims[j] >= floor][:k]
             far = next((j for j in ranked if topic[j] != it["topic"] and sims[j] >= cross and j not in near), None)
-            neigh = [(ids[j], float(sims[j])) for j in near + ([far] if far is not None else [])]
-            done.update((it["id"], oid) for oid, _ in neigh)
+            # A third way in: the discovery that shares its rarest concepts or techniques, however its summary reads.
+            # Two papers can name one uncommon method or mechanism and still read unalike as wholes.
+            twin = self.concept_twin(it, terms, {ids[j] for j in near} | ({ids[far]} if far is not None else set()) | have
+                                     | {b for a, b in done if a == it["id"]} | {a for a, b in done if b == it["id"]})
+            neigh = ([(ids[j], float(sims[j]), "near") for j in near] + ([(ids[far], float(sims[far]), "far")] if far is not None else [])
+                     + ([(twin, float(sims[pos[twin]]), "concept")] if twin in pos else []))
+            done.update((it["id"], oid) for oid, _, _ in neigh)
+            # Pairs close in meaning but below the bar, sampled at random for a person to check: the only way to learn
+            # what the bar itself misses. They are not put to a model.
+            if u_left > 0:
+                below = [j for j in ranked[: 4 * k + 8] if sims[j] < floor and ids[j] not in {o for o, _, _ in neigh}]
+                if below:
+                    j = min(below, key=lambda j: LC.order(it["id"], ids[j], salt="unasked"))
+                    unasked.append([it["id"], ids[j], round(float(sims[j]), 3)])
+                    u_left -= 1
             if neigh:
                 plan.append((it, neigh))
             else:
                 it["linked"] = iso()  # nothing close enough to check
+        del unasked[:-600]
         return self._link_plan(plan)
+
+    def rare_terms(self):
+        """{term: how many discoveries name it} over concepts and techniques, once a run."""
+        if getattr(self, "_df", None) is None:
+            df = Counter()
+            for it in self.c.items.values():
+                df.update(set(it.get("concepts") or []) | set(it.get("techniques") or []))
+            self._df = df
+        return self._df
+
+    def concept_twin(self, it, df, skip):
+        """The discovery sharing the most informative concepts or techniques with `it` (summed inverse document
+        frequency), counting only terms few discoveries name (linking.concept_max_df), or None. Ties fall to a fixed
+        random order, so the choice never depends on file order."""
+        cap = int(self.cfg["linking"].get("concept_max_df", 5))
+        mine = {t for t in set(it.get("concepts") or []) | set(it.get("techniques") or []) if 2 <= df.get(t, 0) <= cap}
+        if not mine or not int(self.cfg["linking"].get("concept_pairs", 1)):
+            return None
+        n = max(2, len(self.c.items))
+        best = None
+        for o in self.c.items.values():
+            if o["id"] == it["id"] or o["id"] in skip or not o.get("vec"):
+                continue
+            shared = mine & (set(o.get("concepts") or []) | set(o.get("techniques") or []))
+            if shared:
+                sc = (round(sum(math.log(n / df[t]) for t in shared), 9), LC.order(it["id"], o["id"], salt="twin"))
+                best = max(best, (sc, o["id"])) if best else (sc, o["id"])
+        return best[1] if best else None
 
     def bridge(self):
         """Cross-topic linking. Ordinary linking shows the model each discovery's nearest neighbours, which are nearly
@@ -1013,7 +1137,7 @@ class Engine:
             return
         group = defaultdict(list)
         for sc, a, b in cand[:n]:
-            group[a].append((b, sc))
+            group[a].append((b, sc, "bridge"))
             asked[f"{a}|{b}"] = today()
         made = self._link_plan([(I[a], nb) for a, nb in group.items()], mark=False)
         ok = self.confirm_links(made)
@@ -1032,9 +1156,9 @@ class Engine:
             for it, neigh in batch:
                 g = [f"NEW: {it['title']}: {clip(it['summary'], 320)}"]
                 # A fixed shuffle, not similarity order: where a pair sits must not hint at how alike the two read.
-                for oid, score in sorted(neigh, key=lambda x: LC.order(it["id"], x[0])):
+                for oid, score, how in sorted(neigh, key=lambda x: LC.order(it["id"], x[0])):
                     g.append(f"  [{len(pairs)}] {self.c.items[oid]['title']}: {clip(self.c.items[oid]['summary'], 240)}")
-                    pairs.append((it, oid, score))
+                    pairs.append((it, oid, score, how))
                 groups.append("\n".join(g))
             try:
                 res = self.nim.chat("understand", "link", P.LINK_SYS, P.LINK_USER.format(groups="\n\n".join(groups)),
@@ -1047,12 +1171,12 @@ class Engine:
                     self.c.touch(it["id"])
             got = self._parse_links(res, len(pairs))
             for j, (rel, note) in got.items():
-                it, oid, score = pairs[j]
+                it, oid, score, how = pairs[j]
                 other = self.c.items[oid]
                 for x, y in ((it, other), (other, it)):  # never two links between one pair
                     x["links"] = [l for l in x.get("links", []) if l["id"] != y["id"]]
-                it["links"].append({"id": oid, "relation": rel, "note": note, "score": round(score, 3)})
-                other["links"].append({"id": it["id"], "relation": rel, "note": note, "score": round(score, 3), "back": True})
+                it["links"].append({"id": oid, "relation": rel, "note": note, "score": round(score, 3), "via": how})
+                other["links"].append({"id": it["id"], "relation": rel, "note": note, "score": round(score, 3), "via": how, "back": True})
                 self.c.touch(it["id"])
                 self.c.touch(oid)
                 made.append((it["id"], oid))
@@ -1062,7 +1186,7 @@ class Engine:
             # how often a pair becomes a link at each level of similarity, and pairs turned down are sampled for the
             # second family's check.
             log = self.c.state.setdefault("link_log", [])
-            log += [[round(score, 3), got[j][0] if j in got else "", it["id"], oid] for j, (it, oid, score) in enumerate(pairs)]
+            log += [[round(score, 3), got[j][0] if j in got else "", it["id"], oid, how] for j, (it, oid, score, how) in enumerate(pairs)]
             del log[:-4000]
         return made
 
@@ -1100,7 +1224,7 @@ class Engine:
             st = self.c.state
             seen = {(a, b) for a, b, _ in st.get("second_negatives") or []}
             linked = {(it["id"], l["id"]) for it in I.values() for l in it.get("links", [])}
-            pool = {(e[2], e[3]) for e in st.get("link_log") or [] if len(e) == 4 and not e[1]}
+            pool = {(e[2], e[3]) for e in st.get("link_log") or [] if len(e) >= 4 and not e[1]}
             pool = sorted((p for p in pool if p not in seen and p not in linked and p[0] in I and p[1] in I), key=lambda p: LC.order(*p, salt="neg"))
             negs = pool[: int(lk.get("confirm_negatives", 6))]
         if not (pend or negs):
@@ -1136,6 +1260,8 @@ class Engine:
                     self.stats["negatives_checked"] += 1
                     continue
                 v = {"model": self.nim.models.get("second") or second, "relation": r, "checked": today()}
+                if k in got and got[k][1]:
+                    v["note"] = got[k][1]  # the second family's own reading of the pair, shown beside the first's
                 l["second"] = v
                 for x in I[b].get("links", []):
                     if x["id"] == a and x.get("back"):
@@ -1143,7 +1269,7 @@ class Engine:
                 self.c.touch(a)
                 self.c.touch(b)
                 asked += 1
-                ok = LC.verdict(l) == "confirmed"
+                ok = LC.model_verdict(l) == "confirmed"
                 conf += ok
                 self.stats["links_confirmed" if ok else "links_disputed"] += 1
         if "second_negatives" in self.c.state:
@@ -2087,6 +2213,7 @@ class Engine:
             self._stage("confirm", self.confirm_links, None, True)
             with self.spend("deepen"):
                 self._stage("deepen", self.deepen)
+            self._stage("trace", self.trace_claims)
             self._stage("authority", self.authority)
             self._stage("people", self.people)
             with self.spend("places"):

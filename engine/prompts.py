@@ -52,6 +52,7 @@ Return JSON:
  "limitations": ["1-3 limitations, caveats or open threats to validity (stated or evident)"],
  "novelty": {{"level": "incremental | notable | significant | landmark", "rationale": "one sentence"}},
  "key_claims": ["up to 4 short, checkable claims"],
+ "support": ["for each key claim, in the same order: the one sentence of the Text above that most directly supports it, copied word for word (at most 50 words; for a longer sentence, a continuous part of it), or \"\" when no single sentence supports it"],
  "concepts": ["3-7 short reusable concept names, 1-3 words, lowercase, e.g. 'phase transitions'"],
  "techniques": ["0-4 methods or tools named, lowercase, e.g. 'diffusion model', 'finite element'"],
  "fields": ["1-3 academic fields it belongs to, e.g. 'acoustics', 'glaciology'"],
@@ -85,6 +86,22 @@ different things in different fields ("coherence" in optics is a property of lig
 changing together). Link only if what the term names is the same thing in both, and say what that thing is.
 Each note is one specific sentence, at most 25 words, about the NEW item: "This ...", naming what in the other it bears on.
 Return JSON only: {{"links": [{{"p": <pair number>, "relation": "...", "note": "..."}}]}}"""
+
+TRACE_SYS = VOICE + (
+    " You trace claims to their evidence. For each claim you copy, word for word, the one sentence of the source text"
+    " that most directly supports it. You never paraphrase, shorten inside a sentence, merge sentences or correct the"
+    " wording. When no sentence supports a claim by itself, you say so with an empty string: that is a correct and useful answer."
+)
+
+TRACE_USER = """Source text ({depth}):
+{text}
+
+Claims written about this source:
+{claims}
+
+For each claim, in order, copy the single sentence of the source text above that most directly supports it, exactly as
+written (at most 50 words; for a longer sentence, a continuous part of it). Give "" for a claim no sentence supports by itself.
+Return JSON only: {{"support": ["...", "..."]}}"""
 
 JUDGE_SYS = VOICE + (
     " You decide whether research findings bear on open questions. A finding bears on a question only if it supplies"

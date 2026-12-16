@@ -332,6 +332,9 @@ linking:
   pair_quantile: 0.93            # a pair must be at least this similar, as a quantile of every pair in the corpus (top 7%)
   max_links_per_item: 4          # ...and among a discovery's nearest few
   cross_quantile: 0.85           # plus its nearest discovery in another domain, above this lower quantile (analogies)
+  concept_pairs: 1               # plus the discovery sharing its rarest concepts or techniques, however alike the summaries read (0 = off)
+  concept_max_df: 5              # ...counting only terms at most this many discoveries name (rarer terms weigh more)
+  unasked_per_run: 6             # pairs just below the bar, sampled at random for a person to review: what the bar misses
   confirm_per_run: 40            # unchecked links put to the second family each run (new links are checked as they are made)
   confirm_chunk: 8               # pairs per request to the second family: larger batches made reasoning models time out
   confirm_negatives: 6           # pairs the first model turned down, sampled into that check to measure what it misses
@@ -357,6 +360,7 @@ people:
 
 claim_check:
   per_run: 40
+  trace_per_run: 8               # older discoveries whose key claims are traced to a supporting sentence each run (one model call each)
 
 # How the engine learns from its own history (see engine/learn.py).
 learning:

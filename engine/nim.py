@@ -410,6 +410,7 @@ class MockNIM(NIM):
                 "summary": f"A mock summary of “{t}”. It describes a finding in plain language and notes what is new.",
                 "why_it_matters": "It hints at a pattern that recurs across fields.",
                 "key_claims": [f"Claim about {w}" for w in words[:2]],
+                "support": ["Not a sentence of the source at all, made up by the mock model.", ""],
                 "concepts": words + [rnd.choice(["feedback loops", "scaling laws", "symmetry", "networks"])],
                 "questions": [f"What would happen to {words[0]} at a larger scale?"],
                 "kind": meta.get("kind", "article"),
@@ -425,6 +426,9 @@ class MockNIM(NIM):
                 "eli5": "A simple explanation of the mock finding.",
                 "places": rnd.choice([[], [], [MOCK_PLACES[rnd.randrange(len(MOCK_PLACES))]]]),
             }
+        if task == "trace":  # quote the source's opening words for the first claim, find nothing for the rest
+            words = (meta.get("text") or "").split()
+            return {"support": [" ".join(words[:12])] + [""] * (meta["n"] - 1)}
         if task == "places":
             return {"places": {str(i + 1): rnd.choice([[], [MOCK_PLACES[rnd.randrange(len(MOCK_PLACES))]]]) for i in range(meta["n"])}}
         if task == "link":

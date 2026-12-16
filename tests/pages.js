@@ -10,7 +10,7 @@ const base = `http://127.0.0.1:${PORT}`;
 const fails = [];
 const fail = m => { fails.push(m); console.log("FAIL", m); };
 const PAGES = ["/", "/api/", "/people/", "/people/network/", "/people/following/", "/today/", "/thesis/", "/ingenuity/", "/library/", "/questions/", "/uncharted/", "/horizon/", "/world/",
-  "/conversation/", "/analysis/", "/topics/", "/observatory/", "/simulate/", "/methods/"];
+  "/conversation/", "/analysis/", "/topics/", "/observatory/", "/simulate/", "/methods/", "/evidence/", "/review/"];
 // One of each kind of detail page too (a discovery, a researcher, a topic), picked from the build.
 const fs = require("fs");
 for (const dir of ["d", "people", "topics"]) {

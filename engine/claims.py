@@ -94,3 +94,63 @@ def flagged(it, field, i):
         if m.get("field") == field and m.get("i") == i:
             return m.get("numbers") or []
     return []
+
+
+# ── tracing claims to the passage that supports them ──────────────────
+# Each key claim is traced to one sentence of the source text: the reading model copies it, and the engine checks that
+# it is there word for word. A quote that is not in the text is the clearest sign a model made something up, so it is
+# kept and shown as such, never silently dropped. The check is exact apart from case, spacing, and curly quotes and
+# dashes; a quote with an ellipsis must have every part in the text, in order.
+FOLD = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"', "–": "-", "—": "-", "−": "-",
+                      " ": " ", " ": " ", " ": " "})
+TRACE_V = 1
+MIN_WORDS = 5   # a shorter "quote" is a phrase, not a passage: too little to show that a claim is supported
+
+
+def _fold(s):
+    return re.sub(r"\s+", " ", (s or "").translate(FOLD).lower()).strip()
+
+
+def sections(text):
+    """[(section name, text)] of a source text as the engine reads it: the abstract, then the full text's "## " sections."""
+    t = text or ""
+    if "FULL TEXT (selected sections)" in t:
+        head, body = t.split("FULL TEXT (selected sections)", 1)
+        out = [("abstract", head.replace("ABSTRACT", "", 1))]
+        parts = re.split(r"(?m)^## (.+)$", body)
+        out += [(name.strip(), part) for name, part in zip(parts[1::2], parts[2::2])]
+        return out
+    return [("", t)]
+
+
+def locate(quote, text):
+    """The name of the section of `text` holding `quote` ("" when the text has no sections), or None when it is not there."""
+    q = _fold(quote).strip(" \"'")
+    q = re.sub(r"[.;:,]$", "", q)
+    parts = [p.strip(" .,;") for p in re.split(r"\.{3}|…|\[\.\.\.\]", q)]
+    parts = [p for p in parts if p]
+    if len(" ".join(parts).split()) < MIN_WORDS:
+        return None
+    for name, body in sections(text):
+        b, at = _fold(body), 0
+        for p in parts:
+            at = b.find(p, at)
+            if at < 0:
+                break
+            at += len(p)
+        else:
+            return name
+    return None
+
+
+def support(key_claims, quotes, text, against):
+    """A record for it["claim_support"]: for each key claim, in order, the quote offered for it, whether it is in the
+    source text word for word, and in which section."""
+    quotes = quotes if isinstance(quotes, list) else []
+    items = []
+    for i, _ in enumerate(key_claims or []):
+        q = quotes[i] if i < len(quotes) and isinstance(quotes[i], str) else ""
+        q = re.sub(r"\s+", " ", q).strip()[:600]
+        where = locate(q, text) if q else None
+        items.append({"quote": q, "found": where is not None, **({"section": where} if where else {})})
+    return {"checked": iso(), "v": TRACE_V, "against": against if (text or "").strip() else None, "items": items}

@@ -1209,3 +1209,25 @@ ul.circles li.circle.on { background: var(--accent-soft); box-shadow: inset 3px 
 .wtable summary { cursor: pointer; font-weight: 600; }
 .wnote { margin: .5rem 0 0; }
 @media (forced-colors: active) { .wmap .lands path { stroke: CanvasText; } .wmap circle { forced-color-adjust: none; } }
+
+/* Blind link review (/review/) */
+.revlist { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 1rem; }
+.revpair { border: 1px solid var(--line-2); border-radius: 12px; padding: .9rem 1rem; background: var(--surface); }
+.revpair.done { border-color: var(--accent); }
+.revsides { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
+.revside p { margin: .3rem 0; }
+.revask { margin: .7rem 0 .35rem; color: var(--ink-2); }
+.revopts { display: flex; flex-wrap: wrap; gap: .35rem; }
+.revsaid { margin: .6rem 0 0; }
+
+/* Evidence trail and explorer */
+ol.claims { padding-left: 1.3rem; display: grid; gap: .8rem; }
+.claim .ctext { margin: 0 0 .3rem; font-weight: 500; }
+.cquote { margin: .2rem 0 .25rem; padding: .35rem .7rem; border-left: 3px solid var(--line-2); color: var(--ink-2); font-size: .9rem; }
+.tr-ok { color: var(--good, inherit); }
+.tr-bad { color: var(--bad, #b3261e); font-weight: 600; }
+.tr-warn { color: var(--ink-2); }
+.tr-muted { color: var(--ink-3, var(--ink-2)); }
+.evtools { flex-wrap: wrap; gap: .5rem; align-items: center; }
+.evtools select, .evtools input { font: inherit; font-size: .82rem; }
+#evtable td:first-child { min-width: 18rem; }

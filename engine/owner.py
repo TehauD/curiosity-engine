@@ -72,6 +72,49 @@ def listen(dialogue, read, name="Wren", site_url="", max_chars=2000):
     return new
 
 
+REVIEW_TITLE = re.compile(r"(?i)^\s*link review for\s+\w+")
+REVIEW_LINE = re.compile(r"(?im)^[\s*-]*([0-9a-f]{12})\s*[|>/,]\s*([0-9a-f]{12})\s*[:=]\s*(contradicts|extends|applies|supports|analogy|none)\b")
+
+
+def parse_reviews(body):
+    """[(a, b, label)] from a review issue's body: one line per pair, "<id> | <id> : <label>", as the site's review
+    page writes them. Anything else in the body is ignored."""
+    return [(a, b, lab.lower()) for a, b, lab in REVIEW_LINE.findall(COMMENT.sub("", body or ""))]
+
+
+def link_reviews(reviews, read, items, name="Wren", site_url=""):
+    """Add the owner's link reviews to `reviews` (a list of {a, b, label, date, issue}). The owner opens an issue
+    titled "Link review for Wren" from the site's review page; only their issues are read, and only pairs of known
+    discoveries are kept. `read` holds issue numbers already taken in. Returns how many labels were added."""
+    s, repo = _client()
+    if not s:
+        return 0
+    owner = repo.split("/")[0].lower()
+    r = s.get(f"{API}/repos/{repo}/issues", params={"state": "open", "creator": owner, "per_page": 30, "sort": "created", "direction": "asc"}, timeout=30)
+    r.raise_for_status()
+    added = 0
+    for iss in r.json():
+        n, title = iss.get("number"), iss.get("title") or ""
+        if iss.get("pull_request") or n in read or ((iss.get("user") or {}).get("login") or "").lower() != owner:
+            continue
+        if not (REVIEW_TITLE.match(title) and name.lower() in title.lower()):
+            continue
+        got = [(a, b, lab) for a, b, lab in parse_reviews(iss.get("body")) if a in items and b in items and a != b]
+        for a, b, lab in got:
+            reviews.append({"a": a, "b": b, "label": lab, "date": today(), "issue": n})
+        added += len(got)
+        read.append(n)
+        note = (f"{name} has recorded {len(got)} review{'s' if len(got) != 1 else ''}. They are the yardstick the linking models are measured against"
+                + (f": {site_url.rstrip('/')}/methods/#link-yield" if site_url else ".")
+                + ("" if got else " No line of the form `<id> | <id> : <kind or none>` was found, so nothing was recorded."))
+        try:
+            s.post(f"{API}/repos/{repo}/issues/{n}/comments", json={"body": note}, timeout=30)
+            s.patch(f"{API}/repos/{repo}/issues/{n}", json={"state": "closed", "state_reason": "completed"}, timeout=30)
+        except requests.RequestException:
+            pass
+    return added
+
+
 WORD = re.compile(r"[a-z][a-z'-]{3,}")
 WAIT_DAYS = 7      # an unanswered question stays up this long before a new one replaces it
 

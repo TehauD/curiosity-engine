@@ -15,6 +15,7 @@ import shutil
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
+from urllib.parse import quote as quote_url
 from xml.sax.saxutils import escape as xesc
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -46,10 +47,10 @@ STRENGTH_HELP = {
     "anecdotal": "Opinion, demonstration or single observation without systematic evidence.",
 }
 # Most used first: the map (what is arriving), the people behind it and the horizon (where it is heading).
-NAV_MORE = {"/world/", "/conversation/", "/ingenuity/", "/uncharted/", "/topics/", "/analysis/", "/reflections/", "/trail/", "/observatory/", "/simulate/", "/methods/"}   # under "More" on wide screens
-NAV = [("/", "Map"), ("/people/", "People"), ("/horizon/", "Horizon"), ("/today/", "Today"), ("/thesis/", "Thesis"), ("/library/", "Library"), ("/questions/", "Questions"),
+NAV_MORE = {"/world/", "/conversation/", "/ingenuity/", "/uncharted/", "/topics/", "/analysis/", "/reflections/", "/trail/", "/observatory/", "/simulate/", "/review/", "/methods/"}   # under "More" on wide screens
+NAV = [("/", "Map"), ("/people/", "People"), ("/horizon/", "Horizon"), ("/today/", "Today"), ("/thesis/", "Thesis"), ("/library/", "Library"), ("/evidence/", "Evidence"), ("/questions/", "Questions"),
        ("/world/", "World"), ("/conversation/", "Conversation"), ("/ingenuity/", "Ingenuity"), ("/uncharted/", "Uncharted"), ("/topics/", "Topics"), ("/analysis/", "Analysis"),
-       ("/reflections/", "Reflections"), ("/trail/", "Your trail"), ("/observatory/", "Observatory"), ("/simulate/", "Simulate"), ("/methods/", "Methods")]
+       ("/reflections/", "Reflections"), ("/trail/", "Your trail"), ("/observatory/", "Observatory"), ("/simulate/", "Simulate"), ("/review/", "Review links"), ("/methods/", "Methods")]
 ICONS = {
     "search": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
     "star": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
@@ -374,6 +375,11 @@ class Site:
         self.ingen_d = rj(os.path.join(data, "ingenuity.json"), {}) or {}
         self.ingen_cfg = rj(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config", "ingenuity.json"), {}) or {}
         self.state = rj(os.path.join(data, "state.json"), {}) or {}
+        # The owner's blind reviews of link pairs, and the strata every considered pair falls in: how far each kind of
+        # verdict can be trusted is measured against a person, not against the models themselves (engine/linkcheck.py).
+        self.reviews = [r for r in ((rj(os.path.join(data, "reviews.json"), {}) or {}).get("links") or []) if isinstance(r, dict)]
+        self.link_strata = LC.strata(self.items, self.state)
+        self.rstats = LC.review_stats(self.reviews, self.link_strata)
         self.runlog = rj(os.path.join(data, "runlog.json"), []) or []
         self.schedule = cron_schedule()
         self.sched_json = jdump(self.run_summary())
@@ -684,6 +690,8 @@ class Site:
         self.legal()
         self.data_page()
         self.saved_page()
+        self.review_page()
+        self.evidence_page()
         self.trail_page()
         self.people.pages()
         openkg.build(self)
@@ -869,7 +877,8 @@ class Site:
                 if not l.get("back") and l["id"] in keep:
                     r2 = (l.get("second") or {}).get("relation")
                     links.append({"source": l["id"], "target": it["id"], "r": l["relation"], "n": l.get("note", ""),
-                                  **({"sim": l["score"]} if l.get("score") is not None else {}), **({"r2": r2} if r2 and r2 != l["relation"] else {})})
+                                  **({"sim": l["score"]} if l.get("score") is not None else {}), **({"r2": r2} if r2 and r2 != l["relation"] else {}),
+                                  **({"h": l["human"]} if l.get("human") else {}), **({"m2": 1} if LC.model_verdict(l) == "confirmed" else {})})
         # Kinship: each discovery's two closest neighbours in meaning (embedding cosine), where no relation was
         # written down. Faint threads: resemblance the engine measured but hasn't explained.
         said = {frozenset((l["source"], l["target"])) for l in links}
@@ -1395,17 +1404,42 @@ class Site:
 
     @staticmethod
     def second_line(l):
-        """Why a link does or does not count: what a model of another family made of the same pair, shown it blind."""
-        v, r = LC.verdict(l), (l.get("second") or {}).get("relation")
+        """Why a link does or does not count: what a person who reviewed the pair said, where one did, and what a model
+        of another family made of the same pair, shown it blind, with its own reading."""
+        v, mv = LC.verdict(l), LC.model_verdict(l)
+        s2 = l.get("second") or {}
+        r, h = s2.get("relation"), l.get("human")
         lab = lambda x: RELATIONS.get(x, (x,))[0]
-        if v == "confirmed":
-            return ('<p class="xs muted">✓ Found independently by two model families'
-                    + (f'; the second read it as “{E(lab(r))}”, the same kind of link' if r != l["relation"] else "") + '.</p>')
-        if v == "pending":
-            return '<p class="xs muted">Not counted yet: waiting for a model of another family to check it, blind.</p>'
-        if r:
-            return f'<p class="xs muted">✗ Not counted: a model of another family, shown the pair blind, read it as “{E(lab(r))}”, a different kind of link.</p>'
-        return '<p class="xs muted">✗ Not counted: a model of another family, shown the pair blind, found no link.</p>'
+        if h:
+            line = ("✓ Checked by a person, blind, who read it as “{}”".format(E(lab(h))) if v == "confirmed" else
+                    "✗ Not counted: a person who reviewed the pair, blind, found no real link" if v == "rejected" else
+                    "✗ Not counted: a person who reviewed the pair, blind, read it as “{}”, a different kind of link".format(E(lab(h))))
+            line += {"confirmed": "; the two model families agreed too", "disputed": "; the two model families had not agreed",
+                     "pending": "; the second model family has not checked it yet"}[mv] + "."
+        elif v == "confirmed":
+            line = ("✓ Found independently by two model families"
+                    + (f'; the second read it as “{E(lab(r))}”, the same kind of link' if r != l["relation"] else "") + '.')
+        elif v == "pending":
+            line = "Not counted yet: waiting for a model of another family to check it, blind."
+        elif r:
+            line = f'✗ Not counted: a model of another family, shown the pair blind, read it as “{E(lab(r))}”, a different kind of link.'
+        else:
+            line = '✗ Not counted: a model of another family, shown the pair blind, found no link.'
+        out = f'<p class="xs muted">{line}</p>'
+        if s2.get("note") and r:
+            out += f'<p class="xs muted"><span class="nowrap">The second family’s reading:</span> {E(s2["note"])}</p>'
+        return out
+
+    def trust_line(self):
+        """How far confirmed links can be trusted, from the owner's blind reviews: the share a person bore out, with its
+        95% interval. One figure for the class of link, not a score per link: nothing per link is calibrated."""
+        c = self.rstats.get("confirmed") or {}
+        if not c.get("n"):
+            return ('No confirmed link has been reviewed by a person yet, so how often they hold is not measured. '
+                    '<a href="/review/">Review a few, blind</a> · <a href="/methods/#link-review">how this is measured</a>.')
+        lo, hi = LC.wilson(c["agree"], c["n"])
+        return (f'A person reviewing confirmed links blind bore out {c["agree"]} of {c["n"]} ({c["agree"] / c["n"]:.0%}, 95% interval {lo:.0%}–{hi:.0%}). '
+                '<a href="/methods/#link-review">How this is measured</a> · <a href="/review/">review more</a>.')
 
     def link_evidence(self):
         """For Methods: how pairs are chosen, how often a pair becomes a link by similarity, and how far the two model
@@ -1456,9 +1490,58 @@ class Site:
                         out += (f' Weighting that sample for the share of all pairs the first model turned down, Cohen\'s kappa between the two families on '
                                 f'whether a pair is linked at all is {kap:.2f} (0 is the agreement chance would give, 1 is perfect).')
             out += '</p>'
+        ways = {"near": "Nearest few above the bar", "far": "Nearest in another domain", "concept": "Shares a rare concept or technique",
+                "bridge": "Closest cross-topic pairs"}
+        by = defaultdict(list)
+        for x in log:
+            if len(x) >= 5 and x[4] in ways:
+                by[x[4]].append(x)
+        if by:
+            conf = {LC.key(a, b) for a, b in ((it["id"], l["id"]) for it in self.items.values() for l in it.get("links", []))}
+            rows = ""
+            for w, lab in ways.items():
+                xs = by.get(w) or []
+                if xs:
+                    k = sum(1 for x in xs if x[1])
+                    c = sum(1 for x in xs if x[1] and LC.key(x[2], x[3]) in conf)
+                    rows += (f'<tr><th scope="row">{lab}</th><td class="n">{len(xs):,}</td><td class="n">{k:,}</td><td class="n">{ci(k, len(xs))}</td>'
+                             f'<td class="n">{c:,}</td></tr>')
+            out += ('<p><b>Where pairs come from.</b> Three ways in, so a connection is not missed only because two summaries read unalike: '
+                    'a discovery\'s nearest few by meaning, its nearest in another domain, and the discovery that shares its rarest concepts or '
+                    'techniques (named by at most a few discoveries, rarer ones weighted more), plus the closest cross-topic pairs each run.</p>'
+                    '<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Proposed as</th><th scope="col" class="n">Pairs asked</th>'
+                    '<th scope="col" class="n">Linked</th><th scope="col" class="n">95% interval</th><th scope="col" class="n">Counted now</th></tr></thead>'
+                    f'<tbody>{rows}</tbody></table></div>')
+        out += self.review_evidence(ci, P)
         if out.endswith("</h3>"):
             out += '<p class="muted">These figures appear once the engine has run under these rules.</p>'
         return out
+
+    def review_evidence(self, ci, P):
+        """Methods: the models measured against a person. Per stratum, how many pairs the owner reviewed blind and how
+        many bore the engine out, each with a 95% interval."""
+        rs = self.rstats
+        out = ('<h3 id="link-review">Measured against a person</h3><p>Agreement between two models shows they agree, not that they are right. '
+               'So the site\'s owner reviews pairs <a href="/review/">blind</a>: shown two discoveries without what any model said, they choose the kind '
+               'of link or “no real link”. Pairs are drawn at random from each stratum below, so each rate estimates its stratum. '
+               'A person\'s reading also decides whether that link counts. The reviews are never shown to the models: they stay a fair yardstick.</p>')
+        if not any(v["n"] for v in rs.values()):
+            return out + '<p class="muted">No pair has been reviewed yet.</p>'
+        rows = ""
+        for st, desc in LC.STRATA.items():
+            v = rs.get(st) or {}
+            n = v.get("n", 0)
+            if not n:
+                rows += f'<tr><th scope="row">{E(desc)}</th><td class="n">0</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>'
+                continue
+            k = v["agree"]
+            rows += (f'<tr><th scope="row">{E(desc)}</th><td class="n">{n}</td><td class="n">{k}</td><td class="n">{P(k / n)}</td>'
+                     f'<td class="n">{ci(k, n)}</td></tr>')
+        return out + ('<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Pairs</th><th scope="col" class="n">Reviewed</th>'
+                      '<th scope="col" class="n">Bore the engine out</th><th scope="col" class="n">Share</th><th scope="col" class="n">95% interval</th></tr></thead>'
+                      f'<tbody>{rows}</tbody></table></div><p class="note">For a written link, borne out means the person read a link of the same kind '
+                      '(building on or backing; in tension; carried across fields). For a pair with no link, it means the person found none either; '
+                      'the rest are connections the engine missed.</p>')
 
     @staticmethod
     def rise_ci(t):
@@ -1907,6 +1990,109 @@ class Site:
         return (f'<span class="cflag">⚠ {bad} of {n}</span> number{"s" if n != 1 else ""} not found in {where}; '
                 f'<a href="{at}">marked with ⚠</a>, check them in the original')
 
+    TRACE = {"traced": ("Traced", "ok", "A sentence of the source supports it, found there word for word."),
+             "missing": ("Quote not in source", "bad", "The model's supporting quote is not in the source text: treat the claim as unsupported."),
+             "none": ("No single sentence", "warn", "No one sentence of the source supports it on its own."),
+             "untraced": ("Not traced yet", "muted", "Not yet traced to the source.")}
+    WHERE = {"full text": "the full text", "abstract": "the abstract", "page": "the web page", "summary": "the source summary"}
+
+    @staticmethod
+    def trace_state(it, i):
+        """The state of key claim i's trace to its source: one of Site.TRACE, and its record."""
+        cs = it.get("claim_support") or {}
+        xs = cs.get("items") or []
+        if not cs or i >= len(xs) or not cs.get("against"):
+            return "untraced", {}
+        x = xs[i]
+        return ("traced" if x.get("found") else "missing" if x.get("quote") else "none"), x
+
+    @staticmethod
+    def passage_url(it, quote, section):
+        """A link to the passage in the original. Where the quote is plain text, a text fragment (#:~:text=) makes
+        browsers that support it scroll to the passage and highlight it; elsewhere it opens the page."""
+        ax = (it.get("biblio") or {}).get("arxiv_id")
+        cs = it.get("claim_support") or {}
+        base = (f'https://arxiv.org/{"abs" if section == "abstract" or cs.get("against") == "abstract" else "html"}/{ax}' if ax
+                else safe_url(it.get("url")) or "")
+        if not base or re.search(r"[$\\{}^_]", quote or ""):
+            return base
+        words = re.sub(r"[.;:,]+$", "", re.split(r"\.\.\.|…", quote)[0].strip()).split()
+        if len(words) < 3:
+            return base
+        enc = lambda x: quote_url(x, safe="").replace("-", "%2D")
+        frag = enc(" ".join(words)) if len(words) <= 10 else enc(" ".join(words[:5])) + "," + enc(" ".join(words[-5:]))
+        return f"{base}#:~:text={frag}"
+
+    def trace_summary(self, it):
+        """"3 of 4 claims traced to the source" and the like, for the provenance card and listings."""
+        n = len(it.get("key_claims") or [])
+        if not n:
+            return ""
+        st = Counter(self.trace_state(it, i)[0] for i in range(n))
+        if st["untraced"] == n:
+            return '<span class="muted">Not traced to the source yet</span>'
+        out = f'{st["traced"]} of {n} claim{"s" if n != 1 else ""} traced to a sentence of the source, word for word'
+        if st["missing"]:
+            out += f' · <span class="cflag">⚠ {st["missing"]} quote{"s" if st["missing"] != 1 else ""} not in the source</span>'
+        return out + ' · <a href="#claims">the evidence trail</a>'
+
+    def tensions(self, it):
+        """Confirmed links in tension with a discovery, either way round: [(other, link)]."""
+        return [(self.items[l["id"]], l) for l in it.get("links", []) if l["relation"] == "contradicts" and l["id"] in self.items]
+
+    def evidence_trail(self, it):
+        """Each key claim with the passage of the source that supports it, whether that passage is really there, the
+        number check, and then what pulls against the discovery: findings in tension, stated limits and notices."""
+        against = self.WHERE.get((it.get("claim_support") or {}).get("against"), "the source")
+        rows = ""
+        for i, c in enumerate(it.get("key_claims") or []):
+            state, x = self.trace_state(it, i)
+            miss = self.claim_flags(it, "key_claims", i)
+            flag = (f' <span class="cflag" title="Not found in the text the engine read">⚠ {E(", ".join(miss[:3]))} not in source text</span>' if miss else "")
+            lab, key, _ = self.TRACE[state]
+            if state == "traced":
+                sec = x.get("section") or ""
+                where = f'{against}{f", section “{E(sec)}”" if sec and sec != "abstract" else ""}'
+                href = self.passage_url(it, x["quote"], sec)
+                body = (f'<blockquote class="cquote">“{E(x["quote"])}”</blockquote><p class="xs muted"><span class="ok">✓</span> Found word for word in {where}.'
+                        + (f' <a href="{E(href)}" rel="external nofollow noopener">Open at this passage ↗</a>' if href else "") + '</p>')
+            elif state == "missing":
+                body = (f'<p class="xs"><span class="cflag">⚠ The passage the model gave for this claim is not in {against} the engine read.</span> '
+                        f'Treat the claim as unsupported until it is checked in the original.</p>'
+                        f'<details class="xs muted"><summary>What the model quoted</summary><p>“{E(x["quote"])}”</p></details>')
+            elif state == "none":
+                body = (f'<p class="xs muted">No single sentence of {against} supports this on its own: it may rest on a figure, a table or several '
+                        'passages together. Check it in the original.</p>')
+            else:
+                body = '<p class="xs muted">Not traced to the source yet: older discoveries are traced a few at a time.</p>'
+            rows += f'<li class="claim" data-trace="{state}"><p class="ctext">{E(c)}{flag}</p>{body}</li>'
+        if not rows:
+            return ""
+        lab, key, meaning = self.ev_class(it)
+        a = self.auth(it) or {}
+        status = ("published in a peer-reviewed venue" if a.get("status") == "published" else "a preprint, not yet peer reviewed" if a
+                  else f'from {E(it.get("source", "the web"))}')
+        head = (f'<p class="note">Where each claim comes from. The reading model copied, for each claim, the sentence of the source that supports it; the '
+                f'engine then checked the sentence is in the source word for word. A quote that is not there is shown as such. '
+                f'Source: {status} · evidence class <span class="evc {key}">{lab}</span> · read from {self.WHERE.get(it.get("read_depth"), "its summary")}.</p>')
+        pull = ""
+        ten = self.tensions(it)
+        if ten:
+            pull += "<p><b>Findings in tension</b> <span class=\"xs muted\">(confirmed links)</span></p><ul class=\"plain\">" + "".join(
+                f'<li><a href="{self.url(o)}">{E(o["title"])}</a><p class="note">{E(l.get("note", ""))}</p></li>' for o, l in ten) + "</ul>"
+        weak = [l for l in it.get("links_unconfirmed", []) if l["relation"] == "contradicts" and l["id"] in self.items]
+        if weak:
+            pull += f'<p class="xs muted">{len(weak)} more possible tension{"s" if len(weak) != 1 else ""} written by one model and not confirmed: see <a href="#connections">Connections</a>.</p>'
+        if it.get("limitations"):
+            pull += '<p><b>Stated limits</b></p><ul class="plain">' + "".join(f"<li>{E(x)}</li>" for x in it["limitations"]) + "</ul>"
+        if a.get("retracted"):
+            pull += '<p class="cflag">Retracted: not evidence for anything. See <a href="#standing">Publication &amp; standing</a>.</p>'
+        elif (it.get("notices") or {}).get("items"):
+            pull += '<p><b>Notices</b> <a href="#standing">corrections or updates in Crossref</a></p>'
+        if not ten and not weak:
+            pull += '<p class="xs muted">No confirmed finding in this library is in tension with it. That is the absence of a known challenge here, not a confirmation.</p>'
+        return head + f'<ol class="claims">{rows}</ol><h3 class="h4">What pulls against it</h3>{pull}'
+
     def provenance_card(self, it):
         """The first-class provenance block at the top of a discovery: where it comes from, who made it, how far the
         evidence goes, whether the machine-written numbers match the source, and what agrees or disagrees with it."""
@@ -1937,10 +2123,12 @@ class Site:
                 (f' · read from the {E(depth)}</span>' if depth else "</span>")
         rows.append(("Confidence", conf))
         rows.append(("Numbers checked", self.claim_line(it)))
+        if it.get("key_claims"):
+            rows.append(("Claims traced", self.trace_summary(it)))
+        # Each link is stored on both discoveries (one end marked "back"), so a discovery's own list has every pair once.
         rel = Counter(l["relation"] for l in it.get("links", []) if l["id"] in self.items)
-        back = Counter(l["relation"] for o in self.items.values() for l in o.get("links", []) if l["id"] == it["id"])
-        agree = rel["supports"] + rel["extends"] + back["supports"] + back["extends"]
-        tension = rel["contradicts"] + back["contradicts"]
+        agree = rel["supports"] + rel["extends"]
+        tension = rel["contradicts"]
         if agree or tension:
             rows.append(("Other findings", f'{agree} agree{"s" if agree == 1 else ""} or build on it · '
                                            f'{f"<b>{tension} in tension</b>" if tension else "none in tension"} · <a href="#connections">see connections</a>'))
@@ -1965,8 +2153,12 @@ class Site:
                 o = self.items.get(l["id"])
                 if o:
                     sc = l.get("score")
+                    terms = lambda x: set(x.get("concepts") or []) | set(x.get("techniques") or [])
+                    shared = sorted(terms(it) & terms(o))
+                    via = (f'<p class="xs muted">Proposed because both name {E(", ".join(shared[:3]))}, terms few discoveries share.</p>'
+                           if l.get("via") == "concept" and shared else "")
                     out += (f'<li>{self.rel_mark(l["relation"])}<div><a href="{self.url(o)}">{E(o["title"])}</a> {self.chip(o["topic"])}'
-                            f'<p class="note">{E(l["note"])}</p>{self.second_line(l)}</div>'
+                            f'<p class="note">{E(l["note"])}</p>{self.second_line(l)}{via}</div>'
                             + (f'<span class="xs muted nowrap" title="How alike the two summaries read. It only chose this pair to be asked about; it is not a measure of the link.">'
                                f'similarity {sc:.2f}</span>' if sc is not None else "") + '</li>')
             return out
@@ -2038,7 +2230,7 @@ class Site:
             if it.get("novelty_rationale"):
                 h += f'<p class="prose"><b>Novelty.</b> {E(it["novelty_rationale"])}</p>'
             if it.get("limitations"):
-                h += f'<p><b>Limitations</b></p><ul class="plain">{li(it["limitations"])}</ul>'
+                h += f'<p class="note">{len(it["limitations"])} stated limit{"s" if len(it["limitations"]) != 1 else ""}: under <a href="#claims">What pulls against it</a>.</p>'
             sec.append(("appraisal", "Appraisal", h))
         stand = self.standing(it) + self.notices_html(it)
         if stand:
@@ -2047,8 +2239,7 @@ class Site:
         if cited:
             sec.append(("cited", "How later work cites it", cited))
         if it.get("key_claims"):
-            sec.append(("claims", "Key claims", f'<ul class="plain">{self.flag_li(it, "key_claims", it["key_claims"])}</ul>'
-                                                f'<p class="note">Numbers checked: {self.claim_line(it)}.</p>'))
+            sec.append(("claims", "Evidence trail", self.evidence_trail(it) + f'<p class="note">Numbers checked: {self.claim_line(it)}.</p>'))
         if it.get("abstract"):
             sec.append(("abstract", "Source abstract", f'<details><summary class="small muted">Show the original abstract (arXiv metadata)</summary><p class="abstract">{E(it["abstract"])}</p></details>'))
         cons = self.constellation(it)
@@ -2056,8 +2247,9 @@ class Site:
             sec.append(("constellation", "Constellation", f'<div class="figure">{cons}</div><p class="note">Line colour = relation family (blue agreement, orange tension, teal cross-field, grey context); dashes and dots separate members of a family. Gold diamonds are questions this feeds; outlined squares are concepts.</p>'))
         if conns or unconf:
             sec.append(("connections", "Connections",
-                        (f'<p class="note">Specific relationships between this and other discoveries, each found independently by two model families: '
-                         f'one wrote it, and a model of another family, shown the pair blind, found a link of the same kind.</p><ul class="conns">{conns}</ul>' if conns else "")
+                        (f'<p class="note">Specific relationships between this and other discoveries, each found independently: one model family wrote it, '
+                         f'and a model of another family, shown the pair blind, found a link of the same kind (or a person reviewing it blind did). '
+                         f'{self.trust_line()}</p><ul class="conns">{conns}</ul>' if conns else "")
                         + (f'<details class="unconf"><summary class="small">Not counted ({len(it.get("links_unconfirmed", []))}): written by one model, '
                            f'not confirmed by a second</summary><p class="note">Kept for the record, not drawn on the map or counted anywhere.</p>'
                            f'<ul class="conns">{unconf}</ul></details>' if unconf else "")))
@@ -3267,6 +3459,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <li><b>Map forms.</b> The home map can take seven shapes built from the same data. Time spiral (the default) stacks discoveries by the order they arrived, each domain winding up its own strand. Constellation is a force layout. Torus puts each domain in a slice of a ring (time around the slice, theme around the tube). Sphere puts discoveries on a surface (domain as longitude, time as latitude) and each concept or question at the mean of the unit vectors of what it connects, so one joining distant domains sits deeper. Meaning uses the atlas (centred, scaled by its spread, and squeezed only at the edges so no outlier stretches it), with height for time. Argument arranges the evidence around the working thesis. Earth is a globe: each discovery stands over the place it studied, or else its authors' institution, at a height set by when it arrived (see <a href="#world">Places</a>). Except for Earth, these shapes are ways to read the data, not claims about the world. Faint <i>kinship</i> threads join each discovery to its two closest neighbours by embedding similarity (cosine ≥ 0.4) where no relation was written down.</li>
 <li><b>Working thesis.</b> One idea the engine keeps revising (the <a href="/thesis/">Thesis</a> page). After each reflection, and at least weekly, one model call reads the 50 discoveries closest in meaning to the thesis and its pillars (embedding similarity), everything it already cites, the pinned questions and the owner's messages, and rewrites the statement, its pillars, each piece of evidence's stance (supports, qualifies, challenges) and what would change its mind. Only discoveries it was shown may be cited; every version is kept. The map's <i>Argument</i> form draws it.</li>
 <li><b>Thesis tests.</b> One pillar at a time is put under test: a question whose answer could count against it, with searches aimed at null results, failed replications and rival explanations, searched every run until it has been weighed in a revision or goes quiet. New evidence from a test triggers a revision. Each candidate is judged twice, blind: by the reading model and by a model from a different maker (config/seeds.yaml, models.second); a pair either accepts counts, and where they differ both verdicts are kept, shown on the Thesis page and passed to the revision.</li>
+<li id="evidence"><b>Claim tracing.</b> For each key claim, the reading model copies the one sentence of the source that supports it, or says none does. The engine then looks for that sentence in the text it read, word for word apart from case, spacing and typographic quotes and dashes; a quote with an ellipsis must have every part there, in order, and a quote under five words does not count. A claim is “traced” only when the sentence is found. A quote that is not in the source is kept and shown as such, because it is the clearest sign of a made-up claim, and its rate is published on the <a href="/evidence/">Evidence</a> page with a 95% interval. Older discoveries are traced a few each run against their source fetched again; a note written from a scholarly index's summary is traced against the abstract OpenAlex holds.</li>
 <li><b>Number check.</b> Every number in a discovery's key claims, findings and summary is looked for in the text the engine read (full text, abstract or page), allowing for rounding, percent/fraction forms and numbers written as words. Numbers not found are marked ⚠ on the discovery's page. A mark means "not in what the engine read", not "wrong": tables and unread sections can hold it. No model is involved.</li>
 <li><b>Evidence class.</b> Each discovery's provenance card places it as Established (strong evidence, published in a peer-reviewed venue), Supported (moderate or strong), Preliminary, Hypothesis (theory, not yet tested here) or Opinion, from its evidence grade and OpenAlex publication record; a retraction overrides everything.</li>
 <li><b>Bridges between topics.</b> Each pair of topics has a page joining what the engine has: written links, shared concepts, uncharted leaps, questions with evidence from both, and the discoveries on either side that read most alike (cosine similarity of embeddings, at least 0.25) with no link written. Every discovery lists its closest match in each other topic. Because ordinary linking only shows the model a discovery's nearest neighbours, which are nearly always in its own topic, each run also puts the {E(str((self.params.get('linking') or {}).get('bridge_pairs_per_run', 6)))} closest unlinked cross-topic pairs to the linking model, each pair once.</li>
@@ -3338,6 +3531,12 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
                         *self._auth_cols(it)])
         self.write("data/corpus.csv", buf.getvalue())
         self.write("data/corpus.bib", "\n\n".join(self.citations(it)["BibTeX"] for it in items))
+        # The yardstick for linking, open like the rest: each blind review with the stratum its pair is in now.
+        self.write("data/link_reviews.json", json.dumps({
+            "about": "The site owner's blind reviews of link pairs (label: a kind of link, or none) and, per stratum, how many bore the engine out. See /methods/#link-review.",
+            "strata": LC.STRATA, "stats": self.rstats,
+            "reviews": [{**r, "stratum": (self.link_strata.get(LC.key(r["a"], r["b"])) or ("", ""))[0]} for r in self.reviews if r.get("a") and r.get("b")]},
+            ensure_ascii=False, indent=1))
         edges = [{"source": l["id"], "target": it["id"], "relation": l["relation"], "similarity": l.get("score"), "note": l.get("note", "")}
                  for it in items for l in it.get("links", []) if not l.get("back") and l["id"] in self.items]
         nodes = [{"id": it["id"], "title": it["title"], "topic": it["topic"], "cluster": self.item_cluster.get(it["id"]),
@@ -3383,7 +3582,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
                   ("research_question, method, findings[], limitations[]", "structured research note"), ("evidence {type, strength, rationale}", "appraisal"),
                   ("novelty_level, novelty_rationale", "model's novelty judgement"),
                   ("authority", "from OpenAlex, matched by DOI or arXiv id: status (published / preprint / retracted), venue, cited_by, fwci, percentile, open access, institutions, field, citations_by_year, checked"), ("novelty", "measured distance from the corpus at arrival (0–1)"),
-                  ("concepts[], techniques[], fields[]", "normalised lower-case tags"), ("links[] {id, relation, note, score, back, second}", "relationships two model families found independently; score is the similarity that proposed the pair (not a strength), second is the other family's blind verdict, back = stored on the older item"), ("links_unconfirmed[]", "the same for links written by one model and not confirmed by the other, or not yet checked"),
+                  ("concepts[], techniques[], fields[]", "normalised lower-case tags"), ("links[] {id, relation, note, score, via, back, second, human}", "relationships two model families found independently; score is the similarity that proposed the pair (not a strength), via how the pair was proposed (near, far, concept, bridge), second the other family's blind verdict and reading, human the site owner's blind review where there is one (it decides), back = stored on the older item"), ("links_unconfirmed[]", "the same for links written by one model and not confirmed by the other, or not yet checked"),
                   ("answers[]", "ids of questions it is evidence for"), ("found_via, arm, triage_score, triage_reason, taste_p", "provenance"),
                   ("understand_model, embed_model, schema, deepened", "which models wrote it and when")]
         body = (f'<div class="wrap"><div class="pagehead"><div class="kicker">Data</div><h1>Download the corpus</h1><p class="lede">The full corpus is open. Files are rebuilt after every engine run '
@@ -3417,6 +3616,103 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
                 'order and share. All of it is kept in this browser only: nothing is sent anywhere, and clearing it here removes it.</p></div>'
                 '<div id="trailApp"><noscript><p class="muted">Trails need JavaScript.</p></noscript><p class="muted">Loading…</p></div>')
         self.page("trail/index.html", "Your trail", body, active="/trail/", scripts='<script src="/assets/trail.js" defer></script>')
+
+    def evidence_page(self):
+        """The evidence explorer: every key claim in the library with where it comes from, whether the passage that
+        supports it is really in the source, its number check, its evidence class and any confirmed tension."""
+        rows, st, offered = [], Counter(), Counter()
+        for it in self.by_date:
+            cls, key, _ = self.ev_class(it)
+            a = self.auth(it) or {}
+            peer = "Published" if a.get("status") == "published" else "Preprint" if a else "Other"
+            ten = len(self.tensions(it))
+            tname = (self.tmap.get(it["topic"]) or {}).get("name", it["topic"])
+            for i, c in enumerate(it.get("key_claims") or []):
+                state, x = self.trace_state(it, i)
+                st[state] += 1
+                if x.get("quote"):
+                    offered["quoted"] += 1
+                    offered["missing"] += not x.get("found")
+                miss = self.claim_flags(it, "key_claims", i)
+                nums = "flag" if miss else ("ok" if (it.get("claim_check") or {}).get("against") else "na")
+                lab, tk, tip = self.TRACE[state]
+                href = self.passage_url(it, x["quote"], x.get("section") or "") if state == "traced" else ""
+                rows.append(f'<tr data-trace="{state}" data-class="{key}" data-peer="{peer}" data-topic="{E(it["topic"])}">'
+                            f'<td>{E(c)}' + (f'<details class="xs muted"><summary>passage</summary>“{E(x["quote"])}”'
+                                             + (f' <a href="{E(href)}" rel="external nofollow noopener">open ↗</a>' if href else "") + '</details>' if state == "traced" else "")
+                            + f'</td><td><a href="{self.url(it)}#claims">{E(clip(it["title"], 80))}</a></td><td>{E(tname)}</td>'
+                            f'<td data-v="{key}"><span class="evc {key}">{cls}</span></td><td>{peer}</td>'
+                            f'<td data-v="{state}" title="{E(tip)}"><span class="tr-{tk}">{lab}</span></td>'
+                            f'<td data-v="{nums}">{"⚠ " + E(", ".join(miss[:2])) if miss else "✓" if nums == "ok" else "—"}</td>'
+                            f'<td class="n" data-v="{ten}">{ten or ""}</td></tr>')
+        total = sum(st.values())
+        P = lambda k, n: f"{k / n:.0%}" if n else "—"
+        ci = lambda k, n: "{:.0%}–{:.0%}".format(*LC.wilson(k, n)) if n else "—"
+        lede = (f'<p class="lede">Every key claim the engine has written, {total:,} of them, with the trail back to the original: the sentence of the source '
+                'that supports it, checked to be there word for word; whether its numbers are in the source; how strong the evidence behind it is; '
+                'and whether a confirmed finding pulls against it. Filter to what you need, open the passage, and judge for yourself.</p>')
+        facts = (f'<dl class="facts"><dt>Traced to a sentence</dt><dd>{st["traced"]:,} of {total:,} ({P(st["traced"], total)})</dd>'
+                 f'<dt>No single sentence</dt><dd>{st["none"]:,}</dd><dt>Not traced yet</dt><dd>{st["untraced"]:,} <span class="muted">(older discoveries are traced a few each run)</span></dd>'
+                 f'<dt>Quotes not in the source</dt><dd>{offered["missing"]:,} of {offered["quoted"]:,} quotes offered ({P(offered["missing"], offered["quoted"])}, '
+                 f'95% interval {ci(offered["missing"], offered["quoted"])}) <span class="muted">· how often the reading model offers evidence that is not there</span></dd></dl>')
+        opt = lambda name, vals: (f'<label class="small">{name} <select data-f="{name.lower()}"><option value="">all</option>'
+                                  + "".join(f'<option value="{E(v)}">{E(l)}</option>' for v, l in vals) + '</select></label>')
+        tools = ('<div class="toolbar evtools">'
+                 + opt("Trace", [(k, v[0]) for k, v in self.TRACE.items()])
+                 + opt("Class", [(k, l) for l, k in dict.fromkeys((self.ev_class(it)[0], self.ev_class(it)[1]) for it in self.items.values())])
+                 + opt("Peer", [("Published", "Published"), ("Preprint", "Preprint"), ("Other", "Other")])
+                 + opt("Topic", [(t["id"], t["name"]) for t in self.topics])
+                 + '<input type="search" data-f="q" placeholder="Search claims" aria-label="Search claims">'
+                 + '<span class="small muted" id="evCount"></span><button class="btn ghost sm" data-csv="evtable">CSV</button></div>')
+        table = ('<div class="tw" tabindex="0"><table class="sortable" id="evtable"><thead><tr><th data-sort="text">Claim</th><th data-sort="text">Discovery</th>'
+                 '<th data-sort="text">Topic</th><th data-sort="text">Evidence</th><th data-sort="text">Peer review</th><th data-sort="text">Trace</th>'
+                 '<th data-sort="text">Numbers</th><th class="n" data-sort="num">Tensions</th></tr></thead><tbody>' + "".join(rows) + '</tbody></table></div>')
+        body = (f'<div class="pagehead"><div class="kicker">Evidence explorer</div><h1>Trace every claim</h1>{lede}</div>{facts}{tools}{table}'
+                '<p class="note">Traced: the reading model copied the sentence it relies on and the engine found it in the source word for word (apart from case, '
+                'spacing and typographic quotes). “Open” uses a text fragment, so browsers that support one scroll to the passage. Quote not in source: the '
+                'model offered a passage the source does not contain, the clearest sign of a fabricated claim. Numbers: every number in the claim was found '
+                'in the source text (⚠ lists those that were not). Evidence and peer review describe the discovery as a whole. See '
+                '<a href="/methods/#evidence">Methods</a>.</p>')
+        self.page("evidence/index.html", "Evidence", body, desc="Every claim the engine has written, traced to the passage of the source that supports it.",
+                  active="/evidence/", scripts='<script src="/assets/evidence.js" defer></script>')
+
+    def review_page(self):
+        """Blind review of link pairs: a random sample from each stratum (linkcheck.review_sample), shown without what any
+        model said. Choices stay in the browser until sent: "Send" opens a prefilled issue on the repository, and only
+        the owner's issues are read. What the models said is shown only after a choice is made."""
+        reviewed = {LC.key(r["a"], r["b"]) for r in self.reviews if r.get("a") and r.get("b")}
+        I = self.items
+        sample = LC.review_sample(self.link_strata, reviewed, per=4)
+        links = {LC.key(it["id"], l["id"]): l for it in I.values() for l in it.get("links", []) + it.get("links_unconfirmed", []) if not l.get("back")}
+        lab = lambda x: RELATIONS.get(x, (x,))[0]
+        side = lambda o: {"id": o["id"], "t": o["title"], "s": clip(o.get("summary", ""), 600), "tp": (self.tmap.get(o["topic"]) or {}).get("name", o["topic"]),
+                          "u": safe_url(o.get("url")) or "", "p": self.url(o)}
+        pairs = []
+        for a, b, st in sample:
+            l = links.get(LC.key(a, b)) or {}
+            s2 = l.get("second") or {}
+            said = (f'The linking model wrote “{lab(l["relation"])}”: {l.get("note", "")}' if l else
+                    "The linking model was asked and found no link." if st == "declined" else
+                    "No model was asked: the pair was close in meaning, but below the bar.")
+            if l and s2:
+                said += f' A model of another family read it as “{lab(s2["relation"])}”.' if s2.get("relation") else " A model of another family found no link."
+            pairs.append({"a": side(I[a]), "b": side(I[b]), "said": said})
+        kinds = [{"k": k, "l": RELATIONS[k][0], "m": RELATIONS[k][3]} for k in LC.FAMILY]
+        data = {"pairs": pairs, "kinds": kinds, "issue": self.issue_url(f"Link review for {self.persona_name()}", "")}
+        n = len(self.reviews)
+        body = (f'<div class="pagehead"><div class="kicker">The yardstick</div><h1>Review links, blind</h1>'
+                f'<p class="lede">Two discoveries at a time, without what any model said. Choose how the first bears on the second, or “no real link”. '
+                f'Your choices are how the linking is measured: see <a href="/methods/#link-review">Methods</a>.</p></div>'
+                f'<div class="callout"><p class="small">The pairs are a random sample: some links the engine counts, some it wrote but does not count, '
+                f'some it turned down, some it never asked about. Judge from the summaries, or open the sources. A discovery\'s page on this site shows '
+                f'what the models said, so leave those for after. What the models said appears under a pair once you choose. Choices stay in this '
+                f'browser until you send them; only reviews the site\'s owner sends are counted. {n} review{"s" if n != 1 else ""} recorded so far.</p></div>'
+                f'<div class="toolbar"><span id="revCount" class="small muted"></span><button class="btn sm" id="revSend" disabled>Send reviews</button>'
+                f'<button class="btn ghost sm" id="revClear">Clear my choices</button></div>'
+                f'<ol id="revList" class="revlist"><li class="muted">{"Loading…" if pairs else "Nothing to review right now: every sampled pair has a review."}</li></ol>'
+                f'<script type="application/json" id="review-data">{jdump(data)}</script>')
+        self.page("review/index.html", "Review links", body, desc="Review the engine's links between discoveries, blind.", active="/review/",
+                  scripts='<script src="/assets/review.js" defer></script>')
 
     def saved_page(self):
         body = ('<div class="pagehead"><div class="kicker">Your list</div><h1>Saved</h1><p class="lede">Discoveries you have starred. They are kept in this browser only; '

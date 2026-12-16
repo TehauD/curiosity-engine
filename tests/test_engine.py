@@ -17,7 +17,7 @@ import yaml
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from engine import analyze, claims, currency as CUR, health, thesis as TH  # noqa: E402
+from engine import analyze, claims, currency as CUR, health, linkcheck as LC, thesis as TH  # noqa: E402
 from engine.nim import NIM, BudgetExhausted  # noqa: E402
 from engine.run import Engine  # noqa: E402
 from engine.util import iso  # noqa: E402
@@ -475,14 +475,17 @@ def test_candidates_come_from_quantiles_and_include_another_domain(monkeypatch):
                         c=SimpleNamespace(items=items, state={}, vectors=lambda m: (ids, np.vstack([V[i] for i in ids]))),
                         nim=SimpleNamespace(models={"embed": "m"}), _link_plan=lambda p: plan.extend(p) or [])
     e.link_floor = lambda M: Engine.link_floor(e, M)
+    e.rare_terms = lambda: Engine.rare_terms(e)
+    e.concept_twin = lambda it, df, skip: Engine.concept_twin(e, it, df, skip)
     monkeypatch.setattr(R, "vec_decode", lambda v: v)
     Engine.connect(e, [items["s0"]])
     fl = e.c.state["link_floor"]
     assert fl["q"] == 0.9 and fl["value"] > fl["cross"] and fl["pairs"] == 24 * 23 // 2
     (it, neigh), = plan
-    topics = [items[o]["topic"] for o, _ in neigh]
-    assert len(neigh) <= 4 and topics[-1] == "terrain"                            # plus its nearest in another domain
-    assert all(s >= fl["value"] for _, s in neigh[:-1])
+    topics = [items[o]["topic"] for o, _, how in neigh if how != "concept"]
+    assert len(topics) <= 4 and topics[-1] == "terrain"                           # plus its nearest in another domain
+    assert all(s >= fl["value"] for _, s, how in neigh if how == "near")
+    assert len(e.c.state["unasked_sample"]) == 1                                   # one pair below the bar kept for a person
 
 
 def test_starved_discoveries_go_round_again():
@@ -509,14 +512,52 @@ def test_site_counts_only_confirmed_links_and_reports_agreement_with_intervals()
     negs = [["a", f"n{i}", ""] for i in range(19)] + [["a", "n19", "applies"]]
     floor = {"q": 0.93, "value": 0.302, "cross_q": 0.85, "cross": 0.246, "pairs": 37401}
     site = SimpleNamespace(state={"link_log": log, "second_negatives": negs, "link_floor": floor},
-                           items={"a": {"links": [yes], "links_unconfirmed": [no]}})
+                           items={"a": {"links": [yes], "links_unconfirmed": [no]}}, rstats=LC.review_stats([], {}))
+    site.review_evidence = lambda ci, P: build.Site.review_evidence(site, ci, P)
     h = build.Site.link_evidence(site)
     assert "0.302" in h and "37,401" in h and "0.3–0.4" in h and "0.6–0.7" in h and "95% interval" in h
     assert "1 were confirmed" in h and "1 of 20" in h and "kappa" not in h        # too few checked links for kappa yet
     site.items = {"a": {"links": [yes] * 15, "links_unconfirmed": [no] * 5}}
     h = build.Site.link_evidence(site)
     assert "15 were confirmed" in h and "kappa" in h
-    assert "appear once the engine has run" in build.Site.link_evidence(SimpleNamespace(state={}, items={}))
+    empty = SimpleNamespace(state={}, items={}, rstats=LC.review_stats([], {}))
+    empty.review_evidence = lambda ci, P: build.Site.review_evidence(empty, ci, P)
+    assert "No pair has been reviewed yet" in build.Site.link_evidence(empty)
+
+
+def test_a_person_is_the_yardstick_for_links():
+    from engine import owner
+    # A person's blind review decides whether a link counts; the families' verdict is kept apart for the statistics.
+    l = {"relation": "extends", "second": {"relation": None}}
+    assert LC.verdict(l) == "disputed" and LC.verdict({**l, "human": "supports"}) == "confirmed"
+    assert LC.verdict({**l, "human": "none"}) == "rejected" and LC.model_verdict({**l, "human": "supports"}) == "disputed"
+    assert LC.verdict({**l, "human": "contradicts"}) == "disputed"
+    # every considered pair falls in one stratum; a review is scored against the engine's verdict in that stratum
+    items = {i: {"id": i, "links": []} for i in "abcdef"}
+    items["a"]["links"] = [{"id": "b", "relation": "extends", "second": {"relation": "supports"}},
+                           {"id": "c", "relation": "analogy", "second": {"relation": None}}]
+    items["d"]["links"] = [{"id": "a", "relation": "applies"}]
+    state = {"link_log": [[0.4, "", "e", "a", "near"]], "unasked_sample": [["f", "a", 0.2]]}
+    st = LC.strata(items, state)
+    assert st[LC.key("a", "b")] == ("confirmed", "extends") and st[LC.key("c", "a")][0] == "disputed"
+    assert st[LC.key("a", "d")][0] == "pending" and st[LC.key("a", "e")][0] == "declined" and st[LC.key("a", "f")][0] == "unasked"
+    reviews = [{"a": "a", "b": "b", "label": "none"}, {"a": "b", "b": "a", "label": "supports"},   # the latest label counts
+               {"a": "a", "b": "e", "label": "analogy"}, {"a": "a", "b": "f", "label": "none"}]
+    rs = LC.review_stats(reviews, st)
+    assert rs["confirmed"] == {"n": 1, "agree": 1, "linked": 1} and rs["declined"] == {"n": 1, "agree": 0, "linked": 1}
+    assert rs["unasked"]["agree"] == 1 and rs["disputed"]["n"] == 0
+    sample = LC.review_sample(st, {LC.key("a", "b")}, per=4)
+    assert {x[2] for x in sample} == {"disputed", "pending", "declined", "unasked"}      # reviewed pairs are not asked again
+    assert sample == LC.review_sample(st, {LC.key("a", "b")}, per=4)                     # reproducible
+    # the owner's issue: one line per pair; anything else is ignored
+    body = "<!-- a | b : none -->\n\n0123456789ab | ba9876543210 : Extends\nnot a line\n- aaaaaaaaaaaa > bbbbbbbbbbbb : none\nffffffffffff | eeeeeeeeeeee : maybe"
+    assert owner.parse_reviews(body) == [("0123456789ab", "ba9876543210", "extends"), ("aaaaaaaaaaaa", "bbbbbbbbbbbb", "none")]
+    # on the site, the person's reading is named
+    sys.path.insert(0, os.path.join(ROOT, "web"))
+    import build
+    assert "Checked by a person" in build.Site.second_line({"relation": "extends", "human": "supports", "second": {"relation": "extends"}})
+    assert "found no real link" in build.Site.second_line({"relation": "extends", "human": "none"})
+    assert "reading:</span> It backs" in build.Site.second_line({"relation": "extends", "second": {"relation": "supports", "note": "It backs it."}})
 
 
 def test_second_judge_keeps_both_verdicts_and_adds_what_the_first_missed():
@@ -879,3 +920,63 @@ def test_places_are_checked_against_the_country_their_name_gives():
     def down(url, params=None, timeout=None):
         raise OSError("offline")
     assert set(geo.locate(["Lake Turkana, Kenya", "Kenya"], down, "2026-12-16", pause=0)) == {"Kenya"}
+
+
+def test_claims_are_traced_to_a_sentence_found_word_for_word():
+    text = ("ABSTRACT\nWe measure the effect in 120 lakes.\n\nFULL TEXT (selected sections)\n## Results\n"
+            "Warming of 2.1 °C reduced ice cover by 34% across the 120 lakes we sampled \u2014 a robust trend.\n## Limitations\nOnly northern lakes.")
+    sup = claims.support(["Ice cover fell 34%", "It holds worldwide", "Made up", "Tiny"],
+                         ["warming of 2.1 \u00b0C reduced ice cover by 34% across the 120 lakes we sampled - a robust trend.",
+                          "", "Ice cover rose sharply in every southern lake.", "Only northern"], text, "full text")
+    got = sup["items"]
+    assert got[0] == {"quote": got[0]["quote"], "found": True, "section": "Results"}          # case, dashes and spacing folded
+    assert got[1] == {"quote": "", "found": False}                                             # no single sentence: a valid answer
+    assert got[2]["quote"] and not got[2]["found"]                                             # offered, not there: kept and shown
+    assert not got[3]["found"]                                                                 # too short to be a passage
+    assert claims.locate("We measure the effect ... in 120 lakes", text) == "abstract"         # ellipsis: every part, in order
+    assert claims.locate("in 120 lakes ... We measure the effect", text) is None
+    assert claims.support(["a"], ["x y z w v"], "", None)["against"] is None
+
+
+def test_older_discoveries_are_traced_a_few_a_run():
+    items = {i: {"id": i, "title": i, "added": i, "read_depth": "abstract", "abstract": f"The {i} result is large and holds across many runs.",
+                 "key_claims": ["c1", "c2"]} for i in ("a", "b", "c")}
+    items["c"]["claim_support"] = {"items": []}
+
+    class FakeNIM:
+        models = {"understand": "nvidia/x"}
+
+        def chat(self, role, task, system, user, **kw):
+            assert task == "trace" and "1. c1" in user
+            return {"support": [kw["meta"]["text"], "not in the text at all, invented"]}
+
+    e = SimpleNamespace(nim=FakeNIM(), c=SimpleNamespace(items=items, touch=lambda i: None), cfg={"claim_check": {"trace_per_run": 5}},
+                        b={}, t0=time.time(), mock=True, reserve_ok=lambda n: True)
+    e._source_text = lambda it, summary=True: Engine._source_text(e, it, summary)
+    Engine.trace_claims(e)
+    for i in ("a", "b"):
+        x = items[i]["claim_support"]["items"]
+        assert x[0]["found"] and not x[1]["found"] and items[i]["claim_support"]["against"] == "abstract"
+    assert items["c"]["claim_support"] == {"items": []}                                        # already traced: left alone
+
+
+def test_evidence_trail_shows_each_claim_with_its_passage():
+    sys.path.insert(0, os.path.join(ROOT, "web"))
+    import build
+    it = {"id": "a", "title": "t", "url": "https://arxiv.org/abs/2601.00001", "biblio": {"arxiv_id": "2601.00001"}, "read_depth": "full text",
+          "key_claims": ["Ice fell 34%", "Holds worldwide", "Invented", "Later"],
+          "claim_support": {"against": "full text", "items": [{"quote": "Warming of 2.1 C reduced ice cover by 34% across the 120 lakes we sampled", "found": True, "section": "Results"},
+                                                              {"quote": "", "found": False}, {"quote": "Ice rose in every lake.", "found": False}]},
+          "links": [], "links_unconfirmed": [], "limitations": ["Only northern lakes."]}
+    assert [build.Site.trace_state(it, i)[0] for i in range(4)] == ["traced", "none", "missing", "untraced"]
+    url = build.Site.passage_url(it, it["claim_support"]["items"][0]["quote"], "Results")
+    assert url.startswith("https://arxiv.org/html/2601.00001#:~:text=Warming%20of%202.1%20C%20reduced,") and "%2D" not in url.split(",")[0]
+    assert build.Site.passage_url(it, "the $\\alpha$ bound holds here", "Results") == "https://arxiv.org/html/2601.00001"   # LaTeX: page only
+    site = SimpleNamespace(items={"a": it}, auth=lambda x: {}, url=lambda x: "/d/x/", ev_class=lambda x: ("Supported", "sup", ""),
+                           claim_flags=build.Site.claim_flags, trace_state=build.Site.trace_state, passage_url=build.Site.passage_url,
+                           TRACE=build.Site.TRACE, WHERE=build.Site.WHERE)
+    site.tensions = lambda x: build.Site.tensions(site, x)
+    h = build.Site.evidence_trail(site, it)
+    assert "Found word for word in the full text, section “Results”" in h and "Open at this passage" in h
+    assert "is not in the full text the engine read" in h and "No single sentence" in h and "Not traced to the source yet" in h
+    assert "Only northern lakes." in h and "No confirmed finding in this library is in tension" in h

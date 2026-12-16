@@ -21,6 +21,7 @@ class Corpus:
         self.leaps = read_json(self._p("leaps.json"), {})  # uncharted connections (engine/leaps.py)
         self.trends = read_json(self._p("trends.json"), {})  # rising fields (engine/forecast.py)
         self.thesis = read_json(self._p("thesis.json"), {})
+        self.reviews = read_json(self._p("reviews.json"), {})  # the owner's blind reviews of link pairs: the yardstick for linking
         self.ingenuity = read_json(self._p("ingenuity.json"), {})  # discoveries sorted by capability (config/ingenuity.json)  # the working thesis and its history (engine/thesis.py)
         self._dirty_items = set()
 
@@ -88,6 +89,8 @@ class Corpus:
             write_json(self._p("ingenuity.json"), self.ingenuity)
         if self.dialogue:
             write_json(self._p("dialogue.json"), self.dialogue)
+        if self.reviews:
+            write_json(self._p("reviews.json"), self.reviews)
 
     def save_digest(self, date, digest):
         write_json(self._p("digests", f"{date}.json"), digest)
