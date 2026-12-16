@@ -1,0 +1,192 @@
+{
+ "id": "f6daf21d7264",
+ "slug": "chemverse-benchmarking-ai-scientific-discovery-in-f6daf2",
+ "url": "https://arxiv.org/abs/2612.19752",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-12",
+ "added": "2026-12-16T09:16:25+00:00",
+ "date": "2026-12-16",
+ "topic": "wonder",
+ "found_via": {
+  "query": "unusual scientific discoveries",
+  "question": null
+ },
+ "title": "ChemVerse: Benchmarking AI Scientific Discovery in Procedurally Generated Chemical Worlds",
+ "original_title": "ChemVerse: Benchmarking Scientific Discovery within Random Worlds",
+ "biblio": {
+  "authors": [
+   "Zhiyuan Chen",
+   "Fan Wang",
+   "Chuan Lin",
+   "Jing Hu"
+  ],
+  "arxiv_id": "2612.19752",
+  "primary_category": "cs.AI",
+  "categories": [
+   "cs.AI",
+   "cs.CL"
+  ],
+  "pdf": "https://arxiv.org/pdf/2612.19752v1",
+  "updated": "2026-12-12"
+ },
+ "abstract": "Benchmarking scientific discovery is unusually difficult: discovery concerns knowledge beyond the current frontier, whereas objectively scored benchmarks require known ground truth. Replaying historical breakthroughs does not resolve this tension because the discoveries and their consequences may already be encoded in an agent's foundation model; an agent cannot reliably be placed back into a pre-discovery state. We introduce Chemverse, a benchmark of scientific discovery in procedurally generated, unfamiliar chemical worlds. Each world instantiates a hidden reaction network, compound properties, and experimental parameters under shared simulation rules. Inspired by drug discovery and synthesis, agents must experiment to identify and produce compounds meeting medicinal-value, toxicity, and yield constraints. Doing so requires taking calculated experimental risks and retaining evidence over a long investigation. The simulator retains ground truth for automatic scoring, while an agent can learn world-specific facts only through its observations. Beyond the evaluated set of worlds, the generator can produce fresh instances from new seeds, allowing future evaluations to reduce exposure to fixed answers and test generalization across worlds. Across nine models with varying evaluation coverage over three difficulty presets, repeated runs reveal differences in the number of worlds solved, consistency of success across runs, and feasibility judgment. Chemverse thus tests experimental reasoning in unfamiliar systems while remaining a simulation rather than a measure of real-world drug-development ability.",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Novel benchmark tests genuine scientific discovery",
+ "taste_p": 0.288,
+ "arm": "wonder|unusual scientific discoveries",
+ "pull": "e-015be3da3a",
+ "cvec": "6gxtq1clMSb1F7mrE6b8pgcodKYXqNYnyxRDG8cYVJ7HnC0hFKA3pDkjaqeiplamlqg9qO6mpZw5I36c1CKFnBMYWasWJB8n/yjLnSylc6TolK8hKpSFpL0n1B5sIwcfFKj4JEqoK6NHqQwkwCBxpK6fFyfGE3eoaiSNppKiv6YTJ+0kUqIwHUoOR6CIoZIkyaDHo6gqrSAyI3MkRahpKsomOx3xni6ksqaLlLEqBxBtJ70UzagMKYQMVKcuJjUqDSWIHZIc8KXKI86p4KgDn2wrNyPYnF0eiSZpoh8dA6b8oQWgByWooTYaiJnGImAr2Ja8pBcjjaHPpXeiUR2HFgMkcaUcpZUkYZemI6Sk8ySLJaEYCxmrH0ekq6Pgn8EZRCCHov+lDKTgFwEeqiXCJGaPKCGbJDUYaCYqqIWkw566o6sjVSNRpSiWNalCnw2pM6jooNYnTalBJpQkSygSoNoey6R0jXQlppUNoKOhVClQpfkmbigUjDUiUqe+p5IjLxrtI9yc4ScypOybYKUEl2Sd0KiflTOlQSTDmuap86ESFR0VDKfVE0Gk3h47IBAl7qJeI2wkDJwkJmAf3CUXnU0bDZoqn8Ucc5wPpB2hjKScFUsfu599GgmoNaSXnnMgvh0lqZglc6CFpKcjF6SoqKGcKijcoCOiXCMOIdgdcSR7layoEqDUok8krqVJojEmo6DumcKdmqPkHY2kWqPwKeKTbqD5JUGlWyiDHuilV6RPJ0KWYSJlobMfS6C8pBSmdyHunr4dmKDJJIGi0iAQpOsg8xdrlKYkxqEWnf8eJqDGq6aey5zHnrGnsSABKayftqE8oHSgAx87I/QekhzVGgEdcaPLI4UjKxv5oe6ll6krJj8kTSHUnTsaaCS/HWMgPSYTo2wfrCOTqW4oJyYkltWk+RlYIe4e1h0Uo3kj86T7Ik+nlKnZpYmfICAuI8qfkqVJJPcnVJMGJewdsyO1oLkhBZ7/oUWRjKZSJRiYlht4ojugNSIbo/mh7RttHR4jpCHgJXulNQLOGIcgJ6WiIhwcaChNJImdYhtpigGS3Kg/p4ul+6APnO4l1KI/p/EUOJQ2KQUc3hq6pQsgy6Z8IK6orKCTFbOgsSLsJo0O7KQEIl0i+6fTIPKQnhaLJ9GcDyzdpIWmeyQJpuSeWqSalwinEKIzphejrBioGT8ld6UTJv8dJKkBIYCgcyVRFbyk1qTDIj8l3h49KMKdqqZClw8cvqCWnTEbkCa6GLIWNp1anMWkgRjuI5ohiaQDILKkiSRLGgeZ9CHJqV0i5pxkINSo3qSUpWwlSxTcnEseeSZ0HekiGJnmIIgi+RyMpMGhLCHSEwMfZKRMHEWd6SHFJZKjHCdWKL+ml6GsqG2lSaBCGeUb6qIUJ2In/yDtD1gn1yAVpE0e9CHSI42gmSDXpPUZ0iJeoMSg2KW9oAQc3ic+HKCX4B1LHj+gHCaNH4Omc6F4Jkwk+KbFJgMZVp3PIVilnx41I3sbwqYbJd+keCZGm8ukIB4NIvQj9yRaJRMeDJn7pgiijZxzm0ui7Zh6FColoyF4Ew6gDyYkImYj9CGcIRahFBt1nxob7plKHyocy6Qxp3WcapzfJFUiP6CMoxsYdKKeoZgl+yACjRek6R4MptKiXZcPG82jx6M6IyYdySbboD0fWSVJl2aTtaeYCj2mQ6LGpwCiA6TWp8aioJikoRkYLBxmClakjaEpKUsp6CWmHzUePyTLnw+jo6eon8skrCe5o9kcaqOFKKQcyguljDYkKKGNINkmI6bHFhoWxho+pxKk+aQiIosd+CeUITsid6IJJMalBSl5HjQgACJbFbemiKcmHg0d2ApiJXwl1SFkJ+Ai+yFBCZoOoKR1IeqibaPlo4gjBSUeJVGXNaTcH5qjoaS1HWmh/Js5JMEgGaiiJlQcOiDUl1EfRxigJGIcaScuID0cziV/JUQkKCbSEWcYLKBcoxyjox78lWqfiKDNncgkqKH5oT6bfKIPoH2goyVmoFqaO6BJIvMhm6V2IH8eEiG/JHWkMqbwI+kmB6JipIikjaKcIbyQyaRsJyycjaCYDSKbbY1PIT0geSLZnwCm4ifKKa6TLSX1GjKmeaGNo9UkSZsooA2gYp4/pJ8bVqejnXgiTqRhHDYjHyMLoogjqBc7mVagWCKmGcuo4qXCJ2YjXaLqp8OpICSII3cc1KCBoVCptCSTnBcpFqRNJIQcuacgo1qdtqEqINyj+Z4UpXOmEJ7UqaakYKj+pF6jHCNpJOKbDyEimceiMaVDoy8f2KS1nQ+kBaH5KDUbHKgfoEWic5jWEbsgBaJpIUOnP6RspqEg66BVIiShzqVYJq8iLCSsIOqmYqOnJ9+c/KZBH/SihSDSFjYmAA17po+iQ6P8JkkeXBvIJEOTzafYoxIcByF9JBYbzSSipPGdGiR1KHagnw6HnfUiXBzlGoMk0qKEG5ce1ppgmdolqiKxpTEoYh8vpRYbegjtnoQhGhtNJAkc56Sxoq8m5iKNGJylZCIAFxAf9yT6pGqbVCBcHb4otaW/pgGcgiRcqPAozqK3lvQjTp4iIOokN5RLHIEdfCHBqa4aEqYmIs8XpCB0iQkmOR+XnU+mw6J7IxCiPyHYp16fQphSmViko5zcHW4aUSGDoAmkZSYoJf2iP4TCoS8eryT3Jk+oGCKNG76lWSOdIImfbZv5mK+YNRscpL4d3qIyIicfPCUcl6WkwiAannck2iUJHqylKphKoxAhyCRgJdYcRqIdAlYc2CQ0JJqkkSCAHUWkBxzFJhGl3SBmGnYonhaSIUAldxwuJEOacCHoJJukQhp9H6wkZaYElvSlcRWQpAuneSDhnZacyaQKIS6gw5mFIPWi8SQJpAkp/Bc3JL6d7J0mJwWZ8SQrGf+glKVgIsckfB9HJZOlQhKHoacgoyQvInUadiQBnuYhOKQHHqAjyp7CHaScuR7BI5ybWCnmoiMTaaYBFjMjshkoHa2kNpr/H5ylbp63Igoo+KLPmF2mByg/HkEU/SXtnkomdKSIm1WeN6CHFsmehxszl1EeRKAbJwikAyB7o+igxyQYnSClyhW8mJAYWZzRmf8bICNsHTQY1CZYIDWjUZ5sIMiku57SoRSN/CjSHsAkQ525I/+jaSUKCD4if6FeH2qmQ5mrI0QkgiQoqAkaph2TEreiaZ02oVwkkKN7pVKfOaM2n9wl/6EOIZmk9SRJIgweaaisnywacB9eIsIUIKkfKE0g+I4CIN4hMaGUnk6jsiOWIo6kfKIEpEogRiJtIWCYUpwtnHEeRh3SjuGgHJhcpfUUsh69m72n3CXKqK4hgSEcIMajXqhKH9wZKKFLmWalPiQcJL8hJqOaIPQiR6XQA9GbvyHWkpYfrCTepI+emqSyIASelBj8oW4hkp1Kn++gKh+PntIYBxXWGcwkP5QFolugKB6Sml0kRqXxoealZSFJpaeejZ0Lnp6gqqY2nMoej6SDIYiiFyNSo0+m5CStmM+S8BrPGVwkniDCpwAmwSYuo0EkqKFpHJQAqBhgJQMqC6jUoPcZBp3JF6Mh/CPapC2YbKP7oYClPKBxkAAiohr7nzslp57RFV2g3h0vpQkaBaNWlyqWwSCIo9gak6Wno5Qkt5wgIuSgZiBPneCj5qDvpFKodBo1JN2h1qT8IMsdixnZn3mnaqK7nJ+lJiXsIRSdZZ5moeqow42LkFqgB6h7phAiWBjDEDof3iaJHjYmpqRRHUcenKjtpSulqpkZnLolwqUhJCmhYigSKFcgLB+nkcWk/aQCHXGVmCA3INkhziCUHWwhnqHaIw2awaGAoXWfDZXNn9Qfo6R/IyIkd6UEp7GdNJ21oZekKpstKNikap6dpE6ej6OiJFQcYZkLpMuhdCZFn2afR6EulmonpBw4CQMk+ZErpK6nhyPUqCSjRqf3GKehZh//HSqoQR2rGpcibSJJmDcdb6AiHhIgJhFhIoEgFyP7ID+asp4XGpsZWh01obKivSbOBgco9Z2Akk8hupdopS+he4Q7pMqfxiaXI4ucpiK9F/kk4KK6njkjIh+rGjgkHpSbIRClKh6Xpwuhp59EHEafGIfZKEcVj6EaH5qgHiJzJV6jKCGBGsGl/yLzmlWj9Ke9GIOfVKSqpQkkpCfKIT0iqqLHJGUYR6McH6+kCKNipuYeVBi7G7oVQZTuIyYRrByxoqyY4qhcl/gh5J4lIdUa+xisnk4g+Bwoo/IcdRRDKSClAKLeIz2hARNYoUWfgaTeKCgclhY2oRIVLqRNntWdt5rWm4Gl/qjmHeantqAeEU+fXhwmFtecOp9tpe+gw6J6oF6kuiI3I9EnU5yWpP+jbiQGoB2grqM2ohgn1qTpngWm5ZVHHHSlQKRlJkqmihxgoIudEB59IfUhWiZJH/IgQReknXUeSZ54m26ecabgJYGi/CZcJTegmiHkHKsW9yJeqNkeXKPxn+mPTZHvJColzByfpT2lfKT1oouhVSe7nFQoCxrtnt2l7iKsntib4pqqJzunwaY5JKalRR9xn1IeUSN0pqCaS5x8E68cqqQaJxqcE57LJoWimh4MnyIb85UupI0nMSeHJWAhDKL8lvsjRKXKJfWdrKPOnrqjIiQrnEacCZ5kKOgkqqVFnJYgTaVpnKSfaBfwnpkg4CRNnj8mIiKIoh6mBaaqIq8Tz6bLo4skeaQ2nz4bUqaaJmAeCZqAJJ4l86bNk/ulx6Q5pNSgRZ1CouUj2B+yJsGiOaXLoGOk+CXkIMGerJLzoUOoOB1ZljEor5qPGKSfoSjVIeinh5OPIQSelxmipJiiVqYNolke9aRDJMMkNSKMm6ieAySbJw0oMyOjEpORoqKBJr4c1CH1mYGQPyiUmWWYaqQkJB6ltiQOpJgh/JGiH78g3CSAnUodnCUmogwfkqDSIh2lMZ27m2gnapAbJJwgFxo7pOmaZZ13FAijlxlWH8UjryA9gh4gRp/FJMycSCEulQci8KG7G96YSiNGn/chzyNKHCkNZCbHkL4QXJycJpeaVaQSnaAlkxvOH9mhbiS9Itois5/kFiMiE6KWDxWkTSXpH96QxZtJpfwaN6aiJU2jKCN3odEnGx93G/+gLKXPEv0iMxxVoCafC6KBFZ0k9RwBqG6h96SToaYdHiLKpYAoc6CcIICeQaI6IOEd1p9uoH0eiCbuHoCk1qDdGoakC6jAJHUovyT0HEYkUajwp5cJm56JJPgh4CUgqMGjxR+ilTqXmiRami6eq6YvJscehCIrlKKZyySbpZ+bvp3lnfweQ5qmmh8Up5xpFyyhL6MmpW6fS5/0Jj+cTZsylAOhF6B2IMmawyAJm5Qm2iTeoY2iiCb5oSChn6GSnHedgYrPmFIjvagyKDiM8hjpB88iJKGbJeAlgCJWnVWhmppVFEsgPR/OJH8X5J/Zo74jKSQkHiyfLSBFpwSmJCQxpscedqCkpwslnyI6noylvZixH2weK6mEIjuh/R+SIVyhwqFSoXQf2qXnJFUgSCR4Jm6jQZRmHmEi/xThnVEgnhYzJsolnCRHFdifPyS+p+WgDaFzoB8atyF3pAiYS6aIGTucL5o+ItqjbZ8uFVyidBy+JfsmjaFapt+gN5jopGmWCCc1kmiljyVWHPWkviVnmC4gA51sJCoXcJ/OIVmdpyEApmwTmCDLJhQoOZ3FpE2S6SKko4OegSUUDs2kPqLgodicO6BRkNUeHyHRqDUkIB4xIwmnLiIBIvkJBYlqJIYYoqPNotWbICVLph+lQ6cuI7adqyDBpSKkD53FJCsmKKMXCIMhXKKEIW4jCyQ6pgOgrB1ZnySkSx15mceg5JsXHqQcdSSnpSgliZUFmHOd6pqJJMqVGKKlJD6WviN0IgKpHKRomt6mLqBSDMMYFiMupWmfmB3OolQbLpU3JpWk0iNFIw+b6SLLoBMc4iUEHyyjfKEnHlekxyQzJuibSiXmnRKh94U/I0+gRRvloFwh/QJoIDkZgyAYGkGV9J44GESo+52cGywkTqTgFeKe3KJNm1ul5pNxFYakvyFdJUmlMaRdpGioOaTmHkcls6THJQugGaG8HFUbDKRZIcaavyAvptabABzgnqyWHyemDy6hup6cnkcUEB9CossfKCT7Gr6mlCSDIvGhlBEvKFEnlCOJI3Ogn5ZHkEMlc6hzIranMh+/nu0nTaGPmyqkKJzeJviQu6joIIAibKA/pjOcWRNLpmIhYaPaJwqCBKRzGkmk0iRSH0GkAaJwnV4isqVlo6QfWiTRp/4kt52SoXOgcKF0JWOddBzkHyAg6KRtnTofA5LkoKamoqaMH6UcQqhxIQckriBEoDeh2qUDp/AhC6lZIZmcbCTsndKkyykPJBec4qHOJc4Z5BGwmFYk2p/0IacmvwxSpQ4kgaFPno8jbp5ontgY+QNUIZwfKSV7pAahtqXdJ+ok2h15n+AcOBlim64iDCRYoLMntxoBpiamYCPkIiufQyVBnbohg6bpJd8Ef57WHEUTHqWFmXAZICGfpi6ny6ONomQhCZADpZgl/KNaoQ+c3Jm7oLIfeCVHHGUaMZx5Is0bQSTcHI8hQqOoi6ak2aFMKBwcAKaNoGSkCBxeI+2cfZ0VFeghSZp9oCycdRrVIeKgOJ1UJoUmsZAkpP2lE51JmVafuZ0mnMkjOyKknbskDJ6UG5eegRyqJbahO6QQIvCdvyPgoSIhMxtBJwshViZSobYZqqD7mbomtyJcpb2kBKPoITEkFqZdomCke50Jpo2eYCIfplIkD5LPJMagKp4En2GgwaQJnpsmR45moGonvSQ9lxSMj6UzmvEY+aHsFIiKahiAJSolCaLdIkAhnCBoorMdkh0kIqaVUqbzF6Igd5V/ICaZFiCxn1okE6aJIu2XtZyUIyupsSRHHXsWpCLolnmabB8UppymqKJmpM+mvKD9ml4kQQwApvCdC6UBJVMcIiK8qEWdhB1RJGUmoBnjHAsSAaCFmf2f8SASI1iW9x7tItqkr6Erqf2dhyXYnQUn950+HtifiB+/ojOkoib4ISAj8J8fokUXm57VpXwnxR0bHIqkmp8mnISnshWMp3ehbqBCGUuhFKX9GVajmKDaHhaUTSMtnb2kXKUPnxKgnCEuI58kr59CFxem6JnkoZggUiDGIeygAZ6cHDEjE6dTpHwWcJMcnW8QhSCnpBMeexXWnK2k8KOPDNGnIhwuISIkBKJpoomZvxfdo3sjNajpo/QhGxtupcYVWiblIlulHqIrIjeYVKWPpP0YQiMbp+ygDCLJnRwXF6VgIMoJC5g3pOAU7qN0EbsWq6ZlImkex5zroB4lOqfWHuYfZBcHJj6dBZFZG8QkR56WntQk8hxboAqhliRYpTuQ8J83l4Aj1KU3I2qkA6PRoVanop0jpcsgUSTzo4ucVSSLCycZu6BvIM+hLhnxJ/8jbpsBpg8fCZeanrqSrCIcIn8bph82HqaXZBeTpeikD5s7JK6hJBi1k1Ck2prootAU/BzcGeqdviFeJHCo8Z2NI4EiC5kLpnQfhxh3Fw8dFh2sqLuZNySHJcukeJ0IKJonxh2gpxydByRHoPmglKOeJNYY+wLwpqoeRqPjoGagcR0jngMfHp84GU0WKiXqnnEjjKKknDocj5wQHj8fvocoov4g6qJVKZen1qWfDj4PpKHepJ4fYBhhJFUjJ5lkH1InWRs/oCck+BmqIEgg9yKVoHwimaRmG/ud5iE9IYMdv59BkJMfSKXeIWan5J4dnUChqKFWJPUfWB7zoe2kXiPBlcoXniESIVMg/JOWIxGk8CKEoP8ihZ8hofyPyiLgoQwi6KFioUekMyULGiMpLp0zoOykg58fnaolxSA6IA2nlxd7lJsgz6HcFq4haqEDIaolRyNSI4+k+R/xJFuhUR7goEOkbKXNIj0eHyZ5HVmpaZQpITOQK53JImAcD6JupOyVrB0enHOVXBq2InqgYBRRqaYhIKhmpI2VmJgYEdCg0ZThIFQkKiBcoselwx1ambMkAScpqDOhz6Q0JQWekqWHIQagORDgIXkgvR/DJTqonCQgJKyY0Z1HoEWo6ZLLGqSYmxu7HrYksxuDoD8inyADJveofxk/HmCncySJmwMjKqBDImWRth+Pn9ShUqLxFyWd/J2UocKZHKkmpYWbZaIuJP2kCB2FnN6jQxACoA6ZlxLmHwKk3qG+JOEZNSTLHIkmGhq9JI2ll6HuHkGjuqXSoGaeuiW6owMj9KH5IIEcpB1vHOmhj6acFvMbe6JknVofkokOnHIcyhiyJu+c6aPBF4ef8KN1KBYgWiZYGiQkAZJ9Iu0lB6RxofUgvyJ2oPuYmRx3oNKgABo3o/Aa2BSxoUkjq6Thp+Wns6RUpZ8f1J5nIHCZkyCgofEhbSVUJPMgvpicH/uou6JYGDWgeyexG+ug856rH3mkRZWkl1IXhSOvGwyjEyPWpaIaypzpk+EVaKDSnd4gyx6ynJMiAB9DpmilVqgpmZqh7CP1pBGhwZ3Znnmm2KS5HR+eNiLRpnOkbRwrJiSj4iImn/weJKA5pIIQ/Zz1pImbYpp5HcmgHygEpOqjJCMWphykUhUYoTmadZpwHaWk9JkeoMuj+ZzKI9GZRZ4bImgiSyARpWYONx8vpmCjryYII1yJEqVboPijnSQbmIElahgamOgkNZ8WoVIjxZfRItYivh//o6mgFypwoJMosR3SnseTDKa7HdKXM6U3I1iUgJifpvMWORTtIAckFyZRnUmh6JAUJb8iCR3ppKad1KIEG8OYEKb1Ik2h3iLJJDaf2CB9IW6WJhxon8WUhR/KJeWUg6TWD6igUiV9Jl0gTKUipHQhJR3On32hOoz1oTYkjCImoIEfmBazIpgexaCEnsYhXJ0PGK2ccyU/KHCb6h94o4ycIKgtpYQkvSJWIV4TDaBFDAcquSSMJuijGJinncuhcZulJNiis6EiotIhKKUEijuk8SimJsueHCZIpWSWi6SvpkKfKKVdoMcn9KFcIv+h7RhJpOgh8KDKnPuj2iDOHSSDoxpQJT2cYKDSIVyks5EDG6ynMh6PI92WBySaGPEeICFYHbqjb6B3ISgmeyGNoSCdNSP3IJSY55xJD2Kd4p7JFDURBKZ2INkm6ZWHoWmm9SE9If+iDSGnpIUi5J/WImaiIKgNobkj65xAoN0jvxqgoV0mtZ6vmoQpxiFxIZ8fpBwDn/+a5Z3Zp2Gdp6CAITMk5CPLFKCeo6FUIE2ahRxDG7agFicImkiheRjJJMmcdyjcneyg1Z9xF2kZ6RljJJKj3R+cJEUhwx4vKFOYd6AAG0gdLpzsjECdm5vdnmShtqUVKCYkwZ6YIKMgoaAcpsEk8Z0mpS8XjSPToFwlwyHpEhggISTiHAca0iXPJMeYc5Ason2aq6H8JSeMTSGIH5OblqXcJGUgx55YHpCjKBZ0HzcjbqEfqJ+SbCKImSyfGB39HxYQopWvEpCGU5h3Hw4Eo6LDoAkUwh4UqYOlv6EvqOMcriEcHZqfziSNHgsjGx/oFcOlOxpSnrqlNSR3GMogZqXepKohMRIHJU2fqJU1oFaWViRNJO0hhShGjiueDyWxpD+lOKA0Ic4QBaZFli+ho6KEow8ni6WWoRcf6J3/KGiaqp5YlfmksxeOGFqcI6UNp1ekrCDqgz8jHiBUm7WWCR/ul7edaqSHoL6ZLyGonYmbniWupXygDKZxnZohEyjqHyikcSGjocsZj6XOJTcZUJxmHfmmjJlVpSglgyEeIn0lxSSqojqkAxb8IXGdMZGXmgSdNyF7JekhYBVlIeWdDx5smQ2lHIoxok2YfaAMFqyeXaeMoomk2aKrInuZPqKqI4Sabp6TI0ilXRsFI0simB4wnc8a/yT4DwcjxqMWKNYde56sJceWdKaTI0mkqBWIJ0egriUeIMkb2RuBHyyiZZr9IMkdySU9pkkIDaK8KKKMF535KOgc4BnWH70U/R5KJGUlCCL3oWSY2aLYogsoWp9gIIUm1aNGpYEle549oXEREyhoIAicmiWDIRCmB6QIoredxqFYl+AhGKFxJAsiFKAzlt2jexCQgPEZmqgkpiQk2R9hH4GleaTqH3kaJp44pT0iSovwI10iGiRLFc8igKirIk4OEaXzlJiceCF7pCEgPh3mpHgZKx4GDI2jGqT4nsuhkBtzJUsihRijnZ6gmKW4GIyimxt1J9QdtRokJBwkq5pWIIwOvSSjIYUVXJz2EFmUdyCmo3EicaNSIU2iHCEPI0UlECM3oPyfMZx7IX0fwyL3pEUYHhwFpJOeiSQiqIeVoyL1oeQlXA7gI7CkNajkJYkfJhyUGkafg6U0mTuYRKkmiyKVm6Wjpp8VHqZlI4Ob/Y1pp6ejv6iBJBQa86GiJIylnCVgqFgjrSQ/mUGl5JZGHqOhwqLwIWIV+aSNJISigCbBIGqaeR9aIqihyhxbnfMWLhgbHhaUNSFSIsWpWidcoSYkix8SIVYluJhHoOYfOx3cHIklGB5XKO6jNqKPpB8kF6R7INCILB+TpQcddaFToI2a8BXxIDGgeBQRmTakVCd5IEWVMiM1JWucZKOzpC6Z2CA7okmmuqLRptSU3qQcHQulU6Fgpb8jViIHIAEfwg05pD8le6TDphWcj6I6HAEQnh8cI2QkYKRCH/URdBsPoYcXGCNoJOSlDKe3H8Wcw6Bin74Whx+UGCOedSS2JLkfO6RllRKdEJ5oI10cRREZKD8jyhVVHzmizxdkopebvSKyHKKmXJ0MnYog7CA4IR+mtxnKEWagH5zqI9ukkIJuoUOoVQbPoOEgN6PencMVBaRglQyYORh7o6QkDCSFmw6hdyEfpcqajZ1UHE+lCZFen3imGCivo5+lSSRHmOEmeR2GJGCb/RCTnn4oSpbkoDsfthVpI/QnShszodoowiAzHr8iOSdaqNQZ1plkpMsjwag=",
+ "understand_model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "ChemVerse introduces a benchmark where AI agents must discover and synthesize target compounds in unfamiliar, procedurally generated chemical worlds with hidden reaction networks and properties. Nine language models were tested across three difficulty levels with 20 worlds each and three repeated runs per world. GPT-6 sol achieved near-ceiling performance on easy and medium worlds (95-97% single-run success) and 83% on hard worlds, while other models showed steep drop-offs. All models struggled with consistency across runs and distinguishing solvable from unsolvable tasks. The benchmark isolates experimental reasoning from memorization by using fresh seeds for each world.",
+ "why_it_matters": "This work addresses a fundamental tension in AI evaluation: testing genuine discovery capability requires unknown ground truth, but benchmarks need known answers for scoring. ChemVerse resolves this by giving the simulator ground truth while keeping world specifics hidden from agents. It provides a reproducible, regenerable testbed for experimental reasoning that avoids training-data contamination, relevant for AI researchers evaluating scientific reasoning and for those building discovery agents.",
+ "research_question": "Can LLM-based agents reason, explore, and exploit experimentally acquired knowledge to complete scientific discovery tasks in unfamiliar chemical systems where the rules are known but the specific instantiation is not?",
+ "method": "The authors built a simulator that generates chemical worlds with synthetic compounds, reaction networks, and experimental parameters governed by shared computational rules. Agents interact via a ReAct-style framework, purchasing chemicals, running reactions under varied conditions, and analyzing results. Each world is defined by a random seed, enabling fresh instances. Nine models were evaluated on 20 worlds per difficulty (easy, medium, hard) with three independent runs each, scored automatically against simulator ground truth for medicinal value, toxicity, yield, and phase requirements.",
+ "findings": [
+  "GPT-6 sol achieved 95.0% Pass@1 on easy, 96.7% on medium, and 83.3% on hard worlds; GPT-5.5 scored 70.0%, 51.7%, and 53.3% respectively; all other models scored ≤43.3% on easy and ≤31.7% on medium.",
+  "GPT-5.5 and Qwen3.8 Max each had both successful and failed runs on 22 of 40 easy+medium worlds, showing inconsistency not attributable to task impossibility.",
+  "GPT-6 sol excelled at synthesis (100% Pass@3 on medium solvable tasks) but failed to identify unsolvable worlds; GPT-5.5 and Qwen3.8 Max recognized some unsolvable tasks but also prematurely declared infeasibility on solvable ones.",
+  "After identifying a compound meeting property requirements but with insufficient yield, GPT-6 sol reached the required yield in every eligible run, while other models varied substantially in refinement ability.",
+  "Performance dropped sharply from easy to medium for seven of eight models tested on both; GPT-6 sol was the only model maintaining high Pass@1 across the increase."
+ ],
+ "evidence": {
+  "type": "benchmark",
+  "strength": "moderate",
+  "rationale": "Well-controlled simulation with multiple models, repeated runs, and automatic ground-truth scoring; however, it evaluates only 20 worlds per difficulty, model coverage varies by difficulty, and the simulator's shared rules may become familiar over time."
+ },
+ "limitations": [
+  "The generated chemistry is not biologically validated; medicinal-value scores do not predict real therapeutic benefit and success does not transfer to laboratory discovery.",
+  "Shared simulation rules and generator patterns may become familiar to agents even when particular worlds are new, reducing novelty over time.",
+  "Evaluation covers finite samples (20 worlds per difficulty) with model-dependent coverage (only three models tested on hard); robustness under continual regeneration is not demonstrated."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Introduces a regenerable, procedurally generated benchmark that separates experimental reasoning from memorization by hiding world-specific facts while providing simulator ground truth for scoring—a novel approach to the discovery-evaluation tension.",
+ "key_claims": [
+  "ChemVerse enables benchmarking scientific discovery in unfamiliar systems by giving the simulator ground truth while keeping world specifics hidden from agents.",
+  "GPT-6 sol demonstrates strong but inconsistent discovery performance, solving most easy/medium worlds but struggling with hard worlds and infeasibility judgment.",
+  "Current models differ markedly in consistency across runs, ability to refine yield after candidate identification, and discrimination between solvable and unsolvable tasks.",
+  "The benchmark generator can produce fresh worlds from new seeds, allowing future evaluations to reduce exposure to fixed answers."
+ ],
+ "concepts": [
+  "procedural world generation",
+  "scientific discovery benchmark",
+  "experimental reasoning",
+  "ground-truth simulation",
+  "regenerable evaluation",
+  "infeasibility judgment",
+  "yield refinement"
+ ],
+ "techniques": [
+  "react-style agent framework",
+  "procedural content generation",
+  "automatic simulator scoring",
+  "repeated-run evaluation"
+ ],
+ "fields": [
+  "artificial intelligence",
+  "machine learning evaluation",
+  "computational chemistry"
+ ],
+ "places": [],
+ "eli5": "Scientists created a video-game-like chemistry simulator where the rules are the same but the specific chemicals and reactions change every time. They tested nine AI systems to see if they could experiment their way to discovering useful medicines without already knowing the answers. One AI (GPT-6 sol) was very good at this, solving almost all the easy and medium puzzles, but all AIs struggled…",
+ "questions": [
+  "How does performance scale with more diverse world generators or fundamentally different simulation rules?",
+  "Can agents transfer learning across ChemVerse worlds to improve consistency on new seeds?",
+  "What architectural or training changes would improve infeasibility judgment without increasing false abandonment of solvable tasks?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-16T09:16:25+00:00",
+  "v": 2,
+  "against": "full text",
+  "numbers": 12,
+  "found": 12,
+  "missing": []
+ },
+ "vec": "7hTVqkIkuifunAOs96V7qpAlUKcrotkjLaIPj9KcHZ23o/keZ6IbI8cinKZdp8OlNafvpayleJ4+JPee6BieHYSdRKcXogohmShHJiuiMKRaGh0ceggkp0InGRlaI8ki+6hOJZ6iCqGKqVYkByR4oq2gSSdMHu6m2hvKpYmkB6nzIo4khR+SIO+RkqUopfYlHZTjpEIqGJ9gHvccK6ifJEsoFKE6jqCZ0aiDH6Ipap4jKKEXOqd3LJ8h/qJJJeIppyJ5KCUiWaIbJBmp2qbTlSYpKCJno4Ia8yOWni0h7aUpnz4gvx3fpJqhzx1FGAEniZ7PpGMkJ6U1ok+n+SKwIVwl3iHUn4+cNYTMJCmZxyKaKMWLM41yHmGl8qXbIKciWR/qo0WkmaUTl2omACOKJ72iw6UjFkcaHCU3pCumK56Cm1QkICdZpOEaO6f8lXWqEaOnoLwoVqdUIHAkViSXCGYdNKK1Gx4gsqSTpQKkKSdZpSYnJSREHAYj1qe9pschHxHeJtAc5STRo6+hx6A1HBGk1Kg8m+aiNxi0oT2po6ZZoYehfKZnF5elPCEJjLoi2qUHJAYd0BqwIiok5CHfoA6fhR58o0URtCHmnqagD6edIy0lPJ2ynGilH6Qgn58a7Jd4p+8ht56noYQdlKZlqaOgySc3kKGMbCT0IUkg3yIXJAKkYySWoF0jRan5nGAlKKUJmcWk5pk6oOelhyASJgqb4pzDEZqizCYdn92hIKGYI6Ui7iVvIKqeoKRZpxakfBXlokIZdZy4HzGoLhhUojkdfR/SHsQecJ+Xn+wa9JYlqxWmAJtJo3GoWBOcJ3SX1KZaoBqeeRusJJOeVCNynuUlc6eCmC4ib6AapHWmP6Q7JjcniqR7Co0fdCZYlvMaciZFp/2cvZJ5qPslKSdroW2hx52hICSb2RKCn3EnmaMKIa+p4aSQp7EPQiHrJ1ih4xxYH8EpGSTDnJMnrRQ/okcgBhwupACiwKiOJJ+m2ZnCpQKjXiHRFFWfO5YkIW0BoyJpJpCkJRsAIk2eIKV9GKahAieyJKeg8yWQoGIgYagNpHukcaDznRgk7KK6pcGhwJtKKAgcrJ2sqMiSRqGAmxOnhBo+I7GhdCHPJJ6Z2aWYJyckh6V5DvshiqPrJPQX6ykSoIyhxCaaob+gnaM0IoClZqVJqEOllCT+H50gjqJzJOsjCKnfk/uN/R+ymWmmRqliIRMoCSXQKOWifKVQptafYSNGoaYdHyVPHXSYhyF5m5KhrJ69FrIbt5tVHj6klSWxImUijSOtpVYo1JwZpbyo7ZV7GfghtiAopLUhMR3nnl0mmBDDISkc8xtdoVobJph1IK+g86JUIGIalCaOKMCgeiVwJ6GkoKJVpx+nUZ/BG2ObyaIwJd4ksyRJn2wotCBUhHkewph/IfuZ5SKxnpUYmiXLoF6hKql4ntSW3SMLIyGgTiHFIW+jFCWtH3egZaVoJD4lDKb5JZALdYeSIQSjJiMFmQ8gQ6FCJcSmliXJnq+lpiRKJN0kqSVhIPuheaJ9qISirCOLoF+jMJGBI8gm5BhrHzqjkyT7IWoh7hFMmJ8YwKAqnNqlVZR2pY4kS56tpXEcvRWWJQkhWY0OpDciraIqGF4jHCaXnWanvSXEnvWidKHJIkKmyKWTItghiSRroPok1yQ3nEcYO6bJE/adSxiJpjSVC6jKpfGkspRjpgOYbKCBFK2kVJx2KWspCShmILWUoiNLIuSdBaRIo6ge8x/gG4ii0J06KXQOuCDdmbckzJlXIUYhAKZmIssBlZENqEmgIKcUJFofxCQ1HEIjLKl0jy6n3yhOIcecGyDlmKKkeaZ3nnglsRrrFQQooCXeJu8gTiQDIP+dI6TaCkqiJBwRoNaeeSTtJRci26Q/nyakuaIBl0WkOpvSo3cihqdVGQmg4B/bixkhNKI1IpGdmyQdIP8XjiQsJiMmMSQLlFch55uaoDenTyFTHaALbpY+oWMgH5o8pUEh8qWIFpmhLCSIGnEho6DUJPshep/SH/8joyQHJJ6l6aWwJSEkkKBrlcSi6qVpnAagp6Z2JYWbFKSnGdgYwCBgJe8kPSANFF2mICLYKQmkWieLmqakhBoEllklPp8GFYqhuqMFpUkNEqknpCsg0KSBEhskGySmoGQZEyE0mDSkViC6oJKmI6chJ+shTqVhprWoKCFrEY4m3JrGoiCjnyUaHekh0qRxJy0dw6kgotuk1Z4Ak1SkMKhVnE6hgqB9qfmih6j9phGhjw9AJA2gvyJOHQCiR6QymPAbSSA0mDef+SQ1KIEeEqiSomab55XGoZIdo6IbJaClLJ8bpg8iI6RmDh+cvKeBIhogGx3Blymjw54MIuYcgqBjIA2kfhxEInIohRMqpAQgPSA9JVkYYRwRI4EfTqjEny0gliDKIVEemBx1m1ORVyXKKT4cOpVwG70iLSCaHQEjm6XOHMAg4p2Gm5khHCALo14ldyFxn34Y7Z1eJdec2pviHGwby6FwmFknWSJnl+qkOJzWmJciHRBLpHiZARkGJj4olwd4pOahEiUMqG4nP6OxFQolS54RHGsdkpJCDp0fZRlLqUAEoabPHuabIyNJpD4mzBIdlxWl1ac0Hrad+yEKon4UNyDMGLWiFxziHh8cAZvLF/yloifDI3GZHCCxlegQFCRaKHGogoZPm7enwpC1CAUe9JjsI3cfpp0ZnRwgMajmIW8gYCUUpd+mCRrioPclkiTRFmymBqAPGyeaLSXRJDiZQ6KoHQAZsyLeHf6ggB7Ynbqkl6DdJL+aDiSapL0lMRZXIdMlPyKWHNQg0iLqJEumuh5jIMwkTJdYmBujKiBdGMWjFiYBm64bh5ifJ5igRJetoAGlPSUWpPgosBpVI56iFKfYJUWfcyQBIQabqaLrn2Ihw585KOalxiACHIUeNCbDnzybFiG1Gq4eaJAWHKMlKB03KG4WliLrFCKikCfLoFehiagOpTiDqBj5JMOhvhJhnKCgxqFLJGQhxKcToxOm2ygBJC0JHCiKGTUm9Zp9IjQRo41smAuY4ibVErQgk6QoJYCotiFypBweORKpnY2j75rDoHsesx71oDUJqBDLjJyhPCW1nUCYqpwfJGmigR73nFWmsyikJJkcJaSWGDihIyfopAInohQ5lHej951eJgUehiMKpwGmRyIYkUOicIiOmm4k1aSOqFel6qBalFoiTqFfjOagKCSNJqYjTKmWGi6c6iIanE+fH6anJesl7J9HJtkkKJ7yoN6iiCQFJjyk7RN7oY+XkCPxICkhoROin5QkhRaJlOQZQ51tnbYauRaslSSn7yRvpxggw6KoneCg4qmnoZIhtaQemKulRSXjIsYiQ6XUHPgfJaWfpE0X4iWfnMciFyZ1o1Oa6qYKH8ifIxwaHiAnppuUnIKeNCKKoWEdNY8omSwlWZ+9pA2eG5j5kyklT6VLpv+jfKBBoNmkBhPIotWlxaMmJLUkqqJ4FeKj7yIOn7yjfiMwHfkfKZ7FI2QnNJ2pp38lqiMYpXwksp1HIRqf4iFmJ/Mo4qbblFugZBF1lpkL8iR4oWqdfKfQpGue3aAPmlGXRJYwFzwkkaXmnMueUiQloa0hWaAaGbIaTSOopDglraevIw0expQ4JU6hmx0olpinACK5pI6n6JcvKLifN6KfFHMgPJw1E7alqqcUpAmgUiAYnGWgrhxJoeOmih0WnTiZcaglpw0irSPlg+OTiCRjoDqWjaQgmriZwqXHpMmkFp3RnQsYdp3kJLIS/ScsJdEfJ5SnnF2iBqNMH8KgCiN/nOiSRRt6JdQiGZ1GGfWebJ4HpUKkdZ4OFWYhT6PEIL8le6AYp6idM6HCoYKnyKWNJxKcuqPtoXOhW59wJHwk/KYApYCk8ijNm5iY9hhpHlkmj6Iroisc3hmypKyn9SIopQulp6YBkWQTxxrbJG+mphjZGmQlrhqsGbMS3qVLIV6eJJpCH3ie7SB6oDKgLKHqm0SceZyRpe+ktCX/ILopWaGToZYkEx/OpFGe7R0do5+k1CQsHhacDCT9oMck+6Rnoo2h3SHzofwhdpgEHyGkih4zqDOj4J9cnBWkcBPrKccdQ6HFG9ikWiQOJcmkdyD0l0gYLCahm4ClT6VZo5ucAaN9nY8fGydiIa0j7J4+I14iTaL4oDOjAaHkoOkdFgKCoNcdMJjjItekEhyAFg6RkqkUpAoehhe4IH0fap70lZohL5w7o1gYwZxIJ9GjJKOzJ8in8JI8oagaoaBdKKYf5SJwixCR0qQ5IZ4eGJv/IDGmsaWvkeekXp4lH8uetZovJGqkF6XCFjSVt5gJHxql4qA1I8soKR1PpYqebyOFpCahSaBIp5olW6AgpKChFiHjmE+hOqXtKGqnPh9HpqeDIB/CIRsmtyeToo0j0J6ZpJ0kn6OwGXObvqTCICKR6yP8H+yY+x77jTQariaSqTUdeZsinY2djaIEIwcojR9Ro/qnOKVIHkSnSyhKFM0npiPLHIukKyZ+nP+fVR/rJieo0KbGIUUbKRjIiwmhNSP0pB+k5ZkPn+siG6UXKYyUhCGvI9OhnSBiocOgtRALpM4jUiThJmMgzKIxn8IkbKLAIyobhqKbFESaEyDJpPgW7h6iJ2wiBpw3IAqWfaYSG1Wk3pnMmw6T3R1WGgkk+h+NpCylu6WTGMuVMaZdmmYon5tsoI0iBaKbJxEec6E9JJIjSKRPjgap86D3pGqgeZr4nSUllBuUJpCkZqNKoEyl7yfbI0yhfJ0ao8mntyBdm8oo1aLTFY+cFydNJjKjnJt/JdGToCBEkFOlqaXJo4SR/KhSIKwjr51yIeEg1CRsJPojxSF3IJIgxqJBIoUkOpznlokg6ifZGTYYEqOvIbqkViNypa0ftR0nIcEgJyTfo3ybMyXfHIkdk6DVJxal0CGYHzonXxTCJY0eCZROoOMjd6X8oFyhFZ7VIRQgkCEwoVUhD6ERH1SfbybeolQlYaIjBsilfJe7ID4JGiQtoxYgZiZuiTYbg5OiIbIdM59iIWAiLSLaG0Wj3B5PJC0d16DzHhUaI4wmIPOjhSRlImyX9JntpHkax6erJHyZ6yOJpBImQiVDHGEa4aTDkzQgLxgfkaCftqYMoEchjSKPpp+gEqI1oCAj2yd4ptQlrJrpJP2dpJspIB8hnZ+xoW8hfCdVId8HJpckoEOl/aOAJQ0odiXcGSYlt6RPoUoVOo4RIC0awyPTqSGjqh5anwWfaBjdHmGkkqcYIQ0ilR3fJOafsyS1ozYggZeXoXOPiiBpkcWf4iG4lwKYrBdToRykjxhEJs6g+aJZm9+fRJhaJJKaKCMAn3YkuSb9kXeknCMaprijn57MC6agKSWmHXEdF6kVJVgYlhrdIF4lFqAKJXwkRqAmnxiYORx8HE8hxaBqIfwErhNtnWslyx5qIQ+gAyEqqAmnBCCUploODhLupbEkM5xyFi6nTRgGH/EiCaqCHoygqSNJJTGbS6WEnucjeKV9HToisCaTKKyh+aNqIGYk+BWwpTEc+xyEIQUjax6mpaSWopMYqHKhGqGXoecgiCHIoQuYQaJboUkYbqAbIbCV8ZavDQiiKJRXJJwZh6WRppsbKBdvqMsZhSB9mPygqiAzIQqeGiRNGBYc6B7BI9cgW4x4H42dWyEfqMWhgZ/hJJsmpxIRpEAQiyJAoGGeSyUzHU+l4Qa2oD2hiZ8zlQIfQyS5pUUjlh66JjalSKZ9IXeeo6CoFH0cVRi4CWKXVSbtpd6mGqfNmwGfbhegnwymhaPqHMUkJ6LsGqoeYpJLHrkiziWWpS4eKBzHo8yY6SATFwUgzx7VHfmcYCLFoQYmHqKRlkifzKE/JDSaAp8SJ62akCENKA+p96UumCeolKBSnaMYUSBSpAqkByXqpFyY8xhNI5ejdiGCJByWJCA+iRKf2ibAHpSinKORGACk7iUPJGyeMCQxnvogyBsuKB+hmh46mVAiPxleH94iviE7IhCYE6I4HE6kpqAJJXkflqSNno2kFBOBGE+l/BvkHxuhWCVIIMujTJ8to5yn/KVyJI4m76BykO6gyKZGmbEbo6BLH7acJiVqqOaelh0UFC0ebSUQoA+jYKGwoqQUUBnLnSMdlyJ+HACnXSXVJFiiV6H+JGEphCIFJcydJZJJHNYi/acNJISmxiGnnoQlURoWIwylQ6OpJnucOKiSHGoikqD1pkIctKDYpFIgn6EsKF0kjR79I+GgFyeYIpyj9KFjmrSVWad3oYWeFhycplUkcZyfoK2YRqE7H6skHCB3H6YhC6QYFoAiQKRjgmanLKWSpKictKjMIq8k3iJKpBWdPaUPpksf3qf7ILyfc5p9Ft6iUSh/ILCcv6OFJWMamiDUnRojQRC6m7gkHRtJmbohbaA4HPQkEaBloZIblAtTHYchaCTgpFeljJ0OKPWa6x2LG20ZrZgonQohESMmo8gojiNipkinw5yGo1Ag2SJglfIk7p2/Eu+czSCEGGAhM6jfnrMaKyQppr+mPpzGoRwkKiOSphkkQ6QNoV6dmaM5oNoh8CRTHlcVhaCOF3odyyRoIFQiYqHBIFukGKKsIWIhPZIEFJmksJ3JHoQduCGMnZYiZKHImJaWJpQ2n0inFaS6JYUkgRX1nl2mT6MUFL6gzaN/IMcjciaVmAEmfKLLGQujMCRQIHeYiKH5I++ioCUHp0wdt5NGJbQlhCCboC4mw5U7IvMnMSOUp8IY36NzJHkms6Qco/2lTZj6pIOnJ5Zrp5YinyLzJaCnpx3ooKqjG6UflOApVCHmIrQgXSJSnWsYgaYdpAsRYqOFGl8jKBKXJuwmDJkbIrUdKh/Zod0fI59CILOTKahNGMgWiCFsH16ZcR0qEH8h5qS5lbWgv6LeJLyoniGOIBokOh19IGWhRp2TpP6mcZt3pYqmtQS6msYmr6CDpSiNJKccJrshyCScpkmUnyDlIKAiDCQWIHiO2J0UpIQZISEsHj2lp6Eqm5+i/6QsqCMg4CWTnd0m+4lim1+jpiRCmY6iVSYEJaMgSaS2nCkiiR8LnPwk5iEslO6cWaJUHdKkdwyqppmkdJ5JE8Qb+aCdJDYe15eIJhqiFSVMInydiZ3jHGagaBADIaEkESJinY2mkRw+n3slhCFEFLikUx2ClEsR1aLIlBadrxs1mWGalRGblhMgw5DCoGKj9KUPHbOoYiOKIsMnsqJhoDsKNCAspBwiqKTroVchlCRrpwOafCbIJn+l7Z1HINGjr6QKpoOYDR9mqSCiCyRppNyUTxmfImEehKFLoOKfs6RSnS0jZqQSEL4cxJwUpH4fYaU6mokYjJ2sHhYVopnNngUlap16FVYkBh6VnacaiyINpYuSS596o58hraHWEr6kDKGEmkOnJqGTpAgi/SMroaGWACQ7mxYcsKB8FFac+B6zIh4ie6QxpPUitBlIoPgagBVrJGYbNhmcIvwfEyDXmS6kdx4fH8OabiFKGqKhSSN+pPgPRRlLnN6hTBReI0WoSqDqILohDSBwnxIcBp8pnncbCaLUoTKefCXUJhOimqQ/JmMkCxyFpimikyHFnLmZzaMIIHycbJSFpW8gE6QvoXShRJhLpDCfrKD4GiqYWCh9mQMlz6IRohGfl585nokgIKGKGmkiZqIjKtyl1KakHaMcn5KJo3smwxWXIT4R6h38HGooDSHkoVASw5xvnSYcUB2pn6YkGKW/JXecyRv2GM4k3o/jnAAi/aZDI2+lxpSXmq+hr6DvJl4dUCCzp5qiJyLto2sU2xwkKNgdxCJpIUmnDSPFoDEiSpyApOqeuyBLChomKKYJosummyFwJEcmOaGbnsCesaK4hDUd8R/0mHumRZnJH4IgE5o+j2ybi6P5IUIkZh3nIfOlMBVYpJScn50VooGi36MCJYcgYSXamrynaqLoIjwh7ZyLmjEfyZ9HqIAdlh2XmSyhTyWmIKagqB7JpB2dOKk5ojGeDZwOpoGhkxo2Jg8e0JGKnumlgR39GtQjoSQepn+hGqi2I1OhYp3mJDShACHLJFCO4iKOIwamzCXzEL2dg6NwpDWoOZm/mE6cOyDvIbghc5SxnagcOR13I2+oaiC8mGyknxndm6kfO6QgI3SZ6BrVms6dCqFymF2m3qI0ppokMKk6pVyd8KS8H5WlWiJynmmiLKCtn2kiXRxuIBalhx8pJZskiyKRmiAmXhk5JF2jMaAYIDikiaUfmyicUSjWkjgldqRUI2SbAZrzI9cYIhlAn3ehRhJknOUgjxfkBGahhR/XJZkhn6PeG1YioaLmJokhTCbmIU0brKFqIa0meZwBobElZJlhoeCZDI12oKWbESNzoeAdC6A5pS4jMaLLnNyloaR4oqgf+R6hJKgafx6jmJic9yZCJC4gaqFkIWWoIqGzlzmdWygfHeKdDqDHnk2kephIG7yXxxxuGcmaYSGCpNujoKIvpXSVQR1gpOYgppMAHKUi/RrHpKmmfKhQpEacmSRGpb6eSKJspEKkfpwzIEcR1Rcvqa2hEaDHJMKiOyRUnWggvqOEnGuccBdeoQah6plmIv6fHiXwoT4WvCQkpPijXqPQoSyifaWuolCoNqEtn0+elRnnIMmYURtQnskgNR4UpEKeihtepwoB7yVPJGaZqaeiIVuhkCgjIDsfP6OlI/YjAgkQGaYg6yD8IJEey5VBpd6jbyiEnLcn/BZ6nT4dy6QQoSAL16S1oHudhKL/p10dc5w9HlskBCfAIKEYKCCcIFAWVyEtoFAWh6MJAqGklZ3NJm+eoCTxn0mkCh6RIZ6cQx+7DJec8iEeKGGke6URIJKdJiHYImwkHqQwpjISRya5Gfudo6RQpMIgGiArEi0kqaFCG7+ZN6O6GBojFRzQoZwh1yB3Ja2iayGInTGkwqmspJYlfSamIdsglZ1goPIpiCD8Jl2kiiAapmqhZJkyIyagyZjZosuZXKUfIUqkzCUIJAAYdySGp7WXUqO1pq8gBqYRpHciT574JB2kuSKZpLigGKRQH2GmICUdn+UaiZr9Ii8dKKAnJIaam5ZDobGm8RaBJbmgRCP2HOqhxh1UHtydIp58F6wnJByQIcOipCGOIswcEaLRnbMifJoiIfKdZKRNJi4e7Bt0mSClloRxIfSahCSDn+QY66SWHcicLaZ/oFIbSaQ1pD4lFo+1nf4i25i0newoJSJZIt8fHiD0oZ6h7yG6qBwiAKSeIgeHuSFRJquh4aA+HcMb4B2DnDqdTCeloDsYIyE/IrYg2iWVpVehI6HgGCIAhZNaJ5SmvyEqILEksB79JaybWKGKogMgw5wWD6CgPZ38nEmdwKPhKbIm7Z0xJtImkqDoovgiSqQLp9gWTRoJolkVwBwsoWMmdyMUk9mguCe3IxUaw59PpUWh7aHdIIidLSJdnsOdg6fYJRUZGhqbJYWbL5SyHe8h2p7vpECfwCMVIgejbiO5Iv2dV5FgHYuWqSLEGoEegqRNnM8Zlpz+qO6m56GpoSCXrCD/IR6i4CRZJPAfYSOxmaSknCZEo7ioniH5HsMhJKH4p1KUz6GKJzcbVZupFiWVxyJPJNAiliVPI9id3yTapcymTRYiJPkh1aXypT+frKD8nN8oKKUzoYsnmg16KLOgUJ2vnR2jjhi+Glqc36RMoW+kRSF4nmUm5Zw6nM4ZphgAnv6fPqZglm8Srx1OmcibyiHwoFwWw6Ulo5IhsCh1IC+dDh5hpJoW+KU5IWKdaxGQmFChpp0ap5wh5yGymScmxh1TnmkZoJl3Ip+kaaILpJGcVSN3JPsVpp0fJbejtpLQpImiuJtTDkscfJx8lLQVyagKouedlKizIugKgJ4fGjAUT6DMI9yl2Z9jI+YiHaQDGCkdkyFqpEolSqVKJqqWzSJcIGKfcKdVGVCea5kmKKChHSkSIDwcHZwREsgXUhkWG2WhYR4NpJ2Qb6IBJkQiox7DIiQeTZqyImoRvB9vILQhqh/5oqifQZ3rosIo15hKJPoc8KJnpgUeQ5zxGrEd7yeJILwbuia/E3qjeQ9NpPAIJqCWFockr5zAIv2djp98opSjMyCmoa0jZ6ibpQQn+CS1IH+mb6cxIEmhax6LqBEikBOPJhMiWSjsIOUVZqhzH8aYMKNbIwaiLJmDpeQlgAl6qO0lrxwNIPAgbKjjgNqm9SJRIOAkaiJKofme6qJDoQqjIyLaJBIgRxioJbcj46N8Hg8beyb2IMQbVR9dopoaWJbanRUlHaTVIuWiSCB6IHUkCJl8B6ih36MpJO8esiOIpQYkTSbSn5+ZGyXZp0icRyCYnAkiCiESHuec16dCjyAlxx2xHimgSaU8n42hGqfOHfUYxqYao8YaaKVNmOkZP6E5qLWm2qh8I/2VRKQtnHyg3CYzqSoj/Cb5pZKjvqOkHLChXKKlHn8iKRCEJDWgVBlKIE+FzCMcIUaioyicnkyjPiJZnZ+e0J9xI/6n1yc0pkckYB44mfUkGR1NlDAh4BEki6shkR7JJtelmKNCpcUgmaXYFLIdFiMwpk0gYqKynkmjYSQjHuqahiKlHKGjRyioIZKbXyRLIXkU459hpPCepiQGnbalDaRrpq4bE6cyI76fBqIrolsjRyVpHUUccyC3njIXM6X6pA4fD6fiFFSd1yNEJH0hR6ZGJQWWxSAjEtyKoCTLIYSmb6e+D4Yc/xmqomoJXh+6oEucpxw/JrkgdaafmkcZgh7zIdagWB2YKAslTKKyGTWjPiKepHqYZCMvlKinYaCKH4clhiNqJFykPRZoo6YdcSH+luaon6H8nuWlPBXznEYhCqF0pXSep6T/nUcc5aDtofIhBCSVmWSjQSEFopQfI6WsmJCkSR0LpN2nGicWioKk1SPwn8skTxpXHDUKhKBRolUo4pxMm+KZKhxJICwoCiJvnDkkLSKLon0jFiR3qPYlOZ5uoh0j6qU=",
+ "embed_model": "nvidia/nemotron-3.5-embed-8b",
+ "novelty": 0.522,
+ "linked": "2026-12-16T09:24:14+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7252306859",
+  "matched_by": "arxiv",
+  "checked": "2026-12-16",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 0,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 22,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2612.19752",
+  "institutions": [],
+  "authors": [
+   {
+    "name": "Zhiyuan Chen",
+    "openalex": "A5169126613",
+    "orcid": null,
+    "position": "first",
+    "corresponding": false,
+    "institutions": []
+   },
+   {
+    "name": "Fan Wang",
+    "openalex": "A5169164605",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": []
+   },
+   {
+    "name": "Chuan Lin",
+    "openalex": "A5169114097",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": []
+   },
+   {
+    "name": "Jing Hu",
+    "openalex": "A5169053737",
+    "orcid": null,
+    "position": "last",
+    "corresponding": false,
+    "institutions": []
+   }
+  ],
+  "countries": [],
+  "field": "Pharmacology, Toxicology and Pharmaceutics",
+  "topic_fields": [
+   {
+    "name": "Pharmacology, Toxicology and Pharmaceutics",
+    "id": "30"
+   },
+   {
+    "name": "Materials Science",
+    "id": "25"
+   },
+   {
+    "name": "Computer Science",
+    "id": "17"
+   }
+  ],
+  "subfield": "Drug Discovery",
+  "topic": "Computational Drug Discovery Methods",
+  "citations_by_year": []
+ }
+}
