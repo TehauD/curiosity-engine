@@ -454,8 +454,40 @@ def test_link_check_sends_small_batches_and_records_the_model_that_answered():
     e = SimpleNamespace(nim=FakeNIM(), c=SimpleNamespace(items=items, touch=lambda i: None, state={}), stats=defaultdict(int),
                         cfg={}, reserve_ok=lambda n: True, _parse_links=Engine._parse_links)
     assert Engine.confirm_links(e) == 20
-    assert sizes == [8, 8, 4]                                                     # never one long request
+    assert sizes == [4, 4, 4, 4, 4]                                               # never one long request
     assert {l["second"]["model"] for it in items.values() for l in it["links"]} == {"moonshotai/z"}
+
+
+def test_a_batch_that_overflows_is_split_and_tried_again():
+    ids = [f"n{i}" for i in range(9)]
+    items = {i: {"id": i, "title": i, "summary": "s", "added": i, "links": []} for i in ids}
+    for a, b in zip(ids[:8], ids[1:]):
+        items[a]["links"].append({"id": b, "relation": "extends", "note": "n"})
+    sizes = []
+
+    class FakeNIM:
+        models = {"understand": "nvidia/x", "second": "stepfun-ai/y"}
+
+        def gave_up(self, role):
+            return False
+
+        def chat(self, role, task, system, user, **kw):
+            pairs = re.findall(r"\[(\d+)\]", user)
+            sizes.append(len(pairs))
+            if len(pairs) > 2:
+                raise ValueError("link: reply did not fit in 5400 tokens")         # a reasoning model out of room
+            return {"links": [{"p": int(k), "relation": "extends"} for k in pairs]}
+
+    e = SimpleNamespace(nim=FakeNIM(), c=SimpleNamespace(items=items, touch=lambda i: None, state={}), stats=defaultdict(int),
+                        cfg={"linking": {"confirm_chunk": 4, "confirm_retries": 3}}, reserve_ok=lambda n: True, _parse_links=Engine._parse_links)
+    assert Engine.confirm_links(e) == 8                                            # every pair checked despite the overflow
+    assert sizes == [4, 2, 2, 4, 2, 2]
+    sizes.clear()
+    for it in items.values():
+        for l in it["links"]:
+            l.pop("second", None)
+    e.cfg["linking"]["confirm_retries"] = 1
+    assert Engine.confirm_links(e) == 4 and sizes == [4, 2, 2, 4]                  # past the cap the rest wait for the next run
 
 
 def test_candidates_come_from_quantiles_and_include_another_domain(monkeypatch):

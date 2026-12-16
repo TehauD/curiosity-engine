@@ -336,7 +336,8 @@ linking:
   concept_max_df: 5              # ...counting only terms at most this many discoveries name (rarer terms weigh more)
   unasked_per_run: 6             # pairs just below the bar, sampled at random for a person to review: what the bar misses
   confirm_per_run: 40            # unchecked links put to the second family each run (new links are checked as they are made)
-  confirm_chunk: 8               # pairs per request to the second family: larger batches made reasoning models time out
+  confirm_chunk: 4               # pairs per request to the second family: 8 ran a reasoning model out of reply room
+  confirm_retries: 3             # failed batches split in half and retried; after this many failures the rest wait
   confirm_waiting_first: true    # check links waiting from earlier runs at the start, before reading can use up the time
   confirm_negatives: 6           # pairs the first model turned down, sampled into that check to measure what it misses
   bridge_pairs_per_run: 6        # close cross-topic pairs with no link yet, put to the linking model each run (each pair once)

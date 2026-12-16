@@ -1237,21 +1237,33 @@ class Engine:
             return 0
         jobs = sorted([(it["id"], l["id"], l) for it, l in pend] + [(a, b, None) for a, b in negs], key=lambda j: LC.order(j[0], j[1], salt="mix"))
         conf = asked = 0
-        # Small batches: a reasoning model asked about 20+ pairs at once thinks past the time limit, and one timeout
-        # takes that model out for the whole run.
-        size = max(1, int(lk.get("confirm_chunk", 8)))
-        for s in range(0, len(jobs), size):
+        # Small batches: a reasoning model asked about many pairs at once thinks past its reply room or the time
+        # limit (8 pairs did, where 1 and 2 answered). A batch that fails is split in half and tried again, so one
+        # long batch no longer ends the check; a few failures, or a role with no model left, do.
+        size = max(1, int(lk.get("confirm_chunk", 4)))
+        queue, fails = [jobs[s : s + size] for s in range(0, len(jobs), size)], 0
+        while queue:
             if not self.reserve_ok(3):
                 break
-            chunk = jobs[s : s + size]
+            chunk = queue.pop(0)
             groups = [f"NEW: {I[a]['title']}: {clip(I[a]['summary'], 320)}\n  [{k}] {I[b]['title']}: {clip(I[b]['summary'], 240)}"
                       for k, (a, b, _) in enumerate(chunk)]
             try:
                 res = self.nim.chat("second", "link", P.LINK_SYS, P.LINK_USER.format(groups="\n\n".join(groups)),
                                     max_tokens=1500 + 150 * len(chunk), temperature=0.1, meta={"n": len(chunk)}, salvage=salvage_links)
             except (ValueError, RuntimeError) as e:
-                print(f"  link check ({self.nim.models.get('second') or second}) failed: {str(e)[:120]}; those links wait, uncounted, for the next run")
-                break
+                fails += 1
+                who = self.nim.models.get("second") or second
+                if fails > int(lk.get("confirm_retries", 3)) or self.nim.gave_up("second"):
+                    print(f"  link check ({who}) failed: {str(e)[:120]}; the rest wait, uncounted, for the next run")
+                    break
+                if len(chunk) > 1:
+                    h = len(chunk) // 2
+                    queue[:0] = [chunk[:h], chunk[h:]]
+                    print(f"  link check ({who}) failed on {len(chunk)} pairs: {str(e)[:100]}; trying them {h} and {len(chunk) - h} at a time")
+                else:
+                    print(f"  link check ({who}) failed on one pair: {str(e)[:100]}; it waits for the next run")
+                continue
             got = self._parse_links(res, len(chunk))
             for k, (a, b, l) in enumerate(chunk):
                 r = got[k][0] if k in got else None
