@@ -230,13 +230,13 @@
   },
   "budget": {
    "requests_per_minute": 30,
-   "max_llm_calls_per_run": 60,
-   "max_new_items_per_run": 5,
+   "max_llm_calls_per_run": 90,
+   "max_new_items_per_run": 6,
    "triage_threshold": 7,
    "underfilled_slots": 1,
    "underfilled_margin": 1,
    "triage_rescore": true,
-   "questions_per_run": 3,
+   "questions_per_run": 5,
    "question_dormant_after": 8,
    "judge_pairs_per_run": 36,
    "max_minutes": 40,
@@ -247,7 +247,7 @@
    },
    "role_failovers": {
     "reflect": 2,
-    "second": 2
+    "second": 3
    },
    "hard_stop_minutes": 43,
    "retire_after_days": 7,
@@ -275,6 +275,7 @@
    "max_links_per_item": 4,
    "cross_quantile": 0.85,
    "confirm_per_run": 40,
+   "confirm_chunk": 8,
    "confirm_negatives": 6,
    "bridge_pairs_per_run": 6,
    "question_match": 0.35
