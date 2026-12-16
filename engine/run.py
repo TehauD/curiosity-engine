@@ -22,7 +22,7 @@ from datetime import datetime, timedelta
 import numpy as np
 import yaml
 
-from . import authority, claims, currency as CUR, forecast as FC, geo, leaps as LP, owner, people, prompts as P, runlog, scholarly, thesis as TH
+from . import authority, claims, currency as CUR, forecast as FC, geo, leaps as LP, linkcheck as LC, owner, people, prompts as P, runlog, scholarly, thesis as TH
 from .learn import Learner
 from .policy import Policy
 from .nim import NIM, BudgetExhausted, ContentRejected, MockNIM
@@ -943,46 +943,66 @@ class Engine:
             it["embed_model"] = self.nim.models["embed"]
 
     def relink(self):
-        """Discoveries whose linking never completed, or older ones linked under looser rules, are re-checked."""
+        """Discoveries checked while the similarity bar was too high, or whose linking never completed, go round again.
+        What this is worth to the budget planner is the links it adds that a second model family confirms."""
         lk = self.cfg["linking"]
         retry = self.relink_queue()[: int(lk.get("relink_per_run", 6))]
         if not retry:
             return
-        l0, d0 = self.stats["links"], self.stats["links_dropped"]
-        self.connect(retry)
-        self.gain["relink"] += (self.stats["links"] - l0) + 0.5 * (self.stats["links_dropped"] - d0)
+        self.gain["relink"] += self.confirm_links(self.connect(retry))
         self.units["relink"] += len(retry)
 
+    def link_floor(self, M):
+        """The similarity a pair needs to be asked about, as quantiles of every pair in the corpus this run: one for a
+        discovery's nearest neighbours, a lower one for its nearest neighbour in another domain. A quantile is the same
+        bar whatever scale an embedding model's similarities sit on, so a new model does not silently change how many
+        pairs are considered, as a fixed number would."""
+        if getattr(self, "_floor", None) is None:
+            lk = self.cfg["linking"]
+            q, qx = float(lk.get("pair_quantile", 0.93)), float(lk.get("cross_quantile", 0.85))
+            rows = M if len(M) <= 3000 else M[np.random.default_rng(7).choice(len(M), 3000, replace=False)]
+            s = (rows @ rows.T)[np.triu_indices(len(rows), 1)]
+            self._floor = (float(np.quantile(s, q)), float(np.quantile(s, qx))) if len(s) else (1.0, 1.0)
+            self.c.state["link_floor"] = {"q": q, "value": round(self._floor[0], 3), "cross_q": qx, "cross": round(self._floor[1], 3),
+                                          "pairs": int(len(s)), "at": iso()}
+        return self._floor
+
     def connect(self, new_items):
+        """Put each discovery's nearest neighbours in meaning to the linking model: its closest few above the corpus's
+        bar, and its closest discovery in another domain above a lower one, because an analogy across fields reads less
+        alike than two papers on one subject. Similarity only chooses which pairs are asked: the model sees them in a
+        fixed shuffled order, without scores, and decides. Returns the links written, as (subject, other) ids."""
         lk = self.cfg["linking"]
         ids, M = self.c.vectors(self.nim.models["embed"])
         if not ids:
-            return
+            return []
+        floor, cross = self.link_floor(M)
+        k = int(lk.get("max_links_per_item", 4))
+        topic = [self.c.items[i]["topic"] for i in ids]
         done, plan = set(), []
         for it in new_items:
             sims = M @ vec_decode(it["vec"])
-            # Pairs already linked are not asked again: a link stands once made, rather than flipping on a second roll.
-            neigh, have = [], {l["id"] for l in it.get("links", [])}
-            for k in np.argsort(-sims):
-                oid = ids[k]
-                if oid == it["id"] or (oid, it["id"]) in done or oid in have:
-                    continue
-                if sims[k] < lk["min_similarity"] or len(neigh) >= lk["max_links_per_item"]:
-                    break
-                neigh.append((oid, float(sims[k])))
-                done.add((it["id"], oid))
+            have = {l["id"] for l in it.get("links", [])}  # a pair once linked is not asked again: links do not flip
+            ranked = [j for j in np.argsort(-sims) if ids[j] != it["id"] and ids[j] not in have and (ids[j], it["id"]) not in done]
+            near = [j for j in ranked if sims[j] >= floor][:k]
+            far = next((j for j in ranked if topic[j] != it["topic"] and sims[j] >= cross and j not in near), None)
+            neigh = [(ids[j], float(sims[j])) for j in near + ([far] if far is not None else [])]
+            done.update((it["id"], oid) for oid, _ in neigh)
             if neigh:
                 plan.append((it, neigh))
             else:
                 it["linked"] = iso()  # nothing close enough to check
-        self._link_plan(plan)
+        return self._link_plan(plan)
 
     def bridge(self):
         """Cross-topic linking. Ordinary linking shows the model each discovery's nearest neighbours, which are nearly
         always in its own topic, so links across topics are rarely even considered. Each run, the closest cross-topic
         pairs with no link yet (from the last analysis) are put to the same linking call; each pair is asked once."""
         n = int((self.cfg.get("linking") or {}).get("bridge_pairs_per_run", 6))
-        thr = float(self.cfg["linking"]["min_similarity"])
+        ids, M = self.c.vectors(self.nim.models["embed"])
+        if not ids:
+            return
+        thr = self.link_floor(M)[0]
         cross = (read_json(self.c._p("analysis.json"), {}) or {}).get("across", {}).get("pairs") or {}
         asked = self.c.state.setdefault("bridges_asked", {})
         I = self.c.items
@@ -995,14 +1015,15 @@ class Engine:
         for sc, a, b in cand[:n]:
             group[a].append((b, sc))
             asked[f"{a}|{b}"] = today()
-        l0 = self.stats["links"]
-        self._link_plan([(I[a], nb) for a, nb in group.items()], mark=False)
-        made = self.stats["links"] - l0
-        self.stats["bridge_links"] += made
-        print(f"bridges: asked about {sum(len(v) for v in group.values())} close cross-topic pairs, {made} link{'s' if made != 1 else ''} written")
+        made = self._link_plan([(I[a], nb) for a, nb in group.items()], mark=False)
+        ok = self.confirm_links(made)
+        self.stats["bridge_links"] += ok
+        print(f"bridges: asked about {sum(len(v) for v in group.values())} close cross-topic pairs, {len(made)} link{'s' if len(made) != 1 else ''} "
+              f"written, {ok} confirmed by a second model family")
 
     def _link_plan(self, plan, mark=True):
-        # Several new items per call: fewer calls, and the reply budget scales with the number of pairs.
+        """Ask the linking model about each planned pair, a few discoveries per call. Returns the links written."""
+        made = []
         for b in range(0, len(plan), 3):
             if not self.reserve_ok(4):
                 break
@@ -1010,13 +1031,14 @@ class Engine:
             pairs, groups = [], []
             for it, neigh in batch:
                 g = [f"NEW: {it['title']}: {clip(it['summary'], 320)}"]
-                for oid, score in neigh:
+                # A fixed shuffle, not similarity order: where a pair sits must not hint at how alike the two read.
+                for oid, score in sorted(neigh, key=lambda x: LC.order(it["id"], x[0])):
                     g.append(f"  [{len(pairs)}] {self.c.items[oid]['title']}: {clip(self.c.items[oid]['summary'], 240)}")
                     pairs.append((it, oid, score))
                 groups.append("\n".join(g))
             try:
                 res = self.nim.chat("understand", "link", P.LINK_SYS, P.LINK_USER.format(groups="\n\n".join(groups)),
-                                    max_tokens=3000 + 150 * len(pairs), temperature=0.2, meta={"n": len(pairs)}, salvage=salvage_links)
+                                    max_tokens=3000 + 150 * len(pairs), temperature=0.1, meta={"n": len(pairs)}, salvage=salvage_links)
             except ValueError:
                 continue
             for it, _ in batch:
@@ -1024,29 +1046,25 @@ class Engine:
                     it["linked"] = iso()
                     self.c.touch(it["id"])
             got = self._parse_links(res, len(pairs))
-            def unlink(a, b):
-                gone = False
-                for x, y in ((a, b), (b, a)):
-                    n0 = len(x.get("links", []))
-                    x["links"] = [l for l in x.get("links", []) if l["id"] != y["id"]]
-                    if len(x["links"]) != n0:
-                        self.c.touch(x["id"])
-                        gone = True
-                return gone
             for j, (rel, note) in got.items():
                 it, oid, score = pairs[j]
-                unlink(it, self.c.items[oid])  # a re-checked link is replaced, never duplicated
-                it["links"].append({"id": oid, "relation": rel, "note": note, "score": round(score, 3)})
                 other = self.c.items[oid]
-                other.setdefault("links", []).append({"id": it["id"], "relation": rel, "note": note, "score": round(score, 3), "back": True})
+                for x, y in ((it, other), (other, it)):  # never two links between one pair
+                    x["links"] = [l for l in x.get("links", []) if l["id"] != y["id"]]
+                it["links"].append({"id": oid, "relation": rel, "note": note, "score": round(score, 3)})
+                other["links"].append({"id": it["id"], "relation": rel, "note": note, "score": round(score, 3), "back": True})
+                self.c.touch(it["id"])
                 self.c.touch(oid)
+                made.append((it["id"], oid))
                 self.stats["links"] += 1
             self.stats["link_pairs"] += len(pairs)
-            # Every pair put to the model, with its similarity and what became of it: the Methods page shows how often
-            # a pair becomes a link at each level of similarity, which is the evidence for where the bar should sit.
+            # Every pair put to the model, with its similarity, what became of it and which pair it was: Methods shows
+            # how often a pair becomes a link at each level of similarity, and pairs turned down are sampled for the
+            # second family's check.
             log = self.c.state.setdefault("link_log", [])
-            log += [[round(score, 3), got[j][0] if j in got else ""] for j, (_, _, score) in enumerate(pairs)]
+            log += [[round(score, 3), got[j][0] if j in got else "", it["id"], oid] for j, (it, oid, score) in enumerate(pairs)]
             del log[:-4000]
+        return made
 
     @staticmethod
     def _parse_links(res, n):
@@ -1062,41 +1080,74 @@ class Engine:
                 got[j] = (rel, clip(str(l.get("note", "")), 300))
         return got
 
-    def confirm_links(self):
-        """Each link is put again, blind, to a model of another family, with the same prompt and rules. The first model
-        decides whether a link is written; the second's verdict is kept beside it and shown, so a reader can tell a
-        connection two families found from one only one of them saw. Oldest unchecked links first, a dozen a run."""
-        n = int((self.cfg.get("linking") or {}).get("confirm_per_run", 12))
+    def confirm_links(self, only=None, sample=False):
+        """The agreement step. A link counts (is drawn, counted, and used by anything that learns or reasons) only when
+        a model of another family, shown the pair blind with the same prompt and rules, finds a link of the same kind
+        (engine/linkcheck.py). `only`: check just these new links. Otherwise the oldest unchecked links, and with
+        `sample` a fixed random sample of pairs the first model turned down, mixed in and shuffled so the second model
+        cannot tell which pairs were accepted; how often it finds a link there measures what one model alone misses.
+        Returns how many of the links checked were confirmed."""
+        lk = self.cfg.get("linking") or {}
         I = self.c.items
-        todo = [(it, l) for it in sorted(I.values(), key=lambda it: it["added"]) for l in it.get("links", [])
-                if not l.get("back") and "second" not in l and l["id"] in I][:n]
-        if not todo or not self.reserve_ok(3):
-            return
+        pend = [(it, l) for it in sorted(I.values(), key=lambda it: it["added"]) for l in it.get("links", [])
+                if not l.get("back") and "second" not in l and l["id"] in I]
+        if only is not None:
+            want = set(only)
+            pend = [(it, l) for it, l in pend if (it["id"], l["id"]) in want]
+        pend = pend[: int(lk.get("confirm_per_run", 40))]
+        negs = []
+        if sample:
+            st = self.c.state
+            seen = {(a, b) for a, b, _ in st.get("second_negatives") or []}
+            linked = {(it["id"], l["id"]) for it in I.values() for l in it.get("links", [])}
+            pool = {(e[2], e[3]) for e in st.get("link_log") or [] if len(e) == 4 and not e[1]}
+            pool = sorted((p for p in pool if p not in seen and p not in linked and p[0] in I and p[1] in I), key=lambda p: LC.order(*p, salt="neg"))
+            negs = pool[: int(lk.get("confirm_negatives", 6))]
+        if not (pend or negs):
+            return 0
         first, second = self.nim.models.get("understand"), self.nim.models.get("second")
         if second and NIM.family(second) == NIM.family(first):
             second = self.nim.second_opinion(first)
         if not second:
-            return
-        groups = [f"NEW: {it['title']}: {clip(it['summary'], 320)}\n  [{k}] {I[l['id']]['title']}: {clip(I[l['id']]['summary'], 240)}"
-                  for k, (it, l) in enumerate(todo)]
-        try:
-            res = self.nim.chat("second", "link", P.LINK_SYS, P.LINK_USER.format(groups="\n\n".join(groups)),
-                                max_tokens=3000 + 150 * len(todo), temperature=0.1, meta={"n": len(todo)}, salvage=salvage_links)
-        except (ValueError, RuntimeError) as e:
-            print(f"  link check ({second}) failed: {str(e)[:120]}; trying again next run")
-            return
-        got = self._parse_links(res, len(todo))
-        for k, (it, l) in enumerate(todo):
-            v = {"model": second, "relation": got[k][0] if k in got else None, "checked": today()}
-            l["second"] = v
-            for b in I[l["id"]].get("links", []):
-                if b["id"] == it["id"] and b.get("back"):
-                    b["second"] = v
-            self.c.touch(it["id"])
-            self.c.touch(l["id"])
-        self.stats["links_second_checked"] += len(todo)
-        self.stats["links_second_agreed"] += len(got)
-        print(f"link check: a second model family ({second}) found {len(got)} of {len(todo)} links on its own")
+            print("link check: no model of another family available; new links wait, uncounted, for the next run")
+            return 0
+        jobs = sorted([(it["id"], l["id"], l) for it, l in pend] + [(a, b, None) for a, b in negs], key=lambda j: LC.order(j[0], j[1], salt="mix"))
+        conf = asked = 0
+        for s in range(0, len(jobs), 20):
+            if not self.reserve_ok(3):
+                break
+            chunk = jobs[s : s + 20]
+            groups = [f"NEW: {I[a]['title']}: {clip(I[a]['summary'], 320)}\n  [{k}] {I[b]['title']}: {clip(I[b]['summary'], 240)}"
+                      for k, (a, b, _) in enumerate(chunk)]
+            try:
+                res = self.nim.chat("second", "link", P.LINK_SYS, P.LINK_USER.format(groups="\n\n".join(groups)),
+                                    max_tokens=3000 + 150 * len(chunk), temperature=0.1, meta={"n": len(chunk)}, salvage=salvage_links)
+            except (ValueError, RuntimeError) as e:
+                print(f"  link check ({second}) failed: {str(e)[:120]}; those links wait, uncounted, for the next run")
+                break
+            got = self._parse_links(res, len(chunk))
+            for k, (a, b, l) in enumerate(chunk):
+                r = got[k][0] if k in got else None
+                if l is None:
+                    self.c.state.setdefault("second_negatives", []).append([a, b, r or ""])
+                    self.stats["negatives_checked"] += 1
+                    continue
+                v = {"model": second, "relation": r, "checked": today()}
+                l["second"] = v
+                for x in I[b].get("links", []):
+                    if x["id"] == a and x.get("back"):
+                        x["second"] = v
+                self.c.touch(a)
+                self.c.touch(b)
+                asked += 1
+                ok = LC.verdict(l) == "confirmed"
+                conf += ok
+                self.stats["links_confirmed" if ok else "links_disputed"] += 1
+        if "second_negatives" in self.c.state:
+            del self.c.state["second_negatives"][:-3000]
+        if asked:
+            print(f"link check: a second model family ({second}) confirmed {conf} of {asked} links")
+        return conf
 
     # ── 7. match items to open questions ───────────────────────
     def match_questions(self, new_items):
@@ -1235,7 +1286,7 @@ class Engine:
         lines = "\n".join(f"- [{it['topic']}] {it['title']}: {clip(it['summary'], 260)}" for it in items[-15:])
         links = []
         for it in items:
-            for l in it.get("links", []):
+            for l in LC.confirmed(it):
                 if not l.get("back") and l["id"] in self.c.items:
                     links.append(f"- {it['title']} ↔ {self.c.items[l['id']]['title']} ({l['relation']}): {l['note']}")
         try:
@@ -1299,7 +1350,7 @@ class Engine:
         the discoveries least like anything else, evidence that cut against its own questions, and connections it
         withdrew on re-reading."""
         I, out = self.c.items, []
-        tensions = [(it, l) for it in I.values() for l in it.get("links", []) if not l.get("back") and l["relation"] == "contradicts" and l["id"] in I]
+        tensions = [(it, l) for it in I.values() for l in LC.confirmed(it) if not l.get("back") and l["relation"] == "contradicts" and l["id"] in I]
         for it, l in sorted(tensions, key=lambda x: x[0]["added"])[-8:]:
             out.append(f"TENSION {it['id']} vs {l['id']}: {it['title']} / {I[l['id']]['title']}: {l.get('note', '')}")
         for l in [l for l in (self.c.leaps.get("leaps") or []) if l["status"] in ("open", "explored")][-4:]:
@@ -1323,7 +1374,7 @@ class Engine:
         items = "\n".join(f"{it['id']} | {it['topic']} | {it['title']} | {clip(it['summary'], 220)} | {', '.join(it['concepts'])}" for it in recent)
         links = []
         for it in recent:
-            for l in it.get("links", []):
+            for l in LC.confirmed(it):
                 if not l.get("back") and l["relation"] in ("contradicts", "analogy", "extends") and l["id"] in self.c.items:
                     links.append(f"{it['id']} {l['relation']} {l['id']}: {l['note']}")
         def ev(q):
@@ -2015,7 +2066,7 @@ class Engine:
                         it["novelty"] = round(1 - float((M @ vec_decode(it["vec"])).max()), 3) if len(ids) else 1.0
                     for it in new_items:
                         self.c.add_item(it)
-                    self.connect(new_items)
+                    self.confirm_links(self.connect(new_items))  # counted below only once a second family agrees
                     self.match_questions(new_items)
                 for it in new_items:
                     self.gain["read"] += (self.L.link_score(it) + 0.5 * bool(it.get("answers"))
@@ -2030,7 +2081,7 @@ class Engine:
             with self.spend("relink"):
                 self._stage("relink", self.relink)
                 self._stage("bridge", self.bridge)
-            self._stage("confirm", self.confirm_links)
+            self._stage("confirm", self.confirm_links, None, True)
             with self.spend("deepen"):
                 self._stage("deepen", self.deepen)
             self._stage("authority", self.authority)

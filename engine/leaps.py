@@ -13,6 +13,7 @@ import re
 import numpy as np
 
 from .util import clip, http_get, iso, short_hash, today, vec_decode
+from . import linkcheck as LC
 
 OA = "https://api.openalex.org/works"
 
@@ -67,7 +68,7 @@ def candidate_pairs(items, model, examined, favour, n, min_sim=0.3, max_sim=0.8,
             scored[key] = (s, a["id"], b["id"], sim, note)
 
     for it in its:
-        for l in it.get("links", []):
+        for l in LC.confirmed(it):
             if not l.get("back") and l["id"] in idx:
                 add(idx[it["id"]], idx[l["id"]], 0.15, l.get("note", ""))
     for i in range(len(its)):

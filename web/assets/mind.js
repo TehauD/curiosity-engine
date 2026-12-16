@@ -64,6 +64,7 @@
     const dark = () => T.theme === "dark";
     const hiddenTopics = () => new Set(P().hidden || []);
     const relLabel = r => D.relations[r]?.label || r;
+    const relRank = r => { const i = Object.keys(D.relations).indexOf(r); return i < 0 ? 99 : i; };  // written links in a fixed order of kind, never by similarity
 
     // ── timeline ranks: the order in which the mind grew ──────
     const items = D.nodes.filter(n => n.k === "i").reverse();  // oldest first
@@ -240,7 +241,7 @@
 
     // Forces: discoveries gather in topic territories; concepts and questions float between them.
     G.d3Force("charge").strength(n => (n.k === "i" ? -160 : n.k === "t" || n.k === "p" ? 0 : -45));
-    G.d3Force("link").distance(l => (l.r === "concept" ? 34 : l.r === "evidence" ? 50 : l.r === "kin" ? 70 : 45 + (1 - (l.w || 0.5)) * 60))
+    G.d3Force("link").distance(l => (l.r === "concept" ? 34 : l.r === "evidence" ? 50 : l.r === "kin" ? 70 : 60))  // a written link pulls the same whatever the similarity: similarity only proposed the pair
       .strength(l => (l.r === "arg" || l.r === "pillar" ? 0 : l.r === "concept" ? 0.08 : l.r === "evidence" ? 0.15 : l.r === "kin" ? 0.03 : 0.3));
     const NT = Math.max(1, D.topics.length), R = 110 + Math.sqrt(items.length) * 16;
     const centers = D.topics.map((_, i) => { const a = (i / NT) * Math.PI * 2; return { x: Math.cos(a) * R, y: Math.sin(a) * R * 0.6, z: Math.sin(a * 2 + 1) * R * 0.4 }; });
@@ -691,7 +692,7 @@
       if (l.r === "arg") return on ? 1 : l.st === "qualifies" ? 0.5 : 0.75;
       if (l.r === "pillar") return on ? 0.9 : 0.5;
       if (l.r === "kin") return on ? 0.6 : (crossing(l) ? 1.5 : 1) * (d ? 0.11 : 0.12) * (0.4 + (l.w || 0.4));
-      return on ? 1 : (d ? 0.6 : 0.7) * (0.55 + 0.45 * (l.w ?? 0.5));
+      return on ? 1 : (d ? 0.6 : 0.7) * 0.8;
     };
     const tmpC = new THREE.Color(), tmpD = new THREE.Color();
     function rebuildLinks() {
@@ -1250,7 +1251,7 @@
       const near = nearOnScreen(n, 20).slice(0, 6);
       const alsoHere = near.length ? `<div class="kicker">Also here on the map</div>${near.map(m => nodeBtn(m.id)).join("")}` : "";
       if (n.k === "i") {
-        const rels = nb.filter(a => a.l.r in D.relations).sort((a, b) => (b.l.w || 0) - (a.l.w || 0));
+        const rels = nb.filter(a => a.l.r in D.relations).sort((a, b) => relRank(a.l.r) - relRank(b.l.r));
         const concepts = nb.filter(a => a.l.r === "concept"), qs = nb.filter(a => a.l.r === "evidence");
         h += `<div class="kicker" style="color:${topicColor(n.g)}">${esc(D.topics[n.g]?.name || "Discovery")}</div>
           <h2>${esc(n.t)}</h2><div class="meta mono"><span>${esc(n.src)}</span><span>${nice(n.d)}</span><span>${rels.length} synapse${rels.length === 1 ? "" : "s"}</span></div>
@@ -1360,7 +1361,7 @@
       selectSet("edge:" + l.__i, [s, t], () => `<div class="kicker" style="color:${kin ? "var(--ink-3)" : relColor(l.r)}">${kin ? "Kin by meaning" : "Connection · " + esc(relLabel(l.r))}</div>
           <h2>${esc(clip(s.t, 70))} <span class="muted">${kin ? "≈" : "→"}</span> ${esc(clip(t.t, 70))}</h2>
           ${kin ? `<p class="muted">Close in meaning (similarity ${(+(l.w || 0)).toFixed(2)}), with no connection written down${s.g !== t.g ? ": they sit in different domains, which may be worth a look" : ""}.</p>`
-                : `${rel?.meaning ? `<p class="muted">${esc(rel.meaning)}</p>` : ""}${l.n ? `<p class="why">${esc(l.n)}</p>` : ""}${l.w != null ? `<div class="meta mono"><span>strength ${(+l.w).toFixed(2)}</span></div>` : ""}`}
+                : `${rel?.meaning ? `<p class="muted">${esc(rel.meaning)}</p>` : ""}${l.n ? `<p class="why">${esc(l.n)}</p>` : ""}<p class="small">✓ Found independently by two model families${l.r2 ? `; the second read it as “${esc(relLabel(l.r2))}”` : ""}.</p>${l.sim != null ? `<div class="meta mono"><span title="How alike the two summaries read. It only chose this pair to be asked about; it is not a measure of the link.">similarity ${(+l.sim).toFixed(2)} · proposed the pair, not a strength</span></div>` : ""}`}
           ${nodeBtn(s.id)}${nodeBtn(t.id)}${stepBtns([s, t])}`, { links: new Set([l]), label: kin ? "this kinship" : "this connection" });
     }
     function focusStrength(st) {
@@ -1408,8 +1409,8 @@
         const ls = G.graphData().links.filter(l => l.r in D.relations && linkVisible(l));
         const ends2 = new Set(ls.flatMap(l => [nid(l.source), nid(l.target)]));
         return selectSet("set:links", items.filter(m => ends2.has(m.id)), its => `<div class="kicker">Written connections</div><h2>${ls.length} connection${ls.length === 1 ? "" : "s"} between discoveries</h2>
-            <p class="muted">Links the engine wrote down after reading both sides. Choose one to see why.</p>
-            ${ls.sort((a, b) => (b.w || 0) - (a.w || 0)).slice(0, 14).map(l => `<button class="nb" data-id="edge:${l.__i}"><i class="kinline" style="border-top:2px solid ${relColor(l.r)}"></i><span><span class="rel mono">${esc(relLabel(l.r))}</span> ${esc(clip(byId.get(nid(l.source))?.t, 44))} → ${esc(clip(byId.get(nid(l.target))?.t, 44))}</span></button>`).join("")}
+            <p class="muted">Links one model wrote down after reading both sides and a model of another family, shown the pair blind, also found. Choose one to see why.</p>
+            ${ls.sort((a, b) => relRank(a.r) - relRank(b.r)).slice(0, 14).map(l => `<button class="nb" data-id="edge:${l.__i}"><i class="kinline" style="border-top:2px solid ${relColor(l.r)}"></i><span><span class="rel mono">${esc(relLabel(l.r))}</span> ${esc(clip(byId.get(nid(l.source))?.t, 44))} → ${esc(clip(byId.get(nid(l.target))?.t, 44))}</span></button>`).join("")}
             ${stepBtns(its)}`, { links: new Set(ls), label: "connected discoveries" });
       }
       if (kind === "concepts" || kind === "questions") {
@@ -1536,7 +1537,10 @@
     // For the browser tests: where a hub, a day or a domain's label sits on screen, and what a click there picks.
     Object.assign(window.CEmap, {
       pickAt, sel: () => state.sel && (state.sel.id || null), seq: () => state.seq && { n: state.seq.ids.length, label: state.seq.label },
-      at: (k, i) => { const o = []; for (const root of [hubG, guides, nowG]) root.traverse(x => x.userData.pick && x.userData.pick.k === k && (x.userData.pick.i ?? x.userData.pick.g) === i && !x.isGroup && shown(x) && o.push(x));
+      at: (k, i) => { const o = [];
+        if (k === "now" && i === "edge") {  // the front of the present-moment ring, for when a label is drawn over its date
+          if (!nowEdge || !shown(nowEdge)) return null; nowEdge.localToWorld(_p.set(0, nowDisc.userData.R, 0)); const q = screenOf(_p); if (!q) return null;
+          const r = el.getBoundingClientRect(); return [q[0] + r.left, q[1] + r.top]; } for (const root of [hubG, guides, nowG]) root.traverse(x => x.userData.pick && x.userData.pick.k === k && (x.userData.pick.i ?? x.userData.pick.g) === i && !x.isGroup && shown(x) && o.push(x));
         if (k === "topic") shown(tLabels[i]) && o.push(tLabels[i]);
         const x = o.find(y => y.isSprite) || o.find(y => y.isMesh); if (!x) return null; x.getWorldPosition(_p); const q = screenOf(_p); if (!q) return null; const r = el.getBoundingClientRect(); return [q[0] + r.left, q[1] + r.top]; },
     });

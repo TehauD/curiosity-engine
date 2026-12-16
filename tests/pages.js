@@ -111,9 +111,15 @@ for (const dir of ["d", "people", "topics"]) {
     // their card when clicked where they are drawn; the key, the counts and Sample open theirs too.
     const pick = async (k, i, quiet) => {
       await p.goto(base + "/"); await p.waitForFunction(() => window.CEmap && CEmap.at, null, { timeout: 20000 }); await p.waitForTimeout(1500);
-      const at = await p.evaluate(([k, i]) => CEmap.at(k, i), [k, i]);
+      let at = await p.evaluate(([k, i]) => CEmap.at(k, i), [k, i]);
       if (!at) return quiet ? null : fail(`map: no ${k} drawn on screen to click`);
-      // Something drawn under a panel cannot be clicked there; the panels' own lists reach it instead.
+      // Under Wren's panel, fold the panel away as a visitor would and look again; under any other panel it cannot be
+      // clicked there, and the panels' own lists reach it instead.
+      if (await p.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest("#today"), at)) {
+        await p.click("#todayToggle"); await p.waitForTimeout(400);
+        at = await p.evaluate(([k, i]) => CEmap.at(k, i), [k, i]);
+        if (!at) return null;
+      }
       if (!(await p.evaluate(([x, y]) => document.elementFromPoint(x, y)?.tagName === "CANVAS", at))) return null;
       await p.mouse.click(at[0], at[1]); await p.waitForTimeout(500);
       return p.evaluate(() => [CEmap.sel(), !document.getElementById("inspector").hidden]);
@@ -124,6 +130,8 @@ for (const dir of ["d", "people", "topics"]) {
       // A discovery drawn in front of a domain's label rightly takes the click; each run's new data moves them, so try
       // the other domains' labels before calling it a failure.
       for (let j = 1; k === "topic" && j < 11 && !(r && String(r[0]).startsWith(want)); j++) { const r2 = await pick(k, j, true); if (r2) r = r2; }
+      // Likewise a hub's label can sit over the date of the present moment: the ring itself is then the place to click.
+      if (k === "now" && !(r && String(r[0]).startsWith(want))) { const r2 = await pick(k, "edge", true); if (r2) r = r2; }
       if (r) clicked++;
       if (r && !(String(r[0]).startsWith(want) && r[1])) fail(`map: clicking a ${k} selected ${r[0]} (card shown: ${r[1]})`);
     }

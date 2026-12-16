@@ -56,7 +56,7 @@
   // ── self-management: budget by value per call, self-tuned settings ──
   const ACT = { read: ["Reading new papers", "paper", "papers"], deepen: ["Re-reading older notes from full text", "note", "notes"], relink: ["Re-checking links of older discoveries", "discovery", "discoveries"], judge: ["Judging evidence for questions", "pair", "pairs"] };
   const KNOB = {
-    link_min_similarity: ["Closeness needed before a pair is checked for a link", v => v.toFixed(2), "rises when few checked pairs become links"],
+    link_min_similarity: ["Closeness needed before a pair is checked for a link", v => (v == null ? "retired" : v.toFixed(2)), "retired: the bar is now a fixed share of the closest pairs"],
     question_match: ["Closeness needed to propose evidence for a question", v => v.toFixed(2), "rises when the model rejects most proposals"],
     triage_margin: ["How far below the bar the strongest model re-checks", v => `${v} point${v === 1 ? "" : "s"}`, "deeper when low scorers often pass on re-check"],
     shortlist_mult: ["Shortlist size, in multiples of a run's reading", v => `${v}×`, "grows when the fast model is often reversed"],

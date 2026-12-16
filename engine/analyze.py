@@ -8,6 +8,7 @@ from collections import Counter, defaultdict, deque
 import numpy as np
 
 from .util import iso, read_json, vec_decode, write_json
+from . import linkcheck as LC
 
 
 def _matrix(corpus, model):
@@ -96,7 +97,7 @@ def graph_metrics(corpus):
     items = corpus.items
     adj = defaultdict(set)
     for it in items.values():
-        for l in it.get("links", []):
+        for l in LC.confirmed(it):
             if l["id"] in items and l["id"] != it["id"]:
                 adj[it["id"]].add(l["id"])
                 adj[l["id"]].add(it["id"])
@@ -187,7 +188,7 @@ def similarity(corpus, ids, V):
             bins[int(x * 20)] += 1
     lbins = [0] * 20
     for it in corpus.items.values():
-        for l in it.get("links", []):
+        for l in LC.confirmed(it):
             if not l.get("back") and l.get("score") is not None:
                 lbins[min(19, max(0, int(l["score"] * 20)))] += 1
     # Topic-to-topic semantic affinity: cosine between topic centroids.

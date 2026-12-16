@@ -24,6 +24,7 @@ import openkg  # noqa: E402
 import people as PPL  # noqa: E402
 import share as SHARE  # noqa: E402
 import world as WORLD  # noqa: E402
+from engine import linkcheck as LC  # noqa: E402
 E = html.escape
 
 # Relation vocabulary: label, colour family (theme token), line style, meaning.
@@ -80,6 +81,12 @@ def rj(path, default=None):
 
 def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-") or "x"
+
+
+def ordinal(x):
+    """93 → "93rd", 0.85 as a share → use ordinal(85)."""
+    n = int(round(x))
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 
 
 def nice_date(d):
@@ -351,6 +358,11 @@ class Site:
                 continue
             it.pop("vec", None)
             it.pop("cvec", None)
+            # Only links a second model family confirmed count: drawn, counted, analysed and exported as links. The rest
+            # are kept apart, shown on the discovery's page with the reason they do not count.
+            ls = it.get("links") or []
+            it["links"] = [l for l in ls if LC.verdict(l) == "confirmed"]
+            it["links_unconfirmed"] = [l for l in ls if LC.verdict(l) != "confirmed"]
             self.items[it["id"]] = it
         self.by_date = sorted(self.items.values(), key=lambda it: it["added"], reverse=True)
         self.questions = rj(os.path.join(data, "questions.json"), []) or []
@@ -855,7 +867,9 @@ class Site:
                           **({"geo": g} if (g := self.world.node_geo(it["id"])) else {})})
             for l in it.get("links", []):
                 if not l.get("back") and l["id"] in keep:
-                    links.append({"source": l["id"], "target": it["id"], "r": l["relation"], "w": l.get("score", 0.5), "n": l.get("note", "")})
+                    r2 = (l.get("second") or {}).get("relation")
+                    links.append({"source": l["id"], "target": it["id"], "r": l["relation"], "n": l.get("note", ""),
+                                  **({"sim": l["score"]} if l.get("score") is not None else {}), **({"r2": r2} if r2 and r2 != l["relation"] else {})})
         # Kinship: each discovery's two closest neighbours in meaning (embedding cosine), where no relation was
         # written down. Faint threads: resemblance the engine measured but hasn't explained.
         said = {frozenset((l["source"], l["target"])) for l in links}
@@ -1381,41 +1395,69 @@ class Site:
 
     @staticmethod
     def second_line(l):
-        """What a model of another family made of a link when shown the same pair blind, or "" before it is checked."""
-        v = l.get("second")
-        if not v:
-            return ""
-        r = v.get("relation")
-        if r == l["relation"]:
-            return '<p class="xs muted">✓ A second model family, shown the pair blind, found the same link.</p>'
+        """Why a link does or does not count: what a model of another family made of the same pair, shown it blind."""
+        v, r = LC.verdict(l), (l.get("second") or {}).get("relation")
+        lab = lambda x: RELATIONS.get(x, (x,))[0]
+        if v == "confirmed":
+            return ('<p class="xs muted">✓ Found independently by two model families'
+                    + (f'; the second read it as “{E(lab(r))}”, the same kind of link' if r != l["relation"] else "") + '.</p>')
+        if v == "pending":
+            return '<p class="xs muted">Not counted yet: waiting for a model of another family to check it, blind.</p>'
         if r:
-            return f'<p class="xs muted">✓ A second model family, shown the pair blind, also linked them, as “{E(r)}”.</p>'
-        return '<p class="xs muted">✗ A second model family, shown the pair blind, did not find this link. Treat it as one model\'s reading.</p>'
+            return f'<p class="xs muted">✗ Not counted: a model of another family, shown the pair blind, read it as “{E(lab(r))}”, a different kind of link.</p>'
+        return '<p class="xs muted">✗ Not counted: a model of another family, shown the pair blind, found no link.</p>'
 
     def link_evidence(self):
-        """For Methods: how often a pair put to the linking model becomes a link, by similarity, and how often a second
-        model family finds the same links. Both from the engine's own records; "" until there is enough to show."""
-        log = [x for x in self.state.get("link_log") or [] if isinstance(x, list) and len(x) == 2]
-        out = ""
+        """For Methods: how pairs are chosen, how often a pair becomes a link by similarity, and how far the two model
+        families agree, each rate with a 95% Wilson interval. From the engine's own records; parts appear as data builds."""
+        st = self.state
+        fl = st.get("link_floor") or {}
+        log = [x for x in st.get("link_log") or [] if isinstance(x, list) and len(x) >= 2]
+        P = lambda x: f"{x:.0%}"
+        ci = lambda k, n: "{}–{}".format(*map(P, LC.wilson(k, n)))
+        out = '<h3 id="link-yield">How links are found, and how far to trust them</h3>'
+        if fl:
+            out += (f'<p>On the latest run a pair needed a similarity of at least {fl["value"]:.3f} to be asked about: the {ordinal(fl["q"] * 100)} percentile of all '
+                    f'{fl["pairs"]:,} pairs in the corpus. Each discovery\'s closest discovery in another domain is also asked about above {fl["cross"]:.3f} '
+                    f'(the {ordinal(fl["cross_q"] * 100)} percentile), because an analogy across fields reads less alike than two papers on one subject. '
+                    'A percentile, unlike a fixed number, means the same thing whatever scale an embedding model\'s similarities sit on.</p>')
         if len(log) >= 20:
-            bands = [(0.3, 0.4), (0.4, 0.5), (0.5, 0.6), (0.6, 0.7), (0.7, 1.01)]
             rows = ""
-            for lo, hi in bands:
-                got = [r for sc, r in log if lo <= sc < hi]
+            for lo, hi in [(0.0, 0.3), (0.3, 0.4), (0.4, 0.5), (0.5, 0.6), (0.6, 0.7), (0.7, 1.01)]:
+                got = [x[1] for x in log if lo <= x[0] < hi]
                 if got:
                     k = sum(1 for r in got if r)
-                    rows += (f'<tr><th scope="row">{lo:.1f}{"–" + format(hi, ".1f") if hi <= 1 else " and above"}</th><td class="n">{len(got):,}</td>'
-                             f'<td class="n">{k:,}</td><td class="n">{k / len(got):.0%}</td></tr>')
-            out += (f'<h3 id="link-yield">How often a pair becomes a link</h3><p>The last {len(log):,} pairs put to the linking model, by the cosine '
-                    'similarity of their embeddings. Similarity only proposes a pair; this shows how much it predicts a real connection, which is the '
-                    'evidence for where the bar sits.</p><div class="tw" tabindex="0"><table><thead><tr><th scope="col">Similarity</th>'
-                    f'<th scope="col" class="n">Pairs asked</th><th scope="col" class="n">Linked</th><th scope="col" class="n">Share</th></tr></thead><tbody>{rows}</tbody></table></div>')
-        sec = [l for it in self.items.values() for l in it.get("links", []) if not l.get("back") and l.get("second") and l["id"] in self.items]
-        if sec:
-            agree = [l for l in sec if l["second"].get("relation")]
-            same = sum(1 for l in agree if l["second"]["relation"] == l["relation"])
-            out += (f'<p><b>Second opinion.</b> Of {len(sec)} links checked so far by a model of another family, shown each pair blind with the same rules, '
-                    f'it found {len(agree)} ({len(agree) / len(sec):.0%}), {same} with the same relation. Each link\'s page says which.</p>')
+                    lab = f"below {hi:.1f}" if lo == 0 else f"{lo:.1f}–{hi:.1f}" if hi <= 1 else f"{lo:.1f} and above"
+                    rows += (f'<tr><th scope="row">{lab}</th><td class="n">{len(got):,}</td><td class="n">{k:,}</td>'
+                             f'<td class="n">{P(k / len(got))}</td><td class="n">{ci(k, len(got))}</td></tr>')
+            out += (f'<p>The last {len(log):,} pairs put to the linking model, by the similarity that proposed them, and how many the first model linked. '
+                    'Similarity only chooses the pair: the model sees pairs in a fixed shuffled order, without their scores.</p>'
+                    '<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Similarity</th><th scope="col" class="n">Pairs asked</th>'
+                    '<th scope="col" class="n">Linked</th><th scope="col" class="n">Share</th><th scope="col" class="n">95% interval</th></tr></thead>'
+                    f'<tbody>{rows}</tbody></table></div>')
+        every = [l for it in self.items.values() for l in it.get("links", []) + it.get("links_unconfirmed", []) if not l.get("back")]
+        chk = [l for l in every if LC.verdict(l) != "pending"]
+        negs = [x for x in st.get("second_negatives") or [] if isinstance(x, list) and len(x) == 3]
+        if chk:
+            k = sum(1 for l in chk if LC.verdict(l) == "confirmed")
+            anyk = sum(1 for l in chk if (l.get("second") or {}).get("relation"))
+            out += (f'<p><b>Agreement.</b> A link counts only when a model of another family, shown the pair blind among others with the same rules, '
+                    f'finds a link of the same kind. Of {len(chk):,} links one family wrote and the other has checked, {k:,} were confirmed '
+                    f'({P(k / len(chk))}, 95% interval {ci(k, len(chk))}); the rest stay on their discoveries\' pages as not counted.')
+            if negs:
+                bk = sum(1 for x in negs if x[2])
+                out += (f' Mixed into the same check, so the second model cannot tell them apart, are pairs the first model turned down, sampled at random: '
+                        f'it found a link in {bk} of {len(negs)} ({P(bk / len(negs))}, 95% interval {ci(bk, len(negs))}). That is an estimate of how many '
+                        'connections one model alone would miss, or of how much more readily the second model links.')
+                if len(log) >= 50 and len(chk) >= 20 and len(negs) >= 20:
+                    p1 = sum(1 for x in log if x[1]) / len(log)
+                    kap = LC.kappa(p1, anyk / len(chk), bk / len(negs))
+                    if kap is not None:
+                        out += (f' Weighting that sample for the share of all pairs the first model turned down, Cohen\'s kappa between the two families on '
+                                f'whether a pair is linked at all is {kap:.2f} (0 is the agreement chance would give, 1 is perfect).')
+            out += '</p>'
+        if out.endswith("</h3>"):
+            out += '<p class="muted">These figures appear once the engine has run under these rules.</p>'
         return out
 
     @staticmethod
@@ -1915,14 +1957,20 @@ class Site:
         b = it.get("biblio") or {}
         ev = it.get("evidence") or {}
         au = b.get("authors") or []
-        conns = ""
-        for l in sorted(it.get("links", []), key=lambda l: -l.get("score", 0)):
-            o = self.items.get(l["id"])
-            if o:
-                sc = l.get("score") or 0
-                conns += (f'<li>{self.rel_mark(l["relation"])}<div><a href="{self.url(o)}">{E(o["title"])}</a> {self.chip(o["topic"])}'
-                          f'<p class="note">{E(l["note"])}</p>{self.second_line(l)}</div><span class="xs muted nowrap" title="Cosine similarity of the two embeddings">'
-                          f'<span class="simbar"><i style="width:{max(0, min(1, sc)) * 100:.0f}%"></i></span>{sc:.2f}</span></li>')
+        def conn_rows(ls):
+            out = ""
+            # A fixed order by kind of link, then title: similarity proposed the pair and does not rank the link.
+            for l in sorted(ls, key=lambda l: (list(RELATIONS).index(l["relation"]) if l["relation"] in RELATIONS else 99,
+                                              (self.items.get(l["id"]) or {}).get("title", ""))):
+                o = self.items.get(l["id"])
+                if o:
+                    sc = l.get("score")
+                    out += (f'<li>{self.rel_mark(l["relation"])}<div><a href="{self.url(o)}">{E(o["title"])}</a> {self.chip(o["topic"])}'
+                            f'<p class="note">{E(l["note"])}</p>{self.second_line(l)}</div>'
+                            + (f'<span class="xs muted nowrap" title="How alike the two summaries read. It only chose this pair to be asked about; it is not a measure of the link.">'
+                               f'similarity {sc:.2f}</span>' if sc is not None else "") + '</li>')
+            return out
+        conns, unconf = conn_rows(it.get("links", [])), conn_rows(it.get("links_unconfirmed", []))
         linked = {l["id"] for l in it.get("links", [])}
         nb = [(self.items[i], s) for i, s in (self.A.get("neighbours") or {}).get(it["id"], []) if i in self.items]
         nbrows = "".join(f'<tr data-topic="{E(o["topic"])}"><td><a class="t" href="{self.url(o)}">{E(o["title"])}</a></td><td>{self.chip(o["topic"])}</td>'
@@ -2006,8 +2054,13 @@ class Site:
         cons = self.constellation(it)
         if cons:
             sec.append(("constellation", "Constellation", f'<div class="figure">{cons}</div><p class="note">Line colour = relation family (blue agreement, orange tension, teal cross-field, grey context); dashes and dots separate members of a family. Gold diamonds are questions this feeds; outlined squares are concepts.</p>'))
-        if conns:
-            sec.append(("connections", "Connections", f'<p class="note">Specific relationships the engine found and described between this and other discoveries.</p><ul class="conns">{conns}</ul>'))
+        if conns or unconf:
+            sec.append(("connections", "Connections",
+                        (f'<p class="note">Specific relationships between this and other discoveries, each found independently by two model families: '
+                         f'one wrote it, and a model of another family, shown the pair blind, found a link of the same kind.</p><ul class="conns">{conns}</ul>' if conns else "")
+                        + (f'<details class="unconf"><summary class="small">Not counted ({len(it.get("links_unconfirmed", []))}): written by one model, '
+                           f'not confirmed by a second</summary><p class="note">Kept for the record, not drawn on the map or counted anywhere.</p>'
+                           f'<ul class="conns">{unconf}</ul></details>' if unconf else "")))
         if nbrows:
             sec.append(("neighbours", "Semantic neighbours", f'<p class="note">The closest discoveries by meaning (cosine similarity of text embeddings), whether or not a relationship was written down.</p>'
                                                             f'<div class="tw" tabindex="0"><table class="sortable"><thead><tr><th data-sort="text">Discovery</th><th>Topic</th><th class="n" data-sort="num">Similarity</th><th></th></tr></thead><tbody>{nbrows}</tbody></table></div>'))
@@ -3153,7 +3206,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
             ("Triage", "triage", f"A small model scores each candidate's content 0–10 for novelty × substance × relevance. The engine then adjusts that score for how current the work is: no change for the first {(P.get('currency') or {}).get('grace_months', 6)} months, a growing deduction for older work (at most {(P.get('currency') or {}).get('max_penalty', 2.5)} points) that is won back by citations in the last two years or a field-weighted impact of {(P.get('currency') or {}).get('fwci_at', 2)}× or more, a small bonus for the last {(P.get('currency') or {}).get('fresh_days', 45)} days, and half the deduction for evidence on an open question. ≥{b.get('triage_threshold', 6)} after the adjustment passes. OpenAlex searches the last three years first and reaches back six only when a query finds too little. Candidates it skips are asked about again, and if the fast models fail on most of a run, the strongest model scores a shortlist; the strongest model then re-scores the shortlist near the bar, because a benchmark on live candidates showed fast models rank only moderately like it (rank correlation about 0.65). Survivors are embedded so the learned taste model can re-rank them once it beats chance."),
             ("Understand", "understand", f"A larger model reads the paper's full text where arXiv has an HTML version (up to {b.get('fulltext_chars', 14000):,} characters: results, limitations and methods first; related work and references dropped), otherwise the abstract, and writes a structured research note: research question, method, findings with numbers, evidence type and strength, limitations, novelty, concepts, techniques and fields. It is told to take findings from the results, not the abstract's claims. Older notes read from abstracts are re-read from full text, a few per run."),
             ("Embed", "embed", "Title, summary, significance and concepts are embedded as one vector per discovery."),
-            ("Connect", "understand", f"Each new discovery's {lk.get('max_links_per_item', 4)} nearest neighbours in meaning (cosine similarity ≥ {lk.get('min_similarity', 0.3)}, a fixed bar, about the closest 7% of pairs) are put to the model; a pair once linked is not asked again, so links do not flip from run to run. Each link is then put, blind, to a model of another family, and its verdict is shown beside the link (see Relationships below for how often each kind of pair becomes a link). A link is kept only if it contradicts, extends, applies, independently supports a specific claim, or is an analogy across fields; sharing a topic or technique is not a link."),
+            ("Connect", "understand", f"Each new discovery's {lk.get('max_links_per_item', 4)} nearest neighbours in meaning above the {ordinal(float(lk.get('pair_quantile', 0.93)) * 100)} percentile of all pairs' similarity, and its nearest discovery in another domain above the {ordinal(float(lk.get('cross_quantile', 0.85)) * 100)}, are put to the model, in a fixed shuffled order and without their scores: similarity only chooses which pairs are asked. A pair once linked is not asked again, so links do not flip from run to run. A link counts only when a model of another family, shown the pair blind among pairs the first model turned down, finds a link of the same kind; the rest are kept on the discovery's page as not counted. A link is kept only if it contradicts, extends, applies, independently supports a specific claim, or is an analogy across fields; sharing a topic or technique is not a link."),
             ("Match", "embed + understand", f"Similarity (≥{lk.get('question_match', 0.35)}) or being found while chasing a question only proposes a discovery as evidence; the model then judges whether it really bears on the question, and whether it points toward yes, no, or is a partial result or method. Rejected near-misses are remembered."),
             ("Digest", "understand", "A daily editor's note connects the day's finds."),
             ("Reflect", "reflect", f"Every {rf.get('every_days', 3)} days, and sooner (at most every {rf.get('min_hours', 12)} hours) when a question is answered or goes quiet or a prediction is graded, a reasoning model reads the recent corpus, writes an essay on themes and tensions, proposes questions that papers in the coming weeks could plausibly bear on (at most one long shot). Questions grow out of puzzles the engine records without any model call (tensions between discoveries, its most surprising finds, evidence that cut against its own questions) and come in four kinds: can it be done, why does it work, which conflicting result holds, and where does it break. Each says what result would settle it. It learns from questions that went quiet and from graded predictions, invents search queries from the bandit's performance table, and makes dated predictions."),
@@ -3204,7 +3257,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <li><b>The linking model is told a shared word is not a link.</b> A shared topic, technique or term is rejected; an analogy needs the same mechanism in both fields, named in its note. It is told to favour precision, and most close pairs get no link.</li>
 <li><b>Uncharted connections must name the mechanism.</b> Each states what links the two ideas, how to test it, and the strongest reason it may be wrong, including that it may be a shared word rather than a shared mechanism.</li>
 <li><b>Rising fields are counted within the source's own fields.</b> An idea is counted only among papers whose main topic is in one of the OpenAlex fields of the discovery it came from (OpenAlex files each paper under up to three topics, each in one of 26 fields; if it has none, the commonest field in the discovery's domain), and only discoveries from those fields are listed with it. A paper on brain-to-brain synchrony filed under Psychology and Neuroscience is counted in both; optics stays out of a climate paper's count.</li></ul>
-<p>What this does not catch: a link is written on one model's judgement, and the second family's check is shown beside it rather than overruling it; and one field can hold more than one sense of a phrase (spatial coherence of ground motion in seismology and of climate change across regions are both Earth sciences).</p>
+<p>What this does not catch: two families agreeing is not proof, since they learnt from overlapping text and can share a mistake, and a connection both miss is never found; and one field can hold more than one sense of a phrase (spatial coherence of ground motion in seismology and of climate change across regions are both Earth sciences).</p>
 {self.link_evidence()}</section>
 <section id="value"><h2>Value & learning</h2><p>Five days after arriving, a discovery is scored by what happened next: <code>{E(reward)}</code>. Values train three things: the search bandit (Beta posteriors per query; weak queries rest after {ln.get('rest_after_pulls', 12)} searches), a logistic-regression taste model on candidate embeddings (time-based 75/25 holdout, blended in only when its AUC beats chance), and prediction calibration (Brier score). See the <a href="/observatory/">Observatory</a>.</p>
 <p><b>Search policy.</b> Queries are chosen by linear Thompson sampling over query features (a fixed 24-dimensional random projection of the query embedding, topic, origin, local corpus density, log tries), ridge prior 1, posterior scale {E(str((self.params.get('learning') or {}).get('exploration', 0.35)))}. Each run the fast model proposes up to two variants per topic (topics below 12 live queries); arms confidently worse than their topic's best (mean + 2 sd below, after 4 tries) are retired. A decision's reward is the soft-or of its discoveries' rewards, each blended from a calibrated proxy (triage score, novelty, early links; linear fit on mature items) to its settled value over the maturity window, plus an intrinsic bonus × {E(str((self.params.get('learning') or {}).get('intrinsic_weight', 0.25)))}: half count-style (1 − density of the queried region), half learning progress (fall in the reward model's absolute error per topic). Every choice logs its Thompson probability (300 posterior samples); alternative policies are scored prequentially with self-normalised importance sampling (weights clipped at 20) and 200-sample bootstrap intervals. Feed items (arXiv categories) are outside the policy and earn it nothing.</p>
@@ -3330,7 +3383,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
                   ("research_question, method, findings[], limitations[]", "structured research note"), ("evidence {type, strength, rationale}", "appraisal"),
                   ("novelty_level, novelty_rationale", "model's novelty judgement"),
                   ("authority", "from OpenAlex, matched by DOI or arXiv id: status (published / preprint / retracted), venue, cited_by, fwci, percentile, open access, institutions, field, citations_by_year, checked"), ("novelty", "measured distance from the corpus at arrival (0–1)"),
-                  ("concepts[], techniques[], fields[]", "normalised lower-case tags"), ("links[] {id, relation, note, score, back}", "named relationships with cosine similarity; back = stored on the older item"),
+                  ("concepts[], techniques[], fields[]", "normalised lower-case tags"), ("links[] {id, relation, note, score, back, second}", "relationships two model families found independently; score is the similarity that proposed the pair (not a strength), second is the other family's blind verdict, back = stored on the older item"), ("links_unconfirmed[]", "the same for links written by one model and not confirmed by the other, or not yet checked"),
                   ("answers[]", "ids of questions it is evidence for"), ("found_via, arm, triage_score, triage_reason, taste_p", "provenance"),
                   ("understand_model, embed_model, schema, deepened", "which models wrote it and when")]
         body = (f'<div class="wrap"><div class="pagehead"><div class="kicker">Data</div><h1>Download the corpus</h1><p class="lede">The full corpus is open. Files are rebuilt after every engine run '

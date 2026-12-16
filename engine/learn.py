@@ -26,6 +26,7 @@ from datetime import datetime, timedelta
 import numpy as np
 
 from .util import clip, iso, now, read_json, short_hash, today, vec_decode, write_json
+from . import linkcheck as LC
 
 DEFAULTS = {
     "reward_weights": {"links": 0.25, "bridge": 0.15, "evidence": 0.20, "answer": 0.20, "prediction": 0.05, "novelty": 0.15},
@@ -118,7 +119,7 @@ class Learner:
     def link_score(self, it):
         """0-1: substantive links, weighted by kind; 2.0 of weight (e.g. two contradictions) saturates it."""
         tot = 0.0
-        for l in it.get("links", []):
+        for l in LC.confirmed(it):
             o = self.c.items.get(l["id"])
             if not o:
                 continue
@@ -130,7 +131,7 @@ class Learner:
 
     def bridges(self, it):
         return any(self.REL_W.get(l.get("relation"), 0) and (self.c.items.get(l["id"]) or {}).get("topic") not in (None, it.get("topic"))
-                   for l in it.get("links", []))
+                   for l in LC.confirmed(it))
 
     def mature(self, it):
         return (now() - parse(it["added"])).total_seconds() >= self.cfg["maturity_days"] * 86400
@@ -396,8 +397,8 @@ class Learner:
     # ── per-run snapshot for the observatory ───────────────────
     def snapshot(self, run, picks):
         items = self.c.items
-        links = sum(1 for it in items.values() for l in it.get("links", []) if not l.get("back"))
-        cross = sum(1 for it in items.values() for l in it.get("links", [])
+        links = sum(1 for it in items.values() for l in LC.confirmed(it) if not l.get("back"))
+        cross = sum(1 for it in items.values() for l in LC.confirmed(it)
                     if not l.get("back") and l["id"] in items and items[l["id"]]["topic"] != it["topic"])
         # Largest connected component share (union-find).
         parent = {i: i for i in items}
@@ -408,7 +409,7 @@ class Learner:
                 x = parent[x]
             return x
         for it in items.values():
-            for l in it.get("links", []):
+            for l in LC.confirmed(it):
                 if l["id"] in parent:
                     parent[find(it["id"])] = find(l["id"])
         comp = defaultdict(int)

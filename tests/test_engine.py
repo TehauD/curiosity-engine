@@ -382,41 +382,87 @@ def test_second_opinion_comes_from_another_family():
     assert n.second_opinion("nvidia/a") is None and "second" not in n.models
 
 
-def test_second_family_checks_links_blind_and_both_ends_record_it():
-    items = {"a": {"id": "a", "title": "A", "summary": "s", "added": "1", "links": [{"id": "b", "relation": "extends", "note": "n"}]},
-             "b": {"id": "b", "title": "B", "summary": "s", "added": "2", "links": [{"id": "a", "relation": "extends", "note": "n", "back": True},
+def test_a_link_counts_only_when_a_second_family_finds_the_same_kind():
+    from engine import linkcheck as LC
+    l = {"relation": "extends"}
+    assert LC.verdict(l) == "pending"
+    assert LC.verdict({**l, "second": {"relation": "extends"}}) == "confirmed"
+    assert LC.verdict({**l, "second": {"relation": "supports"}}) == "confirmed"      # same kind: building on or backing it
+    assert LC.verdict({**l, "second": {"relation": "contradicts"}}) == "disputed"    # opposite meaning is not agreement
+    assert LC.verdict({**l, "second": {"relation": None}}) == "disputed"
+    it = {"links": [{**l, "second": {"relation": "applies"}}, {"relation": "analogy", "second": {"relation": "applies"}}, l]}
+    assert [x["relation"] for x in LC.confirmed(it)] == ["analogy"]
+    lo, hi = LC.wilson(0, 10)
+    assert lo == 0 and 0.25 < hi < 0.32                                            # zero of ten is not "never"
+    lo, hi = LC.wilson(50, 100)
+    assert abs((lo + hi) / 2 - 0.5) < 1e-9 and 0.40 < lo < 0.41
+    assert LC.wilson(0, 0) is None
+    assert abs(LC.kappa(0.2, 1.0, 0.0) - 1) < 1e-9                                 # the second agrees on every pair
+    assert abs(LC.kappa(0.2, 0.3, 0.3)) < 1e-9                                     # its answers ignore the first's: chance
+    assert LC.order("a", "b") == LC.order("a", "b") != LC.order("b", "a")
+
+
+def test_second_family_checks_new_links_blind_and_samples_rejected_pairs():
+    items = {"a": {"id": "a", "title": "a", "summary": "s", "added": "1", "links": [{"id": "b", "relation": "extends", "note": "n"}]},
+             "b": {"id": "b", "title": "b", "summary": "s", "added": "2", "links": [{"id": "a", "relation": "extends", "note": "n", "back": True},
                                                                                    {"id": "c", "relation": "analogy", "note": "m"}]},
-             "c": {"id": "c", "title": "C", "summary": "s", "added": "3", "links": [{"id": "b", "relation": "analogy", "note": "m", "back": True}]}}
-    calls = []
+             "c": {"id": "c", "title": "c", "summary": "s", "added": "3", "links": [{"id": "b", "relation": "analogy", "note": "m", "back": True}]},
+             "d": {"id": "d", "title": "d", "summary": "s", "added": "4", "links": []}}
+    seen = []
 
     class FakeNIM:
         models = {"understand": "nvidia/x", "second": "moonshotai/y"}
 
         def chat(self, role, task, system, user, **kw):
-            calls.append((role, task, user.count("NEW:")))
-            return {"links": [{"p": 0, "relation": "supports", "note": "x"}, {"p": 9, "relation": "extends"}]}
+            pairs = re.findall(r"NEW: (\w): s\n  \[(\d+)\] (\w):", user)
+            seen.append((role, task, pairs))
+            # the second family agrees a→b backs it, reads b→c as a tension, and links the pair the first turned down, a→d
+            say = {("a", "b"): "supports", ("b", "c"): "contradicts", ("a", "d"): "applies"}
+            return {"links": [{"p": int(k), "relation": say[(x, y)], "note": "x"} for x, k, y in pairs if (x, y) in say]}
 
     touched = set()
-    e = SimpleNamespace(nim=FakeNIM(), c=SimpleNamespace(items=items, touch=touched.add), stats=defaultdict(int), cfg={},
+    state = {"link_log": [[0.3, "", "a", "d"], [0.4, "extends", "a", "b"]]}
+    e = SimpleNamespace(nim=FakeNIM(), c=SimpleNamespace(items=items, touch=touched.add, state=state), stats=defaultdict(int), cfg={},
                         reserve_ok=lambda n: True, _parse_links=Engine._parse_links)
-    Engine.confirm_links(e)
-    assert calls == [("second", "link", 2)]                      # one call for both unchecked links, each shown as its own pair
+    assert Engine.confirm_links(e, only=[("a", "b")]) == 1                          # just the new link
+    assert len(seen) == 1 and [(x, y) for x, _, y in seen[0][2]] == [("a", "b")]
     assert items["a"]["links"][0]["second"]["relation"] == "supports" and items["b"]["links"][0]["second"]["relation"] == "supports"
-    assert items["b"]["links"][1]["second"]["relation"] is None and items["c"]["links"][0]["second"]["relation"] is None
-    assert e.stats["links_second_agreed"] == 1 and touched == {"a", "b", "c"}
-    Engine.confirm_links(e)
-    assert len(calls) == 1                                       # a checked link is not asked again
+    assert Engine.confirm_links(e, None, True) == 0                                 # b→c read as a tension: disputed, not counted
+    assert {(x, y) for x, _, y in seen[1][2]} == {("b", "c"), ("a", "d")}          # the rejected pair is mixed in, blind
+    assert state["second_negatives"] == [["a", "d", "applies"]] and e.stats["links_disputed"] == 1
+    assert items["c"]["links"][0]["second"]["relation"] == "contradicts" and touched == {"a", "b", "c"}
+    Engine.confirm_links(e, None, True)
+    assert len(seen) == 2                                                          # nothing left to check: no call
 
 
-def test_linking_bar_is_fixed_and_starved_discoveries_go_round_again():
+def test_candidates_come_from_quantiles_and_include_another_domain(monkeypatch):
     from engine.autotune import Tuner
+    import engine.run as R
     state = {"tuning": {"values": {"link_min_similarity": 0.58}, "history": []}}
-    cfg = {"linking": {"min_similarity": 0.3, "question_match": 0.35}, "budget": {}}
-    t = Tuner(cfg, state)
-    t.apply(cfg)
-    assert cfg["linking"]["min_similarity"] == 0.3 and "link_min_similarity" not in state["tuning"]["values"]
-    t.update({"link_pairs": 40, "links": 1}, [], [])            # a low link rate no longer raises the bar
-    assert cfg["linking"]["min_similarity"] == 0.3 and "link_min_similarity" not in state["tuning"]["values"]
+    cfg = {"linking": {"question_match": 0.35}, "budget": {}}
+    Tuner(cfg, state).apply(cfg)
+    assert "min_similarity" not in cfg["linking"] and "link_min_similarity" not in state["tuning"]["values"]
+    rng = np.random.default_rng(3)
+    base = rng.normal(0, 1, (2, 32))
+    unit = lambda v: v / np.linalg.norm(v)
+    V = {f"s{i}": unit(base[0] + rng.normal(0, 0.5, 32)) for i in range(12)} | {f"t{i}": unit(base[1] + rng.normal(0, 0.5, 32)) for i in range(12)}
+    items = {k: {"id": k, "topic": "sound" if k[0] == "s" else "terrain", "links": [], "vec": v} for k, v in V.items()}
+    ids, plan = list(V), []
+    e = SimpleNamespace(cfg={"linking": {"pair_quantile": 0.9, "cross_quantile": 0.5, "max_links_per_item": 3}},
+                        c=SimpleNamespace(items=items, state={}, vectors=lambda m: (ids, np.vstack([V[i] for i in ids]))),
+                        nim=SimpleNamespace(models={"embed": "m"}), _link_plan=lambda p: plan.extend(p) or [])
+    e.link_floor = lambda M: Engine.link_floor(e, M)
+    monkeypatch.setattr(R, "vec_decode", lambda v: v)
+    Engine.connect(e, [items["s0"]])
+    fl = e.c.state["link_floor"]
+    assert fl["q"] == 0.9 and fl["value"] > fl["cross"] and fl["pairs"] == 24 * 23 // 2
+    (it, neigh), = plan
+    topics = [items[o]["topic"] for o, _ in neigh]
+    assert len(neigh) <= 4 and topics[-1] == "terrain"                            # plus its nearest in another domain
+    assert all(s >= fl["value"] for _, s in neigh[:-1])
+
+
+def test_starved_discoveries_go_round_again():
     items = {"old": {"id": "old", "vec": "v", "embed_model": "m", "added": "1", "linked": "2026-12-01"},
              "kept": {"id": "kept", "vec": "v", "embed_model": "m", "added": "2", "linked": "2026-12-01", "links": [{"id": "x"}]},
              "new": {"id": "new", "vec": "v", "embed_model": "m", "added": "3", "linked": "2026-12-20"}}
@@ -426,18 +472,28 @@ def test_linking_bar_is_fixed_and_starved_discoveries_go_round_again():
                                           {"p": 5, "relation": "extends"}, {"p": 0, "relation": "context"}]}, 2) == {1: ("extends", "n")}
 
 
-def test_site_shows_the_second_familys_verdict_and_link_yield():
+def test_site_counts_only_confirmed_links_and_reports_agreement_with_intervals():
     sys.path.insert(0, os.path.join(ROOT, "web"))
     import build
     l = {"relation": "extends"}
-    assert build.Site.second_line(l) == ""
-    assert "same link" in build.Site.second_line({**l, "second": {"relation": "extends"}})
-    assert "“supports”" in build.Site.second_line({**l, "second": {"relation": "supports"}})
-    assert "did not find" in build.Site.second_line({**l, "second": {"relation": None}})
-    items = {"a": {"links": [{"id": "b", "relation": "extends", "second": {"relation": "extends"}}]}, "b": {"links": []}}
-    site = SimpleNamespace(state={"link_log": [[0.35, ""]] * 18 + [[0.62, "extends"], [0.65, ""]]}, items=items)
+    assert "waiting" in build.Site.second_line(l)
+    assert "two model families" in build.Site.second_line({**l, "second": {"relation": "extends"}})
+    assert "“supports”, the same kind" in build.Site.second_line({**l, "second": {"relation": "supports"}})
+    assert "found no link" in build.Site.second_line({**l, "second": {"relation": None}})
+    assert "a different kind" in build.Site.second_line({**l, "second": {"relation": "contradicts"}})
+    yes, no = {"id": "b", "relation": "extends", "second": {"relation": "extends"}}, {"id": "c", "relation": "analogy", "second": {"relation": None}}
+    log = [[0.35, "", "a", "x"]] * 58 + [[0.62, "extends", "a", "b"], [0.65, "", "a", "c"]]
+    negs = [["a", f"n{i}", ""] for i in range(19)] + [["a", "n19", "applies"]]
+    floor = {"q": 0.93, "value": 0.302, "cross_q": 0.85, "cross": 0.246, "pairs": 37401}
+    site = SimpleNamespace(state={"link_log": log, "second_negatives": negs, "link_floor": floor},
+                           items={"a": {"links": [yes], "links_unconfirmed": [no]}})
     h = build.Site.link_evidence(site)
-    assert "0.3–0.4" in h and "0.6–0.7" in h and "50%" in h and "Of 1 links" in h
+    assert "0.302" in h and "37,401" in h and "0.3–0.4" in h and "0.6–0.7" in h and "95% interval" in h
+    assert "1 were confirmed" in h and "1 of 20" in h and "kappa" not in h        # too few checked links for kappa yet
+    site.items = {"a": {"links": [yes] * 15, "links_unconfirmed": [no] * 5}}
+    h = build.Site.link_evidence(site)
+    assert "15 were confirmed" in h and "kappa" in h
+    assert "appear once the engine has run" in build.Site.link_evidence(SimpleNamespace(state={}, items={}))
 
 
 def test_second_judge_keeps_both_verdicts_and_adds_what_the_first_missed():

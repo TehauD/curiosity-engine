@@ -327,9 +327,13 @@ modes:
   light: { max_new_items_per_run: 5, questions_per_run: 3, max_llm_calls_per_run: 60 }
 
 linking:
-  min_similarity: 0.30           # cosine similarity needed to consider a connection (fixed: about the closest 7% of pairs)
-  max_links_per_item: 4          # each discovery's nearest neighbours above that bar are put to the linking model
-  confirm_per_run: 12            # links put again, blind, to a model of another family each run
+  # Similarity only chooses which pairs are asked about; the linking model decides, and a link counts only when a model
+  # of another family, shown the pair blind, finds a link of the same kind (engine/linkcheck.py).
+  pair_quantile: 0.93            # a pair must be at least this similar, as a quantile of every pair in the corpus (top 7%)
+  max_links_per_item: 4          # ...and among a discovery's nearest few
+  cross_quantile: 0.85           # plus its nearest discovery in another domain, above this lower quantile (analogies)
+  confirm_per_run: 40            # unchecked links put to the second family each run (new links are checked as they are made)
+  confirm_negatives: 6           # pairs the first model turned down, sampled into that check to measure what it misses
   bridge_pairs_per_run: 6        # close cross-topic pairs with no link yet, put to the linking model each run (each pair once)
   question_match: 0.35           # similarity for an item to count as evidence for a question
 
