@@ -1,71 +1,76 @@
 {
- "runs": 59,
+ "runs": 60,
  "models": {
-  "triage": "minimaxai/minimax-m3.1-flash",
-  "understand": "stepfun-ai/step-5-preview",
+  "triage": "nvidia/nemotron-3-ultra-550b-a55b",
+  "understand": "nvidia/nemotron-3-ultra-550b-a55b",
   "reflect": "nvidia/nemotron-3-ultra-550b-a55b",
   "embed": "nvidia/nemotron-3.5-embed-8b",
-  "second": "stepfun-ai/step-5-preview"
+  "second": "moonshotai/kimi-k3.1-pro"
  },
  "last_run": {
-  "at": "2026-12-16T13:35:43+00:00",
-  "mode": "full",
-  "cap": 120,
-  "added": 3,
-  "calls": 41,
+  "at": "2026-12-16T17:02:14+00:00",
+  "mode": "light",
+  "cap": 60,
+  "added": 5,
+  "calls": 49,
   "owner_replies": 0,
-  "question_searches": 5,
-  "watch_people": 40,
-  "watch_candidates": 1,
-  "candidates": 137,
+  "link_reviews": 0,
+  "evidence_judged_yes": 3,
+  "evidence_judged_no": 1,
+  "question_searches": 3,
+  "merged_versions": 1,
+  "candidates": 63,
   "dup_corpus": 0,
-  "dup_batch": 1,
-  "triage_model_failed": 47,
-  "triage_rescued": 12,
-  "triage_unscored": 124,
-  "triage_rescored": 7,
-  "triage_flipped": 1,
-  "currency_mean": -0.11,
-  "currency_lowered": 5,
-  "gated_off": 13,
-  "gated_on": 2,
-  "passed_triage": 7,
-  "read_abstract": 1,
-  "read_full_text": 2,
-  "started": "2026-12-16T12:52:43+00:00",
-  "retries": 4,
+  "dup_batch": 0,
+  "triage_unscored": 0,
+  "currency_mean": -0.6,
+  "currency_lowered": 33,
+  "gated_off": 8,
+  "gated_on": 7,
+  "passed_triage": 21,
+  "read_summary": 2,
+  "read_full_text": 3,
+  "links": 3,
+  "link_pairs": 33,
+  "links_disputed": 2,
+  "second_judged": 1,
+  "links_confirmed": 1,
+  "bridge_links": 1,
+  "started": "2026-12-16T16:19:28+00:00",
+  "retries": 1,
   "budget_hit": true,
   "sources": {
-   "OpenAlex": 28,
-   "arXiv": 82,
-   "Hacker News": 1,
-   "Wikipedia": 6,
-   "Semantic Scholar": 20
+   "arXiv": 17,
+   "OpenAlex": 44,
+   "Wikipedia": 2
   },
   "skipped": {},
   "models": {
-   "triage": "minimaxai/minimax-m3.1-flash",
-   "understand": "stepfun-ai/step-5-preview",
+   "triage": "nvidia/nemotron-3-ultra-550b-a55b",
+   "understand": "nvidia/nemotron-3-ultra-550b-a55b",
    "reflect": "nvidia/nemotron-3-ultra-550b-a55b",
    "embed": "nvidia/nemotron-3.5-embed-8b",
-   "second": "stepfun-ai/step-5-preview"
+   "second": "moonshotai/kimi-k3.1-pro"
   },
   "retired": {},
-  "corpus": 287,
+  "corpus": 292,
   "trigger": "schedule",
-  "gh_run": 49801044491,
-  "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/49801044491",
+  "gh_run": 49844387845,
+  "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/49844387845",
   "attempt": 1,
-  "policy_events": 720,
-  "bank_used": 30,
+  "policy_events": 737,
+  "bank_used": 0,
   "spent": {
-   "read": 4
+   "read": 12,
+   "relink": 3,
+   "judge": 1
   },
   "value": {
-   "read": 0.74
+   "read": 1.95,
+   "judge": 2
   },
   "alloc": {
-   "read": 6,
+   "read": 5,
    "deepen": 6,
    "relink": 30,
    "judge": 12
@@ -74,19 +79,24 @@
   "stages": {
    "meaning": 0.0,
    "migrate": 0.0,
-   "listen": 0.3,
+   "listen": 0.7,
+   "judge": 10.8,
    "challenge": 0.0,
    "claims": 0.0,
+   "confirm_waiting": 363.9,
    "ingenuity": 0.0,
-   "plan": 5.2,
-   "gather": 252.4,
-   "triage": 1806.5,
-   "read": 435.3,
-   "connect": 0.2,
-   "digest": 80.0,
-   "learn": 10.3
+   "plan": 7.4,
+   "gather": 144.6,
+   "triage": 461.5,
+   "read": 360.6,
+   "connect": 512.5,
+   "digest": 22.9,
+   "relink": 0.0,
+   "bridge": 213.9,
+   "confirm": 466.7,
+   "learn": 14.5
   },
-  "secs": 2590
+  "secs": 2580
  },
  "history": [
   {
@@ -5020,6 +5030,97 @@
     "learn": 10.3
    },
    "secs": 2590
+  },
+  {
+   "at": "2026-12-16T17:02:14+00:00",
+   "mode": "light",
+   "cap": 60,
+   "added": 5,
+   "calls": 49,
+   "owner_replies": 0,
+   "link_reviews": 0,
+   "evidence_judged_yes": 3,
+   "evidence_judged_no": 1,
+   "question_searches": 3,
+   "merged_versions": 1,
+   "candidates": 63,
+   "dup_corpus": 0,
+   "dup_batch": 0,
+   "triage_unscored": 0,
+   "currency_mean": -0.6,
+   "currency_lowered": 33,
+   "gated_off": 8,
+   "gated_on": 7,
+   "passed_triage": 21,
+   "read_summary": 2,
+   "read_full_text": 3,
+   "links": 3,
+   "link_pairs": 33,
+   "links_disputed": 2,
+   "second_judged": 1,
+   "links_confirmed": 1,
+   "bridge_links": 1,
+   "started": "2026-12-16T16:19:28+00:00",
+   "retries": 1,
+   "budget_hit": true,
+   "sources": {
+    "arXiv": 17,
+    "OpenAlex": 44,
+    "Wikipedia": 2
+   },
+   "skipped": {},
+   "models": {
+    "triage": "nvidia/nemotron-3-ultra-550b-a55b",
+    "understand": "nvidia/nemotron-3-ultra-550b-a55b",
+    "reflect": "nvidia/nemotron-3-ultra-550b-a55b",
+    "embed": "nvidia/nemotron-3.5-embed-8b",
+    "second": "moonshotai/kimi-k3.1-pro"
+   },
+   "retired": {},
+   "corpus": 292,
+   "trigger": "schedule",
+   "gh_run": 49844387845,
+   "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/49844387845",
+   "attempt": 1,
+   "policy_events": 737,
+   "bank_used": 0,
+   "spent": {
+    "read": 12,
+    "relink": 3,
+    "judge": 1
+   },
+   "value": {
+    "read": 1.95,
+    "judge": 2
+   },
+   "alloc": {
+    "read": 5,
+    "deepen": 6,
+    "relink": 30,
+    "judge": 12
+   },
+   "tuning": [],
+   "stages": {
+    "meaning": 0.0,
+    "migrate": 0.0,
+    "listen": 0.7,
+    "judge": 10.8,
+    "challenge": 0.0,
+    "claims": 0.0,
+    "confirm_waiting": 363.9,
+    "ingenuity": 0.0,
+    "plan": 7.4,
+    "gather": 144.6,
+    "triage": 461.5,
+    "read": 360.6,
+    "connect": 512.5,
+    "digest": 22.9,
+    "relink": 0.0,
+    "bridge": 213.9,
+    "confirm": 466.7,
+    "learn": 14.5
+   },
+   "secs": 2580
   }
  ],
  "last_reflection": "2026-12-16T06:21:45+00:00",
@@ -5036,15 +5137,15 @@
   ],
   "question|hn": [
    0.0,
-   8.753
+   9.49
   ],
   "question|wiki": [
    0.0,
-   10.899
+   11.572
   ],
   "wonder|hn": [
-   0.673,
-   15.079
+   0.653,
+   15.627
   ],
   "sound|hn": [
    0.0,
@@ -5052,7 +5153,7 @@
   ],
   "terrain|hn": [
    0.0,
-   12.225
+   12.858
   ],
   "ancient|hn": [
    0.0,
@@ -5060,7 +5161,7 @@
   ],
   "mind|wiki": [
    0.0,
-   10.205
+   10.899
   ],
   "ancient|wiki": [
    0.673,
@@ -5076,7 +5177,7 @@
   ],
   "earth|hn": [
    0.0,
-   12.225
+   12.858
   ],
   "latent|wiki": [
    0.0,
@@ -5096,7 +5197,7 @@
   ],
   "math|wiki": [
    0.0,
-   2.911
+   3.824
   ]
  },
  "tuning": {
@@ -6233,19 +6334,19 @@
   "rates": {
    "link_accept": 0.06763363833302861,
    "triage_flip": 0.167,
-   "evidence_accept": 0.4139857463009492
+   "evidence_accept": 0.5315907350956169
   }
  },
  "planner": {
   "acts": {
    "read": {
-    "yield": 0.1932,
-    "cost": 1.729,
-    "n": 50,
+    "yield": 0.1826,
+    "cost": 1.964,
+    "n": 51,
     "last": {
-     "calls": 4,
-     "value": 0.74,
-     "units": 3
+     "calls": 12,
+     "value": 1.954,
+     "units": 5
     }
    },
    "deepen": {
@@ -6259,18 +6360,28 @@
     }
    },
    "relink": {
-    "yield": 0.0865,
+    "yield": 0.0562,
     "cost": 0.335,
-    "n": 8,
+    "n": 9,
     "last": {
-     "calls": 2,
+     "calls": 3,
      "value": 0,
      "units": 0
+    }
+   },
+   "judge": {
+    "yield": 2.0,
+    "cost": 0.5,
+    "n": 1,
+    "last": {
+     "calls": 1,
+     "value": 2,
+     "units": 2
     }
    }
   },
   "bank": 15,
-  "overhead": 31.2
+  "overhead": 31.8
  },
  "selfman": {
   "tuning": {
@@ -6307,7 +6418,7 @@
    "rates": {
     "link_accept": 0.06763363833302861,
     "triage_flip": 0.167,
-    "evidence_accept": 0.4139857463009492
+    "evidence_accept": 0.5315907350956169
    },
    "history": [
     {
@@ -6455,16 +6566,16 @@
   "planner": {
    "acts": {
     "read": {
-     "yield": 0.1932,
-     "cost": 1.729,
-     "n": 50,
+     "yield": 0.1826,
+     "cost": 1.964,
+     "n": 51,
      "last": {
-      "calls": 4,
-      "value": 0.74,
-      "units": 3
+      "calls": 12,
+      "value": 1.954,
+      "units": 5
      },
-     "yield_now": 0.1973,
-     "cost_now": 1.729
+     "yield_now": 0.187,
+     "cost_now": 1.964
     },
     "deepen": {
      "yield": 0.2248,
@@ -6479,27 +6590,35 @@
      "cost_now": 1.002
     },
     "relink": {
-     "yield": 0.0865,
+     "yield": 0.0562,
      "cost": 0.335,
-     "n": 8,
+     "n": 9,
      "last": {
-      "calls": 2,
+      "calls": 3,
       "value": 0,
       "units": 0
      },
-     "yield_now": 0.1092,
+     "yield_now": 0.0823,
      "cost_now": 0.335
     },
     "judge": {
-     "yield_now": 0.3,
-     "cost_now": 0.1
+     "yield": 2.0,
+     "cost": 0.5,
+     "n": 1,
+     "last": {
+      "calls": 1,
+      "value": 2,
+      "units": 2
+     },
+     "yield_now": 0.8667,
+     "cost_now": 0.5
     }
    },
    "bank": 15,
-   "overhead": 31.2,
+   "overhead": 31.8,
    "enabled": true
   },
-  "at": "2026-12-16T13:35:43+00:00"
+  "at": "2026-12-16T17:02:14+00:00"
  },
  "owner_issues_read": [],
  "question_kinds_reviewed": true,
@@ -6522,24 +6641,30 @@
   "3f0e92942e30|ac160f27ac32": "2026-12-16",
   "d8d9045522c5|3b83e464fb7e": "2026-12-16",
   "7e6e50f0152a|5895faa640af": "2026-12-16",
-  "f3eb042a8531|67d313c998ad": "2026-12-16"
+  "f3eb042a8531|67d313c998ad": "2026-12-16",
+  "7e6e50f0152a|928cfd714c87": "2026-12-16",
+  "40e78f97b657|928cfd714c87": "2026-12-16",
+  "7f1c8f63ed20|0a5d92f4f42a": "2026-12-16",
+  "cc56ef12d7ef|c18469d8e318": "2026-12-16",
+  "f1ca9ab9ed0d|ba4d36606e88": "2026-12-16",
+  "f1ca9ab9ed0d|4bc912ff8600": "2026-12-16"
  },
  "model_health": {
   "nvidia/nemotron-3.5-bolt-e4b": {
    "down_since": "2026-12-13T18:03:00+00:00",
-   "last_down": "2026-12-16T12:57:19+00:00",
+   "last_down": "2026-12-16T16:28:23+00:00",
    "reason": "NIM 400: {\"status\":400,\"title\":\"Bad Request\",\"detail\":\"Function id '9fd8dea3-511e-4771-bafb-e6f207d11cc8': DEGRADED function cannot be invoked\"}",
-   "fails": 17
+   "fails": 18
   }
  },
  "relink_since": "2026-12-16T05:41:17+00:00",
  "link_floor": {
   "q": 0.93,
-  "value": 0.299,
+  "value": 0.298,
   "cross_q": 0.85,
   "cross": 0.244,
-  "pairs": 41041,
-  "at": "2026-12-16T13:34:23+00:00"
+  "pairs": 42486,
+  "at": "2026-12-16T16:41:58+00:00"
  },
  "link_log": [
   [
@@ -6877,6 +7002,259 @@
    "",
    "7e6e50f0152a",
    "5895faa640af"
+  ],
+  [
+   0.375,
+   "",
+   "f55866381bb5",
+   "7f1c8f63ed20",
+   "far"
+  ],
+  [
+   0.552,
+   "",
+   "f55866381bb5",
+   "5eb4998bc9cf",
+   "near"
+  ],
+  [
+   0.545,
+   "",
+   "f55866381bb5",
+   "0d6b36896e17",
+   "near"
+  ],
+  [
+   0.576,
+   "supports",
+   "f55866381bb5",
+   "1e7f264a597c",
+   "near"
+  ],
+  [
+   0.565,
+   "",
+   "f55866381bb5",
+   "0a5d92f4f42a",
+   "near"
+  ],
+  [
+   0.471,
+   "",
+   "f55866381bb5",
+   "2bc99d05edd5",
+   "concept"
+  ],
+  [
+   0.361,
+   "",
+   "b866e7fd44fe",
+   "09effd388d9b",
+   "far"
+  ],
+  [
+   0.417,
+   "",
+   "b866e7fd44fe",
+   "ab1ec941882b",
+   "near"
+  ],
+  [
+   0.399,
+   "",
+   "b866e7fd44fe",
+   "6c962fdebd5b",
+   "near"
+  ],
+  [
+   0.363,
+   "",
+   "b866e7fd44fe",
+   "b3812b14bf9a",
+   "near"
+  ],
+  [
+   0.388,
+   "",
+   "b866e7fd44fe",
+   "f2a5146841df",
+   "near"
+  ],
+  [
+   0.359,
+   "",
+   "9a8fa274a480",
+   "a91d670789c4",
+   "near"
+  ],
+  [
+   0.337,
+   "",
+   "9a8fa274a480",
+   "bf8b00296b59",
+   "near"
+  ],
+  [
+   0.433,
+   "",
+   "9a8fa274a480",
+   "2c01d4ef441b",
+   "near"
+  ],
+  [
+   0.299,
+   "",
+   "9a8fa274a480",
+   "97ee72005a49",
+   "far"
+  ],
+  [
+   0.35,
+   "",
+   "9a8fa274a480",
+   "7a0cb00105a1",
+   "near"
+  ],
+  [
+   0.315,
+   "",
+   "65cb59b8e21a",
+   "6337535b2005",
+   "far"
+  ],
+  [
+   0.378,
+   "",
+   "65cb59b8e21a",
+   "945b3b9e08b9",
+   "near"
+  ],
+  [
+   0.409,
+   "",
+   "65cb59b8e21a",
+   "6278b2fefcdf",
+   "near"
+  ],
+  [
+   0.386,
+   "",
+   "65cb59b8e21a",
+   "481d1de329d9",
+   "near"
+  ],
+  [
+   0.319,
+   "",
+   "65cb59b8e21a",
+   "be5ae390fec2",
+   "near"
+  ],
+  [
+   0.337,
+   "",
+   "9496b492c822",
+   "b6d4602a8393",
+   "near"
+  ],
+  [
+   0.354,
+   "",
+   "9496b492c822",
+   "9ca8bcdcae68",
+   "near"
+  ],
+  [
+   0.331,
+   "",
+   "9496b492c822",
+   "93bc332c8c8d",
+   "near"
+  ],
+  [
+   0.232,
+   "",
+   "9496b492c822",
+   "a315083a6796",
+   "concept"
+  ],
+  [
+   0.27,
+   "",
+   "9496b492c822",
+   "b54859a4e6c9",
+   "far"
+  ],
+  [
+   0.344,
+   "",
+   "9496b492c822",
+   "0c2f95b049f8",
+   "near"
+  ],
+  [
+   0.523,
+   "",
+   "7e6e50f0152a",
+   "928cfd714c87",
+   "bridge"
+  ],
+  [
+   0.511,
+   "",
+   "40e78f97b657",
+   "928cfd714c87",
+   "bridge"
+  ],
+  [
+   0.479,
+   "supports",
+   "7f1c8f63ed20",
+   "0a5d92f4f42a",
+   "bridge"
+  ],
+  [
+   0.477,
+   "analogy",
+   "cc56ef12d7ef",
+   "c18469d8e318",
+   "bridge"
+  ],
+  [
+   0.475,
+   "",
+   "f1ca9ab9ed0d",
+   "4bc912ff8600",
+   "bridge"
+  ],
+  [
+   0.476,
+   "",
+   "f1ca9ab9ed0d",
+   "ba4d36606e88",
+   "bridge"
+  ]
+ ],
+ "unasked_sample": [
+  [
+   "b866e7fd44fe",
+   "2c01d4ef441b",
+   0.261
+  ],
+  [
+   "9a8fa274a480",
+   "fef5d14a9099",
+   0.269
+  ],
+  [
+   "65cb59b8e21a",
+   "453e93e095fb",
+   0.262
+  ],
+  [
+   "9496b492c822",
+   "ce70cbf44889",
+   0.245
   ]
  ]
 }
