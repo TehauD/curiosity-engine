@@ -1380,6 +1380,45 @@ class Site:
         return out
 
     @staticmethod
+    def second_line(l):
+        """What a model of another family made of a link when shown the same pair blind, or "" before it is checked."""
+        v = l.get("second")
+        if not v:
+            return ""
+        r = v.get("relation")
+        if r == l["relation"]:
+            return '<p class="xs muted">✓ A second model family, shown the pair blind, found the same link.</p>'
+        if r:
+            return f'<p class="xs muted">✓ A second model family, shown the pair blind, also linked them, as “{E(r)}”.</p>'
+        return '<p class="xs muted">✗ A second model family, shown the pair blind, did not find this link. Treat it as one model\'s reading.</p>'
+
+    def link_evidence(self):
+        """For Methods: how often a pair put to the linking model becomes a link, by similarity, and how often a second
+        model family finds the same links. Both from the engine's own records; "" until there is enough to show."""
+        log = [x for x in self.state.get("link_log") or [] if isinstance(x, list) and len(x) == 2]
+        out = ""
+        if len(log) >= 20:
+            bands = [(0.3, 0.4), (0.4, 0.5), (0.5, 0.6), (0.6, 0.7), (0.7, 1.01)]
+            rows = ""
+            for lo, hi in bands:
+                got = [r for sc, r in log if lo <= sc < hi]
+                if got:
+                    k = sum(1 for r in got if r)
+                    rows += (f'<tr><th scope="row">{lo:.1f}{"–" + format(hi, ".1f") if hi <= 1 else " and above"}</th><td class="n">{len(got):,}</td>'
+                             f'<td class="n">{k:,}</td><td class="n">{k / len(got):.0%}</td></tr>')
+            out += (f'<h3 id="link-yield">How often a pair becomes a link</h3><p>The last {len(log):,} pairs put to the linking model, by the cosine '
+                    'similarity of their embeddings. Similarity only proposes a pair; this shows how much it predicts a real connection, which is the '
+                    'evidence for where the bar sits.</p><div class="tw" tabindex="0"><table><thead><tr><th scope="col">Similarity</th>'
+                    f'<th scope="col" class="n">Pairs asked</th><th scope="col" class="n">Linked</th><th scope="col" class="n">Share</th></tr></thead><tbody>{rows}</tbody></table></div>')
+        sec = [l for it in self.items.values() for l in it.get("links", []) if not l.get("back") and l.get("second") and l["id"] in self.items]
+        if sec:
+            agree = [l for l in sec if l["second"].get("relation")]
+            same = sum(1 for l in agree if l["second"]["relation"] == l["relation"])
+            out += (f'<p><b>Second opinion.</b> Of {len(sec)} links checked so far by a model of another family, shown each pair blind with the same rules, '
+                    f'it found {len(agree)} ({len(agree) / len(sec):.0%}), {same} with the same relation. Each link\'s page says which.</p>')
+        return out
+
+    @staticmethod
     def rise_ci(t):
         """95% interval for a term's one-year growth in share, treating each year's paper count as a Poisson count. The
         field's total is thousands of times larger, so its noise is negligible next to the term's. (low, high) or None."""
@@ -1882,7 +1921,7 @@ class Site:
             if o:
                 sc = l.get("score") or 0
                 conns += (f'<li>{self.rel_mark(l["relation"])}<div><a href="{self.url(o)}">{E(o["title"])}</a> {self.chip(o["topic"])}'
-                          f'<p class="note">{E(l["note"])}</p></div><span class="xs muted nowrap" title="Cosine similarity of the two embeddings">'
+                          f'<p class="note">{E(l["note"])}</p>{self.second_line(l)}</div><span class="xs muted nowrap" title="Cosine similarity of the two embeddings">'
                           f'<span class="simbar"><i style="width:{max(0, min(1, sc)) * 100:.0f}%"></i></span>{sc:.2f}</span></li>')
         linked = {l["id"] for l in it.get("links", [])}
         nb = [(self.items[i], s) for i, s in (self.A.get("neighbours") or {}).get(it["id"], []) if i in self.items]
@@ -3114,7 +3153,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
             ("Triage", "triage", f"A small model scores each candidate's content 0–10 for novelty × substance × relevance. The engine then adjusts that score for how current the work is: no change for the first {(P.get('currency') or {}).get('grace_months', 6)} months, a growing deduction for older work (at most {(P.get('currency') or {}).get('max_penalty', 2.5)} points) that is won back by citations in the last two years or a field-weighted impact of {(P.get('currency') or {}).get('fwci_at', 2)}× or more, a small bonus for the last {(P.get('currency') or {}).get('fresh_days', 45)} days, and half the deduction for evidence on an open question. ≥{b.get('triage_threshold', 6)} after the adjustment passes. OpenAlex searches the last three years first and reaches back six only when a query finds too little. Candidates it skips are asked about again, and if the fast models fail on most of a run, the strongest model scores a shortlist; the strongest model then re-scores the shortlist near the bar, because a benchmark on live candidates showed fast models rank only moderately like it (rank correlation about 0.65). Survivors are embedded so the learned taste model can re-rank them once it beats chance."),
             ("Understand", "understand", f"A larger model reads the paper's full text where arXiv has an HTML version (up to {b.get('fulltext_chars', 14000):,} characters: results, limitations and methods first; related work and references dropped), otherwise the abstract, and writes a structured research note: research question, method, findings with numbers, evidence type and strength, limitations, novelty, concepts, techniques and fields. It is told to take findings from the results, not the abstract's claims. Older notes read from abstracts are re-read from full text, a few per run."),
             ("Embed", "embed", "Title, summary, significance and concepts are embedded as one vector per discovery."),
-            ("Connect", "understand", f"Each new discovery is compared with the corpus by cosine similarity (≥{lk.get('min_similarity', 0.3)}); up to {lk.get('max_links_per_item', 4)} neighbours are examined. A link is kept only if it contradicts, extends, applies, independently supports a specific claim, or is an analogy across fields; sharing a topic or technique is not a link."),
+            ("Connect", "understand", f"Each new discovery's {lk.get('max_links_per_item', 4)} nearest neighbours in meaning (cosine similarity ≥ {lk.get('min_similarity', 0.3)}, a fixed bar, about the closest 7% of pairs) are put to the model; a pair once linked is not asked again, so links do not flip from run to run. Each link is then put, blind, to a model of another family, and its verdict is shown beside the link (see Relationships below for how often each kind of pair becomes a link). A link is kept only if it contradicts, extends, applies, independently supports a specific claim, or is an analogy across fields; sharing a topic or technique is not a link."),
             ("Match", "embed + understand", f"Similarity (≥{lk.get('question_match', 0.35)}) or being found while chasing a question only proposes a discovery as evidence; the model then judges whether it really bears on the question, and whether it points toward yes, no, or is a partial result or method. Rejected near-misses are remembered."),
             ("Digest", "understand", "A daily editor's note connects the day's finds."),
             ("Reflect", "reflect", f"Every {rf.get('every_days', 3)} days, and sooner (at most every {rf.get('min_hours', 12)} hours) when a question is answered or goes quiet or a prediction is graded, a reasoning model reads the recent corpus, writes an essay on themes and tensions, proposes questions that papers in the coming weeks could plausibly bear on (at most one long shot). Questions grow out of puzzles the engine records without any model call (tensions between discoveries, its most surprising finds, evidence that cut against its own questions) and come in four kinds: can it be done, why does it work, which conflicting result holds, and where does it break. Each says what result would settle it. It learns from questions that went quiet and from graded predictions, invents search queries from the bandit's performance table, and makes dated predictions."),
@@ -3165,7 +3204,8 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <li><b>The linking model is told a shared word is not a link.</b> A shared topic, technique or term is rejected; an analogy needs the same mechanism in both fields, named in its note. It is told to favour precision, and most close pairs get no link.</li>
 <li><b>Uncharted connections must name the mechanism.</b> Each states what links the two ideas, how to test it, and the strongest reason it may be wrong, including that it may be a shared word rather than a shared mechanism.</li>
 <li><b>Rising fields are counted within the source's own fields.</b> An idea is counted only among papers whose main topic is in one of the OpenAlex fields of the discovery it came from (OpenAlex files each paper under up to three topics, each in one of 26 fields; if it has none, the commonest field in the discovery's domain), and only discoveries from those fields are listed with it. A paper on brain-to-brain synchrony filed under Psychology and Neuroscience is counted in both; optics stays out of a climate paper's count.</li></ul>
-<p>What this does not catch: the last check on a link is one model's judgement (only thesis evidence gets a second model from another maker), and one field can hold more than one sense of a phrase (spatial coherence of ground motion in seismology and of climate change across regions are both Earth sciences).</p></section>
+<p>What this does not catch: a link is written on one model's judgement, and the second family's check is shown beside it rather than overruling it; and one field can hold more than one sense of a phrase (spatial coherence of ground motion in seismology and of climate change across regions are both Earth sciences).</p>
+{self.link_evidence()}</section>
 <section id="value"><h2>Value & learning</h2><p>Five days after arriving, a discovery is scored by what happened next: <code>{E(reward)}</code>. Values train three things: the search bandit (Beta posteriors per query; weak queries rest after {ln.get('rest_after_pulls', 12)} searches), a logistic-regression taste model on candidate embeddings (time-based 75/25 holdout, blended in only when its AUC beats chance), and prediction calibration (Brier score). See the <a href="/observatory/">Observatory</a>.</p>
 <p><b>Search policy.</b> Queries are chosen by linear Thompson sampling over query features (a fixed 24-dimensional random projection of the query embedding, topic, origin, local corpus density, log tries), ridge prior 1, posterior scale {E(str((self.params.get('learning') or {}).get('exploration', 0.35)))}. Each run the fast model proposes up to two variants per topic (topics below 12 live queries); arms confidently worse than their topic's best (mean + 2 sd below, after 4 tries) are retired. A decision's reward is the soft-or of its discoveries' rewards, each blended from a calibrated proxy (triage score, novelty, early links; linear fit on mature items) to its settled value over the maturity window, plus an intrinsic bonus × {E(str((self.params.get('learning') or {}).get('intrinsic_weight', 0.25)))}: half count-style (1 − density of the queried region), half learning progress (fall in the reward model's absolute error per topic). Every choice logs its Thompson probability (300 posterior samples); alternative policies are scored prequentially with self-normalised importance sampling (weights clipped at 20) and 200-sample bootstrap intervals. Feed items (arXiv categories) are outside the policy and earn it nothing.</p>
 <p><b>Cost controls.</b> Before triage every candidate is embedded once and dropped if its cosine similarity to an existing discovery is at least {E(str(self.cfg_budget().get('dup_corpus', 0.93)))} or to another candidate in the run at least {E(str(self.cfg_budget().get('dup_batch', 0.95)))}. Hacker News and Wikipedia are searched for a topic only when a Thompson sample from its Beta(1 + hits, 1 + misses) belief (a hit is a search that yields a candidate passing triage; evidence decays ×{E(str(self.cfg_budget().get('source_gate_decay', 0.97)))} per run) is at least {E(str(self.cfg_budget().get('source_gate_min', 0.2)))}, or otherwise with probability {E(str(self.cfg_budget().get('source_gate_floor', 0.12)))}; arXiv is always searched. Links are judged three new discoveries per call. Full runs, after arXiv's daily announcement, also read the arXiv category feeds; light runs only search.</p></section>

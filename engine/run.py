@@ -787,8 +787,12 @@ class Engine:
                       key=lambda it: (it.get("schema", 1) >= 2, -vals.get(it["id"], 0), it["added"]))
 
     def relink_queue(self):
-        return sorted((it for it in self.c.items.values() if not it.get("linked") and it.get("vec")
-                       and it.get("embed_model") == self.nim.models["embed"]), key=lambda it: it["added"], reverse=True)
+        # Discoveries with no link that were checked before `relink_since` go round again: while the similarity bar was
+        # self-tuned up to 0.58, most had no neighbour close enough to be put to the model at all.
+        since = self.c.state.setdefault("relink_since", iso())
+        return sorted((it for it in self.c.items.values() if it.get("vec") and it.get("embed_model") == self.nim.models["embed"]
+                       and (not it.get("linked") or (it["linked"] < since and not it.get("links")))),
+                      key=lambda it: it["added"], reverse=True)
 
     def deepen(self):
         n = int((self.cfg.get("deepen") or {}).get("per_run", 4))
@@ -945,21 +949,20 @@ class Engine:
         if not retry:
             return
         l0, d0 = self.stats["links"], self.stats["links_dropped"]
-        self.connect(retry, recheck=True)
+        self.connect(retry)
         self.gain["relink"] += (self.stats["links"] - l0) + 0.5 * (self.stats["links_dropped"] - d0)
         self.units["relink"] += len(retry)
 
-    def connect(self, new_items, recheck=False):
+    def connect(self, new_items):
         lk = self.cfg["linking"]
         ids, M = self.c.vectors(self.nim.models["embed"])
         if not ids:
             return
-        fresh = set() if recheck else {it["id"] for it in new_items}
         done, plan = set(), []
         for it in new_items:
             sims = M @ vec_decode(it["vec"])
-            # A re-check (an older discovery) puts its existing links back in front of the model, under today's rules.
-            neigh, have = [], (set() if it["id"] not in fresh else {l["id"] for l in it.get("links", [])})
+            # Pairs already linked are not asked again: a link stands once made, rather than flipping on a second roll.
+            neigh, have = [], {l["id"] for l in it.get("links", [])}
             for k in np.argsort(-sims):
                 oid = ids[k]
                 if oid == it["id"] or (oid, it["id"]) in done or oid in have:
@@ -972,7 +975,7 @@ class Engine:
                 plan.append((it, neigh))
             else:
                 it["linked"] = iso()  # nothing close enough to check
-        self._link_plan(plan, fresh)
+        self._link_plan(plan)
 
     def bridge(self):
         """Cross-topic linking. Ordinary linking shows the model each discovery's nearest neighbours, which are nearly
@@ -993,12 +996,12 @@ class Engine:
             group[a].append((b, sc))
             asked[f"{a}|{b}"] = today()
         l0 = self.stats["links"]
-        self._link_plan([(I[a], nb) for a, nb in group.items()], set(group), mark=False)
+        self._link_plan([(I[a], nb) for a, nb in group.items()], mark=False)
         made = self.stats["links"] - l0
         self.stats["bridge_links"] += made
         print(f"bridges: asked about {sum(len(v) for v in group.values())} close cross-topic pairs, {made} link{'s' if made != 1 else ''} written")
 
-    def _link_plan(self, plan, fresh, mark=True):
+    def _link_plan(self, plan, mark=True):
         # Several new items per call: fewer calls, and the reply budget scales with the number of pairs.
         for b in range(0, len(plan), 3):
             if not self.reserve_ok(4):
@@ -1020,7 +1023,7 @@ class Engine:
                 if mark:
                     it["linked"] = iso()
                     self.c.touch(it["id"])
-            made = set()
+            got = self._parse_links(res, len(pairs))
             def unlink(a, b):
                 gone = False
                 for x, y in ((a, b), (b, a)):
@@ -1030,30 +1033,70 @@ class Engine:
                         self.c.touch(x["id"])
                         gone = True
                 return gone
-            for l in res.get("links", []):
-                try:
-                    j = int(l.get("p", l.get("j", -1)))
-                except (TypeError, ValueError):
-                    continue
-                rel = str(l.get("relation", "")).lower().strip()
-                if not (0 <= j < len(pairs)) or rel not in RELATIONS or j in made:
-                    continue
-                made.add(j)
+            for j, (rel, note) in got.items():
                 it, oid, score = pairs[j]
-                note = clip(str(l.get("note", "")), 300)
                 unlink(it, self.c.items[oid])  # a re-checked link is replaced, never duplicated
                 it["links"].append({"id": oid, "relation": rel, "note": note, "score": round(score, 3)})
                 other = self.c.items[oid]
                 other.setdefault("links", []).append({"id": it["id"], "relation": rel, "note": note, "score": round(score, 3), "back": True})
                 self.c.touch(oid)
                 self.stats["links"] += 1
-            # Existing links the model no longer confirms (made under older, looser rules) are dropped.
-            for j, (it, oid, _) in enumerate(pairs):
-                if j not in made and it["id"] not in fresh and oid in self.c.items:
-                    other = self.c.items[oid]
-                    if unlink(it, other):
-                        self.stats["links_dropped"] += 1
             self.stats["link_pairs"] += len(pairs)
+            # Every pair put to the model, with its similarity and what became of it: the Methods page shows how often
+            # a pair becomes a link at each level of similarity, which is the evidence for where the bar should sit.
+            log = self.c.state.setdefault("link_log", [])
+            log += [[round(score, 3), got[j][0] if j in got else ""] for j, (_, _, score) in enumerate(pairs)]
+            del log[:-4000]
+
+    @staticmethod
+    def _parse_links(res, n):
+        """{pair number: (relation, note)} from a linking reply, keeping the first valid answer for each pair."""
+        got = {}
+        for l in (res or {}).get("links", []) or []:
+            try:
+                j = int(l.get("p", l.get("j", -1)))
+            except (TypeError, ValueError, AttributeError):
+                continue
+            rel = str(l.get("relation", "")).lower().strip()
+            if 0 <= j < n and rel in RELATIONS and j not in got:
+                got[j] = (rel, clip(str(l.get("note", "")), 300))
+        return got
+
+    def confirm_links(self):
+        """Each link is put again, blind, to a model of another family, with the same prompt and rules. The first model
+        decides whether a link is written; the second's verdict is kept beside it and shown, so a reader can tell a
+        connection two families found from one only one of them saw. Oldest unchecked links first, a dozen a run."""
+        n = int((self.cfg.get("linking") or {}).get("confirm_per_run", 12))
+        I = self.c.items
+        todo = [(it, l) for it in sorted(I.values(), key=lambda it: it["added"]) for l in it.get("links", [])
+                if not l.get("back") and "second" not in l and l["id"] in I][:n]
+        if not todo or not self.reserve_ok(3):
+            return
+        first, second = self.nim.models.get("understand"), self.nim.models.get("second")
+        if second and NIM.family(second) == NIM.family(first):
+            second = self.nim.second_opinion(first)
+        if not second:
+            return
+        groups = [f"NEW: {it['title']}: {clip(it['summary'], 320)}\n  [{k}] {I[l['id']]['title']}: {clip(I[l['id']]['summary'], 240)}"
+                  for k, (it, l) in enumerate(todo)]
+        try:
+            res = self.nim.chat("second", "link", P.LINK_SYS, P.LINK_USER.format(groups="\n\n".join(groups)),
+                                max_tokens=3000 + 150 * len(todo), temperature=0.1, meta={"n": len(todo)}, salvage=salvage_links)
+        except (ValueError, RuntimeError) as e:
+            print(f"  link check ({second}) failed: {str(e)[:120]}; trying again next run")
+            return
+        got = self._parse_links(res, len(todo))
+        for k, (it, l) in enumerate(todo):
+            v = {"model": second, "relation": got[k][0] if k in got else None, "checked": today()}
+            l["second"] = v
+            for b in I[l["id"]].get("links", []):
+                if b["id"] == it["id"] and b.get("back"):
+                    b["second"] = v
+            self.c.touch(it["id"])
+            self.c.touch(l["id"])
+        self.stats["links_second_checked"] += len(todo)
+        self.stats["links_second_agreed"] += len(got)
+        print(f"link check: a second model family ({second}) found {len(got)} of {len(todo)} links on its own")
 
     # ── 7. match items to open questions ───────────────────────
     def match_questions(self, new_items):
@@ -1987,6 +2030,7 @@ class Engine:
             with self.spend("relink"):
                 self._stage("relink", self.relink)
                 self._stage("bridge", self.bridge)
+            self._stage("confirm", self.confirm_links)
             with self.spend("deepen"):
                 self._stage("deepen", self.deepen)
             self._stage("authority", self.authority)

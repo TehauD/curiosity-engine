@@ -22,7 +22,6 @@ def _ema(old, new, w=EMA):
 class Tuner:
     # name: (where the default lives, low, high)
     KNOBS = {
-        "link_min_similarity": (("linking", "min_similarity", 0.30), 0.25, 0.60),
         "question_match": (("linking", "question_match", 0.35), 0.25, 0.60),
         "triage_margin": (("budget", "triage_margin", 1.0), 0.5, 2.5),
         "shortlist_mult": (("budget", "shortlist_mult", 3.0), 2.0, 4.0),
@@ -36,6 +35,12 @@ class Tuner:
         self.s.setdefault("history", [])
         self.s.setdefault("triage_pairs", [])
         self.enabled = (cfg.get("autotune") or {}).get("enabled", True)
+        # Retired: the linking similarity bar used to rise whenever few checked pairs became links. The linking prompt
+        # rejects most close pairs by design, so the rate stayed low, the bar climbed from 0.30 to 0.58, and most
+        # discoveries stopped having any neighbour close enough to be checked. The bar is now fixed in the config.
+        if self.s["values"].pop("link_min_similarity", None) is not None:
+            self.s["history"] = (self.s["history"] + [{"at": iso(), "knob": "link_min_similarity", "to": None,
+                                                       "why": "retired: a low link rate is the prompt being strict, not the bar too low"}])[-60:]
         # Read the configured starting points now: apply() writes tuned values into the same config.
         self._defaults = {}
         for name, ((sec, key, dflt), _, _) in self.KNOBS.items():
@@ -51,7 +56,6 @@ class Tuner:
 
     def apply(self, cfg):
         """Write the current values into this run's config."""
-        cfg["linking"]["min_similarity"] = self.value("link_min_similarity")
         cfg["linking"]["question_match"] = self.value("question_match")
         cfg["budget"]["triage_margin"] = self.value("triage_margin")
         cfg["budget"]["shortlist_mult"] = self.value("shortlist_mult")
@@ -74,17 +78,6 @@ class Tuner:
         if not self.enabled:
             return changes
         r = self.s.setdefault("rates", {})
-
-        # Linking: aim for about a third of checked pairs becoming links. Far fewer means the model is shown pairs that
-        # were never going to connect (wasted calls); far more means close pairs are being missed.
-        pairs, links = run.get("link_pairs") or 0, run.get("links") or 0
-        if pairs >= 6:
-            r["link_accept"] = _ema(r.get("link_accept"), links / pairs)
-            a, v = r["link_accept"], self.value("link_min_similarity")
-            if a < 0.15:
-                self._set("link_min_similarity", v + 0.02, f"only {a:.0%} of checked pairs became links", changes)
-            elif a > 0.5:
-                self._set("link_min_similarity", v - 0.02, f"{a:.0%} of checked pairs became links; look a little wider", changes)
 
         # Evidence: similarity proposes, the model decides. If it rejects most proposals, propose fewer.
         yes, no = run.get("evidence_judged_yes") or 0, run.get("evidence_judged_no") or 0
@@ -141,7 +134,7 @@ class Planner:
         # activity: (prior value per call, prior calls per unit, unit floor, unit ceiling)
         "read": (0.30, 2.5, 2, None),   # units: new papers read (ceiling: the mode's max_new_items_per_run)
         "deepen": (0.25, 1.3, 0, 6),    # units: older notes re-read
-        "relink": (0.20, 0.5, 0, 10),   # units: older discoveries re-checked for links
+        "relink": (0.20, 0.5, 0, 30),   # units: older discoveries re-checked for links (about a third of a call each)
         "judge": (0.30, 0.1, 12, 48),   # units: question/discovery pairs judged
     }
 

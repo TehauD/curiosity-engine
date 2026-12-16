@@ -382,6 +382,64 @@ def test_second_opinion_comes_from_another_family():
     assert n.second_opinion("nvidia/a") is None and "second" not in n.models
 
 
+def test_second_family_checks_links_blind_and_both_ends_record_it():
+    items = {"a": {"id": "a", "title": "A", "summary": "s", "added": "1", "links": [{"id": "b", "relation": "extends", "note": "n"}]},
+             "b": {"id": "b", "title": "B", "summary": "s", "added": "2", "links": [{"id": "a", "relation": "extends", "note": "n", "back": True},
+                                                                                   {"id": "c", "relation": "analogy", "note": "m"}]},
+             "c": {"id": "c", "title": "C", "summary": "s", "added": "3", "links": [{"id": "b", "relation": "analogy", "note": "m", "back": True}]}}
+    calls = []
+
+    class FakeNIM:
+        models = {"understand": "nvidia/x", "second": "moonshotai/y"}
+
+        def chat(self, role, task, system, user, **kw):
+            calls.append((role, task, user.count("NEW:")))
+            return {"links": [{"p": 0, "relation": "supports", "note": "x"}, {"p": 9, "relation": "extends"}]}
+
+    touched = set()
+    e = SimpleNamespace(nim=FakeNIM(), c=SimpleNamespace(items=items, touch=touched.add), stats=defaultdict(int), cfg={},
+                        reserve_ok=lambda n: True, _parse_links=Engine._parse_links)
+    Engine.confirm_links(e)
+    assert calls == [("second", "link", 2)]                      # one call for both unchecked links, each shown as its own pair
+    assert items["a"]["links"][0]["second"]["relation"] == "supports" and items["b"]["links"][0]["second"]["relation"] == "supports"
+    assert items["b"]["links"][1]["second"]["relation"] is None and items["c"]["links"][0]["second"]["relation"] is None
+    assert e.stats["links_second_agreed"] == 1 and touched == {"a", "b", "c"}
+    Engine.confirm_links(e)
+    assert len(calls) == 1                                       # a checked link is not asked again
+
+
+def test_linking_bar_is_fixed_and_starved_discoveries_go_round_again():
+    from engine.autotune import Tuner
+    state = {"tuning": {"values": {"link_min_similarity": 0.58}, "history": []}}
+    cfg = {"linking": {"min_similarity": 0.3, "question_match": 0.35}, "budget": {}}
+    t = Tuner(cfg, state)
+    t.apply(cfg)
+    assert cfg["linking"]["min_similarity"] == 0.3 and "link_min_similarity" not in state["tuning"]["values"]
+    t.update({"link_pairs": 40, "links": 1}, [], [])            # a low link rate no longer raises the bar
+    assert cfg["linking"]["min_similarity"] == 0.3 and "link_min_similarity" not in state["tuning"]["values"]
+    items = {"old": {"id": "old", "vec": "v", "embed_model": "m", "added": "1", "linked": "2026-12-01"},
+             "kept": {"id": "kept", "vec": "v", "embed_model": "m", "added": "2", "linked": "2026-12-01", "links": [{"id": "x"}]},
+             "new": {"id": "new", "vec": "v", "embed_model": "m", "added": "3", "linked": "2026-12-20"}}
+    e = SimpleNamespace(c=SimpleNamespace(items=items, state={"relink_since": "2026-12-16"}), nim=SimpleNamespace(models={"embed": "m"}))
+    assert [it["id"] for it in Engine.relink_queue(e)] == ["old"]
+    assert Engine._parse_links({"links": [{"p": "1", "relation": "Extends", "note": "n"}, {"p": 1, "relation": "applies"},
+                                          {"p": 5, "relation": "extends"}, {"p": 0, "relation": "context"}]}, 2) == {1: ("extends", "n")}
+
+
+def test_site_shows_the_second_familys_verdict_and_link_yield():
+    sys.path.insert(0, os.path.join(ROOT, "web"))
+    import build
+    l = {"relation": "extends"}
+    assert build.Site.second_line(l) == ""
+    assert "same link" in build.Site.second_line({**l, "second": {"relation": "extends"}})
+    assert "“supports”" in build.Site.second_line({**l, "second": {"relation": "supports"}})
+    assert "did not find" in build.Site.second_line({**l, "second": {"relation": None}})
+    items = {"a": {"links": [{"id": "b", "relation": "extends", "second": {"relation": "extends"}}]}, "b": {"links": []}}
+    site = SimpleNamespace(state={"link_log": [[0.35, ""]] * 18 + [[0.62, "extends"], [0.65, ""]]}, items=items)
+    h = build.Site.link_evidence(site)
+    assert "0.3–0.4" in h and "0.6–0.7" in h and "50%" in h and "Of 1 links" in h
+
+
 def test_second_judge_keeps_both_verdicts_and_adds_what_the_first_missed():
     items = {i: {"title": i, "summary": "s", "findings": []} for i in ("a", "b", "c")}
     calls = []
