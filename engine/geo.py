@@ -192,12 +192,13 @@ def is_country(name):
 
 
 def country_named(text):
-    """The ISO code of a country named in a place's name ("Lake Turkana, Kenya" → KE), last part first, or None."""
+    """The ISO code of a country named in a place's name ("Lake Turkana, Kenya" → KE), last part first, or None.
+    A part that names two countries ("Iraq/Turkey", "Iraq and Turkey") gives the first."""
     world()
-    parts = [_norm(p) for p in re.split(r"[,;()]", str(text)) if p.strip()]
-    for p in reversed(parts):
-        if p in _W["names"]:
-            return _W["names"][p]
+    for part in reversed([p for p in re.split(r"[,;()]", str(text)) if p.strip()]):
+        for p in [part, *re.split(r"\s*(?:/|&|\band\b)\s*", part)]:
+            if _norm(p) in _W["names"]:
+                return _W["names"][_norm(p)]
     return None
 
 

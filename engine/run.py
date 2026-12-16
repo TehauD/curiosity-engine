@@ -1790,7 +1790,8 @@ class Engine:
         for it in sorted(self.c.items.values(), key=lambda it: it["added"], reverse=True):
             for p in it.get("places") or []:
                 guess.setdefault(p["name"], (p.get("lat"), p.get("lon")))
-        todo = [n for n in guess if n not in P_ or (P_[n].get("precision") != "place" and P_[n].get("checked", "") < stale)]
+        todo = [n for n in guess if n not in P_ or (P_[n].get("precision") != "place" and P_[n].get("checked", "") < stale)
+                or ("lat" not in P_[n] and geo.country_named(n))]  # unplaced, but a country can now be read from its name
         todo = todo[: int(cfg.get("lookups_per_run", 60))]
         found = 0
         if todo:

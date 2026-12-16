@@ -660,6 +660,8 @@ def test_places_are_checked_against_the_country_their_name_gives():
 
     assert geo.country_named("Lake Turkana, Kenya") == "KE" and geo.country_named("Côte d'Ivoire") == "CI"
     assert geo.country_named("North Atlantic Ocean") is None and geo.is_country("the Netherlands")
+    assert geo.country_named("Mesopotamia, Iraq/Turkey") == "IQ" and geo.country_named("Iraq and Turkey") == "IQ"
+    assert geo.country_named("Trinidad and Tobago") == "TT" and geo.country_named("Bosnia and Herzegovina") == "BA"
     assert geo.country_at(*geo.project(36.1, 3.6)) == "KE" and geo.country_at(*geo.project(-30, 40)) is None
     assert geo.clean_places(["Earth", {"name": "Lake Turkana, Kenya", "lat": 3.6, "lon": 36.1}, "global", "lake turkana, kenya", {"name": "Sahara", "lat": "x"}]) == \
         [{"name": "Lake Turkana, Kenya", "lat": 3.6, "lon": 36.1}, {"name": "Sahara"}]

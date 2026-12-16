@@ -768,7 +768,7 @@
       } else if (state.form === "field") {
         const g = new THREE.GridHelper(LP.W * 2.2, 22, T.ink3, T.ink3); g.position.y = -LP.H / 2 - 6;
         g.material.transparent = true; g.material.opacity = dark() ? 0.08 : 0.12; g.material.depthWrite = false; guides.add(g);
-        timeTicks(LP.H, 0, { x: -LP.W * 1.12, z: -LP.W * 1.12 });
+        timeTicks(LP.H, 0, { x: -LP.W * 1.12, z: -LP.W * 1.12 }, 1);
       } else if (state.form === "earth") {
         if (!EARTH) {
           earthAsk = earthAsk || fetch("/earth.json").then(r => r.json()).then(j => { EARTH = j; if (state.form === "earth") showGuides(); }).catch(() => (earthAsk = null));
@@ -780,7 +780,7 @@
         guides.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: T.ink3, transparent: true, opacity: dark() ? 0.42 : 0.5, depthWrite: false })));
         const edge = []; for (let i = 0; i + 1 < EARTH.sea.length; i += 2) edge.push(new THREE.Vector3(X(EARTH.sea[i]), y, Z(EARTH.sea[i + 1])));
         guides.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(edge), new THREE.LineBasicMaterial({ color: T.ink3, transparent: true, opacity: dark() ? 0.22 : 0.3, depthWrite: false })));
-        timeTicks(LP.H, 0, { x: -LP.W * 1.06, z: -LP.MH / 2 * LP.k });
+        timeTicks(LP.H, 0, { x: -LP.W * 1.01, z: 0 }, 2.2);   // rising from the western edge of the oval
       }
     }
     const yAt = r => -LP.H / 2 + Math.max(0, Math.min(1, r / nRank)) * LP.H;
@@ -941,12 +941,21 @@
       if (!nowDisc) return;
       nowDisc.material.color.set(T.accent); nowDisc.material.opacity = dark() ? 0.07 : 0.06; nowEdge.material.color.set(T.accent); nowLab.color = T.accent;
     }
-    function timeTicks(H, off, at = { x: 0, z: 0 }) {
+    // Dates up the height of the scene. With `axis`, they hang off a thin upright line with a tick at each, for forms
+    // where they would otherwise float in open space (the field and the Earth).
+    function timeTicks(H, off, at = { x: 0, z: 0 }, axis = 0) {
+      const mat = () => new THREE.LineBasicMaterial({ color: T.ink3, transparent: true, opacity: dark() ? 0.3 : 0.4, depthWrite: false });
+      if (axis) guides.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(at.x, -H / 2, at.z), new THREE.Vector3(at.x, H / 2, at.z)]), mat()));
       for (const q of [0, 0.25, 0.5, 0.75, 1]) {
         const n = items[Math.round(q * nRank)]; if (!n) continue;
-        const s = new SpriteText(nice(n.d), 3.6, T.ink3);
+        const y = -H / 2 + q * H, s = new SpriteText(nice(n.d), 3.6 * (axis || 1), T.ink3);
         s.fontFace = "ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, monospace"; s.material.depthWrite = false; s.material.opacity = 0.8;
-        s.position.set(at.x + off, -H / 2 + q * H, at.z); guides.add(pickTag(s, { k: "day", i: DAYS.indexOf(dayOf(n.rank)) }));
+        if (axis) {
+          const t = 3 * axis;
+          guides.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(at.x - t, y, at.z), new THREE.Vector3(at.x, y, at.z)]), mat()));
+          s.position.set(at.x - t * 1.5 - s.scale.x / 2, y, at.z);
+        } else s.position.set(at.x + off, y, at.z);
+        guides.add(pickTag(s, { k: "day", i: DAYS.indexOf(dayOf(n.rank)) }));
       }
     }
 

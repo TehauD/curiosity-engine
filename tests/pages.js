@@ -109,10 +109,10 @@ for (const dir of ["d", "people", "topics"]) {
 
     // Everything drawn on the map can be chosen: a hub, a day's label, a domain's label and the "now" disc each open
     // their card when clicked where they are drawn; the key, the counts and Sample open theirs too.
-    const pick = async (k, i) => {
+    const pick = async (k, i, quiet) => {
       await p.goto(base + "/"); await p.waitForFunction(() => window.CEmap && CEmap.at, null, { timeout: 20000 }); await p.waitForTimeout(1500);
       const at = await p.evaluate(([k, i]) => CEmap.at(k, i), [k, i]);
-      if (!at) return fail(`map: no ${k} drawn on screen to click`);
+      if (!at) return quiet ? null : fail(`map: no ${k} drawn on screen to click`);
       // Something drawn under a panel cannot be clicked there; the panels' own lists reach it instead.
       if (!(await p.evaluate(([x, y]) => document.elementFromPoint(x, y)?.tagName === "CANVAS", at))) return null;
       await p.mouse.click(at[0], at[1]); await p.waitForTimeout(500);
@@ -120,7 +120,10 @@ for (const dir of ["d", "people", "topics"]) {
     };
     let clicked = 0;
     for (const [k, i, want] of [["hub", 0, "hub:"], ["day", 0, "day:"], ["topic", 0, "topic:"], ["now", undefined, "day:"]]) {
-      const r = await pick(k, i);
+      let r = await pick(k, i);
+      // A discovery drawn in front of a domain's label rightly takes the click; each run's new data moves them, so try
+      // the other domains' labels before calling it a failure.
+      for (let j = 1; k === "topic" && j < 11 && !(r && String(r[0]).startsWith(want)); j++) { const r2 = await pick(k, j, true); if (r2) r = r2; }
       if (r) clicked++;
       if (r && !(String(r[0]).startsWith(want) && r[1])) fail(`map: clicking a ${k} selected ${r[0]} (card shown: ${r[1]})`);
     }
