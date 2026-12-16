@@ -1134,3 +1134,73 @@ ul.circles li.circle.on { background: var(--accent-soft); box-shadow: inset 3px 
 
 /* Tiles inside a reading column: fewer, roomier columns rather than many cramped ones. */
 .wrap .tiles { grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr)); }
+
+/* ── World ───────────────────────────────────────────────────── */
+.wrap.wide-map { max-width: min(1240px, 100%); }
+.world { --land: #dde2e9; --sea: #f9fafb; --grat: #e9ecf0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 21rem); gap: 1rem; align-items: start; margin: .8rem 0 1.6rem; }
+:root[data-theme="dark"] .world { --land: #253046; --sea: #0b101b; --grat: #161d2b; }
+@media (max-width: 900px) { .world { grid-template-columns: minmax(0, 1fr); } }
+.wfig { position: relative; margin: 0; }
+.wmap { display: block; width: 100%; height: auto; }
+/* phones: a wider map to pan sideways, so dots stay big enough to tap */
+@media (max-width: 600px) { .wscroll { overflow-x: auto; overscroll-behavior-x: contain; } .wscroll .wmap { width: 820px; max-width: none; } }
+.wmap .sea { fill: var(--sea); stroke: var(--line); stroke-width: .6; }
+.wmap .grat { fill: none; stroke: var(--grat); stroke-width: .5; }
+.wmap .lands path { fill: var(--land); stroke: var(--surface); stroke-width: .45; stroke-linejoin: round; }
+.wmap .tiny { stroke: var(--surface); stroke-width: .8; fill: var(--land); }
+/* where it was done: one hue, light to dark (dark mode: dim to bright) */
+.world[data-layer="done"] .wmap .c1 { fill: color-mix(in oklab, var(--accent) 26%, var(--land)); }
+.world[data-layer="done"] .wmap .c2 { fill: color-mix(in oklab, var(--accent) 45%, var(--land)); }
+.world[data-layer="done"] .wmap .c3 { fill: color-mix(in oklab, var(--accent) 63%, var(--land)); }
+.world[data-layer="done"] .wmap .c4 { fill: color-mix(in oklab, var(--accent) 81%, var(--land)); }
+.world[data-layer="done"] .wmap .c5 { fill: var(--accent); }
+/* where it was about: a faint tint under the places, so the dots carry the colour */
+.world[data-layer="studied"] .wmap .lands .s, .world[data-layer="studied"] .wmap .tiny.s { fill: color-mix(in oklab, var(--ink-3) 22%, var(--land)); }
+.world[data-layer="studied"] .wmap .tiny:not(.s) { display: none; }
+.wmap [data-a2][tabindex] { cursor: pointer; }
+.wmap [data-a2][tabindex]:hover, .wmap [data-a2].sel { stroke: var(--ink); stroke-width: .9; }
+.wmap .idots circle { fill: var(--ink-2); fill-opacity: .82; stroke: var(--surface); stroke-width: .9; cursor: pointer; }
+.wmap .pdots circle { fill: var(--c); stroke: var(--surface); stroke-width: 1; cursor: pointer; }
+.wmap .pdots circle.country { fill: var(--surface); stroke: var(--c); stroke-width: 1.8; }
+.wmap .idots circle:hover, .wmap .pdots circle:hover, .wmap circle.sel { stroke: var(--ink); stroke-width: 1.6; }
+.wmap [tabindex]:focus { outline: none; }
+.wmap [tabindex]:focus-visible { stroke: var(--accent); stroke-width: 2; }
+.world[data-layer="done"] .pdots, .world[data-layer="studied"] .idots { display: none; }
+.world[data-layer="done"] [data-layer="studied"], .world[data-layer="studied"] [data-layer="done"] { display: none; }
+.wtip { position: absolute; z-index: 3; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--line-2); border-radius: 8px;
+  padding: .3rem .55rem; font-size: .8rem; box-shadow: 0 4px 16px rgba(0, 0, 0, .12); white-space: nowrap; }
+.wlegend { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1rem; font-size: .8rem; color: var(--ink-2); margin: .6rem 0 0; }
+.wlegend span { display: inline-flex; align-items: center; gap: .35rem; }
+.wlegend .sw { width: 1.1rem; height: .75rem; border-radius: 3px; border: 1px solid var(--line); }
+.wlegend .sw.c1 { background: color-mix(in oklab, var(--accent) 26%, var(--land)); }
+.wlegend .sw.c2 { background: color-mix(in oklab, var(--accent) 45%, var(--land)); }
+.wlegend .sw.c3 { background: color-mix(in oklab, var(--accent) 63%, var(--land)); }
+.wlegend .sw.c4 { background: color-mix(in oklab, var(--accent) 81%, var(--land)); }
+.wlegend .sw.c5 { background: var(--accent); }
+.wlegend .idot, .wlegend .pdot { width: .6rem; height: .6rem; border-radius: 50%; background: var(--ink-2); }
+.wlegend .pdot { background: var(--ink-3); }
+.wlegend .pdot.ring { background: var(--surface); border: 2px solid var(--ink-3); }
+.wtools { display: flex; flex-direction: column; gap: .6rem; margin: 1.2rem 0 0; }
+.wseg { display: inline-flex; align-self: flex-start; border: 1px solid var(--line-2); border-radius: 999px; padding: 3px; background: var(--surface); }
+.wseg label { position: relative; padding: .3rem .85rem; border-radius: 999px; font-size: .86rem; font-weight: 550; color: var(--ink-2); cursor: pointer; }
+.wseg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.wseg label:has(input:checked) { background: var(--accent); color: var(--on-accent); }
+.wseg label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wfilter .chip { background: var(--surface); cursor: pointer; }
+.wfilter .chip[data-k=""]::before { display: none; }
+.wfilter .chip.on { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+.wpanel { position: sticky; top: 4.5rem; max-height: calc(100vh - 6rem); overflow: auto; }
+.wpanel h2 { font-size: 1.25rem; margin: .1rem 0 .3rem; }
+.wpanel h3 { font-size: .95rem; margin: 1rem 0 .3rem; }
+.wpanel ul { list-style: none; padding: 0; margin: .3rem 0; }
+.wpanel ul.small li { margin: .2rem 0; }
+.wpanel .linkish { text-align: left; }
+.wpanel .wlist li { display: flex; gap: .45rem; align-items: baseline; font-size: .86rem; line-height: 1.35; margin: .3rem 0; }
+@media (max-width: 900px) { .wpanel { position: static; max-height: none; } }
+@media (max-width: 600px) { .wfilter { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .3rem; scrollbar-width: thin; } .wfilter .chip { flex: none; } }
+.winsights { margin: .4rem 0 0; padding-left: 1.1rem; max-width: var(--measure); color: var(--ink-2); }
+.winsights li { margin: .25rem 0; }
+.wtable { margin: .8rem 0; }
+.wtable summary { cursor: pointer; font-weight: 600; }
+.wnote { margin: .5rem 0 0; }
+@media (forced-colors: active) { .wmap .lands path { stroke: CanvasText; } .wmap circle { forced-color-adjust: none; } }

@@ -9,7 +9,7 @@ const PORT = 8800 + Math.floor(Math.random() * 100);
 const base = `http://127.0.0.1:${PORT}`;
 const fails = [];
 const fail = m => { fails.push(m); console.log("FAIL", m); };
-const PAGES = ["/", "/api/", "/people/", "/people/network/", "/people/following/", "/today/", "/thesis/", "/ingenuity/", "/library/", "/questions/", "/uncharted/", "/horizon/",
+const PAGES = ["/", "/api/", "/people/", "/people/network/", "/people/following/", "/today/", "/thesis/", "/ingenuity/", "/library/", "/questions/", "/uncharted/", "/horizon/", "/world/",
   "/conversation/", "/analysis/", "/topics/", "/observatory/", "/simulate/", "/methods/"];
 // One of each kind of detail page too (a discovery, a researcher, a topic), picked from the build.
 const fs = require("fs");
@@ -167,6 +167,33 @@ for (const dir of ["d", "people", "topics"]) {
     await p.waitForFunction(() => !CEintro.on(), null, { timeout: 15000 }).catch(() => fail("map: the intro did not finish"));
     const fin = await p.evaluate(() => [CEtime.upto(), CEmap.items().length]);
     if (!(early < fin[1] && fin[0] === fin[1])) fail(`map: intro went ${early} → ${fin[0]} of ${fin[1]}`);
+
+    // The World page: both layers draw, a country opens what was done there, the domain filter narrows the dots,
+    // and a link to a place opens it.
+    await p.goto(base + "/world/");
+    await p.locator('.wseg label', { hasText: "Where it was done" }).click();
+    if ((await p.evaluate(() => document.querySelector(".world").dataset.layer)) !== "done") fail("world: the layer switch did nothing");
+    const shaded = await p.evaluate(() => document.querySelectorAll('.wmap .lands path[class^="c"]:not(.c0)').length);
+    if (shaded < 3) fail(`world: only ${shaded} countries shaded by where work was done`);
+    const a2 = await p.evaluate(() => document.querySelector('.wmap .lands path[tabindex]:not(.c0)')?.dataset.a2);
+    if (a2) {
+      await p.locator(`.wmap .lands path[data-a2="${a2}"]`).first().click({ force: true });
+      if (!(await p.locator(".wpanel h2").count())) fail(`world: clicking ${a2} opened nothing`);
+      if (!new URL(p.url()).searchParams.get("c")) fail("world: the selected country is not kept in the address");
+    } else fail("world: no country can be selected");
+    const place = await p.evaluate(() => Object.keys(JSON.parse(document.getElementById("wdata").textContent).places)[0]);
+    if (place) {
+      await p.goto(base + "/world/?place=" + encodeURIComponent(place));
+      if ((await p.evaluate(() => document.querySelector(".world").dataset.layer)) !== "studied" || !(await p.locator(".wpanel h2").count())) fail("world: ?place= did not open the place");
+      const before = await p.evaluate(() => [...document.querySelectorAll(".pdots circle")].filter(c => c.style.display !== "none").length);
+      const k = await p.evaluate(() => document.querySelectorAll(".wfilter [data-k]")[1]?.dataset.k);
+      if (k) {
+        await p.click(`.wfilter [data-k="${k}"]`);
+        const after = await p.evaluate(() => [...document.querySelectorAll(".pdots circle")].filter(c => c.style.display !== "none").length);
+        if (after > before) fail(`world: filtering to one domain showed more places (${before} → ${after})`);
+        if ((await p.getAttribute(`.wfilter [data-k="${k}"]`, "aria-pressed")) !== "true") fail("world: a domain chip does not say it is pressed");
+      }
+    }  // (none until the engine has named some: the site's own data may not have them yet)
 
     // The Ingenuity page's timeline and filter.
     await p.goto(base + "/ingenuity/");

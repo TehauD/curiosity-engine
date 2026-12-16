@@ -15,7 +15,7 @@ const base = `http://127.0.0.1:${PORT}`;
 const first = dir => fs.readdirSync(path.join(site, dir)).filter(f => fs.statSync(path.join(site, dir, f)).isDirectory() && fs.existsSync(path.join(site, dir, f, "index.html")))
   .filter(f => !["network", "following"].includes(f)).sort()[0];
 const PAGES = ["/", "/today/", "/thesis/", "/ingenuity/", "/library/", "/people/", "/people/network/", "/people/following/", "/questions/",
-  "/uncharted/", "/horizon/", "/conversation/", "/analysis/", "/topics/", "/observatory/", "/simulate/", "/methods/", "/api/", "/legal/", "/settings/",
+  "/uncharted/", "/horizon/", "/world/", "/conversation/", "/analysis/", "/topics/", "/observatory/", "/simulate/", "/methods/", "/api/", "/legal/", "/settings/",
   `/people/${first("people")}/`, `/d/${first("d")}/`].filter(u => fs.existsSync(path.join(site, u, "index.html")));
 const LH = ["/", "/today/", "/library/", `/d/${first("d")}/`];
 const FLOOR = { accessibility: 0.95, "best-practices": 0.9, seo: 0.9 };

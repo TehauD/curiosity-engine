@@ -245,26 +245,29 @@ def test_rising_ideas_are_counted_within_their_own_field(monkeypatch):
                           c=SimpleNamespace(trends={"terms": {"spatial coherence": dict(old), "quiet": {"term": "quiet", "m": {"rising": False}}}},
                                             items=items, leaps={}))
     eng.field_of = lambda it: Engine.field_of(eng, it)
-    Engine.rising(eng)                       # a light run only re-counts what the Horizon page shows from before fields
-    assert calls == [("spatial coherence", "19")]
+    Engine.rising(eng)                       # a light run only re-counts what was counted the older way, rising ones first
+    assert calls == [("spatial coherence", "19"), ("quiet", None)]
     T = eng.c.trends["terms"]
     assert T["spatial coherence"]["field"] in earth and T["spatial coherence"]["field_id"] == "19"
     eng.mode = "full"
     Engine.rising(eng)                       # a full run adds new ideas, each within its discovery's field
-    assert calls[1:] == [("regional asynchrony", "19")]
+    assert calls[2:] == [("regional asynchrony", "19")]
     assert Engine.field_of(eng, items["b"])["name"] in earth   # no field of its own: its domain's commonest field
-    assert "field" not in T["quiet"]
+    both = {"authority": {"field": "Psychology", "topic_fields": [{"name": "Psychology", "id": "32"}, {"name": "Neuroscience", "id": "28"}]}}
+    monkeypatch.setattr(FC, "fields", lambda: {"Psychology": "32", "Neuroscience": "28"})
+    assert Engine.field_of(eng, both) == {"name": "Psychology / Neuroscience", "id": "32|28", "names": ["Psychology", "Neuroscience"]}
     seen = []
     monkeypatch.setattr(FC, "http_get", lambda url, params=None, timeout=None: seen.append(params) or SimpleNamespace(json=lambda: {"meta": {"count": 3}}))
     FC.count_window("spatial coherence", "2026-01-01", "2026-03-01", "19")
     assert seen[0]["filter"].endswith(",primary_topic.field.id:19") and FC.total_window("2026-01-01", "2026-03-01", "19") == 3
     sys.path.insert(0, os.path.join(ROOT, "web"))
     import build                              # the Horizon list names only discoveries from the same field as the idea
-    site = SimpleNamespace(trends={"terms": {"spatial coherence": {**old, "field": "Earth and Planetary Sciences", "item": "a"}}}, items={
+    site = SimpleNamespace(trends={"terms": {"spatial coherence": {**old, "field": "Earth and Planetary Sciences", "fields": ["Earth and Planetary Sciences", "Environmental Science"], "item": "a"}}}, items={
         "a": items["a"], "o": {"id": "o", "title": "Spatial coherence of a laser beam", "authority": {"field": "Physics and Astronomy"}},
-        "c": {"id": "c", "title": "Spatial coherence of Holocene droughts", "authority": {"field": "Earth and Planetary Sciences"}}}, A={})
+        "c": {"id": "c", "title": "Spatial coherence of Holocene droughts", "authority": {"field": "Earth and Planetary Sciences"}},
+        "e": {"id": "e", "title": "Spatial coherence of rainfall", "authority": {"field": "Physics and Astronomy", "topic_fields": [{"name": "Environmental Science", "id": "23"}]}}}, A={})
     site.by_date = list(site.items.values())
-    assert build.Site.rising(site)[0]["ids"] == ["a", "c"]
+    assert build.Site.rising(site)[0]["ids"] == ["a", "c", "e"]
 
 
 def test_arxiv_archives_without_a_subject_are_feeds():
@@ -423,6 +426,12 @@ def test_mock_run_and_full_build(tmp_path):
     assert sum(1 for it in items if it.get("claim_check")) >= 20, "the claim check backfill did not run"
     topics = (site / "topics" / "index.html").read_text()
     assert 'id="tgdata"' in topics and 'class="mat ' in topics
+    geo_d = json.loads((data / "geo.json").read_text())
+    assert any("lat" in r for r in geo_d["places"].values()), "no place named by the reading model was placed"
+    world = (site / "world" / "index.html").read_text()
+    assert 'id="wdata"' in world and 'class="wmap"' in world and world.count("<path") > 150
+    wd = json.loads(re.search(r'id="wdata">(.*?)</script>', world, re.S).group(1))
+    assert wd["places"] and wd["done"], "the World page has no places or no countries"
     st = json.loads((data / "state.json").read_text())
     assert st.get("bridges_asked"), "the bridge step asked about no cross-topic pairs"
     assert (site / "topics" / "sound" / "ancient" / "index.html").exists()
@@ -644,3 +653,44 @@ def test_thesis_statement_never_ends_mid_word():
     assert len(out) <= 300 and out.endswith(".")
     assert whole_sentences("Short and whole.", 300) == "Short and whole."
     assert whole_sentences("word " * 100, 60).endswith("…")
+
+
+def test_places_are_checked_against_the_country_their_name_gives():
+    from engine import geo
+
+    assert geo.country_named("Lake Turkana, Kenya") == "KE" and geo.country_named("Côte d'Ivoire") == "CI"
+    assert geo.country_named("North Atlantic Ocean") is None and geo.is_country("the Netherlands")
+    assert geo.country_at(*geo.project(36.1, 3.6)) == "KE" and geo.country_at(*geo.project(-30, 40)) is None
+    assert geo.clean_places(["Earth", {"name": "Lake Turkana, Kenya", "lat": 3.6, "lon": 36.1}, "global", "lake turkana, kenya", {"name": "Sahara", "lat": "x"}]) == \
+        [{"name": "Lake Turkana, Kenya", "lat": 3.6, "lon": 36.1}, {"name": "Sahara"}]
+    # Wikipedia, stubbed: "Paris" alone is the one in France, so "Paris, Texas, USA" must not land there.
+    pages = {"Lake Turkana": (3.5833, 36.1167), "Paris": (48.8567, 2.3522), "Paris, Texas": (33.6609, -95.5555)}
+    class R:
+        def __init__(self, d):
+            self.d = d
+        def json(self):
+            return self.d
+    def http_get(url, params=None, timeout=None):
+        def page(t):
+            if t not in pages:
+                return {"title": t, "missing": True}
+            lat, lon = pages[t]
+            return {"title": t, "coordinates": [{"lat": lat, "lon": lon, "primary": True, "globe": "earth"}]}
+        if "titles" in params:
+            ts = params["titles"].split("|")
+            norm = [{"from": t, "to": t.split(",")[0]} for t in ts if t == "Lake Turkana, Kenya"]
+            return R({"query": {"normalized": norm, "pages": [page(t.split(",")[0] if t == "Lake Turkana, Kenya" else t) for t in ts]}})
+        q = params["gsrsearch"]
+        hit = "Paris, Texas" if q.startswith("Paris, Texas") else None
+        return R({"query": {"pages": [page(hit)]}} if hit else {})
+    got = geo.locate(["Lake Turkana, Kenya", "Paris, Texas, USA", "Kenya", "Nowhere Ridge, Peru"], http_get, "2026-12-16", pause=0)
+    assert got["Lake Turkana, Kenya"]["precision"] == "place" and got["Lake Turkana, Kenya"]["a2"] == "KE"
+    assert got["Paris, Texas, USA"]["title"] == "Paris, Texas" and got["Paris, Texas, USA"]["a2"] == "US"
+    assert got["Kenya"]["precision"] == "country" and got["Nowhere Ridge, Peru"]["precision"] == "country"
+    # the model's own guess is kept only inside the country it names
+    assert geo.from_guess("Nowhere Ridge, Peru", -13.5, -71.9)["precision"] == "approximate"
+    assert geo.from_guess("Nowhere Ridge, Peru", 40.0, -3.7) is None
+    # a lookup that fails leaves the names out, so they are tried again next run
+    def down(url, params=None, timeout=None):
+        raise OSError("offline")
+    assert set(geo.locate(["Lake Turkana, Kenya", "Kenya"], down, "2026-12-16", pause=0)) == {"Kenya"}

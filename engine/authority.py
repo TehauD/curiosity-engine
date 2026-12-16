@@ -14,7 +14,7 @@ from .util import http_get, iso, today
 
 API = "https://api.openalex.org/works"
 FIELDS = ("id,doi,ids,title,type,publication_year,cited_by_count,fwci,citation_normalized_percentile,is_retracted,"
-          "open_access,primary_location,locations,authorships,primary_topic,counts_by_year,referenced_works_count")
+          "open_access,primary_location,locations,authorships,primary_topic,topics,counts_by_year,referenced_works_count")
 PUBLISHED_VENUES = {"journal", "conference", "book series", "ebook platform"}
 REFRESH_DAYS = 21          # re-check citations this often
 RETRY_MISSING_DAYS = 3     # new preprints take a few days to appear in OpenAlex
@@ -23,6 +23,28 @@ BATCH = 40
 
 _DOI = re.compile(r"\b(10\.\d{4,9}/[^\s\"<>?#]+)", re.I)
 
+
+
+def topic_fields(w):
+    """The OpenAlex fields of all of a work's topics (up to three), main topic first: [{"name", "id"}]."""
+    out = []
+    for t in [w.get("primary_topic") or {}] + list(w.get("topics") or []):
+        f = t.get("field") or {}
+        fid = str(f.get("id") or "").rsplit("/", 1)[-1]
+        if fid and f.get("display_name") and all(x["id"] != fid for x in out):
+            out.append({"name": f["display_name"], "id": fid})
+    return out
+
+
+def fetch_topic_fields(work_ids):
+    """Topic fields for OpenAlex works recorded before they were kept, 50 per request: {work id: [{"name", "id"}]}."""
+    ids = sorted({str(w).rsplit("/", 1)[-1] for w in work_ids if w})
+    out = {}
+    for k in range(0, len(ids), 50):
+        r = http_get(API, params={"filter": "openalex:" + "|".join(ids[k : k + 50]), "select": "id,primary_topic,topics", "per_page": 50}, timeout=30)
+        for w in r.json().get("results") or []:
+            out[str(w.get("id")).rsplit("/", 1)[-1]] = topic_fields(w)
+    return out
 
 def identifiers(it):
     """DOIs to look up for an item, most specific first."""
@@ -129,6 +151,7 @@ def summarise(w, matched_by):
         "authors": authors,
         "countries": countries[:12],
         "field": (topic.get("field") or {}).get("display_name"),
+        "topic_fields": topic_fields(w),
         "subfield": (topic.get("subfield") or {}).get("display_name"),
         "topic": topic.get("display_name"),
         "citations_by_year": [list(y) for y in years][-6:],

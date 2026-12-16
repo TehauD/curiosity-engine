@@ -55,10 +55,14 @@ Return JSON:
  "concepts": ["3-7 short reusable concept names, 1-3 words, lowercase, e.g. 'phase transitions'"],
  "techniques": ["0-4 methods or tools named, lowercase, e.g. 'diffusion model', 'finite element'"],
  "fields": ["1-3 academic fields it belongs to, e.g. 'acoustics', 'glaciology'"],
+ "places": [{{"name": "place, country", "lat": 0.0, "lon": 0.0}}],
  "eli5": "1-2 sentences a curious 12-year-old would understand",
  "questions": ["1-3 open questions this raises"],
  "kind": "paper | article | discussion | reference"
-}}"""
+}}
+"places": 0-4 specific places on Earth the work studied, sampled, excavated or is about (a site, lake, region, sea or
+country), not where the authors work; each named "place, country" (e.g. "Lake Turkana, Kenya"; a sea or ocean alone),
+with your rough latitude and longitude. [] when the work has no place on Earth: lab work, theory, computation, space."""
 
 LINK_SYS = VOICE + (
     " You find connections between research findings that would change how a reader understands one of them."
@@ -353,3 +357,17 @@ Return JSON:
 {{"question": "one question, answerable from published research, whose answer could count against this pillar",
   "why": "one sentence: what finding would weaken the pillar, and why it would",
   "queries": ["3 search queries of 3-6 words each, for scholarly search engines, aimed at contrary or limiting evidence"]}}"""
+
+
+PLACES_SYS = """You read short notes on research and say where on Earth each piece of work was carried out or what place it
+is about. Return only JSON."""
+
+PLACES_USER = """For each numbered note, list 0-4 specific places on Earth the work studied, sampled, excavated or is about
+(a site, lake, region, sea or country), not where the authors work. Name each "place, country" (e.g. "Lake Turkana,
+Kenya", "Göbekli Tepe, Turkey"; a sea or ocean alone) and give your rough latitude and longitude. Give [] when the work
+has no place on Earth (lab work, theory, computation, space) or the note does not say: do not guess a place from the
+authors' names or the topic alone.
+
+{notes}
+
+Return JSON: {{"places": {{"1": [{{"name": "Lake Turkana, Kenya", "lat": 3.6, "lon": 36.1}}], "2": [], ...}}}}"""

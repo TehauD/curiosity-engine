@@ -22,14 +22,14 @@ from datetime import datetime, timedelta
 import numpy as np
 import yaml
 
-from . import authority, claims, currency as CUR, forecast as FC, leaps as LP, owner, people, prompts as P, runlog, scholarly, thesis as TH
+from . import authority, claims, currency as CUR, forecast as FC, geo, leaps as LP, owner, people, prompts as P, runlog, scholarly, thesis as TH
 from .learn import Learner
 from .policy import Policy
 from .nim import NIM, BudgetExhausted, ContentRejected, MockNIM
 from .autotune import Planner, Tuner
 from .sources import arxiv_fulltext, fetch_page_text, gather
 from .store import DATA, Corpus
-from .util import clip, iso, now, read_json, slugify, today, vec_decode, vec_encode, write_json
+from .util import clip, http_get, iso, now, read_json, slugify, today, vec_decode, vec_encode, write_json
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RELATIONS = {"extends", "supports", "contradicts", "applies", "analogy"}  # "context" (same topic) is no longer stored
@@ -57,6 +57,9 @@ def salvage_links(text):
 def norm_concept(c):
     c = " ".join(str(c).lower().replace("_", " ").split())
     return c.strip(" .,'\"")[:40]
+
+
+RISING_SCOPE = 2   # how rising ideas are counted: 1, in the source paper's main field; 2, in the fields of all its topics
 
 
 class Engine:
@@ -721,6 +724,7 @@ class Engine:
             "concepts": terms("concepts", 7),
             "techniques": terms("techniques", 4),
             "fields": terms("fields", 3),
+            "places": geo.clean_places(res.get("places")),
             "eli5": clip(str(res.get("eli5") or "").strip(), 400),
             "questions": strs("questions", 3, 300),
             "kind": str(res.get("kind", "article")).split("|")[0].strip() or "article",
@@ -1641,25 +1645,31 @@ class Engine:
 
     # ── rising fields ──────────────────────────────────────────
     def field_of(self, it):
-        """The OpenAlex field a discovery belongs to (its main topic's field), else the commonest field among its domain's
-        discoveries. A phrase is counted only within it, so a word that means something else in another field (coherence
-        in optics and in climate records) is not counted as the same idea. {"name", "id"}, or None if unknown."""
+        """The OpenAlex fields a discovery belongs to (those of its topics, main one first), else the commonest field
+        among its domain's discoveries. A phrase is counted only within them, so a word that means something else in
+        another field (coherence in optics and in climate records) is not counted as the same idea, while a paper that
+        spans two fields (Psychology and Neuroscience) is counted in both. {"name", "id", "names"}, or None if unknown."""
         names = FC.fields()
-        name = ((it or {}).get("authority") or {}).get("field")
-        if name not in names and (it or {}).get("topic"):
+        a = (it or {}).get("authority") or {}
+        fs = [f for f in a.get("topic_fields") or [] if f.get("name") in names]
+        if not fs and a.get("field") in names:
+            fs = [{"name": a["field"], "id": names[a["field"]]}]
+        if not fs and (it or {}).get("topic"):
             c = Counter((x.get("authority") or {}).get("field") for x in self.c.items.values() if x.get("topic") == it["topic"])
-            name = next((n for n, _ in c.most_common() if n in names), None)
-        return {"name": name, "id": names[name]} if name in names else None
+            fs = [{"name": n, "id": names[n]} for n, _ in c.most_common() if n in names][:1]
+        if not fs:
+            return None
+        return {"name": " / ".join(f["name"] for f in fs), "id": "|".join(f["id"] for f in fs), "names": [f["name"] for f in fs]}
 
     def rising(self):
         """Yearly share of a field's papers (OpenAlex) for ideas from the corpus; no model calls. Full runs only, except
-        that counts made before they were kept to one field are redone in any run, since the Horizon page shows them."""
+        that counts made under an older way of choosing the field are redone in any run, since the Horizon page shows them."""
         cfg = self.cfg.get("rising") or {}
         if not cfg.get("enabled", True) or self.mock:
             return
         T = self.c.trends.setdefault("terms", {})
-        redo = [(c, self.c.items.get(t.get("item")) or {"topic": t.get("topic")}) for c, t in T.items()
-                if "field" not in t and (t.get("m") or {}).get("rising")]
+        redo = sorted(((c, self.c.items.get(t.get("item")) or {"topic": t.get("topic")}) for c, t in T.items() if t.get("scope") != RISING_SCOPE),
+                      key=lambda x: not (T[x[0]].get("m") or {}).get("rising"))[: int(cfg.get("redo_per_run", 80))]
         if self.mode != "full" and not redo:
             return
         stale = FC._d(iso(now() - timedelta(days=int(cfg.get("recheck_days", 60)))))
@@ -1668,7 +1678,7 @@ class Engine:
         for it in sorted(self.c.items.values(), key=lambda it: it["added"], reverse=True)[:120]:
             for c in it.get("concepts") or []:
                 c = c.strip().lower()
-                if 3 < len(c) <= 50 and len(c.split()) <= 4 and (c not in T or T[c].get("checked", "") < stale or "field" not in T[c]):
+                if 3 < len(c) <= 50 and len(c.split()) <= 4 and (c not in T or T[c].get("checked", "") < stale):
                     cands.append((-(it["topic"] in favour), c, it))
         for l in self.c.leaps.get("leaps") or []:
             for c, i in zip((l["a"], l["c"]), l["items"]):  # each term belongs to the discovery on its own side
@@ -1679,6 +1689,13 @@ class Engine:
             if c not in seen and len(todo) < len(redo) + (int(cfg.get("terms_per_run", 6)) if self.mode == "full" else 0):
                 seen.add(c)
                 todo.append((c, it))
+        # Papers recorded before all their topics' fields were kept get them now, 50 to a request.
+        need = {it["authority"]["openalex"]: it for _, it in todo if (it.get("authority") or {}).get("openalex") and "topic_fields" not in it["authority"]}
+        for wid, fs in (authority.fetch_topic_fields(list(need)) if need else {}).items():
+            for w, it in need.items():
+                if str(w).rsplit("/", 1)[-1] == wid:
+                    it["authority"]["topic_fields"] = fs
+                    self.c.touch(it["id"])
         end = FC.last_complete_year()
         n = 0
         for c, it in todo:
@@ -1686,13 +1703,13 @@ class Engine:
             fid = f["id"] if f else None
             s = FC.year_series(c, fid)
             m = FC.momentum(s, FC.total_series(fid), end, int(cfg.get("min_papers", 20)))
-            T[c] = {"term": c, "topic": it.get("topic"), "item": it.get("id"), "field": f["name"] if f else None, "field_id": fid,
-                    "series": {y: s[y] for y in sorted(s) if int(y) >= end - 9}, "checked": today(), "m": m}
+            T[c] = {"term": c, "topic": it.get("topic"), "item": it.get("id"), "field": f["name"] if f else None, "fields": f["names"] if f else [],
+                    "field_id": fid, "scope": RISING_SCOPE, "series": {y: s[y] for y in sorted(s) if int(y) >= end - 9}, "checked": today(), "m": m}
             n += 1
         rising = sorted((t for t in T.values() if (t.get("m") or {}).get("rising")), key=lambda t: -t["m"]["score"])
         self.c.trends["updated"] = today()
         self.stats["rising_checked"] = n
-        print(f"rising: checked {n} terms in OpenAlex{f' ({len(redo)} re-counted within their field)' if redo else ''}; "
+        print(f"rising: checked {n} terms in OpenAlex{f' ({len(redo)} re-counted within their fields)' if redo else ''}; "
               f"{len(rising)} rising of {len(T)} tracked" + (f" (top: {rising[0]['term']} {rising[0]['m']['g1'] - 1:+.0%})" if rising else ""))
 
     def rising_text(self, n=8):
@@ -1723,6 +1740,87 @@ class Engine:
             write_json(path, store)
             print(f"people: looked up {asked} authors in OpenAlex, {found} found ({len(store)} known)")
         self.stats["people_checked"], self.stats["people_found"] = asked, found
+
+    def places_queue(self):
+        """Discoveries read before places were asked for, those whose domain is most often about a place first."""
+        first = {"earth": 0, "terrain": 0, "ancient": 0, "wonder": 1, "sound": 2}
+        return sorted((it for it in self.c.items.values() if "places" not in it),
+                      key=lambda it: (first.get(it.get("topic"), 3), it["added"]))
+
+    def places(self):
+        """Where on Earth the work was about (places named by the reading model, found on Wikipedia) and where it was
+        done (the authors' institutions, located by OpenAlex), stored in geo.json for the World page."""
+        cfg = self.cfg.get("places") or {}
+        if not cfg.get("enabled", True):
+            return
+        path = self.c._p("geo.json")
+        store = read_json(path, {}) or {}
+        P_, I_ = store.setdefault("places", {}), store.setdefault("institutions", {})
+        changed = False
+        # 1. older discoveries: ask where they were about, a batch to a call
+        size, calls = int(cfg.get("batch", 10)), int(cfg.get("calls_per_run", 3))
+        asked = 0
+        queue = self.places_queue()
+        for k in range(0, min(len(queue), size * calls), size):
+            if not self.reserve_ok(8):
+                break
+            batch = queue[k : k + size]
+            notes = "\n\n".join(f"{n}. {it['title']}\n{clip(it.get('summary') or '', 500)}\nMethod: {clip(it.get('method') or '', 300)}"
+                                 for n, it in enumerate(batch, 1))
+            try:
+                res = self.nim.chat("understand", "places", P.PLACES_SYS, P.PLACES_USER.format(notes=notes), max_tokens=1500,
+                                    temperature=0.2, meta={"n": len(batch)})
+            except (ValueError, RuntimeError) as e:
+                if isinstance(e, RuntimeError) and not NIM.model_failed(e):
+                    raise
+                print(f"  places: a batch failed ({e})")
+                if self.nim.gave_up("understand"):
+                    break
+                continue
+            got = res.get("places") if isinstance(res.get("places"), dict) else {}
+            if not got:
+                continue
+            for n, it in enumerate(batch, 1):
+                it["places"] = geo.clean_places(got.get(str(n)) or [])
+                self.c.touch(it["id"])
+            asked += len(batch)
+        # 2. look up the places named, new ones first; ones not found are asked again after a while
+        stale = iso(now() - timedelta(days=int(cfg.get("retry_days", 45))))[:10]
+        guess = {}
+        for it in sorted(self.c.items.values(), key=lambda it: it["added"], reverse=True):
+            for p in it.get("places") or []:
+                guess.setdefault(p["name"], (p.get("lat"), p.get("lon")))
+        todo = [n for n in guess if n not in P_ or (P_[n].get("precision") != "place" and P_[n].get("checked", "") < stale)]
+        todo = todo[: int(cfg.get("lookups_per_run", 60))]
+        found = 0
+        if todo:
+            got = geo.locate(todo, None if self.mock else http_get, today(), searches=int(cfg.get("searches_per_run", 15)))
+            for n, rec in got.items():
+                if rec.get("precision") != "place" and not geo.is_country(n):
+                    rec = geo.from_guess(n, *guess[n], today()) or rec
+                P_[n] = rec
+                found += "lat" in rec
+            changed = True
+        # 3. where the work was done: the authors' institutions
+        ids = {str(i.get("openalex")).rsplit("/", 1)[-1] for it in self.c.items.values()
+               for a in (it.get("authority") or {}).get("authors") or [] for i in a.get("institutions") or [] if i.get("openalex")}
+        missing = sorted(ids - set(I_))[: int(cfg.get("institutions_per_run", 400))]
+        if missing and not self.mock:
+            try:
+                got = geo.institutions(missing, http_get)
+            except Exception as e:  # noqa: BLE001 — tried again next run
+                print(f"  places: institution lookup failed ({e})")
+                got = {}
+            for i in missing:
+                I_[i] = got.get(i) or {"checked": today()}
+            changed = changed or bool(got)
+        if asked or changed:
+            store["updated"] = today()
+            write_json(path, store)
+        placed = sum("lat" in r for r in P_.values())
+        print(f"places: asked about {asked} discoveries; looked up {len(todo)} places, {found} placed ({placed} of {len(P_)} known); "
+              f"{len(missing) if not self.mock else 0} institutions looked up ({sum('lat' in r for r in I_.values())} located)")
+        self.stats["places_asked"], self.stats["places_found"] = asked, found
 
     def scrutiny(self):
         """How the wider literature treats what the engine has kept, without model calls: Crossref notices (corrections,
@@ -1887,6 +1985,8 @@ class Engine:
                 self._stage("deepen", self.deepen)
             self._stage("authority", self.authority)
             self._stage("people", self.people)
+            with self.spend("places"):
+                self._stage("places", self.places)
             self._stage("scrutiny", self.scrutiny)
             self._stage("leaps", self.leaps)
             self._stage("rising", self.rising)

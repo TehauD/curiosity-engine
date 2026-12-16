@@ -23,6 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import openkg  # noqa: E402
 import people as PPL  # noqa: E402
 import share as SHARE  # noqa: E402
+import world as WORLD  # noqa: E402
 E = html.escape
 
 # Relation vocabulary: label, colour family (theme token), line style, meaning.
@@ -45,7 +46,7 @@ STRENGTH_HELP = {
 }
 # Most used first: the map (what is arriving), the people behind it and the horizon (where it is heading).
 NAV_MORE = {"/conversation/", "/ingenuity/", "/uncharted/", "/topics/", "/analysis/", "/reflections/", "/trail/", "/observatory/", "/simulate/", "/methods/"}   # under "More" on wide screens
-NAV = [("/", "Map"), ("/people/", "People"), ("/horizon/", "Horizon"), ("/today/", "Today"), ("/thesis/", "Thesis"), ("/library/", "Library"), ("/questions/", "Questions"),
+NAV = [("/", "Map"), ("/people/", "People"), ("/horizon/", "Horizon"), ("/world/", "World"), ("/today/", "Today"), ("/thesis/", "Thesis"), ("/library/", "Library"), ("/questions/", "Questions"),
        ("/conversation/", "Conversation"), ("/ingenuity/", "Ingenuity"), ("/uncharted/", "Uncharted"), ("/topics/", "Topics"), ("/analysis/", "Analysis"),
        ("/reflections/", "Reflections"), ("/trail/", "Your trail"), ("/observatory/", "Observatory"), ("/simulate/", "Simulate"), ("/methods/", "Methods")]
 ICONS = {
@@ -628,6 +629,7 @@ class Site:
         for name in ("_headers", "robots.txt"):
             shutil.copy(os.path.join(ROOT, "web", name), os.path.join(self.out, name))
         self.people = PPL.People(self)
+        self.world = WORLD.World(self)
         self.share_cards()
         self.mind()
         self.today()
@@ -643,6 +645,7 @@ class Site:
         self.conversation()
         self.uncharted()
         self.horizon()
+        self.world.page()
         self.thesis_page()
         self.ingenuity()
         self.simulate()
@@ -1318,9 +1321,10 @@ class Site:
         return f'<button data-id="set:rising" disabled title="Ideas growing fastest within their field of research, and what here belongs to them"><b>{n}</b> rising field{"s" if n != 1 else ""}</button>' if n else ""
 
     def lenses(self, here):
-        """The three ways into the corpus, shown together on each, so that one leads to the others."""
-        L = [("/", "Map", "what is arriving"), ("/people/", "People", "who is behind it"), ("/horizon/", "Horizon", "where it is heading")]
-        return ('<nav class="lenses" aria-label="Three ways in">' + "".join(
+        """The ways into the corpus, shown together on each, so that one leads to the others."""
+        L = [("/", "Map", "what is arriving"), ("/people/", "People", "who is behind it"), ("/horizon/", "Horizon", "where it is heading"),
+             ("/world/", "World", "where it happens")]
+        return ('<nav class="lenses" aria-label="Ways in">' + "".join(
             (f'<span class="on" aria-current="page"><b>{n}</b> {d}</span>' if h == here else f'<a href="{h}"><b>{n}</b> {d}</a>') for h, n, d in L) + "</nav>")
 
     def rising(self):
@@ -1330,7 +1334,11 @@ class Site:
             return self._rising
         out = []
         T = sorted((t for t in (self.trends.get("terms") or {}).values() if (t.get("m") or {}).get("rising")), key=lambda t: -t["m"]["score"])
-        same = lambda t, it: not t.get("field") or ((it.get("authority") or {}).get("field") or t["field"]) == t["field"]
+        def fields_of(it):
+            a = it.get("authority") or {}
+            return {f["name"] for f in a.get("topic_fields") or [] if f.get("name")} or ({a["field"]} if a.get("field") else set())
+        # a discovery shares the idea's sense of the phrase if it is in one of the fields the idea is counted in
+        same = lambda t, it: not t.get("field") or not fields_of(it) or bool(fields_of(it) & set(t.get("fields") or [t["field"]]))
         for t in T[:20]:
             rx = re.compile(r"(?<![\w-])" + re.escape(t["term"].lower()) + r"(?![\w-])")
             ids = [t["item"]] if t.get("item") in self.items else []
@@ -1368,8 +1376,8 @@ class Site:
         body = (f'<div class="pagehead"><div class="kicker">Forecasting</div><h1>Horizon</h1>'
                 f'<p class="lede">What may be coming: research areas from {E(name)}\'s reading whose share of everything published is growing fastest, '
                 f'and the dated predictions {E(name)} makes, graded against the wider literature, with its track record kept in the open.</p>{self.lenses("/horizon/")}</div>')
-        body += ('<h2>Rising fields</h2><p class="muted small">Each idea is looked up in OpenAlex by year, counted only among papers in the same field as the '
-                 'discovery it came from, and taken as a share of all that field\'s papers that year, because OpenAlex keeps adding sources and raw counts rise '
+        body += ('<h2>Rising fields</h2><p class="muted small">Each idea is looked up in OpenAlex by year, counted only among papers in the fields of the '
+                 'discovery it came from (OpenAlex files each paper under up to three topics, each in one of 26 fields), and taken as a share of all papers in those fields that year, because OpenAlex keeps adding sources and raw counts rise '
                  'for everything. The field matters because one word can name different things: “spatial coherence” is mostly optics and signal processing, '
                  'and only about a tenth of its papers are in the Earth sciences. Rising means its share grew at least 25% in the last complete '
                  f'year{f" ({yr})" if yr else ""}; ideas speeding up from their earlier pace rank higher. Each lists the discoveries here from the same field that '
@@ -1794,6 +1802,9 @@ class Site:
             if inst:
                 who += f'{" · " if who else ""}<span class="muted">{E("; ".join(inst[:2]))}{f" and {len(inst) - 2} more" if len(inst) > 2 else ""}</span>'
             rows.append(("Authors", who))
+        where = self.world.facts(it) if hasattr(self, "world") else ""
+        if where:
+            rows.append(("Where", where))
         conf = (f'{self.ev_badge(it)}' if ev.get("strength") else "—")
         lim = len(it.get("limitations") or [])
         depth = it.get("read_depth")
@@ -3109,7 +3120,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <ul class="plain"><li><b>Pairs are proposed by meaning, not vocabulary.</b> Each discovery is embedded as a whole (title, summary, significance and concepts), so two papers that share a phrase but not a subject usually sit far apart and are rarely put to the model as a pair.</li>
 <li><b>The linking model is told a shared word is not a link.</b> A shared topic, technique or term is rejected; an analogy needs the same mechanism in both fields, named in its note. It is told to favour precision, and most close pairs get no link.</li>
 <li><b>Uncharted connections must name the mechanism.</b> Each states what links the two ideas, how to test it, and the strongest reason it may be wrong, including that it may be a shared word rather than a shared mechanism.</li>
-<li><b>Rising fields are counted within one field.</b> An idea is counted only among papers in the same OpenAlex field as the discovery it came from (or, if OpenAlex has no field for it, the commonest field in its domain), and only discoveries from that field are listed with it.</li></ul>
+<li><b>Rising fields are counted within the source's own fields.</b> An idea is counted only among papers whose main topic is in one of the OpenAlex fields of the discovery it came from (OpenAlex files each paper under up to three topics, each in one of 26 fields; if it has none, the commonest field in the discovery's domain), and only discoveries from those fields are listed with it. A paper on brain-to-brain synchrony filed under Psychology and Neuroscience is counted in both; optics stays out of a climate paper's count.</li></ul>
 <p>What this does not catch: the last check on a link is one model's judgement (only thesis evidence gets a second model from another maker), and one field can hold more than one sense of a phrase (spatial coherence of ground motion in seismology and of climate change across regions are both Earth sciences).</p></section>
 <section id="value"><h2>Value & learning</h2><p>Five days after arriving, a discovery is scored by what happened next: <code>{E(reward)}</code>. Values train three things: the search bandit (Beta posteriors per query; weak queries rest after {ln.get('rest_after_pulls', 12)} searches), a logistic-regression taste model on candidate embeddings (time-based 75/25 holdout, blended in only when its AUC beats chance), and prediction calibration (Brier score). See the <a href="/observatory/">Observatory</a>.</p>
 <p><b>Search policy.</b> Queries are chosen by linear Thompson sampling over query features (a fixed 24-dimensional random projection of the query embedding, topic, origin, local corpus density, log tries), ridge prior 1, posterior scale {E(str((self.params.get('learning') or {}).get('exploration', 0.35)))}. Each run the fast model proposes up to two variants per topic (topics below 12 live queries); arms confidently worse than their topic's best (mean + 2 sd below, after 4 tries) are retired. A decision's reward is the soft-or of its discoveries' rewards, each blended from a calibrated proxy (triage score, novelty, early links; linear fit on mature items) to its settled value over the maturity window, plus an intrinsic bonus × {E(str((self.params.get('learning') or {}).get('intrinsic_weight', 0.25)))}: half count-style (1 − density of the queried region), half learning progress (fall in the reward model's absolute error per topic). Every choice logs its Thompson probability (300 posterior samples); alternative policies are scored prequentially with self-normalised importance sampling (weights clipped at 20) and 200-sample bootstrap intervals. Feed items (arXiv categories) are outside the policy and earn it nothing.</p>
@@ -3135,7 +3146,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <li><b>Researcher watch.</b> Full runs ask OpenAlex, in one request, for the last 60 days of work by up to 40 researchers: the lead, senior and corresponding authors of the most valued discoveries, then anyone read more than once. What comes back is triaged like any other candidate, at most six a run. Following on the site is separate and stays in your browser.</li>
 <li><b>Open knowledge graph.</b> After each run the site writes a typed graph (notes, the works they describe, topics, concepts, questions, themes) as static JSON, JSON-LD and CSV under <a href="/api/">/api/v1/</a>. Every edge records its basis (model, embedding, metadata, search or derived), so a model\'s judgement is never presented as a fact. Discovery pages embed the same description as JSON-LD.</li>
 <li><b>Similarity.</b> 20,000 random pairs for the background distribution, compared with linked pairs.</li>
-<li><b>Rising fields.</b> On full runs a few concepts from recent discoveries are looked up in OpenAlex by year (an exact-phrase search), counted only among papers whose main topic is in the same OpenAlex field as the discovery the concept came from, and taken as a share of all that field\'s papers that year. Rising means the share grew at least 25% in the last complete year, with at least {E(str((self.params.get('rising') or {}).get('min_papers', 20)))} papers; ideas speeding up from their earlier pace rank higher. Count predictions on the <a href="/horizon/">Horizon</a> page are measured the same way.</li></ul></section>
+<li><b>Rising fields.</b> On full runs a few concepts from recent discoveries are looked up in OpenAlex by year (an exact-phrase search), counted only among papers whose main topic is in one of the OpenAlex fields of the discovery the concept came from (the fields of its up to three topics), and taken as a share of all papers in those fields that year. Rising means the share grew at least 25% in the last complete year, with at least {E(str((self.params.get('rising') or {}).get('min_papers', 20)))} papers; ideas speeding up from their earlier pace rank higher. Count predictions on the <a href="/horizon/">Horizon</a> page are measured the same way.</li></ul></section>
 <section id="params"><h2>Parameters</h2><div class="tw" tabindex="0"><table><thead><tr><th>Topic</th><th>Seed queries</th><th>Feeds</th></tr></thead><tbody>{topics}</tbody></table></div>
 <details class="data"><summary>All configuration</summary><pre style="white-space:pre-wrap;font-size:.78rem">{E(json.dumps(P, indent=2))}</pre></details></section>
 <section id="runs"><h2>Run log</h2><p class="note">The most recent runs. Charts, per-stage timings, console logs and the next scheduled run are on the <a href="/runs/">Runs</a> page. Calls are model API calls (hard cap {b.get('max_llm_calls_per_run', 90)} per run, ≤{b.get('requests_per_minute', 30)}/min).</p>
@@ -3148,14 +3159,19 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <li><b>Field-weighted citation impact</b>: citations relative to the world average for papers of the same field, year and type (1.00 = average). <b>Citation percentile</b>: the same comparison as a rank. Both need a year or so to mean anything.</li>
 <li><b>Open access</b> status and a link to a free copy, <b>institutions</b> of the authors, and OpenAlex's <b>field, subfield and topic</b>.</li></ul>
 <p>Records are refreshed every 21 days; papers too new to be indexed are retried every 3 days for up to 120 days. Discoveries from Wikipedia or general web links have no record. These are signals of standing, not of truth: a highly cited paper can be wrong, and a new preprint can be right.</p></section>
+<section id="world"><h2>Places</h2>
+<p>The <a href="/world/">World</a> page shows two kinds of place. <b>Where the work was done</b> is each paper's author affiliations as OpenAlex records them, with the institutions' locations from OpenAlex: where the authors worked, which need not be where the work happened. <b>Where it was about</b> is up to four places the reading model names from the text (a site, lake, region, sea or country studied, sampled or excavated; none for lab, theory or computation), each as "place, country" with its rough coordinates. Discoveries read before places were asked for are asked in batches of ten from their notes.</p>
+<p>Each named place is looked up on English Wikipedia: first as an article title, then the part before its first comma, then as a search. Disambiguation pages and articles without coordinates on Earth are skipped. A found point must fall inside the country the name gives, or within about 60 km of its outline (the 1:110m outlines are coarse), otherwise it is taken to be a different place of the same name and not used. When nothing is found, the model's own coordinates are used if they fall in the named country, and failing that the place is drawn at its country, as a ring. Places not found are tried again after 45 days.</p>
+<p>Country shapes are Natural Earth's 1:110m admin-0 countries (public domain), with countries too small for that scale kept as points from the 1:50m set, drawn in the Equal Earth projection so areas stay true. Borders follow Natural Earth and imply no view on disputed territory.</p></section>
 <section id="caveats"><h2>Limitations</h2><ul class="plain">
 <li>Everything is machine-written and can be wrong. Summaries paraphrase; numbers are copied from source text but not verified. Always check the original.</li>
 <li>Most papers are read from their abstracts only, which limits how well methods and evidence can be judged.</li>
 <li>Coverage follows the seed topics and what open APIs return; it is not a systematic review.</li>
 <li>Themes, atlas positions and centrality depend on one embedding model and shift as the corpus grows.</li>
 <li>A word can mean different things in different fields. Links and rising fields are guarded against this (see <a href="#words">Same word, different meaning</a>), but the guard is a model\'s judgement and a field classification, not a check of what each paper means by the word.</li>
+<li>Places are named by a model and can be missed, too broad or wrong; affiliations say where authors worked, not where research happened. The sources read are mostly English-language and arXiv-heavy, so some regions are under-represented.</li>
 <li>Arxiv abstracts are stored as openly licensed metadata; other source text is not republished.</li></ul></section>
-</article><aside><nav class="panel pad toc"><div class="kicker">On this page</div><a href="#pipeline">Pipeline</a><a href="#models">Models</a><a href="#appraisal">Appraisal</a><a href="#relations">Relationships</a><a href="#value">Value & learning</a><a href="#analysis">Analysis methods</a><a href="#authority">Authority metadata</a><a href="#params">Parameters</a><a href="#runs">Run log</a><a href="#caveats">Limitations</a></nav>
+</article><aside><nav class="panel pad toc"><div class="kicker">On this page</div><a href="#pipeline">Pipeline</a><a href="#models">Models</a><a href="#appraisal">Appraisal</a><a href="#relations">Relationships</a><a href="#value">Value & learning</a><a href="#analysis">Analysis methods</a><a href="#authority">Authority metadata</a><a href="#world">Places</a><a href="#params">Parameters</a><a href="#runs">Run log</a><a href="#caveats">Limitations</a></nav>
 <div class="panel pad small"><div class="kicker">Data</div><p style="margin:.3rem 0">The whole corpus is downloadable as JSON, CSV, BibTeX and GraphML.</p><a href="/data/">Downloads →</a></div></aside></div>"""
         self.page("methods/index.html", "Methods", body, active="/methods/")
 

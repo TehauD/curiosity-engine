@@ -286,6 +286,17 @@ rising:
   recheck_days: 60
   min_papers: 20
 
+# Where the work was about and where it was done (engine/geo.py; the World page). New discoveries name their places when
+# read; older ones are asked in batches. Places are looked up on Wikipedia, institutions in OpenAlex.
+places:
+  enabled: true
+  batch: 10
+  calls_per_run: 3
+  lookups_per_run: 60
+  searches_per_run: 15
+  retry_days: 45
+  institutions_per_run: 400
+
 # Self-management without extra model calls (engine/autotune.py). The planner splits each run's calls across optional
 # work (reading new papers, re-reading older notes, re-checking links, judging evidence) by measured value per call;
 # light runs bank calls they don't need for the next full run. The tuner adjusts a few thresholds (link and evidence

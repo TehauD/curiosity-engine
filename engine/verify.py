@@ -18,7 +18,7 @@ from .store import DATA
 # File → the JSON type it must hold (files not listed only have to parse).
 SHAPES = {"state.json": dict, "seen.json": dict, "questions.json": list, "people.json": dict, "runlog.json": list,
           "dialogue.json": list, "leaps.json": dict, "trends.json": dict, "thesis.json": dict, "ingenuity.json": dict,
-          "analysis.json": dict, "meta.json": dict, "health.json": dict}
+          "analysis.json": dict, "meta.json": dict, "health.json": dict, "geo.json": dict}
 
 
 def problems(root=DATA):

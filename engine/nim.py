@@ -372,6 +372,11 @@ class NIM:
         return [v if v is not None else [0.0] * dim for v in vecs]
 
 
+MOCK_PLACES = [{"name": "Lake Turkana, Kenya", "lat": 3.6, "lon": 36.1}, {"name": "Atacama Desert, Chile", "lat": -24.5, "lon": -69.3},
+               {"name": "Greenland", "lat": 72.0, "lon": -40.0}, {"name": "Göbekli Tepe, Turkey", "lat": 37.2, "lon": 38.9},
+               {"name": "Lofoten, Norway", "lat": 68.3, "lon": 14.7}, {"name": "North Atlantic Ocean"}]
+
+
 class MockNIM(NIM):
     """Offline stand-in used for `--mock` test runs. Produces plausible stubs."""
 
@@ -418,7 +423,10 @@ class MockNIM(NIM):
                 "techniques": [rnd.choice(["diffusion model", "finite element", "graph neural network", "spectral analysis"])],
                 "fields": [rnd.choice(["acoustics", "machine learning", "geophysics", "physics", "ecology"])],
                 "eli5": "A simple explanation of the mock finding.",
+                "places": rnd.choice([[], [], [MOCK_PLACES[rnd.randrange(len(MOCK_PLACES))]]]),
             }
+        if task == "places":
+            return {"places": {str(i + 1): rnd.choice([[], [MOCK_PLACES[rnd.randrange(len(MOCK_PLACES))]]]) for i in range(meta["n"])}}
         if task == "link":
             rels = ["extends", "supports", "contradicts", "applies", "analogy"]
             return {"links": [{"p": j, "relation": rnd.choice(rels), "note": "This mock item bears on the other."} for j in range(meta["n"]) if rnd.random() < 0.4]}

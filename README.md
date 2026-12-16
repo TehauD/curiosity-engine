@@ -35,7 +35,9 @@ The research belongs to its authors. What the engine adds is a lens: which work 
 | ![Today](docs/images/today.webp) | ![Discovery dossier](docs/images/dossier.webp) |
 | **Today** (`/today/`): the day's digest in the engine's own voice, the day at a glance, where to start, and every new discovery. | **Dossiers** (`/d/…`): one research note per discovery, with its publication standing (status, venue, citations), an appraisal of evidence and novelty, how later work cites it, key claims, its constellation of connections, semantic neighbours, provenance and citations in BibTeX and APA. |
 
-**Map, People and Horizon** lead the navigation and lead into each other: what is arriving, who is behind it, and where it is heading. On the map, a discovery's card names its researchers and any rising field it belongs to, and each opens its own set to step through; Horizon and each researcher's page link back onto the map.
+**Map, People, Horizon and World** lead the navigation and lead into each other: what is arriving, who is behind it, where it is heading and where it happens. On the map, a discovery's card names its researchers and any rising field it belongs to, and each opens its own set to step through; Horizon and each researcher's page link back onto the map.
+
+**World** (`/world/`) puts the research on a map of the Earth two ways: where it was done (authors' countries and institutions, from OpenAlex) and the places it is about (lakes, deserts, seas, excavations, named by the reading model and located on Wikipedia, checked against the country named). Together they show whose ground is studied, and from where; a table by region counts how often a place was studied by someone based in the same country.
 
 Also on the site:
 
