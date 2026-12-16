@@ -43,14 +43,26 @@
    "id": "f1ca9ab9ed0d",
    "relation": "contradicts",
    "note": "This contradicts the claim that CNN architecture inherently limits higher-level brain alignment by showing training data is the dominant factor.",
-   "score": 0.64
+   "score": 0.64,
+   "second": {
+    "model": "minimaxai/minimax-m3.1-flash",
+    "relation": "extends",
+    "checked": "2026-12-16",
+    "note": "This tests whether switching from CNNs to Transformers overcomes the higher-level alignment limitation identified in the CNN study."
+   }
   },
   {
    "id": "1259049601cf",
    "relation": "supports",
    "note": "This supports [0]'s conclusion that training data matters more than architecture for neural alignment.",
    "score": 0.608,
-   "back": true
+   "back": true,
+   "second": {
+    "model": "minimaxai/minimax-m3.1-flash",
+    "relation": "extends",
+    "checked": "2026-12-16",
+    "note": "This extends the finding that training data outweighs architecture by showing spatial-variable supervision can match category supervision for ventral-stream alignment."
+   }
   }
  ],
  "answers": [

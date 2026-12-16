@@ -41,14 +41,26 @@
    "relation": "contradicts",
    "note": "This contradicts the claim that CNN architecture inherently limits higher-level brain alignment by showing training data is the dominant factor.",
    "score": 0.64,
-   "back": true
+   "back": true,
+   "second": {
+    "model": "minimaxai/minimax-m3.1-flash",
+    "relation": "extends",
+    "checked": "2026-12-16",
+    "note": "This tests whether switching from CNNs to Transformers overcomes the higher-level alignment limitation identified in the CNN study."
+   }
   },
   {
    "id": "cdb7b668cec0",
    "relation": "extends",
    "note": "This extends the finding that CNNs fail at higher-level visual representations by showing LLM caption embeddings successfully predict visual scene brain activity.",
    "score": 0.55,
-   "back": true
+   "back": true,
+   "second": {
+    "model": "minimaxai/minimax-m3.1-flash",
+    "relation": "extends",
+    "checked": "2026-12-16",
+    "note": "This extends the CNN comparison by showing LLM caption embeddings align with human brain scene representations where CNNs failed to capture higher-level structure."
+   }
   }
  ],
  "answers": [

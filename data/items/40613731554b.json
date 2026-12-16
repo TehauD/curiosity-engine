@@ -45,14 +45,25 @@
    "relation": "supports",
    "note": "This empirically shows each block is a separate ODE, supporting the theory that ResNets aren't a single smooth ODE discretization when blocks lack cross-depth smoothness.",
    "score": 0.622,
-   "back": true
+   "back": true,
+   "second": {
+    "model": "stepfun-ai/step-5-preview",
+    "relation": "supports",
+    "checked": "2026-12-16",
+    "note": "This supports the claim that ResNets approximate Neural ODEs only when residual functions are smooth across depth."
+   }
   },
   {
    "id": "291829e16a57",
    "relation": "extends",
    "note": "This extends the discretization error analysis of ResNet-ODE correspondence by implementing higher-order Runge-Kutta solvers in Transformers.",
    "score": 0.544,
-   "back": true
+   "back": true,
+   "second": {
+    "model": "stepfun-ai/step-5-preview",
+    "relation": null,
+    "checked": "2026-12-16"
+   }
   }
  ],
  "answers": [],
