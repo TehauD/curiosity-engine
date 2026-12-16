@@ -1050,3 +1050,40 @@ def test_investigate_stage_frames_then_has_another_family_weigh_blind():
     assert inv["checked"] and inv["v"] == 1 and len(inv["history"]) == 1 and inv["history"][0]["s"] == {"h1": [1, 0], "h2": [0, 0]}
     Engine.investigate(e)
     assert len(seen) == 2                                                          # nothing changed: nothing asked
+
+
+def test_explorer_walks_terms_questions_and_links_and_offers_distinct_starts():
+    sys.path.insert(0, os.path.join(ROOT, "web"))
+    import build
+    from collections import defaultdict as dd
+    def disc(i, topic, added, **kw):
+        return {"id": i, "title": f"T{i}", "topic": topic, "added": added, "date": added[:10], "summary": "s", "links": [], **kw}
+    a = disc("a", "x", "2026-12-01T00:00:00", concepts=["shared idea"], fields=["machine learning"],
+             links=[{"id": "b", "relation": "analogy"}, {"id": "gone", "relation": "extends"}])
+    b = disc("b", "y", "2026-12-02T00:00:00", concepts=["shared idea"], fields=["machine learning"])
+    c = disc("c", "y", "2026-12-03T00:00:00", fields=["machine learning"], techniques=["fmri"])
+    inv = {"hypotheses": [{"id": "h1", "text": "one"}, {"id": "h2", "text": "two"}]}
+    qs = [{"id": "q1", "text": "Which?", "status": "open", "topic": "x", "evidence": ["a", "b"], "investigation": inv},
+          {"id": "q2", "text": "Clash?", "status": "open", "topic": "y", "kind": "conflict", "evidence": ["c"]},
+          {"id": "q3", "text": "Old", "status": "retired", "evidence": ["a"]}]
+    out = {}
+    site = SimpleNamespace(items={"a": a, "b": b, "c": c}, by_date=[c, b, a], questions=qs, url=lambda it: f"/d/{it['id']}/",
+                           topics=[{"id": "x", "name": "X"}, {"id": "y", "name": "Y"}], tidx={"x": 0, "y": 1},
+                           A={"neighbours": {"a": [["c", 0.8], ["gone", 0.9]]}, "across": {"items": {"c": [["a", 0.7]]}}},
+                           write=lambda rel, s: out.__setitem__(rel, json.loads(s)))
+    build.Site.explore_data(site)
+    d = out["explore.json"]
+    assert set(d["questions"]) == {"q1", "q2"}                                     # retired questions are not walked
+    assert d["questions"]["q1"]["u"] == "/investigations/q1/" and d["questions"]["q2"]["u"] == "/questions/#q2"
+    ia = d["items"]["a"]
+    assert ia["l"] == [["b", "analogy"]] and ia["n"] == ["c"] and ia["q"] == ["q1"]   # links and neighbours only to discoveries that exist
+    names = {tuple(t[:2]): t for t in d["terms"]}
+    assert names[("c", "shared idea")][2] == "shared-idea" and len(names[("f", "machine learning")]) == 2   # concepts carry their page's slug
+    assert sorted(d["items"]["c"]["k"] + d["items"]["c"]["f"]) == sorted([d["terms"].index(names[("k", "fmri")]), d["terms"].index(names[("f", "machine learning")])])
+    st = {s["k"]: s for s in d["starts"]}
+    assert st["A question under investigation"]["e"] == "q:q1"
+    assert st["An idea that crosses territories"]["e"] == "c:shared idea"        # a concept before an equally wide field
+    assert st["A link across fields"]["e"] == "d:a"
+    assert st["Which result holds?"]["e"] == "q:q2"
+    assert len({s["e"] for s in d["starts"]}) == len(d["starts"])                 # no place offered twice
+    assert st["The newest discovery"]["e"] == "d:c"

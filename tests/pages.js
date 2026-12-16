@@ -10,7 +10,7 @@ const base = `http://127.0.0.1:${PORT}`;
 const fails = [];
 const fail = m => { fails.push(m); console.log("FAIL", m); };
 const PAGES = ["/", "/api/", "/people/", "/people/network/", "/people/following/", "/today/", "/thesis/", "/ingenuity/", "/library/", "/questions/", "/uncharted/", "/horizon/", "/world/",
-  "/conversation/", "/analysis/", "/topics/", "/observatory/", "/simulate/", "/methods/", "/evidence/", "/review/", "/investigations/"];
+  "/conversation/", "/analysis/", "/topics/", "/observatory/", "/simulate/", "/methods/", "/evidence/", "/review/", "/investigations/", "/explore/"];
 // One of each kind of detail page too (a discovery, a researcher, a topic), picked from the build.
 const fs = require("fs");
 for (const dir of ["d", "people", "topics"]) {
@@ -297,6 +297,32 @@ for (const dir of ["d", "people", "topics"]) {
     await p.goto(base + href);
     const ld = await p.evaluate(() => { try { return JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)["@type"]; } catch (e) { return String(e); } });
     if (!Array.isArray(ld)) fail(`discovery JSON-LD did not parse: ${ld}`);
+
+    // The explorer: a start opens a place with a graph, a step from it lengthens the path, back shortens it,
+    // search finds a place, and the path's discoveries save as a trail.
+    await p.goto(base + "/explore/");
+    await p.waitForSelector(".exstart", { timeout: 8000 }).catch(() => fail("explore: no places to start"));
+    await p.click(".exstart >> nth=0");
+    await p.waitForSelector(".exfocus h2", { timeout: 4000 }).catch(() => fail("explore: a start did not open"));
+    if (!await p.locator(".ex-graph .ex-n").count()) fail("explore: the graph drew nothing around the start");
+    const step = p.locator(".exgroup a[href^='#e=d']").first();
+    if (await step.count()) {
+      await step.click();
+      await p.waitForFunction(() => document.querySelectorAll(".expath li").length === 2, null, { timeout: 4000 }).catch(() => fail("explore: a step did not join the path"));
+      await p.goBack();
+      await p.waitForFunction(() => document.querySelectorAll(".expath li").length === 1, null, { timeout: 4000 }).catch(() => fail("explore: back did not shorten the path"));
+      await p.goForward();
+      await p.waitForSelector(".expath [data-a=save]:not([disabled])", { timeout: 4000 });
+      await p.click(".expath [data-a=save]");
+      const saved = await p.evaluate(() => JSON.parse(localStorage.getItem("ce.trail") || "{}").trails?.[0]?.steps?.length || 0);
+      if (!saved) fail("explore: saving the path made no trail");
+    } else fail("explore: the first start leads to no discovery");
+    const word = (await p.locator(".exfocus h2").innerText()).split(/\s+/).find(w => w.length > 4) || "the";
+    await p.fill("#exQ", word.toLowerCase());
+    await p.waitForSelector("#exHits li", { timeout: 3000 }).catch(() => fail(`explore: search for "${word}" found nothing`));
+    await p.keyboard.press("Enter");
+    await p.waitForFunction(w => document.querySelector(".exfocus h2")?.textContent.toLowerCase().includes(w), word.toLowerCase(), { timeout: 3000 })
+      .catch(() => fail("explore: choosing a search hit did not open it"));
   } finally {
     await b.close();
     srv.kill();

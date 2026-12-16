@@ -49,7 +49,7 @@ STRENGTH_HELP = {
 }
 # Most used first: the map (what is arriving), the people behind it and the horizon (where it is heading).
 NAV_MORE = {"/world/", "/conversation/", "/ingenuity/", "/uncharted/", "/topics/", "/analysis/", "/reflections/", "/trail/", "/observatory/", "/simulate/", "/investigations/", "/review/", "/methods/"}   # under "More" on wide screens
-NAV = [("/", "Map"), ("/people/", "People"), ("/horizon/", "Horizon"), ("/today/", "Today"), ("/thesis/", "Thesis"), ("/library/", "Library"), ("/evidence/", "Evidence"), ("/questions/", "Questions"),
+NAV = [("/", "Map"), ("/explore/", "Explore"), ("/people/", "People"), ("/horizon/", "Horizon"), ("/today/", "Today"), ("/thesis/", "Thesis"), ("/library/", "Library"), ("/evidence/", "Evidence"), ("/questions/", "Questions"),
        ("/world/", "World"), ("/conversation/", "Conversation"), ("/ingenuity/", "Ingenuity"), ("/uncharted/", "Uncharted"), ("/topics/", "Topics"), ("/analysis/", "Analysis"),
        ("/reflections/", "Reflections"), ("/trail/", "Your trail"), ("/observatory/", "Observatory"), ("/simulate/", "Simulate"), ("/investigations/", "Investigations"), ("/review/", "Review links"), ("/methods/", "Methods")]
 ICONS = {
@@ -693,6 +693,7 @@ class Site:
         self.saved_page()
         self.review_page()
         self.investigation_pages()
+        self.explore_page()
         self.evidence_page()
         self.trail_page()
         self.people.pages()
@@ -2689,7 +2690,7 @@ class Site:
             rel = " ".join(f'<a class="tag" href="/concepts/{slug(o)}/">{E(o)}<b>{n}</b></a>' for o, n in co[c].most_common(16))
             body = (f'<div class="pagehead"><div class="crumbs"><a href="/concepts/">Concepts</a></div><h1>{E(c)}</h1>'
                     f'<div class="stats"><span><b>{s["n"]}</b> discoveries</span><span>first seen {tm(s["first"])}</span><span><b>{len(spans)}</b> topic{"s" if len(spans) != 1 else ""}</span></div>'
-                    f'<p>{" ".join(self.chip(t) for t in spans)}</p></div>'
+                    f'<p>{" ".join(self.chip(t) for t in spans)}</p><p class="small"><a href="/explore/#e={quote_url("c:" + c, safe="")}">Explore from here →</a></p></div>'
                     f'<div class="cols2"><section><h2>Mentions per week</h2><div class="chart" id="cw"></div></section>'
                     f'<section><h2>Appears alongside</h2><p class="tags">{rel or "<span class=muted>Nothing yet.</span>"}</p></section></div>'
                     f'<section class="block"><h2>Discoveries</h2><div class="cards grid">{"".join(self.card(it) for it in its)}</div></section>'
@@ -3463,6 +3464,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <li><b>Map forms.</b> The home map can take seven shapes built from the same data. Time spiral (the default) stacks discoveries by the order they arrived, each domain winding up its own strand. Constellation is a force layout. Torus puts each domain in a slice of a ring (time around the slice, theme around the tube). Sphere puts discoveries on a surface (domain as longitude, time as latitude) and each concept or question at the mean of the unit vectors of what it connects, so one joining distant domains sits deeper. Meaning uses the atlas (centred, scaled by its spread, and squeezed only at the edges so no outlier stretches it), with height for time. Argument arranges the evidence around the working thesis. Earth is a globe: each discovery stands over the place it studied, or else its authors' institution, at a height set by when it arrived (see <a href="#world">Places</a>). Except for Earth, these shapes are ways to read the data, not claims about the world. Faint <i>kinship</i> threads join each discovery to its two closest neighbours by embedding similarity (cosine ≥ 0.4) where no relation was written down.</li>
 <li><b>Working thesis.</b> One idea the engine keeps revising (the <a href="/thesis/">Thesis</a> page). After each reflection, and at least weekly, one model call reads the 50 discoveries closest in meaning to the thesis and its pillars (embedding similarity), everything it already cites, the pinned questions and the owner's messages, and rewrites the statement, its pillars, each piece of evidence's stance (supports, qualifies, challenges) and what would change its mind. Only discoveries it was shown may be cited; every version is kept. The map's <i>Argument</i> form draws it.</li>
 <li id="investigations"><b>Investigations.</b> A question with at least two pieces of evidence becomes an <a href="/investigations/">investigation</a>. The reading model states 2–4 rival hypotheses, what each predicts that the others do not, how each piece of evidence bears on each (for, against or neutral), and 1–3 experiments whose expected outcome differs between hypotheses (an “experiment” that predicts the same under every hypothesis is dropped). A model of another family is then shown the same hypotheses and evidence, without the first reading, and weighs them itself. A reading counts only where both families agree it is for or against; disagreements are shown as contested. Support for a hypothesis is the share of counted evidence bearing on it that supports it, with a 95% Wilson interval, and a hypothesis leads only when its interval lies wholly above every rival's (a rival with no counted evidence is not ruled out). Hypotheses keep their ids when an investigation is reframed with new evidence, so their support can be followed over time; dropped ones are kept as retired. Evidence items are counted, not weighted by quality, and are not independent experiments: the tally shows how a question is moving, not the probability that a hypothesis is true.</li>
+<li id="explore"><b>Explore.</b> The <a href="/explore/">explorer</a> lets you start from any concept, technique, field, question, territory or discovery and walk what is next to it: confirmed links (the same two-family rule as everywhere else), the terms a discovery shares with others, the questions it bears on, and its nearest discoveries by meaning in other territories. Nearness by meaning is drawn dashed and labelled as a place to look, never as a link. The places to start are chosen by fixed rules: the investigation with the most evidence, the concept named in the most territories, a confirmed link between two territories, a contested finding or question, and the newest discovery. Your path stays in this browser for the visit, and its discoveries can be saved as a trail; nothing is sent anywhere.</li>
 <li><b>Thesis tests.</b> One pillar at a time is put under test: a question whose answer could count against it, with searches aimed at null results, failed replications and rival explanations, searched every run until it has been weighed in a revision or goes quiet. New evidence from a test triggers a revision. Each candidate is judged twice, blind: by the reading model and by a model from a different maker (config/seeds.yaml, models.second); a pair either accepts counts, and where they differ both verdicts are kept, shown on the Thesis page and passed to the revision.</li>
 <li id="evidence"><b>Claim tracing.</b> For each key claim, the reading model copies the one sentence of the source that supports it, or says none does. The engine then looks for that sentence in the text it read, word for word apart from case, spacing and typographic quotes and dashes; a quote with an ellipsis must have every part there, in order, and a quote under five words does not count. A claim is “traced” only when the sentence is found. A quote that is not in the source is kept and shown as such, because it is the clearest sign of a made-up claim, and its rate is published on the <a href="/evidence/">Evidence</a> page with a 95% interval. Older discoveries are traced a few each run against their source fetched again; a note written from a scholarly index's summary is traced against the abstract OpenAlex holds.</li>
 <li><b>Number check.</b> Every number in a discovery's key claims, findings and summary is looked for in the text the engine read (full text, abstract or page), allowing for rounding, percent/fraction forms and numbers written as words. Numbers not found are marked ⚠ on the discovery's page. A mark means "not in what the engine read", not "wrong": tables and unread sections can hold it. No model is involved.</li>
@@ -3821,6 +3823,95 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
                 + f'<script type="application/json" id="inv-index">{jdump(follow)}</script></div>')
         self.page("investigations/index.html", "Investigations", body, desc="Open questions as investigations: rival hypotheses, evidence, predictions and experiments.",
                   active="/investigations/", scripts='<script src="/assets/investigations.js" defer></script>')
+
+    # ── explore: start anywhere, follow the connections ────────
+    def explore_data(self):
+        """Everything the explorer walks: discoveries with their terms, questions, confirmed links, closest matches in
+        other territories and neighbours by meaning; the terms (concepts, techniques, fields) with the discoveries that
+        name them; questions with their evidence; and a few starting points chosen from the data."""
+        nb = self.A.get("neighbours") or {}
+        acr = (self.A.get("across") or {}).get("items") or {}
+        terms, tix = [], {}
+        def ti(kind, name):
+            k = f"{kind}:{name}"
+            if k not in tix:
+                tix[k] = len(terms)
+                terms.append([kind, name] + ([slug(name)] if kind == "c" else []))
+            return tix[k]
+        qs_of = defaultdict(list)
+        for q in self.questions:
+            if q.get("status") == "retired":
+                continue
+            for i in set((q.get("evidence") or []) + (q.get("sparked_by") or [])):
+                qs_of[i].append(q["id"])
+        items = {}
+        for it in self.by_date:
+            items[it["id"]] = {"t": it["title"], "u": self.url(it), "p": it["topic"], "d": it.get("date", ""), "s": clip(it.get("summary", ""), 220),
+                               "c": [ti("c", x) for x in it.get("concepts") or []], "k": [ti("k", x) for x in it.get("techniques") or []],
+                               "f": [ti("f", x) for x in it.get("fields") or []], "q": qs_of.get(it["id"], []),
+                               "l": [[l["id"], l["relation"]] for l in it.get("links", []) if l["id"] in self.items],
+                               "x": [o for o, _ in acr.get(it["id"], [])[:3] if o in self.items],
+                               "n": [o for o, _ in nb.get(it["id"], [])[:5] if o in self.items]}
+        questions = {q["id"]: {"t": q["text"], "s": q["status"], "e": [i for i in q.get("evidence") or [] if i in self.items],
+                               "b": [i for i in q.get("sparked_by") or [] if i in self.items], "p": q.get("topic"),
+                               "u": f"/investigations/{q['id']}/" if q.get("investigation") and IQ.live(q["investigation"]) else f"/questions/#{q['id']}"}
+                     for q in self.questions if q.get("status") != "retired"}
+        # Starting points, each chosen by a stated rule so a first visit has somewhere to go.
+        starts = []
+        inv = [q for q in self.questions if q.get("investigation") and q["id"] in questions]
+        q0 = max(inv or [q for q in self.questions if q["id"] in questions], key=lambda q: len(q.get("evidence") or []), default=None)
+        if q0:
+            starts.append({"e": f"q:{q0['id']}", "k": "A question under investigation", "t": q0["text"], "why": f'{len(q0.get("evidence") or [])} pieces of evidence so far'})
+        spread, named = defaultdict(set), Counter()
+        for it in self.items.values():
+            for kind, key in (("c", "concepts"), ("k", "techniques"), ("f", "fields")):
+                for x in it.get(key) or []:
+                    spread[(kind, x)].add(it["topic"])
+                    named[(kind, x)] += 1
+        if spread:
+            # A concept before a technique or a field: "machine learning" crosses everything and says little.
+            (kind, name), tops = max(spread.items(), key=lambda kv: (len(kv[1]) > 1 and kv[0][0] == "c", len(kv[1]), named[kv[0]], kv[0][1]))
+            if len(tops) > 1:
+                starts.append({"e": f"{kind}:{name}", "k": "An idea that crosses territories", "t": name, "why": f"named by {named[(kind, name)]} discoveries in {len(tops)} territories"})
+        cross = [(it, l) for it in self.by_date for l in it.get("links", []) if not l.get("back") and l["id"] in self.items
+                 and self.items[l["id"]]["topic"] != it["topic"]]
+        if cross:
+            it, l = cross[0]
+            starts.append({"e": f"d:{it['id']}", "k": "A link across fields", "t": it["title"], "why": f'{RELATIONS.get(l["relation"], (l["relation"],))[0]} “{clip(self.items[l["id"]]["title"], 60)}”'})
+        elif acr:
+            a = max((i for i in acr if i in self.items and acr[i]), key=lambda i: (acr[i][0][1], i), default=None)
+            if a:
+                starts.append({"e": f"d:{a}", "k": "Close across fields", "t": self.items[a]["title"], "why": "its nearest discoveries in other territories"})
+        ten = [(it, l) for it in self.by_date for l in it.get("links", []) if l["relation"] == "contradicts" and l["id"] in self.items]
+        conf = [q for q in self.questions if q.get("kind") == "conflict" and q["id"] in questions and q is not q0]
+        conf = [q for q in conf if not q0 or q.get("topic") != q0.get("topic")] or conf
+        if ten:
+            starts.append({"e": f"d:{ten[0][0]['id']}", "k": "Something contested", "t": ten[0][0]["title"], "why": "a confirmed finding pulls against it"})
+        elif conf:
+            starts.append({"e": f"q:{conf[-1]['id']}", "k": "Which result holds?", "t": conf[-1]["text"], "why": "two lines of work disagree"})
+        used = {s["e"] for s in starts}
+        new = next((it for it in self.by_date if f"d:{it['id']}" not in used), None)
+        if new:
+            starts.append({"e": f"d:{new['id']}", "k": "The newest discovery", "t": new["title"], "why": f'added {new["added"][:10]}'})
+        topics = {t["id"]: {"n": t["name"], "c": self.tidx[t["id"]] % 11} for t in self.topics}
+        self.write("explore.json", json.dumps({"items": items, "terms": terms, "questions": questions, "topics": topics, "starts": starts,
+                                               "concept_url": "/concepts/"}, separators=(",", ":"), ensure_ascii=False))
+
+    def explore_page(self):
+        self.explore_data()
+        body = ('<div class="pagehead"><div class="kicker">Explore</div><h1>Start anywhere, follow the connections</h1>'
+                '<p class="lede">Pick a concept, a technique, a field, a question or a discovery, and walk from it: to the discoveries that share it, the '
+                'questions they bear on, and the territories beyond the one you started in. Your path is kept as you go, and its discoveries can be saved '
+                'as a trail.</p></div>'
+                '<div class="exsearch"><label for="exQ" class="small muted">Start anywhere</label>'
+                '<input id="exQ" type="search" autocomplete="off" placeholder="A concept, field, technique, question or discovery" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="exHits">'
+                '<ul id="exHits" class="exhits" role="listbox" hidden></ul></div>'
+                '<section id="exStarts" class="exstarts" aria-label="Places to start"></section>'
+                '<div id="explore" class="explore" aria-live="polite"><p class="muted">Loading…</p></div>'
+                '<noscript><p>The explorer needs JavaScript. The <a href="/library/">Library</a>, <a href="/concepts/">Concepts</a> and '
+                '<a href="/questions/">Questions</a> pages hold the same material.</p></noscript>')
+        self.page("explore/index.html", "Explore", body, desc="Start from any concept, field, question or discovery and follow the connections across fields.",
+                  active="/explore/", scripts='<script src="/assets/explore.js" defer></script>')
 
     def review_page(self):
         """Blind review of link pairs: a random sample from each stratum (linkcheck.review_sample), shown without what any

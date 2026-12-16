@@ -15,7 +15,7 @@ const base = `http://127.0.0.1:${PORT}`;
 const first = dir => fs.readdirSync(path.join(site, dir)).filter(f => fs.statSync(path.join(site, dir, f)).isDirectory() && fs.existsSync(path.join(site, dir, f, "index.html")))
   .filter(f => !["network", "following"].includes(f)).sort()[0];
 const PAGES = ["/", "/today/", "/thesis/", "/ingenuity/", "/library/", "/people/", "/people/network/", "/people/following/", "/questions/",
-  "/uncharted/", "/horizon/", "/world/", "/conversation/", "/analysis/", "/topics/", "/observatory/", "/simulate/", "/methods/", "/api/", "/legal/", "/settings/", "/evidence/", "/review/", "/investigations/",
+  "/uncharted/", "/horizon/", "/world/", "/conversation/", "/analysis/", "/topics/", "/observatory/", "/simulate/", "/methods/", "/api/", "/legal/", "/settings/", "/evidence/", "/review/", "/investigations/", "/explore/",
   `/people/${first("people")}/`, `/d/${first("d")}/`].filter(u => fs.existsSync(path.join(site, u, "index.html")));
 const LH = ["/", "/today/", "/library/", `/d/${first("d")}/`];
 const FLOOR = { accessibility: 0.95, "best-practices": 0.9, seo: 0.9 };
@@ -38,6 +38,10 @@ const summary = [];
       for (const u of PAGES) {
         await p.goto(base + u, { waitUntil: "load" });
         await p.waitForTimeout(u === "/" ? 2500 : 600);
+        if (u === "/explore/") {                       // audit an opened place, its graph and lists, not the empty page
+          await p.click(".exstart >> nth=1").catch(() => fail("axe /explore/: no place to start"));
+          await p.waitForTimeout(400);
+        }
         await p.addScriptTag({ content: axeSrc });
         const v = await p.evaluate(async () => (await axe.run(document, { resultTypes: ["violations"],
           runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] } }))
