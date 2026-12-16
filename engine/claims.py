@@ -13,9 +13,14 @@ WORDS = {w: str(i) for i, w in enumerate("zero one two three four five six seven
                                          "fourteen fifteen sixteen seventeen eighteen nineteen twenty".split())}
 WORDS.update({"thirty": "30", "forty": "40", "fifty": "50", "sixty": "60", "seventy": "70", "eighty": "80", "ninety": "90",
               "hundred": "100", "thousand": "1000", "million": "1000000", "billion": "1000000000", "dozen": "12"})
-SCALE = {"thousand": 1e3, "k": 1e3, "million": 1e6, "billion": 1e9, "bn": 1e9, "trillion": 1e12}
-NUM = re.compile(r"(?<![\w.])(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(?:\s*(thousand|million|billion|trillion|bn|k)\b)?", re.I)
+# Units that scale a number: thousands and millions, and the geologist's ka / kyr, Ma / Myr and Ga / Gyr, so "8.2 ka" in
+# a paper and "8,200 years" in a note are recognised as the same figure.
+SCALE = {"thousand": 1e3, "k": 1e3, "million": 1e6, "billion": 1e9, "bn": 1e9, "trillion": 1e12,
+         "ka": 1e3, "kyr": 1e3, "kyrs": 1e3, "ma": 1e6, "myr": 1e6, "myrs": 1e6, "ga": 1e9, "gyr": 1e9, "gyrs": 1e9}
+NUM = re.compile(r"(?<![\w.])(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(?:\s*(thousand|million|billion|trillion|bn|kyrs?|ka|myrs?|ma|gyrs?|ga|k)\b)?", re.I)
 FIELDS = (("key_claims", "Key claim"), ("findings", "Finding"))
+# The checker's version. Raise it when it learns a new way a number is written, and flagged discoveries are checked again.
+V = 2
 
 
 def _val(num, scale=None):
@@ -68,7 +73,7 @@ def check(it, text, against):
     """Compare the numbers in a discovery's claims, findings and summary with the source text. Returns a record for
     it["claim_check"]: how many numbers were checked, and each statement with a number the text does not hold."""
     if not (text or "").strip():
-        return {"checked": iso(), "against": None, "numbers": 0, "found": 0, "missing": []}
+        return {"checked": iso(), "v": V, "against": None, "numbers": 0, "found": 0, "missing": []}
     have = source_values(text)
     total = found = 0
     missing = []
@@ -80,7 +85,7 @@ def check(it, text, against):
         found += len(nums) - len(miss)
         if miss:
             missing.append({"field": field, "i": i, "numbers": list(dict.fromkeys(miss))})
-    return {"checked": iso(), "against": against, "numbers": total, "found": found, "missing": missing}
+    return {"checked": iso(), "v": V, "against": against, "numbers": total, "found": found, "missing": missing}
 
 
 def flagged(it, field, i):

@@ -386,7 +386,11 @@ class Learner:
                 P = cold()
         else:
             P = cold()
-        write_json(self._p("atlas.json"), {"model": model, "updated": iso(),
+        P = P - P.mean(0)   # the forces are blind to where the whole sits; keep it at the origin so it does not drift
+        # How faithful the flat map is, for readers to judge it by: the share of each discovery's k nearest neighbours in
+        # meaning that are also nearest on the map, beside what plain PCA keeps and what chance would.
+        write_json(self._p("atlas.json"), {"model": model, "updated": iso(), "k": kk,
+                                           "kept": round(kept(P), 3), "kept_pca": round(kept(P_pca), 3), "chance": round(kk / max(1, n - 1), 3),
                                            "pos": {i: [round(float(x), 4), round(float(y), 4)] for i, (x, y) in zip(ids, P)}})
 
     # ── per-run snapshot for the observatory ───────────────────

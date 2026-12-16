@@ -9,6 +9,7 @@ import time
 from collections import Counter, defaultdict
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 import requests
 import yaml
@@ -324,6 +325,51 @@ def test_claim_check_flags_a_changed_number_and_tolerates_rounding():
     assert [(m["field"], m["i"], m["numbers"]) for m in r["missing"]] == [("key_claims", 0, ["43"])]
     assert r["numbers"] == 5 and r["found"] == 4          # identifiers such as SU(2), GPT-4, 3D are not checked
     assert claims.check(it, "", None)["against"] is None   # no source text: nothing is claimed either way
+
+
+def test_claim_check_reads_geological_units_and_records_its_version():
+    it = {"key_claims": ["A dry spell about 8,200 years ago", "Cycles of 2.4 million years"], "findings": [], "summary": ""}
+    r = claims.check(it, "A dry event at 8.2 ka, and a 2.4 Myr cycle.", "full text")
+    assert r["missing"] == [] and r["found"] == 2 and r["v"] == claims.V
+
+
+def test_atlas_is_centred_and_says_how_faithful_it_is(tmp_path):
+    from engine.learn import Learner
+    from engine.util import vec_encode
+    rng = np.random.default_rng(1)
+    centres = rng.normal(0, 1, (3, 16))
+    items = {f"i{k}": {"id": f"i{k}", "added": f"2026-01-{k % 28 + 1:02d}", "embed_model": "m",
+                       "vec": vec_encode((centres[k % 3] + rng.normal(0, 0.15, 16)).astype(np.float32))} for k in range(45)}
+    L = object.__new__(Learner)
+    L.c, L.dir = SimpleNamespace(items=items), str(tmp_path)
+    Learner.atlas(L, "m", iters=60)
+    a = json.loads((tmp_path / "atlas.json").read_text())
+    P = np.array(list(a["pos"].values()))
+    assert np.abs(P.mean(0)).max() < 1e-3 * np.abs(P).max()          # centred, so the Meaning form is not squashed to one side
+    assert a["k"] == 8 and a["chance"] < a["kept"] <= 1               # better than chance at keeping each point's neighbours
+
+
+def test_site_withholds_citation_scores_from_papers_under_a_year_old():
+    sys.path.insert(0, os.path.join(ROOT, "web"))
+    import build
+    a = {"found": True, "checked": "2026-12-16", "fwci": 0.0, "percentile": 0.0, "year": 2026}
+    young = build.Site.auth({"published": "2026-11-30", "authority": a})
+    assert young["fwci"] is None and young["percentile"] is None and young["young"]
+    old = build.Site.auth({"published": "2025-06-01", "authority": a})
+    assert old["fwci"] == 0.0 and not old.get("young")
+    assert build.Site.auth({"authority": {"found": False}}) is None
+    assert build.Site.auth({"retracted": True, "authority": {}})["status"] == "retracted"
+
+
+def test_rising_growth_carries_a_counting_interval():
+    sys.path.insert(0, os.path.join(ROOT, "web"))
+    import build
+    big = {"series": {"2024": 400, "2025": 600}, "m": {"year": 2025, "g1": 1.5}}
+    small = {"series": {"2024": 4, "2025": 6}, "m": {"year": 2025, "g1": 1.5}}
+    lo, hi = build.Site.rise_ci(big)
+    assert 1 < lo < 1.5 < hi                                          # hundreds of papers: the rise is real
+    assert build.Site.rise_ci(small)[0] < 1                           # a handful: could be chance
+    assert build.Site.rise_ci({"series": {}, "m": {"year": 2025, "g1": 1.5}}) is None
 
 
 # ── a second model family judges evidence against the thesis ───

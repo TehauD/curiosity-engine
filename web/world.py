@@ -53,6 +53,7 @@ class World:
         self.places = {}                       # place key -> where it is and what is about it
         self.item_places = defaultdict(list)   # discovery -> place keys
         self.asked = 0                         # discoveries whose places have been asked for
+        self.named = defaultdict(list)         # (discovery, place key) -> the names the reading model gave it
         for it in S.by_date:
             iid, a = it["id"], it.get("authority") or {}
             cs = list(dict.fromkeys(c for c in a.get("countries") or [] if c in self.by))
@@ -66,7 +67,8 @@ class World:
                     if not k or g.get("lat") is None or g.get("lon") is None:
                         continue
                     r = self.inst.setdefault(k, {"id": k, "name": g.get("name") or i.get("name") or k, "city": g.get("city"),
-                                                 "a2": g.get("a2") or i.get("country"), "xy": geo.project(g["lon"], g["lat"]), "items": []})
+                                                 "a2": g.get("a2") or i.get("country"), "xy": geo.project(g["lon"], g["lat"]),
+                                                 "ll": [g["lon"], g["lat"]], "items": []})
                     if iid not in r["items"]:
                         r["items"].append(iid)
             if "places" in it:
@@ -78,11 +80,12 @@ class World:
                 # names that Wikipedia resolves to one article are one place
                 name = g["title"] if g.get("precision") == "place" and g.get("title") else p["name"]
                 k = key(name if g.get("precision") == "place" else p["name"])
-                r = self.places.setdefault(k, {"key": k, "name": name, "a2": g.get("a2"), "xy": geo.project(g["lon"], g["lat"]),
+                r = self.places.setdefault(k, {"key": k, "name": name, "a2": g.get("a2"), "xy": geo.project(g["lon"], g["lat"]), "ll": [g["lon"], g["lat"]],
                                                "prec": g.get("precision") or "place", "url": g.get("url") if g.get("precision") == "place" else None,
                                                "asked": [], "items": []})
                 if p["name"] not in r["asked"]:
                     r["asked"].append(p["name"])
+                self.named[(iid, k)].append(p["name"])
                 if iid not in r["items"]:
                     r["items"].append(iid)
                     self.item_places[iid].append(k)
@@ -114,32 +117,60 @@ class World:
         return f'<a href="/world/?place={E(k)}">{E(self.pname(self.places[k]))}</a>'
 
     def node_geo(self, iid):
-        """Where the main map's Earth form puts a discovery: [x, y, "a" (the place it studied) or "d" (where its first
-        located author worked), what is there, its link on the World page], in the map's projected units; or None."""
+        """Where the main map's globe puts a discovery, and on what grounds: [longitude, latitude, "a" (the place it
+        studied) or "d" (where its authors worked), what is there, its link on the World page, how it was located].
+        The last is "place" (found on Wikipedia), "approximate" (the reading model's estimate, inside the country it
+        named), "country" (only the country is known), "inst" (the institution's own coordinates, from OpenAlex) or
+        "authors" (only the authors' country is known); None when nothing is known."""
         for k in self.item_places.get(iid) or []:
             p = self.places[k]
-            return [p["xy"][0], p["xy"][1], "a", self.pname(p), f"/world/?place={k}"]
+            return [*p["ll"], "a", self.pname(p), f"/world/?place={k}", p["prec"]]
         a = (self.S.items[iid].get("authority") or {})
         for au in a.get("authors") or []:
             for i in au.get("institutions") or []:
                 r = self.inst.get(str(i.get("openalex") or "").rsplit("/", 1)[-1])
                 if r:
-                    return [r["xy"][0], r["xy"][1], "d", r["name"] + (f", {r['city']}" if r.get("city") and r["city"] not in r["name"] else ""), f"/world/?inst={r['id']}"]
+                    return [*r["ll"], "d", r["name"] + (f", {r['city']}" if r.get("city") and r["city"] not in r["name"] else ""),
+                            f"/world/?inst={r['id']}", "inst"]
         for a2 in self.item_done.get(iid) or []:   # institutions not located yet: the authors' first country
             c = self.by[a2]
-            return [c["x"], c["y"], "d", c["name"], f"/world/?c={a2}"]
+            return [*geo.unproject(c["x"], c["y"]), "d", c["name"], f"/world/?c={a2}", "authors"]
         return None
 
+    COLS = ["id", "title", "role", "place", "named_as", "country", "lat", "lon", "basis", "source"]
+    BASIS = {"place": "Wikipedia article", "approximate": "the reading model's estimate, inside the country it named",
+             "country": "country only (its centre)", "inst": "the institution's coordinates in OpenAlex"}
+
+    def rows(self):
+        """The Data page's places.csv: one row for each place a discovery studied and each institution its authors
+        worked at, with the grounds for the coordinates, so a reader can audit any point on the globe or World page."""
+        out = []
+        for it in self.S.by_date:
+            iid = it["id"]
+            for k in self.item_places.get(iid) or []:
+                p = self.places[k]
+                out.append([iid, it["title"], "studied", self.pname(p), "; ".join(dict.fromkeys(self.named[(iid, k)])), p["a2"] or "",
+                            p["ll"][1], p["ll"][0], self.BASIS.get(p["prec"], p["prec"]), p.get("url") or ""])
+            seen = set()
+            for au in (it.get("authority") or {}).get("authors") or []:
+                for i in au.get("institutions") or []:
+                    r = self.inst.get(str(i.get("openalex") or "").rsplit("/", 1)[-1])
+                    if r and r["id"] not in seen:
+                        seen.add(r["id"])
+                        out.append([iid, it["title"], "authors' institution", r["name"] + (f", {r['city']}" if r.get("city") and r["city"] not in r["name"] else ""),
+                                    "", r["a2"] or "", r["ll"][1], r["ll"][0], self.BASIS["inst"], f"https://openalex.org/{r['id']}"])
+        return out
+
     def earth(self):
-        """Country outlines for the main map's Earth form, simplified for a 3D scene and loaded only when it is opened."""
+        """Country outlines for the main map's globe, as longitude, latitude pairs, simplified for a 3D scene and loaded
+        only when the Earth form is opened. Simplified in the World page's projection, then turned back into degrees."""
         geo.world()
         lines = []
         for _, _, pts in geo._W["rings"]:
-            q = geo._simplify(pts + pts[:1], 0.8)
+            q = geo._simplify(pts + pts[:1], 0.6)
             if len(q) >= 3:
-                lines.append([round(v, 1) for xy in q for v in xy])
-        nums = [float(v) for v in re.findall(r"-?\d+(?:\.\d+)?", self.w["sea"])]
-        return {"w": self.w["w"], "h": self.w["h"], "sea": [round(v, 1) for v in nums], "lines": lines}
+                lines.append([round(v, 1) for xy in q for v in geo.unproject(*xy)])   # a tenth of a degree is finer than the outlines
+        return {"lines": lines}
 
     def facts(self, it):
         """The "Where" line of a discovery's provenance card, or "" when nothing is known."""
@@ -222,7 +253,7 @@ class World:
                            'which says as much about the sources read (mostly English-language, arXiv-heavy) as about where research happens.</li>')
         if self.places:
             about = {i for p in self.places.values() for i in p["items"]}
-            out.append(f'<li>{len(about)} discoveries are about {len(self.places)} places on Earth, in {len(self.studied)} countries'
+            out.append(f'<li>{len(about)} of the {self.asked} discoveries read for places so far are about {len(self.places)} places on Earth, in {len(self.studied)} countries'
                        + (f' and {sum(1 for p in self.places.values() if not p["a2"])} at sea' if any(not p["a2"] for p in self.places.values()) else "") + ".</li>")
             k, n = self.local(about)
             if n >= 5:

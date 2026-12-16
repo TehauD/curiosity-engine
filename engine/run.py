@@ -850,7 +850,12 @@ class Engine:
         """Backfill the number check for discoveries read before it existed. No model calls: it fetches the text the
         note was written from (the arXiv full text or abstract, or the web page) and compares the numbers."""
         n = int((self.cfg.get("claim_check") or {}).get("per_run", 20))
-        todo = sorted((it for it in self.c.items.values() if not it.get("claim_check")), key=lambda it: it["added"], reverse=True)[:n]
+        todo = sorted((it for it in self.c.items.values() if not it.get("claim_check")), key=lambda it: it["added"], reverse=True)
+        # Flags from an older checker are checked again against the same kind of text: it may have learnt the way the
+        # source writes a number ("8.2 ka" for 8,200 years). A note checked against a summary cannot be fetched again.
+        todo += [it for it in self.c.items.values() if (it.get("claim_check") or {}).get("missing")
+                 and int(it["claim_check"].get("v") or 1) < claims.V and it.get("read_depth") in ("full text", "abstract", "page")]
+        todo = todo[:n]
         if not todo:
             return
         tally = Counter()
@@ -870,8 +875,8 @@ class Engine:
                 text = it.get("abstract") or ""
             elif depth == "page":
                 text = fetch_page_text(it["url"])
-            if depth == "full text" and not text:
-                continue  # the HTML was unreachable this time; try again next run rather than check the abstract alone
+            if (depth == "full text" or it.get("claim_check")) and not text:
+                continue  # the text was unreachable this time; try again next run rather than check less of it
             it["claim_check"] = claims.check(it, text, depth if text else None)
             self.c.touch(it["id"])
             tally["flagged" if it["claim_check"]["missing"] else "clean" if text else "no source"] += 1

@@ -372,7 +372,8 @@ class Site:
         self.A = rj(os.path.join(data, "analysis.json"), {}) or {}
         L = os.path.join(data, "learn")
         self.values = rj(os.path.join(L, "values.json"), {}) or {}
-        self.atlas_pos = (rj(os.path.join(L, "atlas.json"), {}) or {}).get("pos", {})
+        self.atlas = rj(os.path.join(L, "atlas.json"), {}) or {}
+        self.atlas_pos = self.atlas.get("pos", {})
         self.bandit = rj(os.path.join(L, "bandit.json"), {}) or {}
         self.concepts = defaultdict(list)
         for it in self.by_date:
@@ -446,11 +447,24 @@ class Site:
 
     # ── authority (OpenAlex) ───────────────────────────────────
     @staticmethod
-    def auth(it):
+    def young(it, a):
+        """Under a year between publication and the OpenAlex check: too soon for a citation score to mean anything."""
+        pub = parse_date(it.get("published")) or (parse_date(f'{a["year"]}-07-01') if a.get("year") else None)
+        seen = parse_date(a.get("checked")) or datetime.now(timezone.utc).date()
+        return bool(pub) and (seen - pub).days < 365
+
+    @classmethod
+    def auth(cls, it):
         a = it.get("authority") or {}
         if it.get("retracted"):  # a Crossref retraction notice counts even where OpenAlex has not caught up
-            return {**a, "found": True, "retracted": True, "status": "retracted"}
-        return a if a.get("found") else None
+            a = {**a, "found": True, "retracted": True, "status": "retracted"}
+        if not a.get("found"):
+            return None
+        # A field-weighted impact of 0.00 or a "0th percentile" for a paper weeks old reads as a verdict; it is only a
+        # clock. Both scores are withheld (shown as too new to judge) until the paper is a year old.
+        if cls.young(it, a) and (a.get("fwci") is not None or a.get("percentile") is not None):
+            a = {**a, "fwci": None, "percentile": None, "top1": False, "top10": False, "young": True}
+        return a
 
     def status_badge(self, it, short=False):
         a = self.auth(it)
@@ -538,8 +552,10 @@ class Site:
         fw = a.get("fwci")
         tiles = [("Citations", f'{a.get("cited_by", 0):,}', f"as of {nice_date(a.get('checked'))}"),
                  ("Field-weighted impact", f"{fw:.2f}" if isinstance(fw, (int, float)) else "—",
-                  "1.00 = world average for its field and year" if isinstance(fw, (int, float)) else "too new to measure"),
-                 ("Citation percentile", pct or "—", "among papers of its field and year" if pct else "too new to measure")]
+                  "1.00 = world average for its field and year" if isinstance(fw, (int, float)) else
+                  "too new to judge: under a year old" if a.get("young") else "not scored by OpenAlex"),
+                 ("Citation percentile", pct or "—", "among papers of its field and year" if pct else
+                  "too new to judge: under a year old" if a.get("young") else "not scored by OpenAlex")]
         if a.get("references") is not None:
             tiles.append(("References", f'{a["references"]:,}', "works it cites"))
         h += '<div class="tiles">' + "".join(f'<div class="tile"><div class="k">{k}</div><b>{v}</b><span>{E(n)}</span></div>' for k, v, n in tiles) + "</div>"
@@ -729,6 +745,16 @@ class Site:
             "start_url": "/", "scope": "/", "display": "standalone", "background_color": "#f6f7f9", "theme_color": "#f6f7f9",
             "icons": [{"src": "/assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]}, indent=1))
 
+    def atlas_quality(self):
+        """One sentence on how faithful the flat map of meaning is, from the numbers the engine records each run."""
+        a = self.atlas
+        if "kept" not in a:
+            return ""
+        pct = lambda v: f"{round(100 * float(v))}%"
+        return (f"On the latest run it kept {pct(a['kept'])} of each discovery's {int(a.get('k', 8))} nearest neighbours in meaning "
+                f"as its nearest on the map (plain PCA keeps {pct(a.get('kept_pca', 0))}; chance would keep {pct(a.get('chance', 0))}). "
+                "So near on the map means alike, but long distances and directions across it carry little meaning.")
+
     def counts(self):
         return {
             "nodes": len(self.items),
@@ -882,7 +908,7 @@ class Site:
             "themes": themes, "insights": self.insights(keep), "persona": self.persona_state(), "thesis": thesis, "hubs": self.hubs(keep),
             "topics": [{"id": t["id"], "name": t["name"], "u": f"/topics/{t['id']}/"} for t in self.topics],
             "relations": {k: {"label": v[0], "fam": v[1], "dash": v[2], "meaning": v[3]} for k, v in RELATIONS.items()},
-            "nodes": nodes, "links": links, "stats": self.counts(), "earth": {"w": self.world.w["w"], "h": self.world.w["h"]},
+            "nodes": nodes, "links": links, "stats": self.counts(), **({"atlas": {k: self.atlas[k] for k in ("k", "kept", "kept_pca", "chance")}} if "kept" in self.atlas else {}),
             "today": {"date": today["date"], "headline": today.get("headline", ""), "narrative": today.get("narrative", ""),
                       "items": [i for i in today["items"] if i in keep][::-1]} if today else None,
             "chasing": [q["id"] for q in self.questions if q["status"] == "open"][:6],
@@ -1353,6 +1379,17 @@ class Site:
         self._rising = out
         return out
 
+    @staticmethod
+    def rise_ci(t):
+        """95% interval for a term's one-year growth in share, treating each year's paper count as a Poisson count. The
+        field's total is thousands of times larger, so its noise is negligible next to the term's. (low, high) or None."""
+        m, ser = t.get("m") or {}, t.get("series") or {}
+        a, b = ser.get(str(m.get("year"))), ser.get(str((m.get("year") or 0) - 1))
+        if not (a and b and m.get("g1")):
+            return None
+        half = 1.96 * math.sqrt(1 / a + 1 / b)
+        return m["g1"] * math.exp(-half), m["g1"] * math.exp(half)
+
     def horizon(self):
         name = self.persona_name()
         T = list((self.trends.get("terms") or {}).values())
@@ -1366,6 +1403,9 @@ class Site:
             return (f'<article class="panel pad rise" id="rise-{t["key"]}"><div class="risehead"><div><h3>{E(t["term"])}</h3>'
                     f'{self.chip(t["topic"]) if t.get("topic") in self.tmap else ""}</div>{self.spark(m["share"], t["term"])}</div>'
                     f'<p class="risenums"><b>{pct(m["g1"] - 1)}</b> growth in its share of {E(t["field"]) if t.get("field") else "all"} papers in {m["year"]} · {pct(m["g3"] - 1)}/yr before that · {m["papers"]:,} papers</p>'
+                    + (f'<p class="small muted">95% interval {pct(ci[0] - 1)} to {pct(ci[1] - 1)}'
+                       + ('. <b>Could be chance</b>: the interval includes no growth.' if ci[0] <= 1 else '.') + '</p>'
+                       if (ci := self.rise_ci(t)) else "")
                     + ('<p class="small muted">Counted across all fields, so it may include other meanings of the phrase; the next run re-counts it within its own field.</p>'
                        if "field" not in t else "")
                     + (f'<p class="small"><span class="muted">Seen here in</span> {src}</p>' if src else "")
@@ -1380,7 +1420,9 @@ class Site:
                  'discovery it came from (OpenAlex files each paper under up to three topics, each in one of 26 fields), and taken as a share of all papers in those fields that year, because OpenAlex keeps adding sources and raw counts rise '
                  'for everything. The field matters because one word can name different things: “spatial coherence” is mostly optics and signal processing, '
                  'and only about a tenth of its papers are in the Earth sciences. Rising means its share grew at least 25% in the last complete '
-                 f'year{f" ({yr})" if yr else ""}; ideas speeding up from their earlier pace rank higher. Each lists the discoveries here from the same field that '
+                 f'year{f" ({yr})" if yr else ""}; ideas speeding up from their earlier pace rank higher. Each growth figure has a 95% interval from the '
+                 'two years\' paper counts (treated as Poisson counts), so a jump from a handful of papers is marked as possibly chance; the interval '
+                 'covers counting noise only, not changes in what OpenAlex indexes. Each lists the discoveries here from the same field that '
                  'mention it or sit closest in meaning to where it was found, and the people who wrote them. A field can still hold more than one sense of a '
                  'phrase, so treat these as leads. <a href="/methods/#words">How words are told apart</a>.</p>')
         if rising:
@@ -2698,13 +2740,13 @@ class Site:
 <a class="tile" href="{L}st=preprint"><div class="k">Preprints</div><b>{n - s['n_pub'] - s['n_retracted']:,}</b><span>not yet in a venue</span></a>
 <a class="tile" href="{L}cit=1-&amp;sort=cit"><div class="k">Citations</div><b>{s['cites_total']:,}</b><span>median {s['cites_median']} per paper</span></a>
 <a class="tile" href="{L}pc=90-&amp;sort=pc"><div class="k">Top 10% cited</div><b>{s['n_top10']:,}</b><span>{s['n_top1']} in the top 1% for their field and year</span></a>
-<a class="tile" href="{L}fw=1&amp;sort=fw"><div class="k">Above-average impact</div><b>{s['fwci_above']:,}</b><span>FWCI ≥ 1, of {s['n_fwci']} scored</span></a>
+<a class="tile" href="{L}fw=1&amp;sort=fw"><div class="k">Above-average impact</div><b>{s['fwci_above']:,}</b><span>FWCI ≥ 1, of {s['n_fwci']} a year or more old</span></a>
 <a class="tile" href="{L}oa=open"><div class="k">Open access</div><b>{pct(s['n_open'], n)}</b><span>{s['n_open']} free to read</span></a>
 {f'<a class="tile bad" href="{L}st=retracted"><div class="k">Retracted</div><b>{s["n_retracted"]}</b><span>flagged in OpenAlex</span></a>' if s['n_retracted'] else ''}
 </div>
 <div class="cols2"><section><h3>Status by topic</h3><p class="note">Share of each topic's discoveries that are published, preprints, or not papers (no scholarly record).</p><div class="chart" id="c-st"></div></section>
 <section><h3>Citations</h3><p class="note">Papers by times cited. New preprints start at zero; citations accrue over months.</p><div class="chart" id="c-cit"></div></section>
-<section><h3>Citation percentile</h3><p class="note">Where each paper sits among works of the same field, type and year ({s['n_pc']} with a percentile).</p><div class="chart" id="c-pc"></div></section>
+<section><h3>Citation percentile</h3><p class="note">Where each paper sits among works of the same field, type and year ({s['n_pc']} with a percentile; papers under a year old are left out, as too new to judge).</p><div class="chart" id="c-pc"></div></section>
 <section><h3>Open access</h3><p class="note">How each paper can be read for free, if at all.</p><div class="chart" id="c-oa"></div></section>
 <section><h3>Venues</h3><p class="note">Journals and conferences that published papers in the corpus.</p><div class="chart" id="c-ven"></div></section>
 <section><h3>Institutions</h3><p class="note">Author affiliations, counted once per paper.</p><div class="chart" id="c-ins"></div></section></div>
@@ -3128,8 +3170,8 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <p><b>Search policy.</b> Queries are chosen by linear Thompson sampling over query features (a fixed 24-dimensional random projection of the query embedding, topic, origin, local corpus density, log tries), ridge prior 1, posterior scale {E(str((self.params.get('learning') or {}).get('exploration', 0.35)))}. Each run the fast model proposes up to two variants per topic (topics below 12 live queries); arms confidently worse than their topic's best (mean + 2 sd below, after 4 tries) are retired. A decision's reward is the soft-or of its discoveries' rewards, each blended from a calibrated proxy (triage score, novelty, early links; linear fit on mature items) to its settled value over the maturity window, plus an intrinsic bonus × {E(str((self.params.get('learning') or {}).get('intrinsic_weight', 0.25)))}: half count-style (1 − density of the queried region), half learning progress (fall in the reward model's absolute error per topic). Every choice logs its Thompson probability (300 posterior samples); alternative policies are scored prequentially with self-normalised importance sampling (weights clipped at 20) and 200-sample bootstrap intervals. Feed items (arXiv categories) are outside the policy and earn it nothing.</p>
 <p><b>Cost controls.</b> Before triage every candidate is embedded once and dropped if its cosine similarity to an existing discovery is at least {E(str(self.cfg_budget().get('dup_corpus', 0.93)))} or to another candidate in the run at least {E(str(self.cfg_budget().get('dup_batch', 0.95)))}. Hacker News and Wikipedia are searched for a topic only when a Thompson sample from its Beta(1 + hits, 1 + misses) belief (a hit is a search that yields a candidate passing triage; evidence decays ×{E(str(self.cfg_budget().get('source_gate_decay', 0.97)))} per run) is at least {E(str(self.cfg_budget().get('source_gate_min', 0.2)))}, or otherwise with probability {E(str(self.cfg_budget().get('source_gate_floor', 0.12)))}; arXiv is always searched. Links are judged three new discoveries per call. Full runs, after arXiv's daily announcement, also read the arXiv category feeds; light runs only search.</p></section>
 <section id="analysis"><h2>Analysis methods</h2><ul class="plain">
-<li><b>Atlas.</b> A 2D layout of the embeddings: PCA initialisation, then k-nearest-neighbour attraction (k=8) with negative-sampling repulsion; warm-started each run so positions are stable; if a warm start drifts into a near-line that keeps fewer true neighbours than plain PCA, it is rebuilt from scratch.</li>
-<li><b>Map forms.</b> The home map can take five shapes built from the same data. Constellation is a force layout. Torus puts each domain in a slice of a ring (time around the slice, theme around the tube). Sphere puts discoveries on a surface (domain as longitude, time as latitude) and each concept or question at the mean of the unit vectors of what it connects, so one joining distant domains sits deeper. Time spiral stacks discoveries by the order they arrived. Meaning uses the atlas, with height for time. These shapes are ways to read the data, not claims about the world. Faint <i>kinship</i> threads join each discovery to its two closest neighbours by embedding similarity (cosine ≥ 0.4) where no relation was written down.</li>
+<li><b>Atlas.</b> A 2D layout of the embeddings: PCA initialisation, then k-nearest-neighbour attraction (k=8) with negative-sampling repulsion; warm-started each run so positions are stable; if a warm start drifts into a near-line that keeps fewer true neighbours than plain PCA, it is rebuilt from scratch. {self.atlas_quality()}</li>
+<li><b>Map forms.</b> The home map can take seven shapes built from the same data. Time spiral (the default) stacks discoveries by the order they arrived, each domain winding up its own strand. Constellation is a force layout. Torus puts each domain in a slice of a ring (time around the slice, theme around the tube). Sphere puts discoveries on a surface (domain as longitude, time as latitude) and each concept or question at the mean of the unit vectors of what it connects, so one joining distant domains sits deeper. Meaning uses the atlas (centred, scaled by its spread, and squeezed only at the edges so no outlier stretches it), with height for time. Argument arranges the evidence around the working thesis. Earth is a globe: each discovery stands over the place it studied, or else its authors' institution, at a height set by when it arrived (see <a href="#world">Places</a>). Except for Earth, these shapes are ways to read the data, not claims about the world. Faint <i>kinship</i> threads join each discovery to its two closest neighbours by embedding similarity (cosine ≥ 0.4) where no relation was written down.</li>
 <li><b>Working thesis.</b> One idea the engine keeps revising (the <a href="/thesis/">Thesis</a> page). After each reflection, and at least weekly, one model call reads the 50 discoveries closest in meaning to the thesis and its pillars (embedding similarity), everything it already cites, the pinned questions and the owner's messages, and rewrites the statement, its pillars, each piece of evidence's stance (supports, qualifies, challenges) and what would change its mind. Only discoveries it was shown may be cited; every version is kept. The map's <i>Argument</i> form draws it.</li>
 <li><b>Thesis tests.</b> One pillar at a time is put under test: a question whose answer could count against it, with searches aimed at null results, failed replications and rival explanations, searched every run until it has been weighed in a revision or goes quiet. New evidence from a test triggers a revision. Each candidate is judged twice, blind: by the reading model and by a model from a different maker (config/seeds.yaml, models.second); a pair either accepts counts, and where they differ both verdicts are kept, shown on the Thesis page and passed to the revision.</li>
 <li><b>Number check.</b> Every number in a discovery's key claims, findings and summary is looked for in the text the engine read (full text, abstract or page), allowing for rounding, percent/fraction forms and numbers written as words. Numbers not found are marked ⚠ on the discovery's page. A mark means "not in what the engine read", not "wrong": tables and unread sections can hold it. No model is involved.</li>
@@ -3158,7 +3200,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <p>Every paper is looked up in <a href="https://openalex.org" rel="external nofollow noopener">OpenAlex</a>, an open index of scholarly works, by its DOI or arXiv id (never by title, so a record is never attached to the wrong paper). From it the dossier shows:</p>
 <ul class="plain"><li><b>Status</b>: <i>published</i> when OpenAlex lists a journal or conference version (usually peer reviewed, though standards vary), <i>preprint</i> otherwise, and a prominent warning if the work is flagged <i>retracted</i> (Retraction Watch data).</li>
 <li><b>Citations</b>, with the date they were counted, and citations by year.</li>
-<li><b>Field-weighted citation impact</b>: citations relative to the world average for papers of the same field, year and type (1.00 = average). <b>Citation percentile</b>: the same comparison as a rank. Both need a year or so to mean anything.</li>
+<li><b>Field-weighted citation impact</b>: citations relative to the world average for papers of the same field, year and type (1.00 = average). <b>Citation percentile</b>: the same comparison as a rank. Both need a year or so to mean anything, so the site withholds them, shown as too new to judge, until a paper is a year old; it then counts in the Analysis charts. OpenAlex's raw values stay in the full download, <a href="/data/corpus.json">corpus.json</a>.</li>
 <li><b>Open access</b> status and a link to a free copy, <b>institutions</b> of the authors, and OpenAlex's <b>field, subfield and topic</b>.</li></ul>
 <p>Records are refreshed every 21 days; papers too new to be indexed are retried every 3 days for up to 120 days. Discoveries from Wikipedia or general web links have no record. These are signals of standing, not of truth: a highly cited paper can be wrong, and a new preprint can be right.</p></section>
 <section id="world"><h2>Places</h2>
@@ -3226,6 +3268,12 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
             w.writerow([c, len(its), len({it["topic"] for it in its}), min(it["date"] for it in its)])
         self.write("data/concepts.csv", buf.getvalue())
         self.write("data/clusters.json", json.dumps(self.clusters, ensure_ascii=False))
+        buf = io.StringIO()
+        w = SafeCSV(buf)
+        w.writerow(self.world.COLS)
+        for r in self.world.rows():
+            w.writerow(r)
+        self.write("data/places.csv", buf.getvalue())
         size = lambda p: os.path.getsize(os.path.join(self.out, p))
         kb = lambda n: f"{n / 1024:.0f} KB" if n < 1048576 else f"{n / 1048576:.1f} MB"
         files = [("corpus.json", "Everything: topics, discoveries (all fields except vectors) and questions."),
@@ -3234,7 +3282,8 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
                  ("graph.json", "Nodes and named, scored edges, with atlas coordinates, theme and PageRank."),
                  ("graph.graphml", "The same graph for Gephi, Cytoscape or networkx."),
                  ("concepts.csv", "Concept frequencies, topic spread and first appearance."),
-                 ("clusters.json", "Themes with members, distinctive concepts and cohesion.")]
+                 ("clusters.json", "Themes with members, distinctive concepts and cohesion."),
+                 ("places.csv", "Where each discovery is: the places it studied and its authors' institutions, with latitude, longitude and how each was located.")]
         rows = "".join(f'<tr><td><a href="/data/{f}" download>{f}</a></td><td class="n">{kb(size("data/" + f))}</td><td>{E(d)}</td></tr>' for f, d in files)
         schema = [("id", "12-char hash of the source URL"), ("title / original_title", "rewritten title and the source's own"), ("topic", "seed topic id"),
                   ("biblio", "authors, arxiv_id, categories, doi, journal_ref, pdf, HN points"), ("summary, why_it_matters, eli5", "machine-written prose"),

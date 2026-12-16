@@ -742,6 +742,10 @@ footer.site .nextrun::before { content: " · "; }
 .lchecks label { text-transform: none; letter-spacing: 0; font: 500 max(var(--fs-min), .74rem) var(--sans); color: var(--ink-2); justify-content: flex-start; gap: .3rem; }
 .lchecks input { accent-color: var(--accent); margin: 0; }
 .kinline { display: inline-block; width: 14px; height: 0; border-top: 1px dotted var(--ink-3); margin-right: .45rem; vertical-align: middle; }
+.pinmark { display: inline-block; width: 0; height: 14px; border-left: 2px solid var(--ink-3); margin: 0 .55rem 0 .3rem; vertical-align: middle; position: relative; }
+.pinmark::before { content: ""; position: absolute; left: -5px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); }
+.pinmark.dash { border-left-style: dashed; }
+.pinmark.dash::before { background: none; border: 1.5px solid var(--ink-3); width: 5px; height: 5px; }
 .nb .sim { margin-left: auto; padding-left: .5rem; font-size: max(var(--fs-min), .7rem); color: var(--ink-3); font-style: normal; }
 @media (max-width: 760px) {
   .maplegend { display: flex; top: 4.6rem; right: .5rem; bottom: auto; width: auto; padding: .3rem; border-radius: 12px; overflow: visible; }
