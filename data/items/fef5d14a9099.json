@@ -113,5 +113,29 @@
   "source": "OpenAlex",
   "checked": "2026-12-15"
  },
- "trace_tries": 1
+ "trace_tries": 1,
+ "claim_support": {
+  "checked": "2026-12-17T21:54:08+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "There is a separable state σ_AB , with the same marginals on A and on B as ρ_AB , such that ||ρ_AB - σ_AB||_LOCC ≤ O(√(log d_A / N)).",
+    "found": false
+   },
+   {
+    "quote": "The same bounds hold for separable measurements and, more generally, for measurements with positive partial transpose (PPT).",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "For every polynomially bounded k ≥ 2, QMA^LOCC(k) = QMA^SEP(k) = QMA^PPT(k) = QMA.",
+    "found": false
+   },
+   {
+    "quote": "For every state ω_ABC, a channel acting on C alone produces a substitute for B that such measurements, up to a partial transpose, cannot distinguish from B by more than I(A:B|C) in relative entropy.",
+    "found": false
+   }
+  ]
+ }
 }
