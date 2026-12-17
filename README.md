@@ -78,7 +78,7 @@ plan → search → triage → understand → embed → connect → match questi
 | Check | — | OpenAlex standing, Crossref corrections and retractions (including Retraction Watch), Semantic Scholar citation contexts. A retracted paper stops counting as evidence |
 | Analyse | — | Themes, semantic neighbours, network centrality, the people network and its circles, emerging hubs |
 
-Full runs (01:41 and 13:41 UTC, just after arXiv's announcement) add up to 6 discoveries; light runs (05:41, 09:41, 17:41, 21:41) add up to 5. Backup slots run only if a scheduled run was missed. Each run's model calls are capped (`max_llm_calls_per_run`) and throttled under the free-tier rate limit. A few minutes and calls (`budget.reserve`) are held back from reading and upkeep for investigations and claim tracing, which run last in every run, so a slow day cannot crowd them out.
+Full runs (01:41 and 13:41 UTC, just after arXiv's announcement) add up to 6 discoveries; light runs (05:41, 09:41, 17:41, 21:41) add up to 5. Backup slots run only if a scheduled run was missed. A timer dispatches each slot on time; GitHub's own copy of a slot that starts more than an hour late counts only as a backup, so it cannot take the place of the next planned run. Each run's model calls are capped (`max_llm_calls_per_run`) and throttled under the free-tier rate limit. A few minutes and calls (`budget.reserve`) are held back from reading and upkeep for investigations and claim tracing, which run last in every run, so a slow day cannot crowd them out.
 
 ## How it learns
 

@@ -786,6 +786,23 @@ def test_pace_guard():
     assert decide("backup", []) == "full"
 
 
+def test_a_late_github_copy_of_a_slot_is_only_a_backup():
+    """2026-12-16: GitHub's 13:41 full cron fired at 21:55, ran full, and the timer's 01:41 full run then skipped."""
+    from datetime import datetime, timedelta, timezone
+    from engine.pace import decide, lateness
+    at = datetime(2026, 12, 16, 21, 55, tzinfo=timezone.utc)
+    assert abs(lateness("41 1,13 * * *", at) - 8.233) < 0.01 and abs(lateness("41 5,9,17,21 * * *", at) - 0.233) < 0.01
+    assert abs(lateness("41 1,13 * * *", datetime(2026, 12, 17, 0, 30, tzinfo=timezone.utc)) - 10.82) < 0.01   # yesterday's 13:41
+    assert lateness("not a cron") == 0.0
+    ago = lambda h: (datetime.now(timezone.utc) - timedelta(hours=h)).isoformat()
+    hist = [{"started": ago(9), "mode": "full"}, {"started": ago(1.5), "mode": "light"}]
+    assert decide("full", hist) == "full"                       # on time: the planned full run
+    assert decide("full", hist, late_h=8.2) == "skip"           # 8 hours late: a backup, and a run started 1.5 h ago
+    quiet = [{"started": ago(9), "mode": "full"}, {"started": ago(3.2), "mode": "light"}]
+    assert decide("full", quiet, late_h=8.2) == "light"         # stands in for a dropped run, but not as the full one
+    assert decide("light", hist, late_h=0.3) == "light"         # a little late is still the slot itself
+
+
 def test_page_fetch_refuses_private_addresses():
     from engine.sources import public_url
     for u in ["http://127.0.0.1/", "http://169.254.169.254/latest/meta-data", "http://localhost/", "http://10.1.2.3/",

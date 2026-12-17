@@ -5,9 +5,13 @@ The workflow therefore has backup slots between the planned ones. This prints on
   skip   another run started too recently (a delayed run and its backup must not both spend the day's budget)
   full   a full run is due (the planned one, or a light or backup slot standing in for a full run that never came)
   light  a light run
-Usage: python -m engine.pace full|light|backup. Reads data/state.json only; no network, no model calls."""
+A run started by GitHub's own schedule says which cron fired it. The timer (ops/timer) dispatches the planned slots on
+time, so GitHub's copy of a slot that fires more than LATE_H late is only a stand-in and is judged as a backup: on
+2026-12-16 the 13:41 full cron fired at 21:55, ran as a full run, and made the timer's 01:41 full run (the one that
+reads the new arXiv announcement) skip.
+Usage: python -m engine.pace full|light|backup ["<cron>"]. Reads data/state.json only; no network, no model calls."""
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from .store import DATA
 from .util import read_json
@@ -17,6 +21,7 @@ MIN_GAP_H = {"full": 1.5, "light": 1.5, "backup": 3.0}   # hours since the last 
 FULL_DUE_H = 14                                          # a light or backup slot runs as full past this
 FULL_SKIP_H = 6                                          # a full slot is skipped if a full run started this recently
 JUST_STARTED_H = 0.5                                     # ...or any run started this recently (a duplicate start)
+LATE_H = 1.0                                             # GitHub's copy of a slot this late is judged as a backup
 
 
 def hours_since(iso):
@@ -27,7 +32,22 @@ def hours_since(iso):
         return 1e9
 
 
-def decide(slot, history):
+def lateness(cron, now=None):
+    """Hours since the most recent time the cron (minute and hour fields, e.g. "41 1,13 * * *") was due."""
+    try:
+        minute, hours = cron.split()[:2]
+        hs = [int(h) for h in hours.split(",")]
+        minute = int(minute)
+    except (AttributeError, ValueError):
+        return 0.0
+    now = now or datetime.now(timezone.utc)
+    due = [now.replace(hour=h, minute=minute, second=0, microsecond=0) - timedelta(days=d) for h in hs for d in (0, 1)]
+    return min((now - t).total_seconds() / 3600 for t in due if t <= now)
+
+
+def decide(slot, history, late_h=0.0):
+    if late_h > LATE_H:
+        slot = "backup"  # GitHub's late copy of a planned slot the timer has already served (or will serve)
     runs = [h for h in history if isinstance(h, dict) and (h.get("started") or h.get("at"))]
     last = runs[-1] if runs else None
     full = [h for h in runs if h.get("mode") == "full"]
@@ -48,5 +68,6 @@ def decide(slot, history):
 
 if __name__ == "__main__":
     slot = sys.argv[1] if len(sys.argv) > 1 else "backup"
+    late = lateness(sys.argv[2]) if len(sys.argv) > 2 else 0.0
     st = read_json(os.path.join(DATA, "state.json"), {}) or {}
-    print(decide(slot, st.get("history") or []))
+    print(decide(slot, st.get("history") or [], late))

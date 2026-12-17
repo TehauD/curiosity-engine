@@ -74,9 +74,9 @@ jobs:
           elif [ -z "$MODE" ]; then
             case "$SCHEDULE" in
               "")                       MODE=full ;;
-              "41 1,13 * * *")          MODE=$(python -m engine.pace full) ;;
+              "41 1,13 * * *")          MODE=$(python -m engine.pace full "$SCHEDULE") ;;
               "41 3,7,11,15,19,23 * * *") MODE=$(python -m engine.pace backup) ;;
-              *)                        MODE=$(python -m engine.pace light) ;;
+              *)                        MODE=$(python -m engine.pace light "$SCHEDULE") ;;
             esac
           fi
           if [ "$MODE" = "skip" ]; then
