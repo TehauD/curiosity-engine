@@ -366,6 +366,7 @@ investigation:
   # two model families; only readings both agree on count), and experiments that would tell them apart (engine/inquiry.py).
   enabled: true
   min_evidence: 2                # a question needs this many pieces of evidence to be framed
+  tries: 2                       # an investigation whose reply fails this often at one step is set aside until its evidence changes
   per_run: 3                     # questions framed or checked per run (two model calls each; a check alone is one)
 
 claim_check:

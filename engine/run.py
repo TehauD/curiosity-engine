@@ -1895,9 +1895,23 @@ class Engine:
         if not cfg.get("enabled", True):
             return
         rank = {"open": 0, "explored": 1, "answered": 2}
+        tries = int(cfg.get("tries", 2))
+        # A reply that fails (too long, or unreadable) is tied to the step, the evidence and the framing it was for. Two
+        # failures on the same one set that investigation aside until its evidence or framing changes: checks go first,
+        # so one investigation a model cannot answer would otherwise stop all of them every run.
+        tag = lambda need, q: f'{need}:{len(q.get("evidence") or [])}:{(q.get("investigation") or {}).get("v", 0)}'
+        stuck = lambda need, q: (q.get("inv_fail") or {}).get("key") == tag(need, q) and q["inv_fail"].get("n", 0) >= tries
+
+        def failed(need, q, e, what):
+            f = q.get("inv_fail") or {}
+            q["inv_fail"] = {"key": tag(need, q), "n": (f.get("n", 0) if f.get("key") == tag(need, q) else 0) + 1}
+            left = "set aside until its evidence changes" if q["inv_fail"]["n"] >= tries else "trying again next run"
+            print(f"  {what} of {q['id']} failed: {str(e)[:100]}; {left}")
+            done["failed"] += 1
+
         todo = sorted(((IQ.needs(q, int(cfg.get("min_evidence", 2))), q) for q in self.c.questions), key=lambda x: (
             x[0] != "check", rank.get(x[1].get("status"), 3), -len(x[1].get("evidence") or [])))
-        todo = [(n, q) for n, q in todo if n][: int(cfg.get("per_run", 3))]
+        todo = [(n, q) for n, q in todo if n and not stuck(n, q)][: int(cfg.get("per_run", 3))]
         done = Counter()
         for need, q in todo:
             if not self.late_ok(0.7) or not self.reserve_ok(8):
@@ -1910,15 +1924,19 @@ class Engine:
                     res = self.nim.chat("understand", "investigate", P.INVESTIGATE_SYS,
                                         P.INVESTIGATE_USER.format(question=q["text"], why=q.get("why") or "", settles=q.get("settles") or "(not stated)",
                                                                   previous=before, evidence=self._ev_lines(q)),
-                                        max_tokens=5000, temperature=0.2, meta={"ev": ev, "prev": [h["id"] for h in IQ.live(prev)]})
-                except (ValueError, RuntimeError) as e:
-                    print(f"  investigation of {q['id']} failed: {str(e)[:120]}; trying again next run")
+                                        max_tokens=min(9000, 3000 + 250 * len(ev)), temperature=0.2, meta={"ev": ev, "prev": [h["id"] for h in IQ.live(prev)]})
+                except ValueError as e:
+                    failed(need, q, e, "framing")
+                    continue
+                except RuntimeError as e:  # no model answers this run: the rest would fail the same way
+                    print(f"  investigations stopped: {str(e)[:120]}; the rest wait for the next run")
                     break
                 framed = IQ.clean_frame(res, set(ev), prev, iso())
                 if not framed:
                     print(f"  investigation of {q['id']}: the reply had fewer than two hypotheses; trying again next run")
                     continue
                 hyps, weighs, exps, summary = framed
+                q.pop("inv_fail", None)
                 q["investigation"] = {"v": int(prev.get("v", 0)) + 1, "framed": iso(), "model": self.nim.models.get("understand"),
                                       "evidence_seen": sorted(q["evidence"]), "hypotheses": hyps, "weighs": weighs, "experiments": exps,
                                       "summary": summary, "checked": False, "history": prev.get("history") or []}
@@ -1935,10 +1953,15 @@ class Engine:
             try:
                 res = self.nim.chat("second", "weigh", P.WEIGH_SYS,
                                     P.WEIGH_USER.format(question=q["text"], hypotheses=hyp_txt, evidence=self._ev_lines(q, notes=False)),
-                                    max_tokens=4000, temperature=0.1, meta={"ev": ev, "h": [h["id"] for h in IQ.live(inv)]})
-            except (ValueError, RuntimeError) as e:
-                print(f"  investigation check ({self.nim.models.get('second') or second}) failed: {str(e)[:120]}; readings wait, uncounted")
+                                    max_tokens=min(10000, 2000 + 150 * len(IQ.live(inv)) * len(ev)), temperature=0.1,
+                                    meta={"ev": ev, "h": [h["id"] for h in IQ.live(inv)]})
+            except ValueError as e:  # this one's reply did not fit or parse; its readings wait, uncounted
+                failed("check", q, e, f"the check ({self.nim.models.get('second') or second})")
+                continue
+            except RuntimeError as e:
+                print(f"  investigation checks stopped ({self.nim.models.get('second') or second}): {str(e)[:120]}; readings wait, uncounted")
                 break
+            q.pop("inv_fail", None)
             IQ.merge_second(inv, IQ.clean_weighs(res, {h["id"] for h in IQ.live(inv)}, set(ev)), self.nim.models.get("second") or second)
             inv["checked"] = iso()
             inv["history"] = (inv.get("history") or []) + [IQ.snapshot(inv, iso())]

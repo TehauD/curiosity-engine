@@ -1141,6 +1141,54 @@ def test_investigate_stage_frames_then_has_another_family_weigh_blind():
     assert len(seen) == 2                                                          # nothing changed: nothing asked
 
 
+def test_an_investigation_a_model_cannot_answer_does_not_block_the_rest():
+    items = {i: {"id": i, "title": i, "key_claims": ["c"]} for i in ("e1", "e2", "e3")}
+    frame = {"hypotheses": [{"id": "h1", "text": "yes", "predicts": "p"}, {"id": "h2", "text": "no", "predicts": "q"}],
+             "weighs": [{"e": "e1", "h": "h1", "bears": "for"}], "experiments": [], "summary": "s"}
+    qs = [{"id": f"q{k}", "text": f"Q{k}?", "status": "open", "evidence": ["e1", "e2", "e3"][: 2 + (k == 1)]} for k in (1, 2)]
+    seen, bad = [], {"Q1?": ValueError("weigh: reply did not fit in 8000 tokens")}   # q1 has more evidence: first in line
+
+    class FakeNIM:
+        models = {"understand": "nvidia/x", "second": "minimaxai/y"}
+
+        def chat(self, role, task, system, user, **kw):
+            qtext = re.search(r"Q\d\?", user).group(0)
+            seen.append((task, qtext, kw["max_tokens"]))
+            if task == "weigh" and qtext in bad:
+                raise bad[qtext]
+            return frame if task == "investigate" else {"weighs": [{"e": "e1", "h": "h1", "bears": "for"}]}
+
+        @staticmethod
+        def second_opinion(first):
+            return None
+
+    e = SimpleNamespace(nim=FakeNIM(), c=SimpleNamespace(items=items, questions=qs), cfg={"investigation": {"tries": 2}}, b={}, t0=time.time(),
+                        stats=defaultdict(int), reserve_ok=lambda n: True)
+    e.late_ok = lambda frac: Engine.late_ok(e, frac)
+    e._ev_lines = lambda q, notes=True: Engine._ev_lines(e, q, notes)
+    Engine.investigate(e)
+    assert [(t, x) for t, x, _ in seen] == [("investigate", "Q1?"), ("weigh", "Q1?"), ("investigate", "Q2?"), ("weigh", "Q2?")]
+    assert seen[1][2] == 2000 + 150 * 2 * 3 and seen[3][2] == 2000 + 150 * 2 * 2   # room grows with hypotheses × evidence
+    assert qs[1]["investigation"]["checked"] and not qs[0]["investigation"]["checked"]  # q2 weighed despite q1's failure
+    assert qs[0]["inv_fail"]["n"] == 1 and "inv_fail" not in qs[1]
+    seen.clear()
+    bad["Q1?"] = RuntimeError("NIM timeout: no 'second' model answered earlier this run")
+    qs[1]["evidence"].append("e3")                                                  # q2 must be reframed: it would be next
+    Engine.investigate(e)
+    assert [(t, x) for t, x, _ in seen] == [("weigh", "Q1?")]                       # no model answers: the stage stops
+    assert qs[0]["inv_fail"]["n"] == 1                                              # an outage is not the investigation's fault
+    bad["Q1?"] = ValueError("weigh: reply did not fit")
+    seen.clear()
+    Engine.investigate(e)
+    assert qs[0]["inv_fail"]["n"] == 2 and [(t, x) for t, x, _ in seen][0] == ("weigh", "Q1?")
+    seen.clear()
+    Engine.investigate(e)
+    assert all(x != "Q1?" for _, x, _ in seen)                                      # set aside after two failures
+    qs[0]["evidence"].append("e2")                                                 # new evidence: a fresh start
+    Engine.investigate(e)
+    assert any(x == "Q1?" for _, x, _ in seen)
+
+
 def test_explorer_walks_terms_questions_and_links_and_offers_distinct_starts():
     sys.path.insert(0, os.path.join(ROOT, "web"))
     import build
