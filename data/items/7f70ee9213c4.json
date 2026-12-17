@@ -125,5 +125,30 @@
   "found": false,
   "source": "OpenAlex",
   "checked": "2026-12-16"
+ },
+ "claim_support": {
+  "checked": "2026-12-17T14:16:50+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "On 24 ERA5 initialization dates from the 2019 validation year, v1 achieves mean relative reductions of 3.0% in ensemble-mean root-mean-square error and 3.7% in continuous ranked probability score against v0, averaged over 83 shared non-precipitation channels and 30 common 12-h lead times.",
+    "found": false
+   },
+   {
+    "quote": "Three-model v1 pools reduce underdispersion and improve day-5 scores for four representative variables in both 2019 and 2023 with 50 members in total.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "KIM adaptation reduces errors associated with dataset mismatch; day-5 scores remain higher than with ERA5 training and evaluation, possibly reflecting the shorter KIM fine-tuning record.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "The regional branch reduces wind and temperature errors in the tested fine-scale band relative to the same forecasts reconstructed from a 0.25° grid.",
+    "found": false
+   }
+  ]
  }
 }

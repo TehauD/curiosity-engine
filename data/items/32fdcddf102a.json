@@ -321,5 +321,31 @@
     "context": "For the experiments of HAPO, configuration details are listed in W-REINF (Zhu et al., 2025) explicitly up-weights negative samples in the objective function to preserve generation diversity."
    }
   ]
+ },
+ "claim_support": {
+  "checked": "2026-12-17T14:16:56+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "As shown in Figures 2 and 3 , NSR exhibits unexpectedly strong performance across the full range of $k$ values.",
+    "found": true,
+    "section": "alone is surprisingly effective."
+   },
+   {
+    "quote": "However, this precision comes at a cost: as $k$ increases, Pass@ $k$ improves more slowly than other methods and eventually falls below the base model for $k>8$.",
+    "found": true,
+    "section": "improves accuracy at the cost of diversity."
+   },
+   {
+    "quote": "Our gradient analysis demonstrates that NSR works by suppressing incorrect responses and redistributing probability mass toward plausible…",
+    "found": true,
+    "section": "Conclusion"
+   },
+   {
+    "quote": "",
+    "found": false
+   }
+  ]
  }
 }
