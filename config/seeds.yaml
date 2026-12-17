@@ -403,10 +403,13 @@ models:
     - moonshotai/kimi-k3.1-pro
     - mistralai/mistral-large-4-1t-a52b         # works but ~130s
   second:          # a second opinion on evidence against the thesis: always a different family from 'understand'
-    - stepfun-ai/step-5-preview                 # 30.2s
+    # Ordered by how they did in the link check, 16-17 Dec 2026 (7 runs): minimax answered all 17 waiting pairs in
+    # about 4.5 minutes the one time it was reached; kimi timed out in 3 of 4 runs; step-5 overflowed or timed out in
+    # 5 of 7, answering only one or two pairs at a time.
+    - minimaxai/minimax-m3.1-flash
     - moonshotai/kimi-k3.1-pro
     - mistralai/mistral-large-4-1t-a52b         # ~130s
-    - minimaxai/minimax-m3.1-flash
+    - stepfun-ai/step-5-preview                 # 30.2s on a short benchmark; thinks past its reply room on real batches
   embed:
     - nvidia/nemotron-3.5-embed-8b
     - nvidia/nemotron-3.5-embed-1b
