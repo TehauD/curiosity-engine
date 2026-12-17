@@ -537,7 +537,189 @@
     "note": "High beta deactivation marks self-boundary flexibility in meditators, stable over one year, linking neural change to reduced social threat perception."
    }
   },
-  "answered_at": "2026-12-09T15:18:23+00:00"
+  "answered_at": "2026-12-09T15:18:23+00:00",
+  "investigation": {
+   "v": 1,
+   "framed": "2026-12-17T10:07:54+00:00",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "evidence_seen": [
+    "6ed7eef55e56",
+    "7380ff831b4d",
+    "9b147c5d38ff"
+   ],
+   "hypotheses": [
+    {
+     "id": "h1",
+     "text": "Self-dissolution or expansion is marked by reduced activity and connectivity within the default mode network (DMN), especially medial prefrontal and posterior cingulate cortices, reflecting a quieting of self-referential processing.",
+     "predicts": "fMRI during awe, flow, or meditation will show decreased BOLD signal in mPFC and PCC, and reduced within-DMN functional connectivity, correlating with self-dissolution reports.",
+     "since": "2026-12-17T10:07:54+00:00"
+    },
+    {
+     "id": "h2",
+     "text": "Self-dissolution or expansion involves increased or reorganized activity in medial prefrontal regions, reflecting an expanded self-representation that incorporates transcendent values or broader perspectives.",
+     "predicts": "fMRI during self-transcendent experiences will show increased BOLD signal in dmPFC/vmPFC specifically when self-expansion is reported, distinct from self-focused states.",
+     "since": "2026-12-17T10:07:54+00:00"
+    },
+    {
+     "id": "h3",
+     "text": "Self-dissolution or expansion reflects a large-scale network reconfiguration—reduced within-DMN connectivity coupled with increased connectivity between DMN and frontoparietal or salience networks—rather than uniform activation changes in any single region.",
+     "predicts": "Multimodal imaging will show decreased DMN internal connectivity and increased DMN-frontoparietal/salience cross-network connectivity during self-dissolution, with the connectivity pattern predicting subjective reports better than regional activation.",
+     "since": "2026-12-17T10:07:54+00:00"
+    },
+    {
+     "id": "h4",
+     "text": "Self-dissolution or expansion is indexed by specific oscillatory signatures (high-beta deactivation for boundary flexibility, alpha/theta modulation for awe) that reflect altered temporal dynamics of self-processing, which may not correspond to simple BOLD activation changes.",
+     "predicts": "MEG/EEG will show reproducible oscillatory markers (beta deactivation, alpha/theta shifts) across different induction routes that correlate with self-dissolution reports, and these markers will not be fully explained by concurrent BOLD changes in DMN regions.",
+     "since": "2026-12-17T10:07:54+00:00"
+    }
+   ],
+   "weighs": [
+    {
+     "e": "9b147c5d38ff",
+     "h": "h1",
+     "bears": "against",
+     "why": "Self-transcendent values increase activation in dmPFC/vmPFC (core DMN nodes), opposite to the predicted DMN suppression.",
+     "second": "against"
+    },
+    {
+     "e": "9b147c5d38ff",
+     "h": "h2",
+     "bears": "for",
+     "why": "Directly shows increased medial prefrontal activation for self-transcendent versus self-enhancement values, overlapping with 'core self' regions.",
+     "second": "for"
+    },
+    {
+     "e": "9b147c5d38ff",
+     "h": "h3",
+     "bears": "neutral",
+     "why": "Reports regional activation only; does not measure within- or between-network connectivity.",
+     "second": "neutral"
+    },
+    {
+     "e": "9b147c5d38ff",
+     "h": "h4",
+     "bears": "neutral",
+     "why": "fMRI/BOLD study; does not address oscillatory dynamics.",
+     "second": "neutral"
+    },
+    {
+     "e": "6ed7eef55e56",
+     "h": "h1",
+     "bears": "neutral",
+     "why": "EEG oscillatory changes (alpha/theta) do not directly test DMN BOLD suppression.",
+     "second": "neutral"
+    },
+    {
+     "e": "6ed7eef55e56",
+     "h": "h2",
+     "bears": "neutral",
+     "why": "Does not measure medial prefrontal BOLD activation.",
+     "second": "neutral"
+    },
+    {
+     "e": "6ed7eef55e56",
+     "h": "h3",
+     "bears": "for",
+     "why": "Alpha-band global efficiency decrease during awe suggests altered network integration/segregation consistent with large-scale reconfiguration.",
+     "second": "neutral"
+    },
+    {
+     "e": "6ed7eef55e56",
+     "h": "h4",
+     "bears": "for",
+     "why": "Demonstrates scenario-specific alpha/theta modulation during awe in healthy controls, directly supporting oscillatory signatures of self-dissolution.",
+     "second": "for"
+    },
+    {
+     "e": "7380ff831b4d",
+     "h": "h1",
+     "bears": "neutral",
+     "why": "High-beta deactivation is an oscillatory measure, not a test of DMN BOLD suppression.",
+     "second": "neutral"
+    },
+    {
+     "e": "7380ff831b4d",
+     "h": "h2",
+     "bears": "neutral",
+     "why": "Does not show increased mPFC BOLD activation; measures beta deactivation via MEG.",
+     "second": "neutral"
+    },
+    {
+     "e": "7380ff831b4d",
+     "h": "h3",
+     "bears": "neutral",
+     "why": "Beta deactivation may reflect network dynamics but connectivity between networks was not measured.",
+     "second": "neutral"
+    },
+    {
+     "e": "7380ff831b4d",
+     "h": "h4",
+     "bears": "for",
+     "why": "Shows high-beta deactivation as a stable, year-long marker of self-boundary flexibility in meditators, directly supporting oscillatory boundary hypothesis.",
+     "second": "for"
+    }
+   ],
+   "experiments": [
+    {
+     "text": "Simultaneous fMRI-EEG during matched induction of awe (VR), flow (adaptive task), and meditation (open monitoring) in the same participants, with continuous self-dissolution/expansion ratings.",
+     "measure": "DMN BOLD activity (mPFC, PCC), within-DMN and DMN-frontoparietal/salience connectivity, and oscillatory power (alpha, theta, beta) time-locked to subjective reports.",
+     "expect": {
+      "h1": "All three inductions show decreased mPFC/PCC BOLD and reduced within-DMN connectivity during peak self-dissolution.",
+      "h2": "Awe and meditation show increased dmPFC/vmPFC BOLD during self-expansion; flow shows DMN suppression.",
+      "h3": "All inductions show reduced within-DMN connectivity and increased DMN-frontoparietal connectivity; connectivity pattern predicts reports better than regional BOLD.",
+      "h4": "Convergent beta deactivation and alpha/theta modulation across inductions correlate with reports; oscillatory markers explain variance not captured by BOLD."
+     }
+    },
+    {
+     "text": "Longitudinal meditation training RCT (8 weeks MBSR vs. active control) with pre/post fMRI and MEG, testing self-transcendent value processing and open-monitoring meditation.",
+     "measure": "Change in dmPFC/vmPFC activation to self-transcendent values, within/between-network connectivity, and high-beta deactivation stability during meditation.",
+     "expect": {
+      "h1": "Training reduces DMN activation and within-DMN connectivity during meditation.",
+      "h2": "Training increases dmPFC/vmPFC activation specifically for self-transcendent values.",
+      "h3": "Training reduces within-DMN connectivity and increases DMN-frontoparietal connectivity; connectivity changes mediate prosocial outcomes.",
+      "h4": "Training increases high-beta deactivation stability and alpha/theta modulation during meditation; oscillatory changes predict prosocial behavior better than BOLD."
+     }
+    },
+    {
+     "text": "Cross-induction comparison: psilocybin (pharmacological), intensive meditation retreat, and VR awe in separate matched cohorts, each with fMRI and MEG.",
+     "measure": "DMN BOLD, network connectivity, and oscillatory signatures during peak self-dissolution; convergence/divergence across induction routes.",
+     "expect": {
+      "h1": "All three routes show DMN suppression (mPFC/PCC deactivation).",
+      "h2": "Meditation and awe show mPFC activation; psilocybin shows DMN suppression (divergent mechanisms).",
+      "h3": "All routes show network reconfiguration but with distinct patterns: psilocybin increases global connectivity, meditation increases DMN-frontoparietal coupling, awe increases DMN-salience coupling.",
+      "h4": "All routes share a core oscillatory signature (beta deactivation + alpha/theta shift) despite different BOLD/connectivity patterns."
+     }
+    }
+   ],
+   "summary": "Current evidence partially supports multiple hypotheses: self-transcendent values increase medial prefrontal activation (favoring H2), while awe and meditation show oscillatory signatures (alpha/theta modulation, beta deactivation) consistent with network reconfiguration (H3) and oscillatory boundary dynamics (H4). No study has yet measured BOLD, connectivity, and oscillations simultaneously across multiple induction routes to determine whether a single mechanism unifies self-dissolution or whether distinct routes engage different neural implementations. The critical missing data are multimoda",
+   "checked": "2026-12-17T10:09:08+00:00",
+   "history": [
+    {
+     "at": "2026-12-17T10:09:08+00:00",
+     "v": 1,
+     "n": 3,
+     "s": {
+      "h1": [
+       0,
+       1
+      ],
+      "h2": [
+       1,
+       0
+      ],
+      "h3": [
+       0,
+       0
+      ],
+      "h4": [
+       2,
+       0
+      ]
+     }
+    }
+   ],
+   "second_model": "minimaxai/minimax-m3.1-flash"
+  }
  },
  {
   "id": "q-2301bdeb",
@@ -1070,7 +1252,189 @@
     "note": "The model shows loss aversion (fitness-tuned perception) creates stable inefficient zero-sum norms, while unbiased perception preserves standard risk dominance, indicating when fitness-tuned perception alters evolutionary outcomes."
    }
   },
-  "answered_at": "2026-12-11T06:55:40+00:00"
+  "answered_at": "2026-12-11T06:55:40+00:00",
+  "investigation": {
+   "v": 1,
+   "framed": "2026-12-17T10:10:59+00:00",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "evidence_seen": [
+    "47d7e850acf6",
+    "686a45b35928",
+    "ee10a67d1488"
+   ],
+   "hypotheses": [
+    {
+     "id": "h1",
+     "text": "Evolution always favors perception tuned to fitness payoffs; truth-tuned (veridical) perception is never selected for directly and coincides with fitness only by accident when the two happen to align.",
+     "predicts": "In evolutionary simulations across all environmental structures, perceptual strategies that maximize fitness will outcompete strategies that maximize representational accuracy, and accuracy will only appear when it is a side-effect of fitness maximization.",
+     "since": "2026-12-17T10:10:59+00:00"
+    },
+    {
+     "id": "h2",
+     "text": "Evolution favors truth-tuned perception when the environment contains stable, detectable structure that directly affords fitness-relevant actions (ecological/direct perception), because accurate pickup of affordances is the fitness-maximizing strategy in such niches.",
+     "predicts": "Organisms in stable, structured niches will evolve perceptual systems that veridically represent action-relevant properties (affordances), and this veridicality will be causally responsible for fitness gains, not a by-product.",
+     "since": "2026-12-17T10:10:59+00:00"
+    },
+    {
+     "id": "h3",
+     "text": "Evolution favors fitness-tuned (heuristic/biased) perception in complex, uncertain, or high-dimensional environments where accurate representation is computationally intractable, but favors truth-tuned perception in simple, stable, low-dimensional environments where accuracy is cheap and reliable.",
+     "predicts": "The fitness advantage of truth-tuned over fitness-tuned perception will increase as environmental complexity and uncertainty decrease, producing a crossover point where the two strategies exchange dominance.",
+     "since": "2026-12-17T10:10:59+00:00"
+    },
+    {
+     "id": "h4",
+     "text": "Neither: the fitness-vs-truth dichotomy is ill-posed because 'truth' in perception is not a fixed target but a pragmatic achievement; perception is always tuned to organism-environment coupling, making the question of coincidence a category error.",
+     "predicts": "No clean experimental dissociation between 'fitness-tuned' and 'truth-tuned' perception is possible, because any operational measure of perceptual success already presupposes a fitness-relevant task context.",
+     "since": "2026-12-17T10:10:59+00:00"
+    }
+   ],
+   "weighs": [
+    {
+     "e": "ee10a67d1488",
+     "h": "h1",
+     "bears": "for",
+     "why": "The paper explicitly argues perception evolves as fitness-tuned icons (Umwelt), not veridical representations, and that truth-tuned perception is not the evolutionary target.",
+     "second": "for"
+    },
+    {
+     "e": "ee10a67d1488",
+     "h": "h2",
+     "bears": "against",
+     "why": "The Interface Theory of Perception framework denies that veridical representation of affordances or any world structure is ever the target of selection.",
+     "second": "against"
+    },
+    {
+     "e": "ee10a67d1488",
+     "h": "h3",
+     "bears": "neutral",
+     "why": "The paper does not address environmental complexity or stability as moderators; it makes a universal claim about all perception.",
+     "second": "against"
+    },
+    {
+     "e": "ee10a67d1488",
+     "h": "h4",
+     "bears": "neutral",
+     "why": "The paper operates within the fitness-vs-truth framework rather than challenging its coherence.",
+     "second": "neutral"
+    },
+    {
+     "e": "686a45b35928",
+     "h": "h1",
+     "bears": "against",
+     "why": "The paper argues Interface Theory's simulations only apply to representational theories, leaving open that non-representational (ecological) perception could be veridical in a fitness-relevant sense.",
+     "second": "against"
+    },
+    {
+     "e": "686a45b35928",
+     "h": "h2",
+     "bears": "for",
+     "why": "The paper defends Gibson's ecological approach as ontologically distinct, where perception directly picks up affordances without representational mediation, implying truth-tuned perception can be the fitness-maximizing strategy.",
+     "second": "for"
+    },
+    {
+     "e": "686a45b35928",
+     "h": "h3",
+     "bears": "neutral",
+     "why": "The paper does not discuss environmental complexity gradients or computational tractability.",
+     "second": "neutral"
+    },
+    {
+     "e": "686a45b35928",
+     "h": "h4",
+     "bears": "neutral",
+     "why": "The paper accepts the fitness-vs-truth framing to argue one side escapes it, rather than rejecting the framing itself.",
+     "second": "neutral"
+    },
+    {
+     "e": "47d7e850acf6",
+     "h": "h1",
+     "bears": "neutral",
+     "why": "The simulation shows fitness-tuned perception (loss aversion) alters evolutionary outcomes in a game-theoretic setting, but does not test whether truth-tuned perception could ever win.",
+     "second": "neutral"
+    },
+    {
+     "e": "47d7e850acf6",
+     "h": "h2",
+     "bears": "neutral",
+     "why": "The model does not involve perceptual representation of environmental structure or affordances.",
+     "second": "neutral"
+    },
+    {
+     "e": "47d7e850acf6",
+     "h": "h3",
+     "bears": "for",
+     "why": "The simulation demonstrates that cognitive biases (fitness-tuned subjective utility) produce different evolutionary equilibria than unbiased perception, supporting context-dependence of which perceptual strategy wins.",
+     "second": "for"
+    },
+    {
+     "e": "47d7e850acf6",
+     "h": "h4",
+     "bears": "neutral",
+     "why": "The model uses a standard game-theoretic framework that presupposes the fitness-vs-truth distinction.",
+     "second": "neutral"
+    }
+   ],
+   "experiments": [
+    {
+     "text": "Evolutionary simulation varying environmental structure (stability, dimensionality, noise) and computational cost of accurate representation, pitting fitness-tuned heuristic perceptual strategies against truth-tuned Bayesian inference strategies.",
+     "measure": "Long-run population fitness, perceptual accuracy (correlation between internal state and world state), and strategy fixation rates across environmental parameter space.",
+     "expect": {
+      "h1": "Fitness-tuned heuristics fixate in all conditions; truth-tuned strategies never win unless accuracy is a free by-product of fitness maximization.",
+      "h2": "Truth-tuned strategies fixate in high-stability, low-dimensionality conditions where affordances are reliably detectable; fitness-tuned heuristics win only when affordances are obscured.",
+      "h3": "A clear crossover: truth-tuned strategies dominate in simple/stable/low-cost conditions; fitness-tuned heuristics dominate in complex/unstable/high-cost conditions.",
+      "h4": "No clean crossover exists; the classification of strategies as 'fitness-tuned' vs 'truth-tuned' depends on arbitrary modeling choices about what counts as the 'world state'."
+     }
+    },
+    {
+     "text": "Comparative phylogenetic analysis across species with quantified niche complexity (diet breadth, habitat variability, social complexity) measuring perceptual accuracy in controlled lab tasks versus ecological relevance of the perceived properties.",
+     "measure": "Perceptual bias/accuracy in standardized assays (e.g., size/distance estimation, color discrimination) correlated with niche complexity metrics and fitness proxies (survival, reproductive output).",
+     "expect": {
+      "h1": "No systematic relationship between niche complexity and perceptual accuracy; all species show fitness-tuned biases regardless of niche.",
+      "h2": "Species in stable, specialized niches (e.g., obligate pollinators, territorial predators) show higher veridicality for niche-relevant affordances than generalists in variable niches.",
+      "h3": "Perceptual accuracy decreases monotonically with niche complexity/dimensionality; specialists in simple niches are more accurate, generalists in complex niches show more heuristic biases.",
+      "h4": "Measures of 'accuracy' are task-dependent in ways that track the assay's fitness relevance to each species, not a niche-independent truth metric."
+     }
+    },
+    {
+     "text": "Human psychophysics experiment manipulating the statistical structure of a virtual environment (stable vs. volatile contingencies, low vs. high dimensionality) and the payoff function (aligned vs. misaligned with veridical estimation), measuring perceptual bias and decision accuracy.",
+     "measure": "Perceptual estimation bias (deviation from physical ground truth) and decision payoff across environment-payoff conditions.",
+     "expect": {
+      "h1": "Perception always tracks the payoff function; veridical estimation occurs only when payoffs reward it, never when payoffs reward bias.",
+      "h2": "In stable, low-dimensional conditions, perception remains veridical even when payoffs mildly favor bias, because the perceptual system is tuned to affordance structure.",
+      "h3": "In stable/low-dimensional conditions, perception is veridical regardless of payoff; in volatile/high-dimensional conditions, perception shifts to match payoff structure.",
+      "h4": "The distinction between 'veridical' and 'biased' perception dissolves when the task is framed as action control; subjects minimize action error, not estimation error."
+     }
+    }
+   ],
+   "summary": "The evidence splits between a universal fitness-tuned claim (Interface Theory), a niche-specific truth-tuned claim (ecological psychology), and a context-dependent trade-off (simulation evidence). No current evidence directly tests the environmental conditions that would make truth-tuned perception selectively advantageous versus a by-product. The critical missing piece is a systematic manipulation of environmental structure and computational cost across perceptual strategies.",
+   "checked": "2026-12-17T10:15:21+00:00",
+   "history": [
+    {
+     "at": "2026-12-17T10:15:21+00:00",
+     "v": 1,
+     "n": 3,
+     "s": {
+      "h1": [
+       1,
+       1
+      ],
+      "h2": [
+       1,
+       1
+      ],
+      "h3": [
+       1,
+       0
+      ],
+      "h4": [
+       0,
+       0
+      ]
+     }
+    }
+   ],
+   "second_model": "minimaxai/minimax-m3.1-flash"
+  }
  },
  {
   "id": "q-b39ddf9f",
@@ -1329,7 +1693,164 @@
     "judge": "nvidia/nemotron-3-ultra-550b-a55b"
    }
   },
-  "answered_at": "2026-12-12T06:56:15+00:00"
+  "answered_at": "2026-12-12T06:56:15+00:00",
+  "investigation": {
+   "v": 1,
+   "framed": "2026-12-17T10:17:19+00:00",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "evidence_seen": [
+    "936282f4136c",
+    "cc56ef12d7ef",
+    "dd11afe5d37c"
+   ],
+   "hypotheses": [
+    {
+     "id": "h1",
+     "text": "Ephaptic coupling influences spiking only at microscopic spatial scales (<50 μm between axons) and fast temporal scales (<5 ms), requiring structural homogeneity and regular firing patterns; heterogeneity or irregular firing abolishes the effect.",
+     "predicts": "Significant spike-field coupling occurs only at inter-axonal distances under 50 μm, only for neurons firing regularly, and only at sub-5 ms timescales.",
+     "since": "2026-12-17T10:17:19+00:00"
+    },
+    {
+     "id": "h2",
+     "text": "Population-level endogenous fields can influence spiking at mesoscopic spatial scales (100–500 μm) and slower temporal scales (10–100 ms) through collective field effects, even with heterogeneous structure and irregular single-unit firing.",
+     "predicts": "Measurable spike-field coupling persists at distances of 100–500 μm and at 10–100 ms timescales when population activity is coherent, regardless of single-unit regularity.",
+     "since": "2026-12-17T10:17:19+00:00"
+    },
+    {
+     "id": "h3",
+     "text": "Endogenous ephaptic fields are too weak to influence spiking under normal physiological conditions; significant effects only occur during pathological hypersynchrony (e.g., seizures) or with artificial stimulation.",
+     "predicts": "No spike-field coupling above chance is detectable at any spatial or temporal scale during normal behavior; coupling appears only during hypersynchronous events.",
+     "since": "2026-12-17T10:17:19+00:00"
+    },
+    {
+     "id": "h4",
+     "text": "The spatial and temporal limits of ephaptic coupling are cell-type dependent: fast-spiking interneurons are susceptible at fast temporal scales (<10 ms) and local spatial scales (<50 μm), while pyramidal neurons integrate fields over slower temporal scales (10–100 ms) and larger spatial extents (100–500 μm).",
+     "predicts": "Fast-spiking units show significant coupling only at short distances and fast timescales; pyramidal units show coupling at larger distances and slower timescales.",
+     "since": "2026-12-17T10:17:19+00:00"
+    }
+   ],
+   "weighs": [
+    {
+     "e": "dd11afe5d37c",
+     "h": "h1",
+     "bears": "for",
+     "why": "Simulation shows synchronization only with homogeneous axons and regular inputs, partial not hypersynchronous, and heterogeneity or irregular inputs disrupt it — matching the predicted microscopic scale and regularity requirement.",
+     "second": null
+    },
+    {
+     "e": "dd11afe5d37c",
+     "h": "h2",
+     "bears": "against",
+     "why": "Heterogeneity and semiregular/irregular inputs fail to synchronize, contradicting the claim that population coherence alone suffices at mesoscopic scales.",
+     "second": null
+    },
+    {
+     "e": "dd11afe5d37c",
+     "h": "h3",
+     "bears": "for",
+     "why": "Synchronization is partial, requires highly specific conditions (homogeneous, regular), and does not become hypersynchronous, suggesting limited physiological relevance under normal conditions.",
+     "second": null
+    },
+    {
+     "e": "dd11afe5d37c",
+     "h": "h4",
+     "bears": "neutral",
+     "why": "Model uses homogeneous dorsal column axons (sensory afferents), not distinct cortical cell types, so it does not test cell-type-specific limits.",
+     "second": null
+    },
+    {
+     "e": "cc56ef12d7ef",
+     "h": "h1",
+     "bears": "neutral",
+     "why": "Cardiac tissue simulation; different biophysics (gap junctions + ephaptic) and cell types, not directly informative for neural spiking limits.",
+     "second": null
+    },
+    {
+     "e": "cc56ef12d7ef",
+     "h": "h2",
+     "bears": "neutral",
+     "why": "Cardiac simulation shows ephaptic coupling enables small domains and fast speeds, but does not address neural population fields or mesoscopic scales.",
+     "second": null
+    },
+    {
+     "e": "cc56ef12d7ef",
+     "h": "h3",
+     "bears": "neutral",
+     "why": "Cardiac model demonstrates functional ephaptic effects in a different tissue; does not bear on whether neural endogenous fields are too weak physiologically.",
+     "second": null
+    },
+    {
+     "e": "cc56ef12d7ef",
+     "h": "h4",
+     "bears": "neutral",
+     "why": "No cell-type comparison in cardiac tissue relevant to cortical fast-spiking vs. pyramidal neurons.",
+     "second": null
+    },
+    {
+     "e": "936282f4136c",
+     "h": "h1",
+     "bears": "against",
+     "why": "Pyramidal neurons entrain to both slow and fast fields, not only fast (<5 ms) as h1 predicts; entrainment occurs across species, suggesting broader temporal integration.",
+     "second": null
+    },
+    {
+     "e": "936282f4136c",
+     "h": "h2",
+     "bears": "for",
+     "why": "Pyramidal neuron entrainment to slow fields supports population-level effects at slower temporal scales (10–100 ms), consistent with mesoscopic integration.",
+     "second": null
+    },
+    {
+     "e": "936282f4136c",
+     "h": "h3",
+     "bears": "against",
+     "why": "Cell-type-specific entrainment to physiological fields across species indicates endogenous fields can influence spiking under normal conditions, not only pathologically.",
+     "second": null
+    },
+    {
+     "e": "936282f4136c",
+     "h": "h4",
+     "bears": "for",
+     "why": "Directly shows fast-spiking inhibitory neurons (Pvalb, Sst) predominantly phase-lock to fast fields while pyramidal neurons entrain to both slow and fast, conserved across species — matching the cell-type-dependent prediction.",
+     "second": null
+    }
+   ],
+   "experiments": [
+    {
+     "text": "In vivo multi-electrode recordings during natural behavior with cell-type identification (optotagging), measuring spike-field coherence at varying inter-electrode distances (10, 50, 100, 500 μm) and timescales (1–100 ms).",
+     "measure": "Spike-field coherence magnitude and phase-locking strength as a function of distance, timescale, and cell type (fast-spiking vs. regular-spiking).",
+     "expect": {
+      "h1": "Significant coherence only at ≤50 μm, only for regular-spiking units, only at <5 ms timescales.",
+      "h2": "Significant coherence at 100–500 μm at 10–100 ms timescales for population LFP, even if single units irregular.",
+      "h3": "No coherence above surrogate-corrected chance at any distance or timescale during normal behavior.",
+      "h4": "Fast-spiking units: coherence only at ≤50 μm and <10 ms; regular-spiking/pyramidal units: coherence at 100–500 μm and 10–100 ms."
+     }
+    },
+    {
+     "text": "Optogenetic induction of controlled population activity patterns (regular vs. irregular, homogeneous vs. mixed cell types) in cortical slices or in vivo, with simultaneous LFP and single-unit recording at defined distances.",
+     "measure": "Ephaptic synchronization index (spike-time correlation beyond synaptic connectivity) and LFP amplitude at 50, 100, 200 μm from stimulated population.",
+     "expect": {
+      "h1": "Synchronization only with regular, homogeneous populations at ≤50 μm; absent with irregular or mixed populations.",
+      "h2": "Synchronization detectable at 100–200 μm when population activity is coherent, even if single units fire irregularly.",
+      "h3": "No synchronization above electrical artifact level in any condition; LFP amplitude decays below 0.1 mV at >50 μm.",
+      "h4": "Fast-spiking interneuron recruitment drives local (<50 μm), fast (<10 ms) synchronization; pyramidal recruitment drives broader (100–200 μm), slower (10–100 ms) synchronization."
+     }
+    },
+    {
+     "text": "Biophysically detailed computational modeling of endogenous field potentials from realistic neural populations (varying density, morphology, firing rates, synchrony) to calculate ephaptic voltage deflections at neighboring somata and axons.",
+     "measure": "Peak ephaptic potential (mV) at target neuron compartments as a function of source population size, distance (10–500 μm), synchrony level, and target cell type (fast-spiking vs. pyramidal membrane properties).",
+     "expect": {
+      "h1": "Ephaptic potentials decay to <0.1 mV within 50 μm for physiological asynchronous firing; only exceed 0.5 mV at <50 μm with high synchrony and homogeneous populations.",
+      "h2": "Population fields maintain >0.5 mV at 100–500 μm for physiologically plausible synchronous events (e.g., sharp-wave ripples, gamma bursts).",
+      "h3": "Endogenous fields never exceed 0.05 mV at any distance for physiological asynchronous activity; only pathological synchrony (seizure-like) produces >0.2 mV.",
+      "h4": "Fast-spiking neuron models show significant modulation (>0.2 mV) only at <50 μm and fast timescales; pyramidal models show modulation at 100–500 μm and slower timescales due to longer membrane time constants."
+     }
+    }
+   ],
+   "summary": "Evidence points to cell-type-specific limits (h4) as the strongest candidate: fast-spiking interneurons are susceptible at fast, local scales while pyramidal neurons integrate slower, broader fields. The dorsal column simulation (dd11afe5d37c) supports strict microscopic/regularity constraints but only for a homogeneous axonal population. The entrainment experiment (936282f4136c) directly demonstrates cell-type-dependent temporal integration across species. Cardiac data (cc56ef12d7ef) are not directly applicable. No evidence yet defines the spatial decay of endogenous fields in intact neural t",
+   "checked": false,
+   "history": []
+  }
  },
  {
   "id": "q-7f8d293c",
@@ -4619,8 +5140,10 @@
   "origin": {
    "reflection": "2026-12-17"
   },
-  "evidence": [],
-  "last_searched": null,
+  "evidence": [
+   "f2c0da514928"
+  ],
+  "last_searched": "2026-12-17T09:41:32+00:00",
   "answer": null,
   "horizon": "near-term",
   "kind": "limits",
@@ -4631,7 +5154,17 @@
    "3b4efc4d690d"
   ],
   "vec": "paMLp/WQ1iCipIisgKiwnhCg56ZbJWaoPKF0o0GZ5iHXJrojXqK5n34kESQMpRWh2CfKp/aWGSU1KGmiIKVaog4iw6aMIcunJSJDKGEgCKUIk2QhFaF2qfsmdiCuImYcoCcIIF0kZ6NoohUcJSiMJb0fYiS0IF+ayyNxpg6cLKieJoYm9Rw6HcIUDKSgJkGcFiPXFnsozaH+l9+j7Z5RJzuPBKHOjcYUzyAgp4QWdaOFGeUgf6g1JYufBRUTGpkhkKObDEkcdqM+JTQWP6VfoDEdeJwfH7uc2SQEiq+kZp6BJUwgEReJnywQwBkHHdck7x3Ypb8g56ANokikLSKkoRsYPKEvIn0lEBx9meiiWirEpMYaqRnzKu2JNqJCJtIhBJ3yFVKis5whkxsiY5l/pcCf66feJBanWKeWlMCnNSPyIGOpC5hTJDalV6IAm2+nSCVvHQwiySDwouyeuiSyGumafqQzILwlJKNvIIScAB4GnUsZPaO/Iv0N1ZeXIqCgiaS6ItkZlygrG1ik9p1zpgQguqAOqBEk6hnnoFCgdSZGoa+dCqEXn78nCyCfHIqZB6TCJrobhhw0IlynjB2rJQkgWaRtpY8k1KV9IO+iPaLKm1yofhFUHNWnQSgwoawKg6HhIWYkBprtlhSiOaSPGXWj+Y+CHDEhvZuUoYonvZ4SH4AXtp0uodmofCA6pVMjj6UcIfUc6aV+IpSeWR21I1mjGidNkeOhPSIOnogcTR2yjZAa/hRapxskviDapPwe3aCWHn2JGg9BFHMmChQSH+0j0iglIbagwSSoHLagAiC0pqqlxJSBpaueZJwqpFYkVJk7p4ijjilRqe6cxSGdn4WgRpnaJGQhwRYem7okmZg+JsMmfSEppPMX14z5n4OlRp3uKFaoAJlnn/6g3h5ingojHSeDIWKg5ybUmHUjgaMZm9qly5n4pw2mXCf5G+IfPZsxJpkkQSRpmSqgSh4XIpihFYuJoP6j4qJPmxyjFRuTpmIkMCIlqBQePKW0o/cBE59SAL+RPCaUpvUUhJdxm0kiXB+Soh8mGiYpouUc/pq/nrkg8pV2KoulRhTjmeMpjZopnFqYpqB1pmIlGaU3HSiiFiMZH9CPjSJ6JCMnIwxdn7OWRB28oYGiXREYIwyd0xC1ntgh0JZQG4gnY6WQnnycByKvIX6dwJ/1JlynlyefIJKloyMLop4mMRZqGQQiPiGXJuCkOCb1GfEfbqcnoP8V8qQPo4ikZqTkJPIg2xurpkUn4aSPlmsI0SEtkBClS6cToRwpvZ+/pdAeAx5uHQCdNyQHoBAYpyW9H1YhxKC2GIQlqyHVJVggWhpeI8ie7R11G9WJWqB2mxwiZJyhJVOdYYIEJBUbXCOCpOckVSaJIl0gNCT0lYQkWaNFJvGkRgzwIicfgaflIz+mnh/JmbkmOKEuHwQkHqb8J1QgOiGgGY2Z0CN5IZkgQp+jpTaglCAop2wYcqdXHIAd96MpIW2mC6ARmswgkChBH7KgVqDXEI2QNSCCpkSi2x+yoSqkDR0GpDsmRpz9ndcPLaeIpC2k6ydHo70YOiKrIpEaLRBpotskHKUrqD6kMyX1Hjyg0x4roaGiVKBUJtMeMB7Go9WkE55worifKCe5JKEipSe7IJcghiEGovKiranYI+MgPJ3bopkkWB1hpcEiPp8zGw6lqSEQF5ePCigrnewYlRuLJ2Sk5KZxJounXxWaIWkkgSh8FrQixaXRI8Em36dXIgugtqRWm8mQFKleJ++oKSdlIkgjTijPmICVI6Hsn6Uo1hbwlzYeAyRxD/gloaHKoU2hkR3goUsaBA31HSGmDp8rn0slKyShnysjghosmSiZ+BwFH6iWyhWVH5aZk6UpH1ihfiATB+UlWiFoHbSfsqHtpXsmgCQuJrUWYZ3xpaUcPRyVJQCasxSNHbqcRSNKpMOimKUCF6ekyqUSHv+MiJojJkmcn56kpJEhHhX4lCSlvCL3IrWiUZ1KJAQbIar1pX0aOqSdIdCjlodOIYMPXKWUIOuWxiRrJZUooiaDpdEjoxten44jyqNVo4cc0SXIHwOmtyaWodSil5BYofAmaJ3FoD8W/yVhnB4fyZvzk8+X1JzdH5AoBhyYIwUiiyMFooIP6CTOi62kFyZXpCWkAqT7mhKbPJ2OoDcheSEboCEmGh3JFgKoE5x1m6SfEhi9IDwZipkepEalAKJmI1ih8aREJnaf2hjKm8AhOxe2kgEdraVRIqeeE6F9Jy4LexraqN6bQ5kjKAWlhSCaofef1qgiJFmgCiLrJd6iDRzGIOKgR6O8JgckHRxWp4ykZhpeJgKgOKEVETMlACRzokEazSQ9pUeg4h5DobOg3SjlHNkeNJsZoVcjW5mWJPAiXKKMnomba6MaJcubj6BengYCDJVRJYWiuBsNodyfahoaHYSk9yVdJBkahiWGIDQe0CbIGpko8iTwJIWaXSOslBsgk5X+Jt0cGKIbpcskCiG7mhMkP6boHZ0gQh4fG8QRDSjwIyCnmgyNny8mxh9/o6EP9iVYGEievaVtoU8jtB1dGE6lDRyrn64jBCIforMgHaNvGayeERr5os2hqSXGpVUjCh3iGbQkoKEQiMskCR+OnLglJqednfYYnhMRoAsdWiNUEC4mK59ujrAdHptXpNqiYKC7ohAiCiZlF6QlaibWIukhyCA8JhYXJxuvJEydFSUcjIqafyFgpDAft5HBn2agn6FHo/cem6Q9I22bISQsIPifAKDBnKMZwiTpHawfNiP9JYaZi6MXoLkd0o/2JBwcdCbvKXUjTqfFoCmVEx6wof6JHCAhpBUm15sDFzyNLKnnoHCeMpvPHr+pxCG9o6ufCCdcHr0itia4Ga8mLp7ipvGkb6l/pt8fraB7JOOZDKGIox8kC6Jmoy+izKDGIEETHaQnndqhdKodHTIdFKD3ISiisqUfHP+T3CP1IqKlnxU9JsIh1CCNII0m1yNgJaonhBz0l4SgGB4zp1+i4aICpJQk3JUcKBeoqSUUmMEo+CPrIAkXqKG/ndQUBpDLITah5Rd2JdqiYKSSpHgcRaM7G2QleqI/pbakgyS8n+wj2QlMnJaHpKEppB+njSeAG4io0p2Ko1yl3CSilWwcaCGUoOIZAiTkJHQVP53XolAkS6NhpDCUFBwYm/UgJqd3pMSbiAIMJe6m8qe9IgIie5z+lLIgYhzTJNmbwZfSGU6RVRp8GZ4fvSG7H20lhhsJJN0eZxxKI6OhkqQ+G7ek4aLpoGqeLJv1o3whI6YoHqQac6L2HBugV6AqIpOl25vxHX+gehXPmHsf7aNNJDwnsaHSJaiR+555lyKlDB57p3EkACXioiactCKnng0dyxx4HGwWzx/KpZmeliLupKymC6bHoM6fKaSnnBEnABFPJrEkxiNwJDAlMpnKI4UmIwrLISwl9yRUGlekcJ0MDY0ZdiBOJTykMxvHmBwgRqWDFmMh4CE2IP4LvpnVpKEo+CBaH8yhXyCrGBwhXCTxqH+ZtKUcojKf2Ra8IfSj7qSInWEku5n9nnMICiUHpHgjZyGsp4Qp0yJPGH4QjaicmewkY5rBF2wofySTpSgY0aU9BGCqiabZip0hFCacI72fHqNvqJEhgZ6ZoUKWUZ/GII8cSp1SHwUo5CflobueeCCLpKid+iY/oHieiSOTlPkhuqcQpbue051GIbulNiLLpiano6BTlpqm5aRFJI8WtpwKpCEgKaU+ILQZl6TDHlukhx1xJbOmUBzGHVMYXqJ1H6IkiBj+J3SSSiP6pNkYepyWJRYkY5mZm6aYOh5epEIkU6odp0UfRxXppQEhMaHApHgdAqeSozWpNyNwJEglhqXAB56jTyRIJmim9qBPpt4e/qTipi8VzKF4pGqeYZt4EgelOBbIp2ql4qB6p9CGpSNfmM2ddKdGnvkgopVoJ40kECDkJiClaR4oI5QhlBtKJJkkxZUWJawW1BKCIGMlJiiUpUMgeiJ1mRseFSKUoPSW+p7RHmAEoBqOoaWS/SRAIG8ZJiCNE0MlLiUkGCKgGZv5ICakEZiPpNYCfx+2pEwnrSLdoxoj6qHSJBgACaInIb6QIKmwHZWb1iBKpgMiZqSUo9MkxyPDIdKiWp0pnQWi6iF6poOZMCYrpIgmcodIFbsdiaJ/GnGKrRu2o30ofCSslI8mNSFvGJ4iXJlLl7uYkJsSmx6TgSO+JgYew6FWI6uoCyD7pRqQ1ZvSpRwjmJ5kIwwZ6Z4cIi4dFqdzjPMjGxyeJuujvJXyI3yhtCDMouIlFyR5pSgQRiFeKLEVwqXXIdMkgR57IFyfu6MvJH+knIBZgEieXJ7Rn88gqR6dHhsgyqG9oiCiGJaBpgQnM5e+lFGh4h4RFm0iJ6FaIoCkvwlFpoAhUaNZJA4gziN/o+6kwCGoIxIkhZo8mREfghBYnpQjJqgcGiedHSDJpIOO1Ki2Gt4hfKNOGF8l3SBmIbumiBS0EA0l7aHUGB4pWSAAJQ4m8pqzJKeh8CoeIhGQ8aBplTQjTKV3ojwiUSJcGdmePRaJkFGgspnLoj6ggp4BIbWWyYIpp3so7pazpqAdhCJ7pkEgzJoSJeyga51PHEojdB8KpMWo34+EpMelxiPoIIukZp3Xo1URmp3KGREnEiaNqMulbRVwFKicQKN9IKCe1SGzJLydliOMpKugzSlFp5cmG6XQnaMllCBDIliqS6UOJUKfyxyzHPGkUyECG0gdLiPaoj6QRxvso1CeMaTBqOAUWCgZGdcivCMAJYYc06ahIxUYPpKWo2IgMCGrJ1Yd3xdWoL6iaCjunACkK52ipMmdNpu0JeWfHKAPHzOg3iWLpCcftKSFpNwPI6XNG18oGqc3onIZtZ/ZIDgQFygTIEqOkZwwKFMkMpmxkAshdCQvpA6ePKAsKYqjI6K+mBIfGx0boBklexj3qIGZi6A3pKwbSKXnJPIm6xpHlDcYKaRipSQhx6MTJQOgWaUcoYAojaGynbQkGBu8nR6U2SECkOGiPSIVHLqetyUhpAYkfR1EJf6bq4JhJKmmth2/oR4jsiWjoY4pHZW2hy6iEZzJnommExwlIcClmhpWILIeB6N1nKckVCJHoRYfZxPpoTOhCZgtoF0ZUqKnGh6mbaJxpPENsSVDHKSmpaDMpUYeB6W0k0uifh4LJ1gZViC1ImAkECPUInShpCQHnf6lXKGFIFQgpJ9dpOsdvCVwpDclG5xFm5IhsySFpsqhJaCAGYefl5o2JO0ieCFKGpAj/BVIKPklTaEHl/UccSNmoVgeZp8oHIsYzh3TndwPyiY1pXooG6h8noIYHwwBGScdJB+vonmlIZuiHg4hOyTKpxMi/iTAHaOhxp9nIbsgKCVtJgslVpRumdqUYSEmJzkZIhwCI/qkN5sWoFEeNSYfD0WgZ5ZfndSlbphLH9wdcQSdI3ukEKmgo1ikHCG2pe0maRiiATGWr6GlphEkZibgJpIYb6h1qH8jBiFpIU0eRR02mUmfrR61JQWglCI6I16eBJ4ulXAgjSVcHiIkf5nyoIAZ55hDn8gXrCYFm9eiHBqBHx6mBCBjIJggwqSJpGwSlqc6H5gkMqCoofke+CQMJZEhoKOPJS8bGCanpssjiSLhoFeUviKVGWubCZi2pHAYlyD9ovSPBRKBmdceWZZCmPcdcZ0vIWWk+CFMHwuNC6AoJUEg6JpVpVacth0aI2yfLaT6JO2nwhyTGJcc1JhoJpsmDZ7AIW+hUxdIoI0gmZ2WoqQWECFmpIeCDaLdlNslvB+SHyyhMaDTjKAldCWLIROipyFwnNeg3iY8HL2QD51UEIad5Zqao+cUUqAqpSMiI6UiphejbZYDmJ+fFxaRmRykSqT/n8aZ4h4zIP4bXygcoqEglSDMErMIw5bsJEedmKGSKF8dmxp3noOdYqF+JOojxiJVIjUfVKSQmsOND6XyEjObIKbRJaMk3h7womkmeCe0olYkX6WcpEKc8SQXoaCQqxviJgOinRw0pIyicxTTnpIg9BognuuU/5xopeglNaLqIXGjZhwAnr0Z2ZjoILQcf6S1n68cmSTLIRyRTBQclP6Y5iJfkWCeOpwcJj6kHZ83oaEie6BtDE+pfBySHu8lF5w/pKqgACciGu0eDShJnp0hSZ8lozcZLSSmFr8iDp1Jpg6eLiNGIl4cGyZxnoSifKUGFuKoIJ5fJ/sVkiE1HOkc8CHuoXaZ+aQ4JKKhnyFepkEgByMjJb+h4CN8oumowh2knpCe4xz6oxkDxxjnH/woOCFXFFWhCiS0JrOm7KZWJOGk6B0zJMMlcxrcqKEkTKhOH84fN6Vdoz0Z1Rt8JLokiZphH8Yl16c0niSoqxhfHiQX/CJEms2WIKaNoNucPR7hoWuY9JmNKEkcBB3JnUUbGqFTH8IhCiRHpf+gJSSHnVQcFSOqpL0QBpkRKKgQkaUGGNAkY6U0oP6emhmnH+cl3CWklIij6x1yIQeYCBSSmZUZuaQaJP2enybAJYab/qPZoDEiIJMWn7Khk6TDom4ZBaLvpkoeVScQICOf4pyOnOed+J18GgamTaALosUVjyCwKe0WYJy4qBMg1qSFpD4hkqWGHXSlu6WXpE+iKRl1G4+lN6GrJZqhJhZfnpGg05THGxmcNKChnL8l+5eiFNsNOSFQI4igZ506mw6h66alI/kgFhwyo/6iFSkqmTskrhoHpI+ppZ9THLAmNaajpPwlKKTZEBUmIiJqktEhzKjTpLCcpp7AHIehpKIoGZ0eECaAnXomniLNlR+e5aKfpbgk8SGdIWSn6acRqDQkiSSCmp2gfBZYIhWkgqAFJHio6qVYJmgpbSRfly2i1CF+IiEiI54tn8UksBzCm4afpB+Gou8k6Zw6JJwl1hJdmQmgjqMSHTejlB7Xn3oS/hnHoYgjRCdWoa6ptqZaIbSghyRMo0AjqqcxIEGo0iBmJNYO0SGtnyWcoKJTJqib/aWBJIEii6AkoM2m3KNmnI2gxZnIIvaoa6VXEFqkWBl9on0pHZnEkZIhkR0UJu+h+B/aIV2nOibNIIGZVaD+o84jfB60pB2dDhgMITOU4KQqotegLJyWmBocFKBviPGdQSgamRGe0p87KJ+qfaHlnI8iEaBNncij/aIZIlMl7SPumhqZ4xvWIG4eN6T0FcwgAyMkJREbPiODJrYZQxyXn7Mk55uoppqg4Z6Epq+hYxrhIWWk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hiVwpVCgIqUdJcgoxiG1IfKdtiMJqPekqJyRp6Am0qLfIdEaZqfijcohtiR7GNKcxaiZIJOhLyYOo6IcMpOBIYch8Jy/pQgcvZyUIoKjoJ8qKc8jqKSWmu8cDKPjIW0dSJzCnk+elqGKpGYfSx8kn+WYsJo7HC4otyjqJ0ikTSKpIs2moCPko1AfPA29I1moVqThHiWkNByImH+aP55lG+QiGxh2IiQV0qI/Im4jJ6LVI/OYMyAnJUIjoSJNpZcYGhvmHUohmKVBGFkptKNPpDCdeqGToqmloiRnJXUhMSW2JqqkeaAjIWamIqHZnrmk3iThJEInrRVKII4k5aEmKFsVVCG4FzCi5yYLIb4eGqMJKOgWzaKdHdeeIBlzotifBJ4wqGaglR+dITylg58QEsSoD5jdGJCklCF8p0QdqJZIIQuTgZ2Xm7EoOZf2ogKokKIDJIsi/hgHJXqinJsfHIqlMB3xmQ6e/aZ4pR4n7yCqJAwpEBcGqdYYwCVLJWmcGBzanpuh4h0tqDIcZiXBIrymB5jEJ3AimBshIUElaKD1pXAgv6NYH6EdWqXcG/4l8JwSF2ygeCWOm86k6pzYm2ujkik7o34oxqCXG0qc9ZweJhKkk6UslqqhbIFeIkEmjKTlogckdJjsGFugBZ2HIbAkwB/qG3ymHZz8Jwcl2xyMnASaViCmISkd3p/NJFokxaiaGRkdfRMzo8IeTJypIU8eSaLOISCmUKAemp4T06SBELamwZ9tmjClMKDqoPOWGSUDm0UZdyDhHFMiyKDrpMIgiCTAm5mjfh6PpfyhMSI3JqunABDBGmsgnJ1ipF4kGidDJcEj9ZmQoLYSHiP0m32hrCDTot4iip24pKYoap0HnqyS/CQNJQUZ+KHeo22dd6YTIJWlQ6gCpCsjv6HhIbYiiJo+JEupBqXqoZ2hQx2aGaUgC5e3oN6ad6Vvp6EkwqIhIsqhhSgFqOmkraH5IOUiqaY4plkjWBjDJughKByKIyohFR6LmaGmPgduJTikbaC/mwmieRkpIOgg9qG/ofkiiaRBmvik26JkHEygkBzNo6wj+SIPDf2aDSQ+qKIosqdIKBMiepFUom6kIyJFpEiftp2/IYmkcSSak9WhRqRjnZcgDSDnhMoVf5j9omqhKBuynqmSMyT4kRCn+iRxpGMZQJzlouEePqIeoEcn25IdnB2Dmh2vHFGZyaQZFDYkzSGpIHelVSEOHF8UsR83H6KiXSUGIUAjRSD3nEAdkaIdnzejvJuLoToZLp6DmVuhYqYnmbkl1RVroN8ZvqDMmLqnciFcJbqeBaGppGoeBx0=",
-  "embed_model": "nvidia/nemotron-3.5-embed-8b"
+  "embed_model": "nvidia/nemotron-3.5-embed-8b",
+  "searches": 1,
+  "candidates": [],
+  "first_evidence_search": 1,
+  "evidence_notes": {
+   "f2c0da514928": {
+    "stance": "partial",
+    "note": "Discovery shows CSL/DP decoherence ratio depends only on geometry, not mass or time, giving crossover separation x_* ≈ 1.91 nm for point particles, but does not address environmental decoherence or temperature.",
+    "judge": "nvidia/nemotron-3-ultra-550b-a55b"
+   }
+  }
  },
  {
   "id": "q-f2a2ee08",
@@ -4648,7 +5181,7 @@
    "reflection": "2026-12-17"
   },
   "evidence": [],
-  "last_searched": null,
+  "last_searched": "2026-12-17T09:41:32+00:00",
   "answer": null,
   "horizon": "near-term",
   "kind": "feasibility",
@@ -4658,7 +5191,8 @@
    "bad23eb97533"
   ],
   "vec": "6Z7YqA+YtiCepEWtwaYdFyMRt6RtpHGlyiazokkeLp5PKj0nFZ6BHywpKCToo2Kl7aedpK6nyqbXE+qkzhrmiqAgLqCPnzcigh2QI78hSZywJHokyqXrnYEo6BQjIZAaiic8jQ2YyprsoDEldSIJIBClAadzoPEcviBJJLCdZ5iDJeQitx55ncegWiJMJGkmtZxWo8knSZZ9mtclXKV8JcClXKYhIlGcjiMZpA6fvBwMKPwluqR9J2ghwCJ1nFmk4B67HYASkKATJGojJRMBptCktRJRoEWgup1xIC6mP5KcJNWldaLeojKmSSMAJMCiuSBxpVKfT6TkqGcmkpSfIKQImiEepc0c6SFDH4unWSTGGFQWryFjn2cf95s4Jx2fZqCcixgSVJgJJ7klcZ86KIEhSx9FI3klSaMYpMGhSSSDHUWjRCQFIjigmKBVp8igpqHMpPgh+qGlJaAFkyVPo2ak06K+IfIk4R8tpmIkpR4PoJmRNpbzpCMkHaO+pK8dIiGenooWQKDFI6GgqqFGJHAiiSVCIPCiIqNPlrwguaPunIEmtaa2oZ6ciqXBGb6kvKDPKmWeAZhsotamoCQ1GQigKiUNHJEgyKYcoBWkxZfxHecmFSd4ljiiLaXNm5sqzqKHoVQllCHAm3md46Espfok5CecqHseFph5pnUfCyN9FzGg5yK+GKuj+BnIIaCgNSJ5m8KZhKT1pEaQSRahHP0iXCBUnHoRRCS4JX6ZqabhHISltRkJoWAZNCHFjewf6p8KpiKhkBpSFjOluB46m6Kk3iEUoGygWh3wI6waOKchoSsnPySVHXSaqR1AoA+cFSVSKHqmcqC1o34ZL5w4JBYk2KYaIe8pvqXUJF8aeqCmpdgefCVAqAOh7ZxSHPMo1CTXnWcYrB9VmkIdpSTjIUyb/RjwG/qgnCj5JX+m6aC/JBugt5zJJc+YZAJ3JGWm4KMhKhEbX5x1HLAdByNRqcgUnKRiHkQldaGpoRWh2SL/odekv59QpOSPBCV2JAkhWyOYIPsmc5zYoQSfp53UKQwhsCTAo/8aGZYepXEgciSbp9ch1KCsJjWab6M4nf8a/h0RI2IjR6hvpCslsx8to5ejm5EhoRolHCElJkmkMiVOoXWhnaKtIxqe/CARImggkiSgqDOhr5lsH8mjkh8qpPefBCY3ns0idiILkiqpTpgRF8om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hZa7ppCcuhxDIoEXZx3XlBgkIpvClmyijKSNmGMiu6bWpL4g7CFynTMgNZVbpRac0iI6IUKkuBwOmwglKpAYofggz6gQJQ4XVxgupWIgD6W7FqOk5ZycqMclDCXLInme1aBXogEluyKdn1YUVh+mmX0nLyKNHpkf3KM3JEicAqVCIAWoMaAEIcCedSEcEi0lBKIIosqYAJigpgKlNx+0pUsnfiZxnbOhACQVoQWceYI4IXijDo5xoCSfOKQVIY0kb5d4IiOcGKdEJGwQA6VYGXGjp6AzIWyUXScwJcWjzZfRoQEiW6j3GXQjDKUII9igFR7Hnb+ich7UouQfzCQPpDgUWCAIo9snlCC+Ga0gahTDoiAk5Z3UmVymVCefHiol8SSXoYoleKG5IVGfpaZKIJOnbJX4HB2ZDKGPjTIgfiORo1+lPJkIGo0mliBDpOMhK6KBpYynLqSzJE4j0JnJH4uWgaQ2qN8gxiE0nDOc1CCKnOAizyCqFjofZKC0Bo2nmx/MINmZ6KEnjIkl4BnqI2ulD6igoS2gR56uGtYhFiEfHKIcmyNjpDefLKBuIrMf8CT/IGim/xmlJjuf3ZmhJC0ap6M3II8ckZ/+HfKklJsbIk0Rph34kVimTSieF7gUDaHJG3IhF5zFoV0kwaZQpnMZXiG2Iw2luaDpDRUlf6NrHaWg/59NJqMl/ZhlnasZeSYBmlkldacVlyalVKNuHN0j9iZUoI4lViNdBcweFJ1UHOoeyCGNEPqh46duJkIdiwyjpWOdmh6aoc0jvSh9ohelRBcko+CRyJfZJJ+lfShGpcwWUCIwIjsdiJ9fJFGUjiJCIpYet5DoomwcXKQZoW4dFh5lI72kpw7jpi2lwiGFmgok1CLPmlIXV5geJTYYsaUoJhwg8BqRJHUo/xSapA0knyIGmMKgkRwhn5Eq0SXMnRAj8qRGqJqNtJ7oFduf5B0mFHmmCyB1owWh9BwKJLkfJ6SdI6kcUCRbom8eqp/EkfKnG6VEoVoY1CDFIhalyiRjKDcgD6IvniIdUwUWqJchtSBUGM6g7R98IkgKU6IlJh4g35yipIUcOqIgkZskVaajIpOcV6EfJHea5CShpwUoeSf2I7Cf2yA+JSCg056TnOUVNKR5ov8orxz4F+qh7CNUIKidDiN2pkakkKV8ksul56MbngegpY1aH4Yl5iDjmBGpwpuEnHQi4KErnXcc2CYdIpwkvB/NH1SkrB/On2YklJ+dpVajIhQVotMcDCAcIzglvB6TJCCer5TwI/AkBqinnvggsyR3oRQmGCBwpn4g8Z1tnaSZhiX2pvqm/Kg9KKKQ+BOSHn8clanTJJOozCLAnFWgC6EbJdOf/KByI5iUnR4zFyYjCxw8o2cmyJttIyOmAShIngmoK55AoR2h/6UIICsfzhqXHR4kwCWWJNUhKiS0ppqmcxw6ny8hf5vMJS2ZOR/1HkGgBSUpnM2j9CafD5EgNZ1+Ivwg2iTPJM0nFKABIlKkIiFnpLik6yRon0MXRRyPJtciPRomo5CjoyE7IEWmVafInbEjp5sEJBkmtp5mqVmaiCDhHj0JURx4GFcgqCefJoKpT6V5o/AiCZ/EHmodCKF8o8KovRo7pW2ldSPEInkmcyJPkIEfnRlnor6M6RxPmE2jmBz/Ggsn1yfRHzslcySiI0AmqaD+HmcgGRM2JdSeextZpLWj5iHBof8RtZoPppgkGZwrmTqYFKJ8I0ojSyWBJBic+CaaJjGoWpkkpEQVWRm+ITmigKgUJ2WkGyfGJZ6ilJuWoRSloJ1gHp+hlqVdJbwgJSSBGAeVrCO8HPicZaR5ILIeqqbBoM+kx6KrmhUf9yMrIdIkMh0BGnKgC6fpnBUluKWYosKksCOQoa+kFxqkHEIkox7rGTUiAaRho+ImxaQtEmwb5Jy/n6QjEKXcIdSngyGNI8sfuJsonWKkgBxXnqWmZxcKqOGjTynHoKQnG5ydoVOfEBTyIrWozZPcIOsg/xByHailsaOoqDqUopDuHL2kRaXBJdQk4iEUpEuldBslIcCdlyYYmM+pk4yRlKEgEyU+GnabKyVkpSogJyKFEgWWHyExHmUfuCaCorAb8Jl9ElOiPqgYpy8iAB90JAIhBYyDnWGgcaQzIAEkBh+pILmjAJctpwyjE53FII4oAR8bD66XUaOYpLMgFx2Pp2YiDiIlILsVN6InpXKk4hX3Ie4dBSI0JDQjrCIQqSyjKRsoGmQljCPyJI0YxhQkHU8guqjcFL0hNCS+GVShGCJBo10iQSIEm0WdPJvjnRygrhurghaanakHIUSlsCKEnCeYmaRbptOhWhw7mYKjpqJVljcki6XHG92R06f3pw4kphgMoZSZ5qAgoK6XnaTqJMUbNKStIJshCaNXIy8d0iSQHygaDJZiGjkiKyV+nOmktZyOo9akayeQpdmm76NrnpgY3iOXqLCfah+QJiQkdqWTI7aVySMaIheke54No+CciCmCHQMZnp12JOEiaicCG+Seqp8MnwidZiV6nSCipB+sIeSSaaV0I1EhkKg6p9ekBA6Kp1wXKRvMmQadg5+Lp4sTcySGEOamTJeYn7ija5xNIEynW5mQJxqi1KI0JG+o9qWkJssn6aG2IS0kJaUBH1Kk9Jytpcsefw4UpTyaK6F9EfQagSQ7puCipiRGFZih/qMVoaikTBxII0IkwqWipBeOOhfcowQkZp2FpHCk1yZJJl+jJyCLJBSdTiigJOiokpXQJKwnIhh1IiAiWpv+IxOigSGWHTykqh9bIBQWu6SFFBskwKHQItyk45pTIQ0kOo4KIXEg4yUuodeJhZBfHPMYZSLGHTEYLB+vI8+YdCCgnSyoICR4poKlAyEjFDGkGyYsoKsjqh13nmIgGCL+JU+gXKBfocQm/RQkocAYeaWvo4+Vtp2To02GNiZPISic5iYToTqlbqRDp8ug0aKbluCkdiFxJAghFaOHFVolTiKRIQijQ5oEpBgguyKdo7AdsSPmoMeihCXPl+ygFhY0poadqhyHnDIk6Rj1JtsoNokqE/6ccJgmpBwjtCMlmXQhg6WeFHMdLCfpF1Wm3iTwF7yk7yAAqN6lAKR7Jm0iJ6AeJJchGaQZHjakpagWpIYgcKDmn6ug7xQ/omek/aBUF4Oi2yCQnw2ilB62I1YkaB31oMmiFaQMJuIf3plDEc2c8iB+ICOlr5luIXSkT6N7pnQbgCFyDIwNsiF0orGhTaDBGTCjTyZ5JRcoVqL/oTgi1J7+oa0Wgp0dI3wl56KWHhmdFaCSGOmeRKaEHYQjHaT3IKyefaIFJbWiORlVn3meOiI4D0gj9BXkoVGeBRMpHKOeuZ09pPMe3ZpjJv8MOhpboemZOZRKF0KnqiR6Jbsc0iTJo44cB6ARoisn7CfooP4kiCn5I0geDSCDoqiXW6DEoTYlwCKsou4npZUFIIIm/SbonAAdP6S6pdSgUyEzGNWnGCRTlC6iRKCxIl2isp0OJomoDp6LItsPXaZWpeehJKEmpEiho50UnNclSKQ6HFkk+SKTCu2gGJpWHwkkRqSIp+AazSXJGm4X4hywoG2ePqQInmMlUShsmwckNCE2J26ahJyKJIejNxzgmcOm66FeIaolJinMpQwQ9oy8HlCacCQcJeyigR+GJOqhvyNwFzqg7Bx9IQ0h5qRqoNcinhXjHHikOR/HpUyct5wDnrmPUyJ7JQkk+hwNFwSatp3+nEmkjBbKj94jkxmKprSZJZ81GxuWhyC1oqId06JvpT2mDKE2IKYeGSjKIy2mKyMWpqmhCqdIHOGie5x7oleO+aBVJ1gk46OpIDQfgQ+gIUEdBh90HIiRxKXGGQ8dNiRFIsOjACL/IDWhqiQhJLeai5hMoxKc66aboUamAh91nvuPaiGOJ8OgXCVYpJ0lZyanpDeVACADgSWk1aTFIsEm+yb+JIumQo/LoAEmKiRhnTUmWamWIz4mgyXZpVeXnyIKiD0hjymIpuOgIpQbIGuhf6EUp8gjRqXYHuchEZQ/Hhij56Wvp+ocLCEHmFacLp4hnnWXVZcTGiye7CRBowSms6GZJIwmm6Mio3ch8x3hIJiihKaOoGUkFSEkJO0lf5Q4pJQhPSSdo5cZzCUQoeiZc6jyoXmiTxa9Hf2k/CQmoYWkJA4vp38bzydsFkmTBKCKJYQlhihGIrSeq50ao/yaaqK9Jboh2KdAnESpMqDnnYkkb56eHGihGCNMJ6WmW5rpImEicyTtoGyk2hsHnrodph5YoJ6gvh0mJB6oNx9vj7iYrSBpmq6ZyKfao2Qkw5ayH82k9I5Kp8klLyHilsMmypkrmlKjeSYJnBonfBKZo4MZMx0joyyktZ0RF9ukChjcGZoSeKLuHlEjOigXKCyoepv2ouqbjKPQpNukuCYDpFSYBKOEFw4cwiR+mj8cVqBhITokbpmFlp4gYaPqJGkhk6EkKd+i1KAzlVQg4R6BJFsmIaCapTSi5J4YHswdt5YipKiRZqBCoiMop6NqIfIdAKEbI0oiwSGYnj2iAySPjyMkw5y5neug/KRUJN8gzSQZnUEnhiByHWSo4yRLJtQUhaCLFDuZ6aAFpNck3ggjHbggEicqpOeK5ZzKoTcg9B/woBsjMaAtncuokBoYoSgiaKT8HRghoqT/pE0l/R1hGtYbIyhUIfwmy5/4Ce4cTqG1nVohmyfRJKCj6yRrIlEgOp+1o4SksR1BGJmf6yH7lJEYcx6JobAVXyGKInCifyMEptacliW6JvsjEp6tnWKniRouo0snGh0pGQaVbyLMnLen1KO9psIiRR3ZIt+n95HYpU4p9yQIqKmfb59FoKkhjyEpHGmgGyURnY6UUh0vjyaRjyZzIYSh1aG2ofklQKGwIZOcyygipvIjCB9wpJQjo5xLJuGj7Ch2nekghCR0H88dogzHoLKgeSLloDog6SG3GIMeqxJrISoXaxJ+IWUl0xmWo5QXQiabJnUieSIpIEgoXAtLF5MkoqL2ll6l+CRCEPeUNKEsGt+jQKVEIW6lNJ5IEHUib6RbkBsT1CmjHK0f3RviogeeSCOtpbEfEyIPnoUj7CKAFKmlZSVJorKbRKQsoeuodp3gnoKfw6AFHFUi7Jr7GkSaZxzrGW6dlZH3HaGkYyaEJUaYnSIMIhKk/RiMHKAhRiAbItahsyGelzuisqOYqIOnj6euHYijoiSGn/mjNSJGlkAXiCWHo6ckryA+hoSiICXeH6ifMyBKppoSJiL/oKUg/JgonWkazh6bl0SiKyNYGBGXVyWjHs2aA5w1p/8cj55EH0+URyRKJIoelputnnEdGBJ5ohKg/p9FJB4h1RSgnYEnsaNSmGShvibtnEMiIKCwKGwdoBzJofCeHCZkl1Mm3CS9oDIQjR5UG0yoH6TWIFml6yiZpUMhp6O+od+kgSUZmEkYcyNvI4ia2Z9RHOIYnygcHOKe2aGsIrOcryM0Jd6hoagYoTIdHyI7pkQgTCJcJkEWhibupPahH6I1ndigE5Quo5ajah0jJMuc9ZPIJwwfTqaFI1sd95mQIVGhAaTOlcKlFaEcFqse1Z0VoqkaYxV1IyQhjCA1pw8lIaOqHkOmLSLXpZKhNKOjmqMhxx0FnSYdHqU0CygkjifBIH6kDZ6Fobyi3x86GK0btaTuE9Kipp1YpjAduqLPIDsdBZy1JvCYuCGNJWslUZxlqPkeCR7eo6CldaAdpBceS4YZn9oW4Z+MD3IS7RvdpcWjEiQspUwgc6Gcoa+dDiQCI8Ykr6KzkmSo4RqbIASkrqQTJ9cggZR1JN8mKyR0Ik8Zwqc6HQoY1yUNmRKmTx0zp7EidyIun5ugnidUnYejqqeZocooPaD2oK8gbZlhnNsniyVAHRSVcSZMpCGg2JvmIWUmGCMnqWyqlKV2qHGXG5I5oVSirqRXHN4nEhl0IICWdZ25oFyfuCG6IJYasxAVJKuivaT3nS2lYRdKjk6lYiORmSygjCAGpGKkeg9imDchahZYpdAecyZynZWfIZyio1KkpKDclaqhLKM9oZqmg5kmIZigP6AjpBaE5RRYIJsj3h8wDnuZ/Qu8Jt+TaqGYpikkVJ2aocooZJl9qHQXoiO4nNiddKMoohclLp+GIbcmmR4IIJ0aoprUjAyg7SdPIKuf0KENm4Oj+Z1DqMghS6GNI4miXaXhkb6eKRqVISomZRo9pBOiq5/CoCYpoqVho/IbsKIcJAYYaCAIIh8onaHyDEqgDiDKHMkkPiCwokuhTB7xpBAokR+OpOmZ3RMRlVIlKx0bJUSnc6BuGzQX0J7wlL4hkyFTo40ZmyfXpuMYZKdfmZKBBJxomKqdQhzyjRmXfSmHJwgigyRwIlciBqfWHxkaIigspIic2KJpIW2ZtCVzqNOlDh+ZIaaZlRc4mLSfiibGIemgvJkipDagyKBHHiMgaKVtIBqj4w2VnUQk7yLEKH2j+KWIGPEmkxSvJFKe2aCtGZ8THSQupDAZIKhjoucnniXzHsiltKSuo2gZTxieJZ0S4SZGJG2dMZ4QHvknw6blFNwgWKG6JRAlPCMIoDggByRcoWOl4abtIwWgsaWYI4ohf6VtIEKXNiNhpRQonBWpJ3mfVCX0F3gWKiMLKZoSOCPWpBilvqUZISMYbaI1DNig+ZPrJZWlQ5FNJGAdWqIpJF8N0p6pnJsngRyRlMyX3SVkqJWg8STxH26XYR2IIg8pcB7GpJSkiaK+pU4dsh7oJSQl46PYGW4jDpzqJNgl9aKRoZqiiKMiKHao2CUEnuOjQaHgIdUibaeBjvWix6nznJ6fnCXJI5adVqQ3JEyjVyHslqSRQCSupAajTiTrmGGnYqUDIXYLkyNbGXIgF6iUEqUaDCRpIIKWnyAXJfGl8aHWnHAkrZdFmYgfuqTnmESo96E0mmul+htnoKWmkCKToqiibSTAn8ckmqKiFe0k+RrEItAQdJOQmh6gUCRVEoOlGCCCJTCY3iERIOGbqCUfIhwaB6LtKB8mPiEyHA2jRZ11FK2U3pqzICOidaKUnPKl+BN7pWmihSWplICn5SJCo+sY56ZJoQShUqXlle6j+5uNJlylvpw/n3ydW5xgpFWY/yJhoDUoQ5XyJpGc9CACqLUj5yF7pWuZVCA/GIchkaR7nUGiYCULIecY+aHlHEGUB572oeCk1KAfJGulf6MsDxoi36aIpBiaMKUZoBMhhiQNGHiemyM8JQcfIKZpJmUYKKLhIhkoRaG3mLwdC57EHgGcVySpHNkioRoQKAugGBgVoiCftJ/Mm3Yfsh+uJXWm2x65odwWFKUQobom8CIGoOGY0JzSIj2cSiRbnXwdoyI=",
-  "embed_model": "nvidia/nemotron-3.5-embed-8b"
+  "embed_model": "nvidia/nemotron-3.5-embed-8b",
+  "searches": 1
  },
  {
   "id": "q-6925c4e9",
@@ -4676,12 +5210,12 @@
    "thesis": 17
   },
   "evidence": [],
-  "last_searched": "2026-12-17T05:41:31+00:00",
+  "last_searched": "2026-12-17T09:41:32+00:00",
   "answer": null,
   "challenge": "p3",
   "kind": "challenge",
   "topic": "mind",
-  "searches": 1,
+  "searches": 2,
   "vec": "oaRvqa+UtygqogCplaTxqaidcaUnndWFOqfWoZGgyaivIikpfJuxKEMoTKXhpV2l5SgCoMcUB56zJWWi8KLiEj0jfaR+kM4XryXUKHomgpwQCUYkYyXupRgpK6WgoHMjPpJ1GBykYJuqp5cPX6bbJ4alT6AbJxWirpuOHZSl36DII3qX8yVOGkeilCEImvchKh5KppgpKCUFHEqiyahPKSGeLSEQp34fvyADpBQlqqZVKRMaxKrfpe8fh6OOp3khSiQtJY+gzKTbokGp/ad3FXIcwqHdKbkhBCQloi6gICBYpG+gHyGfIOugTyDaoewio5TbJUMm7ZlVnQMf1iXboSyeC6E0pbQobSSdIUKpcikQoX8a4KNCJe4iq56bHayjV6JInkGqf5nCoWygUgwmJ0ajkafTIjKanaKvpRAikhWRnUqonJpmH6alfaQSE3Kj7Y2jHN0clJ2tJTshrpjiIOWe7SJpIhqjwiJxKBOhdiYTJf+keaO9oYAoopoiiBcl/aeOp5+mBR2fIfWcSygoHGUcahnUo/0h1omrpG+bBaFLjHGbyKibpWmYZCJno4sclZg1I6gmViEwKEYYphy8JcSenqAkJSUlsqGmoHemsJ+0nrCfS6gEJgqi0Zw8JZ4oQxxYpEor3p4BJs8YYZm0qPMm4SetJWolWCQyJlyboyQLpg+r1Ri9nlGkGx7AqGMmNqEbmhclQSVEIr8cjR6bn3cfeaNYI86gUCQVJ9IkRSOxJ0SghZ4No1ihB6cynTykM6JqoVUmIaLBpgynZqF0IRcUzChrH1ijFR8+myIj0BmwoxsiAhWCowyU9gsVoFKgaSgpp02lWyMFpRal76QLpyIc4pzkFGkgpCStIwAh26FsFg0i1hcOKL+hMSQvJgUn25XtoXGfcqgiqRej1Q8CIbQdfCJPne8jkCS9Jhwm+KHGpNYe/5UsjhAffCbfHJUk3p82oSAnLqV6KBCg050FIfuYsSDXogMjfp9qJGSMViiMGvGd4xwZotaZEx6tpGal/aBqoDSc0CNPJQWczKhGqI2nFxCOobsjtRRNJeakMBm9ocSnGSHpnAqWZZ+YmIokIyblIuOjgqJPmSMc0CG3kIilVSHgpIKo2qPdpo0kv6mIJsAgP6N3p/Sedx6tFegg/p+/md+P5wtroA4a/CQzJG0UVpzHItGlfRp/HQ8ovCNdHtWoJJtbIc+gWx6pHLCj/ZO7IHgcySF1oeehpBTSn/Uf6h0CoianbaB2F30oQaVYoxIhe6Q4pr0WTJtynYCkpiOlGHEd0B+imhMYAx8+HLmfgJ3AHCilL5iLmiAnNqWXJOKieiDKlA0oRyEmIpqkIpwvDBIiwCIFloIikKOVJ00mtxzjI9ylLJjzpDekrJUFJskhfSaGJTYkB6RjGSmhwaKdFMklrqX2J8+dLaXjmoMoUhm5mRAkz5xqGgMmaiXMIoiVjiZZlqMgHaFGpSoEu5tClnwXWKMdJxOhNJMMI+ChTp9WHymmeiHKoHUi9xtfntikBqGsEUYbDKEQn4KqESVporcfrJzaoJogISXEIWSWjyMJIK6kWiYTI5cJfBSQpGcZZ6X2IkGkIx3FpPcgACS6IaagaSKtqVkmwxx1qJKSJJxnIxgdgRyfIbiksSC4HOsdUZyzJPcgyIUwHYYkyaG3ntMmlCJgorqcZCKPlESf15jOo0gg6Sbvp5okJZmGnSkafJ8XJeujQibnFa6haCfbI8kfqCQaCGooYKGUlW4mBaT9EL+jeKjQnWegNSbfHWYgsiO5GcKiKyi8py0RWqVAojQdO5FMojCd0KW5mvMgUxp1KOIaORx7pkmfLJYcEyUi+h9BIlSiTJ+0HISZWifDJAonaBsXJBKURZgyGAoeqB1ME8Mb1SAGIXsckxjCIr+l3CERoWcYqiSmnmEjlJ4lJaAQfSTIpocUdhs0pXKmMqBxIWyc0yaapQQlRQ3EJYOkwajIHlIeJ6buphShkCFqGh6iJ6SLnoUdBqeBplYgjZ5FKQQhRqVCoLedpplJoDcio6AKHoUcSqQqGYCn8htDpNGlxSRnm8ucQyO2JwWcn5bcnOCh+59mpXoXeCQ7J2wabx7iIEUlVChpHEOjzaFNHFwpDCMkI8AhspxFoewev6eDon6k/KVHKL2i0CLwINyWHaDVpUsjRJXiHQSkNqmIoiokkCAGpUYWxSm9HIulFqUbHFOkep/BJ8gi0RXunNslYBarmZ8VHagCmH6naCKPlcYOQ45XF2Gh7BfDHKSn4SVioJqhmaB0JWEmix52HhaczhVdI1akPyFmHmyhsKIUHCSnS59wIkicu5ylKBQlrSMQmwUg1qSonLIXLCBbKC8nt5GeGBUjaqJMI8sZNiCLpzwoCJ4SnhEpd6PPpJIdKyTxJZ+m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o6WCFuGXSKA7JG8UuCOmnBCb+Y4bI4ykaJktoKAhARiDjjUjviEWnNImjZ8UpPkeXqFtlCQhkyoWoxkcmBo/I0GlAiGKIRwmQKAoGR8dKqIkorQg4acEpTOg1SZbJpukGSTOnvMjGKX6HHUdPaIsJIqY3CUkkK0hRBG8pyAYqZlvl26g1qHUn/AdOqUoHI6hEqEqmFoh+B9oJrqdHqEaJmAeeSWdocKgjqWgoDWmMCB3ocuhPiYZmO8YlBymJIUjySG+oFGZO58NICmjU6YQCvacOQyqpJek4pyFHfwfnCYdIU0ZQyTcJRccb6BeokUoaSaDJHqbDSJdpWIhACBsHtWfPqGJoWKQcZr2HhUmPSJZIsSiwhZ9HtQgohk4oaYeJpi8n52ctIimJU8l+5wZIOscjhq8oxijqaYpH4ObiySJoD6NSKadnU+aBiA3oqSgQqYQIlajcKSlpZ+hlyW3Fl2RrqEzoIWcy477E62eg5I3ns2jc6NUozodRaAwJNCfK53VIOka8KLanJeg5hBfpNujBiMLIYsWKSVoJCehsSK5pTUkKifIKP0XX6S3oEweICatKC6g/ZvFpZmik6IFGsIkkaPGqIWf1KXSnBClFqUToKGcVaZOHhQh/5ycIR6mm5yCIq8kKCDAmhKisx+bp7ugbR8tIQCc9BE/JQejCiYGI/ukoCJBn5UlO6PzG0UoBKG2IwAdEBTdoAeic6TCGluTz6U1JYCesplin2IkeCTTnmygWqOipAATLyFWHUYejBweoIIij6S2DkYivyX0HAAcaxZ+FOskKakXoUCYwSbgpSCcHiqoE76hmCRHJKgf5SVyogskp5ttoPQhm53PkamllKTrn7ekXKFnJLknQSAUHDih7iR3mS6VzCJqnH4j3JVWoVWmHqQbppqhUptsogkYLidTnkaiICIaIImaVaYdKCQiOh57HbIcLiGMDCSmDBiUH3CQQRe8H1ydxSKqpEYcupQlHNieQxNBo4gjMRMVpKQczqF9orQkgqJBHXmbhydSFsMoFiD7GNMjjqKXIeIl7J7qGWMbqyFLnMakb5p3IvKZ8BwCpeEbKyU5GDwce6RzJUoh4xe8IrkGMhzTHlsYwiECpAWnFqJemYAXCJhfnH0fzZcLn4ijiB0+pZMjKaVBGRymOh6EndqY4aH3pVIdZyNmkWyfYCgAGIKefaX/IIMkLagVly+hm5vPo64j6yCLJmwhRSFeGRShCBrRppQg755ZpIOjTqBkItkYepwAI/Qi+qSUCR+UZygEoNygOiPkoReQtibmIN6kmZwTnkifg6AqjGendhuUnzKdQB2jHNAbSCjuIvmhyJt7qNac+qbkpcYdCCAXoGsiRh2Sosal0yYepsKgxaXtGeiiGihPIXyih6SxKWogKSPdqLmapKNKoz8hTyJtI+qcxRh4I7Mn0xO4H1KNhRsaqJElV6MrIdUh/J5bozyg/SR4qD6glZMyJYIkdaLjIikcAhwLmQSaMaYSpemiQJ/LJC2czKJJH4AljyG1oAChBKJfH5cl4BuCGq+ZaiGGJaIe9iUjJJQUFySoGm4l06J3IkQf7qTCGvwkGaIaqPmlDJTQHbKgz6GcIgqofhnXqJgk9Z5doVUTciBCDS+kep61n+0iEyD7ItEgYx36I2EZRaNvoEYm6yRyHlcllCStG9MnqaT7o6Cjdx2EKKSYGqKTJGgodCGpoPeksaHJnYugRSQfpgChUKRxm/mk06EzoGaUYyKUnc2eqByenNYfOSDTINoV9hV0p2ikVhwIoJsdeJ4+HMacL545oPChSKa5ny2gd5x8pMSf5plkHmglNiAXIByicZn+GRIhBJZDnvSkqx87H4GizaS0oJqZ4pb5IAImsSMPmhWjKx6OIYUklicmpzSlkRjhmi4cORgYp0cZNKWpnCihFyUTpcmh+qc+IaGZihzOJegkz6HzHnsmCx4UorAjx5YHHxygySV+lWoegKgTlGyfkR/Cnqsnzp8xGLOgHKMOIP2jb6RBJEIgXoa+pIYiLZJWqCCnxSFppNWSCSgBEnolo6DeJlwoWyXWJDuX2igXocweEhwaIDqf/qMNJHGmg5eppkmfNhx3mnwkAigNphSioiWSJRmk3SCJInueiqD5FXMgZJkIGI4ipyEBocAkraBSptOhY5YbJFyhiaYpFIakUyJfJkgThqVjmZskP5xnKZ+jrCTLpGYkP6igpLggZCRPpKidtR4mm7IX/hlvpK8dlhxZnEEfXCcHJeeV1yD6nxaj3KYapJkgJqI4pwQfXh0coIOi5xq2mwqhnxFoJgshrwwdqIMhJKdIo2UboCXNF8Si4pjipnulICjsnpQi1KEmoq+kwRJiH2UUCCRUEnch/CFspY0P8REoqQ0hXqTNo76ZNJmdoMSc0Js8premC5p7nIGm2iPilHGlxCRKpPAeAyNzpTccoCOyJ42o7pZ+HwGTfiCvGbclqSjwn/MNvpyoGwkgRaVjJfGoexSRo0CcxqilGpem+5p8nhAgE6EIHbuij6DaG+WiAB19nc6hpiLkoi4hKp8HH5weyKQXIFwfdiA8moCYJxztnjAhM6UFKB0kjqR5JK6eayMoo5wgOpdNEF4d1CR5oy4fSxfcIyIbKBWtHh6lppsNoDoekaVMohIgzqJplaEcGqeeBiyizKZ0C5elwJxmonEdYxGxmCudOCXaJ5qc3KJzHFugzB6tmzwloZwjIXek+R1TItUiO6TTI3skzh6tGYCdDyJnFQShE6IcpEmnzyeqo24hvpyipIKSFhrXFmweSReJm/SkWiOBJu0fP6U6oI4hzCQoJMGbj6QxHymfA6AeJeCg+BMwlqIS1qQ4nxig8aemI6Gk8RuolzSfBailpawh96FuIL4VV6U4oDKhnCPyn3KkEiGboxUoNqYUINmgThQnqPMm8R/nphAg/ZyDIBgXlCPeptSc05krnK6ksB+wosqf7JsYoGolrqWCJvSVE5zzH3oXcxSqIgemC6iyJembuCFqIHAiUZpBpFQbYxotIPOQ/qEUmAGcTBNJnccX8R+yofkZYxy9IrekEKD+FwicJZqFI2Ml1CTdmu2ftaJ6FjUl8p4Fng0iBp0KHu2mIRv+lSUYZhKCkAsYiCqHIpWhJKYfoCUhqqClH2OdGSXhlxEhTx44pAohBJnsp8Uj+ZwkIq6PoqagJP2l6qIenLKbPh5ummEa0JwjmVYkDaQpHt+jBKEOpmghWJ0ok0kUjSO6IhMgYKD5pSweFiV7oNOlaaVkHaYg4CS0oNGexRs/J6Am5hwYoDimUKj2ppWYlCb2pLYlhZOwiLsjC6G2oS+j6CW8I4kcuJyFpEig9RfkIbUjwSZsIOEhvqMlplIngp5iHbqg/x4+ICGgOx/cH4Ok95Q+pDAeFBwYq4SgBx6gpXkXCSS9okKihhRXqOqP9ZwQGg4d+Zh8kFSmAiRYoLKhOiPRHtKWESSkI++TXaM9pImf7p14mYOcliGpESIhxqBdmq8hdiB7HYQgZpibHeOchybunv+gRCiUo0aaCiM7nU2d2JpIoIsg06AIoZGmMqf7GTkhsyLNjCwkVKcTIL2cNCRsI6Yci6KOJPQorKelqS8aYKESoOIl0x/VqHIjxp6jHusYnpaoIKmcSBY3J+okvRxWIEUkHSh4oWaf5CIXJ9+jwSZGn9+jeJEeJeEaGyIlmdIkdxwaIiefZR8xKnEhAKSvpR+lup2iJ28ezyQDoDEXZSbVpsUW6iHRIHIbEqEgJOUnOZzOpOAhfyRHlnok9yDdnW6l5psDnwWlqyF7pJegQZ+cHmeo+6VMpu0kbwSiH1mmDaAZnquf3yXyI5ymDZjRodykgCGtJJUZqyTCHYCh7KPAGGiiN6TnpSuleKSRnmAhSKLAJX0b4hSHpAGjGSDumQgkL6nBnnintZqbofOTbaMEpBWbjxejoeafbaEEJLenKiSpluWlM6IWpiCj0B5JEYYYNSXimg2gMqLrEFmgZiLhnb+ghhz2n+WkJR3RpYUVwKTaJYSjSSRXke2mMyNZAyuol6E4kE8pyCXbHxYlI5aPHpEm3aSapAudFqMYJeelVRv+l04gKR2bod2liAqRn1wc/CKWopWfOJlWJ2IlX5wHJCcj/R8JoiwiMxiaGhcY9JoKFcAoPBynJcacvBXUIJsjFhmUHRyZ+iCgI/eldialI7OdHp++JM6mKadIpCAkP5/TJ56XDKPfIcYoCyDgnOGfOSF5JYGiRZ0PJwClvyUXoDEkJiRGGOQiL6PqJZyhkyYXCboaGyWUlP0VCyCCI+GTPyOkKJgWJai8IdymP5lwJCUhMaIWocgiGiS3H2ocpqa3EuwiopJVKIQg5J1zpL2RlAZyG2IkgBYwpSonn6VOoqcjpBzOHVOcjCSuI4wg+aU1oSajv6KeD4Wjbp4FJ7SaNJMtIgGkz513IyoeXp0JJGKhKpx3HTMkoByjpTGjiw0GIeGidB2snBMifhywEuOf0YnpKDakr6RqIAqphZznplCVPyeIphKhOxhYJDcc0hYnnlueUCU7GEeaz6NyjZAZUqLRlFYY6yBYmzGTUh9UJEyiDSQyIYkfjybXJtAW/CQPGgKoDpzQoEQoeiPRjvQZq54Fjc+l2SW7o+ogEJ2RmKwV8yY8om8gQCBPJPgn45clJDcePSeMIIMkGZJvnTykEZiQo9qo76NVI9mjrKRVnU0oCBxHohGpsByVl2OiQB8JKFIgsCJZIp8m4SL2Izak06FVpH+iK6G5kQkkXhxYHtkhCqFRpvYnJAADnmcgyB7PHW+hTBzZJu0egJgcn0okBSHFnxMiEKXtHBqg0iDVn8WaHCRAJJALihW9pm6eK6WzJVycICMcIXciKKnIJVqT36PaHYon5BXNnsIk0yYEFZcYYaMBDxAll6R+JxGfVxnOprCne6CZJ32bKh9Goi2lbSG8pfedgx07JP4jThQsI2Il5qEaJvMcbCTpImqhBabSHsScKBzniXmjoCT5omug4aN6oqigJpuXnkeSpaWgnY+a/pvLHnCgBSHNokGfSqIdlVSOVyS6nIagACF+pwMi0yNpItEmv6RFpOGKWBMuI+un8ZChH+0foB0tJdUinphaIoSgRhnkpg4VTSJ1Je6c2yUkIe0ZS6BpoJsbQKDiKGQenhhdorMhLJAHpl8jHxhym+QY7yY8JTciAZ8vJvYXEyPIm+4eFKUkp8GTYCPTp7SaAZ6vJXybOKUYI7gkaSIHHlomA6QjHHofdCNjlYinTKb3owqeLZ0nJL2WqiNOIKykRhz7HY6Re5kvISoeKyQGGFkkPSYLo1OlKZkrHfmikKVEo8uUyBgqpoWhlqGdIuqeFyFyIrkaaCNhIS0i4JD6HJ4krCCjIhcUCx9Enp0hpaQOJFEjbBtjnc2EqyAJJM6ZHyW2IZOeaqK5HWkVyBhSqQIgRiU6i0cc/ZmIHbMZp6ERoXegt5oqGPghDR/voy8iXyQvJdQhuSIHGZ0ZpJ7QpIAhpqFEIhIc8CQmHwAZLaOSFiOnOpoqoCqU/6RunVomYKEvI9cdG5pwnvQgxyYGJJidqCOOp5gR/aSiIk8koCjYHE6iRhsZoPkdIpw1HzWm0SIVl8WcgZ6ZJxAcmp0DoGyMfxfwn/4XqyjBqOeaXqFHosOkIyF2JLek0CIBHVUkTKbyJdyjVKLAIIEe7BllgMIYViBCIPUmG6U+m3gmiaDwJtScCCAtnhMlRhlLnF0eg6anI3GlZhwuI/ekRqKYIS2hS6SPoXQI/KKVpHwUvCO/pYsfZB5vJF+cB6bBI4obqpuIG2QmLiTrIIOYjyQPpCucjAgnpo6ZGZ7NkOQhFROVHHUmDiKWICobSpsaIhehxCBsnmugTqNLpfmeYyFcoyofGQmuIEGdfqTdpBcb56L8IRWckaQbHfWg5SGhpxwg+KHqGh6ZgRCDopWgE6S4JZ0ipCYdJKAihxxUF6ukhZ03JmGPiyWGJZ0ikaaZINuZYqUApPsdJ6JEHJuX4qUzoP8k5Btbpa8gBR53F8SdtSJcp0GflI9xn22kjh9REsykFp69pVwkYx4so22bZiSSpD+fUSXVoYATepseGUkl5SYSpTsrJJsJHIeQuyPHo2olUxpkIRipZpi7IzoidyM=",
   "embed_model": "nvidia/nemotron-3.5-embed-8b"
  }
