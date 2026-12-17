@@ -986,8 +986,11 @@ class Engine:
         now are traced as they are read). The reading model copies a sentence per claim; claims.support checks it is in
         the text word for word. Newest first, a few a run, one discovery to a call."""
         cfg = self.cfg.get("claim_check") or {}
-        todo = sorted((it for it in self.c.items.values() if it.get("key_claims") and "claim_support" not in it),
-                      key=lambda it: it["added"], reverse=True)[: int(cfg.get("trace_per_run", 5))]
+        tries = int(cfg.get("trace_tries", 2))
+        # A discovery whose reply failed this many times is set aside (still shown as not traced yet, never as lacking
+        # support): newest first, it would otherwise head the list every run and stop tracing for good.
+        todo = sorted((it for it in self.c.items.values() if it.get("key_claims") and "claim_support" not in it
+                       and it.get("trace_tries", 0) < tries), key=lambda it: it["added"], reverse=True)[: int(cfg.get("trace_per_run", 5))]
         tally = Counter()
         for it in todo:
             if not self.late_ok(0.6) or not self.reserve_ok(6):
@@ -1004,9 +1007,16 @@ class Engine:
             try:
                 res = self.nim.chat("understand", "trace", P.TRACE_SYS,
                                     P.TRACE_USER.format(depth=depth, text=clip(text, int(self.b.get("fulltext_chars", 14000)) + 3000), claims=listing),
-                                    max_tokens=1500, temperature=0.1, meta={"n": len(it["key_claims"]), "text": text})
-            except (ValueError, RuntimeError) as e:
-                print(f"  claim tracing failed: {str(e)[:120]}; trying again next run")
+                                    max_tokens=1200 + 350 * len(it["key_claims"]), temperature=0.1, meta={"n": len(it["key_claims"]), "text": text})
+            except ValueError as e:  # this discovery's reply did not fit or did not parse: the next one may well work
+                it["trace_tries"] = it.get("trace_tries", 0) + 1
+                self.c.touch(it["id"])
+                left = "set aside" if it["trace_tries"] >= tries else "trying again next run"
+                print(f"  claim tracing failed on “{clip(it['title'], 60)}”: {str(e)[:100]}; {left}")
+                tally["failed"] += 1
+                continue
+            except RuntimeError as e:  # no model answers this run: the rest would fail the same way
+                print(f"  claim tracing stopped: {str(e)[:120]}; the rest wait for the next run")
                 break
             it["claim_support"] = claims.support(it["key_claims"], (res or {}).get("support"), text, depth)
             self.c.touch(it["id"])

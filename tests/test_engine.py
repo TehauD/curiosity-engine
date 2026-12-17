@@ -1010,6 +1010,44 @@ def test_older_discoveries_are_traced_a_few_a_run():
     assert items["c"]["claim_support"] == {"items": []}                                        # already traced: left alone
 
 
+def test_a_discovery_that_cannot_be_traced_does_not_block_the_rest():
+    items = {i: {"id": i, "title": i, "added": i, "read_depth": "abstract", "abstract": f"The {i} result is large and holds across many runs.",
+                 "key_claims": ["c1", "c2"]} for i in ("a", "b", "z")}           # z is newest: first in line every run
+    asked, out = [], {"z": "bad"}
+
+    class FakeNIM:
+        models = {"understand": "nvidia/x"}
+
+        def chat(self, role, task, system, user, **kw):
+            it = next(i for i in items if f"The {i} result" in user)
+            asked.append((it, kw["max_tokens"]))
+            if out.get(it) == "bad":
+                raise ValueError("trace: reply did not fit in 3000 tokens")
+            if out.get(it) == "down":
+                raise RuntimeError("NIM timeout: no 'understand' model answered earlier this run")
+            return {"support": [kw["meta"]["text"], ""]}
+
+    e = SimpleNamespace(nim=FakeNIM(), c=SimpleNamespace(items=items, touch=lambda i: None), cfg={"claim_check": {"trace_per_run": 5, "trace_tries": 2}},
+                        b={}, t0=time.time(), mock=True, reserve_ok=lambda n: True)
+    e.late_ok = lambda frac: Engine.late_ok(e, frac)
+    e._source_text = lambda it, summary=True: Engine._source_text(e, it, summary)
+    Engine.trace_claims(e)
+    assert [x for x, _ in asked] == ["z", "b", "a"] and asked[0][1] == 1200 + 350 * 2  # room grows with the claims
+    assert items["z"]["trace_tries"] == 1 and "claim_support" not in items["z"]          # not marked as lacking support
+    assert items["a"]["claim_support"]["items"][0]["found"] and items["b"]["claim_support"]["items"][0]["found"]
+    for i in ("a", "b"):
+        del items[i]["claim_support"]
+    out.update(b="down")
+    asked.clear()
+    Engine.trace_claims(e)
+    assert [x for x, _ in asked] == ["z", "b"] and items["z"]["trace_tries"] == 2       # a second failure; then no model answers: stop
+    assert "claim_support" not in items["a"]
+    out.pop("b")
+    asked.clear()
+    Engine.trace_claims(e)
+    assert [x for x, _ in asked] == ["b", "a"]                                          # set aside after two tries
+
+
 def test_evidence_trail_shows_each_claim_with_its_passage():
     sys.path.insert(0, os.path.join(ROOT, "web"))
     import build

@@ -371,6 +371,7 @@ investigation:
 claim_check:
   per_run: 40
   trace_per_run: 8               # older discoveries whose key claims are traced to a supporting sentence each run (one model call each)
+  trace_tries: 2                 # a discovery whose tracing reply fails this often is set aside, so it cannot block the rest
 
 # How the engine learns from its own history (see engine/learn.py).
 learning:
