@@ -367,9 +367,18 @@
     paintNextRun(); setInterval(paintNextRun, 30e3);
     addEventListener("ce:prefs", e => { if (["tz", "*"].includes(e.detail.key)) paintNextRun(); });
     // Settings page actions
-    $("#prefsExport")?.addEventListener("click", () => download("discover-settings.json", JSON.stringify({ prefs, saved: saved() }, null, 2), "application/json"));
+    // The export carries everything personal kept here, so For you comes back whole on another browser:
+    // settings, saved, the people and investigations followed, and trails. Older files (settings and saved only) still import.
+    const MINE = { follow: "ce.follow", investigations: "ce.inv", trail: "ce.trail" };
+    const isObj = v => v && typeof v === "object" && !Array.isArray(v);
+    $("#prefsExport")?.addEventListener("click", () => download("discover-settings.json", JSON.stringify({ prefs, saved: saved(),
+      ...Object.fromEntries(Object.entries(MINE).map(([k, key]) => [k, load(key, null)]).filter(([, v]) => isObj(v))) }, null, 2), "application/json"));
     $("#prefsImport")?.addEventListener("change", async e => {
-      try { const d = JSON.parse(await e.target.files[0].text()); if (d.prefs && typeof d.prefs === "object") { const ok = Object.fromEntries(Object.entries(d.prefs).filter(([k, v]) => Object.hasOwn(DEFAULTS, k) && typeof v === typeof DEFAULTS[k])); prefs = { ...DEFAULTS, ...ok }; store(KEY, prefs); } if (d.saved && typeof d.saved === "object" && !Array.isArray(d.saved)) store(SAVED, d.saved); apply(); syncControls(); syncStars(); toast("Settings imported"); }
+      try { const d = JSON.parse(await e.target.files[0].text()); if (d.prefs && typeof d.prefs === "object") { const ok = Object.fromEntries(Object.entries(d.prefs).filter(([k, v]) => Object.hasOwn(DEFAULTS, k) && typeof v === typeof DEFAULTS[k])); prefs = { ...DEFAULTS, ...ok }; store(KEY, prefs); } if (d.saved && typeof d.saved === "object" && !Array.isArray(d.saved)) store(SAVED, d.saved);
+        if (isObj(d.follow) && isObj(d.follow.people)) store(MINE.follow, d.follow);
+        if (isObj(d.investigations)) store(MINE.investigations, d.investigations);
+        if (isObj(d.trail) && (!d.trail.log || Array.isArray(d.trail.log)) && (!d.trail.trails || Array.isArray(d.trail.trails))) store(MINE.trail, d.trail);
+        apply(); syncControls(); syncStars(); toast("Settings imported"); }
       catch { toast("That file could not be read"); }
     });
     $("#prefsReset")?.addEventListener("click", () => { if (confirm("Reset all display settings to defaults?")) { prefs = { ...DEFAULTS }; store(KEY, prefs); apply(); syncControls(); formatDates(); toast("Settings reset"); dispatchEvent(new CustomEvent("ce:prefs", { detail: { key: "*", prefs } })); } });

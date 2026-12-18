@@ -133,13 +133,18 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
 .iconbtn .count { font: 600 max(var(--fs-min), .68rem) var(--mono); color: var(--accent); }
 .iconbtn .count:empty { display: none; }
 .menu-toggle { display: none; }
-@media (max-width: 1080px) {
+@media (max-width: 1119px) {
   .top .in { flex-wrap: wrap; }
   .menu-toggle { display: inline-flex; }
   .nav { display: none; order: 9; width: 100%; padding: .3rem 0 .4rem; }
   .top.open .nav { display: flex; }
   .navmore { display: none; }
   .top.open .navflat { display: contents; }
+  .search-btn .lbl, .search-btn kbd { display: none; }
+}
+/* Between the menu and wide screens the full row of links stays on one line: tighter links, and search as an icon. */
+@media (min-width: 1120px) and (max-width: 1279px) {
+  .nav a, .navmore > summary { padding: .38rem .44rem; }
   .search-btn .lbl, .search-btn kbd { display: none; }
 }
 
@@ -1347,3 +1352,34 @@ h2 .exdot { width: .8rem; height: .8rem; margin-right: .45rem; }
 }
 .expath li a, .expath li b, .expath .linkish { display: inline-block; min-height: 24px; line-height: 24px; }
 .expath ol { gap: .3rem .5rem; }
+
+/* For you */
+#fyApp { margin-top: .4rem; }
+a.tile { display: block; color: inherit; text-decoration: none; transition: border-color .15s, box-shadow .15s; }
+a.tile:hover, a.tile:focus-visible { border-color: var(--accent); box-shadow: var(--shadow-lg); text-decoration: none; }
+a.tile:hover .k, a.tile:focus-visible .k { color: var(--accent); }
+.fyhead { display: flex; align-items: center; gap: .4rem 1rem; flex-wrap: wrap; margin: 1.1rem 0 0; }
+.fyhead p { margin: 0; }
+.fytiles { margin-top: .7rem; }
+.fysetup { margin: .2rem 0 .6rem; }
+.fysetup > summary { cursor: pointer; padding: .1rem 0; min-height: 24px; }
+.fysetup > summary b { font-size: 1.02rem; }
+.fysteps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem 1.6rem; margin-top: .8rem; }
+.fystep p { margin: .2rem 0 .5rem; }
+.fyst { font-weight: 650; display: flex; align-items: center; gap: .5rem; }
+.fyn { display: inline-grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: max(var(--fs-min), .76rem); font-weight: 700; }
+.fystep .chips { gap: .35rem; }
+ul.fysug { list-style: none; padding: 0; margin: .3rem 0; }
+ul.fysug li { display: flex; align-items: flex-start; gap: .7rem; margin: .55rem 0; }
+.fysug .btn { flex: none; min-width: 6.6rem; }
+.fywho { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+.fydone { margin: .9rem 0 0; }
+.fygrid + .block, .block + .fygrid { margin-top: 1.6rem; }
+.fygrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: var(--gap); align-items: start; margin: 1.2rem 0; }
+.fysec h2 { font-size: 1.15rem; }
+.fysec h3 { font-size: .9rem; margin: 1rem 0 .2rem; color: var(--ink-3); font-weight: 600; }
+ul.fylist { list-style: none; padding: 0; margin: .3rem 0 .6rem; }
+.fylist > li { margin: .5rem 0; line-height: 1.4; }
+ul.fysub { list-style: none; padding: 0 0 0 .8rem; margin: .1rem 0 0; border-left: 2px solid var(--line); }
+.fysubh { margin: .4rem 0 0; }
+.fysub li { margin: .25rem 0; font-size: .9rem; }

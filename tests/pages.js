@@ -10,7 +10,7 @@ const base = `http://127.0.0.1:${PORT}`;
 const fails = [];
 const fail = m => { fails.push(m); console.log("FAIL", m); };
 const PAGES = ["/", "/api/", "/people/", "/people/network/", "/people/following/", "/today/", "/thesis/", "/ingenuity/", "/library/", "/questions/", "/uncharted/", "/horizon/", "/world/",
-  "/conversation/", "/analysis/", "/topics/", "/observatory/", "/simulate/", "/methods/", "/evidence/", "/review/", "/investigations/", "/explore/"];
+  "/conversation/", "/analysis/", "/topics/", "/observatory/", "/simulate/", "/methods/", "/evidence/", "/review/", "/investigations/", "/explore/", "/for-you/"];
 // One of each kind of detail page too (a discovery, a researcher, a topic), picked from the build.
 const fs = require("fs");
 for (const dir of ["d", "people", "topics"]) {
@@ -256,6 +256,52 @@ for (const dir of ["d", "people", "topics"]) {
     if (!p.url().endsWith(`/topics/${ids[0]}/${ids[ids.length - 1]}/`)) fail(`topics: the comparison went to ${p.url()}`);
     for (const h of ["Bridging concepts", "Written links", "Close, but not yet linked"])
       if (!(await p.locator(`h2:text-is("${h}")`).count())) fail(`bridge page: no "${h}" section`);
+
+    // For you: a first visit offers Make it yours over the week's arrivals; a domain hidden there applies at once and
+    // keeps focus; a suggested person can be followed; For you can be the start page; a returning visitor sees what
+    // is new since their last visit, their own sections first; and Settings' export carries the follows to import.
+    {
+      const fctx = await b.newContext({ viewport: { width: 1280, height: 860 }, acceptDownloads: true });
+      const fp = await fctx.newPage();
+      const ferrs = []; fp.on("pageerror", e => ferrs.push(e.message));
+      const ready = () => fp.waitForSelector("#fyApp .fytiles", { timeout: 15000 }).catch(() => fail("for you: the page did not render"));
+      await fp.goto(base + "/for-you/"); await ready();
+      const f1 = await fp.evaluate(() => ({ open: !!document.querySelector("#fy-setup")?.open, cards: document.querySelectorAll("#fy-new .card").length,
+        doms: document.querySelectorAll("#fy-setup .fchip[data-dom]").length, sug: document.querySelectorAll("#fy-setup .follow[data-follow]").length }));
+      if (!f1.open || !f1.cards || f1.doms < 3 || !f1.sug) fail(`for you: a first visit lacks Make it yours or the arrivals (${JSON.stringify(f1)})`);
+      const dom = await fp.evaluate(() => document.querySelector("#fy-new .card")?.dataset.topic);
+      await fp.click(`#fy-setup .fchip[data-dom="${dom}"]`);
+      const f2 = await fp.evaluate(d => ({ hidden: (JSON.parse(localStorage.getItem("ce.prefs") || "{}").hidden || []).includes(d), left: document.querySelectorAll(`#fy-new .card[data-topic="${d}"]`).length,
+        chip: !!document.querySelector(`.fchip[data-dom="${d}"]`)?.offsetParent, focus: document.activeElement?.dataset.dom }), dom);
+      if (!f2.hidden || f2.left || !f2.chip || f2.focus !== dom) fail(`for you: hiding a domain did not apply at once or lost focus (${JSON.stringify(f2)})`);
+      await fp.click(`#fy-setup .fchip[data-dom="${dom}"]`);
+      const who = await fp.getAttribute("#fy-setup .follow[data-follow]", "data-follow");
+      await fp.click(`#fy-setup .follow[data-follow="${who}"]`); await fp.waitForTimeout(100);
+      if (!(await fp.evaluate(k => !!(JSON.parse(localStorage.getItem("ce.follow") || "{}").people || {})[k], who))) fail("for you: following a suggested person was not kept");
+      await fp.click('#fy-setup .seg[data-pref="home"] button[data-v="foryou"]');
+      await fp.goto(base + "/"); await fp.waitForURL("**/for-you/", { timeout: 6000 }).catch(() => fail(`for you: as the start page, the home page went to ${fp.url()}`));
+      // A returning visitor, last here two days before the newest arrival, following someone with work here.
+      const D = await fp.evaluate(async () => (await fetch("/for-you.json")).json());
+      const withPk = D.items.find(i => (i.pk || []).length), newest = Date.parse(D.items.map(i => i.a).sort().at(-1));
+      await fp.evaluate(([k, seen]) => { localStorage.setItem("ce.follow", JSON.stringify({ people: { [k]: { n: "Someone", u: "/people/", since: seen } } })); localStorage.setItem("ce.foryou", JSON.stringify({ seen, setup: true })); sessionStorage.clear(); },
+        [withPk.pk[0], new Date(newest - 2 * 864e5).toISOString()]);
+      await fp.goto(base + "/for-you/"); await ready();
+      const f3 = await fp.evaluate(() => ({ open: !!document.querySelector("#fy-setup")?.open, since: !!document.querySelector('.fyhead time[datetime]'), first: document.querySelector("#fyApp > .fygrid")?.firstElementChild?.id,
+        before: !!(document.querySelector("#fy-people")?.compareDocumentPosition(document.querySelector("#fy-new")) & Node.DOCUMENT_POSITION_FOLLOWING), cards: document.querySelectorAll("#fy-new .card").length }));
+      if (f3.open || !f3.since || f3.first !== "fy-people" || !f3.before) fail(`for you: a returning visit is not laid out as expected (${JSON.stringify(f3)})`);
+      await fp.click('[data-a="seen"]');
+      if (await fp.locator("#fy-new .card").count()) fail("for you: Mark all as seen left new discoveries listed");
+      // Export from Settings carries the follows; importing the file restores them.
+      await fp.goto(base + "/settings/");
+      const [dl] = await Promise.all([fp.waitForEvent("download"), fp.click("#prefsExport")]);
+      const file = await dl.path(), ex = JSON.parse(fs.readFileSync(file, "utf8"));
+      if (!ex.follow?.people?.[withPk.pk[0]] || !ex.prefs || ex.prefs.home !== "foryou") fail(`for you: the export lacks the follows or the start page (${Object.keys(ex)})`);
+      await fp.evaluate(() => localStorage.removeItem("ce.follow"));
+      await fp.setInputFiles("#prefsImport", file); await fp.waitForTimeout(300);
+      if (!(await fp.evaluate(k => !!(JSON.parse(localStorage.getItem("ce.follow") || "{}").people || {})[k], withPk.pk[0]))) fail("for you: importing the export did not restore the follows");
+      if (ferrs.length) fail(`for you: ${ferrs.slice(0, 3).join(" | ")}`);
+      await fctx.close();
+    }
 
     // A discovery's page leads with its provenance.
     await p.goto(base + "/library/");

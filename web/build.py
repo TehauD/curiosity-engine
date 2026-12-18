@@ -49,7 +49,7 @@ STRENGTH_HELP = {
 }
 # Most used first: the map (what is arriving), the people behind it and the horizon (where it is heading).
 NAV_MORE = {"/world/", "/conversation/", "/ingenuity/", "/uncharted/", "/topics/", "/analysis/", "/reflections/", "/trail/", "/observatory/", "/simulate/", "/investigations/", "/review/", "/methods/"}   # under "More" on wide screens
-NAV = [("/", "Map"), ("/explore/", "Explore"), ("/people/", "People"), ("/horizon/", "Horizon"), ("/today/", "Today"), ("/thesis/", "Thesis"), ("/library/", "Library"), ("/evidence/", "Evidence"), ("/questions/", "Questions"),
+NAV = [("/", "Map"), ("/for-you/", "For you"), ("/explore/", "Explore"), ("/people/", "People"), ("/horizon/", "Horizon"), ("/today/", "Today"), ("/thesis/", "Thesis"), ("/library/", "Library"), ("/evidence/", "Evidence"), ("/questions/", "Questions"),
        ("/world/", "World"), ("/conversation/", "Conversation"), ("/ingenuity/", "Ingenuity"), ("/uncharted/", "Uncharted"), ("/topics/", "Topics"), ("/analysis/", "Analysis"),
        ("/reflections/", "Reflections"), ("/trail/", "Your trail"), ("/observatory/", "Observatory"), ("/simulate/", "Simulate"), ("/investigations/", "Investigations"), ("/review/", "Review links"), ("/methods/", "Methods")]
 ICONS = {
@@ -68,8 +68,8 @@ HEAD_JS = ("(function(){var p={};try{p=JSON.parse(localStorage.getItem('ce.prefs
            "var d=document.documentElement;d.dataset.theme=t;d.dataset.size=p.size||'m';d.dataset.width=p.width||'normal';"
            "d.dataset.font=p.font||'sans';d.dataset.density=p.density||'comfortable';if(p.contrast)d.dataset.contrast='high';"
            "if(p.motion&&p.motion!=='system')d.dataset.motion=p.motion;"
-           # Start-page preference: the map is home unless the visitor chose Today.
-           "try{if(location.pathname==='/'&&p.home==='today'&&!location.search&&!sessionStorage.getItem('ce.map'))location.replace('/today/')}catch(e){}"
+           # Start-page preference: the map is home unless the visitor chose Today or For you.
+           "try{var h={today:'/today/',foryou:'/for-you/'}[p.home];if(location.pathname==='/'&&h&&!location.search&&!sessionStorage.getItem('ce.map'))location.replace(h)}catch(e){}"
            "})()")
 
 
@@ -325,7 +325,7 @@ Notes are machine-generated and provided as is, without warranty. If you reuse t
 </ul>
 
 <h2 id="privacy">Privacy</h2>
-<p>The site sets no cookies and runs no advertising. It counts visits with <a href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a>, which records page views and performance in aggregate without cookies, local storage or fingerprinting. Your preferences, saved items, reading trail and the researchers and makers you follow are kept in your own browser's local storage and never sent to Discover;
+<p>The site sets no cookies and runs no advertising. It counts visits with <a href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a>, which records page views and performance in aggregate without cookies, local storage or fingerprinting. Your preferences, saved items, reading trail, the researchers, makers and investigations you follow, and when you last opened For you are kept in your own browser's local storage and never sent to Discover;
 you can export or clear them in <a href="/settings/">Settings</a>.</p>
 <p>Apart from that counter, pages load nothing from third parties, with one exception you choose: on <a href="/people/following/">Following</a>, "Check their latest papers" asks OpenAlex directly from your browser
 for recent work by the researchers you follow. That request sends their public OpenAlex ids, and, as with any web request, your IP address, to OpenAlex under
@@ -708,6 +708,7 @@ class Site:
         self.evidence_page()
         self.trail_page()
         self.people.pages()
+        self.for_you_page()
         openkg.build(self)
         self.settings()
         self.search()
@@ -3568,6 +3569,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <li><b>Map slicers.</b> The map filters on what each discovery's record already says: its source (where the engine found it; feeds and other sites count together), its kind, its standing (the same class its page shows, from its evidence grade and publication record), its publication status by OpenAlex (published, preprint, retracted, or no scholarly record, as for software and datasets), what led the engine to it (a question it was chasing, a domain's standing search, a person it follows, a citation recommendation, a watched feed), its domain, and, in your browser only, whether it is by someone you follow. Values within a slicer combine with “or”, slicers with “and”; each count is what that value would leave given the other slicers and the timeline. <i>Only those with these links</i> keeps discoveries with a shown link to another that passes. The filters change what is drawn, never the layout or the data.</li>
 <li><b>Working thesis.</b> One idea the engine keeps revising (the <a href="/thesis/">Thesis</a> page). After each reflection, and at least weekly, one model call reads the 50 discoveries closest in meaning to the thesis and its pillars (embedding similarity), everything it already cites, the pinned questions and the owner's messages, and rewrites the statement, its pillars, each piece of evidence's stance (supports, qualifies, challenges) and what would change its mind. Only discoveries it was shown may be cited; every version is kept. The map's <i>Argument</i> form draws it.</li>
 <li id="investigations"><b>Investigations.</b> A question with at least two pieces of evidence becomes an <a href="/investigations/">investigation</a>. The reading model states 2–4 rival hypotheses, what each predicts that the others do not, how each piece of evidence bears on each (for, against or neutral), and 1–3 experiments whose expected outcome differs between hypotheses (an “experiment” that predicts the same under every hypothesis is dropped). A model of another family is then shown the same hypotheses and evidence, without the first reading, and weighs them itself. A reading counts only where both families agree it is for or against; disagreements are shown as contested. Support for a hypothesis is the share of counted evidence bearing on it that supports it, with a 95% Wilson interval, and a hypothesis leads only when its interval lies wholly above every rival's (a rival with no counted evidence is not ruled out). Hypotheses keep their ids when an investigation is reframed with new evidence, so their support can be followed over time; dropped ones are kept as retired. Evidence items are counted, not weighted by quality, and are not independent experiments: the tally shows how a question is moving, not the probability that a hypothesis is true. An investigation whose reply fails twice at the same step (too long, or not readable) is set aside until its evidence or framing changes, so it cannot hold up the others; its readings stay uncounted meanwhile.</li>
+<li id="for-you"><b>For you.</b> <a href="/for-you/">For you</a> is put together in your browser from what you chose here: the domains you keep (Settings), the people you follow, the investigations you follow, what you saved and the trail of what you opened. It shows what arrived since you last opened it (the time is kept in this browser; a reload in the same visit keeps the same starting point), unread first, then new work by the people you follow, investigations that gained evidence since you last looked, and where you left off. The site ships only the 300 newest discoveries with who made them and which questions they bear on, plus, for a first visit, the people with the most discoveries in each domain as suggestions to follow. Nothing about you is sent anywhere, and nothing is ranked by a model.</li>
 <li id="explore"><b>Explore.</b> The <a href="/explore/">explorer</a> lets you start from any concept, technique, field, question, territory or discovery and walk what is next to it: confirmed links (the same two-family rule as everywhere else), the terms a discovery shares with others, the questions it bears on, and its nearest discoveries by meaning in other territories. Nearness by meaning is drawn dashed and labelled as a place to look, never as a link. The places to start are chosen by fixed rules: the investigation with the most evidence, the concept named in the most territories, a confirmed link between two territories, a contested finding or question, and the newest discovery. Your path stays in this browser for the visit, and its discoveries can be saved as a trail; nothing is sent anywhere.</li>
 <li><b>Thesis tests.</b> One pillar at a time is put under test: a question whose answer could count against it, with searches aimed at null results, failed replications and rival explanations, searched every run until it has been weighed in a revision or goes quiet. New evidence from a test triggers a revision. Each candidate is judged twice, blind: by the reading model and by a model from a different maker (config/seeds.yaml, models.second); a pair either accepts counts, and where they differ both verdicts are kept, shown on the Thesis page and passed to the revision.</li>
 <li id="software"><b>Software, models and datasets.</b> A GitHub project is read like a paper, from its description and README, and a Hugging Face model or dataset from its card: what it does or holds, how it was made, and only the results the text itself reports. Its evidence class is “Software” or “Dataset” unless it reports a benchmark, and claims of speed or quality it does not show evidence for are graded anecdotal. Its age counts from its creation, but a push in the last 90 days earns points back the way recent citations do for a paper. The people behind a GitHub project are the owner and up to four top human contributors (bots left out), by login; behind a Hugging Face model or dataset, the account or organisation that owns it. Work that points to a paper (an arXiv id or DOI in its README or card, or an arxiv: tag), or a paper whose abstract points to a project, model or dataset, is shown with a link between the two.</li>
@@ -3916,6 +3918,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
                       active="/investigations/", scripts='<script src="/assets/investigations.js" defer></script>')
             cards.append((state, q, lead, S, hs))
         order = {"leads": 0, "undecided": 1, "unchecked": 2}
+        self.inv_follow = follow   # For you reads it too, to say which followed investigations moved
         cards.sort(key=lambda c: (order[c[0]], -len(c[1]["investigation"].get("evidence_seen") or [])))
         lis = "".join(f'<li class="panel pad invcard"><div class="kicker">{self.STANDING[st][0]}{": " + ld.upper() if ld else ""} · {len(hs)} hypotheses · '
                       f'{len(q["investigation"].get("evidence_seen") or [])} pieces of evidence</div><h3><a href="/investigations/{q["id"]}/">{E(q["text"])}</a></h3>'
@@ -4056,6 +4059,34 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
         self.page("review/index.html", "Review links", body, desc="Review the engine's links between discoveries, blind.", active="/review/",
                   scripts='<script src="/assets/review.js" defer></script>')
 
+    def for_you_page(self):
+        """For you: one page gathering what is new for one visitor, worked out in their browser from what they chose here
+        (domains kept, people and investigations followed, saved, read). The site ships the newest arrivals, who made them
+        and which questions they bear on, the investigations' current state, and suggestions for a first visit."""
+        PP = self.people
+        recent = sorted(self.items.values(), key=lambda it: it.get("added") or it["date"], reverse=True)[:300]
+        items = []
+        for it in recent:
+            ks = [k for k in (PP.by_item.get(it["id"]) or []) if k in PP.P]
+            qs = [q for q in it.get("answers", []) if q in self.qmap]
+            items.append({"id": it["id"], "t": it["title"], "u": self.url(it), "tp": it["topic"], "a": it.get("added") or it["date"] + "T00:00:00+00:00",
+                          "w": clip(it.get("why_it_matters") or it.get("summary", ""), 220), "src": it["source"], "kd": it.get("kind") or "",
+                          "ec": self.ev_class(it)[0], **({"pk": ks} if ks else {}), **({"q": qs} if qs else {})})
+        # For a first visit: in each domain, the people with the most discoveries there, to follow with one tap.
+        suggest = {}
+        for t in self.topics:
+            ppl = sorted((p for p in PP.P.values() if p["topics"].get(t["id"])), key=lambda p: (-p["topics"][t["id"]], -len(p["items"]), p["name"]))[:6]
+            suggest[t["id"]] = [[p["key"], p["name"], p["url"], p["topics"][t["id"]], clip(PP.affiliation_text(p) or "", 60)] for p in ppl]
+        self.write("for-you.json", jdump({"topics": [{"id": t["id"], "name": t["name"], "g": i, "u": f"/topics/{t['id']}/"} for i, t in enumerate(self.topics)],
+                                          "latest": self.by_date[0]["date"] if self.by_date else "", "items": items,
+                                          "inv": getattr(self, "inv_follow", {}), "suggest": suggest}))
+        body = ('<div class="pagehead"><div class="kicker">Yours alone</div><h1>For you</h1><p class="lede">What is new for you since your last visit: in the domains you keep, '
+                'from the people and investigations you follow, and where you left off. It is put together in this browser from what you chose here; nothing is sent anywhere.</p></div>'
+                '<div id="fyApp"><p class="muted">Loading…</p></div>'
+                '<noscript><p>This page is put together in your browser, so it needs JavaScript. <a href="/today/">Today</a> lists what arrived.</p></noscript>')
+        self.page("for-you/index.html", "For you", body, active="/for-you/", desc="What is new for you: your domains, the people and investigations you follow, and what you saved.",
+                  scripts='<script src="/assets/follow.js" defer></script><script src="/assets/foryou.js" defer></script>')
+
     def saved_page(self):
         body = ('<div class="pagehead"><div class="kicker">Your list</div><h1>Saved</h1><p class="lede">Discoveries you have starred. They are kept in this browser only; '
                 'export them from <a href="/settings/">Settings</a> to move them.</p></div>'
@@ -4082,7 +4113,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 </fieldset>
 <fieldset><legend>Content</legend>
 {row("Topics", "Hide topics you are not interested in from lists, cards, the library and the map.", '<div class="ctl" style="justify-self:start;grid-column:1/-1;grid-row:auto">' + topics + '</div>')}
-{row("Start page", "What opens when you visit the home page.", seg("home", [("map", "3D map"), ("today", "Today")]))}
+{row("Start page", "What opens when you visit the home page.", seg("home", [("map", "3D map"), ("today", "Today"), ("foryou", "For you")]))}
 {row("Dates", "Show absolute dates or how long ago.", seg("dates", [("absolute", "Absolute"), ("relative", "Relative")]))}
 {row("Time zone", "Times in your local zone or UTC.", seg("tz", [("local", "Local"), ("utc", "UTC")]))}
 {row("Library page size", "Rows per page in the Library.", seg("perPage", [(25, "25"), (50, "50"), (100, "100"), (250, "250")]))}
@@ -4097,8 +4128,8 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 {row("Node size", "Scale every node.", '<input class="ctl" type="range" min="0.6" max="1.8" step="0.1" data-pref="nodeScale" aria-label="Node size">')}
 </fieldset>
 <fieldset><legend>Your data</legend>
-{row("Export", "Download your settings and saved list as JSON.", '<button class="btn ghost sm ctl" id="prefsExport" type="button">Export</button>')}
-{row("Import", "Restore settings and saved list from an export.", '<label class="btn ghost sm ctl">Import<input type="file" id="prefsImport" accept="application/json" hidden></label>')}
+{row("Export", "Download your settings, saved list, the people and investigations you follow, and your trails as JSON, to bring For you to another browser.", '<button class="btn ghost sm ctl" id="prefsExport" type="button">Export</button>')}
+{row("Import", "Restore what an export holds. Anything it lacks is left as it is.", '<label class="btn ghost sm ctl">Import<input type="file" id="prefsImport" accept="application/json" hidden></label>')}
 {row("Reading history", "Forget which discoveries you have opened.", '<button class="btn ghost sm ctl" id="clearRead" type="button">Clear</button>')}
 {row("Saved list", "Remove every saved discovery.", '<button class="btn ghost sm ctl" id="clearSaved" type="button">Clear</button>')}
 {row("Reset", "Restore all settings to their defaults.", '<button class="btn ghost sm ctl" id="prefsReset" type="button">Reset</button>')}
@@ -4109,7 +4140,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 
     def search(self):
         idx = [{"k": "page", "t": n, "u": h} for h, n in NAV] + [
-            {"k": "page", "t": "Settings", "u": "/settings/"}, {"k": "page", "t": "Saved", "u": "/saved/"}, {"k": "page", "t": "Data downloads", "u": "/data/"},
+            {"k": "page", "t": "Settings", "u": "/settings/"}, {"k": "page", "t": "Saved", "u": "/saved/"}, {"k": "page", "t": "For you", "u": "/for-you/"}, {"k": "page", "t": "Data downloads", "u": "/data/"},
             {"k": "page", "t": "Archive", "u": "/days/"}, {"k": "page", "t": "Concepts", "u": "/concepts/"}, {"k": "page", "t": "Open knowledge graph & API", "u": "/api/"}]
         idx += [{"k": "topic", "t": t["name"], "s": t["description"], "u": f"/topics/{t['id']}/"} for t in self.topics]
         idx += [{"k": "theme", "t": c["label"], "s": f"{c['size']} discoveries · " + ", ".join(c["concepts"][:5]), "u": f"/clusters/{c['id']}/"} for c in self.clusters]
