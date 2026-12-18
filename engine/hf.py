@@ -13,8 +13,8 @@ from datetime import date, timedelta
 
 import requests
 
-from .github import ARXIV_RE, readme_text
-from .util import UA, clip, norm_url, today
+from .github import ARXIV_RE, about, readme_text
+from .util import UA, clip, norm_url, strip_html, today
 
 HUB = "https://huggingface.co"
 _hf = requests.Session()
@@ -26,6 +26,9 @@ COPY = re.compile(r"(?i)(gguf|ggml|gptq|awq|exl[23]|\bmlx\b|-mlx|mlc-|[-_](?:2|3
                   r"-onnx$|llamafile|[-_]npu\b|openvino|[-_]ov$|coreml|tensorrt|[-_]trt$)")
 COPIERS = {"thebloke", "bartowski", "mlx-community", "lmstudio-community", "quantfactory", "richarderkhov", "mradermacher",
            "unsloth", "second-state", "maziyarpanahi", "nousresearch-gguf", "tensorblock", "devquasar"}
+# Adult content and chat models stripped of their safeguards are never read, whatever their card mentions.
+JUNK = re.compile(r"(?i)nsfw|not-for-all-audiences|uncensor|abliterat|heretic|unshackled|jailbreak|unfiltered|unrestricted|"
+                  r"roleplay|role-play|erotic|\bnude|nudity|porn|lewd|hentai|waifu|\bsexy?\b")
 NOISE_TAG = re.compile(r"^(arxiv|license|region|base_model|dataset|endpoints|autotrain|text-generation-inference|"
                        r"has_space|deploy|doi|size_categories|format|modality|library|task_categories|task_ids|language|"
                        r"annotations_creators|source_datasets|multilinguality)[:_]|^(transformers|safetensors|pytorch|en|tensorboard|"
@@ -102,6 +105,8 @@ def _keep(r, kind):
             or (kind == "model" and COPY.search(rid))):
         return False
     tags = r.get("tags") or []
+    if JUNK.search(rid) or any(JUNK.search(str(t)) for t in tags):
+        return False
     return not any(str(t).startswith(("base_model:quantized:", "base_model:merge:")) for t in tags)
 
 
@@ -158,18 +163,74 @@ def queries(query, most=4):
 
 
 def on_topic(query, c):
-    """Every distinctive word of the query (generic ones aside) appears in the candidate's name or text."""
-    text = (c.get("title", "") + " " + c.get("_reading", "")).lower()
-    words = [w.lower() for w in re.findall(r"[A-Za-z0-9][\w-]*", query) if len(w) >= 4 and w.lower() not in GENERIC]
-    return all(re.search(r"\b" + re.escape(w[:-1] if w.endswith("s") else w), text) for w in words)
+    """A hit from a looser search is kept when its name, tags or the start of its card mention at least two of the
+    query's topic words (the start only: a very long card mentions almost anything somewhere)."""
+    m = c.get("meta") or {}
+    return about(query, " ".join([c.get("title", ""), " ".join(m.get("topics") or []), (c.get("_reading") or "")[:2500]]))
 
 
-def search(query, n, is_seen=None, min_likes=5, active_days=365, kinds=("model", "dataset"), limit=14000, dataset_days=1095):
-    """Models and datasets matching the query, most liked first, updated in the last `active_days` days. Each kind
-    gets about half of `n`; a card is fetched only for the ones kept. See queries() for how a phrase is searched."""
+def _hit_ok(h, kind, since):
+    """A full-text hit worth fetching: public, not a copy of another model, updated since `since`."""
+    rid, tags = h.get("name") or "", [t.strip() for t in str(h.get("tags") or "").split(",")]
+    owner = rid.split("/")[0].lower()
+    try:
+        updated = date.fromtimestamp(int(h.get("updatedAt")) / 1000).isoformat()
+    except (TypeError, ValueError):
+        updated = ""
+    return (ID.match(rid) and not h.get("isPrivate") and owner not in COPIERS and not (kind == "model" and COPY.search(rid))
+            and not JUNK.search(rid) and not any(JUNK.search(t) for t in tags)
+            and not any(t.startswith(("base_model:quantized:", "base_model:merge:")) for t in tags) and updated >= since)
+
+
+_ft_pause = [0.0]
+
+
+def fulltext(query, kind, since, k=12):
+    """Repository ids whose card text matches the query, from the Hub's full-text search, best match first. The
+    Hub's name search misses most topic phrases; this reads the cards."""
+    if time.time() < _ft_pause[0]:
+        return []
+    try:
+        hits = _get("/api/search/full-text", {"q": query, "type": kind, "limit": k}).json().get("hits") or []
+    except RuntimeError:   # 50 searches per 5 minutes without a key: rest the full-text search, keep the rest going
+        _ft_pause[0] = time.time() + 300
+        return []
+    except Exception:
+        return []
+    out = []
+    for h in hits:
+        if h.get("type") == kind and _hit_ok(h, kind, since) and h["name"] not in out:
+            f = h.get("formatted")
+            parts = [x.get("text", "") for v in (f.values() if isinstance(f, dict) else []) for x in (v if isinstance(v, list) else []) if isinstance(x, dict)]
+            snippet = strip_html(" ".join(parts) if parts else str(f or ""))
+            if about(query, f"{h['name']} {h.get('tags') or ''} {snippet}"):
+                out.append(h["name"])
+    return out
+
+
+def search(query, n, is_seen=None, min_likes=5, active_days=365, kinds=("model", "dataset"), limit=14000, dataset_days=1095,
+           min_likes_text=1):
+    """Models and datasets matching the query, updated in the last `active_days` days. Each kind gets about half of
+    `n`; a card is fetched only for the ones kept. First the Hub's name search, most liked first (see queries());
+    then its full-text search over cards, which finds the less known ones (at least `min_likes_text` likes). Anything
+    found by a looser search must be about the query (on_topic)."""
     since_for = {"model": (date.today() - timedelta(days=active_days)).isoformat(),
                  "dataset": (date.today() - timedelta(days=dataset_days)).isoformat()}   # a dataset need not change to stay useful
     out, seen = [], set()
+
+    def take(r, kind, likes, q):
+        url = norm_url(url_of(r.get("id") or "", kind))
+        if (url in seen or not _keep(r, kind) or (r.get("likes") or 0) < likes
+                or (r.get("lastModified") or "")[:10] < since_for[kind] or (is_seen and is_seen(url))):
+            return None
+        seen.add(url)
+        c = candidate(r, kind, limit)
+        if len(c["_reading"]) < 300 and not (c["meta"].get("papers") or {}).get("arxiv"):
+            return None   # a near-empty card that points to no paper: nothing to read
+        if q != query and not on_topic(query, c):
+            return None
+        return {**c, "hf_query": q} if q != query else c
+
     for k, kind in enumerate(kinds):
         want = (n - len(out)) if k == len(kinds) - 1 else max(1, n // len(kinds))
         got = 0
@@ -181,17 +242,25 @@ def search(query, n, is_seen=None, min_likes=5, active_days=365, kinds=("model",
             for r in rows if isinstance(rows, list) else []:
                 if got >= want:
                     break
-                url = norm_url(url_of(r.get("id") or "", kind))
-                if (url in seen or not _keep(r, kind) or (r.get("likes") or 0) < (min_likes if kind == "model" else max(1, min_likes // 2))
-                        or (r.get("lastModified") or "")[:10] < since_for[kind] or (is_seen and is_seen(url))):
-                    continue
-                seen.add(url)
-                c = candidate(r, kind, limit)
-                if len(c["_reading"]) < 300 and not (c["meta"].get("papers") or {}).get("arxiv"):
-                    continue   # a near-empty card that points to no paper: nothing to read
-                if q != query and not on_topic(query, c):
-                    continue   # a looser search found it: keep it only if it is about every distinctive word asked for
-                out.append({**c, "hf_query": q} if q != query else c)
+                c = take(r, kind, min_likes if kind == "model" else max(1, min_likes // 2), q)
+                if c:
+                    out.append(c)
+                    got += 1
+        for rid in fulltext(query, kind, since_for[kind]) if got < want else []:
+            if got >= want:
+                break
+            if norm_url(url_of(rid, kind)) in seen or (is_seen and is_seen(norm_url(url_of(rid, kind)))):
+                continue
+            try:
+                r = _get(f"/api/{kind}s/{rid}").json()
+            except RuntimeError:
+                raise
+            except Exception:
+                continue
+            time.sleep(0.3)
+            c = take(r, kind, min_likes_text, "full text")
+            if c:
+                out.append(c)
                 got += 1
     return out
 

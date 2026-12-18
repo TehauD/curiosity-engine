@@ -1358,9 +1358,89 @@ def test_hugging_face_cards_lose_their_header_and_copies_of_other_models_are_lef
     assert H.queries("neural population coding") == ["neural population coding", "neural population", "population coding", "population"]
     assert H.queries("terrain generation") == ["terrain generation", "terrain"], "generic words are not searched alone"
     off = {"title": "lab/global_population_data", "_reading": "Population counts per country."}
-    assert not H.on_topic("neural population coding", off) and H.on_topic("drum synthesis", {"title": "lab/drums", "_reading": "drum hits"})
+    assert not H.on_topic("neural population coding", off) and H.on_topic("drum synthesis", {"title": "lab/drums", "_reading": "drum synthesis from noise"})
+    assert not H.on_topic("drum synthesis", {"title": "lab/drums", "_reading": "drum hits"}), "two topic words asked for: both are needed"
     assert got[0]["source"] == "Hugging Face" and "MODEL CARD" in got[0]["_reading"] and "DATASET CARD" in got[1]["_reading"]
     assert H.repo_of("https://huggingface.co/datasets/lab/drum-hits") == ("lab/drum-hits", "dataset") and H.repo_of("https://huggingface.co/spaces/a/b") is None
+
+
+def test_github_search_reads_readmes_and_falls_back_to_word_pairs(monkeypatch):
+    from engine import github as G
+    assert G.search_terms("cognitive map hippocampus") == ["cognitive map hippocampus", "cognitive map", "map hippocampus"]
+    assert G.search_terms("digital elevation model usage") == ["digital elevation"], "vague words are not searched"
+    assert G.about("ancient DNA migration", "gargammel: an ancient DNA simulator") and not G.about("ancient DNA migration", "migration-bench for java")
+    asked = []
+
+    def fake_get(path, params=None, accept=None, timeout=25):
+        asked.append(params["q"])
+        repo = lambda name, desc: {"full_name": f"lab/{name}", "html_url": f"https://github.com/lab/{name}", "name": name, "description": desc,
+                                   "owner": {"login": "lab", "type": "User"}, "stargazers_count": 40, "pushed_at": "2026-12-01T00:00:00Z", "created_at": "2025-01-02T00:00:00Z"}
+        if params["q"].startswith("cognitive map hippocampus "):
+            return SimpleNamespace(json=lambda: {"items": []})
+        return SimpleNamespace(json=lambda: {"items": [repo("arxiv-daily", "Automatically update arXiv papers every day"),
+                                                       repo("grid-cells", "Grid and place cells: a cognitive map model"), repo("mapviz", "Map tiles")]})
+    monkeypatch.setattr(G, "_get", fake_get)
+    monkeypatch.setattr(G, "fetch_readme", lambda full: "# x\nA hippocampus model of the cognitive map." if full == "lab/grid-cells" else "# x\nA tile server.")
+    monkeypatch.setattr(G, "_SEARCH_GAP", 0)
+    got = G.search("cognitive map hippocampus", 2)
+    assert all("in:name,description,topics,readme" in q for q in asked) and asked[1].startswith("cognitive map ")
+    assert [c["meta"]["github"] for c in got] == ["lab/grid-cells"], "a paper list and an off-topic project are left out"
+    assert got[0]["gh_query"] == "cognitive map"
+
+
+def test_hugging_face_reads_cards_by_full_text_and_leaves_junk_out(monkeypatch):
+    from engine import hf as H
+    now = 1797000000000
+    hits = [{"name": "lab/hyperscan-eeg", "type": "dataset", "tags": "eeg, neuroscience", "updatedAt": str(now), "formatted": {"fileContent": [{"text": "Hyperscanning EEG of pairs in joint action"}]}},
+            {"name": "bad/eeg-NSFW-lora", "type": "dataset", "tags": "eeg", "updatedAt": str(now), "formatted": {"fileContent": [{"text": "hyperscanning eeg"}]}},
+            {"name": "lab/old-eeg", "type": "dataset", "tags": "eeg", "updatedAt": "1500000000000", "formatted": {"fileContent": [{"text": "hyperscanning eeg"}]}},
+            {"name": "lab/chat", "type": "dataset", "tags": "chat", "updatedAt": str(now), "formatted": {"fileContent": [{"text": "a joint venture"}]}}]
+    calls = []
+
+    def fake_get(path, params=None, timeout=25):
+        calls.append(path)
+        if path == "/api/search/full-text":
+            return SimpleNamespace(json=lambda: {"hits": hits})
+        rid = path.split("/", 3)[3]
+        return SimpleNamespace(json=lambda: {"id": rid, "likes": 2, "lastModified": "2026-12-01T00:00:00.000Z", "createdAt": "2026-10-01T00:00:00.000Z",
+                                             "tags": ["eeg"], "description": "Hyperscanning EEG recordings of 40 pairs."})
+    monkeypatch.setattr(H, "_get", fake_get)
+    monkeypatch.setattr(H, "_list", lambda kind, params: [])
+    monkeypatch.setattr(H, "_card", lambda rid, kind: "# EEG\n" + "Hyperscanning EEG recordings of 40 pairs during joint action, with markers. " * 6)
+    monkeypatch.setattr(H.time, "sleep", lambda s: None)
+    got = H.search("hyperscanning eeg joint action", 1, kinds=("dataset",))
+    assert [c["meta"]["hf"] for c in got] == ["lab/hyperscan-eeg"] and got[0]["hf_query"] == "full text"
+    assert "/api/datasets/bad/eeg-NSFW-lora" not in calls and "/api/datasets/lab/old-eeg" not in calls, "junk and stale hits are never fetched"
+    assert not H._keep({"id": "x/Model-Uncensored-Abliterated", "tags": []}, "model") and not H._keep({"id": "x/y", "tags": ["not-for-all-audiences"]}, "dataset")
+    # The Hub allows 50 full-text searches per 5 minutes without a key: a refusal rests that search, not the source.
+    def refuse(path, params=None, timeout=25):
+        raise RuntimeError("Hugging Face rate limit reached")
+    monkeypatch.setattr(H, "_get", refuse)
+    monkeypatch.setattr(H, "_ft_pause", [0.0])
+    assert H.fulltext("hyperscanning eeg", "dataset", "2020-01-01") == [] and H._ft_pause[0] > H.time.time()
+
+
+def test_a_project_or_model_that_passed_triage_gets_a_slot_once_the_gate_forgets_broken_searches():
+    e = SimpleNamespace(b={}, stats=defaultdict(int), BUILD=Engine.BUILD)
+    papers = [{"title": f"paper {i}", "source": "arXiv", "triage": 9} for i in range(4)]
+    q = {"title": "evidence", "source": "OpenAlex", "triage": 9, "question": "q-1"}
+    tool = {"title": "lab/tool", "source": "GitHub", "triage": 7}
+    weak = {"title": "lab/weak", "source": "Hugging Face", "triage": 5}
+    picked = papers[:3] + [q]
+    Engine.build_slot(e, picked, papers + [q, weak, tool], 7, 4)
+    assert picked == papers[:2] + [tool, q], "the last slot that is not a question's evidence goes to the project"
+    picked = papers[:2]
+    assert Engine.build_slot(e, picked, papers + [tool], 7, 2) is None and picked == papers[:2], "a run reading fewer than four is left as it is"
+    e.b = {"build_slots": 0}
+    picked = papers[:4]
+    assert Engine.build_slot(e, picked, papers + [tool], 7, 4) is None
+    st = {"source_gate": {"latent|gh": [0, 3], "sound|hf": [0, 2], "sound|hn": [1, 4]}}
+    g = SimpleNamespace(c=SimpleNamespace(state=st))
+    Engine.forget_gate_misses(g)
+    assert st["source_gate"] == {"sound|hn": [1, 4]} and st["source_gate_reset"] == 1
+    st["source_gate"]["latent|gh"] = [0, 1]
+    Engine.forget_gate_misses(g)
+    assert st["source_gate"]["latent|gh"] == [0, 1], "only once"
 
 
 def test_a_project_still_being_worked_on_earns_back_its_age():

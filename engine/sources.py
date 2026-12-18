@@ -330,7 +330,8 @@ def gather(cfg, queries, mock=False, is_seen=None, allow=None, feeds=True):
         if hu.get("enabled") and not qd.get("question") and allow("hf", qd["topic"]):
             jobs.append(("hf", lambda: hf.search(qd["q"], hu.get("per_query", 2), is_seen, hu.get("min_likes", 5),
                                                  hu.get("active_days", 365), tuple(hu.get("kinds") or ("model", "dataset")),
-                                                 cfg["budget"].get("fulltext_chars", 14000), hu.get("dataset_days", 1095))))
+                                                 cfg["budget"].get("fulltext_chars", 14000), hu.get("dataset_days", 1095),
+                                                 hu.get("min_likes_text", 1))))
         if src["wikipedia"].get("enabled") and qd.get("question") and allow("wiki", qd["topic"]):
             jobs.append(("wiki", lambda: wikipedia(qd["q"], src["wikipedia"]["per_query"])))
         for name, fn in jobs:

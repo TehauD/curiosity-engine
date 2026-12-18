@@ -69,7 +69,7 @@ plan → search → triage → understand → embed → connect → match questi
 
 | Stage | Model role | What happens |
 |---|---|---|
-| Search | — | arXiv (half by relevance, half newest), OpenAlex, Semantic Scholar recommendations, Hacker News, Wikipedia and topic feeds, for each topic and each open question. GitHub projects and Hugging Face models and datasets for topic searches. Hacker News, GitHub, Hugging Face and Wikipedia are switched on per topic by a learned gate. Full runs also check on researchers and makers behind valued work (researcher and maker watch) |
+| Search | — | arXiv (half by relevance, half newest), OpenAlex, Semantic Scholar recommendations, Hacker News, Wikipedia and topic feeds, for each topic and each open question. GitHub projects (matched on READMEs too) and Hugging Face models and datasets (by name, then full text of their cards) for topic searches; a full run keeps one slot for a project, model or dataset that passed triage. Hacker News, GitHub, Hugging Face and Wikipedia are switched on per topic by a learned gate. Full runs also check on researchers and makers behind valued work (researcher and maker watch) |
 | Prefilter | `embed` | Every candidate is embedded once; near-duplicates are dropped before any model reads them |
 | Triage | `triage` | Scores candidates' content 0–10 for novelty × substance × relevance, then adjusts for how current the work is (age, citations in the last two years, field-weighted impact; see `engine/currency.py`); the strongest model re-checks the shortlist near the bar |
 | Understand | `understand` | Reads the full text where arXiv has an HTML version (results, limitations and methods first), otherwise the abstract, and writes the structured research note |

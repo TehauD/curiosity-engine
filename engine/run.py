@@ -303,6 +303,36 @@ class Engine:
 
     # ── 2. gather + dedupe ─────────────────────────────────────
     GATED = ("hn", "wiki", "gh", "hf")
+    BUILD = ("GitHub", "Hugging Face")
+
+    def build_slot(self, picked, good, thr, limit):
+        """Software, models and datasets compete with papers for few slots, and the learned taste has seen few of them:
+        in a run reading at least four, when none was picked, the best that passed triage takes the last slot that is
+        not evidence for a question (budget.build_slots: 0 turns this off). Changes `picked` in place."""
+        if int(self.b.get("build_slots", 1)) <= 0 or limit < 4 or any(x.get("source") in self.BUILD for x in picked):
+            return None
+        alt = next((x for x in good if x.get("source") in self.BUILD and x.get("triage", 0) >= thr and x not in picked), None)
+        at = next((i for i in range(len(picked) - 1, -1, -1) if not picked[i].get("question")), None)
+        if alt is None or at is None:
+            return None
+        print(f"build slot: {alt['title'][:70]!r} in place of {picked[at]['title'][:50]!r}")
+        picked[at] = alt
+        self.stats["build_slot"] = 1
+        return alt
+
+    def forget_gate_misses(self):
+        """The first GitHub and Hugging Face searches asked whole phrases of names and descriptions and found almost
+        nothing: those misses say nothing about the sources, so their beliefs are forgotten once (state source_gate_reset)."""
+        st = self.c.state
+        if int(st.get("source_gate_reset") or 0) >= 1:
+            return
+        g = st.get("source_gate") or {}
+        gone = [k for k in g if k.endswith(("|gh", "|hf"))]
+        for k in gone:
+            del g[k]
+        st["source_gate_reset"] = 1
+        if gone:
+            print(f"source gate: forgot {len(gone)} GitHub and Hugging Face beliefs learned from searches that could not match")
 
     def allow(self, job, topic):
         """Thompson gate for the optional sources: a Beta belief per topic and source that a search there turns up at
@@ -341,6 +371,7 @@ class Engine:
             print("source gate: " + ", ".join(report))
 
     def gather(self, queries):
+        self.forget_gate_misses()
         seen_now, out = set(), []
         for cand in gather(self.cfg, queries, mock=self.mock, is_seen=self.c.is_seen, allow=self.allow, feeds=self.mode == "full"):
             u = cand["url"]
@@ -771,6 +802,7 @@ class Engine:
                         x = buckets[k].pop(0)
                         per[x.get("topic")] += 1
                         picked.append(x)
+        self.build_slot(picked, good, thr, limit)
         self.stats["passed_triage"] = len(good)
         print(f"triage: {len(good)}/{len(cands)} passed, keeping {len(picked)}")
         return picked

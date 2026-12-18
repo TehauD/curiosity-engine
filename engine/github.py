@@ -147,11 +147,17 @@ def _meta(r):
     return {k: v for k, v in m.items() if v not in (None, "", [])}
 
 
+# Lists of papers or links (often updated by a bot every day) match almost any search through their README: they are
+# someone's reading list, not a project.
+LISTS = re.compile(r"(?i)^awesome|arxiv[-_ ]?daily|papers?[-_ ]?daily|daily[-_ ]?(arxiv|papers?)|paper[-_ ]?(list|collection)s?$|reading[-_ ]?list")
+LIST_DESC = re.compile(r"(?i)curated list|list of awesome|automatically update|collection of (papers|resources|links)|paper ?list|reading list")
+
+
 def _keep(r):
     name = (r.get("name") or "").lower()
     desc = (r.get("description") or "").lower()
     return (not r.get("fork") and not r.get("archived") and not r.get("is_template") and FULL.match(r.get("full_name") or "")
-            and not name.startswith("awesome") and "curated list" not in desc and "list of awesome" not in desc)
+            and not LISTS.search(name) and not LIST_DESC.search(desc))
 
 
 def candidate(r, limit=14000):
@@ -167,24 +173,67 @@ def candidate(r, limit=14000):
             "_reading": full}
 
 
-def search(query, n, is_seen=None, min_stars=10, active_days=365, limit=14000):
-    """Projects matching the query, by GitHub's best match: not forks, archived or templates, with at least
-    `min_stars` stars and a push in the last `active_days` days."""
-    since = (date.today() - timedelta(days=active_days)).isoformat()
-    q = f"{query} fork:false archived:false stars:>={min_stars} pushed:>={since}"
-    wait = _last_search[0] + _SEARCH_GAP - time.time()
-    if wait > 0:
-        time.sleep(wait)
-    _last_search[0] = time.time()
-    items = _get("/search/repositories", {"q": q, "per_page": min(30, n * 3)}).json().get("items") or []
+# Words that say nothing about what a project is: left out of a search, and not counted when judging whether a
+# result is about the query. Shared with the Hugging Face source.
+STOP = set("a an and the of for in on to with from by via how what why is are at as or into its using based".split())
+VAGUE = set("""analysis approach approaches method methods technique techniques study studies data model models modeling
+    modelling usage use uses structure structures measurement measurements experiment experiments test tests result results
+    effect effects role new system systems theory process detection evidence""".split())
+
+
+def topic_words(query):
+    """The words of a query that say what it is about, in order and lower case."""
     out = []
-    for r in items:
+    for w in re.findall(r"[A-Za-z0-9][\w-]*", query or ""):
+        w = w.lower()
+        if len(w) >= 3 and w not in STOP and w not in VAGUE and w not in out:
+            out.append(w)
+    return out
+
+
+def about(query, text):
+    """A text is about a query when it mentions at least two of the query's topic words (or its only one)."""
+    words, text = topic_words(query), (text or "").lower()
+    stem = lambda w: w[:-1] if w.endswith("s") and len(w) > 4 else w
+    return sum(bool(re.search(r"\b" + re.escape(stem(w)), text)) for w in words) >= min(2, len(words))
+
+
+def search_terms(query, most=3):
+    """GitHub matches every word of a search in a project's name, description, topics or README, so a long phrase
+    often matches nothing: its topic words together first, then adjacent pairs of them."""
+    words = topic_words(query)[:4]
+    out = [" ".join(words)] if words else []
+    if len(words) >= 3:
+        out += [f"{a} {b}" for a, b in zip(words, words[1:])]
+    return list(dict.fromkeys(out))[:most]
+
+
+def search(query, n, is_seen=None, min_stars=10, active_days=365, limit=14000):
+    """Projects matching the query, by GitHub's best match over name, description, topics and README: not forks,
+    archived or templates, with at least `min_stars` stars and a push in the last `active_days` days. See
+    search_terms() for how a phrase is searched; a project found by a looser search must still be about the query."""
+    since = (date.today() - timedelta(days=active_days)).isoformat()
+    out, seen = [], set()
+    for k, terms in enumerate(search_terms(query)):
         if len(out) >= n:
             break
-        url = norm_url(r.get("html_url") or "")
-        if not url or not _keep(r) or (is_seen and is_seen(url)) or not (r.get("description") or "").strip():
-            continue
-        out.append(candidate(r, limit))
+        q = f"{terms} in:name,description,topics,readme fork:false archived:false stars:>={min_stars} pushed:>={since}"
+        wait = _last_search[0] + _SEARCH_GAP - time.time()
+        if wait > 0:
+            time.sleep(wait)
+        _last_search[0] = time.time()
+        items = _get("/search/repositories", {"q": q, "per_page": min(30, n * 3)}).json().get("items") or []
+        for r in items:
+            if len(out) >= n:
+                break
+            url = norm_url(r.get("html_url") or "")
+            if not url or url in seen or not _keep(r) or (is_seen and is_seen(url)) or not (r.get("description") or "").strip():
+                continue
+            seen.add(url)
+            c = candidate(r, limit)
+            if k and not about(query, c["title"] + " " + c["_reading"]):
+                continue
+            out.append({**c, "gh_query": terms} if k else c)
     return out
 
 
