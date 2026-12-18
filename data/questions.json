@@ -4006,56 +4006,56 @@
      "h": "h1",
      "bears": "neutral",
      "why": "Aegean record identifies dry intervals but does not test monument construction timing in the three target regions.",
-     "second": null
+     "second": "neutral"
     },
     {
      "e": "17f2dd57c541",
      "h": "h2",
      "bears": "neutral",
      "why": "Aegean dry intervals (7250–6650 BP, 3350–2750 BP, 1200–700 BP) are not linked to Göbekli Tepe, Stonehenge, or Nile Valley construction chronologies.",
-     "second": null
+     "second": "neutral"
     },
     {
      "e": "17f2dd57c541",
      "h": "h3",
      "bears": "neutral",
      "why": "Evidence does not address monument building in the specified regions; cannot support or refute independence from climate.",
-     "second": null
+     "second": "neutral"
     },
     {
      "e": "17f2dd57c541",
      "h": "h4",
      "bears": "neutral",
      "why": "Record provides century-scale hydroclimate trends but lacks the resolution and regional specificity to test transition-phase correlations at target sites.",
-     "second": null
+     "second": "neutral"
     },
     {
      "e": "9bbadf437eb4",
      "h": "h1",
      "bears": "neutral",
      "why": "Shows moisture increase ~10,300 BP coinciding with Neolithic farming onset in Greece, but does not address monument construction at Göbekli Tepe, Stonehenge, or Nile Valley.",
-     "second": null
+     "second": "neutral"
     },
     {
      "e": "9bbadf437eb4",
      "h": "h2",
      "bears": "neutral",
      "why": "Documents a wetting event, not aridification; region and phenomenon differ from the hypothesis.",
-     "second": null
+     "second": "neutral"
     },
     {
      "e": "9bbadf437eb4",
      "h": "h3",
      "bears": "neutral",
      "why": "Evidence links climate to farming onset in one region; does not test whether monument building elsewhere is climate-independent.",
-     "second": null
+     "second": "neutral"
     },
     {
      "e": "9bbadf437eb4",
      "h": "h4",
      "bears": "neutral",
      "why": "Records a climate transition (drying after 10,300 BP) linked to vegetation change, but not to monument construction in the target regions.",
-     "second": null
+     "second": "neutral"
     }
    ],
    "experiments": [
@@ -4081,8 +4081,33 @@
     }
    ],
    "summary": "Current evidence from the Aegean and Greece addresses regional hydroclimate and Neolithic farming onset but does not constrain the timing of monument construction at Göbekli Tepe, Stonehenge, or the Nile Valley relative to climate shifts. No hypothesis can be evaluated until high-resolution, site-proximate climate records are directly aligned with construction chronologies in those three regions.",
-   "checked": false,
-   "history": []
+   "checked": "2026-12-18T10:18:06+00:00",
+   "history": [
+    {
+     "at": "2026-12-18T10:18:06+00:00",
+     "v": 1,
+     "n": 2,
+     "s": {
+      "h1": [
+       0,
+       0
+      ],
+      "h2": [
+       0,
+       0
+      ],
+      "h3": [
+       0,
+       0
+      ],
+      "h4": [
+       0,
+       0
+      ]
+     }
+    }
+   ],
+   "second_model": "minimaxai/minimax-m3.1-flash"
   }
  },
  {
@@ -5322,7 +5347,160 @@
   },
   "rejected": [
    "e8323f6458a2"
-  ]
+  ],
+  "investigation": {
+   "v": 1,
+   "framed": "2026-12-18T10:19:17+00:00",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "evidence_seen": [
+    "68563fb4e767",
+    "d7cd34da5cdd"
+   ],
+   "hypotheses": [
+    {
+     "id": "h1",
+     "text": "Interbrain synchrony produced by interaction (e.g., verbal communication) directly causes belief alignment between agents.",
+     "predicts": "Disrupting interaction while keeping shared input identical will reduce both interbrain synchrony and subsequent belief alignment; the timecourse of synchrony increase will precede measurable belief convergence.",
+     "since": "2026-12-18T10:19:17+00:00"
+    },
+    {
+     "id": "h2",
+     "text": "Shared environmental statistics or task structure independently produce both interbrain synchrony and belief alignment without requiring inter-agent interaction.",
+     "predicts": "Agents exposed to identical stimuli but prevented from interacting will show equivalent interbrain synchrony and belief alignment as interacting pairs.",
+     "since": "2026-12-18T10:19:17+00:00"
+    },
+    {
+     "id": "h3",
+     "text": "A third factor such as shared attention, common cognitive strategies, or similar prior knowledge drives both interbrain synchrony and belief alignment.",
+     "predicts": "Measuring and statistically controlling for the candidate third factor (e.g., eye-tracking for shared attention, pre-task strategy questionnaires) will eliminate the correlation between interbrain synchrony and belief alignment.",
+     "since": "2026-12-18T10:19:17+00:00"
+    },
+    {
+     "id": "h4",
+     "text": "Belief alignment precedes and causes increased interbrain synchrony (reverse causality).",
+     "predicts": "Early neural markers of belief convergence will appear before interbrain synchrony increases, and experimentally inducing belief alignment without interaction will boost subsequent synchrony.",
+     "since": "2026-12-18T10:19:17+00:00"
+    }
+   ],
+   "weighs": [
+    {
+     "e": "68563fb4e767",
+     "h": "h1",
+     "bears": "for",
+     "why": "Pair-specific alignment that accumulates over the communication timecourse in true but not pseudo pairs supports a causal role for interaction-driven synchrony.",
+     "second": "for"
+    },
+    {
+     "e": "68563fb4e767",
+     "h": "h2",
+     "bears": "against",
+     "why": "Pseudo pairs shared the same stimuli and task but showed weaker, non-accumulating alignment, indicating shared environment alone is insufficient.",
+     "second": "against"
+    },
+    {
+     "e": "68563fb4e767",
+     "h": "h3",
+     "bears": "against",
+     "why": "The steep, pair-specific accumulation during each description argues against a static third factor; the effect is dynamic and interaction-contingent.",
+     "second": "neutral"
+    },
+    {
+     "e": "68563fb4e767",
+     "h": "h4",
+     "bears": "against",
+     "why": "Alignment built progressively during the speaker's description, not before it, making prior belief alignment an unlikely driver of the observed synchrony.",
+     "second": "neutral"
+    },
+    {
+     "e": "d7cd34da5cdd",
+     "h": "h1",
+     "bears": "neutral",
+     "why": "The study shows synchrony varies with judgment type but does not manipulate interaction or measure belief alignment, so it cannot test causality.",
+     "second": "neutral"
+    },
+    {
+     "e": "d7cd34da5cdd",
+     "h": "h2",
+     "bears": "neutral",
+     "why": "No manipulation of shared environment versus interaction; both self and other judgments likely involved similar task structure.",
+     "second": "neutral"
+    },
+    {
+     "e": "d7cd34da5cdd",
+     "h": "h3",
+     "bears": "neutral",
+     "why": "No measurement of candidate third factors (attention, strategy, priors) that could explain the synchrony differences.",
+     "second": "neutral"
+    },
+    {
+     "e": "d7cd34da5cdd",
+     "h": "h4",
+     "bears": "neutral",
+     "why": "No temporal precedence data; the design compares conditions rather than tracking within-trial dynamics.",
+     "second": "neutral"
+    }
+   ],
+   "experiments": [
+    {
+     "text": "Randomly assign dyads to either interactive (verbal description) or non-interactive (silent viewing) conditions while presenting identical visual stimuli; measure interbrain synchrony (fNIRS/EEG hyperscanning) and belief alignment (post-trial similarity judgments) across multiple blocks.",
+     "measure": "Within-dyad neural similarity time-locked to description onset vs. stimulus onset, and subsequent behavioral belief alignment scores.",
+     "expect": {
+      "h1": "Interactive dyads show rising interbrain synchrony during description that predicts later belief alignment; non-interactive dyads show flat synchrony and lower alignment.",
+      "h2": "Both conditions show equivalent synchrony increases and belief alignment because shared stimuli drive both.",
+      "h3": "Synchrony and alignment correlate in both conditions but vanish when controlling for measured shared attention (eye-tracking) or strategy use.",
+      "h4": "Non-interactive dyads show early belief alignment markers (e.g., pattern similarity in semantic regions) before any synchrony rise."
+     }
+    },
+    {
+     "text": "Use transcranial magnetic stimulation (TMS) to transiently disrupt a key hub in the frontoparietal network (identified in 68563fb4e767) in one partner during the description phase of a communication task, while measuring the other partner's neural alignment and both partners' belief convergence.",
+     "measure": "Interbrain neural similarity in the targeted network during description, and post-description representational convergence on the described percept.",
+     "expect": {
+      "h1": "Disruption reduces both the speaker's neural output alignment and the listener's belief convergence compared to sham.",
+      "h2": "Disruption has no effect because alignment is driven by shared stimulus statistics, not the speaker's network activity.",
+      "h3": "Disruption reduces synchrony but belief alignment persists if a third factor (e.g., shared attention) remains intact.",
+      "h4": "Disruption reduces synchrony but belief alignment is unchanged or precedes the disruption window."
+     }
+    },
+    {
+     "text": "Analyze existing hyperscanning data with high temporal resolution (MEG or intracranial EEG) to test Granger causality or directed connectivity between interbrain synchrony and within-brain belief-decoding accuracy on a trial-by-trial basis.",
+     "measure": "Directional influence from interbrain phase-locking value to single-brain pattern-classifier accuracy for belief content, and vice versa, in sliding windows.",
+     "expect": {
+      "h1": "Interbrain synchrony Granger-causes subsequent increases in belief-decoding accuracy within the listener.",
+      "h2": "Neither directs the other; both track an exogenous stimulus-locked component.",
+      "h3": "A third measured variable (e.g., pupil-linked arousal) Granger-causes both.",
+      "h4": "Belief-decoding accuracy Granger-causes subsequent interbrain synchrony increases."
+     }
+    }
+   ],
+   "summary": "Current evidence favors a causal role for interaction-driven interbrain synchrony in producing belief alignment: verbal communication generates pair-specific, time-accumulating neural alignment that pseudo-pairs sharing the same environment do not show. However, no study has yet manipulated interaction while holding environment constant, controlled for candidate third factors, or established millisecond-scale temporal precedence. The proposed experiments would directly test whether disrupting interaction or its neural substrates breaks the synchrony–alignment link, whether shared input alone s",
+   "checked": "2026-12-18T10:20:36+00:00",
+   "history": [
+    {
+     "at": "2026-12-18T10:20:36+00:00",
+     "v": 1,
+     "n": 2,
+     "s": {
+      "h1": [
+       1,
+       0
+      ],
+      "h2": [
+       0,
+       1
+      ],
+      "h3": [
+       0,
+       0
+      ],
+      "h4": [
+       0,
+       0
+      ]
+     }
+    }
+   ],
+   "second_model": "minimaxai/minimax-m3.1-flash"
+  }
  },
  {
   "id": "q-7155d23d",
@@ -5396,6 +5574,134 @@
     "note": "The paper posits that negative-only avoids reinforcing shortcuts that pass partial checks, and shows NOPO improves reasoning across inference scales and benchmarks.",
     "judge": "nvidia/nemotron-3-ultra-550b-a55b"
    }
+  },
+  "investigation": {
+   "v": 1,
+   "framed": "2026-12-18T10:22:02+00:00",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "evidence_seen": [
+    "452cb12b2107",
+    "ea5fc6f1549d"
+   ],
+   "hypotheses": [
+    {
+     "id": "h1",
+     "text": "Negative reinforcement improves reasoning by suppressing incorrect generations and redistributing probability mass to other plausible candidates already present in the model's prior, without collapsing generation diversity.",
+     "predicts": "The model's prior already assigns non-trivial probability to correct answers; negative-only training increases the probability of correct answers by decreasing the probability of incorrect ones, while entropy of the output distribution remains high.",
+     "since": "2026-12-18T10:22:02+00:00"
+    },
+    {
+     "id": "h2",
+     "text": "Negative reinforcement avoids reinforcing false positives (shortcuts) that occur when positive rewards are based on imperfect verifiers, which is why it matches or exceeds positive reinforcement especially when verifiers are noisy.",
+     "predicts": "In settings with perfect verifiers (no false positives), positive reinforcement performs as well as or better than negative reinforcement; with imperfect verifiers, negative reinforcement is more robust and outperforms positive reinforcement.",
+     "since": "2026-12-18T10:22:02+00:00"
+    },
+    {
+     "id": "h3",
+     "text": "Negative reinforcement acts as a contrastive learning signal that sharpens the model's ability to discriminate between correct and incorrect reasoning steps, leading to better generalization across inference scales.",
+     "predicts": "After negative-only training, the model's internal representations (e.g., hidden states) for correct and incorrect reasoning paths become more separable, and this separation correlates with improved Pass@k at high k.",
+     "since": "2026-12-18T10:22:02+00:00"
+    },
+    {
+     "id": "h4",
+     "text": "Neither: the improvement is due to an implicit regularization effect of the negative-only policy gradient objective that prevents overfitting to the training distribution, which would also occur with other forms of regularization.",
+     "predicts": "Similar improvements in Pass@k across inference scales can be achieved by applying comparable regularization (e.g., KL penalty, entropy bonus) to standard supervised fine-tuning without any negative samples.",
+     "since": "2026-12-18T10:22:02+00:00"
+    }
+   ],
+   "weighs": [
+    {
+     "e": "ea5fc6f1549d",
+     "h": "h1",
+     "bears": "for",
+     "why": "The paper explicitly states that NSR works by suppressing incorrect generations and redistributing probability mass toward other plausible candidates guided by the model's prior beliefs, and that it preserves diversity unlike PSR.",
+     "second": null
+    },
+    {
+     "e": "ea5fc6f1549d",
+     "h": "h2",
+     "bears": "neutral",
+     "why": "The evidence does not discuss verifier imperfections or false positives; it compares NSR to PPO/GRPO but does not attribute the difference to verifier noise.",
+     "second": null
+    },
+    {
+     "e": "ea5fc6f1549d",
+     "h": "h3",
+     "bears": "neutral",
+     "why": "The evidence mentions diversity and probability mass redistribution but does not examine internal representations or contrastive learning dynamics.",
+     "second": null
+    },
+    {
+     "e": "ea5fc6f1549d",
+     "h": "h4",
+     "bears": "against",
+     "why": "The evidence describes a specific mechanism (suppression of incorrect generations and mass redistribution) rather than a generic regularization effect, and shows NSR outperforms baselines that already include regularization (PPO, GRPO).",
+     "second": null
+    },
+    {
+     "e": "452cb12b2107",
+     "h": "h1",
+     "bears": "neutral",
+     "why": "The paper focuses on one-sided verifiability and avoiding shortcuts, not on probability mass redistribution from the model's prior.",
+     "second": null
+    },
+    {
+     "e": "452cb12b2107",
+     "h": "h2",
+     "bears": "for",
+     "why": "The paper formalizes one-sided verifiability where verified positives may contain false positives, shows standard RLVR rewards shortcuts, and demonstrates NOPO (negative-only) improves pass@k under this condition.",
+     "second": null
+    },
+    {
+     "e": "452cb12b2107",
+     "h": "h3",
+     "bears": "neutral",
+     "why": "The evidence does not analyze internal representations or contrastive learning effects.",
+     "second": null
+    },
+    {
+     "e": "452cb12b2107",
+     "h": "h4",
+     "bears": "against",
+     "why": "The paper provides a specific mechanism (avoiding false positives in verified rewards) that is distinct from generic regularization, and shows NOPO outperforms baselines that likely include regularization.",
+     "second": null
+    }
+   ],
+   "experiments": [
+    {
+     "text": "Train models with negative-only (NSR), positive-only (PSR), and combined (PPO/GRPO) on a mathematical reasoning task using a perfect verifier (no false positives) and an imperfect verifier (injected false positives). Measure Pass@k for k=1, 4, 16, 64, 256.",
+     "measure": "Pass@k across inference scales under perfect vs. imperfect verifiers.",
+     "expect": {
+      "h1": "NSR matches or exceeds PSR under both verifiers because it redistributes prior mass; PSR may degrade at high k due to diversity collapse regardless of verifier quality.",
+      "h2": "Under perfect verifier, PSR matches or exceeds NSR at all k; under imperfect verifier, NSR outperforms PSR, especially at high k, because PSR reinforces false positives.",
+      "h3": "NSR shows improved representation separation in both verifier conditions; PSR shows less separation under imperfect verifier due to shortcut reinforcement.",
+      "h4": "Both NSR and PSR perform similarly under perfect verifier; under imperfect verifier, any regularization-matched baseline (e.g., SFT with KL penalty) performs as well as NSR."
+     }
+    },
+    {
+     "text": "Track the probability mass assigned to correct and incorrect answers before and after NSR training, and compute output entropy. Compare with PSR training.",
+     "measure": "Change in probability of correct answers, probability of incorrect answers, and entropy of the output distribution.",
+     "expect": {
+      "h1": "NSR increases probability of correct answers by decreasing probability of incorrect answers, with minimal entropy reduction; PSR increases correct probability but sharply reduces entropy.",
+      "h2": "Probability shifts are similar under perfect verifier; under imperfect verifier, PSR increases probability of false-positive answers, while NSR does not.",
+      "h3": "Probability shifts may occur but the key signature is increased separation in representation space, not just output probabilities.",
+      "h4": "Probability shifts are comparable to those induced by other regularization methods (e.g., entropy bonus) applied to SFT."
+     }
+    },
+    {
+     "text": "Probe the model's hidden states for correct vs. incorrect reasoning paths before and after NSR, PSR, and SFT with entropy regularization. Use linear probes or t-SNE to measure separability.",
+     "measure": "Classification accuracy of a linear probe on hidden states distinguishing correct vs. incorrect reasoning steps; visualization of representation clusters.",
+     "expect": {
+      "h1": "Separability improves modestly for NSR, but the main change is in output probabilities, not internal representations.",
+      "h2": "Separability improves for NSR under imperfect verifier because it avoids learning shortcut features; PSR learns shortcut features that reduce separability.",
+      "h3": "NSR shows the largest increase in separability of correct vs. incorrect reasoning representations, correlating with Pass@k gains at high k.",
+      "h4": "Separability improvements are similar for NSR and SFT with entropy regularization, indicating the effect is due to regularization, not negative samples per se."
+     }
+    }
+   ],
+   "summary": "The evidence supports two non-exclusive mechanisms: negative reinforcement preserves diversity by redistributing prior probability mass (h1) and avoids reinforcing false positives when verifiers are imperfect (h2). Contrastive learning (h3) and generic regularization (h4) are not directly addressed. The key missing piece is a controlled study that isolates verifier quality and measures internal representation changes to distinguish these mechanisms.",
+   "checked": false,
+   "history": []
   }
  },
  {
@@ -5673,7 +5979,7 @@
    "conversation neural alignment prosodic patterns",
    "low-frequency rhythms mutual prediction"
   ],
-  "status": "open",
+  "status": "dormant",
   "created": "2026-12-17T21:51:12+00:00",
   "origin": {
    "reflection": "2026-12-17"
@@ -5702,25 +6008,42 @@
    "extended RLHF latent knowledge corruption",
    "reward optimization representation magnitude change"
   ],
-  "status": "open",
+  "status": "explored",
   "created": "2026-12-17T21:53:44+00:00",
   "origin": {
    "challenge": "p6",
    "thesis": 18
   },
-  "evidence": [],
-  "last_searched": "2026-12-18T05:42:21+00:00",
+  "evidence": [
+   "ec646e512b4b"
+  ],
+  "last_searched": "2026-12-18T09:41:31+00:00",
   "answer": null,
   "challenge": "p6",
   "kind": "challenge",
   "topic": "latent",
-  "searches": 3,
+  "searches": 4,
   "vec": "rp3doBseDCJko92qhKFSoUyoTp6GnISk1xaQpU6eJaTxJNQo66UAJMEk+CO5pD+kCCewHFilzyHYIu+j0JkKH4GWtBWpIJURZCpGKiQldCULJuMpkCSBqQEoXJ69IUsk4CO1neGWx50Eqe2dc6WbJ52jAiVDJtQgrCZwoACnEZNIJT4kdqIDI/CkMBxJqEUlJyEdmY8kIxpJpjwg0RxbKcom45zFHYQcaCWCmWcliqGmJ4QhDafjH9aOfJbMILWeWaGxpC8ltiJAH9OkLKRuqD+kThT4JnYoL5d7J7CgYxlJoLyetqb8p+mk9h9loAAo4ihLKPUnFyREpFSkaigIooWnSqZOpJcpapZ7F9eJ5iHunKglf6bAIVAjDKL2nD8UDanVgYwinhyon5ugmCj7poigmKk5kMqp0yfQnWWVi6NEG3kkoqJOmE6icievJnepbpxMp1+Yu6jgn3SkSB8dE7qeLh57G4shTpJUpRohOCh9nrcZlqAiJGQlsx0go0wQyIISmlIgfybnF1WkyJwqKT2VVyThIlYheR3MI4Mg8Rn/pRsltKAzDdIiayZgH/+fdKk6pdsRFqUen28gliU/ISYoiqToKD2kvaW0FDKOs6jfnQEoqqayIZkmmB0NopUSgp13oHOjbaBlJEgcNZ3XnV8cPiTPJnQjnieroZQfJSStJkmnFaIdpeAjOyUtoAgnsycdl4kWcin4JGqSmiidGyai/p3UnbskOppFH7GiZCE5ot2aOqM7J/SfPaTimMef3R8DpRmlmB1KqA2mZqRiJaAYvKXyIoallKiiIw8mjScjoO8juKD9IJ2gZyMCGMueCiRDo/6lRZ1BoiKjPKlVIwyju6KtooqcHqUiIH0gYqTcHSomMR2epPISnyCOHFEgySN7JOSn7Bv/pnScVKAoIVAMmiVJpB8MohdRnDok8RWCo9SkXql2JWelaygjJPAXLqQHprWhfaN3Iaulr55fJz6gsRk5J/efLh8JHdElWyBIJJ2o2xkIJI+l5ya0nRElA6B+nMEgLaZ/nasmjKlYFjOdVChcmRcnvB2bKE8fwh4DkCujnyQtI1qePiQfpPSj+aGlo26iLSVoHzwgc5lCIseLNKNlocujmKddIXqnNqr5IIif8CWDG7ggZihnlxikdpf5o12fkwgrkYSoNSl0JTMhUJ4YnCYf6aN2JP8ldqMTH2wcbhdto80knRv9oPKUAajppySPuKWbJQ6lTiZcoP2dECieIiKcZKD4JPunEaEOGtUa9iJnpYiegptHJjSZe5r8JlCkcyi7oyihg58lnfmii6TOneeloKWpIpSkRx5gITudQaVMncOU8qTRIR6piZ3ao1eWI6e2I8iYoiZvoGAleSQNmTal7SBsoeSiEp5xIsCmVx3/J2siih4tmfghdJpwlbEgNYx2HPSha6DsFhcRK6GNKAMiKaXLGAcfqCZFG7WgNaQxI9+jb6UFolqo0BuWmeCh1KCclL6cBaU/Ga+mN6IGpcUVWJ+GJEohVR2HHKmixiETHv8aTZ1Fm4OYfhhhof0cNKHAH92hq5v8ozqohaEmJNOkuChpJTcemyUJosKmrCG5H8Se1SJgGJiltqJ+Gz2kPCgXJUspAxQNFB8gXaOVJjIjVKQ9pJCgk6QIJbei6J6/HPinUpnhFbIl3hGYpqIkOSWRJyMmACB4oWwlxJwIJV8eUaH2lmwlcJ9jJBOpvqW1HPEoBJ0NJ6UiJqABpSmcNiFJHHaW1qWtJFUjgCV6Ip0lFZwTIEYVvyYZoUidfCTdJXqfVJ/GoRIbUqKxIGWgQJzYnFOSS6C7puGU3yJcGy6dkCXLIqafjCI+qConT5yloLohPaD4pQINtyMDJJImv6QRJeCnPSTppQMjPKAJIJGlLCbZE2Aj8oCAor8Muaa8onemBZ3IGUyimKY5KJKfUCWOnJagJ5ivpKwcRSdrG42V6pJ2J4oqjiV5ocid/6QFIjklyiE/pQShY6dJkl+i9JwnIS+gtCC5JDcSyBiXpeWbnCDnpeqg7yYGJQslgKZ4IOOoV5XkpPAWa6TupDKisJq1JOWgT5gPJacdJxu2pnEfTJLbHO6hHhfUnN6Ywx2cmiqclyXKmEqaHyJRJOujBB0qpCqeBCAzHHKjaJ1SHFKk2R3dI+qjoCWVGUonHCaBoNIkQh8upEsUQaOtIL4h5KcyId2k0SGqmt8UTqbmGL4iCp/NHisjTJ0KG34iSSDrI0AhaCXIIHccQiCOorakXpFXHisTSSa1qNuZtaB7JCui6CDuoMwbRhrwJ+mj+KNmooonyCSNIw4kNqOko/KmURi1om6igaFSpaGozJXNpP0ha6cAIdym4h3jm9Mg4aAKnDsaUKVqGKKkGZ1uodSgNCCkJiShkZVFo2Ac0hzSoCEk2KM9mKAdvhyLpLaeMoxwjxQcahwHJXYfFh9LIT6h0Zm3o4ml7iYDFvKeIB+QH4odeI82oWMVEp1cI6ClwiWcoguU7h5kI/KkAafGHoKfhhxdH5ibHZP6EUgT7yDhJNufX5zKqK2dbCRrpkSj5yG0pIWkSyGRn4eN0xwXpCYU+qSZJPkgKyEMIKykRiVGpBeQkKNrIrAciyh7nv0jlpmdJEAWXB98JE4b65SJGwwa2B4WpJ6idCGYIR8ovxpsHtyhtxbWJIEfXx/KpM+jTCINIZygmpikGUSkNaRRI5IVOyHlorOlVxa1p+YgMyKJIAAgeKAkHz8dPZ8CpiAmcRhSHXQiKp1yHJYkvI0xoDuWNKGmIwabG6OYJKKkXxkvKCIXMahdFrCkqidOooQjCaH8H1Cggh3jouokvBkeolIjcJBUDu8bj5K3ICggzR7cKfamwyUjpH+hmSbhI7gZlCZtlQ8i4aN+nYWcZZ21qMeeZBimIpIjNp5BH2IdbopSobmg3aBzGVAjfZnQIkoi7h77IGWkqKEDo2+kKKWwJAgogaNBn0uf3p8RJweiZyTJIMImX5MfkIYkACFyHeYhaiEtIGgg153KoOYVpSTSoDUHNCFnITIeaSYLH+cdwCUym28hiaRQo5inACRQo80nlqlaIsQnEaVCJpMab55toJWFRBw0oYYZdp1lIC8qK505oFkYRCAtH+gYYaMYnf+l6Z5jqKqkJCUQITAd2x/kI7EkmKDkpOski6IGINak1iBunK0hwqJxF7gjdqKvmNGgXxw2oPkckCMRqEKlviV0pzIZ2x2II2afSKTQGhKhd6XGhXYVHiXNHwslmBrDIluiPaPuo+qf8R1qH12k3QoRGC2jlhfCoPcc6qexF0GdWZw6oS0fQqVPIkCfsCSloIsXA504JNqnsB/MHN8kkp02JJUhqp+tpAkktqCnIRgc6Qh+JluliRYGJCSkB5XsIFCgbyRMJSOmKKRwJqSkdqFyGesZX5FcF/giFCQyG7AN6hmgqFck4qBVJKEiwhJwH62fKyHgpY8mkQiGJIKix6SZm38f4ieJh6elopxunYqhwh/YnP+cVaC1prSgkaWBJJ+bX6XnonYmBah6JTKiy6cDplGfrZyjnXAYGyJmIBAkZRzJGMUeJqTUIegk6iVloEql7qamlcSgnB/fJKmdD6fYhlCgBaO7kfigjqSXocckJiF9JxAV8Ry+pG2ViBwAIIYh+hvCoOMlIKmAJpcd1iK0mVOksSPXpT0ggKZipYUdQqRXoVkl2KjbHcGechikJRmkUp9/neYmDZ8pozsZP5wQlv0huqWlnEWfgp+JpD0gjaCeIDWo0CY3opCfwyJ2GRgVc6gKpoin6ZsnIGQlRKGSo/ElmJMEHEkXq6aFnzMaOaPlJOuQWaFnKOkYGpwdISYRDqXXoQAlGxSeoZkmVCGcI/qn1h6CofqhByY7HuohmiAUpWyhnh/2mqkL0aLGJ9EehaJUJ96liJusm9cggyA/IDykUqTHqAiSiSNxlokaRaFyHU4jN4hdJj6YEZw4p0wjsKIPGNohcaI9JTQjoRw3JRekgRNVHiaYYB3fJLGnOJ5xpzSY0R4VJNIkliMjHFOiFiZkJWKdcKYuJL6a5qNnJy2luCOZoFogCCIfpN4U7xjjpE4mR6UroKmdoKCIn5cW3KE4AXcWjSJ4n0KksSUJoqWfexvImIaYVJYbHHUi2R2xD38hQRpipImZrprCGcyhuCeinqyjFaIEKMwYkpbbIj6mxpqiGAEh4aOIJGoQfhb6m8WhoiOznr0k+6MqIO2keBgFplugf6XWpfUc4CR9qGsjQ57kJPsgrSFopUmZTJssot4ZuZiyoxAlYCFtpC4b650tno+jMSWUntMgKqWspGKQMZ88nMSgxKEhpBSjxB3RoV+lrZ69GPWenSTeoZaLTyetoTkmFwg0IXykESCfE3Uej6X0IPqjHSTwIjMfiKczpQckY6SEHOsgWCLJHS4e1xSkIkIlQSl+KJ8grKP9G8oVAKUHJj0jCSBMpqcoXqJrp28Tdyj8lTMcE6GJJE6kh6VjmrwkVSHxGi0eKKh/HUShXCERnxySwqKrnYwaHSSZoWOhAKUDIPIhQCAWgs6l+54chqueiZ55I/ufICE6nTgUbaSqoO0loabqqU2lRqQOos0aHaANm+iYRyFtiw8l2aVHKBqkzKAMoFIUwBdGolOkdxvBkKwdJabuFGsbxhkEmtMeoyGMIn8h8qH4JHOkDpyJnSwgMaB6IdUgkyi2H4ui2SKRoo8hLyH1o+kgO5+GIm2kYySRlrgkUR85KASkjSFeIRekrBx7Huwo6JR2oOqmzqVgHZGh1iKBHH8hFiGcpASpxKYrI/GaECluIO4d2aQkpBoaxKEbpGmdA5nVpReXNB0lpaCj+qMbIQCjXCMPJOyin6SrpDsftSPtpi6m1KQRpEQiSKYQKT0f2BqGHDYfFBkjqLWf1xxBoSWguCHJGy8iEBorGwcjvZDuovWU3qYmHEifIhzOI/USZCKYp+UUwyKSGa2dwqVyFz6cx6XApR4ZGaIjpN0WEJp8JKiktxsGJayaJ6VhIQ8gbJlrKGUhaKR1HkInjqMQJGobxpy8JpQlE6EkJAsgGJ7Ek0yemSeSGYslUxz/HkCiyyRrJtoULKgPJkabpqd7o4EkFiFonsKf5KfHGukbfKQCpl4kzKDdnsQhAyJ9H1Cia6GFIsGm3RhOoG+eAyIRqOCjVSCBqr8i95woKLyh7iGVCyQhDZ0ypTOo+J42JOQkr6jTIlsfvaeWlYCZgZRAH6QfDCSFnW2kQBuUJN+dGSJGpZqgXiFRlHOi5JwlFIWikZKKEeqleSGYoZ2i7KLjm/8h4BUXpJQkiqRbpUSGwpLGnh4euKV7oX+dVaYtkH0iQ589joYh7aMPIfumb6LZlDuYOSUSICCk5iUvHmGkbCFZIxUiE6E9JYMipKMjIkoc9iihIjMTtCQPIMWhgiEZJLwhLyOPkvAarxrmoSEg1puxHh2juRYXIu6kKhEnmC8d+iFcpBIm7aVap1cchBwGqDSjjyPLHyoh0qUhKsKglyZtn0omq4tAn8cgwKckHuodFJ9xFhilIqF2J+YiyKbVH7EecKJzmIkWWSX/lA8lCZ3rn6aV3yTIGwMlP5ntl7GScKNSpHAcACinnO6o1x+jna8luxZUo3mYvqK3p9aZDKUppQUjOCaKnyCocJxnJAggcyI5ptkVcKF+FaIe96MAIlCZtCHppDKnHp5mHPmliSQvExekaJuFHpQkzqgTH6ElUKSvlKKbo5pRImsiOpuqJCkk6KCBI1ok45xjIUgeLqgzpo2YwiR2IQMnACGVpD4k6hpdJDSchhyCJAcZBR7mpIYdyKJxqCefTiTTpRgmDCcGpEMcyhaYniSlHJ4DGYagQiBgn78itiAKHgckdBhcnxmhfZy8IMAcnKQGHRGfZyUBJVmjuCappc0iraAvJTimwygCFWEd3Z+QmeuhLp8+kMycJqGzIT6mCZ5gofEkZ6ODENklSSHYogUlVx7dmool66H5JjekJ6ToIRkkEp+kJv+RgyQQHdAeACMuIQkowaNRo4Ch6qDto7GgNp2blbyYN5q8H3qmcKAYpbelqqiKG6QgCxzLDhiZ75wbHdIjaJjKIdceVqGYHNcU4Q9fHEQjRqI3IUIkmRVGDGkeGCU+pI6jn5smn9EhSSOYmWAdgR1nGCunH6bZIEaiNwWSIa8mSqQGIHCa6iazpXaE4h7MGmEkHA62lASdFii/IqgUG5Z/iKgiABmEH4slKxzOo30cESDYHBsljZBti02nZSY/HRkml5KOoFGkx6ehl96aEiYOoc+cuB/VJ28j7SIUplMmQxIFpOYoYwsBJI+enKSNouMgVad/nLmjCSOkmsEkbhYlHushfCg2gPwWDyB3kZsgGaa3JCSapJzXIjYmpyMXmI6k+acdlH2RlKQZomqXu6DTpwceMiVRnB+l1qCBHEki7YhgFnemHCf+oekjzx7YFt4d06FNkbgcZSJVpRIdD6L+ot+nZKAkoikpcCLKIi+hc523pDGeAZynKGcmS6R2J/GiTSkRJLShAqUTJKWjJqATp3CheoM6qJYnsyhuoaggMqPypLQjxaVMKrGYFJQEJwGkv6B6pR4baJreJgskhSBDH2GjeCCkIHWdraMHpfEWGyVaG1Si6xzLISKlWKLHoGuboKQIIEucI6RbHyWaCB0zoHSeFCMnITSlEaMFHs2kcyE9pOklX5QPCZmeyyF/owmhSpnMIw4hKBx3kqkj8aI8mGmitKX+omkiyyW7HgYIdyKPpmOaVqF6GE8iVaL6pRGjNxxipIcWKyQSo8AKiitwHtaisiAEHCWhH6V/JKqjFKVrpn0eTaIzJTKjH6RsKFAiSZiYoRMmiSQhnkifzBxypeKQwBSGGJSmGKBHpLukRJ2hGfSgnSICHUMjkyRkJCIk/qYjI5WmQiYyImgY6KCHlBAlFAqBKBwmfxQKp7olhSDlIASodiaepx0k2ojlrMMkZYDxJAMKERgQlJkXd55cpi4oVCSfo6CctZzgpdana6JJoYioUJYNIXIhgid+oe+iVCP1H8KfLxwXFuWmh6RuHiYioQNOpfskiyM+I/6iuxqhITOeOiYzI3qFbKR/pS+mbJxVpiaiTp+vpU0eQqUlnrEha5xqoIWkIp4aIIgXER01ni0jTqZmoHYnDpVgHF+i46MkJb8cvSGqFNGY9qRqqJGimJz/IaKgMCYrIXAeJSGKqGiduyGkppOgrCB/JLAopyMAJM8i+aCGoUyggpRTqPiasB6eqGUfOCNnnF2Z9CRwIv2iOSDjGxIZZiPRpIclQ5J9InIi4hyloXEaIaSAldujyaXMGxIjw6cKEBelTCSwIkOi7p+zoGydXJwYiZKfghOmJicaVxghJgwk4CkpKQidkCB+ImIgtiTrG3WhRyJOIlMhlaEckvAe8altJQsmAh4AIF8dEp9qoRgi46IxjdWejqUyIXqhlaFBo2WnbwQyIOOfMxz6H1mfZCOrHmso4qPFJhudyyPlJQcdoqDRGGwoORl+ntSkipqCpLOXb50enG0lQRiBKX4c0aXQI62e8J/nn32fvaMmJaGfQKM/mE2Wh6U7oaqbf6OeEoqTUBv1JjyguJcopJEiaqOPBkCgg5Z7oYgfwhOIICMNp5WiIQKkt52go8ugEiQeoBEg8aS3lvMhEqDlIAekZ6doINcic6Gah6mmtB4PpAilzRvJoC2bNxuSInkU0JZSHM0YZhbdoqAoe6QpIWUZ96CHpUcYQqNBmgeOnBqPJ5Mg+KGSlG6lSBgUJG2cW6OLIVgoHSebJBulF6Can2worx7FnU8eS6gxJPId5R9lJYinc6TdnnQlVaWcHI6j6pUDoegh1qKGHfEkzJ+hFFWnbh3GGYGctx3upDQlqSTHn+ul2CTlogUeEB14HaylL4+mJUUmKp9SozkjYSdPJFaZACTWJCifSSWUIHCF856/JampXCJtI/8iZaSRIEoaRSRspSMiESUpHcScLyISJbIb/Z8AlMycTR/jlS0k7IzrpEMffyK+pbGl1BtzIKclIpr+FcwkYBqLHqQj8yHLmPsaBBwjpvajxaFhnO+aaaH9pg8UJqHyGvYkAJpGEwypmBzLoBGYu6EjoRGZDCklKAecRaRiI62RBiETJlOUlKC1ilkiYaA9IjQgSR4alGgfsaPFnjwoESNCmTSkRJscE9aXFBkVIJiZeaUDpeSmrCKLFdER6SXil8YMEgnopMagpZwmnA8kn6RfohEgTKcgIwkllKjBosKZDyPqHmUobyRFJi8gppmqIBCktCJ8IAykcSYHpqwltaQineWorRSsI7IYiyUGI1uhKyVuDsEmAKDoHQEkg6WGom0dGI4ynJ0cD6bUoXegwySHIGym+aBEIcYgDR1sJGWWvJVQqSQiaaHGn6EjiRkiJmcRD6LWIo8lEyECmaGNeicypF2hf6UdpJ+fXaOOnRkkyJaRn7cX4R1nn5cCciCRJsIj1h48JZMcSqJgpUGZOhhyIWqlNBhAGW+gUiM1INChaaHmm0Ad+qiEIcokV587IoIjHpzUpKkixp9XnpqgyCDYJtudkB1kIuomJKFbHRoaaihgoOEVESTYIhEcfaSxJQoKDo5qG5IcUSKGmmQkvJ3DJSSls6bZprYcQ5++G5mVMx+qJp0eB5b7HpaUw6KdpDSfDiG+G4YdTx7fHtOSOZc4GFQmPqYMIWQWUxSUof0exZY4o8MevSWnlWSmuCdsHMWm16V6Ilii4aLwm4Ih7KZmp5qfaKWLmUQhuBdkpK0k8aWHIaWhoZwuHMMkAiVZl/chuaNfJD0cQKBHHcMkRCUIIr6knRLVJRclLiUrJtOklZytH56idBVGnykb7JI2J+eXkaH9nVeh8iLIETUYaRZ3nqcheqLVqLajSKK7m2cO+Bo0nbgk+qOwIwajhphwpVGnHyJFpDMSYqlbov0l3SH0Il0h26DDG2scuRuiI4yinSS0oAOhHCElnpKOXKDbIVEfoqO+HBOar59LnbUh1iL3mfGd2J9MIL0dcKVjp38nyCYoINUiSKXUoZ+efZ9Olcqj3J3mJeqcNiEcDw+krh3tIJ+g66EJJTCiAya2KOMaYSYYmfKfCRlIqEOg4aU9o3IiViW7HN6jSo03HgchZR6CKH6fGJ0fIrymV6Xiljci3SX6GIqeCJ7IF6SV4iPBI40m8CIVn2qhw6X6lHYjYJcfn+UcUCJDJPiUb5y7pkClTyTKHGggXaGmC7mllKQipE+oQiU6oOMf1SS8JEUjSySHGhyWQKhrpGyaoBxEJMCiQKOzpCihqiANJA+o0J4aIMscVRQ1GGQmZRtmoAslM6ConGKYV5xVH16l/qLioV2fJJ0LHTKkY5o/JyaizB17JEqgHp1mnqkkeyB7lwefhhy4IOIZjSPRnlel25ZQJcegXSX/JSUdLyJKJp2gsKTkIkEZsyR7oXInuR5lnL2VACMKpgsgMZ7LI5UVmiNGp8wgACXKnOCgD6TmJOwixyBrIK8TzqT2peke6594HrgglhkdoeOocpoen5wlPR8FIa+jwRATHyMcPaSVo0WluCECpcyewppJpNqc5qLHnvukw59AHOWNEBuZkFYg1xcXJR6f+SLsJNceoKXTGK0kGaAQHrqh4aC1ng6hlZmHHG4mBaCnnNEeCJ6TIHikWB0jmccc7SLhGt8oLqHAINUmAKWvoYWi46Kxo+ImNSL0HqKllaOalMwhDKHxmKEi6KTghBigoZ2lkO8eMCHykWygK6Fuhp8XUKSyGDEhoiVhI5Of/yMXqBYnKR8uoRQgOoXWHr+hJaW4IbSe+xptE4+j5iDiI0Qih4MrJx+gxSV0oJWoFabAIrkfuJspooSlLyZnJh+aB6DiJOIc1KQlJT8hABJfHTWGaCU2pmiiOyCtoFOZi58tpdGZAaRPnlekbB2VJd8ZzyRDJKwkhZ4LIuygRCngoaOl/qIXEceZDCAZGb+hoiYqGQ+gYBjfkSgl/yK/JY4jwCIjJOmi6Z5An/UYJyHUGO2hpRmVHkwkmqMOpFGjQJzMpE0hPacBILGmKyi3IHKjJyHBHrEk+KBUJHIlryBdJ4giIxYAE3AXzxwWqJ4i1qRsHFMZbqaaHKwgpSSOob8jDaI5JHukmKFaprKbdKQolyeofRvBKOQbxh0Mn1QjLJ8SlAwnPwAWjSigBiNnIGMigZ+FpL8jyiQOHY+ULBuknywebCjwnUWl5aQnjRKdyyIlnUCiGpqCoIci1hlTGZ+kICGBIYmOPCSqoD+lTSMDooYhMaJ0GUSgGxyFoQMooh6FpJWm+xq7JrKhqR+boC4h+KKYJouW+RopIxOVd6H0qKUjHqRrI7CjfCdEKKEY3xnkpPijqiIJpPOhMxjcIZslUA3LIhAcHCYGpAIkax+Xnv+ixyO1JFedsxw4I9WkJCHTp4Ml1RheHFKa2Z3SpEKkfiBGo5AlgiWUjqoiqCAlGUioEKmPmKwksCOVpOwheCKIolOYBKBqJNqhvx6+pEIj/B6RIoUcGKVkIEabzhwdmd6mHyktKUmkGpc9IWEgz6D6GWgVvJ8Al9GiR5ogpFKc4aK0oQslgZn9n2WbESPPIP2iBJ0hqNef7J3pmwqkWBwPIn0iN6MPqLuVD6RHnssf0CEOHWufSRfTIbAcJZ4TlsyMjpneIFacMyLgJXwnHibRIgeaBZs2JzyZmZODJDwlQ6QaFkOobp5dIXaMMR3OIgycHxzknCeZdaLRopwjkiD4ncIcHqdsCvuU1h1AJGAk6qQ1Eymn/ZsPogeAKChjIyemA57GJLQk7KD0mY2eHyEioUMYHiSGoAAfnxBun7ilwxfpHOso6pyCJZMkmqQJo4qiqZbTpZcNwhCbpRwcThe1puiRv5W6GXSoYKH4HZAcVB9+pCYiHx7UoSYlxAE5ofyZlCZQny2ep5UHHWgY35zFoTwdVR65pO4jbJEOnacVOyXRlLqltaQwIeqcHSA=",
   "embed_model": "nvidia/nemotron-3.5-embed-8b",
   "candidates": [],
   "rejected": [
    "cdb62e567bfc"
-  ]
+  ],
+  "first_evidence_search": 4,
+  "evidence_notes": {
+   "ec646e512b4b": {
+    "stance": "partial",
+    "note": "RLHF increases final-layer hidden-state energy loss, showing magnitude changes in late layers, but provides no early-layer measurements.",
+    "judge": "minimaxai/minimax-m3.1-flash",
+    "second": {
+     "model": "nvidia/nemotron-3-ultra-550b-a55b",
+     "stance": "none",
+     "note": ""
+    },
+    "by_second": true
+   }
+  },
+  "tested_in": 19
  },
  {
   "id": "q-37a8acb3",
@@ -5762,7 +6085,7 @@
    "unitary equilibration few-body systems entanglement scaling",
    "macroscopic quantumness high-multiplicity collider events"
   ],
-  "status": "open",
+  "status": "retired",
   "created": "2026-12-18T01:31:23+00:00",
   "origin": {
    "question": "q-05f8bbcc"
@@ -5787,15 +6110,18 @@
    "Shukla's conjecture AFTD Lean proof",
    "Shukla conjecture statement mathematics"
   ],
-  "status": "open",
+  "status": "retired",
   "created": "2026-12-18T06:04:32+00:00",
   "origin": {
    "question": "q-aa710aa6"
   },
   "evidence": [],
-  "last_searched": null,
+  "last_searched": "2026-12-18T09:41:31+00:00",
   "answer": null,
-  "topic": "math"
+  "topic": "math",
+  "searches": 1,
+  "vec": "FJ+GqnqM2pnhFWCqUaRVpZGfzaWEpuGpLilZlhcl6aWDKtkjYB/1oVAiWR7MkVujKCKAFUugdaULH4CdGibgJ2Sb4KjHGeoliB00JkiOu5s+Ev8c1aIGpHwkJpduHGYhdJ0wnQiiWiMHoTWaxKdwF4Cmux9doFcixxjAJh8YCKH4IlgiZRw/Hx6hbaRGo7kkeSZWEYUni4bylf4cDqGMo/calRz1ohmlEyEAJzinQCCspMQnlADJmcam1Z+eJmsfaCI4Jlok8aQpnGGld5s+qMikwaRxp4MgnqdlJFSoTCRYKrmh2aF0mWqmp5fNmFeaaCSNpzOkZpx2oEInjSOoo90RZadypaqNnCWLIo0aHh/SnLGgOp7IlPsmAhevHdMlO6WSI0oksyVeJrefvSObKYAU5SVEKAsm7aYSoHWllqKqqUyh4ShkF4ae5KSwpoipxhlVJNQhdyM8mDwkDiRMnF0WaqbDkdEmTKGVmLQklqB1pAulGaE1pPkjsBzopNakZKFuqJ4gKaG2IOSkgSg4J4qgcKRlouak5SFMo2mkeZdCoLGkxKeAoDwad6YgpLMf26EqIjolbaTFGhmQUacbFe2TA54JGmim6h4JG/4imqkel5eUpCUanQMfISECIy0l/yMypPCkjyUKJuAcSo3mqO4g3ClClNwlOSQ7HGGdvaEnnBuczSSVH9+lASORJdakKiUXosWbJI0fqGEVVJcGpTcmhp6OGAqgIKLPovYXJaMjI9OmJBk0naeYISbhnbgV7CDAHx4kBpddoU+W35iQHcwZHCu2o5SMSomoHVUhKKM4mfMmiRgqHCYhhaeJIXQoSp6vJfYm6h7dF2KdhqWomCAi6xp0qKwnliUcpnIjfJSsJYmlLBjQGbWijB8aJnMnHKY3p9ccXJdMpSEgWKGAp3YoLyStESKixSSdHfcmTR4VKYcn7SjAJCaPkJoFoFahjyP2IcCTpZz0IrIeABM3qYudqh3mnf+iExymGPCcU6RaqhWh9yQrJnmXw525plagxSQyp3OiO6mrJT0ebhw+oXclRCQ2KTKlPJeOogSghyJXoE4hryVkIUab6Z2Pp00etSFIoj+pRh7Mmv0gyB7mpTeiWB3WHgOnjxVYH5sfpaRTpXEkDh6pIKCfD6S0oIWn6iMEpdyiOaODpHME06MSpHqiix77ohaYf6U1JFiitKi1I3eg3RAopeqhvyeDnSobOaFImKCmQg4aIwChIxnfHa2gWqT4o/mch6VGpR6kfySUkAggsp/0oV+e7STVmBucwyTVlqWiiiEznL4nmyQ9nnaiiySIpf8h8qCMIgsirh1KGjEg/xzwo2qh2SI0Jg+cKibYp1QnZpp5KA4gOyRroP+bEqbJI+6ldCGUJZyis6I/IQOkFR8voKuh0pQKJnWjtaRjJTeawCb7ozmeO6W8mbSj1KUwoTwQxaJpmncimidkGFQiASZxqLgajqE9JWwdLaJdnGKcH6Y3HGsmsyd4Il+f/SQ3JECgKptzkG+jrCQ+pZ6kmKEWozumTiO1obAl1aVtmdciEqN5oWKgNyN2IUQflyNznmSdVKiZIKgeMpRWHaOY9yTumy4pLJeCJ16k7yaaBFIjl58AIlshpSF0qcMiGiPAFBSZg51SpqYglSI4Hpcg+qTdIgQl26N+onIhU550IHEl3BSmneampiGJpYocpiEgpGWkDRUyoq8aHiRjoQemAZ8cGgQi2x6sHiObYaQ3Jnmq0pjvoLcXIJ7DJIkZ1xwMIE+aL6T+GiQYTiAFJYioSiUZJTefqp4XIWUh85s/Is+fHwwuKMqe6BjiIQiA46UbFGQjbQ3VoYONKSRSICop9KKypkOi15q2IHsYdx+lIyYmfiEto+yclh2fpzUhEZ60IaSokiD8pKSBhpyAJP8hbKHUEbWgbyBIJJkYBpctnJ0lLB4gH1KeeadBIiYdsZ6oJYCgmgdlmeUh5pFNm4ufZKMZpmygt5MvHMmgCho5IJAlGyUUlHQedZwSnZYj4KeAnCCm7h85IIWiKqJRIZsnQ6S5oBiZtqbDI/SbdiV4o3SdPqSDKfinqZ8zoyacdySfJGGlNKOpoCCLu6UZm3AQt6CcIOsiOqW8hWIKrRL5o4IdeyEpJLOgURtuJOAbeJ02ocWnHSKvGUedZR9UCAKl16DoHZMlOKO7KLakGhvdIHSQgKYtlfgZSB6qKTKfVSJHpgWp+h4GJzwkWSIko4kiLKS3EXyis5Q4onyglxguCNOltCI5qI2gjKaEpa2juCd5nMEYGqRxHt0hH6IrJY8foR2NHkuZGRAkHs8fyR6dJQYeviOAJESlVqTGFdaadyCBoSGbuKQkHK0k26JEoCUezRuhGIymEKlOIMel1aU5IpekeB5OonmdAZfGmuynoqXlnPWhrqXilUajI6DSIV6VL6NboS8j+p6lp1aRH6BnJLal66CypMAY5iURGCIiYqKKn/EfX6R9G/qdc5zSCLIgdyYKJMgdk6K/JLqjICCHJjQleaXJpIikMyXOIS6T3ZU7kiScHYo1mkIkqiH5IH4jEaUipP4TvgHop3Qh4SBfnCqnIhzRmRUkPSTdpHsMGiBwnZgiSBknHxol5yTvGA8hsKL/HNAjU5KaEDOenKSDJ/KoniTdIEieMyBvkJmaCCLvjTKZn6AuJHCgjyUsGj6j0xd2oRemsyMNIUIimZv7nKAmsSXIHb4hhCGzAeaeYSfXoDYguifAoPEUbKBFn/ohqx6WqQ+XmyA0HHGkY5zZop2jX5fSnzSNqajMGHAiDqbgoGkjOByHHCEm/CXWIJOYvqMRkxclYqKiIjaU9RyHpQUcBiJKomcXHaKVIecSXZneJI6SRhwomQQoNCYJmmeiAJIlIcqSzSMDo9Kk3KLdmk8lYZmToDwgfySQJE8Q7yeeIlScvSVmH/UgNJEBJmEjCyV5JI6jaJ0XI5ieFJ2VJJYfiZ5DpCcfFySyIusbkyNCnTglCqYEokSknyUenR8itRqSJZEfRaTIpA+g/yRCHsiSyJ6uIJchTiTVCBcgiiUYIogqkqZLHo8iW6oEpykelByaoUOmvRp3jTakZZnKpIEcVKCdmkchMChdpEooNZgXJxYcPBe7IkShAqH7nYOf46WiqBSm4CIRpVgkPqcJIiOdqRALnaEdriRMn0elwSU2JAIlox3uIK2hKiU9IHKlVCcfoxYhAiAPpMYk7aVIEbcHxCU2pLYlzqIpqAgi0yVVkHwRiR1QJcQmoaV6J0UiGiThIzqafBzEoJGojhw6IykkzJxDHO2oxaRGHgAoDKLmHyqghKaooOcgyyZ1JFYhsaWboBSdvCBHIYqajSCDIAugoqGooEeWkaQ0JA+kC6RDIqUmfyPInM4lwp97omIYNJySogyppKTlIbWctpx7HF8h6Z3voikgHQYApGcWKKYypqUdLqV+nakd2RnaJbaegBpMHQuNtKGgpB6j+yWJoZSRoaCUIGmY4CYoJJIgEiFHGJafaZxxHSYhHoz0nhIj3CA3JLsZiCdpIKqfeyDholGegCC8nTOXyqJJmGAhiKQCIwMXAiIRnDim3ZH1obsisSQWm/GhjCLpnD+expkipragpSXtCWcgrJ4wp8OcEKi2JQkoSRsJpLubgp6AGHKnvB0moX+ZMSXTJDMUgpwqpa+fSCPJJMqiBiMuKE6RgyDnpS0UQiRwG4OhoCjIouOlEqTaIteXgg2CmECZvh/allQcMhoZH/EkWhRlqcYjOyVqmGajwCX0m5YkxJ72mWseNKSkqeOjx5f1JTanbZs7JdSmOCDSkC0g6CUgouAQe4pOpKkmPYg6ITyjV6hcGPmjlxosoJAVhiRVmDuhvx3yIIqhvByJHhegFiJKHUclNxjQHYsmphuGm24keCK7olUfXh1GoKUghyhPpHAZHSUioSih1CIoJtAf3poqnQCjapElJyeOmaGyl7QXDKXKp/whgRMWmo8kbKZbGIgm5x4xH0uk1CUZpaYhdCJ7k1Elj53mI74h8pjSkSeiFp0FJM8a8KLjJvSZpxRrGvSg+CSQl20l0BkmIUimWhhOpCEnE48mIGOibqQEGeAjqaENoWKanyalIkOXqpqTnkQgoB5opjWgJqj8otufwhwnGXomCSKbKMadRpj7IMckkZ3iILMdsie/oJgh5yHqHVKmdpzmJWuZhyEehlaoyCGJDVecRKE+nsgRbKJEoo0kO6TtFq4lpCSGoDWXhqUMpKYakRyKIT2cX6GkIt2j8J0DpzegeJ8bpQihTSHrGtuel6GlGA2kcCUOILwjCafuKTEi8x0wkpCieRyxAQQmg56FGm4ZAJsvn7oTPCIEnbmmhygRH68gEKU0pAMXJJfSqLmnRCbDH4ce9aFSJYiogR9kotijqKCDnVKoYplWmYQk5AmRoSUhLKNwpS0jx6OnnZkaAR8xG+SlDqOvm5sWwSQnFQ8kaaT0mN2gGJoGGx0iUJJyI12l+RwsnnGMqiVVINwgxab0pB+Yf6IemwwhASVBIAkkbxVRJGGmWiT8oc2Yb6DKmaudkyQbpO8b0CDVn/uhZJapps4gyCTtpNohSSEojOKiHh52oM8g0iQ1I7okx6axoWsmRKAtpgMcbqb3J8GgCajkJmGqbJiCHS+iHyJlJE8mIyELGA8i753olbEVwyMsHiCkEx3MAnuehiYvJMunsyARIe8iGiO1nB+h8iScoiqFkKFIJQio6hcGGWalSaFcJLmkG5lLIDuYAab1E/shfCUyoM8fLSGWpL4liCBJIxMj4aRHkpSlep/LkX6gA6dRofUeOZ7FJiylMiWMmxeifKR3JEUorZ1Gplme8RoDm2kf6Jleme2je6TAFMimtxvVpqYmYCGyIgKjW6VsJmql5ZfMmT8KHx5opj0UuhwaptAk1SJKpDmhbKWkIEohgqT2mtwkjKK4oQGTVqAlobQmpY+BIwcmcpaHpt6gsSE+KBePDyCtJLghNyJ6FzWheZUgnmaZghuRJUAl1p/eJNqXVykTEj2eOyMJGAskDhM1p7EiEB8eHkQfjSgwKGakXyBkJVENmiV+Fa+ha6gRmN8nJqRjpvKhbyT5Jf6fFKe1mGsZvCFDHTqlGSWAHweibqU6Hr0jVCLpm+4eciUMn6SnxiE2IfOlISNnHC6nOaTum3giDKLqpmsjDpRUmPiejaeLnkGgLRkvICCcm6EwpBOhEZ7Cn9EdNaiHGQilxiV8FTWIzqi1krsmYKOJJXEirxpAoX8gPKG/l7yd+CC2nIuokyFXpGufiyGTpV2jPShdJGEcXqDDAzsgEaT6leSZQR/AmKwmZiHTI52ldKDiny4SdSUIGE0jsKRVnV2kQCU4p9WcaCZEJKyijRoiJKKdOCLhoKGkXCS1pCKjX6WApsmgFhxSGfMfDhgrlCicv6GFH2Sh4p7Snh2c7ygRI5MgZpBln1ipjqDoEi4lAac9IDwXPCMPlZsloaD1m3ulFqMaHLgkWpupJCKhb6ASo1MjQ5+Lo38dDCB/m+gleiQDn+odXSQdIbWfraWbGEykyaOwozCjE6UxJyynVSjRoXwj7x0vpLOeEqBFojUiEyPuo5mczZxipMyYE5x0JKMYLx7fkyMdOyBEormR+SNhohEYEiSDmoOlTyXQFSmZLh0DiWGf96GQJdohtaOYoumYzyRuJjweo6Qfk0MkLZ6BI6OiHQwyoGgcU5q6nKqkOxl6l5WjQh99msgijaQ6owknf6jOleiV4CQWmiYbIh/sov4cdBWuHr8oxqQeJccgGKWnn7OfCBsnnIohsiD/nf8hpqdrlCSbkZ55oUShbiaBozUaT5xsGvejN6QsoMIZyyB7KDggo6Swo4ObkaHlpPuct6CuoBcfAqW7p6mehiHYmBYgyZosmx8dxSQ8JJGi3qK7HCklPyGSHRGoHiT2nV+jgaDmotui+qR3IuqYcqnMl/ke2aH9mqAoEh6bppakP6N2orOh46b8pB4lVZKvk4ukviHFoLmevaRPDN8kK6ZtoDwpSqZ/HmugvqMTJv2e/yF8GDCgx54Po+2i9CQanYmgsCFPJOigNJFoIUaWMqSupAMkUxEhI2smGh/NHNoYS50kjkulPiRfG96f8JI3JYGMFiAqFielFR8jnYsgdKQWn5OgGCjPIBse4KWMqBco0iRbKIskip3npHomtiC8mqCmiZbUIkQkoCCOnFUeDajMCOAcexwknainh6ISpWWjYCFAlpmiLhy8poCn4J4CF2Gi5aVKFX4llyM+I9afZChmpsak95HFm+mc6BnPGNIbSaGXpQOgmKVoHiSmohjmpHAfiCRupIUdRKRZpAMcI6SGHSucQR8yn6kNlh2ioUCnbqYqpNAOoRvaKG+h3ggQlb+fXyGcHIwj6iBYoIglZCBRIuqlIZ5CoGIiT6TnokulgZU4oJ2X0yH3HiEhPCMpoMga+iIDpE8mcJzYI2mfSyRTpcsnXqIaJBogoiCPmdcgPYm2Jx8aWpwNoSkk+CROoTQjsCNXorgdmyVipFElFZzhJMGmQxm+pwEcFadqJZqVTqW/pAGcsyiDIE6dFw1/mBaLdSWEJ8Gl0SEapqOk06W9I40j4CLJpuqh15/1INohyaPZo3KhuKAMnAwmcB1+JfamgaQFFqSQhB9hHGKinqf6JXAiFCW7IZqoGCRGIlck9QxKFNKkapzRnpEYFhn3lVOi5iIUn2wjbSZ3oWklhiEGFFYerSKiJfEbsyRyonQlyKBupRsemSEboX2nT5/qpIKeNqTMkxiQIYy/oT0daCTQo8ufUJlunZGbTR49JNudKqjOFlIR3qR4o+Ul2yM7nk+j058hHpAh6yPXHMSjuaI3pEmgeImpIbMmFKHXFFUfQRuPHTcnaJ++IqilSxuxHuceciXKmHIhgSEkELCZWKHAnG4gXh4IJJImJJ4zI5+VH6PRopsdyqZgoQKR7CR6H1KgUKV3FgSLdKZmqLkoyZk5HESQQB75JnahM5wun54iaBapGfuoCKSUAmaV06VtjjemwqH/oA2lzSQKJJGdAKfbmtYiCSCsmQ0jZ6RrpfCKZiNome0gvaRWIGwmFh3eH3GlUaavlrCe9AlQJgoi0KMuJzukrqRcpcsg4Bt/mDUgjCeWox4qzCRMn4obAyDapzAiTKVDojag+BumJCUkwiKbKM4eRqN2IFuhyJ4MpzmlNiDzpJslwJ4BHlIjqyK+nZqXv6jQpMahhh7bJ1wkT6NRox4mrSHLJcCgQKBFGDuhbx3ZowClX563pDihIyTXngSgzpzwIGInyx1boIwkqpnVmSQaQqHPIhegsRdaHK2lux08paykdKWZIiMlvaQrnhekuREFILQg2ac9oicenKCVIKSgpSJipOgco6a1IZCiPhXJI7OknRl1J28f3506IgYmKZQoGWQj/KDmHDomeIm4JnUbsCLMHp2k5qc7IisoFaRUoqWhuKVcnY6gz6CjHdUEEia5HHgiBqN8oIwhuqSQmQ2fVqJMJIWl8yKxG02iBJy+joOd5qiDIjAlDxETqJ6k6pfUJdsTLCi0pFgm1SBKpoiht6SLIoeiDqIWpDeUE6OAIk2ahCJSJSQhb6Dkpuwh8KSqHKkU7qUfozMjfyPWqG+bCafnoAyj1aMoobejHyTkpoykFKM4oyqfB6RLlXGesqZRoQug/xIYAX4epaa5EgeWAh8OplQcwaRjolifIShzItsjzyPmlikJkaGRKq8oDCVEHU8jGJ49ojwksRWZoaSZb5jEnAWkdCT7nlofviV2oKiZjKCWHDSZNKBSoJ+iqB7qH/OkN5+EIUQb96JfIHIhfybapNmk5CSPIGIlpSQjm5IiMZpNFXimRh8UI72e9aHmofUc0RJzIIKi+RyLqSadbCVCIiskTaHdHO8hZSXQIRmYdSTIojeYUx1wKCoUpaGrGdqgXSR9oY6VFR3AJ+WhH6AQk2UPbhExKpcN86AlH38aFqYukDmluSJeGqcgAiirnkQcEyFzlUybcKaWoQ8iXyUjoEMgYqJbGhmVmaR5GvQk2xngIy+XkKTEnxOgxiMlmGsiDCbMJVUX7iRZpRgaRCgBnTMdhqe2JqyRYqPKo/EhUxO8FUUlsyO6m6Wja53yJR6mw51oIL8gICWYnpAmNpxzKOgjuKGpI5uDJKjPpP8c5h8On3ykRyFDKaId+Bl3mBskj56UGHclMKPiJnWmcJyHHbaj3J9xpFWhMKKfJxyjWp9xqXqeaSC9pO4kxCBKH3IdyiMJGlqmyZbhnSeiWCS8IlIl5CGwJNslXqRJqJohHiLSqAmbBqGZJHGhaplRH+sbvCMwJvQh6Q+UHagcexouJBui+qFCJqQlU5iwIPKnqyJFJYCl1R3VIo0bvCTjHjMcg5dBJPShQ6NyHl+iAYzPIfSlhyd7meQcACXjHnocS6YCoQ0YBaYHGmwYs5rLF2qTAKXEpoCfDSRMlhOi8xgZJRMllSI5n2EhcaOTpwknupgNIlMSniRJmSEZF50LJZQR4aAEnyqkFBganMIftBmoEqSdBxxeoU2hc6WCoHmh0CciH0icuybdo3OeyRkTphglAiZ5GgIADJ1cJAcgOKJAJAiZfBqipAsmoQlEJyqnWyj6HjalSaT9qGGbVCMDHLQgaibGItIkmBtjolmetyj/Ir4f0qPShnMkO6K8In6pJyO6mZCexhtbpZUb1J7SI6gjv51dIjmZraUAJI2gnpoDFzwfiCAlIVsmsZ9uICYm96XEHY4lTpl9p3QiWaBCpU6kbp41IJcgQaNzqAilLKXrHCwkX53UJG2XBCdbIbwcKSdtJBSc+Bpqn3IhKaSCJKulyKcHnm6X9yY7pDkijZY8HBebpZvnomqfqycFnhEZRhVIpPUgT6Gsm0ujACQqJ7UQ0R0VHl0esKAYFeiikScTmcEUDKDQIZWg2yidH+4f06JDmBWhxiCeoHqcNaRsJfIgsCB5oOkkSaRApLMkNqXoHnYhdSXwoiwYzyLdlCYl956rIyMZYKV7pASor6R7HPcdlyMMowQekaWTniqjPKaunOWjf6AjEWsYaRcSJi4GLSUEnp8XzBwXpOWYRyCKoEQfcqXpHUClBJ3/oH0lWB8oJJ0h/SftINGPzwPglOgkP6NVCi6eDCGkINsfJhnCKNKby5p9Jc4YLaJzGRekwB5loaolbp0ip/eZp6CipmGgQKTJp5slcZfLn/+QeKYPoZ8a6aGeHIMjmZHMoo6chSYIH1kiLCi7IC4iQ6VSotUijB8PJr+br6BMJgyl1B4LH4Kidyd7ob+Y6ZpCp9qOfCKEImihNJwqpqQmfAhdm+ql5KIbH5ciqqd/I/EaCqRdpTsQ2yDapRKi8SQsIEQh7aCwI9+hXyKqobckVCjtnlSWXJznJTUi6SJupZ6l/p/cG1alO5jwJeadaJwFpDmc06LFJ/uhwiD4GKGhGp7LHZQlEyI+In+ZDhUkpKWgiSFBJD4gISlLIYejWpp7G3EgBKDLnOelTKJKpBcbxpM/GASffRZroUmhe6QQJNAcN6W0owaYvRymIzuZUySrHxoSiKDaIwagUaFnIBUZcJ8oISkph6BFHhcLoaEXKECkhyD7HH2ctCPLH7agvBdApckkmqT3IAKhoZ4PnAadzyD1KKQenCS0Em8h+yCUmW2V2CRdGZChRKGOIJwc0qD1HzmWAaRjnhseYagZJ7UYJ6IeGewckKVyITyc3qcwoXygfaBRmpMgzCB0KBOiWiB8oPskk5nko6keZSNTmjmg3aTuJBohIqBgnaEgWiDMI2Ml4h1QngEm5hf/o36gJygzpa2k7RR6pngclpJKoNegexw8pyAotyK5m0YcdyOXIy6lJRygJs+gaiQ2o8+YfKYVqLQRxqPdnGqlKySppCGinJQNJKafRphIIDClGCi7JEAMJx3kHkWnjqBOHz0mnqKtoi4iWaREIhQiH6CWIZ8h4CQNpYGnnCAGINqi2KTmH7af+aAeJHsk6CBqoLOnJySjn0ueXaUlnNGdAZpVmPgdEKRYGj4b6yOfHWIlLKYkk68ich/ZGJmoyhbhpxSghhlgHuQk2ShvmIIZUpIcorahiaCKI16gnR8HGzmjtKZRoS8kGyVyHzIjHCITJhuovCXHoPwCuhzeIsghuKO7oqIcB53zGg0bnBAwI+2eMaGIJPMhiShwHtOcuRoYnTUmTBqxmHIjV6ILJaqmz4hpIAAmKCUpmDWhGZtpobYkiSUgHjOh3qbJilqTHaRAojckkaLUJGMojSTCHGCecRwgoNWkoyaZKOUnQajuIZwi4yZMqMobT6CjII4fZyRCF+UdjCLsJUIWz55uqFumgSAvo02Xp5XPpDshnajkoqqnqRlpIRWg6ijgpE6l0SMtoJMee6jqo9kkCySipZUfaiIIobcd6p47msQe+iSWHwUixiJ1oAmgHaT6JQOcb5yCkX+cZZ2toNOhXpPUniAjGqOvJLugnx5lJbCntqC2pWsfpBjootyjiZQfoRwoWqLEJn0m6qDrotcgd5wuHFicIaHtnhMjCRjnIDsgEyXXqEWgD4HepI+daCrCnx8l0hypJaqnwpSPp/4gryWTpvOjyiTAoCclQKSHpIsk0pgMDAakeJ5omaQkuyKfodecOxjxItCb/I71lUubNZw3pD8kRaccFAifpJRjJtAj+ya5GAgU9qNRJXkjDSdLGJmZDhzwnyshwiZIpCydkKbcC0Eg3B9PJ+IiEp2OnESdkB2iobAVDR5zpc0QwiUwHmMgs6KvpaEZ2qQYpdIkNY8aDYEoxyPHoiwbySL9ItkYKCORKj6oJ5zBogcdyxmRHdgk4p3SpDkgJqkMltikZJ4+nPyhHJronvogVSDzJiUgTqEwjwQLHSDSnZWkW6EjIFMl+aHqob+m2KBGIAan9KK6nO8U7yNcGDclTCApJWon+aZmpVofnJ53oyyf8B8uoeEcTiYunxWkxyFOoOMhRiM=",
+  "embed_model": "nvidia/nemotron-3.5-embed-8b"
  },
  {
   "id": "q-6a1ef58c",
@@ -5805,14 +6131,89 @@
    "AI solved open problems biology physics computer science",
    "AI formal verification scientific domains beyond mathematics"
   ],
-  "status": "open",
+  "status": "retired",
   "created": "2026-12-18T06:04:32+00:00",
   "origin": {
    "question": "q-aa710aa6"
   },
   "evidence": [],
+  "last_searched": "2026-12-18T09:41:31+00:00",
+  "answer": null,
+  "topic": "math",
+  "searches": 1,
+  "vec": "gKV+psGgfSMaoeCpDqQwpVopvKdPotCgI6cPqIeIYpZTnBqZ0SbxHSAltqTCIdumsaRZoV0fJR4jJEUbhqVWpAIjjKhrpQ4mTSTYJIgjayAkmxOfMCX2nPYoWyOiGYgP15jynpGib6SUpVwh3ybIo+KkeZclpMumSCGYnmakGqHbIZsjgxwrDLapi6XTolKhZKGupq0ot6Ecm8MkaqDzJSGkThx8Dfan46NznCgq1KF4I7Whn6heJUYdxpoMoowpciaMKUqUy6VLpdIgsaCBqFsfPSLAIaMiACGWJl6Xkh+RodKgbSToIbSmQyNOms4iCyhZJ5UdxaW5qPIbPaY4pBIkO5/loZgWySNXoxmlayjfI92m+JzbpreZaqhJGQygCB93IeGl148ZJUAkJidkJWujbaMSmYIn5aJ9KCqNRCZIos6JsSa6oxUoNabzHXyoxaC3JYAkfCEJHISfdytAEFEikqWmp9YhRaf8myEp2CRAGS2MZyWvpk8jzKj5pegQ7qHBJNqbiCUjqcOaAqOUpL+jqRyHG/6gMKKzprOoDIVHou8Y76cKp7qkE6pPEZkfvCAuKfikK6D0GMOeF6TbJVynXyo2oHQkyJ3LoxOfoSEjKNQk+Z2UJpEJZCT1JZgpYaOUqN8oAR+8GE4nnCbWoROgwSp4IyWcYqI2ApsleSUnKJAWGih5E/8hS5pwpt0jLqSmoRccvyVxnZigkyZYm2olASCXphIbhJ2DIKaktSSYJLWm3iS8IrMUhySxoGsa2SEPJY4fKJgonkWWlSGbHqQmH5pBpJioCCVCpSqIqpprpwUfKyRlopyhPSFMnkgfUR/+JKUdbx8ko2ecSSMLHXKXU6GiIr8kFKHKIfQjj6MPFUGi0KiNJH+ekiFjJFSYTyD1nmCkuKBKqhYlSxIznxObn6e1KLigjicWo+wlyiEYKRQYOiHUnvmgpygtKc6bb6FjnzAmNyC5n/kgrRvsnCAkVyQ2pDolsahSINwiSqDZoAKMGo6+HxGlUiEMI8efxyA0IsumZiZOo5ykCSHQnBIkZaAuI1urCyndnDWnCJ3inUQieCMmJvUYVyZHmvYjxhhkF1mdj6buIvGDIaX5Ig+hxSWNIF2oxoKPJ4Ah2qNjEC8Zmp+xo0IdvZTRIAOjdyomHEelAZ30n5scBZrpqJulvJU4ogykRpXCKSecOxbvJEml6qShpneUtQ//HqGmfabMJO2hgSgIIwWivqS0ogcgE6dYnsIjwiNlqACaPKGfpDmdG6ZTHS8ix6j8o1YjASTgJJUlbRkemUoosyRfpSWgeR8/qD4mRCWdBZsl9x03F7qhThmhozCf/6WIJcacp6FLn9ckG6AXJMiZpphjJKeSraAqn4AmDaDJG/yciqRDEC2knSO7H5YnBxkMod4Z8SYhFHMeKR/DnlKpNReUE28bnh/CI1kgBB8SFesgTJ3+kHim4xA6o08lw5hJpv0kbqCgJ3aR/h+FKPMkw5Ruo5yoMCTCGBsadSEaKFemtyb+oc6oNxB6IcchQJJGH9ClwqWVpCWh951Gpr+mY6TspT0lD6B4J7SdpZngHiAh8hwTGpUfSKPeKAYky6bupvQkXaQHqK6mUKObHJyl/iCSJGYc0p55mzeeqhxzInWpKSjyH1OiCaCWJKIiJKL4nnKj/yGUHYIY5CRUGDOiAx9gpNObJ5zKokuoAqVjpQCfHKEToCypNaQmnb6gViVrIrolKCbgJlahkSAppAOiJKQhp66jeCCJn9QcgRd9HcMiihtaIAcoM6VulHibkpKjJfwjeiR6ILcdxx6mJQOgo4LOJBgl8p8fpwabHCSRJc2l66OCIeUbPJ9qpR+htZsuIzgV+yTJJDGkNCDVpeOeZiErIayjV6TqogmbDp2lqJQgqpwJHAinryVGp4GeQJsDoAgmdp8HkCCoFqOnpcAkOB1bIXIj/ySEJ/+ZApdUIOMieyE0Jm4WiB6KoDWjwRaaIEScVCfEJOcjtiCwHjMTYqM3JEWnniOuo9AcrxlGmUcmGKQyGyMbjKFNJCkif6AUJ0CjWCNmoomkLKTMIaCiC6ASpveo6xRzGvglhiAjJhGQr6TbHoymsRopI6mZ0hvlJOcgfaVGJx8kTpvPE6ymmyETksmPp6AFJQabsCFJHJagip00lPGbtBQlpPUaoxCnJLSieiOvKNskaqKMpXij4KX8I8ShI6LLpeuh+B2tpNMicqEynf8guR86I6Ak16SpHRAe4qH9IrchR6Ufp8+SFaKAoFweNidUJHuceZ8OJNSfxqS4G3igvyNzplmmIhztJ/amB6KWHzSi1p2xot2YTyU9l3ukhaNJopMi0ZocGFmobCmEJU0kYxxTIV4hRyUgpx6m+qgLJASehSOOHosn25mOpF+Tb5rUoRagd6S3n4KhdiAMnqsfKhjjo0CSYxxhpNyjmZp/GuEfjR/uoqomG5exIKAYrZw8B3oeIpmpn7GWDiFyoTcknyTsmLKh3KY7JDYYJB9vGsIelosppn2hQB9koKgjOqM6phEorRYTnpEkEx3vmL8hl5T8ny8Z6iQxCYwdfyC5pAidWJdwplUkv6EOJS4jtRluoTQiACVCD0QclycOIBCMbYN6ps2mURRfJIkFg6apJzKgqyJMG1amH6UME6Ig35O0pnkUT6CSoRcctqLOpZeluyPYIvag1yY4nD2pX5xXJ+glxCHrIGoevRx9IHGc+puLII2gsicao0yhXRzPom0k5hytGWOcRiJdo/AmtiCqII+ffZpIkJMljRtWnFCab5nLnIegQyIUGGEoYRidnC0bAqMwEzEfFR8hpGoZ0CQvpiqeRRYEIYEl06ZxJoUiSyY5HUupkZ8nJNmjK5W6Ib+gh6LLJAybxhtAqDIl+CPNIvygYaYVpLomGRTJJIKh4aA6p7SkVajXpYukKykSkcaEZRUrJgMiLCIMnMSdUwM+Hboe1KCbJX8mtqiWEnikzB16oA2kKhxnIDQc5xxVF4OlY53jI8Sh6KR/IuebgyjvI8CmsiWOI90kfCEUI5ciARIXoWgexKMDH9CVJB9XJkKa4BwQKCmnIClKqAGklykyGRyZWhPmonMl4CQwpswkqRWznI2ljZjQobIkHyRbo3+ks6DCmBoS+SRjpZaknRq+jMOipyJMIe0W4w/BIPaaJJqQnb8kGyT9qEWkMadonPaYPqD6HQYkXp1dqCOmax55oYyV5iG8JX2o0h3nJDOneZwHnQ8mOpfUGkahfyNPI00jXIwNHq4fIaTTpVadNyHGotWhVyJwHq0iBim/oQYkkRiapvCmVqemn+mWq51JotidiKhup5aiOh7PpbYX0KIJpCqkiZ7UIx0cC6RFolKoLSFQFbeceyClIeskGBc8pRYVCJ7GoUMdWSfpE7QQ1qLnIUwedR4Fm2Qm5ZtUpK4lV6LDniCe/SAulXEhCiWup4mhOSLCJGwgKCf4pNslWpxAoWomFqR9oKUmoiebongd6Jz8IEQiqpNFI4KYkibXooSm+KSgoFKdgx5VIs0nLxbEGWOcgaDLoLiL9yTNItaYpyLNCiKbwx7FFdSk/iO7pakdAKizEH4jLB85qJakVSQrIpSh/KF6oHCfXyLcpPoea5QlFNahhyRpp2soR5sBlsWYeJibjxSguqNmIW6o/SBTFQKjoyALJhwkxJ5bmQ0o6qRvHf+chaZmqImlUiVZHVEfFRqzn1SVUydzkNCiKacniD0g1h1AmHkmJyTbHtybGqjpoTWjP5QdIyoazBl3oIqcHKeWmLMgNaKGKVsmlBbfHdUd6plvHxuZvyGapAgi7SDQJX8pHqBrHvik/h+IIhGQNyZNnj2hC51Wn9kiIiUTI/GjG6V9pPQGhqdwKCMk7RdrqLkTN6MaB3mmm6X2p22o0iGXJPSbzJkWpAKhbaWKpnUlDqDQnUQmGR5opP+kL6YCn/YnihSnJNSmTaSoHUslOpWgH6UZHKLZnB0kUiSFouSRrSVmnSyo/pzFnLokv6comZSmhqT+m8cpx6VylBkkHKPsJW6euh0CIXomCx2sJW+o8BxmIHIg/yGNoiQkWKeDInwj/KFtJ9MiHgynoI4muScpJGGmqJ0xKb+XUR6EFQOgsZ2THXee8qIbIaEZGSUdI++nkiDZpY4g+aGGoiehHCVFGVgl3CKQHlQcix49kd0j7iS5Ga2hvhxVoROmHxMpmtGjDKZopcGk/aDyH/Ii5yApDEqbeaVIHAgUtaE1nLkk2BxWoTCgCpr8J32hwqBNEnOkyZ+hIygiYyStlskYiho7m4yN1BkpnEwgLSIUnXChRyL7pOsVWRtNKG+ey5VzmCuhtSG+JI6lx6a2IhekSh/qmkScjRhPn92jipTtoNkkhpaBmU+l659pjRQpJqcBI6OXAB0aIB+jTp+NmIck9CSTIjKR/p0kqFAfih2PI5CaEyOCIDsmLiA/G5Cl0B0nG4sgFiBEpMeZhADJICqddqZ2JGGoeaUYomGcEab2IT0VKSr8H1IVCSJkGl+kaBW8m8+VcCIjINicVpWeoyEhlSNWInsVZhbrpi+ju546JIInaRg3IW6gMCNsobSUPSCrjSshXCR2pRuWtadJJm8km5e1pQ+jCap2JIim952UodekZyYjlPGfQ6NHIQ2chyBopQMgNKgZphkck6A9lsCd7yWLnMMivqTsnN8h8KWKm56Smx2pmZiavaFQo2Ugjic4FjAm+hyiJhclWB8rIcONYxdpGnIcBBQVJKUjdCQiJ1emOhjLpckhQiEJpHQZJ6Soj1+nU6HPG+IQMaXjJM6kCCS2DHyjlaOWnngajBm7JMQYEyXYFY2g2qE9FAYizaDEHkOkFBxRIyMgbyIHJxQSUKHjHfsmDSiGl7so1yXiHvqlQCbto4+hOaKwpSck3Q5pJvyX7yGlG2ygQiYyI6AeCppAKPai6Y1qJpmabySIHhwgt5ZAIIkmKKWAmFqh/56plsAoahwKoY2jWCTloSgZnyFrILQcZaD+Id6g7xzDjZQR+J1CntyVzRHnp+EgCSOGJlolpqSioJaZeihtJYSZuSG1IAgf1BromYSf/6ULJEYhViXYpFmh/yAapVWi5qARJleVvCYUIacl56GMooOi1xaXpnYkJCayotAg3pqsJDoioiRVotwX4RkLF3sdIqDTnEsmtKSiJBEb+qGJHBAjaaFRH70p0x1dHxgaxp0YIYio0KWeI1UnrZ3kIHQi3BevohedQp5wnHQke57vH0AgHJUEpREjK6XDnnOgMiA2HL2cpJ6cJZuS3CjTFpEl3CEVoyEdLB/4HKYamiH2m3GikqHpo2em4iI6HC2nFRnFJFSWSCE8nTyhE6XbnDKmIBpCJnEeXycnFFKe8RbHm7CkDSZdIK6YyZtsE64gx6RYJYQlkCMIImEl6Z/pn/eNSJ9+HBYi8RTQoxemGSS0pLmkl6TXpfkWQaX+mHujcCA+nt2mMKXQlZiimaRJHUimLyXyD88e7Z5FHjsjryI4IDqaBqK0lnCfm6K9n28otCVOITGdEJxwovUhwyIPqu+WGCf2JkaeVqB6nE2mn5sapPmFJ6BuHJEiGyIqKAWUVRa/pukb9KPzoLadViHdovQlGhVYJQGgZZzBpH4g4Rv8pRua+hz7pLefXKV9IfSTDpwBJi+lqYqWnEWdQykQKCuSTh89otwa2SG3JI6kcZjAohglvyiNHEQlOKECjmWcrh2/IN2gySDqGrKeMZY6pyOf6xYuohEiQCeDHe0ijaAaoU6eSKgtndQjbiTvoqUd2qWto+uduQzDmqQhVx11EHUjSBRWIdsbYyloJTgkTyG9HlGoS56vInMYnSUToY0hRyLbEHMkFJtsFKOcS54wJy2eg5PSol8e6KEcjU+krxwdHQ4li6Janmufi6P/HYEoeZ4eoeEdHSVWoUMh0iLKnlSkY5zDpISbNxtyGfwdr5tvoIMYLaDro0OjhJY7HbKj/p0bo+oljSTxpA6gIZiglaOavyBFp/ycpyBlH16ZESdNoRWplCEeqDydM6R1orwc1yaGn/Merp7CJLekaiVYGdakkKGEl3iYriJLIJYaVp0qppCA8yG9H8GjOqFQDYQjpZ1VqQSmeCWrpGod8aAiJIih1hxWoBumBJhjG8CbO5uDHX6eAokuIAUiDyYSKGMdJBytJpEkAqOnHzkREaO2oucllyTtpVUiE5egJHiDraJGIvumvhwaJcCd3KiwG94ltqD0ILIbOaFcJUMPCZ2zJGqo9pZhIo8i+aKtnPYg8qelow6jdiHpogwlqp/4n2WlhBGuEpwhe6UEJAMigaLfJb4mCZ0KpDoUNCDOpBycWKW2ojkcM54gnPKaIR/+IP+dURTbnlgQwyLzJFgUwRtylWUheBaWnNcoUaM9nSEcKSQIGAMlKaNcpWice57QpdqUJKhJJccfriXAJhKpBJzHp2EeVB04JlcijRx9oS4aDiUFIL8mvSJFJBuDYiUAqEym1iEhmDonx5plJzmfrZ7vIrSa05uZI/yg6ZpEosgdfCDto46Q66Tsnb4eeZl7JLgon6ZIl1Ojd6ctoI2LQiDLnXGlxCA7mJkaUJx+k/qaY6AjoRegVZikC8kRO6aYJhqhuKXEI54i1p/enxqo/B/po6KJ6aNlEUIUqiC9IksjB5M4oiimCaB7H6ofTZytmdGkFR5Sm2IieR7mpX2l7aNrIPuekB2tHpiaNI/MpeEjsiOIpKukhqYRplMmYaTlHOQgciYOm+iihZ/8JDsa36hqHryoXiRzqAOcOhmFoOomnhwiGoqZB5+LmgmlcaRrIA8dn6CCIRUoPyAIIWwcMSXqovuko5F9mXij+B4II5QeoqSwpGwixyCFnlGld54oGiykNSBSnOqhFh2HIkIjGhmFIkIenaXxoKmnRQ+pI1+qvB5FKHEmbh3AJMogiZ5AorybgqdUHHCn7R/gGn4WvSMiIB4bl6S8I4AnCBVeGgYbjJQrHe0eRij/Jv4kqxW9HK8kBqa/JU+kVR4pJMAeKqAXojySoBrVo6EnPBsBoqKJsSivJlKYwSJBoFqgB6SNHmoljKZXoJmkeCLinDuc+aEVoOMUO5wnpEokXxWHI6Ka9pIvG4OhDSM4GWUgCBbDo+GdYRxSJM2jAKMeIYQkUibIHCAlOhjfFlAdAx+doB2g/qV2pMwYi6G6nIWhBw1hJDwlvRegmBqmOx+4lpej56Aro0iiOyc5Isag1Jo1mu+hbJ9cp6yZ+6SNlrUcCiAYoBuiG5Y1HSim3CKDFpQiZY0GoO2kI6GCon2mtyHunR2SXqTHnLAbARnJJIMHRRwvpXKeuaQSp+siCgeKmLGmWZFApJOh+CSrHsOVGKbgmiSd3Jo9JFySSBfAowAjuB63oBGnzxkQqF4mSaErJFQUJZ3DHmmhgSD6oh2YZiMzp34olBfEnFkgSSIIpB8e3RgSmbshNR1ypEmg/5kloWuhPZisJzcDZaizoqYf86Qmo9qgEhMIJV0hDqQloZ6h0otmiMuZCSRGApymxh9fJWaeF6WtIluinyFaoN2bghyvnJAfDqBjJIqgr5tMI/oU8p81GLkM8ZmjoDqn16VCGWWjcyQUJ3QjsyJqpqAklB82qAGoaJySntwiNqS9pI4ez51HoEijcJYMpB6klqHpnW8kr6XXoowb7aBSKKMgkZ2EHyGofJ+KohIh+h9TpOaViaEgBdskWigZJWAnaaQpHTsc/qH+JgkWwaRjpIQmyaQDEzQmQySOo1ahm6KamioVfR8eJGAoSCRDGl0d6g4nowunkx2pqJegDKFWI30lnKd6nWyhpZxEpsiko5UMm9umzxuoJuii1x6XGSaWuqWtnzkkFaTIH4QR7KRrn2IYvSfCHbMgxSDOGKKbvyNDoVum5SAioP4gJCL7JgUkM6P1Im4fJSCaIjsTkae9mlgei6K+o++mwJ8PJ6CRMyADnq0bihnQpfyjQiS8JAIfSxbDIdQhGiUIIM4kiaayoJ+lJ5z5HvqbkyFoJRYjcJwRpa+frZmHltSiUhwxpjSS7KR1INikYaRokzMhDqXQGzyUKRucnvgfDiDOngCkqxHVKHmjiqa8odyYnxqCIhAgl6A1FQwYIp4NoOEbuyQTpA+athndGwMf0KWHFsibd6HQGZMgqqB0IOoewaMVoOGWACBwIsak1qaNnxIbJiQXnZogJxxQFSGejqNJoWMjBxg3GoihPqIbpSkkqB9PpgGdvZzJHCYRtBK0mw2cxyAcHQslmiAtpPeSoyG4HO+cmSJnljYgpaDMo/qiHaW0IiGnFKTNHNwifiG+I+IZoCS7piee7hB1kIwhHaeBI44XFSIDoEIf4x+jE7UbryNDpGYf2iNzo8CXPhmeoe0k+KMTpb2cJ6RxHUSieaQHGt6exKJRmPsgIBW1IyMmP6HPpBalgqUZKE4Y+yjGIJed06WlnmocLRZHHkgkuxfLHjOVZZ4GmNCYBCMIpM8isBxyoAOgVpByFfse5SM3IRmg16WBJsKeUqVSoeMcNRajpRqiZSK1JTIkCyaUmp0WqaQEoNEfURjhow4ilx+9GMYeqR37HPkcNqWNA98kGR72n1yhGCHSGX2eUCJsFmslMB2upqeaEhvhI52jhg5CmUYd6pSHn54YHaCjHCwcUyC0oH8iWxs6Gj0S0Z20IHKm6SajHUUpESA0JOqcVBJwnF0kXyVBnuIdZh1oo00j9J3XGk0ms6H3JCsYJaWnINseHZ2aonOmv6QGke0YGZG4IFWe8qE9nbAjgqC7HQifBhmNnxabPRw+ovKfbiIbKBgmTyQvpXqkfx59EUYhziCvnKCUyZiFmXWd1ZgUozemwySZJoMm15x3oZ8TRChvp/wkIBQopLebkaC5IICfH4ahpEad4CTOHI8kwyYAI6KUdRU9JCCSiZDyI1KmBSK0pPmk/SJgJRyibKQ3oggkA6IIJTKYTiHfo5qdFZ63IlwlqiAimwEVHCFpJ1qeOSVrofsZC6Q4I4ag5Ze2oB0e8yUdj08lFBjtGdekgxpfp5GSOaDsIjenLSRomtUZVCTDHvedxZmaHWSmOR4OnEKiMhp7HAWheyI+Fx4UG5OaKDoetBUlpaAlSJWVIHUYJ56HmdslVBtEIjyLnRzbqDGkVqRTJGEgziGypgWdKyBkG46htpm/py8mAKMMInyegBbJnSYk/5oAHjIg8KGcpTUhFKdSIuEVsyU1IRaYvSblpcCmYqSLpSsedCXypzuji6GBJocieKSYpYYbgqVhJdcdgSgoGy2k8qSeJHwSXhxOnXSTvhzXpLSjESSBKjyWTZhTIKibEx2IJhIYcZ+qGUGWyxwNkXIgwJrhH2klNpyHJjWnKqAXoNke66LsIT6lBqJWpm8gvCCRnFsaqSOkpcYcX5xZoO+YRKD4oWecLaAborQfaZCnJD+iY5ehIWiddBx0Hy0f+pazJq6YZyIYmYIf4qHclTwfJiADJZCUz6NIJTgkVQgCnn2iqqEsG1Qn/aGjJ2EYpiIxqHSYeqdGoZidGSEZnrmZN5zColQhnCRwqeihdKL+nH6M6BTPotMa3qQUFYOWoCSTpielSBwLnGEa4pWsHTsbbB3/JiMmPieImFCk3BK1pLYlTp6go0WjKiUkIVIkqxagJBAi1BOCI0WhqJ2jHeAdtiYmFTSXLCORoEukpJ8xIYamWh8wJcQhyxiUnroZ5qKQHBEhNhiPJccUhIraor4kHR7NoqKiSSRcHN0lYSa/o6mVJpjRJMebCaO1mRqkHqf1GYYiaCT4ICqdcyaSpCSkAKEHpcSaAhbYoQ+bQCKEmVckdB0FEzul35iDo0iiPhzDHtUeB6LyoCsaridZmaCcWKmPHlIb9CDgImWYWaQ+n7ym6yJGIX6lKZpQor8p1BLFJNQb36Rmpeui/Jl6JJYjGpbeKZieR6EDHOwk0ZtEnVEkKiYUm5El1CP3IYKZgRoDoqAmGhy1Hz4euRrDH6OLqidDkCegbScxpTOluyYTme8bkKY8HHQVqiIQHW+gV6P7IXQj2iBhJYekKyNKIVemnSORIVMeM6GApfcgURQyntojM6iwGqcboSBsIvCd06WPpoydxxlkJeUgqSW7nlyjFKWXJZCmp6HYoQsk+BwCFPkkCiCKJ48Y7Z+kGPgix57lD1CcX6WpE6ggaSPOnoYioyJIIcOfEqXfGDWdJpYToZakyqUaHO6SeJyuJl2hD6TEndoUnhpjJvugvqGYIaQkBinqJTMW+yHmoP2OQaI1oWsjyqMyKNoZJB5+I4snOCBWIcKgMZm6G6yj0B39HYEmBiiSIT4mAiU+JCkhNCeDIhIdXiS/n4Yi86KSHXMkMRfxn9ykqKAfIXEc4R1XDc2RraGmohwMkhAZHAieeRwnqdKdTiNhIPoXWxiOH6ag5CIVnpAmSSKRnmCidaLam+McIxkAIIYiBCh6Iekn46X6H1Kh7RnToiGgkCT6p14gZKacomCoZ6FOn2YUPhxQpKwlRShDnQiZWyQ0osUodhpynbAi/CQgJmieCBwLGUakyaiCnx4f2SF4qcmkTCKToSQkQKQ/pDugLpgqn/mg25PlIVAhUCLVJTSjfhlApPIhCaV0IXug2ZADoEGgBqSWEyQbdqZ5lDAfGZhJIg+e/SXEpuQgxh0ZG9Kfd6ZepASj6CTMJ0MkZaC6J7cm7aXSI/0kNpH6I+ilLCNEFq6ZD5/zovMcRh6+oa0TR6PKmxwhXKTQGuMeBJ87mHYaTyEWJz8l+qTGInOg6CGDHJunPCEkoZOkQiKeIO8b/CSIEuGkcCXxoSilqx0IFcQcb6ZsnFCa0J3pnaUhqZG1IjOiNp2EGvedvCNMl2sfAiPGJH+h0iDcmQibGxhWpY+loyRkpEAYPyWDpdigW6SRFzWXthvcouWm6BUfpGCj0KBUD+GSrx7DnDYm+hzNoZ0f16e1qEAdOiCUpwqIGRwlIwoWYqA=",
+  "embed_model": "nvidia/nemotron-3.5-embed-8b"
+ },
+ {
+  "id": "q-5dabaddf",
+  "text": "Why does negative-only reinforcement match positive reinforcement across all inference scales while preserving generation diversity?",
+  "why": "Negative reinforcement avoids the diversity collapse that positive reinforcement causes at high k, but the gradient dynamics and probability mass redistribution that enable this are not yet explained [ea5fc6f1549d, 452cb12b2107].",
+  "queries": [
+   "negative reinforcement gradient dynamics",
+   "probability mass redistribution LLM",
+   "inference-time scaling diversity"
+  ],
+  "status": "open",
+  "created": "2026-12-18T10:03:57+00:00",
+  "origin": {
+   "reflection": "2026-12-18"
+  },
+  "evidence": [],
   "last_searched": null,
   "answer": null,
-  "topic": "math"
+  "horizon": "near-term",
+  "kind": "mechanism",
+  "settles": "A paper showing the precise gradient dynamics or information-geometric mechanism by which negative-only updates redistribute probability mass without collapsing diversity.",
+  "sparked_by": [
+   "ea5fc6f1549d",
+   "452cb12b2107"
+  ]
+ },
+ {
+  "id": "q-7a6f2910",
+  "text": "Which survey methodology or earthwork definition accounts for the LiDAR discrepancy — over 20,000 earthworks in southwestern Amazonia versus basin-wide estimates of 10,272–23,648?",
+  "why": "Two LiDAR studies contradict on absolute counts, implying different detection thresholds or classification criteria [TENSION 3bc4261d1eb4 vs 1905cf8278e2].",
+  "queries": [
+   "LiDAR earthwork detection threshold Amazonia",
+   "pre-Columbian earthwork classification",
+   "Amazonian LiDAR survey comparison"
+  ],
+  "status": "open",
+  "created": "2026-12-18T10:03:57+00:00",
+  "origin": {
+   "reflection": "2026-12-18"
+  },
+  "evidence": [],
+  "last_searched": null,
+  "answer": null,
+  "horizon": "near-term",
+  "kind": "conflict",
+  "settles": "A direct comparison of the two surveys' detection parameters, ground-truthing protocols, and earthwork typologies applied to overlapping regions.",
+  "sparked_by": [
+   "3bc4261d1eb4",
+   "1905cf8278e2"
+  ]
+ },
+ {
+  "id": "q-4b46daf7",
+  "text": "Do human neural representations of highly structured rule-governed tasks (e.g., chess, Go, Othello) converge on the same latent geometry as diverse artificial networks, or do biological and artificial learners employ fundamentally different representational schemes?",
+  "why": "The pillar claims biological and artificial learners converge on shared latent geometry for structured tasks, but cited evidence only shows convergence among artificial networks; if human brains use different geometries, the cross-system convergence claim fails.",
+  "queries": [
+   "human neural chess representation fMRI",
+   "brain ANN alignment structured game",
+   "rule-governed task neural geometry comparison"
+  ],
+  "status": "open",
+  "created": "2026-12-18T10:10:33+00:00",
+  "origin": {
+   "challenge": "p2",
+   "thesis": 19
+  },
+  "evidence": [],
+  "last_searched": null,
+  "answer": null,
+  "challenge": "p2",
+  "kind": "challenge",
+  "topic": "latent"
  }
 ]

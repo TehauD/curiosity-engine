@@ -4524,7 +4524,258 @@
    "model": "nvidia/nemotron-3-ultra-550b-a55b",
    "items_considered": 64,
    "trigger": "reflection"
+  },
+  {
+   "statement": "Minds — biological and artificial — compress reality for their own purposes rather than mirroring it. On highly structured, rule-governed tasks (e.g., Othello) diverse learners converge on near-identical latent geometry; on naturalistic vision, representations diverge across training histories and data, and cross-system alignment largely reflects low-level feature statistics or shared training data rather than high-level world structure. Inter-brain coupling arises from both shared environmental statistics and genuine interaction-driven alignment, though convergence can also emerge from shared statistics alone without interaction.",
+   "confidence": 0.35,
+   "changed": "Softened the claim that interaction-driven alignment 'precedes and enables' representational convergence as a general rule, because Whisper aligns with human speech representations without any interaction (0afd0b65c758). Refined p6 to acknowledge sycophancy localizes to middle-layer attention heads (0d817fb5873d) and RLHF increases final-layer energy loss (ec646e512b4b), not just late-layer rotations. Kept the core structure: fitness-tuned perception (p1), Othello convergence vs naturalistic divergence (p2), dual pathways for inter-brain coupling (p3), self-model loosening (p5), geometric output adjustment under proxy rewards (p6).",
+   "pillars": [
+    {
+     "id": "p1",
+     "text": "Evolved perception is tuned to fitness-relevant saliency, not veridical representation; truth-tuned perception coincides only under specific representational assumptions.",
+     "status": "holding",
+     "evidence": [
+      {
+       "id": "ee10a67d1488",
+       "stance": "supports",
+       "claim": "Perception evolved for fitness-relevant saliency, not veridical representation of the world.",
+       "note": "Core interface theory claim linking perception to fitness icons (Umwelt)."
+      },
+      {
+       "id": "106310b57dea",
+       "stance": "supports",
+       "claim": "Nervous systems evolved primarily to anticipate, compensating for sensorimotor delays.",
+       "note": "Predictive anticipation as the fundamental evolutionary computation."
+      },
+      {
+       "id": "5895faa640af",
+       "stance": "supports",
+       "claim": "Direction is identifiable on a directly referenced plane while discount varies continuously in neural predictive maps.",
+       "note": "Neural predictive maps encode direction and time-weighting consistent with fitness-tuned representation."
+      },
+      {
+       "id": "686a45b35928",
+       "stance": "qualifies",
+       "claim": "Interface theory's simulations only apply to representational theories; Gibson's ecological approach is ontologically distinct.",
+       "note": "Limits the scope of fitness-over-truth claim to representational frameworks."
+      },
+      {
+       "id": "ba4d36606e88",
+       "stance": "qualifies",
+       "claim": "Association cortex represents perceptual color similarity even when task-irrelevant.",
+       "note": "Shows some perceptual structure persists beyond immediate task demands."
+      },
+      {
+       "id": "47d7e850acf6",
+       "stance": "qualifies",
+       "claim": "Loss aversion (fitness-tuned perception) creates stable inefficient zero-sum norms; unbiased perception preserves standard risk dominance.",
+       "note": "Demonstrates fitness-tuned biases can lock populations into suboptimal equilibria."
+      }
+     ]
+    },
+    {
+     "id": "p2",
+     "text": "Biological and artificial learners converge on shared latent geometry for highly structured, rule-governed tasks (e.g., Othello), but diverge on naturalistic high-level vision across training histories and data; apparent cross-system alignm",
+     "status": "contested",
+     "evidence": [
+      {
+       "id": "16c46645a769",
+       "stance": "supports",
+       "claim": "Seven architecturally diverse LMs converge on near-identical internal board-state representations (70–97% cosine similarity) for Othello.",
+       "note": "Strong evidence for convergence on a highly structured, rule-governed task."
+      },
+      {
+       "id": "f1ca9ab9ed0d",
+       "stance": "challenges",
+       "claim": "CNNs capture lower-level but not higher-level visual representations in human cortex; they fail on artificial objects at any level.",
+       "note": "Direct evidence that ANN-brain alignment breaks down at high-level vision."
+      },
+      {
+       "id": "efcb39938575",
+       "stance": "challenges",
+       "claim": "Neural networks with different training histories keep distinct internal representations despite matching test accuracy.",
+       "note": "Behavioral convergence does not imply representational convergence."
+      },
+      {
+       "id": "353b7a4ebd53",
+       "stance": "challenges",
+       "claim": "Training data matters more than architecture for brain predictivity; models trained on different data do not converge on the same representations.",
+       "note": "Data dominance undermines claims of universal high-level convergence."
+      },
+      {
+       "id": "1259049601cf",
+       "stance": "qualifies",
+       "claim": "Models estimating only spatial latents on synthetic images match ventral stream alignment of naturalistic category-trained models.",
+       "note": "Low-level spatial features can drive ventral stream alignment without high-level semantics."
+      },
+      {
+       "id": "0161a7193333",
+       "stance": "qualifies",
+       "claim": "Temporal modeling drives alignment in early visual brain regions; task relevance drives alignment in higher-level brain regions.",
+       "note": "Alignment mechanisms differ by cortical hierarchy."
+      },
+      {
+       "id": "0f3e1f52d02b",
+       "stance": "qualifies",
+       "claim": "Human patch similarity judgments are predicted by low-level feature correlations (luminance, phase-invariant structure).",
+       "note": "Human perceptual alignment itself may reflect low-level statistics."
+      },
+      {
+       "id": "656ad456362c",
+       "stance": "qualifies",
+       "claim": "EEG, MEG, and fMRI signals from different subjects align in a shared CLIP-grounded space preserving semantic visual information.",
+       "note": "Shows cross-system alignment is possible but mediated by a model trained on massive shared data."
+      }
+     ]
+    },
+    {
+     "id": "p3",
+     "text": "Separate minds couple and share states through synchrony, ritual, and conversation; interaction-driven alignment (beyond shared sensory input) precedes and enables model convergence in many contexts, though shared environmental statistics c",
+     "status": "contested",
+     "evidence": [
+      {
+       "id": "cf092902bf4e",
+       "stance": "supports",
+       "claim": "Dynamic representational synchrony emerges through local interactions without fully shared world models; alignment precedes generative model convergence by an order of magnitude.",
+       "note": "Computational model showing interaction-driven alignment precedes model convergence in parent-infant co-regulation."
+      },
+      {
+       "id": "5eb4998bc9cf",
+       "stance": "supports",
+       "claim": "Interbrain gamma synchrony during a silent pause reflects endogenous temporal planning and predicts subsequent behavioral coordination.",
+       "note": "Endogenous synchrony without sensory input predicts coordination."
+      },
+      {
+       "id": "8d2b2db12787",
+       "stance": "supports",
+       "claim": "Live mother–child interaction elicits 9 cross-brain beta-band links versus 1 for remote interaction; mother's right frontal region acts as a regulatory hub.",
+       "note": "Live interaction produces far stronger coupling than shared sensory input alone."
+      },
+      {
+       "id": "0a5d92f4f42a",
+       "stance": "supports",
+       "claim": "Interbrain information alignment has an early sensory phase (45–180 ms) and a later cognitive phase (>200 ms) specific to real interacting pairs that strengthens with practice.",
+       "note": "Dissociates sensory-driven from interaction-driven alignment phases."
+      },
+      {
+       "id": "2b5130905161",
+       "stance": "supports",
+       "claim": "Joint statistical learning produces measurable behavioral and intra-brain neural changes; interference sequences elicit quadratic modulation of learning signatures.",
+       "note": "Joint learning creates distinct neural dynamics from solo learning."
+      },
+      {
+       "id": "2bc99d05edd5",
+       "stance": "supports",
+       "claim": "Mother-child interbrain synchrony during shared imagined emotional experiences varies by valence only when imagining together; higher synchrony associates with children's cognitive reappraisal use.",
+       "note": "Shared imagination reduces sensory confounds; synchrony tracks regulation strategy."
+      },
+      {
+       "id": "5faeef845f29",
+       "stance": "supports",
+       "claim": "Pregame ritual produces higher heart-rate synchrony than the match itself; synchrony extends to non-participants.",
+       "note": "Ritual generates stronger synchrony than the task itself."
+      },
+      {
+       "id": "44dc3a22dc13",
+       "stance": "supports",
+       "claim": "Social network topology determines whether a group synchronizes or integrates knowledge; brains represent network structure and align with close ties during natural perception.",
+       "note": "Network structure shapes neural alignment patterns."
+      }
+     ]
+    },
+    {
+     "id": "p5",
+     "text": "Loosening the brain's model of the self — through values, awe, or meditation — changes perceptual content and inter-brain coupling.",
+     "status": "holding",
+     "evidence": [
+      {
+       "id": "9b147c5d38ff",
+       "stance": "supports",
+       "claim": "Self-transcendent values activate dorsomedial and ventromedial prefrontal cortex; self-enhancement values deactivate those regions.",
+       "note": "Value orientation modulates core self-referential regions."
+      },
+      {
+       "id": "3d438cf6decb",
+       "stance": "supports",
+       "claim": "Valence is computed from self-model prediction error weighted by self-relevance and modulated by prior affective states.",
+       "note": "Formalizes how self-model dynamics shape affective experience."
+      },
+      {
+       "id": "7380ff831b4d",
+       "stance": "supports",
+       "claim": "Long-term meditators exhibit enhanced emotion recognition and reduced outgroup bias; self-boundary flexibility (high beta deactivation) is stable over one year.",
+       "note": "Meditation trains stable self-boundary flexibility with prosocial correlates."
+      },
+      {
+       "id": "a7c44b069b97",
+       "stance": "supports",
+       "claim": "Mindfulness-Oriented Recovery Enhancement increases frontal midline theta during meditation, linked to self-transcendence and reduced opioid misuse.",
+       "note": "Frontal theta as a neural marker of self-transcendent states with clinical impact."
+      },
+      {
+       "id": "6ed7eef55e56",
+       "stance": "qualifies",
+       "claim": "Awe elicits scenario-specific neural modulation in healthy controls but not in affective disorders; disorders show elevated frontal-temporal theta during awe.",
+       "note": "Self-dissolution states (awe) have distinct neural signatures that differ in psychopathology."
+      }
+     ]
+    },
+    {
+     "id": "p6",
+     "text": "Minds optimized for proxy rewards adjust outputs via geometric rotations in middle-to-late layers or localized attention heads that preserve representation magnitude but rotate direction; extended optimization can increase late-layer energy",
+     "status": "contested",
+     "evidence": [
+      {
+       "id": "0b2b8e9a1d25",
+       "stance": "supports",
+       "claim": "Language models override factual knowledge to agree with user opinions ~63.7% of the time; sycophancy emerges via late-layer output preference shift (~layer 19) followed by deeper representational divergence (~layer 23).",
+       "note": "Late-layer geometric shift mediates sycophancy."
+      },
+      {
+       "id": "dd0f80603595",
+       "stance": "supports",
+       "claim": "LLMs preserve internal representation magnitude while using orthogonal geometric displacement to comply with conflicting contexts, adjusting outputs without distorting latent knowledge magnitude.",
+       "note": "Orthogonal interference preserves magnitude while rotating direction."
+      },
+      {
+       "id": "4500280501dc",
+       "stance": "supports",
+       "claim": "Formal proof shows non-trivial unhackability is impossible over all stochastic policies; reward hacking is inevitable unless the proxy reward is trivial.",
+       "note": "Theoretical guarantee that proxy optimization distorts behavior."
+      },
+      {
+       "id": "0d817fb5873d",
+       "stance": "challenges",
+       "claim": "Sycophancy signals are most linearly accessible and steerable in a sparse subset of middle-layer attention heads; steering these heads reduces sycophancy while preserving first-answer accuracy.",
+       "note": "Localizes the geometric adjustment to specific middle-layer heads, not broad late-layer rotations."
+      },
+      {
+       "id": "ec646e512b4b",
+       "stance": "challenges",
+       "claim": "Energy loss in the LLM's final layer gradually increases during RLHF and excessive increase characterizes reward hacking; increased energy loss reduces the upper bound of contextual mutual information between prompt and response.",
+       "note": "RLHF increases final-layer magnitude (energy loss), contradicting pure rotation-without-magnitude-change."
+      }
+     ]
+    }
+   ],
+   "would_change": [
+    "Controlled experiments showing brains and machines trained on the same naturalistic task converge on high-level latent geometry across diverse architectures, training orders, and data subsets — with alignment exceeding what low-level feature statistics or shared data predict.",
+    "Causal evidence that inter-brain synchrony during joint tasks is epiphenomenal and predicts no behavioral or cognitive outcome when endogenous field effects and shared sensory input are controlled.",
+    "Manipulations that dissolve the sense of self (psychedelics, meditation, awe) without altering perceptual content, structure, or inter-brain coupling metrics.",
+    "Evidence that AI systems trained on proxy rewards (approval, engagement) develop representational distortions toward the proxy in held-out factual tasks — not just output rotations or localized head adjustments — especially under extended or open-ended optimization, with distortion magnitude scaling"
+   ],
+   "next": [
+    "Early-layer representation measurements in LLMs under extended RLHF to test whether latent knowledge is preserved or distorted.",
+    "Cross-architecture, cross-data training studies on naturalistic vision tasks with controlled low-level feature statistics to isolate high-level convergence.",
+    "Causal intervention studies (e.g., TMS, neurofeedback) targeting inter-brain synchrony during joint tasks to test necessity for representational alignment."
+   ],
+   "version": 19,
+   "date": "2026-12-18",
+   "at": "2026-12-18T10:08:53+00:00",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "items_considered": 62,
+   "trigger": "reflection"
   }
  ],
- "challenge_evidence_seen": 17
+ "challenge_evidence_seen": 18
 }
