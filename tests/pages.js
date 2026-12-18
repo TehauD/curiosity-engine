@@ -152,6 +152,27 @@ for (const dir of ["d", "people", "topics"]) {
     await p.keyboard.press("Escape");
     await p.click(".timeline [data-sample]"); await p.waitForTimeout(300);
     if (!(await p.evaluate(() => CEmap.seq() && document.querySelector("#inspector .stream")))) fail("map: Sample did not open a discovery to step from");
+    // The slicers: choosing a value narrows the map to its count, the stream steps through only those, and Clear all undoes it.
+    await p.keyboard.press("Escape");
+    const slicer = await p.evaluate(() => ["src", "fv", "st", "kd", "dom"].find(k => document.querySelector(`#filters [data-pop="${k}"]`)));
+    if (!slicer) fail("map: no slicers in the filter row");
+    else {
+      await p.click(`#filters [data-pop="${slicer}"]`); await p.waitForTimeout(200);
+      const want = await p.evaluate(() => {
+        const bs = [...document.querySelectorAll("#slicePop [data-sf]")].map(b => [b, +b.querySelector(".fl-n").textContent.replace(/\D/g, "")]).filter(x => x[1] > 0).sort((a, c) => a[1] - c[1]);
+        if (!bs.length) return null; bs[0][0].click(); return bs[0][1];
+      });
+      await p.waitForTimeout(400);
+      const got = await p.evaluate(() => ({ q: location.search, n: +(document.querySelector("#sliceBar .sb-n b")?.textContent || "0").replace(/\D/g, ""), pop: !document.querySelector("#slicePop").hidden }));
+      if (!want || got.n !== want || !/[?&](source|via|standing|pub|kind|domain)=/.test(got.q) || !got.pop) fail(`map: a slicer did not narrow the map (wanted ${want}, got ${JSON.stringify(got)})`);
+      await p.keyboard.press("Escape");
+      if (!(await p.evaluate(() => document.querySelector("#slicePop").hidden && document.activeElement?.dataset.pop))) fail("map: Escape did not close a slicer's menu and return to its button");
+      await p.click('#ticker [data-id="set:stream"]'); await p.waitForTimeout(300);
+      if ((await p.evaluate(() => CEmap.seq()?.n)) !== want) fail(`map: with a slicer on, the stream does not step through only what passes (${await p.evaluate(() => CEmap.seq()?.n)} of ${want})`);
+      await p.click('#sliceBar [data-sclear="*"]'); await p.waitForTimeout(300);
+      if (!(await p.evaluate(() => document.querySelector("#sliceBar").hidden && !/[?&](source|via|standing|pub|kind|domain)=/.test(location.search)))) fail("map: Clear all left a filter on");
+      await p.keyboard.press("Escape");
+    }
     // A discovery's card names its people, and each opens their work as a set on the map.
     const withPeople = await p.evaluate(async () => (await (await fetch("/mind.json")).json()).nodes.find(n => n.k === "i" && (n.pp || []).length)?.id);
     if (withPeople) {

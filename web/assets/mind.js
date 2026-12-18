@@ -90,7 +90,224 @@
     const urlForm = new URLSearchParams(location.search).get("form");
     if (["constellation", "torus", "sphere", "spiral", "field", "argument", "earth"].includes(urlForm)) state.form = urlForm;
     const saveLens = () => { try { localStorage.setItem("ce:mapLens", JSON.stringify({ color: state.color, arrange: state.arrange, t: state.layers.t, k: state.layers.k, h: state.layers.h,
-      fv: 2, form: state.form, size: state.size, edges: state.edges, ecol: state.ecol, flow: state.flow, surf: state.surf })); } catch {} };
+      fv: 2, form: state.form, size: state.size, edges: state.edges, ecol: state.ecol, flow: state.flow, surf: state.surf, fade: state.fade })); } catch {} };
+
+    // ── slicers: which discoveries the map shows, by where they came from, what they are and how they stand ──────
+    // Each facet keeps a set of chosen values (none chosen means all). Counts are crossfiltered: a facet counts what
+    // passes every other filter, so its numbers say what choosing a value would leave. The choice lives in the address
+    // bar, so a filtered view can be shared or reloaded; a fresh visit starts with everything.
+    const SRC = [["arXiv", "arXiv", "Preprints from arXiv's listings and search"], ["OpenAlex", "OpenAlex", "Scholarly works found through OpenAlex search"],
+      ["Semantic Scholar", "Semantic Scholar", "Recommended from the citation graph of work already here"], ["GitHub", "GitHub", "Open-source projects, read from their READMEs"],
+      ["Hugging Face", "Hugging Face", "Open models and datasets, read from their cards"], ["Hacker News", "Hacker News", "Discussions on Hacker News"],
+      ["Wikipedia", "Wikipedia", "Reference articles from Wikipedia"], ["web", "Web & feeds", "Articles from watched feeds and other sites"]];
+    const KIND = [["paper", "Papers"], ["software", "Software"], ["model", "Models"], ["dataset", "Datasets"], ["article", "Articles"], ["discussion", "Discussions"], ["reference", "Reference"], ["other", "Other"]];
+    const STAND = [["est", "Established", "Strong design, clear results and published in a peer-reviewed venue"], ["sup", "Supported", "Sound evidence with limits of scope, comparison or replication"],
+      ["pre", "Preliminary", "Early results, small samples, or judged from an abstract alone"], ["hyp", "Hypothesis", "A theoretical proposal or model, not yet tested against observation"],
+      ["op", "Opinion", "An argument, demonstration or single observation, without systematic evidence"], ["sw", "Software", "A working tool or model; claims about how well it works are not tested here"],
+      ["ds", "Dataset", "A collection of data; its quality is not tested here"], ["ret", "Retracted", "Withdrawn by its authors or publisher"]];
+    const PUB = [["p", "Published", "In a journal or proceedings, by its OpenAlex record"], ["r", "Preprint", "Public but not yet in a journal or proceedings"],
+      ["n", "No scholarly record", "OpenAlex has no record: software, models, datasets, articles and the newest preprints"], ["x", "Retracted", "Withdrawn, by OpenAlex or a Crossref notice"]];
+    const VIA = [["q", "Chasing a question", "Found while searching for evidence on one of Wren's open questions"], ["s", "Topic search", "Found by searching a domain's standing queries"],
+      ["p", "Following a person", "New work by a researcher or maker whose earlier work here proved valuable"], ["r", "Citation recommendations", "Suggested by Semantic Scholar from papers already here"],
+      ["f", "A watched feed", "Arrived on a feed the engine watches"]];
+    const KNOWN = new Set(SRC.map(o => o[0])), KINDS = new Set(KIND.map(o => o[0]));
+    const FACET = {
+      src: { name: "Source", opts: SRC, of: n => KNOWN.has(n.src) ? n.src : "web", q: "source" },
+      kd: { name: "Kind", opts: KIND, of: n => KINDS.has(n.kd) ? n.kd : "other", q: "kind" },
+      ec: { name: "Standing", opts: STAND, of: n => n.ec || "", q: "standing" },
+      ps: { name: "Publication", opts: PUB, of: n => n.ps || "n", q: "pub" },
+      fv: { name: "Found by", opts: VIA, of: n => n.fv || "s", q: "via" },
+      dom: { name: "Domain", opts: D.topics.map(t => [t.id, t.name]), of: n => n.tp, q: "domain" },
+    };
+    const FK = Object.keys(FACET);
+    const QS = new URLSearchParams(location.search);
+    const SL = Object.fromEntries(FK.map(k => [k, new Set((QS.get(FACET[k].q) || "").split(",").filter(v => FACET[k].opts.some(o => o[0] === v)))]));
+    SL.fol = QS.get("following") === "1"; SL.conn = QS.get("linked") === "1";
+    for (const r of (QS.get("hide-links") || "").split(",")) state.rel.delete(r);
+    state.fade = !!saved.fade;
+    // People you follow live in this browser only; their discoveries are read from the people index when there are any.
+    const FOLK = (() => { try { return Object.keys(JSON.parse(localStorage.getItem("ce.follow") || "{}").people || {}); } catch { return []; } })();
+    let FOL = new Set();
+    const sliced = () => FK.some(k => SL[k].size) || SL.fol || SL.conn;
+    const slicedAtStart = sliced();
+    const base = n => n.rank < state.upto && !state.hidden.has(n.tp);
+    const passBut = (n, except) => FK.every(k => k === except || !SL[k].size || SL[k].has(FACET[k].of(n))) && (except === "fol" || !SL.fol || FOL.has(n.id));
+    // Discoveries in a set that have a shown link to another in the same set.
+    const linkedWithin = ids => {
+      const out = new Set();
+      for (const l of D.links) {
+        if (!(l.r in D.relations) || !state.rel.has(l.r)) continue;
+        const a = typeof l.source === "object" ? l.source.id : l.source, b = typeof l.target === "object" ? l.target.id : l.target;
+        if (ids.has(a) && ids.has(b)) { out.add(a); out.add(b); }
+      }
+      return out;
+    };
+    const poolFor = except => { const p = new Set(items.filter(n => base(n) && passBut(n, except)).map(n => n.id)); return SL.conn && except !== "conn" ? linkedWithin(p) : p; };
+    let PASS = null;   // the ids that pass, bridges and questions touching them included; null when nothing is sliced
+    function recompute() {
+      if (!sliced()) { PASS = null; return; }
+      const keep = poolFor();
+      PASS = new Set(keep);
+      for (const n of D.nodes) if ((n.k === "c" || n.k === "q") && (adj.get(n.id) || []).some(a => keep.has(a.id))) PASS.add(n.id);
+    }
+    const passes = n => !PASS || PASS.has(n.id) || n.k === "t" || n.k === "p";
+    recompute();
+
+    // The row of slicers, each opening a menu of its values with counts; a bar of what is active; the address bar.
+    let afterSlice = () => {}, openPop = null, lastFocus = null;
+    const optLabel = (k, v) => FACET[k].opts.find(o => o[0] === v)?.[1] || v;
+    const present = Object.fromEntries(FK.map(k => [k, new Set(items.map(FACET[k].of))]));
+    const relOff = () => Object.keys(D.relations).filter(r => !state.rel.has(r));
+    const inView = () => items.filter(base).length;
+    const nPass = () => PASS ? items.filter(n => PASS.has(n.id)).length : inView();
+    const POPS = {
+      src: { name: "Source", keys: ["src"], note: "Where Wren found each discovery." },
+      kd: { name: "Kind", keys: ["kd"], note: "What each discovery is." },
+      st: { name: "Standing", keys: ["ec", "ps"], note: "How far its evidence goes, and its publication record (from OpenAlex)." },
+      fv: { name: "Found by", keys: ["fv"], note: "What led Wren to read it." },
+      dom: { name: "Domain", keys: ["dom"], note: "The domain each discovery was found in." },
+      links: { name: "Links", keys: [] },
+      layers: { name: "Layers", keys: [] },
+    };
+    function setQS(focus) {
+      lastFocus = focus || null;
+      const q = new URLSearchParams();
+      if (focus) q.set("focus", focus);
+      for (const k of FK) if (SL[k].size) q.set(FACET[k].q, [...SL[k]].join(","));
+      if (SL.fol) q.set("following", "1");
+      if (SL.conn) q.set("linked", "1");
+      if (relOff().length) q.set("hide-links", relOff().join(","));
+      const t = q.toString();
+      history.replaceState(null, "", t ? "?" + t : location.pathname);
+    }
+    function clearSlices(id) {
+      const ks = id === "*" ? FK : POPS[id]?.keys || [];
+      for (const k of ks) SL[k].clear();
+      if (id === "*" || id === "links") { SL.conn = false; state.rel = new Set(Object.keys(D.relations)); }
+      if (id === "*") SL.fol = false;
+    }
+    const countBy = k => { const m = new Map(); for (const id of poolFor(k)) { const v = FACET[k].of(byId.get(id)); m.set(v, (m.get(v) || 0) + 1); } return m; };
+    const shownLine = () => { const n = nPass(), t = inView(); return n === t ? `All ${t.toLocaleString()} discoveries in view` : `${n.toLocaleString()} of ${t.toLocaleString()} discoveries in view`; };
+    function rowHTML() {
+      const btn = (id, val) => `<button type="button" class="sl${val ? " on" : ""}" data-pop="${id}" aria-expanded="${openPop === id}" aria-controls="slicePop">${POPS[id].name}${val ? `<b>${esc(clip(val, 22))}</b>` : ""}<span class="caret" aria-hidden="true">▾</span></button>`;
+      const sum = ks => { const vs = ks.flatMap(k => [...SL[k]].map(v => optLabel(k, v))); return vs.length ? vs[0] + (vs.length > 1 ? ` +${vs.length - 1}` : "") : ""; };
+      let h = ["src", "kd", "st", "fv", "dom"].filter(id => POPS[id].keys.some(k => present[k].size > 1 || SL[k].size)).map(id => btn(id, sum(POPS[id].keys))).join("");
+      if (FOLK.length) h += `<button type="button" class="sl tog${SL.fol ? " on" : ""}" data-fol aria-pressed="${SL.fol}" title="Only discoveries by the researchers and makers you follow">★ Following${FOL.size ? `<b>${[...poolFor("fol")].filter(id => FOL.has(id)).length}</b>` : ""}</button>`;
+      return h + btn("links", SL.conn ? "linked only" : relOff().length ? `${relOff().length} hidden` : "") + btn("layers", "");
+    }
+    function facetHTML(k, head) {
+      const n = countBy(k), f = FACET[k];
+      const opts = f.opts.filter(o => present[k].has(o[0]) || SL[k].has(o[0]));
+      const max = Math.max(1, ...opts.map(o => n.get(o[0]) || 0));
+      return `<section class="sp-sec">${head ? `<p class="sp-t">${esc(f.name)}</p>` : ""}<div class="flist" role="group" aria-label="${esc(f.name)}">${opts.map(([v, l, t]) => {
+        const c = n.get(v) || 0, g = k === "dom" ? D.topics.findIndex(x => x.id === v) : -1;
+        const tip = k === "dom" && state.hidden.has(v) ? "Hidden in Settings: show it there to see it on the map" : t;
+        return `<button type="button" class="fl${c ? "" : " zero"}" data-sf="${k}" data-v="${esc(v)}" data-key="${k}:${esc(v)}" aria-pressed="${SL[k].has(v)}"${tip ? ` title="${esc(tip)}"` : ""}>`
+          + (g >= 0 ? `<span class="fl-dot" style="--c:${topicColor(g)}"></span>` : "")
+          + `<span class="fl-l">${esc(l)}</span><span class="fl-n">${c.toLocaleString()}</span><i style="width:${c ? Math.max(2, Math.round(100 * c / max)) : 0}%"></i></button>`;
+      }).join("")}</div></section>`;
+    }
+    function linksHTML() {
+      const pool = poolFor("conn"), cnt = {};
+      for (const l of D.links) {
+        if (!(l.r in D.relations)) continue;
+        if (pool.has(nid(l.source)) && pool.has(nid(l.target))) cnt[l.r] = (cnt[l.r] || 0) + 1;
+      }
+      const max = Math.max(1, ...Object.values(cnt));
+      return `<section class="sp-sec"><p class="sp-t">Kinds of link</p><p class="sp-note">A link is drawn only when two model families agree on it, or a person reviewed it.</p><div class="flist" role="group" aria-label="Kinds of link">`
+        + Object.entries(D.relations).map(([r, x]) => { const c = cnt[r] || 0; return `<button type="button" class="fl${c ? "" : " zero"}" data-rel="${r}" data-key="rel:${r}" aria-pressed="${state.rel.has(r)}" title="${esc(x.meaning)}">`
+          + `<span class="rk ${x.dash || ""}" style="--r:var(--r-${x.fam})"></span><span class="fl-l">${esc(x.label)}</span><span class="fl-n">${c}</span><i style="width:${c ? Math.max(2, Math.round(100 * c / max)) : 0}%"></i></button>`; }).join("")
+        + `</div></section><section class="sp-sec"><p class="sp-t">Discoveries</p><div class="flist" role="group" aria-label="Discoveries and threads">`
+        + `<button type="button" class="fl" data-conn data-key="conn" aria-pressed="${SL.conn}" title="Leave out discoveries with no shown link to another one in view"><span class="fl-l">Only those with these links</span><span class="fl-n">${linkedWithin(pool).size}</span></button>`
+        + `<button type="button" class="fl" data-kin data-key="kin" aria-pressed="${!!state.layers.k}" title="Faint threads between discoveries close in meaning, where no link is written"><span class="rk dot" style="--r:var(--ink-3)"></span><span class="fl-l">Kinship threads</span></button></div></section>`;
+    }
+    function layersHTML() {
+      const L = [["c", "◇", "Bridge concepts", "Concepts that join discoveries"], ["q", "⬡", "Questions", "Wren's questions, joined to their evidence"],
+        ...((D.hubs || []).length ? [["h", "▲", "Emerging hubs", "On the time spiral: ideas, circles and people that keep gathering discoveries"]] : []),
+        ...(themes.length ? [["t", "◯", "Themes", "Groups of discoveries that read alike, on the constellation"]] : [])];
+      return `<div class="flist" role="group" aria-label="Layers">${L.map(([k, g, l, t]) => `<button type="button" class="fl" data-layer="${k}" data-key="layer:${k}" aria-pressed="${!!state.layers[k]}" title="${esc(t)}"><span class="fl-g${k === "q" ? " q" : ""}" aria-hidden="true">${g}</span><span class="fl-l">${l}</span></button>`).join("")}</div>`;
+    }
+    function popHTML(id) {
+      const S = POPS[id], facet = S.keys.length > 0;
+      let h = `<div class="sp-h"><b>${S.name}</b>${S.note ? `<span>${S.note} Tick values to keep only those; with none ticked, all are shown.</span>` : ""}</div>`;
+      h += facet ? S.keys.map(k => facetHTML(k, S.keys.length > 1)).join("") : id === "links" ? linksHTML() : layersHTML();
+      const any = S.keys.some(k => SL[k].size) || (id === "links" && (SL.conn || relOff().length));
+      return h + `<div class="sp-foot"><span>${shownLine()}</span>${any ? `<button type="button" class="linkish" data-sclear="${id}" data-key="clear">Reset</button>` : ""}</div>`;
+    }
+    function barHTML() {
+      const chip = (k, v, label) => `<button type="button" class="fchip on" data-unset="${k}"${v != null ? ` data-v="${esc(v)}"` : ""} aria-label="Remove filter: ${esc(label)}">${esc(label)} <span aria-hidden="true">×</span></button>`;
+      const cs = [];
+      for (const k of FK) for (const v of SL[k]) cs.push(chip(k, v, optLabel(k, v)));
+      if (SL.fol) cs.push(chip("fol", null, "People you follow"));
+      if (SL.conn) cs.push(chip("conn", null, "Linked only"));
+      for (const r of relOff()) cs.push(chip("rel", r, `No “${relLabel(r)}” links`));
+      const n = nPass();
+      return `<span class="sb-n"><b>${n.toLocaleString()}</b> of ${inView().toLocaleString()} discoveries</span>${cs.join("")}`
+        + (n ? "" : `<span class="sb-none">Nothing matches: remove a filter.</span>`)
+        + `<span class="sb-end"><button type="button" class="sb-fade" data-fade aria-pressed="${!!state.fade}" title="Draw what the filters leave out faintly, for context">Show the rest faintly</button>`
+        + `<button type="button" class="linkish" data-sclear="*">Clear all</button></span>`;
+    }
+    // Where focus was, so a re-render can put it back (or on the nearest control, when its button went away).
+    function focusMark() {
+      const a = document.activeElement;
+      if (!a?.closest) return null;
+      if (a.closest("#filters")) return { row: a.dataset.pop || ("fol" in a.dataset ? "fol" : null) };
+      if (a.closest("#sliceBar")) return { bar: [...$("#sliceBar").querySelectorAll("button")].indexOf(a) };
+      return null;
+    }
+    function focusBack(m) {
+      if (!m) return;
+      if (m.row) return (m.row === "fol" ? $("#filters [data-fol]") : $(`#filters [data-pop="${m.row}"]`))?.focus();
+      const bs = [...$("#sliceBar").querySelectorAll("button")];
+      (bs.length && !$("#sliceBar").hidden ? bs[Math.min(m.bar, bs.length - 1)] : $("#filters button"))?.focus();
+    }
+    function renderSlicers() {
+      const row = $("#filters"), bar = $("#sliceBar"); if (!row || !bar) return;
+      const m = focusMark();
+      row.innerHTML = rowHTML();
+      const on = sliced() || relOff().length > 0;
+      bar.hidden = !on; bar.innerHTML = on ? barHTML() : "";
+      bar.closest(".dock")?.classList.toggle("sliced", on);
+      syncPop();
+      focusBack(m);
+    }
+    function syncPop() {
+      if (!openPop) return;
+      const pop = $("#slicePop"), ak = document.activeElement?.closest?.("#slicePop [data-key]")?.dataset.key, top = pop.scrollTop;
+      pop.innerHTML = popHTML(openPop); pop.scrollTop = top;
+      if (ak) (pop.querySelector(`[data-key="${CSS.escape(ak)}"]`) || pop.querySelector("button"))?.focus({ preventScroll: true });
+      placePop();
+    }
+    function placePop() {
+      const pop = $("#slicePop"), btn = $(`#filters [data-pop="${openPop}"]`), dock = $(".dock"); if (!btn || !dock) return;
+      const r = btn.getBoundingClientRect(), d = dock.getBoundingClientRect();
+      pop.style.maxHeight = Math.max(180, d.top - 76) + "px";
+      pop.style.bottom = Math.round(innerHeight - d.top + 8) + "px";
+      pop.style.left = Math.round(Math.max(8, Math.min(r.left, innerWidth - pop.offsetWidth - 8))) + "px";
+    }
+    function showPop(id) {
+      openPop = id;
+      const pop = $("#slicePop");
+      pop.setAttribute("aria-label", POPS[id].name); pop.hidden = false;
+      renderSlicers();
+      pop.querySelector("button")?.focus({ preventScroll: true });
+    }
+    function closePop(back) {
+      const id = openPop; if (!id) return;
+      openPop = null;
+      const pop = $("#slicePop"); pop.hidden = true; pop.innerHTML = "";
+      document.querySelectorAll("#filters [data-pop]").forEach(b => b.setAttribute("aria-expanded", "false"));
+      if (back) $(`#filters [data-pop="${id}"]`)?.focus();
+    }
+    // Tab out of the menu's ends goes back to the row it opened from, so the menu reads as part of it.
+    $("#slicePop")?.addEventListener("keydown", e => {
+      if (e.key !== "Tab" || !openPop) return;
+      const bs = [...$("#slicePop").querySelectorAll("button")], btn = $(`#filters [data-pop="${openPop}"]`);
+      if (!e.shiftKey && document.activeElement === bs.at(-1)) { e.preventDefault(); const nx = btn?.nextElementSibling; closePop(); (nx ? nx : $("#sliceBar button") || $("#play"))?.focus(); }
+      else if (e.shiftKey && document.activeElement === bs[0]) { e.preventDefault(); closePop(true); }
+    });
+    // Panels beside the dock sit above it, however tall the filters make it.
+    if (window.ResizeObserver && $(".dock")) new ResizeObserver(() => $("#hud")?.style.setProperty("--dockH", $(".dock").offsetHeight + "px")).observe($(".dock"));
 
     // Colour encodings. Ramps use the sequential scale from its third step up, so the faintest marks still read
     // against the map; "most" is always the most prominent step in either theme.
@@ -118,7 +335,6 @@
 
     renderToday(D);
     renderLegend(D, state.color, lensCtx);
-    renderFilters(D, state);
     if (!items.length) return message("The mind is still forming. The engine publishes its first discoveries within a few hours.");
     if (!webgl()) return message("Your browser can't draw the 3D map.");
     if (!(await libReady())) return message("The 3D map could not load.");
@@ -154,6 +370,7 @@
     const labelColor = role => role === "ink" ? T.ink : role === "concept" ? T.accent : T.goldMark;
     const showLabel = n => {
       const mode = P().labels;
+      if (!passes(n) && n !== state.sel) return false;
       if (n.k === "t" || n.k === "p") return mode !== "none" && (!state.sel || state.hl.has(n.id));
       if (state.sel) return state.hl.has(n.id) && mode !== "none";
       if (mode === "none") return false;
@@ -204,6 +421,7 @@
         grp.add(n.__glow, core);
         makeLabel(n, clip(n.t, 48), T.goldMark, 3.2, s + 4);
       }
+      if (state.sel || PASS) { dimNode(n); if (n.__label) n.__label.visible = showLabel(n); }
       return grp;
     }
 
@@ -213,11 +431,16 @@
     const nodeVisible = n => {
       if (n.k === "t" || n.k === "p") return ARG(state);
       if (ARG(state) && (n.k === "c" || n.k === "q")) return false;
-      return n.rank < state.upto && (n.k !== "c" || state.layers.c) && (n.k !== "q" || state.layers.q) && !(n.k === "i" && (state.hidden.has(n.tp) || (state.solo != null && n.g !== state.solo)));
+      return n.rank < state.upto && (n.k !== "c" || state.layers.c) && (n.k !== "q" || state.layers.q) && !(n.k === "i" && state.hidden.has(n.tp))
+        && (state.fade || passes(n) || n === state.sel);
     };
+    // Drawn and passing the slicers: what lists, counts, territories and stepping use. With "keep the rest faint"
+    // the others are still drawn, faintly, for context.
+    const live = n => nodeVisible(n) && (passes(n) || n === state.sel);
     const linkVisible = l => {
       const s = byId.get(nid(l.source)), t = byId.get(nid(l.target));
       if (!s || !t || !nodeVisible(s) || !nodeVisible(t)) return false;
+      if (PASS && !(live(s) && live(t))) return false;
       if (l.r === "arg" || l.r === "pillar") return ARG(state);
       if (ARG(state) && (!(l.r in D.relations) || !argIds.has(nid(l.source)) || !argIds.has(nid(l.target)))) return false;   // only its own links, and written relations among its evidence
       if (l.r === "kin") return state.layers.k;
@@ -292,7 +515,7 @@
     });
     const nebColor = i => (state.color === "theme" ? themeColor(i) : T.ink3);
     const placeNebulae = () => neb.forEach((b, i) => {
-      const vis = b.members.filter(n => nodeVisible(n) && n.x !== undefined);
+      const vis = b.members.filter(n => live(n) && n.x !== undefined);
       const show = state.layers.t && state.form === "constellation" && vis.length >= 2 && (!state.sel || state.sel.theme === i);
       b.m.visible = b.lab.visible = show;
       if (!vis.length) return;
@@ -307,7 +530,7 @@
     });
     const placeTerritories = () => {
       const acc = D.topics.map(() => [0, 0, 0, 0, -1e9]);
-      for (const n of items) { if (!nodeVisible(n) || n.x === undefined) continue; const a = acc[n.g]; if (!a) continue; a[0] += n.x; a[1] += n.y; a[2] += n.z; a[3]++; a[4] = Math.max(a[4], n.y); }
+      for (const n of items) { if (!live(n) || n.x === undefined) continue; const a = acc[n.g]; if (!a) continue; a[0] += n.x; a[1] += n.y; a[2] += n.z; a[3]++; a[4] = Math.max(a[4], n.y); }
       acc.forEach((a, i) => {
         const s = tLabels[i], fixed = formLabel(i);
         s.visible = a[3] > 0 && !state.sel && P().labels !== "none" && (state.arrange !== "theme" || state.form !== "constellation") && state.form !== "field" && state.form !== "earth";
@@ -641,7 +864,7 @@
     // On Earth, questions and bridge concepts start hidden: each has lines to discoveries all over the globe, which bury
     // the geography. They come back on leaving, and the key turns them on meanwhile.
     let earthLayers = null;
-    const setLayer = (k, on) => { state.layers[k] = on; $(`#filters [data-layer="${k}"]`)?.setAttribute("aria-pressed", String(on)); };
+    const setLayer = (k, on) => { state.layers[k] = on; syncPop(); };
     function setForm(f, first = false) {
       const was = state.form;
       state.form = f; saveLens();
@@ -912,7 +1135,7 @@
         const o = i * 6, w = geoExact(n) ? 0 : 1;
         A[1 - w].array.fill(0, o, o + 6);
         const v = A[w].array;
-        if (!n.geo || n.x === undefined || !nodeVisible(n)) { v.fill(0, o, o + 6); return; }
+        if (!n.geo || n.x === undefined || !live(n)) { v.fill(0, o, o + 6); return; }
         const L = Math.hypot(n.x, n.y, n.z) || 1, k = LP.R * 1.002 / L;
         v[o] = n.x * k; v[o + 1] = n.y * k; v[o + 2] = n.z * k; v[o + 3] = n.x; v[o + 4] = n.y; v[o + 5] = n.z;
       });
@@ -998,7 +1221,7 @@
       hubG.visible = !!on; if (!on) return;
       const used = [], labs = []; HUBLAB.length = 0;
       HUBS.forEach((h, i) => {
-        const vis = h.its.filter(n => n.rank < state.upto && HUBP.get(n.id));
+        const vis = h.its.filter(n => n.rank < state.upto && HUBP.get(n.id) && passes(n));
         h.geo = null;
         if (!vis.length) return;
         const a = circMean(vis.map(n => { const p = HUBP.get(n.id); return Math.atan2(p.z, p.x); }));
@@ -1044,7 +1267,7 @@
     function focusHub(i) {
       const h = HUBS[i]; if (!h) return;
       if (state.form !== "spiral") setForm("spiral");
-      if (!state.layers.h) { state.layers.h = true; $('#filters [data-layer="h"]')?.setAttribute("aria-pressed", "true"); saveLens(); }
+      if (!state.layers.h) { state.layers.h = true; saveLens(); syncPop(); }
       const ids = new Set(h.its.map(n => n.id));
       state.sel = { hub: i, id: h.id }; state.hl = new Set(ids); state.hlLinks = new Set();
       state.seq = { ids: newest(h.its).map(m => m.id), label: clip(h.t, 40), back: h.id };
@@ -1057,7 +1280,7 @@
         const L = Math.hypot(h.geo.x, h.geo.z) || 1;
         G.cameraPosition({ x: c.x + h.geo.x / L * d, y: c.y + d * 0.25, z: c.z + h.geo.z / L * d }, c, 1400);
       }
-      history.replaceState(null, "", "?focus=" + encodeURIComponent(h.id));
+      setQS((h.id));
     }
     function inspectHub(i) {
       const h = HUBS[i], box = $("#inspector");
@@ -1133,12 +1356,19 @@
     if (state.form !== "constellation" && want) setTimeout(applyWant, 400);
 
     // ── focus + inspector ────────────────────────────────────
+    // Lit, dimmed by a focus, or faint because the slicers leave it out. A node drawn afresh (when the timeline or
+    // a filter brings it back) gets the same treatment as it is made.
+    function dimNode(n) {
+      if (!n.__core) return;
+      const ok = passes(n) || n === state.sel;
+      const on = ok && (!state.sel || state.hl.has(n.id)) && !(state.form === "argument" && n.k === "i" && !argIds.has(n.id) && !state.hl.has(n.id));
+      n.__core.material.opacity = on ? (n.k === "c" ? 0.8 : 1) : !ok && !state.sel ? 0.13 : state.form === "argument" && !state.sel ? 0.16 : 0.06;
+      if (n.__glow) n.__glow.material.opacity = on ? (n.k === "q" ? 0.2 : n.k === "t" ? 0.3 : 0.22) : 0.02;
+    }
     function applyHighlight() {
       for (const n of D.nodes) {
         if (!n.__core) continue;
-        const on = (!state.sel || state.hl.has(n.id)) && !(state.form === "argument" && n.k === "i" && !argIds.has(n.id) && !state.hl.has(n.id));
-        n.__core.material.opacity = on ? (n.k === "c" ? 0.8 : 1) : state.form === "argument" && !state.sel ? 0.16 : 0.06;
-        if (n.__glow) n.__glow.material.opacity = on ? (n.k === "q" ? 0.2 : n.k === "t" ? 0.3 : 0.22) : 0.02;
+        dimNode(n);
         const vis = showLabel(n);
         if (vis && !n.__label && n.k === "i") makeLabel(n, clip(n.t, 42), T.ink, 3.2, n.__r + 4);
         if (n.__label) n.__label.visible = vis;
@@ -1153,7 +1383,7 @@
       // What the arrows step through: the list this discovery was reached from, else the whole stream, newest first.
       if (n.k === "i" && !(state.seq && state.seq.ids.includes(n.id))) state.seq = streamSeq();
       else if (n.k !== "i") {
-        const its = (adj.get(n.id) || []).map(a => byId.get(a.id)).filter(m => m && m.k === "i" && nodeVisible(m)).sort((a, b) => b.rank - a.rank);
+        const its = (adj.get(n.id) || []).map(a => byId.get(a.id)).filter(m => m && m.k === "i" && live(m)).sort((a, b) => b.rank - a.rank);
         state.seq = its.length ? { ids: its.map(m => m.id), label: clip(n.t, 40), back: n.id } : null;
       }
       state.sel = n; state.hl = new Set([n.id]); state.hlLinks = new Set();
@@ -1187,7 +1417,7 @@
         const cam = G.camera().position, dx = cam.x - c.x, dy = cam.y - c.y, dz = cam.z - c.z, L = Math.hypot(dx, dy, dz) || 1, d = rad * 2.9 + 60;
         G.cameraPosition({ x: c.x + dx / L * d, y: c.y + dy / L * d, z: c.z + dz / L * d }, c, 1400);
       }
-      history.replaceState(null, "", "?focus=" + encodeURIComponent(n.id));
+      setQS((n.id));
     }
 
     function focusTheme(i, fly = true) {
@@ -1204,7 +1434,7 @@
         const c = b.c, r = Math.hypot(c.x, c.y, c.z) || 1, k = 1 + (b.r * 2.6 + 80) / r;
         G.cameraPosition({ x: c.x * k, y: c.y * k + 20, z: c.z * k }, c, 1400);
       }
-      history.replaceState(null, "", "?focus=" + encodeURIComponent("theme:" + th.id));
+      setQS(("theme:" + th.id));
     }
 
     function inspectTheme(i) {
@@ -1235,7 +1465,7 @@
       $("#inspector").hidden = true;
       if (back?.isConnected) back.focus({ preventScroll: true });
       from = null;
-      history.replaceState(null, "", location.pathname);
+      setQS();
     }
 
     const nodeBtn = (id, extra = "") => {
@@ -1295,13 +1525,13 @@
     // ── sets: a domain, a day, a link, a strength of evidence, the whole stream ──────────
     // Each opens a card, lights its discoveries on the map and frames them, and becomes the list the arrows and
     // Sample step through, so any part of the map is a way into the stream of research arriving.
-    const newest = ns => ns.filter(m => m.k === "i" && nodeVisible(m)).sort((a, b) => b.rank - a.rank);
+    const newest = ns => ns.filter(m => m.k === "i" && live(m)).sort((a, b) => b.rank - a.rank);
     const streamSeq = () => ({ ids: newest(items).map(m => m.id), label: "all discoveries, newest first", back: "set:stream" });
     const linksAmong = ids => { const out = new Set(); for (const l of G.graphData().links) if (ids.has(nid(l.source)) && ids.has(nid(l.target))) out.add(l); return out; };
     G.graphData().links.forEach((l, i) => (l.__i = i));
     function showCard(html) { const box = $("#inspector"); box.innerHTML = `<button class="x" aria-label="Close">×</button>` + html; box.hidden = false; box.scrollTop = 0; }
     function frameIds(ids, ms = 1400) {
-      const pts = [...ids].map(id => byId.get(id)).filter(m => m && m.x !== undefined && nodeVisible(m));
+      const pts = [...ids].map(id => byId.get(id)).filter(m => m && m.x !== undefined && live(m));
       if (!pts.length) return;
       const c = { x: 0, y: 0, z: 0 };
       for (const m of pts) { c.x += m.x / pts.length; c.y += m.y / pts.length; c.z += m.z / pts.length; }
@@ -1320,7 +1550,7 @@
       state.seq = its.length ? { ids: its.map(m => m.id), label: opts.label || key, back: key } : null;
       showCard(card(its));
       if (opts.fly !== false) frameIds(state.hl);
-      history.replaceState(null, "", "?focus=" + encodeURIComponent(key));
+      setQS((key));
     }
     const listOf = (its, n = 12) => its.slice(0, n).map(m => nodeBtn(m.id)).join("") + (its.length > n ? `<p class="muted small">and ${its.length - n} more: step through them with › or Sample.</p>` : "");
     const stepBtns = its => its.length ? `<div class="setacts"><button class="btn sm" data-step="first">Step through ›</button><button class="btn ghost sm" data-sample>⤨ Sample one</button></div>` : `<p class="muted">Nothing here is visible at this point of the timeline or with these filters.</p>`;
@@ -1335,7 +1565,7 @@
       selectSet("topic:" + t.id, all, its => {
         const fresh = its.filter(m => (m.d || "").slice(0, 10) === dayKey).length;
         const out = new Set(); for (const m of all) for (const a of adj.get(m.id) || []) { const o = byId.get(a.id); if (o && o.k === "i" && o.g !== g && a.l.r in D.relations) out.add(a.l); }
-        const solo = state.solo === g;
+        const solo = SL.dom.size === 1 && SL.dom.has(t.id);
         return `<div class="kicker" style="color:${topicColor(g)}">Domain</div><h2>${esc(t.name)}</h2>
           <div class="meta mono"><span>${all.length} discoveries</span><span>${fresh} on the latest day</span><span>${out.size} link${out.size === 1 ? "" : "s"} to other domains</span></div>
           ${t.description ? `<p class="muted">${esc(clip(t.description, 220))}</p>` : ""}
@@ -1415,8 +1645,8 @@
       }
       if (kind === "concepts" || kind === "questions") {
         const k = kind === "concepts" ? "c" : "q";
-        if (!state.layers[k]) { state.layers[k] = true; $(`#filters [data-layer="${k}"]`)?.setAttribute("aria-pressed", "true"); refresh(); }
-        const ns = D.nodes.filter(n => n.k === k && nodeVisible(n) && (k === "c" || n.st === "open")).sort((a, b) => (b.n || b.ev || 0) - (a.n || a.ev || 0));
+        if (!state.layers[k]) { state.layers[k] = true; syncPop(); refresh(); }
+        const ns = D.nodes.filter(n => n.k === k && live(n) && (k === "c" || n.st === "open")).sort((a, b) => (b.n || b.ev || 0) - (a.n || a.ev || 0));
         const its0 = [...new Set(ns.flatMap(n => (adj.get(n.id) || []).map(a => byId.get(a.id)).filter(m => m && m.k === "i")))];
         state.sel = { set: "set:" + kind, id: "set:" + kind }; state.hl = new Set(ns.map(n => n.id)); state.hlLinks = new Set();
         applyHighlight(); pauseOrbit();
@@ -1425,7 +1655,7 @@
         showCard(`<div class="kicker ${k === "q" ? "gold" : ""}">${kind === "concepts" ? "Shared concepts" : "Open questions"}</div><h2>${ns.length} ${kind === "concepts" ? "concepts joining discoveries" : "questions still open"}</h2>
           ${ns.slice(0, 16).map(n => nodeBtn(n.id, `<em class="mono sim">${k === "c" ? n.n : n.ev}</em>`)).join("")}${stepBtns(its)}`);
         frameIds(state.hl);
-        history.replaceState(null, "", "?focus=" + encodeURIComponent("set:" + kind));
+        setQS(("set:" + kind));
       }
     }
 
@@ -1552,14 +1782,14 @@
       const fg = e.target.closest("[data-form-go]");   // from a discovery's card: the same discovery, in another form
       if (fg) { e.preventDefault(); const n = state.sel && state.sel.k === "i" ? state.sel : null; setForm(fg.dataset.formGo); if (n) setTimeout(() => focus(n), 1750); return; }
       const so = e.target.closest("[data-solo]");
-      if (so) { e.preventDefault(); const g = +so.dataset.solo; state.solo = state.solo === g ? null : g; refresh(); placeNow(); drawRibbon(); renderSolo(); focusTopic(g); return; }
+      if (so) { e.preventDefault(); const g = +so.dataset.solo, id = D.topics[g]?.id; SL.dom = SL.dom.size === 1 && SL.dom.has(id) ? new Set() : new Set([id]); afterSlice(); return; }
       const up = e.target.closest("[data-upto]");
       if (up) { e.preventDefault(); time.value = +up.dataset.upto; scrub(); follow(+up.dataset.upto, 900); return; }
       const ly = e.target.closest("[data-lyr]");
       if (ly) {
         e.preventDefault();
         const k = ly.dataset.lyr, chk = k === "k" ? $("#kinOn") : null;
-        if (chk) { chk.checked = !chk.checked; chk.dispatchEvent(new Event("change")); } else $(`#filters [data-layer="${k}"]`)?.click();
+        if (chk) { chk.checked = !chk.checked; chk.dispatchEvent(new Event("change")); } else toggleLayer(k);
         renderLegend(D, state.color, lensCtx); $(`#legend [data-lyr="${k}"]`)?.focus(); return;
       }
       const b = e.target.closest("[data-id]"); if (!b) return;
@@ -1567,7 +1797,7 @@
       const ti = id.startsWith("theme:") ? themes.findIndex(t => "theme:" + t.id === id) : -1;
       const hi = id.startsWith("hub:") ? HUBS.findIndex(h => h.id === id) : -1;
       if (hi >= 0) { e.preventDefault(); focusHub(hi); return; }
-      if (ti >= 0) { e.preventDefault(); if (!state.layers.t) { state.layers.t = true; $('#filters [data-layer="t"]')?.setAttribute("aria-pressed", "true"); } focusTheme(ti); return; }
+      if (ti >= 0) { e.preventDefault(); if (!state.layers.t) { state.layers.t = true; syncPop(); } focusTheme(ti); return; }
       if (openKey(id)) { e.preventDefault(); $("#findResults").innerHTML = ""; return; }
       if (byId.get(id)) { e.preventDefault(); focus(byId.get(id)); $("#findResults").innerHTML = ""; }
     });
@@ -1582,12 +1812,6 @@
       if (k === "au") return focusPerson(v);
       if (k === "rise") return focusRise(v);
       return false;
-    }
-    // "Only this domain" is a passing filter, shown in the filter row until it is cleared.
-    function renderSolo() {
-      $("#filters .solo")?.remove();
-      if (state.solo == null) return;
-      $("#filters").insertAdjacentHTML("afterbegin", `<button class="layer solo" data-solo="${state.solo}" aria-pressed="true" title="Showing one domain only: choose to show them all">only ${esc(D.topics[state.solo]?.name || "")} ×</button>`);
     }
     addEventListener("keydown", e => {
       if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -1621,15 +1845,51 @@
 
     // ── filters + timeline ───────────────────────────────────
     const refresh = () => { G.nodeVisibility(G.nodeVisibility()); rebuildLinks(); placeTerritories(); };
-    $("#filters").addEventListener("click", e => {
+    function toggleLayer(k, on = !state.layers[k]) {
+      state.layers[k] = on; saveLens(); refresh(); if (k === "h") drawHubs();
+      renderLegend(D, state.color, lensCtx); syncPop();
+    }
+    // An open card follows the filters: a set, hub or theme opens again on what is left (its counts, its list and
+    // what the arrows step through); a chosen discovery keeps its place, stepping through what passes.
+    function refreshSel() {
+      const k = lastFocus;
+      if (!state.sel) return;
+      if (state.sel.k) {
+        if (state.seq) state.seq = state.seq.back === "set:stream" ? streamSeq() : { ...state.seq, ids: state.seq.ids.filter(id => { const m = byId.get(id); return m && live(m); }) };
+        return;
+      }
+      if (!k) return;
+      const hi = k.startsWith("hub:") ? HUBS.findIndex(h => h.id === k) : -1, ti = k.startsWith("theme:") ? themes.findIndex(t => "theme:" + t.id === k) : -1;
+      if (hi >= 0) focusHub(hi); else if (ti >= 0) focusTheme(ti); else openKey(k);
+    }
+    afterSlice = () => {
+      recompute();
+      G.nodeVisibility(G.nodeVisibility()); applyHighlight(); placeNow(); drawRibbon();
+      refreshSel(); renderSlicers(); setQS(lastFocus);
+    };
+    const onSlice = e => {
       const b = e.target.closest("button"); if (!b) return;
-      const on = b.getAttribute("aria-pressed") !== "true";
-      b.setAttribute("aria-pressed", on);
-      if (b.dataset.rel) on ? state.rel.add(b.dataset.rel) : state.rel.delete(b.dataset.rel);
-      if (b.dataset.layer) { state.layers[b.dataset.layer] = on; saveLens(); }
-      refresh();
-      if (b.dataset.layer === "h") drawHubs();
-    });
+      const d = b.dataset;
+      if (d.pop) { e.stopPropagation(); return openPop === d.pop ? closePop() : showPop(d.pop); }
+      if (d.sf) { const set = SL[d.sf]; set.has(d.v) ? set.delete(d.v) : set.add(d.v); return afterSlice(); }
+      if (d.unset) { if (d.unset === "rel") state.rel.add(d.v); else if (SL[d.unset] instanceof Set) SL[d.unset].delete(d.v); else SL[d.unset] = false; return afterSlice(); }
+      if (d.sclear) { clearSlices(d.sclear); return afterSlice(); }
+      if ("fol" in d) { SL.fol = !SL.fol; return afterSlice(); }
+      if ("conn" in d) { SL.conn = !SL.conn; return afterSlice(); }
+      if (d.rel) { state.rel.has(d.rel) ? state.rel.delete(d.rel) : state.rel.add(d.rel); return afterSlice(); }
+      if (d.layer) return toggleLayer(d.layer);
+      if ("kin" in d) { const c = $("#kinOn"); if (c) { c.checked = !c.checked; c.dispatchEvent(new Event("change")); } return syncPop(); }
+      if ("fade" in d) { state.fade = !state.fade; saveLens(); return afterSlice(); }
+    };
+    for (const id of ["#filters", "#slicePop", "#sliceBar"]) $(id)?.addEventListener("click", onSlice);
+    document.addEventListener("pointerdown", e => { if (openPop && !e.target.closest("#slicePop, [data-pop]")) closePop(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && openPop) { e.stopPropagation(); closePop(true); } }, true);
+    addEventListener("resize", () => openPop && placePop());
+    if (FOLK.length) fetch("/people/index.json").then(r => r.ok ? r.json() : {}).then(ix => {
+      FOL = new Set(FOLK.flatMap(k => (ix[k]?.i || []).map(x => x[0])));
+      if (SL.fol) afterSlice(); else renderSlicers();
+    }).catch(() => {});
+    renderSlicers();
     // Lens controls.
     const colorBy = $("#colorBy"), arrangeBy = $("#arrangeBy");
     const recolor = () => {
@@ -1646,7 +1906,7 @@
       arrangeBy.value = state.arrange; arrangeBy.disabled = !themes.length;
       arrangeBy.addEventListener("change", () => {
         state.arrange = arrangeBy.value; clearFocus();
-        state.layers.t = state.arrange === "theme"; $('#filters [data-layer="t"]')?.setAttribute("aria-pressed", String(state.layers.t)); saveLens();
+        state.layers.t = state.arrange === "theme"; syncPop(); saveLens();
         placeTerritories(); if (state.form !== "constellation") return setForm("constellation"); refit = true; G.d3ReheatSimulation();
       });
     }
@@ -1669,7 +1929,7 @@
       const c = rib.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
       const pad = 8, BH = H - 16, span = W - 2 * pad, w = span / Math.max(1, items.length), k = +time.value, hidden = state.hidden;
       items.forEach((n, i) => {
-        c.globalAlpha = i < k ? (hidden.has(D.topics[n.g]?.id) || (state.solo != null && n.g !== state.solo) ? 0.25 : 0.95) : 0.18;
+        c.globalAlpha = i < k ? (hidden.has(D.topics[n.g]?.id) || (PASS && !PASS.has(n.id)) ? 0.25 : 0.95) : 0.18;
         c.fillStyle = topicColor(n.g); c.fillRect(pad + i * w, 2, Math.max(1, w - (w > 3 ? 0.6 : 0)), BH);
       });
       c.globalAlpha = 1;
@@ -1685,7 +1945,7 @@
         c.fillStyle = x.from <= k - 1 ? T.ink2 : T.ink3; c.fillText(t, px + 3, H - 1); last = px;
       }
     }
-    const scrub = () => { state.upto = +time.value; showTime(); refresh(); placeNow(); drawRibbon(); };
+    const scrub = () => { state.upto = +time.value; showTime(); recompute(); refresh(); placeNow(); drawRibbon(); if (PASS || openPop) renderSlicers(); };
     showTime(); requestAnimationFrame(drawRibbon);
     addEventListener("resize", drawRibbon);
     time.addEventListener("input", scrub);
@@ -1713,7 +1973,7 @@
     const seenKey = "ce:mapSeen", seen = (() => { try { return localStorage.getItem(seenKey); } catch { return null; } })();
     try { localStorage.setItem(seenKey, items.at(-1).d); } catch {}
     const k0 = seen == null || params.has("intro") ? 1 : items.findIndex(n => n.d > seen) + 1;
-    const introOk = params.has("intro") || (!navigator.webdriver && !reduce && !params.has("focus") && !params.has("form") && state.form === "spiral");
+    const introOk = params.has("intro") || (!navigator.webdriver && !reduce && !params.has("focus") && !params.has("form") && !slicedAtStart && state.form === "spiral");
     let introOn = false;
     function intro(from) {
       const n = items.length, dur = Math.min(4200, 1000 + (n - from) * 22);
@@ -1875,13 +2135,5 @@
     const mark = (k, glyph, label) => X.live && X.layers ? `<button class="lg" data-lyr="${k}" aria-pressed="${!!X.layers[k]}" title="Show or hide ${label}s">${glyph}${label}</button>` : `<span>${glyph}${label}</span>`;
     $("#legend").innerHTML = h + mark("c", `<i class="glyph">◇</i>`, "bridge concept") + mark("q", `<i class="glyph q">⬡</i>`, "question") + mark("k", `<i class="kinline"></i>`, "kinship")
       + (X.form === "spiral" && (D.hubs || []).length ? mark("h", `<i class="glyph">▲</i>`, "emerging hub") : "");
-  }
-
-  function renderFilters(D, st = {}) {
-    $("#filters").innerHTML = Object.entries(D.relations).map(([k, r]) =>
-      `<button data-rel="${k}" aria-pressed="true" title="${esc(r.meaning)}" style="--r:var(--r-${r.fam})"><i${r.dash ? ` class="${r.dash}"` : ""}></i>${esc(r.label)}</button>`).join("")
-      + `<button data-layer="c" aria-pressed="true" class="layer">◇ bridges</button><button data-layer="q" aria-pressed="true" class="layer gold">⬡ questions</button>`
-      + ((D.hubs || []).length ? `<button data-layer="h" aria-pressed="${st.layers ? !!st.layers.h : true}" class="layer" title="Emerging hubs on the time spiral: ideas, circles and people that keep gathering discoveries">▲ hubs</button>` : "")
-      + ((D.themes || []).length ? `<button data-layer="t" aria-pressed="${st.layers ? !!st.layers.t : false}" class="layer" title="Show themes: groups of discoveries that read alike">◯ themes</button>` : "");
   }
 })();

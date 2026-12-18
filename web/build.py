@@ -883,7 +883,7 @@ class Site:
                           "cl": next((i for i, c in enumerate(self.clusters) if c["id"] == cl), -1),
                           "v": self.values.get(it["id"]), "nov": it.get("novelty"),
                           "tp": it["topic"], "d": it["date"], "deg": deg, "s": clip(it["summary"], 320), "w": clip(it.get("why_it_matters", ""), 220),
-                          "src": it["source"], "u": self.url(it), "ev": (it.get("evidence") or {}).get("strength"), "pp": [PP.P[k]["slug"] for k in PP.anchors(it["id"])[:3] if k in PP.P],
+                          "src": it["source"], "u": self.url(it), "ev": (it.get("evidence") or {}).get("strength"), **self.slice_fields(it), "pp": [PP.P[k]["slug"] for k in PP.anchors(it["id"])[:3] if k in PP.P],
                           "np": len(PP.by_item.get(it["id"]) or []), **({"hz": hz[it["id"]]} if it["id"] in hz else {}),
                           **({"a": self.atlas_pos[it["id"]]} if it["id"] in self.atlas_pos else {}),
                           **({"geo": g} if (g := self.world.node_geo(it["id"])) else {})})
@@ -951,6 +951,30 @@ class Site:
             "chasing": [q["id"] for q in self.questions if q["status"] == "open"][:6],
             "reflection": {"title": self.reflections[0]["title"], "u": f"/reflections/{self.reflections[0]['date']}/"} if self.reflections else None,
         }
+
+    EC_KEY = {"Established": "est", "Supported": "sup", "Preliminary": "pre", "Hypothesis": "hyp", "Opinion": "op",
+              "Software": "sw", "Dataset": "ds", "Retracted": "ret"}
+
+    @staticmethod
+    def via_code(it):
+        """How the engine came to read a discovery, in one letter for the map's "Found by" slicer: p following a person,
+        q chasing a question, r a citation-graph recommendation, f a watched feed, s a topic search."""
+        v = it.get("found_via") or {}
+        if v.get("person"):
+            return "p"
+        if v.get("question"):
+            return "q"
+        if (v.get("service") or "").startswith("Semantic Scholar rec"):
+            return "r"
+        if (v.get("query") or "").startswith("http"):
+            return "f"
+        return "s"
+
+    def slice_fields(self, it):
+        """The compact fields the map's slicers filter on: kind, publication record, standing and how it was found."""
+        a = self.auth(it)
+        ps = "" if not a else "x" if a.get("retracted") else {"published": "p"}.get(a.get("status") or "", "r")
+        return {"kd": it.get("kind") or "", "ps": ps, "ec": self.EC_KEY.get(self.ev_class(it)[0], ""), "fv": self.via_code(it)}
 
     @staticmethod
     def config_persona():
@@ -1721,9 +1745,11 @@ class Site:
   <section class="hpanel right glass" id="inspector" role="region" aria-label="Selected on the map" hidden></section>
   <div class="dock glass">
     <div class="search-wrap"><input id="find" type="search" placeholder="Find in the map…  ( / )" autocomplete="off"><div id="findResults" class="find-results"></div></div>
-    <div class="filters" id="filters"></div>
+    <div class="filters" id="filters" role="toolbar" aria-label="Filter the map"></div>
+    <div class="slicebar" id="sliceBar" hidden></div>
     <div class="timeline"><button id="play" title="Replay how the map grew, day by day">▶ Replay</button><button data-sample title="Jump to a random discovery (R)">⤨ Sample</button><div class="tlr"><canvas id="timeRib" aria-hidden="true"></canvas><input id="time" type="range" min="0" max="0" value="0" aria-label="Timeline: how far into the map's history to show"></div><span id="timeLabel"></span></div>
   </div>
+  <div class="slicepop glass" id="slicePop" role="group" hidden></div>
   <div class="maplegend glass">
     <div class="lens">
     <div class="forms" id="formBy" role="radiogroup" aria-label="Shape of the map">
@@ -3539,6 +3565,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <section id="analysis"><h2>Analysis methods</h2><ul class="plain">
 <li><b>Atlas.</b> A 2D layout of the embeddings: PCA initialisation, then k-nearest-neighbour attraction (k=8) with negative-sampling repulsion; warm-started each run so positions are stable; if a warm start drifts into a near-line that keeps fewer true neighbours than plain PCA, it is rebuilt from scratch. {self.atlas_quality()}</li>
 <li><b>Map forms.</b> The home map can take seven shapes built from the same data. Time spiral (the default) stacks discoveries by the order they arrived, each domain winding up its own strand. Constellation is a force layout. Torus puts each domain in a slice of a ring (time around the slice, theme around the tube). Sphere puts discoveries on a surface (domain as longitude, time as latitude) and each concept or question at the mean of the unit vectors of what it connects, so one joining distant domains sits deeper. Meaning uses the atlas (centred, scaled by its spread, and squeezed only at the edges so no outlier stretches it), with height for time. Argument arranges the evidence around the working thesis. Earth is a globe: each discovery stands over the place it studied, or else its authors' institution, at a height set by when it arrived (see <a href="#world">Places</a>). Except for Earth, these shapes are ways to read the data, not claims about the world. Faint <i>kinship</i> threads join each discovery to its two closest neighbours by embedding similarity (cosine ≥ 0.4) where no relation was written down.</li>
+<li><b>Map slicers.</b> The map filters on what each discovery's record already says: its source (where the engine found it; feeds and other sites count together), its kind, its standing (the same class its page shows, from its evidence grade and publication record), its publication status by OpenAlex (published, preprint, retracted, or no scholarly record, as for software and datasets), what led the engine to it (a question it was chasing, a domain's standing search, a person it follows, a citation recommendation, a watched feed), its domain, and, in your browser only, whether it is by someone you follow. Values within a slicer combine with “or”, slicers with “and”; each count is what that value would leave given the other slicers and the timeline. <i>Only those with these links</i> keeps discoveries with a shown link to another that passes. The filters change what is drawn, never the layout or the data.</li>
 <li><b>Working thesis.</b> One idea the engine keeps revising (the <a href="/thesis/">Thesis</a> page). After each reflection, and at least weekly, one model call reads the 50 discoveries closest in meaning to the thesis and its pillars (embedding similarity), everything it already cites, the pinned questions and the owner's messages, and rewrites the statement, its pillars, each piece of evidence's stance (supports, qualifies, challenges) and what would change its mind. Only discoveries it was shown may be cited; every version is kept. The map's <i>Argument</i> form draws it.</li>
 <li id="investigations"><b>Investigations.</b> A question with at least two pieces of evidence becomes an <a href="/investigations/">investigation</a>. The reading model states 2–4 rival hypotheses, what each predicts that the others do not, how each piece of evidence bears on each (for, against or neutral), and 1–3 experiments whose expected outcome differs between hypotheses (an “experiment” that predicts the same under every hypothesis is dropped). A model of another family is then shown the same hypotheses and evidence, without the first reading, and weighs them itself. A reading counts only where both families agree it is for or against; disagreements are shown as contested. Support for a hypothesis is the share of counted evidence bearing on it that supports it, with a 95% Wilson interval, and a hypothesis leads only when its interval lies wholly above every rival's (a rival with no counted evidence is not ruled out). Hypotheses keep their ids when an investigation is reframed with new evidence, so their support can be followed over time; dropped ones are kept as retired. Evidence items are counted, not weighted by quality, and are not independent experiments: the tally shows how a question is moving, not the probability that a hypothesis is true. An investigation whose reply fails twice at the same step (too long, or not readable) is set aside until its evidence or framing changes, so it cannot hold up the others; its readings stay uncounted meanwhile.</li>
 <li id="explore"><b>Explore.</b> The <a href="/explore/">explorer</a> lets you start from any concept, technique, field, question, territory or discovery and walk what is next to it: confirmed links (the same two-family rule as everywhere else), the terms a discovery shares with others, the questions it bears on, and its nearest discoveries by meaning in other territories. Nearness by meaning is drawn dashed and labelled as a place to look, never as a link. The places to start are chosen by fixed rules: the investigation with the most evidence, the concept named in the most territories, a confirmed link between two territories, a contested finding or question, and the newest discovery. Your path stays in this browser for the visit, and its discoveries can be saved as a trail; nothing is sent anywhere.</li>

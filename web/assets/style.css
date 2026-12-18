@@ -422,7 +422,7 @@ body.mind footer.site { display: none; }
 .ticker .live i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--good); margin-right: .4rem; animation: blink 1.6s infinite; }
 @keyframes blink { 50% { opacity: .3; } }
 .hpanel { position: absolute; border-radius: 16px; overflow: auto; scrollbar-width: thin; }
-.hpanel.left { top: 6rem; left: 1rem; width: min(360px, calc(100vw - 2rem)); max-height: calc(100% - 15rem); padding: .2rem 1.1rem 1rem; }
+.hpanel.left { top: 6rem; left: 1rem; width: min(360px, calc(100vw - 2rem)); max-height: calc(100% - max(15rem, var(--dockH, 0px) + 8rem)); padding: .2rem 1.1rem 1rem; }
 .hpanel.left h1 { font-size: 1.3rem; margin: .2rem 0 .5rem; }
 .hpanel.left .lede { font-size: .9rem; margin: .3rem 0 .8rem; }
 .hpanel.left.closed { max-height: 2.7rem; overflow: hidden; }
@@ -431,7 +431,7 @@ body.mind footer.site { display: none; }
   letter-spacing: .08em; text-transform: uppercase; padding: .8rem 0 .3rem; cursor: pointer; }
 .hpanel .list { display: grid; gap: .1rem; margin: .4rem 0 .6rem; }
 .hpanel .links { display: flex; gap: 1rem; font-size: .82rem; margin-top: 1rem; flex-wrap: wrap; }
-.hpanel.right { top: 6rem; right: 1rem; width: min(400px, calc(100vw - 2rem)); max-height: calc(100% - 15rem); padding: 1rem 1.2rem 1.1rem; animation: slidein .3s ease; }
+.hpanel.right { top: 6rem; right: 1rem; width: min(400px, calc(100vw - 2rem)); max-height: calc(100% - max(15rem, var(--dockH, 0px) + 8rem)); padding: 1rem 1.2rem 1.1rem; animation: slidein .3s ease; }
 .hpanel.right h2 { font-size: 1.25rem; margin: .3rem 0 .5rem; }
 .hpanel.right p { font-size: .9rem; color: var(--ink-2); }
 .hpanel.right .x { position: absolute; top: .5rem; right: .7rem; background: none; border: 0; color: var(--ink-3); font-size: 1.5rem; cursor: pointer; line-height: 1; }
@@ -454,15 +454,49 @@ body.mind footer.site { display: none; }
 .dock .filters { grid-area: filters; display: flex; flex-wrap: wrap; gap: .3rem; justify-content: flex-end; }
 .dock .filters button { display: inline-flex; align-items: center; gap: .35rem; font: 500 max(var(--fs-min), .74rem) var(--sans); color: var(--ink-2); background: var(--surface); border: 1px solid var(--line-2);
   border-radius: 99px; padding: .22rem .6rem; cursor: pointer; white-space: nowrap; }
-.dock .filters button i { width: 14px; height: 0; border-top: 2px solid var(--r); }
-.dock .filters button i.dash { border-top-style: dashed; }
-.dock .filters button i.dot { border-top-style: dotted; border-top-width: 3px; }
-.dock .filters button[aria-pressed="false"] { opacity: .4; }
+.dock .filters button:hover { border-color: var(--ink-3); color: var(--ink); }
+.dock .filters button b { font-weight: 600; color: var(--accent); max-width: 11rem; overflow: hidden; text-overflow: ellipsis; }
+.dock .filters button .caret { font-size: .62rem; color: var(--ink-3); margin-left: -.1rem; }
+.dock .filters button.on { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+.dock .filters button[aria-expanded="true"] { border-color: var(--accent); color: var(--ink); box-shadow: 0 0 0 1px var(--accent); }
+.dock.sliced { grid-template-areas: "find filters" "bar bar" "time time"; }
+/* What the slicers leave: a count, a chip per active filter, and how to show the rest. */
+.slicebar { grid-area: bar; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .35rem; font-size: max(var(--fs-min), .76rem); color: var(--ink-2); }
+.slicebar[hidden] { display: none; }
+.slicebar .sb-n { margin-right: .25rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.slicebar .sb-n b { color: var(--ink); }
+.slicebar .fchip { font-size: max(var(--fs-min), .74rem); padding: .14rem .5rem; white-space: nowrap; }
+.slicebar .sb-none { font-style: italic; }
+.slicebar .sb-end { margin-left: auto; display: inline-flex; align-items: center; gap: .6rem; white-space: nowrap; }
+.slicebar .sb-fade { font: 500 max(var(--fs-min), .74rem) var(--sans); color: var(--ink-2); background: var(--surface); border: 1px solid var(--line-2); border-radius: 99px; padding: .16rem .55rem; cursor: pointer; }
+.slicebar .sb-fade::before { content: "○ "; }
+.slicebar .sb-fade[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.slicebar .sb-fade[aria-pressed="true"]::before { content: "● "; }
+.slicebar .linkish { font-size: max(var(--fs-min), .76rem); }
+/* A slicer's menu: its values with counts that follow the other filters. */
+.slicepop { position: absolute; z-index: 12; width: min(330px, calc(100vw - 1rem)); overflow: auto; overscroll-behavior: contain; border-radius: 14px; padding: .65rem .7rem .55rem;
+  display: flex; flex-direction: column; gap: .55rem; }
+.slicepop[hidden] { display: none; }
+.slicepop .sp-h { display: flex; flex-direction: column; gap: .15rem; }
+.slicepop .sp-h b { font: 600 .88rem var(--sans); color: var(--ink); }
+.slicepop .sp-h span, .slicepop .sp-note { margin: 0; font-size: max(var(--fs-min), .74rem); line-height: 1.4; color: var(--ink-2); }
+.slicepop .sp-note { margin-bottom: .3rem; }
+.slicepop .sp-t { margin: 0 0 .25rem; font: 600 max(var(--fs-min), .68rem) var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.slicepop .fl { min-height: 28px; }
+.slicepop .fl.zero .fl-l { color: var(--ink-3); }
+.slicepop .fl-dot { position: relative; z-index: 1; flex: none; width: .6rem; height: .6rem; border-radius: 50%; background: var(--c); }
+.slicepop .rk { position: relative; z-index: 1; flex: none; width: 16px; height: 0; border-top: 2px solid var(--r); }
+.slicepop .rk.dash { border-top-style: dashed; }
+.slicepop .rk.dot { border-top-style: dotted; border-top-width: 3px; }
+.slicepop .fl-g { position: relative; z-index: 1; flex: none; width: 1rem; text-align: center; font-style: normal; color: var(--ink-2); }
+.slicepop .fl-g.q { color: var(--gold); }
+.slicepop .sp-foot { display: flex; justify-content: space-between; align-items: center; gap: .6rem; border-top: 1px solid var(--line); padding-top: .45rem;
+  font-size: max(var(--fs-min), .74rem); color: var(--ink-2); }
 .timeline { grid-area: time; display: flex; align-items: center; gap: .8rem; }
 .timeline button { font: 600 max(var(--fs-min), .74rem) var(--sans); color: var(--accent); background: var(--surface); border: 1px solid var(--line-2); border-radius: 99px; padding: .28rem .75rem; cursor: pointer; white-space: nowrap; }
 #timeLabel { font-size: max(var(--fs-min), .76rem); color: var(--ink-3); white-space: nowrap; min-width: 9rem; text-align: right; font-variant-numeric: tabular-nums; }
 #time { flex: 1; accent-color: var(--accent); }
-.maplegend { position: absolute; right: 1rem; bottom: 8.6rem; display: flex; flex-direction: column; gap: .25rem; font-size: max(var(--fs-min), .76rem); padding: .7rem .9rem; border-radius: 14px; color: var(--ink-2); }
+.maplegend { position: absolute; right: 1rem; bottom: max(8.6rem, calc(var(--dockH, 0px) + 2rem)); display: flex; flex-direction: column; gap: .25rem; font-size: max(var(--fs-min), .76rem); padding: .7rem .9rem; border-radius: 14px; color: var(--ink-2); }
 .maplegend a { color: var(--ink); min-height: 24px; display: flex; align-items: center; }
 .hpanel.right:not([hidden]) ~ .maplegend { display: none; }
 .tt { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: .45rem .7rem; max-width: 300px; font: .85rem/1.35 var(--sans); color: var(--ink); box-shadow: var(--shadow-lg); }
@@ -473,10 +507,13 @@ body.mind footer.site { display: none; }
 @media (max-width: 760px) {
   .ticker { display: none; }
   .hpanel.left { top: 4.6rem; max-height: calc(100% - 15rem); }
-  .hpanel.right { top: auto; bottom: 9.8rem; right: .5rem; left: .5rem; width: auto; max-height: 48vh; }
+  .hpanel.right { top: auto; bottom: max(9.8rem, calc(var(--dockH, 0px) + 1rem)); right: .5rem; left: .5rem; width: auto; max-height: 48vh; }
   .maplegend { display: none; }
   .dock { grid-template-columns: 1fr; grid-template-areas: "find" "filters" "time"; bottom: .5rem; width: calc(100vw - 1rem); }
   .dock .filters { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .dock.sliced { grid-template-areas: "find" "filters" "bar" "time"; }
+  .slicebar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .slicebar .sb-end { margin-left: .3rem; }
   #timeLabel { min-width: 0; font-size: max(var(--fs-min), .7rem); }
   .conns li { grid-template-columns: 1fr; }
 }
