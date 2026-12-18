@@ -278,6 +278,13 @@ for (const dir of ["d", "people", "topics"]) {
       const who = await fp.getAttribute("#fy-setup .follow[data-follow]", "data-follow");
       await fp.click(`#fy-setup .follow[data-follow="${who}"]`); await fp.waitForTimeout(100);
       if (!(await fp.evaluate(k => !!(JSON.parse(localStorage.getItem("ce.follow") || "{}").people || {})[k], who))) fail("for you: following a suggested person was not kept");
+      const qid = await fp.getAttribute("#fy-setup .fyinv[data-inv]", "data-inv").catch(() => null);
+      if (qid) {
+        await fp.click(`#fy-setup .fyinv[data-inv="${qid}"]`);
+        const f2b = await fp.evaluate(q => ({ kept: !!JSON.parse(localStorage.getItem("ce.inv") || "{}")[q], btn: document.querySelector(`#fy-setup .fyinv[data-inv="${q}"]`)?.textContent,
+          focus: document.activeElement?.dataset.inv, listed: [...document.querySelectorAll("#fy-q a")].some(a => a.getAttribute("href") === `/investigations/${q}/`) }), qid);
+        if (!f2b.kept || !/Following/.test(f2b.btn || "") || f2b.focus !== qid || !f2b.listed) fail(`for you: following a suggested investigation did not take (${JSON.stringify(f2b)})`);
+      } else if (await fp.evaluate(async () => Object.keys((await (await fetch("/for-you.json")).json()).inv).length)) fail("for you: no investigation is suggested to follow");
       await fp.click('#fy-setup .seg[data-pref="home"] button[data-v="foryou"]');
       await fp.goto(base + "/"); await fp.waitForURL("**/for-you/", { timeout: 6000 }).catch(() => fail(`for you: as the start page, the home page went to ${fp.url()}`));
       // A returning visitor, last here two days before the newest arrival, following someone with work here.

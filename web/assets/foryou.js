@@ -26,6 +26,8 @@
   const first = !since;
   // People followed when the page opened: suggestions keep showing those followed here, as "Following ✓".
   const follow0 = new Set(Object.keys((window.CEfollow ? CEfollow.load() : get("ce.follow", { people: {} })).people || {}));
+  // Likewise the investigations followed when the page opened.
+  const inv0 = new Set(Object.keys(get("ce.inv", {})));
   let D = null, BY = {}, TR = null, trLoading = false, setupOpen = null, ORDER = null;
 
   const tcolor = t => `var(--t${(t?.g || 0) % 11})`;
@@ -83,6 +85,11 @@
     }
 
     // ── Make it yours ──
+    // Investigations to suggest: open ones in the domains kept and not followed when the page opened, the most evidence first.
+    const picks = Object.entries(D.inv).filter(([id, x]) => !inv0.has(id) && (!x.tp || keptIds.has(x.tp)))
+      .sort((a, b) => (b[1].n - a[1].n) || ts(b[1].at) - ts(a[1].at)).slice(0, 3);
+    const pickList = list => `<ul class="plain fysug fyq">${list.map(([id, x]) => `<li><button type="button" class="btn sm fyinv" data-k="i:${esc(id)}" data-inv="${esc(id)}" aria-pressed="false">Follow</button>`
+      + `<span class="fywho"><a href="${esc(x.u)}">${esc(x.t)}</a><span class="xs muted">${T[x.tp] ? esc(T[x.tp].name) + " · " : ""}${x.st ? esc(x.st) + " · " : ""}${nOf(x.n || 0, "piece")} of evidence</span></span></li>`).join("")}</ul>`;
     const homeName = { map: "starts on the map", today: "starts on Today", foryou: "starts here" }[P.home] || "starts on the map";
     const blank = first && !folKeys.length && !savedIds.length && !invRows.length && !hidden.size;
     const open = setupOpen ?? (location.hash === "#fy-setup" || (blank && !mine.setup));
@@ -94,7 +101,7 @@
     const sugList = list => `<ul class="plain fysug">${list.map(([p, t]) => `<li><button type="button" class="btn sm follow" data-k="f:${esc(p[0])}" data-follow="${esc(p[0])}" data-name="${esc(p[1])}" data-url="${esc(p[2])}">Follow</button>`
       + `<span class="fywho"><a href="${esc(p[2])}">${esc(p[1])}</a><span class="xs muted">${p[4] ? esc(p[4]) + " · " : ""}${nOf(p[3], "discovery", "discoveries")} in ${esc(t.name)}</span></span></li>`).join("")}</ul>`;
     const setup = `<details class="panel pad fysetup" id="fy-setup"${open ? " open" : ""}>`
-      + `<summary><b>Make it yours</b> <span class="small muted">· ${kept.length} of ${D.topics.length} domains · following ${nOf(folKeys.length, "person", "people")} · ${homeName}</span></summary>`
+      + `<summary><b>Make it yours</b> <span class="small muted">· ${kept.length} of ${D.topics.length} domains · following ${nOf(folKeys.length, "person", "people")}${invRows.length ? ` and ${nOf(invRows.length, "investigation")}` : ""} · ${homeName}</span></summary>`
       + `<div class="fysteps">`
       + `<div class="fystep" role="group" aria-labelledby="fyS1"><p class="fyst" id="fyS1"><span class="fyn">1</span> Domains to keep</p>`
       + `<p class="small muted">Hidden domains leave every list, card and the map. Settings has the same switches.</p>`
@@ -103,7 +110,11 @@
       + `<p class="small muted">The most active in the domains you keep. What they publish next is marked here.</p>`
       + (sug.length ? sugList(sug) : `<p class="small">${kept.length ? "You follow everyone suggested." : "Keep a domain to see suggestions."}</p>`)
       + `<p class="small"><a href="/people/">Everyone →</a></p></div>`
-      + `<div class="fystep" role="group" aria-labelledby="fyS3"><p class="fyst" id="fyS3"><span class="fyn">3</span> Start page</p>`
+      + (Object.keys(D.inv).length ? `<div class="fystep" role="group" aria-labelledby="fyS4"><p class="fyst" id="fyS4"><span class="fyn">3</span> Investigations to follow</p>`
+        + `<p class="small muted">Open questions Wren is pursuing, with the evidence weighed for and against each answer. One is marked here when it moves.</p>`
+        + (picks.length ? pickList(picks) : `<p class="small">${kept.length ? "You follow every open investigation in your domains." : "Keep a domain to see suggestions."}</p>`)
+        + `<p class="small"><a href="/investigations/">All investigations →</a></p></div>` : "")
+      + `<div class="fystep" role="group" aria-labelledby="fyS3"><p class="fyst" id="fyS3"><span class="fyn">${Object.keys(D.inv).length ? 4 : 3}</span> Start page</p>`
       + `<p class="small muted">What opens when you come back to the home page.</p>`
       + `<div class="seg" role="group" aria-labelledby="fyS3" data-pref="home">${[["map", "3D map"], ["today", "Today"], ["foryou", "For you"]].map(([v, l]) => `<button type="button" data-v="${v}" data-k="h:${v}" aria-pressed="${(P.home || "map") === v}">${l}</button>`).join("")}</div>`
       + `<p class="small muted">Export it all from <a href="/settings/#prefsExport">Settings</a> to take For you to another browser.</p></div>`
@@ -156,11 +167,14 @@
 
     // ── Investigations you follow ──
     let sQ = `<section class="panel pad fysec" id="fy-q" aria-labelledby="fyH3"><div class="sechead"><h2 id="fyH3">Investigations you follow</h2></div>`;
-    if (!invRows.length) sQ += `<p class="small muted">You follow no investigation yet. Open one and choose Follow: when new evidence reaches it, it is marked here.</p><p class="small"><a href="/investigations/">Investigations →</a></p>`;
+    const fewQ = !inv0.size && !open ? picks.slice(0, 3) : [];
+    if (!invRows.length) sQ += `<p class="small muted">You follow no investigation yet. Follow one, and when new evidence reaches it, it is marked here.</p>`
+      + (fewQ.length ? pickList(fewQ) : "") + `<p class="small"><a href="/investigations/">Investigations →</a></p>`;
     else sQ += `<ul class="plain fylist">${invRows.map(r => `<li><a href="${esc(r.now.u)}">${esc(r.now.t)}</a> `
         + (r.moved ? `<span class="tag">moved: ${r.dn > 0 ? `${nOf(r.dn, "new piece", "new pieces")} of evidence` : "reframed"}</span>` : `<span class="xs muted">no change since you looked</span>`)
         + (r.moved && r.ev.length ? `<p class="xs muted fysubh">Discoveries on it since you looked</p><ul class="plain fysub">${r.ev.slice(0, 3).map(it => `<li><a href="${esc(it.u)}">${esc(it.t)}</a> <span class="xs muted">${time(it.a)}</span></li>`).join("")}</ul>` : "")
         + `</li>`).join("")}</ul><p class="small"><a href="/investigations/">All investigations →</a></p>`;
+    if (invRows.length && fewQ.length) sQ += `<h3>Investigations to follow</h3>${pickList(fewQ)}`;
     sQ += `</section>`;
 
     // ── Where you left off ──
@@ -184,6 +198,8 @@
     CE.formatDates(app);
     CE.syncStars(app);
     window.CEfollow?.paint(app);
+    const mineInv = get("ce.inv", {});
+    app.querySelectorAll(".fyinv[data-inv]").forEach(b => { const on = !!mineInv[b.dataset.inv]; b.setAttribute("aria-pressed", on); b.classList.toggle("ghost", on); b.textContent = on ? "Following ✓" : "Follow"; });
     if (fk) app.querySelector(`[data-k="${CSS.escape(fk)}"]`)?.focus();
   }
 
@@ -206,6 +222,14 @@
       setupOpen = true;
       render();
       app.querySelector("#fy-setup summary")?.focus();
+    }
+    const iv = e.target.closest(".fyinv[data-inv]");
+    if (iv) {
+      const s = get("ce.inv", {}), id = iv.dataset.inv, x = D.inv[id];
+      if (s[id]) { delete s[id]; CE.toast("Stopped following"); }
+      else if (x) { s[id] = { v: x.v, n: x.n, at: new Date().toISOString() }; CE.toast("Following: it is marked here and on Investigations when it moves"); }
+      put("ce.inv", s);
+      render();
     }
     const dom = e.target.closest(".fchip[data-dom]");
     if (dom) {
