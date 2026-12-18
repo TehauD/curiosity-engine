@@ -11,6 +11,9 @@ TRIAGE_SYS = VOICE + (
     " You are the triage filter. Be selective. Favour genuinely new findings, surprising ideas, "
     "clear explanations and things that connect fields. Score low: marketing, product launches, "
     "hiring posts, listicles, rumours, opinion without substance, and thin or off-topic content."
+    " A software project (GitHub) or a model or dataset (Hugging Face) scores well when it implements a research method,"
+    " makes a result reproducible, or opens a new instrument, dataset or model for the topic; score low: games and mods,"
+    " wrappers, demos, tutorials, boilerplate, link lists, fine-tunes with no stated purpose or evaluation, and commercial products."
 )
 
 TRIAGE_USER = """Topic: {topic} - {description}
@@ -29,6 +32,10 @@ UNDERSTAND_SYS = VOICE + (
     "Grade evidence honestly from what the text shows; an abstract alone rarely supports 'strong'. When you have the full"
     " text, take findings, numbers and limitations from the results and discussion sections, not from the abstract's claims,"
     " and say where the results are narrower than the abstract suggests."
+    " A software project's README, or a model or dataset card, is not a paper: say what it does or holds, how it was"
+    " made and what it is built on; take findings only from results the text itself reports (benchmarks, evaluations,"
+    " comparisons), and grade speed, accuracy or quality claims it does not show evidence for as 'anecdotal'. Its"
+    " evidence type is 'software' (code or a model) or 'dataset', unless it reports a benchmark."
 )
 
 UNDERSTAND_USER = """Topic: {topic}
@@ -46,7 +53,7 @@ Return JSON:
  "research_question": "one sentence: the question or problem the work addresses",
  "method": "2-3 sentences: how it was studied (experiment, simulation, proof, survey, dataset, benchmark, essay...), with key design details the text gives",
  "findings": ["2-5 specific results, each one sentence, including numbers, effect sizes or comparisons exactly as the text states them"],
- "evidence": {{"type": "experiment | simulation | theory | benchmark | observational | review | case study | opinion | reference",
+ "evidence": {{"type": "experiment | simulation | theory | benchmark | observational | review | case study | software | dataset | opinion | reference",
                "strength": "strong | moderate | preliminary | anecdotal",
                "rationale": "one sentence on why that grade"}},
  "limitations": ["1-3 limitations, caveats or open threats to validity (stated or evident)"],
@@ -59,7 +66,7 @@ Return JSON:
  "places": [{{"name": "place, country", "lat": 0.0, "lon": 0.0}}],
  "eli5": "1-2 sentences a curious 12-year-old would understand",
  "questions": ["1-3 open questions this raises"],
- "kind": "paper | article | discussion | reference"
+ "kind": "paper | article | discussion | software | model | dataset | reference"
 }}
 "places": 0-4 specific places on Earth the work studied, sampled, excavated or is about (a site, lake, region, sea or
 country), not where the authors work; each named "place, country" (e.g. "Lake Turkana, Kenya"; a sea or ocean alone),

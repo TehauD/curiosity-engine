@@ -19,7 +19,7 @@ The research belongs to its authors. What the engine adds is a lens: which work 
 
 ## What it does
 
-- **Reads open research continuously.** Six times a day, on GitHub Actions, it searches arXiv, OpenAlex, Semantic Scholar, Hacker News, Wikipedia and topic feeds across eleven domains, and reads the best candidates in full where an open version exists.
+- **Reads open research continuously.** Six times a day, on GitHub Actions, it searches arXiv, OpenAlex, Semantic Scholar, GitHub, Hugging Face, Hacker News, Wikipedia and topic feeds across eleven domains, and reads the best candidates in full where an open version exists: papers from their full text, software from its README, models and datasets from their cards.
 - **Writes a research note for each discovery:** the question, method, findings with their numbers, the strength of the evidence, limitations, novelty and key claims, checked against the source: each key claim is traced to the sentence of the source that supports it, found there word for word.
 - **Connects what it reads.** It names specific relations between discoveries (extends, supports, contradicts, applies, analogy across fields) and keeps only substantive ones: a link counts once a model of another family, shown the pair blind, agrees, or the site's owner does in a blind review. It also maps the people behind the work.
 - **Asks and pursues questions.** Open questions steer the search. Evidence is judged for and against them, and they are answered once enough has gathered. Dated predictions are graded later.
@@ -50,7 +50,8 @@ Also on the site:
 - **Evidence**: every key claim with its trail back to the source (the supporting passage, opened in the original where the browser can), its number check, evidence class and any finding in tension. **Review links** puts a random sample of pairs to the site's owner, blind, as the yardstick for linking.
 - **Library**: the whole corpus as a sortable, filterable research table with crossfiltered facets for publication standing, exportable as CSV and BibTeX.
 - **Analysis**, **Observatory** and **Runs**: themes, network structure, publication standing, whether the engine is learning, and the record of every run.
-- **People** and **Following**: a page per researcher with their circle, ties and an Atom feed of their work here; the researchers you follow are kept in your own browser and can be exported as OPML for any feed reader.
+- **People** and **Following**: a page per researcher, and per maker behind a GitHub project or a Hugging Face model or dataset, with their circle, ties and an Atom feed of their work here; the people you follow are kept in your own browser, "Check their latest work" asks OpenAlex, GitHub or Hugging Face from your browser, and the list exports as OPML (with each followed project's release feed) for any feed reader.
+- **Papers and their code**: a project, model or dataset that points to a paper, and a paper that points to its code or weights, are linked both ways.
 - **Accessible map**: the 3D map is a labelled picture with a text version first in the page (counts, latest discoveries, open questions); discoveries opened from the keyboard move focus to their details, and Escape returns it.
 - **Methods**, **Data**, **API**, **Feed** and **Legal**: every step and parameter, open exports (JSON, CSV, BibTeX, GraphML, JSON-LD), and the terms the material is used under.
 
@@ -67,7 +68,7 @@ plan → search → triage → understand → embed → connect → match questi
 
 | Stage | Model role | What happens |
 |---|---|---|
-| Search | — | arXiv (half by relevance, half newest), OpenAlex, Semantic Scholar recommendations, Hacker News, Wikipedia and topic feeds, for each topic and each open question. Hacker News and Wikipedia are switched on per topic by a learned gate. Full runs also check on researchers behind valued work (researcher watch) |
+| Search | — | arXiv (half by relevance, half newest), OpenAlex, Semantic Scholar recommendations, Hacker News, Wikipedia and topic feeds, for each topic and each open question. GitHub projects and Hugging Face models and datasets for topic searches. Hacker News, GitHub, Hugging Face and Wikipedia are switched on per topic by a learned gate. Full runs also check on researchers and makers behind valued work (researcher and maker watch) |
 | Prefilter | `embed` | Every candidate is embedded once; near-duplicates are dropped before any model reads them |
 | Triage | `triage` | Scores candidates' content 0–10 for novelty × substance × relevance, then adjusts for how current the work is (age, citations in the last two years, field-weighted impact; see `engine/currency.py`); the strongest model re-checks the shortlist near the bar |
 | Understand | `understand` | Reads the full text where arXiv has an HTML version (results, limitations and methods first), otherwise the abstract, and writes the structured research note |
@@ -98,6 +99,7 @@ The NVIDIA models are fixed; the engine's *judgment* learns (`engine/learn.py`, 
 | [OpenAlex](https://openalex.org) | Published work, standing, authors, institutions, researcher watch | CC0 |
 | [Semantic Scholar](https://www.semanticscholar.org/product/api) | Recommendations, citation contexts | API licence agreement |
 | [Crossref](https://www.crossref.org) + Retraction Watch | Corrections, retractions, expressions of concern | Crossref terms |
+| GitHub, Hugging Face | Software, models and datasets, read from READMEs and cards; their makers' public logins and counts | Linked, not republished |
 | Hacker News (Algolia), Wikipedia, topic feeds | Leads and background | Linked, not republished |
 | [NVIDIA API](https://build.nvidia.com) | Reading, appraisal, linking, writing | NVIDIA terms and model licences |
 

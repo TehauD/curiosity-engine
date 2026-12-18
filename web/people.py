@@ -1,6 +1,8 @@
 """The people behind the discoveries: who wrote the work the engine read, where they work, who they work with.
 
-Built only from public scholarly metadata: each paper's authorships (via OpenAlex: names, ORCID, affiliations as
+Makers are people here too: a GitHub project's owner and top contributors (keys g-<login>) and the account or
+organisation behind a Hugging Face model or dataset (h-<name>), told apart by login, with only public profile counts. Researchers are built only from public
+scholarly metadata: each paper's authorships (via OpenAlex: names, ORCID, affiliations as
 printed on the paper) and OpenAlex's public author profiles. People are told apart by OpenAlex id, never by name;
 authors of sources OpenAlex does not index keep the name the source gives. No contact details, photos or anything
 else are collected, and each page says where its facts come from and where to correct them."""
@@ -26,6 +28,15 @@ def org(a):
     return f'<a href="{E(a["ror"])}" rel="external noopener">{E(a["name"])}</a>' if a.get("ror") else E(a["name"])
 
 
+HOSTS = {"github": ("GitHub", "https://github.com/"), "huggingface": ("Hugging Face", "https://huggingface.co/")}
+
+
+def project_id(it):
+    """'gh:owner/name' or 'hf:owner/name' for a GitHub project or Hugging Face model or dataset, else None."""
+    b = it.get("biblio") or {}
+    return f'gh:{b["github"]}' if b.get("github") else f'hf:{b["hf"]}' if b.get("hf") else None
+
+
 def nkey(name):
     return re.sub(r"[^a-z]", "", (name or "").lower())
 
@@ -48,13 +59,24 @@ class People:
         self.corr = {}
         named = defaultdict(set)   # normalised name -> OpenAlex keys, to fold name-only authors into a known person
 
-        def person(key, name):
+        def person(key, name, a=None):
             return P.setdefault(key, {"key": key, "name": name, "items": [], "topics": Counter(), "aff": {}, "co": Counter(),
-                                      "orcid": None, "openalex": key if key[:1] == "A" else None, "corr": 0})
+                                      "orcid": None, "openalex": key if key[:1] == "A" else None, "corr": 0,
+                                      "handle": (a or {}).get("login") if key[:2] in ("g-", "h-") else None,
+                                      "host": {"g-": "github", "h-": "huggingface"}.get(key[:2]),
+                                      "gtype": (a or {}).get("type"), "projects": []})
         rows = []
         for it in S.by_date:   # newest first, so the first name and affiliation seen are the latest
             auth = (it.get("authority") or {}).get("authors") or []
-            if auth:
+            makers = (it.get("biblio") or {}).get("makers") or []
+            if makers:
+                ppl = []
+                for m in makers:
+                    k = ("h-" if m.get("host") == "huggingface" else "g-") + m["login"].lower()
+                    pr = self.prof.get(k) or {}
+                    ppl.append((k, {"name": pr.get("name") or m["login"], "login": pr.get("login") or m["login"],
+                                    "type": pr.get("type") or m.get("type"), "owner": m.get("role") == "owner"}))
+            elif auth:
                 ppl = [(a.get("openalex") or f"n-{slug(a['name'])}", a) for a in auth]
                 for k, a in ppl:
                     if k[:1] == "A":
@@ -69,7 +91,10 @@ class People:
                     hit = named.get(nkey(a["name"]))
                     if hit and len(hit) == 1:
                         k = next(iter(hit))
-                p = person(k, a["name"])
+                p = person(k, a["name"], a)
+                proj = project_id(it)
+                if proj and proj not in p["projects"]:
+                    p["projects"].append(proj)
                 if it["id"] not in p["items"]:
                     p["items"].append(it["id"])
                     p["topics"][it["topic"]] += 1
@@ -94,6 +119,8 @@ class People:
                 pr = {}
             p["profile"] = pr
             p["orcid"] = p["orcid"] or pr.get("orcid")
+            if p["handle"] and pr.get("type"):
+                p["gtype"] = pr["type"]
             p["first"] = min(S.items[i]["date"] for i in p["items"])
             p["last"] = max(S.items[i]["date"] for i in p["items"])
         # Readable, stable-enough URLs: the name, with the OpenAlex id added only when two people share a name.
@@ -295,7 +322,13 @@ class People:
         s = ", ".join(f'<a href="{self.P[k]["url"]}">{E(self.P[k]["name"])}</a>' for k in keys[:n])
         return s + (" et al." if len(keys) > n else "")
 
+    @staticmethod
+    def maker_line(p):
+        return f'{"Organisation" if p.get("gtype") == "Organization" else "Maker"} on {HOSTS[p["host"]][0]} · @{p["handle"]}'
+
     def affiliation(self, p):
+        if p.get("handle"):
+            return E(self.maker_line(p))
         a = next(iter(p["aff"].values()), None) or next(iter((p["profile"].get("institutions") or [])), None)
         if not a:
             return ""
@@ -344,6 +377,8 @@ class People:
             facts.append(("Works mostly on", ", ".join(E(t) for t, _ in pr["topics"][:4])))
         if p["corr"]:
             facts.append(("Corresponding author", f'on {p["corr"]} of these'))
+        if p.get("handle"):
+            facts = self.maker_facts(p, its)
         facts.append(("First seen here", S_tm(p["first"])))
         rising = [r for r in S.rising() if p in r["who"] or any(i in r["ids"] for i in p["items"])]
         if rising:
@@ -356,29 +391,64 @@ class People:
         if p.get("orcid"):
             links.append(f'<a class="btn ghost sm" href="{E(p["orcid"])}" rel="external noopener">ORCID profile ↗</a>')
         links.append(f'<a class="btn ghost sm" href="{p["url"]}feed.xml" title="New discoveries of theirs, in any feed reader">Feed</a>')
-        links.append(f'<a class="btn ghost sm" href="https://arxiv.org/search/?searchtype=author&amp;query={E(p["name"].replace(" ", "+"))}" rel="external noopener">Search arXiv ↗</a>')
+        if p.get("host") == "github":
+            links.append(f'<a class="btn ghost sm" href="https://github.com/{E(p["handle"])}?tab=repositories" rel="external noopener">All their projects (GitHub) ↗</a>')
+        elif p.get("host") == "huggingface":
+            links.append(f'<a class="btn ghost sm" href="https://huggingface.co/{E(p["handle"])}" rel="external noopener">All their models and datasets (Hugging Face) ↗</a>')
+        else:
+            links.append(f'<a class="btn ghost sm" href="https://arxiv.org/search/?searchtype=author&amp;query={E(p["name"].replace(" ", "+"))}" rel="external noopener">Search arXiv ↗</a>')
         n = len(its)
+        maker = bool(p.get("handle"))
+        kicker = (("Organisation" if p.get("gtype") == "Organization" else "Maker") + f' on {HOSTS[p["host"]][0]}') if maker else "Researcher"
+        did = (f'Behind {n} project{"s" if n != 1 else ""}' if maker else ("Wrote" if n == 1 else "Wrote or co-wrote") + f' {n} discover{"ies" if n != 1 else "y"}')
+        note = (f'This page exists because {E(p["name"])} is behind {"a software project" if p.get("host") == "github" else "a model or dataset"} the engine read. '
+                f'It shows only public {HOSTS[p["host"]][0]} metadata (login, display name, public counts) and what the engine wrote about their work; nothing else is collected. '
+                f'Names and counts come from <a href="{HOSTS[p["host"]][1]}{E(p["handle"])}" rel="external">their public profile</a> and are refreshed every few weeks.'
+                if maker else
+                f'This page exists because {E(p["name"])} is an author of work the engine read. It shows only public scholarly metadata, from the papers '
+                f'and <a href="https://openalex.org" rel="external">OpenAlex</a>; nothing else is collected. Something wrong, or two people merged into one? Author records are corrected at '
+                f'<a href="https://help.openalex.org/hc/en-us/articles/24397762024087" rel="external">OpenAlex</a>, and changes appear here within a few weeks.')
         circle = self.person_circle(p)
-        body = (f'<div class="pagehead"><div class="crumbs"><a href="/people/">People</a></div><div class="kicker">Researcher</div>'
+        body = (f'<div class="pagehead"><div class="crumbs"><a href="/people/">People</a></div><div class="kicker">{kicker}</div>'
                 f'<h1>{E(p["name"])}{self.orcid_badge(p)}</h1>'
-                f'<p class="lede">{"Wrote" if n == 1 else "Wrote or co-wrote"} {n} discover{"ies" if n != 1 else "y"} the engine has read, in {" ".join(S.chip(t) for t, _ in p["topics"].most_common())}.</p>'
+                f'<p class="lede">{did} the engine has read, in {" ".join(S.chip(t) for t, _ in p["topics"].most_common())}.</p>'
                 f'<p class="actions"><button class="btn sm follow" data-follow="{E(p["key"])}" data-name="{E(p["name"])}" data-url="{p["url"]}" aria-pressed="false">Follow</button>{"".join(links)}</p></div>'
                 f'<div class="split"><article>'
                 f'<section class="block"><h2>Their work here</h2><div class="cards grid">{"".join(S.card(it) for it in its)}</div></section>'
                 + circle
-                + (f'<section class="block"><h2>Who they work with</h2><p class="note">Co-authors on the discoveries here. The number is how many they share.</p><p class="tags">'
+                + (f'<section class="block"><h2>Who they work with</h2><p class="note">{"Others behind the same projects here" if maker else "Co-authors on the discoveries here"}. The number is how many they share.</p><p class="tags">'
                    + " ".join(f'<a class="tag" href="{o["url"]}">{E(o["name"])}<b>{c}</b></a>' for o, c in co) + "</p></section>" if co else "")
                 + (f'<section class="block"><h2>Ideas across their work here</h2><p class="tags">'
                    + " ".join(f'<a class="tag" href="/concepts/{slug(c)}/">{E(c)}{f"<b>{k}</b>" if k > 1 else ""}</a>' for c, k in concepts.most_common(20)) + "</p></section>" if concepts else "")
                 + f'</article><aside><div class="panel pad"><dl class="facts stack">{"".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in facts)}</dl></div>'
-                f'<p class="small muted pnote">This page exists because {E(p["name"])} is an author of work the engine read. It shows only public scholarly metadata, from the papers '
-                f'and <a href="https://openalex.org" rel="external">OpenAlex</a>; nothing else is collected. Something wrong, or two people merged into one? Author records are corrected at '
-                f'<a href="https://help.openalex.org/hc/en-us/articles/24397762024087" rel="external">OpenAlex</a>, and changes appear here within a few weeks.</p></aside></div>')
+                f'<p class="small muted pnote">{note}</p></aside></div>')
         self.person_feed(p, its)
-        S.page(f"people/{p['slug']}/index.html", p["name"], body, active="/people/", desc=f"{p['name']}: research read by the Discover engine.",
+        S.page(f"people/{p['slug']}/index.html", p["name"], body, active="/people/",
+               desc=f"{p['name']}: {'projects' if maker else 'research'} read by the Discover engine.",
                head=f'<link rel="alternate" type="application/atom+xml" href="{p["url"]}feed.xml" title="{E(p["name"])} on {E(S.site["title"])}">',
                scripts='<script src="/assets/pages.js" defer></script><script src="/assets/follow.js" defer></script>')
 
+
+    def maker_facts(self, p, its):
+        """Facts for a maker: their identity and public counts on GitHub or Hugging Face, and their part in the work here."""
+        pr, S = p["profile"], self.S
+        host, url = HOSTS[p["host"]]
+        facts = [(f"On {host}", f'<a href="{url}{E(p["handle"])}" rel="external noopener">@{E(p["handle"])}</a>'
+                  + (' <span class="muted">(an organisation)</span>' if p.get("gtype") == "Organization" else ""))]
+        counts = [f'{pr[k]:,} {label}' for k, label in (("repos", "public projects"), ("models", "models"), ("datasets", "datasets"), ("followers", "followers"))
+                  if pr.get(k) is not None and (k != "repos" or p["host"] == "github") and (k not in ("models", "datasets") or p["host"] == "huggingface")]
+        if counts:
+            facts.append(("In the wider record", " · ".join(counts) + f" ({host} counts)"))
+        if pr.get("since"):
+            facts.append((f"On {host} since", S_tm(pr["since"])))
+        label = lambda it: E((it.get("biblio") or {}).get("github") or (it.get("biblio") or {}).get("hf") or it["title"])
+        own = [it for it in its if str((it.get("biblio") or {}).get("owner", "")).lower() == p["handle"].lower()]
+        if own:
+            facts.append(("Owns", ", ".join(f'<a href="{S.url(it)}">{label(it)}</a>' for it in own[:4])))
+        rest = [it for it in its if it not in own]
+        if rest:
+            facts.append(("Contributes to", ", ".join(f'<a href="{S.url(it)}">{label(it)}</a>' for it in rest[:4])))
+        return facts
 
     def person_circle(self, p):
         """Ties beyond their own papers, each with its reason, and the circle they belong to."""
@@ -436,7 +506,7 @@ class People:
         n_cross = sum(1 for t in self.ties.values() if t["k"] != 1)
         body = f"""<div class="pagehead"><div class="crumbs"><a href="/people/">People</a></div><div class="kicker">The invisible colleges</div><h1>How the people connect</h1>
 <p class="lede">Research is a conversation between people who have often never met. Each dot is a researcher; each line, a reason their work belongs together. Groups that form are circles: people working, knowingly or not, on the same questions.</p>
-<div class="stats"><span><b>{len(self.P):,}</b> researchers</span><span><b>{n_cross:,}</b> ties beyond co-authorship</span><span><b>{len(self.circ)}</b> circles</span><span><b>{sum(1 for p in self.P.values() if p["reach"] >= 2)}</b> bridges between circles</span></div></div>
+<div class="stats"><span><b>{len(self.P):,}</b> people</span><span><b>{n_cross:,}</b> ties beyond co-authorship</span><span><b>{len(self.circ)}</b> circles</span><span><b>{sum(1 for p in self.P.values() if p["reach"] >= 2)}</b> bridges between circles</span></div></div>
 {self.net_block()}
 <section class="block"><h2>Circles</h2><p class="note">Communities found in the ties (weighted label propagation), named by the ideas their discoveries share. Select one to light it up above.</p><div class="pcards">{circ}</div></section>
 {f'<section class="block"><h2>Bridges</h2><p class="note">People whose work connects circles or territories that otherwise stay apart: where new combinations are most likely to come from.</p><div class="pcards">{brokers}</div></section>' if brokers else ""}
@@ -463,16 +533,19 @@ class People:
     def following_page(self):
         S = self.S
         idx = {p["key"]: {"n": p["name"], "u": p["url"], "oa": p.get("openalex"), "a": self.affiliation_text(p),
+                          **({{"github": "gh", "huggingface": "hu"}[p["host"]]: p["handle"], "r": [x[3:] for x in p["projects"] if x.startswith("gh:")][:12]} if p.get("handle") else {}),
                           "i": [[i, S.items[i]["title"], S.url(S.items[i]), S.items[i].get("added") or S.items[i]["date"], S.items[i]["topic"]] for i in p["items"]]}
                for p in self.P.values()}
         S.write("people/index.json", json.dumps(idx, ensure_ascii=False, separators=(",", ":")))
         body = ('<div class="pagehead"><div class="crumbs"><a href="/people/">People</a></div><div class="kicker">Yours alone</div><h1>Following</h1>'
-                '<p class="lede">Researchers you follow: what the engine has read from them, what is new since you last looked, and, when you ask, their latest papers anywhere. '
+                '<p class="lede">Researchers and makers you follow: what the engine has read from them, what is new since you last looked, and, when you ask, their latest papers or projects anywhere. '
                 'Your list is kept in this browser only.</p></div>'
                 '<div id="followApp"><noscript><p class="muted">Following needs JavaScript.</p></noscript><p class="muted">Loading…</p></div>')
         S.page("people/following/index.html", "Following", body, active="/people/", scripts='<script src="/assets/follow.js" defer></script>')
 
     def affiliation_text(self, p):
+        if p.get("handle"):
+            return self.maker_line(p)
         a = next(iter(p["aff"].values()), None) or next(iter((p["profile"].get("institutions") or [])), None)
         return a["name"] if a else ""
 
@@ -505,13 +578,14 @@ class People:
                        f'<td class="nowrap" data-v="{p["first"]}">{S_tm(p["first"])}</td></tr>'
                        for k, p in enumerate(sorted(P, key=lambda p: (-len(p["items"]), -len(p["topics"]), p["name"]))))
         orc = sum(1 for p in P if p.get("orcid"))
+        nmk = sum(1 for p in P if p.get("handle"))
         body = f"""<div class="pagehead"><div class="kicker">The people behind the work</div><h1>People</h1>
-<p class="lede">Every discovery here began as someone's research. These are the {len(P):,} people who wrote the work the engine has read, from {len(self.inst):,} institutions in {len(self.countries)} countries.</p>
-<div class="stats"><span><b>{len(P):,}</b> researchers</span><span><b>{orc:,}</b> with an ORCID iD</span><span><b>{len(self.inst):,}</b> institutions</span><span><b>{len(self.countries)}</b> countries</span></div>
+<p class="lede">Every discovery here began as someone's research or someone's project. These are the {len(P) - nmk:,} people who wrote the work the engine has read, from {len(self.inst):,} institutions in {len(self.countries)} countries{f", and the {nmk:,} makers behind the software, models and datasets it read" if nmk else ""}.</p>
+<div class="stats"><span><b>{len(P) - nmk:,}</b> researchers</span>{f"<span><b>{nmk:,}</b> makers on GitHub and Hugging Face</span>" if nmk else ""}<span><b>{orc:,}</b> with an ORCID iD</span><span><b>{len(self.inst):,}</b> institutions</span><span><b>{len(self.countries)}</b> countries</span></div>
 {S.lenses("/people/")}</div>
 {f'<h2 class="nethead">How they connect</h2>' + self.net_block(' <a href="/people/network/">The whole network: circles, bridges and every tie →</a>') if self.circ or self.ties else ""}
 <p class="actions"><a class="btn ghost sm" href="/people/following/">Following</a></p>
-<p class="note">Names and affiliations are as printed on each paper, via <a href="https://openalex.org" rel="external">OpenAlex</a>. People are told apart by their OpenAlex identity, not by name. Nothing beyond public scholarly metadata is collected.</p>
+<p class="note">Names and affiliations are as printed on each paper, via <a href="https://openalex.org" rel="external">OpenAlex</a>. People are told apart by their OpenAlex identity, not by name. Makers are told apart by their GitHub or Hugging Face login, with only their public counts there. Nothing beyond public scholarly, GitHub and Hugging Face metadata is collected.</p>
 <div id="followNew"></div>
 {self.circle_teaser()}
 {self.rising_block()}
@@ -553,7 +627,8 @@ class People:
 
     # ── for the search index and the open graph ──
     def search_entries(self):
-        return [{"k": "person", "t": p["name"], "s": f'{len(p["items"])} discover{"ies" if len(p["items"]) != 1 else "y"} · ' + ", ".join(a["name"] for a in list(p["aff"].values())[:2]),
+        return [{"k": "person", "t": p["name"], "s": f'{len(p["items"])} discover{"ies" if len(p["items"]) != 1 else "y"} · '
+                 + (self.maker_line(p) if p.get("handle") else ", ".join(a["name"] for a in list(p["aff"].values())[:2])),
                  "u": p["url"]} for p in self.P.values()]
 
 

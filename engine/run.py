@@ -23,7 +23,7 @@ from datetime import datetime, timedelta
 import numpy as np
 import yaml
 
-from . import authority, claims, currency as CUR, forecast as FC, geo, inquiry as IQ, leaps as LP, linkcheck as LC, owner, people, prompts as P, runlog, scholarly, thesis as TH
+from . import authority, claims, currency as CUR, forecast as FC, geo, github, hf, inquiry as IQ, leaps as LP, linkcheck as LC, owner, people, prompts as P, runlog, scholarly, thesis as TH
 from .learn import Learner
 from .policy import Policy
 from .nim import NIM, BudgetExhausted, ContentRejected, MockNIM
@@ -302,7 +302,7 @@ class Engine:
             print(f"  proposed → {k}")
 
     # ── 2. gather + dedupe ─────────────────────────────────────
-    GATED = ("hn", "wiki")
+    GATED = ("hn", "wiki", "gh", "hf")
 
     def allow(self, job, topic):
         """Thompson gate for the optional sources: a Beta belief per topic and source that a search there turns up at
@@ -428,6 +428,83 @@ class Engine:
         return out
 
     def watched(self):
+        return self.watch_researchers() + self.watch_makers()
+
+    @staticmethod
+    def maker_key(m):
+        return (hf.key if m.get("host") == "huggingface" else github.key)(m["login"])
+
+    def maker_watch_list(self, limit=20):
+        """The makers the engine follows: owners and top contributors of its most valued GitHub projects and Hugging
+        Face models and datasets, then anyone behind more than one it read. Returns {key: (login, host, topic)}."""
+        vals = self.known_values()
+        its = sorted((it for it in self.c.items.values() if (it.get("biblio") or {}).get("makers")),
+                     key=lambda it: (-(vals.get(it["id"]) or 0), it.get("date") or ""))
+        count = Counter(self.maker_key(m) for it in its for m in it["biblio"]["makers"])
+        out = {}
+        for it in its:
+            if (vals.get(it["id"]) or 0) <= 0:
+                break
+            for m in it["biblio"]["makers"][:3]:
+                out.setdefault(self.maker_key(m), (m["login"], m.get("host") or "github", it["topic"]))
+        for it in its:
+            for m in it["biblio"]["makers"]:
+                if count[self.maker_key(m)] >= 2:
+                    out.setdefault(self.maker_key(m), (m["login"], m.get("host") or "github", it["topic"]))
+        return dict(list(out.items())[:limit])
+
+    def watch_makers(self):
+        """Full runs check what the followed makers have started lately (one GitHub request each, no model calls)."""
+        if self.mode != "full":
+            return []
+        src, out, total = self.cfg["sources"], [], 0
+        for host, job, mod, conf in (("github", "ghwatch", github, src.get("github") or {}), ("huggingface", "hfwatch", hf, src.get("huggingface") or {})):
+            n = int(conf.get("watch", 0) or 0)
+            if not n or not conf.get("enabled"):
+                continue
+            who = {v[0]: v for v in self.maker_watch_list(int(conf.get("watch_people", 20))).values() if v[1] == host}
+            if not who:
+                continue
+            total += len(who)
+            try:
+                got = (self._mock_maker_watch(who, host) if self.mock else
+                       (github.new_projects if host == "github" else hf.new_items)(
+                           list(who), n, is_seen=self.c.is_seen, days=int(conf.get("watch_days", 120)), limit=int(self.b.get("fulltext_chars", 14000))))
+            except Exception as e:
+                print(f"  {job} failed: {e}")
+                continue
+            k = 0
+            for c in got:
+                login = (c.pop("_makers", None) or [None])[0]
+                if login not in who or who[login][2] not in self.topics:
+                    continue
+                out.append({**c, "topic": who[login][2], "query": f"new work by {login}", "question": None, "job": job, "watched": mod.key(login)})
+                k += 1
+            print(f"  {job} {k:2}  ← new work by {len(who)} followed makers on {'GitHub' if host == 'github' else 'Hugging Face'}")
+        self.stats["watch_makers"] = total
+        self.stats["watch_projects"] = len(out)
+        return out
+
+    def _mock_maker_watch(self, who, host="github"):
+        login = next(iter(who))
+        if host == "huggingface":
+            return [{"url": f"https://huggingface.co/{login}/new-model", "title": f"{login}/new-model: a new open model", "source": "Hugging Face",
+                     "text": "DESCRIPTION\nA new open model.", "_reading": "DESCRIPTION\nA new open model.", "published": "2026-12-05",
+                     "meta": {"hf": f"{login}/new-model", "hf_kind": "model", "owner": login, "description": "A new open model", "likes": 9,
+                              "pushed": "2026-12-10", "authors": [login], "makers": [{"login": login, "type": None, "role": "owner", "host": "huggingface"}]},
+                     "_makers": [login]}]
+        return [{"url": f"https://github.com/{login}/new-instrument", "title": f"{login}/new-instrument: a new open instrument", "source": "GitHub",
+                 "text": "DESCRIPTION\nA new open instrument extending earlier work.", "_reading": "DESCRIPTION\nA new open instrument extending earlier work.",
+                 "published": "2026-12-05", "meta": {"github": f"{login}/new-instrument", "owner": login, "owner_type": "User",
+                                                     "description": "A new open instrument", "stars": 12, "pushed": "2026-12-10", "authors": [login]},
+                 "_makers": [login]}]
+
+    @staticmethod
+    def _mock_makers(b):
+        mk = [{"login": b["owner"], "type": b.get("owner_type") or "User", "role": "owner", "host": "github"}] if b.get("owner") else []
+        return mk + ([{"login": "shared-contributor", "type": "User", "role": "contributor", "commits": 7, "host": "github"}] if mk else [])
+
+    def watch_researchers(self):
         """Full runs check what the followed researchers have published lately (one OpenAlex request, no model calls)."""
         oa = self.cfg["sources"].get("openalex") or {}
         n = int(oa.get("watch", 0) or 0)
@@ -521,7 +598,9 @@ class Engine:
             v = f", published in {m['venue']}" if m.get("venue") else ""
             when = CUR.age_label(x)
             rc = CUR.recent_citations(x)
-            return (f"{x['source']}{v}{', ' + when if when else ''}{', cited ' + str(m['cited_by']) + 'x' if m.get('cited_by') else ''}"
+            sw = (f", software project, {m.get('stars', 0)} stars, last updated {m.get('pushed', '?')}" if m.get("github") else
+                  f", {m.get('hf_kind', 'model')} on Hugging Face, {m.get('likes', 0)} likes, last updated {m.get('pushed', '?')}" if m.get("hf") else "")
+            return (f"{x['source']}{v}{sw}{', ' + when if when else ''}{', cited ' + str(m['cited_by']) + 'x' if m.get('cited_by') else ''}"
                     f"{f' ({rc} in the last two years)' if rc else ''}")
         lines = "\n".join(f"[{k}] ({tag(x)}) {x['title']} - {clip(x['text'], 350)}" for k, x in enumerate(chunk))
         try:
@@ -721,13 +800,37 @@ class Engine:
         return {k: w[k] / W - have[k] / N for k in w}
 
     # ── 4. understand (mid model) ──────────────────────────────
+    def _project_text(self, m, refs=True):
+        """A GitHub project's or Hugging Face model's reading text, fetched again ("" when it can't be). With refs, the
+        papers it points to are stored on `m`."""
+        limit = int(self.b.get("fulltext_chars", 14000))
+        if m.get("github"):
+            body, got = github.readme(m["github"], limit)
+            text = github.reading_text(m, body) if body else ""
+        elif m.get("hf"):
+            body, ax = hf.card(m["hf"], m.get("hf_kind", "model"), limit)
+            text = hf.reading_text(m, body) if body else ""
+            got = {"arxiv": list(dict.fromkeys((m.get("papers") or {}).get("arxiv", []) + ax))[:3]} if ax else {}
+        else:
+            return ""
+        if refs and got:
+            m["papers"] = got
+        return text
+
     def _read(self, cand, topic_hint):
         """Ask the understand model for a structured research note on one source."""
         text, depth = cand["text"], "abstract" if cand["source"] == "arXiv" else "summary"
         ax = (cand.get("meta") or {}).get("arxiv_id")
         ax_url = cand["url"] if cand["source"] == "arXiv" else (f"https://arxiv.org/abs/{ax}" if ax else None)
         full = "" if self.mock or not ax_url else arxiv_fulltext(ax_url, int(self.b.get("fulltext_chars", 14000)))
-        if full:
+        if cand["source"] in ("GitHub", "Hugging Face"):
+            reading = cand.get("_reading")
+            if reading is None and not self.mock:
+                m = cand.setdefault("meta", {})
+                reading = self._project_text(m)
+            if reading:
+                text, depth = reading, "readme" if cand["source"] == "GitHub" else "card"
+        elif full:
             text, depth = f"ABSTRACT\n{cand['text']}\n\nFULL TEXT (selected sections)\n{full}", "full text"
         elif not self.mock and len(text) < 500 and cand["source"] not in ("arXiv", "Wikipedia", "OpenAlex", "Semantic Scholar"):
             page = fetch_page_text(cand["url"])
@@ -745,6 +848,19 @@ class Engine:
             biblio += f"Categories: {', '.join(m['categories'])}\n"
         if m.get("comment"):
             biblio += f"Comment: {m['comment']}\n"
+        if m.get("github"):
+            biblio += (f"Software project on GitHub: {m['github']}" + (f", written in {m['language']}" if m.get("language") else "")
+                       + f", {m.get('stars', 0)} stars, created {m.get('created', '?')}, last updated {m.get('pushed', '?')}"
+                       + (f", licence {m['license']}" if m.get("license") else "") + "\n")
+        if m.get("hf"):
+            biblio += (f"{'Dataset' if m.get('hf_kind') == 'dataset' else 'Model'} on Hugging Face: {m['hf']}"
+                       + (f", task {m['pipeline']}" if m.get("pipeline") else "") + (f", library {m['library']}" if m.get("library") else "")
+                       + f", {m.get('likes', 0)} likes, {m.get('downloads', 0)} downloads last month, created {m.get('created', '?')}, last updated {m.get('pushed', '?')}"
+                       + (f", licence {m['license']}" if m.get("license") else "") + "\n")
+        if m.get("github") or m.get("hf"):
+            refs = [f"arXiv:{a}" for a in (m.get("papers") or {}).get("arxiv", [])] + [f"DOI {d}" for d in (m.get("papers") or {}).get("doi", [])]
+            if refs:
+                biblio += f"It points to: {', '.join(refs)}\n"
         if m.get("journal_ref"):
             biblio += f"Published in: {m['journal_ref']}\n"
         elif m.get("venue"):
@@ -789,7 +905,7 @@ class Engine:
             "findings": strs("findings", 5),
             "evidence": {
                 "type": pick(ev.get("type"), ("experiment", "simulation", "theory", "benchmark", "observational", "review",
-                                              "case study", "opinion", "reference"), "unspecified"),
+                                              "case study", "software", "dataset", "opinion", "reference"), "unspecified"),
                 "strength": pick(ev.get("strength"), ("strong", "moderate", "preliminary", "anecdotal"), "preliminary"),
                 "rationale": clip(str(ev.get("rationale") or ""), 300),
             },
@@ -843,8 +959,16 @@ class Engine:
         }
         if found_auth:
             it["authority"] = found_auth
-        if cand.get("job") in ("oalex", "s2rec", "watch"):
-            it["found_via"]["service"] = {"oalex": "OpenAlex search", "s2rec": "Semantic Scholar recommendations", "watch": "Researcher watch (OpenAlex)"}[cand["job"]]
+        if cand.get("job") in ("oalex", "s2rec", "watch", "gh", "ghwatch", "hf", "hfwatch"):
+            it["found_via"]["service"] = {"oalex": "OpenAlex search", "s2rec": "Semantic Scholar recommendations", "watch": "Researcher watch (OpenAlex)",
+                                          "gh": "GitHub search", "ghwatch": "Maker watch (GitHub)", "hf": "Hugging Face search",
+                                          "hfwatch": "Maker watch (Hugging Face)"}[cand["job"]]
+        if it["biblio"].get("github"):
+            n = int((self.cfg["sources"].get("github") or {}).get("contributors", 4))
+            mk = self._mock_makers(it["biblio"]) if self.mock else github.makers(it["biblio"], n)
+            if mk:
+                it["biblio"]["makers"] = mk
+                it["biblio"]["authors"] = [m["login"] for m in mk]
         if cand.get("watched"):
             it["found_via"]["person"] = cand["watched"]
         it.update(self._research_fields(res))
@@ -970,6 +1094,8 @@ class Engine:
             return (f"ABSTRACT\n{ab}\n\nFULL TEXT (selected sections)\n{full}" if full else ""), depth
         if depth == "abstract":
             return ab, depth
+        if depth in ("readme", "card"):
+            return self._project_text(dict(it.get("biblio") or {}), refs=False), depth
         if depth == "page":
             return fetch_page_text(it["url"]), depth
         oa = str((it.get("biblio") or {}).get("openalex") or "").rsplit("/", 1)[-1]
@@ -2144,9 +2270,15 @@ class Engine:
         n = int((self.cfg.get("people") or {}).get("per_run", 400))
         asked, found = people.refresh(list(self.c.items.values()), store, limit=n, mock=self.mock)
         if asked:
-            write_json(path, store)
             print(f"people: looked up {asked} authors in OpenAlex, {found} found ({len(store)} known)")
+        gh = self.cfg["sources"].get("github") or {}
+        m_asked, m_found = people.refresh_makers(list(self.c.items.values()), store, limit=int(gh.get("profiles_per_run", 60)), mock=self.mock)
+        if m_asked:
+            print(f"people: looked up {m_asked} makers on GitHub and Hugging Face, {m_found} found")
+        if asked or m_asked:
+            write_json(path, store)
         self.stats["people_checked"], self.stats["people_found"] = asked, found
+        self.stats["makers_checked"], self.stats["makers_found"] = m_asked, m_found
 
     def places_queue(self):
         """Discoveries read before places were asked for, those whose domain is most often about a place first."""

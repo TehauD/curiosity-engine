@@ -6,6 +6,7 @@ details. Authors are matched by OpenAlex id (taken from each paper's authorships
 batched (50 people a request), capped per run and refreshed every few weeks. No language-model calls."""
 import time
 
+from . import github, hf
 from .util import http_get, today
 from .authority import _age_days, short_id
 
@@ -59,5 +60,47 @@ def refresh(items, store, limit=400, mock=False):
                 found += 1
             else:   # not in OpenAlex's author index (yet): remember the miss so it is not asked again every run
                 store[a] = {**store.get(a, {}), "openalex": a, "checked": today(), "missing": True}
+        time.sleep(0.2)
+    return len(todo), found
+
+
+# ── makers: the people behind the GitHub projects (public GitHub profile fields only) ──
+def maker_key(m):
+    return (hf.key if m.get("host") == "huggingface" else github.key)(m.get("login"))
+
+
+def makers_wanted(items):
+    """(login, host) of everyone behind a project, model or dataset the engine read, most recent first."""
+    out, seen = [], set()
+    for it in sorted(items, key=lambda it: it.get("date") or "", reverse=True):
+        for m in (it.get("biblio") or {}).get("makers") or []:
+            k = maker_key(m)
+            if m.get("login") and k not in seen:
+                seen.add(k)
+                out.append((m["login"], m.get("host") or "github"))
+    return out
+
+
+def refresh_makers(items, store, limit=60, mock=False):
+    """Fill or refresh `store` entries (g-<login> on GitHub, h-<name> on Hugging Face) for makers who are due.
+    Returns (asked, found)."""
+    key = lambda l, h: maker_key({"login": l, "host": h})
+    todo = [(l, h) for l, h in makers_wanted(items)
+            if key(l, h) not in store or _age_days(store[key(l, h)].get("checked")) >= github.REFRESH_DAYS][:limit]
+    found = 0
+    for login, host in todo:
+        k = key(login, host)
+        if mock:
+            store[k] = {"name": None, "login": login, "type": None, "repos": 14, "models": 3, "followers": 30, "since": "2019-04-02",
+                        "host": host, "checked": today()}
+            found += 1
+            continue
+        try:
+            store[k] = (hf.profile if host == "huggingface" else github.profile)(login)
+            found += 1
+        except RuntimeError:   # rate limit: the rest wait for the next run
+            return todo.index((login, host)), found
+        except Exception:      # gone or renamed: remember the miss so it is not asked again every run
+            store[k] = {**store.get(k, {}), "login": login, "host": host, "checked": today(), "missing": True}
         time.sleep(0.2)
     return len(todo), found

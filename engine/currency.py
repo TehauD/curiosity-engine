@@ -7,6 +7,8 @@ abstract cannot weigh reliably: whether the work belongs to research that is hap
     activity Older work earns those points back when it is still being cited now (citations in the last two years,
              from OpenAlex) or is cited well above its field (field-weighted citation impact).
     fresh    Work from the last few weeks gets a small bonus: the corpus should track what is new.
+    software A software project's age counts from its creation; it earns points back while it is still being worked
+             on (a push in the last few months), the way a paper does while it is still being cited.
     question Evidence for an open question is held to a softer age rule: a settled older result can be the answer.
 
 Candidates with no date (encyclopaedia pages, some news) are left as the model scored them. Settings: currency: in
@@ -16,7 +18,7 @@ import math
 from datetime import date
 
 DEFAULTS = {"grace_months": 6, "age_slope": 1.3, "max_penalty": 2.5, "fresh_days": 45, "fresh_bonus": 0.5,
-            "cites_credit": 1.2, "fwci_at": 2.0, "fwci_credit": 0.5, "question_factor": 0.5}
+            "cites_credit": 1.2, "fwci_at": 2.0, "fwci_credit": 0.5, "question_factor": 0.5, "active_days": 90, "active_credit": 1.2}
 
 
 def _published(x):
@@ -29,6 +31,13 @@ def _published(x):
     try:
         return date(int(y), 7, 1) if y else None
     except (TypeError, ValueError):
+        return None
+
+
+def _day(s):
+    try:
+        return date.fromisoformat(str(s)[:10]) if s else None
+    except ValueError:
         return None
 
 
@@ -53,7 +62,9 @@ def currency(x, cfg=None, today=None):
         penalty *= c["question_factor"]
     rc = recent_citations(x, today)
     fwci = ((x.get("meta") or {}).get("authority") or {}).get("fwci") or 0
-    credit = min(penalty, c["cites_credit"] * math.log10(1 + rc) + (c["fwci_credit"] if fwci >= c["fwci_at"] else 0.0))
+    pushed = _day((x.get("meta") or {}).get("pushed"))
+    active = c["active_credit"] if pushed and (today - pushed).days <= c["active_days"] else 0.0
+    credit = min(penalty, c["cites_credit"] * math.log10(1 + rc) + (c["fwci_credit"] if fwci >= c["fwci_at"] else 0.0) + active)
     fresh = c["fresh_bonus"] if days <= c["fresh_days"] else 0.0
     adj = round(fresh - penalty + credit, 2)
     return adj, {"days": days, "penalty": round(penalty, 2), "credit": round(credit, 2), "fresh": fresh, "recent_citations": rc}

@@ -256,7 +256,11 @@ it is limited to the smallest extent the law permits. You are responsible for ho
 <a href="https://openalex.org">OpenAlex</a> (released under CC0), for researchers whose work appears among the discoveries. Ties between people
 ("co-authors", "close in meaning", "share an idea", "colleagues") and the names of circles are computed by software from those records. They describe patterns in
 published work, not personal relationships, opinions or endorsements, and they can be wrong.</p>
-<p>If you are a researcher listed here, you can ask for your page to be corrected, merged with another record, or removed, without giving a reason. See below.</p>
+<p>Makers of software, models and datasets the engine read are listed the same way: a GitHub project's owner and its top contributors, and the account or
+organisation that owns a Hugging Face model or dataset, by their public login, with only the display name, the public counts (projects, models, datasets,
+followers) and the date the account was made, as GitHub and Hugging Face show them publicly. No email, location, company, biography or photo is kept. Ties between
+makers come from the work here, never from anything else they do on those sites.</p>
+<p>If you are a researcher or maker listed here, you can ask for your page to be corrected, merged with another record, or removed, without giving a reason. See below.</p>
 
 <h2 id="removal">Corrections and removal</h2>
 <p>Authors, rights holders, researchers and anyone who finds an error can ask for a correction or removal by opening an issue on the
@@ -288,6 +292,12 @@ Crossref's <a href="https://www.crossref.org/documentation/retrieve-metadata/res
 <dt>Wikipedia</dt><dd>Some open questions are researched through <a href="https://www.wikipedia.org">Wikipedia</a>. Wikipedia text is available under
 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; credit goes to the Wikipedia contributors of the linked articles. The site links to articles and writes its own notes rather than reproducing them.</dd>
 
+<dt>GitHub</dt><dd>Public software projects are found through the <a href="https://docs.github.com/en/rest">GitHub REST API</a> and read from their README files.
+README text belongs to each project's authors under the project's own licence; the site keeps only links, project names, public counts and its own notes. GitHub is a trademark of GitHub, Inc., which does not endorse this site.</dd>
+
+<dt>Hugging Face</dt><dd>Public models and datasets are found through the <a href="https://huggingface.co/docs/hub/api">Hugging Face Hub API</a> and read from their model and dataset cards.
+Card text belongs to each repository's authors under its own licence; the site keeps only links, names, public counts and its own notes. Hugging Face does not endorse this site.</dd>
+
 <dt>Publisher and journal feeds</dt><dd>Some topics follow RSS or Atom feeds. Their content belongs to the publishers; the site keeps only links, titles and its own notes.</dd>
 
 <dt>Language models</dt><dd>Reading, appraisal, linking and writing are done by language models served through NVIDIA's API (the current models are listed on the <a href="/methods/">Methods</a> page) and used under NVIDIA's terms and the models' licences.
@@ -315,11 +325,12 @@ Notes are machine-generated and provided as is, without warranty. If you reuse t
 </ul>
 
 <h2 id="privacy">Privacy</h2>
-<p>The site sets no cookies and runs no advertising. It counts visits with <a href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a>, which records page views and performance in aggregate without cookies, local storage or fingerprinting. Your preferences, saved items, reading trail and the researchers you follow are kept in your own browser's local storage and never sent to Discover;
+<p>The site sets no cookies and runs no advertising. It counts visits with <a href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a>, which records page views and performance in aggregate without cookies, local storage or fingerprinting. Your preferences, saved items, reading trail and the researchers and makers you follow are kept in your own browser's local storage and never sent to Discover;
 you can export or clear them in <a href="/settings/">Settings</a>.</p>
 <p>Apart from that counter, pages load nothing from third parties, with one exception you choose: on <a href="/people/following/">Following</a>, "Check their latest papers" asks OpenAlex directly from your browser
 for recent work by the researchers you follow. That request sends their public OpenAlex ids, and, as with any web request, your IP address, to OpenAlex under
-<a href="https://openalex.org">its terms</a>. Nothing is sent unless you press the button.</p>
+<a href="https://openalex.org">its terms</a>. For makers you follow, the same button asks GitHub's or Hugging Face's public API for their recently updated work, sending their public logins and your IP address to
+<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a> or <a href="https://huggingface.co/privacy">Hugging Face</a> under their privacy policies. Nothing is sent unless you press the button.</p>
 <p>Like any website, the hosting provider (Cloudflare) processes standard request data, such as IP addresses, to deliver pages and protect the site. For researchers' data, see <a href="#researchers">Researchers on this site</a>.</p>
 
 <h2 id="security">Security</h2>
@@ -327,7 +338,7 @@ for recent work by the researchers you follow. That request sends their public O
 (also listed in <a href="/.well-known/security.txt">security.txt</a>), not in a public issue. Good-faith research that avoids harm to the site, its data and its visitors is welcome.</p>
 
 <h2>Trademarks</h2>
-<p>arXiv, OpenAlex, Semantic Scholar, Crossref, Retraction Watch, Hacker News, Wikipedia, NVIDIA, and the names of journals, publishers and institutions are trademarks or names of their respective owners and are used only to identify sources.</p>
+<p>arXiv, OpenAlex, Semantic Scholar, Crossref, Retraction Watch, GitHub, Hugging Face, Hacker News, Wikipedia, NVIDIA, and the names of journals, publishers and institutions are trademarks or names of their respective owners and are used only to identify sources.</p>
 
 <h2 id="general">General</h2>
 <p>By using the site you accept these terms. They may change as the site does; the date at the top shows the latest version. If any part of them cannot be enforced, the rest still applies.
@@ -1951,6 +1962,10 @@ class Site:
         a = Site.auth(it) or {}
         if a.get("retracted"):
             return "Retracted", "bad", "Withdrawn by its authors or publisher. Not evidence for anything."
+        if typ == "software" and st not in ("strong", "moderate"):
+            return "Software", "sw", "A working tool or model, read from its README or card. What it does is shown; claims about how well it works are not tested here."
+        if typ == "dataset" and st not in ("strong", "moderate"):
+            return "Dataset", "sw", "A collection of data, read from its card. What it holds is described; its quality is not tested here."
         if typ in ("theory", "opinion") or st == "anecdotal":
             if typ == "theory":
                 return "Hypothesis", "hyp", "A theoretical proposal or model. Not yet tested against observation in this work."
@@ -1985,7 +2000,7 @@ class Site:
         if not c.get("against"):
             return '<span class="muted">No source text kept to check against</span>'
         n, f = c.get("numbers", 0), c.get("found", 0)
-        where = {"full text": "the full text", "abstract": "the abstract", "page": "the web page", "summary": "the source summary"}.get(c["against"], E(c["against"]))
+        where = {"full text": "the full text", "abstract": "the abstract", "page": "the web page", "summary": "the source summary", "readme": "the README", "card": "the model or dataset card"}.get(c["against"], E(c["against"]))
         if not n:
             return f'<span class="muted">No numbers to check (against {where})</span>'
         if n == f:
@@ -2000,7 +2015,7 @@ class Site:
              "missing": ("Quote not in source", "bad", "The model's supporting quote is not in the source text: treat the claim as unsupported."),
              "none": ("No single sentence", "warn", "No one sentence of the source supports it on its own."),
              "untraced": ("Not traced yet", "muted", "Not yet traced to the source.")}
-    WHERE = {"full text": "the full text", "abstract": "the abstract", "page": "the web page", "summary": "the source summary"}
+    WHERE = {"full text": "the full text", "abstract": "the abstract", "page": "the web page", "summary": "the source summary", "readme": "the README", "card": "the model or dataset card"}
 
     @staticmethod
     def trace_state(it, i):
@@ -2099,6 +2114,54 @@ class Site:
             pull += '<p class="xs muted">No confirmed finding in this library is in tension with it. That is the absence of a known challenge here, not a confirmation.</p>'
         return head + f'<ol class="claims">{rows}</ol><h3 class="h4">What pulls against it</h3>{pull}'
 
+    def code_index(self):
+        """Papers and their code, matched by arXiv id or DOI: a project's README pointing to a paper, or a paper's
+        abstract or comment pointing to a github.com project. {("ax"|"doi"|"gh", key): [item ids]}"""
+        if hasattr(self, "_code_ix"):
+            return self._code_ix
+        ix = defaultdict(list)
+        for it in self.items.values():
+            b = it.get("biblio") or {}
+            if b.get("github"):
+                ix[("gh", b["github"].lower())].append(it["id"])
+            elif b.get("hf"):
+                ix[("hf", b["hf"].lower())].append(it["id"])
+            else:
+                ax = b.get("arxiv_id") or (re.search(r"arxiv\.org/abs/([^?#\s/]+?)(?:v\d+)?$", it.get("url") or "") or [None, None])[1]
+                if ax:
+                    ix[("ax", ax)].append(it["id"])
+                if b.get("doi"):
+                    ix[("doi", str(b["doi"]).lower())].append(it["id"])
+        self._code_ix = ix
+        return ix
+
+    CODE_RE = re.compile(r"github\.com/([A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9._-]{1,100})")
+    HF_RE = re.compile(r"huggingface\.co/(datasets/)?((?!spaces/|docs/|blog/|papers/)[A-Za-z0-9][\w.-]{0,95}/[A-Za-z0-9][\w.-]{0,95})")
+
+    def code_paper_bits(self, it):
+        """'Paper:' links on a project's page and 'Code:' links on a paper's page, to the library copy when there is one."""
+        ix, b, out = self.code_index(), it.get("biblio") or {}, []
+        link = lambda iid: f'<a href="{self.url(self.items[iid])}">{E(clip(self.items[iid]["title"], 60))}</a>'
+        if b.get("github") or b.get("hf"):
+            refs = b.get("papers") or {}
+            got = [link(i) for k in refs.get("arxiv", []) for i in ix.get(("ax", k), [])[:1]]
+            got += [link(i) for k in refs.get("doi", []) for i in ix.get(("doi", k.lower()), [])[:1]]
+            got += [f'<a href="https://arxiv.org/abs/{E(k)}" rel="external nofollow noopener">arXiv:{E(k)}</a>' for k in refs.get("arxiv", []) if not ix.get(("ax", k))]
+            got += [f'<a href="https://doi.org/{E(quote(k, safe="/:;()._-"))}" rel="external nofollow noopener">DOI {E(k)}</a>' for k in refs.get("doi", []) if not ix.get(("doi", k.lower()))]
+            if got:
+                out.append(f'<span>Paper: {", ".join(dict.fromkeys(got[:3]))}</span>')
+        else:
+            text = f'{it.get("abstract") or ""} {b.get("comment") or ""}'
+            repos = list(dict.fromkeys(m.rstrip(".").removesuffix(".git") for m in self.CODE_RE.findall(text)))[:3]
+            got = [link(ix[("gh", r.lower())][0]) if ix.get(("gh", r.lower())) else
+                   f'<a href="https://github.com/{E(r)}" rel="external nofollow noopener">{E(r)} ↗</a>' for r in repos]
+            for ds, r in list(dict.fromkeys((d, r.rstrip(".")) for d, r in self.HF_RE.findall(text)))[:3]:
+                got.append(link(ix[("hf", r.lower())][0]) if ix.get(("hf", r.lower())) else
+                           f'<a href="https://huggingface.co/{"datasets/" if ds else ""}{E(r)}" rel="external nofollow noopener">{E(r)} ↗</a>')
+            if got:
+                out.append(f'<span>Code: {", ".join(got)}</span>')
+        return out
+
     def provenance_card(self, it):
         """The first-class provenance block at the top of a discovery: where it comes from, who made it, how far the
         evidence goes, whether the machine-written numbers match the source, and what agrees or disagrees with it."""
@@ -2108,7 +2171,9 @@ class Site:
         rows = [("Evidence class", f'<span class="evc {key}">{lab}</span> <span class="muted">{E(meaning)}</span>')]
         src = safe_url(a.get("published_doi")) or (f"https://doi.org/{b['doi']}" if b.get("doi") else "") or safe_url(it.get("url"))
         venue = (f'Published in {E(clip(a.get("venue") or "a journal", 60))}' if a.get("status") == "published"
-                 else "Preprint, not yet peer reviewed" if a else E(it.get("source", "")))
+                 else "Preprint, not yet peer reviewed" if a else
+                 f'Software project on GitHub ({E(b["github"])}), not peer reviewed' if b.get("github") else
+                 f'{"Dataset" if b.get("hf_kind") == "dataset" else "Model"} on Hugging Face ({E(b["hf"])}), not peer reviewed' if b.get("hf") else E(it.get("source", "")))
         pd = parse_date(it.get("published") or "")
         when = f" · {tm(pd.isoformat())}" if pd else (f' · {a["year"]}' if a.get("year") else "")
         rows.append(("Primary source", (f'<a href="{E(src)}" rel="external nofollow noopener">{venue}</a>' if src else venue) + when))
@@ -2118,7 +2183,7 @@ class Site:
             who = (self.people.short(it) or E(", ".join(au[:3]) + (" et al." if len(au) > 3 else ""))) if au or self.people.by_item.get(it["id"]) else ""
             if inst:
                 who += f'{" · " if who else ""}<span class="muted">{E("; ".join(inst[:2]))}{f" and {len(inst) - 2} more" if len(inst) > 2 else ""}</span>'
-            rows.append(("Authors", who))
+            rows.append(("Made by" if b.get("github") or b.get("hf") else "Authors", who))
         where = self.world.facts(it) if hasattr(self, "world") else ""
         if where:
             rows.append(("Where", where))
@@ -2180,7 +2245,8 @@ class Site:
         via = it.get("found_via") or {}
         who = self.people.P.get(via.get("person") or "") if getattr(self, "people", None) else None
         if who:
-            via_txt = f'following the researcher <a href="{who["url"]}">{E(who["name"])}</a>, whose earlier work here proved valuable'
+            via_txt = (f'following the {"maker" if who.get("handle") else "researcher"} <a href="{who["url"]}">{E(who["name"])}</a>, '
+                       f'whose earlier {"projects" if who.get("handle") else "work"} here proved valuable')
         elif via.get("question") in self.qmap:
             via_txt = f'chasing the question <a href="/questions/#{via["question"]}">{E(self.qmap[via["question"]]["text"])}</a>'
         elif via.get("query", "").startswith("http"):
@@ -2206,7 +2272,7 @@ class Site:
             biblio_bits.append(f'<span>{E(", ".join(b.get("categories") or [b.get("primary_category")]))}</span>')
         if it.get("published"):
             pd = parse_date(it["published"])
-            biblio_bits.append(f'<span>published {tm(pd.isoformat()) if pd else E(it["published"])}</span>')
+            biblio_bits.append(f'<span>{"created" if b.get("github") or b.get("hf") else "published"} {tm(pd.isoformat()) if pd else E(it["published"])}</span>')
         if b.get("doi"):
             biblio_bits.append(f'<span>DOI <a href="https://doi.org/{E(quote(str(b["doi"]), safe="/:;()._-"))}" rel="external nofollow noopener">{E(b["doi"])}</a></span>')
         if b.get("journal_ref"):
@@ -2215,6 +2281,14 @@ class Site:
             biblio_bits.append(f'<span>{E(b["comment"])}</span>')
         if b.get("points") is not None:
             biblio_bits.append(f'<span>{b["points"]} points · {b.get("comments", 0)} comments on HN</span>')
+        if b.get("github"):
+            biblio_bits.append(f'<span>{b.get("stars", 0):,} stars{" · " + E(b["language"]) if b.get("language") else ""}'
+                               f'{" · licence " + E(b["license"]) if b.get("license") else ""} · last updated {E(b.get("pushed") or "?")}</span>')
+        if b.get("hf"):
+            biblio_bits.append(f'<span>{"dataset" if b.get("hf_kind") == "dataset" else E((b.get("pipeline") or "model").replace("-", " "))} on Hugging Face · '
+                               f'{b.get("likes", 0):,} likes · {b.get("downloads", 0):,} downloads last month{" · " + E(b["library"]) if b.get("library") else ""}'
+                               f'{" · licence " + E(b["license"]) if b.get("license") else ""} · last updated {E(b.get("pushed") or "?")}</span>')
+        biblio_bits += self.code_paper_bits(it)
         pdf = f'<a class="btn ghost" href="{E(safe_url(b["pdf"]))}" rel="external nofollow noopener">PDF ↗</a>' if safe_url(b.get("pdf")) else ""
         disc = f'<a class="btn ghost" href="{E(safe_url(it["discussion"]))}" rel="external nofollow noopener">Discussion ↗</a>' if safe_url(it.get("discussion")) else ""
         sec = []  # (anchor, title, html)
@@ -3402,7 +3476,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
         um = Counter(it.get("understand_model") for it in self.items.values() if it.get("understand_model"))
         steps = [
             ("Plan", "", f"A contextual Thompson-sampling policy picks one query per topic plus {ln.get('exploit_slots', 1)} exploit slot(s). Open questions steer the search: {(mo.get('full') or {}).get('questions_per_run', b.get('questions_per_run', 3))} are searched in each full run and {(mo.get('light') or {}).get('questions_per_run', b.get('questions_per_run', 3))} in each light run, least recently searched first, and their candidates are read before general ones. A question searched {b.get('question_dormant_after', 8)} times without judged evidence rests."),
-            ("Gather", "", f"arXiv API ({(src.get('arxiv') or {}).get('per_query', 6)}/query, half by relevance and half newest, so searches stay on topic without missing new work), OpenAlex search for published journal and conference papers from the last six years ({(src.get('openalex') or {}).get('per_question', 4)} per question search, {(src.get('openalex') or {}).get('per_query', 3)} per topic search), Semantic Scholar recommendations of papers like each topic's most valued discoveries (full runs), Hacker News via Algolia (≥{(src.get('hackernews') or {}).get('min_points', 20)} points, last 60 days), Wikipedia for questions, and topic RSS/Atom feeds. Every URL is deduplicated against everything seen."),
+            ("Gather", "", f"arXiv API ({(src.get('arxiv') or {}).get('per_query', 6)}/query, half by relevance and half newest, so searches stay on topic without missing new work), OpenAlex search for published journal and conference papers from the last six years ({(src.get('openalex') or {}).get('per_question', 4)} per question search, {(src.get('openalex') or {}).get('per_query', 3)} per topic search), Semantic Scholar recommendations of papers like each topic's most valued discoveries (full runs), Hacker News via Algolia (≥{(src.get('hackernews') or {}).get('min_points', 20)} points, last 60 days), public GitHub projects for topic searches (≥{(src.get('github') or {}).get('min_stars', 10)} stars, pushed in the last {(src.get('github') or {}).get('active_days', 365)} days, no forks, archives, templates or link lists; read from their README, with install, licence and citation sections left out) public Hugging Face models and datasets for topic searches (≥{(src.get('huggingface') or {}).get('min_likes', 5)} likes, updated in the last {(src.get('huggingface') or {}).get('active_days', 365)} days, no quantised or re-uploaded copies of other models; read from their cards), and, on full runs, new work by the makers of the most valued projects, models and datasets, Wikipedia for questions, and topic RSS/Atom feeds. Every URL is deduplicated against everything seen."),
             ("Triage", "triage", f"A small model scores each candidate's content 0–10 for novelty × substance × relevance. The engine then adjusts that score for how current the work is: no change for the first {(P.get('currency') or {}).get('grace_months', 6)} months, a growing deduction for older work (at most {(P.get('currency') or {}).get('max_penalty', 2.5)} points) that is won back by citations in the last two years or a field-weighted impact of {(P.get('currency') or {}).get('fwci_at', 2)}× or more, a small bonus for the last {(P.get('currency') or {}).get('fresh_days', 45)} days, and half the deduction for evidence on an open question. ≥{b.get('triage_threshold', 6)} after the adjustment passes. OpenAlex searches the last three years first and reaches back six only when a query finds too little. Candidates it skips are asked about again, and if the fast models fail on most of a run, the strongest model scores a shortlist; the strongest model then re-scores the shortlist near the bar, because a benchmark on live candidates showed fast models rank only moderately like it (rank correlation about 0.65). Survivors are embedded so the learned taste model can re-rank them once it beats chance."),
             ("Understand", "understand", f"A larger model reads the paper's full text where arXiv has an HTML version (up to {b.get('fulltext_chars', 14000):,} characters: results, limitations and methods first; related work and references dropped), otherwise the abstract, and writes a structured research note: research question, method, findings with numbers, evidence type and strength, limitations, novelty, concepts, techniques and fields. It is told to take findings from the results, not the abstract's claims. Older notes read from abstracts are re-read from full text, a few per run."),
             ("Embed", "embed", "Title, summary, significance and concepts are embedded as one vector per discovery."),
@@ -3461,7 +3535,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 {self.link_evidence()}</section>
 <section id="value"><h2>Value & learning</h2><p>Five days after arriving, a discovery is scored by what happened next: <code>{E(reward)}</code>. Values train three things: the search bandit (Beta posteriors per query; weak queries rest after {ln.get('rest_after_pulls', 12)} searches), a logistic-regression taste model on candidate embeddings (time-based 75/25 holdout, blended in only when its AUC beats chance), and prediction calibration (Brier score). See the <a href="/observatory/">Observatory</a>.</p>
 <p><b>Search policy.</b> Queries are chosen by linear Thompson sampling over query features (a fixed 24-dimensional random projection of the query embedding, topic, origin, local corpus density, log tries), ridge prior 1, posterior scale {E(str((self.params.get('learning') or {}).get('exploration', 0.35)))}. Each run the fast model proposes up to two variants per topic (topics below 12 live queries); arms confidently worse than their topic's best (mean + 2 sd below, after 4 tries) are retired. A decision's reward is the soft-or of its discoveries' rewards, each blended from a calibrated proxy (triage score, novelty, early links; linear fit on mature items) to its settled value over the maturity window, plus an intrinsic bonus × {E(str((self.params.get('learning') or {}).get('intrinsic_weight', 0.25)))}: half count-style (1 − density of the queried region), half learning progress (fall in the reward model's absolute error per topic). Every choice logs its Thompson probability (300 posterior samples); alternative policies are scored prequentially with self-normalised importance sampling (weights clipped at 20) and 200-sample bootstrap intervals. Feed items (arXiv categories) are outside the policy and earn it nothing.</p>
-<p><b>Cost controls.</b> Before triage every candidate is embedded once and dropped if its cosine similarity to an existing discovery is at least {E(str(self.cfg_budget().get('dup_corpus', 0.93)))} or to another candidate in the run at least {E(str(self.cfg_budget().get('dup_batch', 0.95)))}. Hacker News and Wikipedia are searched for a topic only when a Thompson sample from its Beta(1 + hits, 1 + misses) belief (a hit is a search that yields a candidate passing triage; evidence decays ×{E(str(self.cfg_budget().get('source_gate_decay', 0.97)))} per run) is at least {E(str(self.cfg_budget().get('source_gate_min', 0.2)))}, or otherwise with probability {E(str(self.cfg_budget().get('source_gate_floor', 0.12)))}; arXiv is always searched. Links are judged three new discoveries per call. Full runs, after arXiv's daily announcement, also read the arXiv category feeds; light runs only search.</p></section>
+<p><b>Cost controls.</b> Before triage every candidate is embedded once and dropped if its cosine similarity to an existing discovery is at least {E(str(self.cfg_budget().get('dup_corpus', 0.93)))} or to another candidate in the run at least {E(str(self.cfg_budget().get('dup_batch', 0.95)))}. Hacker News, GitHub, Hugging Face and Wikipedia are searched for a topic only when a Thompson sample from its Beta(1 + hits, 1 + misses) belief (a hit is a search that yields a candidate passing triage; evidence decays ×{E(str(self.cfg_budget().get('source_gate_decay', 0.97)))} per run) is at least {E(str(self.cfg_budget().get('source_gate_min', 0.2)))}, or otherwise with probability {E(str(self.cfg_budget().get('source_gate_floor', 0.12)))}; arXiv is always searched. Links are judged three new discoveries per call. Full runs, after arXiv's daily announcement, also read the arXiv category feeds; light runs only search.</p></section>
 <section id="analysis"><h2>Analysis methods</h2><ul class="plain">
 <li><b>Atlas.</b> A 2D layout of the embeddings: PCA initialisation, then k-nearest-neighbour attraction (k=8) with negative-sampling repulsion; warm-started each run so positions are stable; if a warm start drifts into a near-line that keeps fewer true neighbours than plain PCA, it is rebuilt from scratch. {self.atlas_quality()}</li>
 <li><b>Map forms.</b> The home map can take seven shapes built from the same data. Time spiral (the default) stacks discoveries by the order they arrived, each domain winding up its own strand. Constellation is a force layout. Torus puts each domain in a slice of a ring (time around the slice, theme around the tube). Sphere puts discoveries on a surface (domain as longitude, time as latitude) and each concept or question at the mean of the unit vectors of what it connects, so one joining distant domains sits deeper. Meaning uses the atlas (centred, scaled by its spread, and squeezed only at the edges so no outlier stretches it), with height for time. Argument arranges the evidence around the working thesis. Earth is a globe: each discovery stands over the place it studied, or else its authors' institution, at a height set by when it arrived (see <a href="#world">Places</a>). Except for Earth, these shapes are ways to read the data, not claims about the world. Faint <i>kinship</i> threads join each discovery to its two closest neighbours by embedding similarity (cosine ≥ 0.4) where no relation was written down.</li>
@@ -3469,7 +3543,8 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <li id="investigations"><b>Investigations.</b> A question with at least two pieces of evidence becomes an <a href="/investigations/">investigation</a>. The reading model states 2–4 rival hypotheses, what each predicts that the others do not, how each piece of evidence bears on each (for, against or neutral), and 1–3 experiments whose expected outcome differs between hypotheses (an “experiment” that predicts the same under every hypothesis is dropped). A model of another family is then shown the same hypotheses and evidence, without the first reading, and weighs them itself. A reading counts only where both families agree it is for or against; disagreements are shown as contested. Support for a hypothesis is the share of counted evidence bearing on it that supports it, with a 95% Wilson interval, and a hypothesis leads only when its interval lies wholly above every rival's (a rival with no counted evidence is not ruled out). Hypotheses keep their ids when an investigation is reframed with new evidence, so their support can be followed over time; dropped ones are kept as retired. Evidence items are counted, not weighted by quality, and are not independent experiments: the tally shows how a question is moving, not the probability that a hypothesis is true. An investigation whose reply fails twice at the same step (too long, or not readable) is set aside until its evidence or framing changes, so it cannot hold up the others; its readings stay uncounted meanwhile.</li>
 <li id="explore"><b>Explore.</b> The <a href="/explore/">explorer</a> lets you start from any concept, technique, field, question, territory or discovery and walk what is next to it: confirmed links (the same two-family rule as everywhere else), the terms a discovery shares with others, the questions it bears on, and its nearest discoveries by meaning in other territories. Nearness by meaning is drawn dashed and labelled as a place to look, never as a link. The places to start are chosen by fixed rules: the investigation with the most evidence, the concept named in the most territories, a confirmed link between two territories, a contested finding or question, and the newest discovery. Your path stays in this browser for the visit, and its discoveries can be saved as a trail; nothing is sent anywhere.</li>
 <li><b>Thesis tests.</b> One pillar at a time is put under test: a question whose answer could count against it, with searches aimed at null results, failed replications and rival explanations, searched every run until it has been weighed in a revision or goes quiet. New evidence from a test triggers a revision. Each candidate is judged twice, blind: by the reading model and by a model from a different maker (config/seeds.yaml, models.second); a pair either accepts counts, and where they differ both verdicts are kept, shown on the Thesis page and passed to the revision.</li>
-<li id="evidence"><b>Claim tracing.</b> For each key claim, the reading model copies the one sentence of the source that supports it, or says none does. The engine then looks for that sentence in the text it read, word for word apart from case, spacing and typographic quotes and dashes; a quote with an ellipsis must have every part there, in order, and a quote under five words does not count. A claim is “traced” only when the sentence is found. A quote that is not in the source is kept and shown as such, because it is the clearest sign of a made-up claim, and its rate is published on the <a href="/evidence/">Evidence</a> page with a 95% interval. Older discoveries are traced a few each run against their source fetched again; a note written from a scholarly index's summary is traced against the abstract OpenAlex holds. A discovery whose tracing reply fails twice (too long, or not readable) is set aside and stays marked as not traced, never as lacking support, so it cannot hold up the others.</li>
+<li id="software"><b>Software, models and datasets.</b> A GitHub project is read like a paper, from its description and README, and a Hugging Face model or dataset from its card: what it does or holds, how it was made, and only the results the text itself reports. Its evidence class is “Software” or “Dataset” unless it reports a benchmark, and claims of speed or quality it does not show evidence for are graded anecdotal. Its age counts from its creation, but a push in the last 90 days earns points back the way recent citations do for a paper. The people behind a GitHub project are the owner and up to four top human contributors (bots left out), by login; behind a Hugging Face model or dataset, the account or organisation that owns it. Work that points to a paper (an arXiv id or DOI in its README or card, or an arxiv: tag), or a paper whose abstract points to a project, model or dataset, is shown with a link between the two.</li>
+<li id="evidence"><b>Claim tracing.</b> For each key claim, the reading model copies the one sentence of the source that supports it, or says none does. The engine then looks for that sentence in the text it read, word for word apart from case, spacing and typographic quotes and dashes; a quote with an ellipsis must have every part there, in order, and a quote under five words does not count. A claim is “traced” only when the sentence is found. A quote that is not in the source is kept and shown as such, because it is the clearest sign of a made-up claim, and its rate is published on the <a href="/evidence/">Evidence</a> page with a 95% interval. Older discoveries are traced a few each run against their source fetched again; a note written from a scholarly index's summary is traced against the abstract OpenAlex holds, and a software project, model or dataset against its README or card as read (if it has changed since, a quote may no longer be found). A discovery whose tracing reply fails twice (too long, or not readable) is set aside and stays marked as not traced, never as lacking support, so it cannot hold up the others.</li>
 <li><b>Number check.</b> Every number in a discovery's key claims, findings and summary is looked for in the text the engine read (full text, abstract or page), allowing for rounding, percent/fraction forms and numbers written as words. Numbers not found are marked ⚠ on the discovery's page. A mark means "not in what the engine read", not "wrong": tables and unread sections can hold it. No model is involved.</li>
 <li><b>Evidence class.</b> Each discovery's provenance card places it as Established (strong evidence, published in a peer-reviewed venue), Supported (moderate or strong), Preliminary, Hypothesis (theory, not yet tested here) or Opinion, from its evidence grade and OpenAlex publication record; a retraction overrides everything.</li>
 <li><b>Bridges between topics.</b> Each pair of topics has a page joining what the engine has: written links, shared concepts, uncharted leaps, questions with evidence from both, and the discoveries on either side that read most alike (cosine similarity of embeddings, at least 0.25) with no link written. Every discovery lists its closest match in each other topic. Because ordinary linking only shows the model a discovery's nearest neighbours, which are nearly always in its own topic, each run also puts the {E(str((self.params.get('linking') or {}).get('bridge_pairs_per_run', 6)))} closest unlinked cross-topic pairs to the linking model, each pair once.</li>

@@ -4,6 +4,7 @@ import re
 import time
 import xml.etree.ElementTree as ET
 
+from . import github, hf
 from .scholarly import openalex_search
 from .util import clip, http_get, norm_url, strip_html
 
@@ -300,7 +301,8 @@ def arxiv_fulltext(url, limit=14000):
 
 def gather(cfg, queries, mock=False, is_seen=None, allow=None, feeds=True):
     """queries: list of dicts {q, topic, question?}. Returns candidates with provenance.
-    allow(job, topic) -> bool may switch off the optional sources (hn, wiki) per topic; arXiv always runs.
+    allow(job, topic) -> bool may switch off the optional sources (hn, wiki, gh, hf) per topic; arXiv always runs.
+    GitHub and Hugging Face are searched for topic queries only: a project or a model rarely answers an open question.
     feeds=False skips the per-topic feeds (they only change once a day)."""
     allow = allow or (lambda job, topic: True)
     if mock:
@@ -320,6 +322,15 @@ def gather(cfg, queries, mock=False, is_seen=None, allow=None, feeds=True):
             jobs.append(("oalex", lambda k=k: openalex_search(qd["q"], k, is_seen)))
         if src["hackernews"].get("enabled") and allow("hn", qd["topic"]):
             jobs.append(("hn", lambda: hackernews(qd["q"], src["hackernews"]["per_query"], src["hackernews"].get("min_points", 30))))
+        gh = src.get("github") or {}
+        if gh.get("enabled") and not qd.get("question") and allow("gh", qd["topic"]):
+            jobs.append(("gh", lambda: github.search(qd["q"], gh.get("per_query", 3), is_seen, gh.get("min_stars", 10),
+                                                     gh.get("active_days", 365), cfg["budget"].get("fulltext_chars", 14000))))
+        hu = src.get("huggingface") or {}
+        if hu.get("enabled") and not qd.get("question") and allow("hf", qd["topic"]):
+            jobs.append(("hf", lambda: hf.search(qd["q"], hu.get("per_query", 2), is_seen, hu.get("min_likes", 5),
+                                                 hu.get("active_days", 365), tuple(hu.get("kinds") or ("model", "dataset")),
+                                                 cfg["budget"].get("fulltext_chars", 14000), hu.get("dataset_days", 1095))))
         if src["wikipedia"].get("enabled") and qd.get("question") and allow("wiki", qd["topic"]):
             jobs.append(("wiki", lambda: wikipedia(qd["q"], src["wikipedia"]["per_query"])))
         for name, fn in jobs:

@@ -1,6 +1,7 @@
-/* Following researchers. The list lives in this browser only (localStorage "ce.follow"). The Following page shows
-   what the engine has read from them and what is new since you last looked; on request it asks OpenAlex, straight
-   from your browser, for their newest papers anywhere (only the researchers' public OpenAlex ids are sent). */
+/* Following researchers and makers. The list lives in this browser only (localStorage "ce.follow"). The Following
+   page shows what the engine has read from them and what is new since you last looked; on request it asks, straight
+   from your browser, OpenAlex for researchers' newest papers and GitHub or Hugging Face for makers' recently updated
+   work (only their public ids or logins are sent). */
 (() => {
   const KEY = "ce.follow";
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -56,7 +57,7 @@
       return;
     }
     const ix = await index();
-    const oa = ks.filter(k => k[0] === "A");
+    const oa = ks.filter(k => k[0] === "A" || (ix[k] && (ix[k].gh || ix[k].hu)));
     const rows = ks.map(k => {
       const p = s.people[k], d = ix[k];
       if (!d) return `<article class="panel pad fcard"><h3>${esc(p.n)}</h3><p class="small muted">No longer in the library.</p><button class="btn ghost sm follow" data-follow="${esc(k)}" data-name="${esc(p.n)}" data-url="${esc(p.u)}">Following ✓</button></article>`;
@@ -65,25 +66,32 @@
         + `<button class="btn ghost sm follow" data-follow="${esc(k)}" data-name="${esc(d.n)}" data-url="${esc(d.u)}">Following ✓</button></div>`
         + `<p class="small muted">${esc(d.a || "")} · following since ${day(p.since)}</p><ul class="plain">`
         + [...d.i].sort((a, b) => b[3] < a[3] ? -1 : 1).map(i => `<li>${nw.has(i[0]) ? '<span class="pill new">new</span> ' : ""}<a href="${esc(i[2])}">${esc(i[1])}</a> <span class="xs muted">${day(i[3])}</span></li>`).join("")
-        + `</ul>${latest && latest[k] ? `<h4>Latest anywhere</h4><ul class="plain">${latest[k].map(w => `<li><a href="${esc(w.u)}" rel="external noopener">${esc(w.t)}</a> <span class="xs muted">${day(w.d)}${w.v ? " · " + esc(w.v) : ""}</span></li>`).join("") || '<li class="small muted">Nothing in the last 90 days.</li>'}</ul>` : ""}</article>`;
+        + `</ul>${latest && latest[k] ? `<h4>Latest anywhere</h4><ul class="plain">${latest[k].map(w => `<li><a href="${esc(w.u)}" rel="external noopener">${esc(w.t)}</a> <span class="xs muted">${day(w.d)}${w.v ? " · " + esc(w.v) : ""}</span></li>`).join("") || `<li class="small muted">${latest[k].failed ? "Could not be reached just now." : "Nothing in the last 90 days."}</li>`}</ul>` : ""}</article>`;
     }).join("");
-    app.innerHTML = `<div class="toolbar"><button class="btn sm" id="fLatest"${oa.length ? "" : " disabled"}>Check their latest papers</button> <button class="btn ghost sm" id="fSeen">Mark all as seen</button> <button class="btn ghost sm" id="fOpml" title="One file with every researcher's feed: import it into any feed reader">Feeds for a reader (OPML)</button></div>`
-      + `<p class="small muted">“Check their latest papers” asks <a href="https://openalex.org" rel="external">OpenAlex</a> from your browser for work published in the last 90 days. Only the researchers’ public OpenAlex ids are sent.</p>`
+    app.innerHTML = `<div class="toolbar"><button class="btn sm" id="fLatest"${oa.length ? "" : " disabled"}>Check their latest work</button> <button class="btn ghost sm" id="fSeen">Mark all as seen</button> <button class="btn ghost sm" id="fOpml" title="One file with every researcher's feed: import it into any feed reader">Feeds for a reader (OPML)</button></div>`
+      + `<p class="small muted">“Check their latest work” asks, from your browser, <a href="https://openalex.org" rel="external">OpenAlex</a> for researchers’ papers published in the last 90 days, and GitHub or Hugging Face for makers’ work updated in that time. Only their public ids and logins are sent.</p>`
       + `<div class="fgrid">${rows}</div>`;
     paint(app);
   }
   app?.addEventListener("click", async e => {
     if (e.target.id === "fOpml") {
-      const ppl = Object.values(load().people).filter(p => /^\/people\/[^/]+\/$/.test(p.u || ""));
+      const s = load(), ix = await index().catch(() => ({}));
+      const ppl = Object.entries(s.people).filter(([, p]) => /^\/people\/[^/]+\/$/.test(p.u || ""));
       const x = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-      const body = ppl.map(p => `<outline type="rss" text="${x(p.n)}" title="${x(p.n)}" xmlUrl="${x(location.origin + p.u + "feed.xml")}" htmlUrl="${x(location.origin + p.u)}"/>`).join("\n    ");
+      // Each person's feed here, and for makers the release feed of each GitHub project of theirs the engine read.
+      const rel = ([k]) => ((ix[k] || {}).r || []).filter(r => /^[\w.-]+\/[\w.-]+$/.test(r))
+        .map(r => `<outline type="rss" text="${x(r)} releases" title="${x(r)} releases" xmlUrl="https://github.com/${x(r)}/releases.atom" htmlUrl="https://github.com/${x(r)}"/>`);
+      const body = ppl.flatMap(([k, p]) => [`<outline type="rss" text="${x(p.n)}" title="${x(p.n)}" xmlUrl="${x(location.origin + p.u + "feed.xml")}" htmlUrl="${x(location.origin + p.u)}"/>`, ...rel([k])]).join("\n    ");
       CE.download("discover-following.opml", `<?xml version="1.0" encoding="UTF-8"?>\n<opml version="2.0">\n  <head><title>Following on Discover</title></head>\n  <body>\n    ${body}\n  </body>\n</opml>\n`, "text/x-opml");
-      toast(`${ppl.length} feed${ppl.length === 1 ? "" : "s"} saved: import the file into your feed reader`);
+      const n = body ? body.split("<outline").length - 1 : 0;
+      toast(`${n} feed${n === 1 ? "" : "s"} saved: import the file into your feed reader`);
     } else if (e.target.id === "fSeen") {
       const s = load(); Object.values(s.people).forEach(p => p.seen = new Date().toISOString()); save(s); render(); toast("All marked as seen");
     } else if (e.target.id === "fLatest") {
-      const ids = Object.keys(load().people).filter(k => k[0] === "A");
-      e.target.disabled = true; e.target.textContent = "Asking OpenAlex…";
+      const ks = Object.keys(load().people), ix = await index();
+      const ids = ks.filter(k => k[0] === "A");
+      const makers = ks.filter(k => ix[k] && (ix[k].gh || ix[k].hu)).slice(0, 30);   // GitHub allows 60 anonymous requests an hour
+      e.target.disabled = true; e.target.textContent = "Asking…";
       try {
         const since = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
         latest = {};
@@ -99,8 +107,27 @@
           }
         }
         ids.forEach(k => latest[k] ||= []);
+        const since90 = Date.now() - 90 * 864e5, okName = /^[\w.-]+$/;
+        for (const k of makers) {
+          const d = ix[k];
+          try {
+            if (d.gh && okName.test(d.gh)) {
+              const r = await (await fetch(`https://api.github.com/users/${encodeURIComponent(d.gh)}/repos?sort=pushed&per_page=8`)).json();
+              latest[k] = (Array.isArray(r) ? r : []).filter(p => !p.fork && Date.parse(p.pushed_at) > since90).slice(0, 6)
+                .map(p => ({ t: p.full_name + (p.description ? ": " + p.description : ""), d: p.pushed_at, u: /^https:\/\/github\.com\//.test(p.html_url || "") ? p.html_url : "https://github.com/", v: "updated" }));
+            } else if (d.hu && okName.test(d.hu)) {
+              const got = [];
+              for (const [kind, path] of [["model", "models"], ["dataset", "datasets"]]) {
+                const r = await (await fetch(`https://huggingface.co/api/${path}?author=${encodeURIComponent(d.hu)}&sort=lastModified&direction=-1&limit=5&full=true`)).json();
+                for (const m of Array.isArray(r) ? r : []) if (Date.parse(m.lastModified) > since90 && /^[\w.-]+\/[\w.-]+$/.test(m.id || ""))
+                  got.push({ t: m.id, d: m.lastModified, u: `https://huggingface.co/${kind === "dataset" ? "datasets/" : ""}${m.id}`, v: kind + " updated" });
+              }
+              latest[k] = got.sort((a, b) => b.d < a.d ? -1 : 1).slice(0, 6);
+            }
+          } catch { latest[k] = Object.assign([], { failed: true }); }
+        }
         render();
-      } catch { e.target.disabled = false; e.target.textContent = "Check their latest papers"; toast("OpenAlex could not be reached. Try again later."); }
+      } catch { e.target.disabled = false; e.target.textContent = "Check their latest work"; toast("Could not be reached. Try again later."); }
     }
   });
   render();

@@ -222,6 +222,16 @@ sources:
   semantic_scholar: { recommend: true, per_topic: 3, citations_per_run: 8, cite_after_days: 21 }
   crossref:   { enabled: true }                                   # corrections, retractions, expressions of concern
   feeds:      { per_feed: 8 }
+  # Public software projects, read from their README. Searched per topic like Hacker News (gated by how often it pays
+  # off), topic searches only. watch: new projects by the makers of the most valued ones (full runs, one request each).
+  github:     { enabled: true, per_query: 3, min_stars: 10, active_days: 365, contributors: 4, watch: 4, watch_people: 20,
+                watch_days: 120, profiles_per_run: 60 }   # profiles_per_run covers GitHub and Hugging Face makers
+  # Public models and datasets on the Hugging Face Hub, read from their cards; gated per topic like GitHub. Quantised
+  # and re-uploaded copies of other models are left out. watch: new work by the makers of the most valued ones.
+  # The Hub searches names, not descriptions: a phrase falls back to word pairs and distinctive words, and a hit found
+  # that way must mention every distinctive word. Datasets may be older (dataset_days) than models (active_days).
+  huggingface: { enabled: true, per_query: 2, min_likes: 5, active_days: 365, dataset_days: 1095, kinds: [model, dataset], watch: 3,
+                 watch_people: 12, watch_days: 120 }
 
 # Your NVIDIA key's expiry date. From 14 days before, every run shows a
 # warning in the Actions tab so you can create a new key in time.

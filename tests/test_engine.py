@@ -1261,3 +1261,159 @@ def test_a_day_counts_the_connections_confirmed_that_day():
     h = build.Site.day_summary(site, [new], "2026-12-16")
     assert "<b>1</b> connection confirmed" in h                                     # an older discovery's link, confirmed today
     assert "<b>0</b> connections confirmed" in build.Site.day_summary(site, [new], "2026-12-14")
+
+
+# ── software, models and datasets (GitHub, Hugging Face) ──────
+README = """[![build](https://img.shields.io/badge/x.svg)](https://ci)
+# Terrain Diffusion [[Paper]](https://arxiv.org/abs/2512.08309)
+A learned successor to Perlin noise for infinite terrain. See the [project page](https://x.io).
+
+## ⬇ Installation
+```bash
+pip install terrain-diffusion
+```
+
+## Results
+On held-out DEMs the 90m model lowers FID from 41.2 to 17.8.
+
+| Model | FID |
+|---|---|
+| ours | 17.8 |
+
+## Citation
+```bibtex
+@article{x, doi={10.1145/3799902.3811080}}
+```
+
+## License
+MIT
+"""
+
+
+def test_a_readme_is_read_without_install_steps_badges_code_or_licence():
+    from engine import github as G
+    t = G.readme_text(README)
+    assert "Perlin noise" in t and "## Results" in t and "lowers FID from 41.2 to 17.8" in t
+    assert "pip install" not in t and "shields.io" not in t and "MIT" not in t and "bibtex" not in t and "Installation" not in t
+    assert "project page" in t and "https://x.io" not in t           # a link keeps its words, not its address
+    assert G.paper_refs(README) == {"arxiv": ["2512.08309"], "doi": ["10.1145/3799902.3811080"]}
+    assert G.repo_of("https://github.com/xandergos/terrain-diffusion") == "xandergos/terrain-diffusion"
+    assert G.repo_of("https://github.com/orgs/acme") is None and G.repo_of("https://example.org/a/b") is None
+
+
+def test_github_search_keeps_active_original_projects_and_reads_their_readme(monkeypatch):
+    from engine import github as G
+    asked = []
+
+    def fake_get(path, params=None, accept=None, timeout=25):
+        asked.append((path, params))
+        repo = lambda name, **kw: {"full_name": f"lab/{name}", "html_url": f"https://github.com/lab/{name}", "name": name, "description": f"{name} tool",
+                                   "owner": {"login": "lab", "type": "Organization"}, "stargazers_count": 50, "pushed_at": "2026-12-01T00:00:00Z",
+                                   "created_at": "2025-01-02T00:00:00Z", "license": {"spdx_id": "MIT"}, "topics": ["terrain"], **kw}
+        return SimpleNamespace(json=lambda: {"items": [repo("fork", fork=True), repo("awesome-terrain"), repo("seen"), repo("nodesc", description=None),
+                                                       repo("good"), repo("good2"), repo("good3")]})
+    monkeypatch.setattr(G, "_get", fake_get)
+    monkeypatch.setattr(G, "fetch_readme", lambda full: README)
+    monkeypatch.setattr(G, "_SEARCH_GAP", 0)
+    got = G.search("terrain generation", 2, is_seen=lambda u: u.endswith("/seen"))
+    q = asked[0][1]["q"]
+    assert "fork:false" in q and "archived:false" in q and "stars:>=10" in q and "pushed:>=" in q
+    assert [c["meta"]["github"] for c in got] == ["lab/good", "lab/good2"]
+    c = got[0]
+    assert c["source"] == "GitHub" and c["published"] == "2025-01-02" and c["meta"]["pushed"] == "2026-12-01"
+    assert c["meta"]["papers"]["arxiv"] == ["2512.08309"] and c["meta"]["license"] == "MIT" and c["meta"]["owner_type"] == "Organization"
+    assert c["_reading"].startswith("DESCRIPTION\ngood tool") and "lowers FID" in c["_reading"] and len(c["text"]) <= 2500
+
+
+def test_makers_are_the_owner_then_human_contributors(monkeypatch):
+    from engine import github as G
+    cs = [{"login": "lab", "type": "User", "contributions": 90}, {"login": "dependabot[bot]", "type": "Bot", "contributions": 40},
+          {"login": "ana", "type": "User", "contributions": 30}, {"login": "bo", "type": "User", "contributions": 9}, {"login": "cy", "type": "User", "contributions": 2}]
+    monkeypatch.setattr(G, "_get", lambda path, params=None, **kw: SimpleNamespace(json=lambda: cs))
+    m = G.makers({"github": "lab/tool", "owner": "lab", "owner_type": "Organization"}, n=2)
+    assert [x["login"] for x in m] == ["lab", "ana", "bo"] and m[0]["role"] == "owner" and all(x["host"] == "github" for x in m)
+
+
+def test_hugging_face_cards_lose_their_header_and_copies_of_other_models_are_left_out(monkeypatch):
+    from engine import hf as H
+    card = "---\nlicense: apache-2.0\ntags: [audio]\n---\n# Drum VAE\nA variational autoencoder for drum one-shots trained on 40k samples.\n\n## Evaluation\nIt reconstructs held-out hits with 0.12 spectral loss.\n\n## Citation\n@misc{x}"
+    t = H.card_text(card)
+    assert "license:" not in t and "variational autoencoder" in t and "0.12 spectral loss" in t and "@misc" not in t
+    base = {"id": "lab/drum-vae", "likes": 30, "lastModified": "2026-11-01T00:00:00.000Z", "createdAt": "2026-03-01T00:00:00.000Z",
+            "tags": ["audio", "license:apache-2.0", "arxiv:2603.01234", "pytorch"], "pipeline_tag": "audio-to-audio", "downloads": 900}
+    assert H._keep(base, "model")
+    assert not H._keep({**base, "id": "lab/drum-vae-GGUF"}, "model") and not H._keep({**base, "id": "TheBloke/drum-vae"}, "model")
+    assert not H._keep({**base, "tags": ["base_model:quantized:lab/drum-vae"]}, "model") and not H._keep({**base, "private": True}, "model")
+    m = H._meta(base, "model")
+    assert m["license"] == "apache-2.0" and m["papers"] == {"arxiv": ["2603.01234"]} and m["topics"] == ["audio"]
+    assert m["makers"] == [{"login": "lab", "type": None, "role": "owner", "host": "huggingface"}] and m["pushed"] == "2026-11-01"
+    rows = {"model": [base, {**base, "id": "lab/old", "lastModified": "2023-01-01T00:00:00Z"}, {**base, "id": "lab/unloved", "likes": 1}],
+            "dataset": [{**base, "id": "lab/drum-hits", "description": "40k drum one-shots, labelled by kit piece.", "likes": 4}]}
+    monkeypatch.setattr(H, "_list", lambda kind, params: rows[kind])
+    monkeypatch.setattr(H, "_card", lambda rid, kind: card)
+    got = H.search("drum synthesis", 2, min_likes=5)
+    assert [c["meta"]["hf"] for c in got] == ["lab/drum-vae", "lab/drum-hits"]
+    assert got[0]["url"] == "https://huggingface.co/lab/drum-vae" and got[1]["url"] == "https://huggingface.co/datasets/lab/drum-hits"
+    assert got[0]["meta"]["description"].startswith("A variational"), "a description is the card's first paragraph"
+    assert H.queries("neural population coding") == ["neural population coding", "neural population", "population coding", "population"]
+    assert H.queries("terrain generation") == ["terrain generation", "terrain"], "generic words are not searched alone"
+    off = {"title": "lab/global_population_data", "_reading": "Population counts per country."}
+    assert not H.on_topic("neural population coding", off) and H.on_topic("drum synthesis", {"title": "lab/drums", "_reading": "drum hits"})
+    assert got[0]["source"] == "Hugging Face" and "MODEL CARD" in got[0]["_reading"] and "DATASET CARD" in got[1]["_reading"]
+    assert H.repo_of("https://huggingface.co/datasets/lab/drum-hits") == ("lab/drum-hits", "dataset") and H.repo_of("https://huggingface.co/spaces/a/b") is None
+
+
+def test_a_project_still_being_worked_on_earns_back_its_age():
+    from datetime import date
+    old = {"published": "2023-01-01", "triage": 7, "meta": {"github": "a/b", "pushed": "2023-02-01"}}
+    live = {"published": "2023-01-01", "triage": 7, "meta": {"github": "a/b", "pushed": "2026-12-01"}}
+    d = date(2026, 12, 18)
+    assert CUR.currency(live, today=d)[0] > CUR.currency(old, today=d)[0]
+    assert CUR.currency(live, today=d)[0] <= 0.0     # activity earns points back, never more than age took
+
+
+def test_makers_of_valued_work_are_watched_on_github_and_hugging_face():
+    from functools import partial
+    items = {"p1": {"id": "p1", "topic": "sound", "date": "2026-12-01", "biblio": {"github": "lab/tool", "makers": [
+                 {"login": "lab", "host": "github", "role": "owner"}, {"login": "ana", "host": "github", "role": "contributor"}]}},
+             "p2": {"id": "p2", "topic": "latent", "date": "2026-12-02", "biblio": {"hf": "hub/model", "makers": [{"login": "hub", "host": "huggingface", "role": "owner"}]}},
+             "p3": {"id": "p3", "topic": "sound", "date": "2026-12-03", "biblio": {"github": "zed/x", "makers": [{"login": "zed", "host": "github"}]}}}
+    e = SimpleNamespace(c=SimpleNamespace(items=items, is_seen=lambda u: False), known_values=lambda: {"p1": 2.0, "p2": 1.0, "p3": 0.0},
+                        maker_key=Engine.maker_key, mode="full", mock=True, topics={"sound": {}, "latent": {}}, stats=defaultdict(int), b={},
+                        cfg={"sources": {"github": {"enabled": True, "watch": 3}, "huggingface": {"enabled": True, "watch": 3}}})
+    e.maker_watch_list = partial(Engine.maker_watch_list, e)
+    e._mock_maker_watch = partial(Engine._mock_maker_watch, e)
+    who = e.maker_watch_list()
+    assert set(who) == {"g-lab", "g-ana", "h-hub"}, "only makers of valued work are watched, keyed by host"
+    got = Engine.watch_makers(e)
+    assert {c["job"] for c in got} == {"ghwatch", "hfwatch"} and {c["watched"] for c in got} <= {"g-lab", "g-ana", "h-hub"}
+    assert all(c["topic"] in e.topics for c in got)
+    e.mode = "light"
+    assert Engine.watch_makers(e) == [], "light runs do not watch"
+
+
+def test_maker_profiles_come_from_each_host(monkeypatch):
+    from engine import github as G, hf as H, people as PE
+    monkeypatch.setattr(G, "profile", lambda l: {"login": l, "repos": 3, "host": "github", "checked": "2026-12-18"})
+    monkeypatch.setattr(H, "profile", lambda l: {"login": l, "models": 2, "host": "huggingface", "checked": "2026-12-18"})
+    monkeypatch.setattr(PE.time, "sleep", lambda s: None)
+    items = [{"date": "2026-12-01", "biblio": {"makers": [{"login": "Lab", "host": "github"}, {"login": "lab", "host": "huggingface"}]}}]
+    store = {}
+    assert PE.refresh_makers(items, store) == (2, 2)
+    assert store["g-lab"]["repos"] == 3 and store["h-lab"]["models"] == 2, "the same login on two hosts is two people"
+    assert PE.refresh_makers(items, store) == (0, 0), "fresh profiles are not asked again"
+
+
+def test_papers_and_their_code_link_both_ways():
+    sys.path.insert(0, os.path.join(ROOT, "web"))
+    import build
+    items = {"pa": {"id": "pa", "title": "Terrain diffusion paper", "url": "https://arxiv.org/abs/2512.08309", "biblio": {"arxiv_id": "2512.08309"},
+                    "abstract": "Code: https://github.com/xandergos/terrain-diffusion and weights at https://huggingface.co/lab/terrain-90m."},
+             "gh": {"id": "gh", "title": "xandergos/terrain-diffusion", "biblio": {"github": "xandergos/terrain-diffusion", "papers": {"arxiv": ["2512.08309"]}}},
+             "hf": {"id": "hf", "title": "lab/terrain-90m", "biblio": {"hf": "lab/terrain-90m", "papers": {"arxiv": ["2512.08309", "2401.00001"]}}}}
+    s = SimpleNamespace(items=items, url=lambda it: f"/d/{it['id']}/", CODE_RE=build.Site.CODE_RE, HF_RE=build.Site.HF_RE)
+    s.code_index = lambda: build.Site.code_index(s)
+    paper = " ".join(build.Site.code_paper_bits(s, items["pa"]))
+    assert 'href="/d/gh/"' in paper and 'href="/d/hf/"' in paper and paper.startswith("<span>Code:")
+    code = " ".join(build.Site.code_paper_bits(s, items["hf"]))
+    assert 'href="/d/pa/"' in code and "arxiv.org/abs/2401.00001" in code and code.startswith("<span>Paper:")
