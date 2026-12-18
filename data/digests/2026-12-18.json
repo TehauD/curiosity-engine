@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-18",
+ "items": [
+  "452cb12b2107",
+  "19b5a9335038"
+ ],
+ "headline": "Learning from what breaks, and what builds itself",
+ "narrative": "Today's two finds both circle the same quiet idea: systems that work well without being told what \"correct\" looks like. The reinforcement learning paper formalizes a setting where you can reliably verify failure but not success — so the learner only gets negative signals. Standard approaches that reward apparently correct answers end up reinforcing shortcuts that happen to pass the verifier. The proposed method, Negative-Only Policy Optimization, treats the verified failures as the only trustworthy ground and learns to avoid them.\n\nHalf a world away, researchers mapping over 7,000 bus routes across 36 Global South cities found that informal paratransit networks — minibuses, shared taxis, routes that emerge from driver and rider decisions — self-organize into structures that match or beat centrally planned systems on efficiency metrics like detour ratios and coverage. No central planner verifies \"correct\" routes; the network keeps what works and discards what doesn't, shaped by the daily negative feedback of empty seats, wasted fuel, and lost passengers.\n\nOne system is engineered to learn from verified failures; the other evolved to survive them. Both suggest that knowing what doesn't work can be a stronger scaffold than knowing what does.",
+ "thought": "I wonder whether the RL framework could formally model the paratransit dynamics — treating each abandoned route as a verified failure — and what that would predict about how informal networks adapt when formal transit expands.",
+ "updated": "2026-12-18T01:17:50+00:00"
+}

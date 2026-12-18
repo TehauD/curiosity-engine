@@ -1,0 +1,279 @@
+{
+ "id": "452cb12b2107",
+ "slug": "learning-from-verified-failures-only-negative-only-452cb1",
+ "url": "https://arxiv.org/abs/2611.17287",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-11-12",
+ "added": "2026-12-18T01:14:48+00:00",
+ "date": "2026-12-18",
+ "topic": "latent",
+ "found_via": {
+  "query": "negative reinforcement LLM scaling",
+  "question": "q-01d9ce5d"
+ },
+ "title": "Learning from Verified Failures Only: Negative-Only Policy Optimization",
+ "original_title": "Negative-Only Policy Optimization for One-Sided Verifiable Rewards",
+ "biblio": {
+  "authors": [
+   "Jiacheng Xu",
+   "Shuo He",
+   "Fuxiang Zhang",
+   "Chaojie Wang",
+   "Bo An"
+  ],
+  "arxiv_id": "2611.17287",
+  "primary_category": "cs.LG",
+  "categories": [
+   "cs.LG",
+   "cs.CL"
+  ],
+  "comment": "Accepted at NeurIPS 2026 (Spotlight)",
+  "pdf": "https://arxiv.org/pdf/2611.17287v1",
+  "updated": "2026-11-12"
+ },
+ "abstract": "Reinforcement learning with verifiable rewards (RLVR) typically relies on a verifier that can reliably judge whether sampled solutions are correct. However, in many realistic settings, complete verification is generally unavailable, while cheap checks can only falsify failures. We formalize this regime as one-sided verifiability (OSV): verified negatives are reliable counterexamples, but verified positives are merely non-falsified candidates and may contain many false positives. This asymmetry makes standard RLVR unreliable, because reinforcing verified positives can directly reward shortcuts that pass partial checks. To address this issue, we propose Negative-Only Policy Optimization (NOPO), which treats verified positives as unlabeled and updates the policy only by suppressing trusted verified negatives. Specifically, NOPO combines a reference-relative negative suppression loss with a group-level adapter that scales each update by the proportion of non-falsified responses. Across unit-test, constraint-check, and LLM self-verifiers, NOPO improves pass@k over baselines on code, logic, and math benchmarks when oracle rewards are unavailable. These gains persist under inference-time scaling and cross-benchmark transfer.",
+ "read_depth": "abstract",
+ "triage_score": 9.0,
+ "currency": 0.5,
+ "triage_reason": "Directly formalizes negative-only RL with verifiers",
+ "taste_p": 0.368,
+ "arm": null,
+ "pull": null,
+ "cvec": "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zKFpmN4cWKXGJ1ClTiROoiuXTyXWGEqcA6F9nrMiEiRdJlahUyN7HUSrSqFeIt4QUaB1HjgmLSIKoSSfR6ALpMEinSIAHYmVIiS4nlaZ8BlwJoiZ5B8pJugggSI9JaucYiX7nDko1Jr+pd8c96VAJNWgraH2oHwhbJ6Unp+l3KDEIs+mi6ZUqByf1iPNnoOdCSKqnZoi/BxvJIeUCiPnJGWeFxjanPUh9qF2EmCZNigNGhsieBxzI6oliKIzINCh/5jKJJCgWyGoJEYepJ0ao8aXDB6voNkk7I8pIdejVid1qP0lc6HFopKa5B30HVGjICa6o46jBJhXmEqkqSUYHS+jS5+5oVYfaKFtnRQkmqWyoCYUpCRgohSd3CXfpDeieh4VJo6d3JYUpREk+Z4ckp0b1KeAlx4hdBzWHZkb4o5bjUeiNikAi+GZZScFmvWdQaWrpCKnPJRiqFIiwB4LqEKlOBlBIPOne5ulli6eXRCBHcSipiDvpACbCRLZpJGhRSCsIhAiVBrjHVUdq6QzGTojGp6npCwf1psBJdShZCFUIASlLB3fI9wU1qMvI/YkzaJrJUsiqCZTH7ekcqB8GmSk3KDUoMadu6SmIVCJNBYEoHkbgpvEpPMkW5x9G2ghBKhnptalmiUvqXYOF6VGkiwo4iDBp1YjwKB2oOoeihnNnyiqmJvxJVgbYh59HjAVz5/QnNUgphm6p7OaLKRLF6iUbyiEJtwhoaV2paUe9JQuHNGi+iDin5Ui/aKBJkoewSaSI+8e5aQcJbKgHpT6pOSi6hgBlxEk3CB5GDQnEyhKnRIk3B7XpJ+ev5qvIVOjJJfPoYMinKXnpiChRSKdotyiCqO1l2yX36M1Hbwk8YswIBkfrgx3JI2hNyQQGRySzyENGsmeICk9GmyhDJuFIVAo2CavJP4VCCHDlWuW3iVxIWGoZKVsJp0epqfqoDgmWqVsFGmbDCCJoISgC6gcnAwiiCTxJCcfMKHXJuomS5dtINihQaD2oPsjdSaKI1kUBqC2Jo4l3aGxJFkikxtzpMufSyaOoe4MnCjgoDiloyQxnh2gvZRipBskGKcWGNEkWZ4HnsiAk53QJLeWdiIAoNMk3gKcHwugYaBKpiIkPR2VJ/ijTyUIEmWizpzCn3qg2qKJnDiOdCQwIJilAidLkv+hfJ0SHA8dIx+/I1ql6hDupEikbZ8rpTQidZ0mpcKkNxY+Iecfrgl7jxyco6OgI90klhhtnEmiTR5lnsSizaOYHeccjxkSoV4jSRsJod6lbqBKJHqd36ESoiKZICSmpZ8hRyNapa4gbaERHP2kXSk/FxGeBaSjnq2h0SQVpA+fzKYUmV4gTqNuIIwYsKP4n8YmmBlFo2WisShQpfqghajeJFAYbRm5nLedHBjXnESkKyOYHCMhNQm+IuKiKaYrpC6d1CJ5FDaiFJnnKPckfKiyJNYgGykeoHYj46GtJaIipRUrpEAevAF+mh+kAaA2IxwkIZ7gGLKDWZZMn/4enaQFoygUNKafGo0a2xampX8nGKMsoPCKLCFToyqm8qXsoVun1h58oc0ejp0RpDEaa6KTFxShxp/DJWwhX6TOEHYbWyIeIzyhVqPzpIemqJ+nJNaixKQInU+Y8aD1pTImtR1pFGCeXKPnDwkkwCDgG5SdDKZ+pDEloyQmJA2cUaAypiEkIyUulrSj8yMCprYfq53mHqwfVRZCpXyo56GrJqukux6omp8htyALHMsghyJKIdainKAkKPweFSXFGVoofKNFKlekhhoSJRImvaE4IrYkxx2FnUEcZ6H1o+cbNSQjplYXGqPmomGiKSj7FQCh0yUOlFWo5ZiSl9ye/iVfIViDSyADpeykzRodn8omnKMUIMSkLqDbKAWTt5w/odAl7B/bhEKbLqJcF7agCSGem2Gihx+HmBUl6iIyHgsikKa2o7ulfCb9pESZCCSOqBGjER4goaMaj5nTIpucpyLWnmWoO6A0Iauk0CFAGwagGQ/OpNiYnKMtnxEfUCXvGuCWlCNxonEg4CKgHgoU7J34J4Ug1plQJRio1iPwnGQljpx1Jlib5qRSFvugDJ9oI+EkqRxUpsIdbR+NlXijO6hymEYWeqFHpoIiUx4PpKKkPij6IeAjjqiKozqQQCYXpj4f0hxypfqfVKSKJAumASXunhMlh6P+IfKeOqXrGied+hg9I7YiDBzzqFIfP57jmSGglp1unVIjixYNkQUbwJ4lHXulaqRcIOketCMpILQgm6BmCs+fTZjdm6iiWYzmpvGg0Z0Ho2oePKXgHMigJpgLpI0liCYroJGmS6Utozol9qCMnZIiMKEFph+TKqA+JI2fhyDJFLqjL6Oanh+oeZvjHYAkGKTRoLQdWSG5Hz6bN6SpofYgJRwGo5+ezhzeFzMgNRk6F0igIKDqjqiZa6ALHsuHgxZpodOkd5Aap58cIp1UJSylviJIJMWgLKf9prAkAyBiHLKiex+cjXCeuZmPCyahESMjmkyha6WTHZIfnpiNHFAdgyDcoaKloZWwIzGhg6AAJUqcJ6QupKUgnREqo0ghPowVJfOcKib5odoh0ZY6pGOjP6R2E6efvKJrIZcjM6D3pL+jnqRaHScgWBrWJiCZhhzZI/QcvyCKHuEi4B8poEkfbyBxDignhSFiiUcjHJnppo+kDaYHIjalNJpxI+2YMKViJlccuaN8n54Q2xb1G0Ek/p7KFYwaLiHZHS2inp/UmcMmS51EJR4mHiX2JSEm2iUuIkyZahcmJO4amw7xoQoj/ZzJJJ4iZSHBpoue1aVAIo4kgKMYH0qavaQmqD8joJl2oVqfVqPPJCwlLBdbIVMgAqOlHr4egR7hDsYleSZCp+yl2KS9n2MfNiEjI64hZaWzo+sd9gkJpPic1qcAJrQY9R6KJHUk8xrzH90oQCA1oN2jcaaYo32bHaRkIKsV/CAnmC2iXaCAoOeY4qMfJpIi4aTYnnCSiyJGJbEbWqQMjkokbibgkwolYqAZGbUWHqcfoCoiVZwUJIomviUwIa2OypIKFRSgkCQsIF6nWh2VHzYUJx2moSUpdSbAoDEhaR5YBwSkGqT2JHydRA9XJ9YhCiMrHdOiHCcEIT8nFqIHItUlfyXtpMCcWqP0FXSe0w7AFZQcCpMZFeYhjpwLqTmXER12Ht+c4yFZpYmgq6auFT6h+qR7JACg1Rf/H26bSx8OH26geSVDmUEgBCI3llecuSFTIqAXZCUOJ0qdJCPOJTSlFqBmIzegWyFNIbKiKJ6QHjkl9qRIJL6nmiSdIQwZlBGbntmYMRqDHAMhM5U0paKlAqCCImKmAKU1laof56VCpjIkTJhjlJIkAyJKosGeACDjICQnO6h7pNEfJRzjIJSnbRQ2IQSWjieHJCekFKVGJHsYeCC/m88SEBc6o/oddqfwoGIhuiLGmeSWs6EiHwkc8aELpMwkrCQLpIyEqSJLIjukf5annCSmkBxIlzAgcKQcHT0itZqZos2jSiBwoBQgcKHzomUel539IEQkJKNpG14aeqJ6mf0kkiN4ojcTuKCcH2ugeiKApcsjfhwYoJQjTSfMnjOkFhyUibGmnhzdog2mESIdJaMkFqa8phgfxxijHBed/pasoLQdAqPRovGhRSAEEscPN6QoJpsgJZ02paQWiCLNIhukRyQsoDMlt6DrJpCgNJrtJr8kBSEMpXChs6KcKKokhh43FIgmWKbQGXUkOaQwI/qY0x3SDE8i/qgimMsdqQmbp96gT6WAoGGk2KF3nLgcBqgvo5OdEBp7HXAlLyXgGpUjISQ8pFCb5ib4moej5RtkFw6jxKI2I9Mc7xxlmh+enCQsqKWmFKGBoeclAaHeIe+lY5eGo6EdNKEBI8AkoiP5Jami5BUkpNIcoSHposEiCyjrIhmfWKDLlJGk56R5o2MmjhzgINklwBmzo2AH4yMqIKiYfxhFG3Mgoyi+n84hVoXDkU2pO6cLEDmfwyL7lJGawJmxJMqmUaQfm0edTaGKnm0lGaK2pyElPqHKjTMl0R8AF5mcmhlQpkskj6RNHeuoyaM4Ji+l3hk/piUkFR8rESudgJgRIucfbyAUo24czKZDHcAWYCMdnVMgNaAIIEicXSj/HDYnhBrCIK6g2qbeI7UjfxVBFskhmB8fIOKjMqJfHQiZlxy0mHkiax1FJJWcPKTTFLWibwtKnkwlT6YMnISn5qFHowmhS6IQoPIS+yFeIsgj1RunIrCjaCTzCtckg5qDnOwYtCGNIzskCJ65nXsBA6NYHRocjCBKJWYifCO+I6ueixsRKGairaQfosmhnSAzoqCnspixoN6ggyiynREgWKS3nhUZDpRcpqYkEAuVH2WhUiAbqU0VbRg1mZwIeiDiF2+eNiIppNomNiahnU2XLJxTlLOihaCcoGKVoqR6IpKZKhuEo3yhS6AiHFOYbR/yorgZCJ99ogYkdaCEoJaisKWImFskhKWMoPSgGCBWHAggnyFNII4k6qDVoJUe1qKoJNUcvaTbH5saWxwSKKMcJxj4JnkixZoTkw6SYaRooYyYxKCJKDmhWJiDoSWh2SHjHMekuhOVINmb7qC+n3sj7Rj8jrkYGx1pHhikKaYUoVWkTqMlGlukah8lqOcioKF+Jr8Oy6CcI5cgux10pq8jAaPzoHAkEZ7ynAiO4xjRGusm6KREJqiQ0pydIOSjLiB3FeUeISUmka2hux1JoxKlI6P/pAqkbCUAo1UZRKUqGi+cJKhHEaQUjyGxqI2ezJI+pbwlqqVCJTEmfaOtIXqdRSTVIBKmQiGYoVuj3qGbpeOVtaItp7CdKaIzpC8eQxgFn0GgBJqAJ6og2CgYIJCgAh0LnYmgUiA0oo4lLhwVog6a0xrfp0ygzKHLoYcgRSamIYQhqqDwGY2j6yCNCEygIaX2IxggcaW0H0yjRJ1vIhQl1qHgqDOdD5QxpH2jVB71ICiYvhZEHzEezYAtoH+fJySGJvMX65ndFa2g+pXfjyodtxxeIFEcoaBEHCsdi5adngag/BhnnRilwikPIP2c5SR/mfWjzp0+H3IgNacyn3YkX6AboJSj+SKyHZIbhJlMpCWkwxkfGsCaJx9yneGhHqFuJryiXabqjJoaMyKSp9qbiR3GpRkoGaGMDNkoiqP7oAejMRcbosqmQCB3mPcQr6ARpK2h/ySJH1IjuCaEFtYk05gDHrQZH6NwGP2eKKJ/pEMhap8QJgohl4mwpU8iDRhZkbKkjhklCZIiUaBClSkdPpkJHaglwiSzllCYnqORlKIZcSZMIzMg4B7tolucIabDjleWIx5iJRmhbphoEMEoqx3VJDQeZSJhmn+hX5H+nZ4Qg50ipIihDJ8BHA+kf55umJ6aUiWJpwogaR+1l4ajTJvJpSYmiqAfH90e65zJoxoks6Z2lpOc+yWnHlAfHB5wIoqkaCFmIlqdW6PAILikxh/AIbqkdSAzpQMjGCPkohOluqMjlS+SPSLWoO6f7JXskP6UUyTOoDilGKVspZSkN6aXkuEaShCXIDkfCSHmCVwgOR8FnyMnACf/odmhj6eCn+4bhBpyHJAg9CkIJCEmNyMQqbAb86MrI+SR9SMEojSV957BniOmCamXJSshPhwSIucd9CJDoJegxKbGoRifPqWco+AeQaWPFtefFyIGFLigUpU8Dp6jhyTyF2SgmKWjH0Wg2aF4nOYiEKAnnd2hpSSLnlQea6FjJTaltBQCIkwjUp1yH7QlLiBLmnwZN5i3pS0iSCWZHDYhwiBAopsTT5ncJswi1ZzGJeIdaxjfpDCh26MuJbCSmKNXD+ol5IlrFiEibR+LnnUZIhmbJO0eV5g/n4ugbyC8lwCkMBgfI/okFZIREgmluxh+JM6gRKWaKHYRP5dSqK6oJphapZAjhyLOIOslXB8mJQEfiJkdncyeHyYVnqiUxSVlGmEiD6TipHIkGZ1TIGkoliXYosOg9B1pIl+gpJiPobATmKWXIhMnXaHQn9Ec/Yr/II4gZp6HJNgmE6f3pSclgaCBKXAhLSJVniyR4p2MHLEg3BxbpKCmRh6QJ9CoNp6HplcepKGWJm6ioaDfIrEf36AVDiahlBqcoZCeRhQeE+2e8h9Dpf0evB2BpvOiyp68leAgGyQzmi4criE4pXgkn56wGM6gGh77mYihu5x4pN2kbyS1If8g2aFIJNsYnaHNJ7eh9CQ/JcKZN5T2FCwd7J1SGkGl4RDZI5WclqQrJUUiL6Y5oH8fHp0CJnIcXiJsISUebiXqoOEgIB2CmLCd3RyOH/cQvSM7I+sYlx0aIhOnDCGlm4QhxSYjIvekwqCmHGmjDB69n6mgGiTXnIqaYKhHpLYejKSrIbkfYyIBII0NIiAYJFwjPpWoHoEbFqI1I0MnPh0sH+6WgSOqpMIdaJxUIYefCSlLIOufSirgI8ugCSDUGocYpZqroU+gQKQWG++kexuKHykYbx4yIIcex6iVmlIUICjkIJ2jvKC/Hj4ltZ/npE6T7pqxoqqUXyXjJG8aBJ4OpuOcAaMUmeUkUx4oGp4Ss51/IiSaC5q1mQImpiWoo9acyiDEIHshlyStoZicIqgKnKecCyNQHvAdB54iJTmnKplDKDCjDyFbpB6eyCIhoZch5qQxmQof5xl5IoKmAiO4HIckGSEjpRuomSOinKWgox/ojxQfSqBVoq6WuqNKJPMaPRyRHrIoJCJAmjcg5xNwJqskGR6kmXgmgahBIFejlKDCnUQhgKEOousigKUkI+MdWh+BkPukSSZgJmqb1KHFifuY4yChoXwgjyLGI7YX/SBmGMmnIR9NnPIZVaRpInakQxGxptSdbiOFoxUk3icRpggVZCFDJP6m3CVYoMyieCNjn+Ae/SFjIzEfsqFYofUZsiGunr2huCP1l8ykmxpWpbgkQaRNEq4Z+aRioo2mE6N8pxAimyBAIvej9p2dIjqjgiazJT+hEyRiIgCj3xnmEWidh5RGqf0aaqSmn1ucOiSjn0SJfRZBnv+bUxtHJAIXaqQ/prglOSSFnzAbq6RwJDAcJBunD7sk0aZWidyea54Jnr0jRyCTH4UhyaE4Jayfx582IZejqSBrHDadiSGwHWIhWaSWnh6giqBbJPObDp+qIZ4iMSMwmGmksRzmoFWcFCDmnYShpiA8FsulTyhmnzalrSVLF8qi4JOfod2lBZYQJYCo2aXdnU8kQaSRJVslCyQupAud8qRTqJ6S8SN+JMCmIifPpQCTlKAeo0ql5JEroPuitiSwGx2hTx2DIjQmEyMFIOCkiCWHIxAiQaVeoQwj/6QimA6edJ5dpcYiZiIZIMIlBiTDnsGlmZpBimsWQI8=",
+ "understand_model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "links": [
+  {
+   "id": "86b69c2aa9aa",
+   "relation": "analogy",
+   "note": "This shows the same self-organization mechanism yielding efficient global patterns from local interactions, but in informal urban transport rather than simulated agent collectives.",
+   "score": 0.344,
+   "via": "concept",
+   "second": {
+    "model": "minimaxai/minimax-m3.1-flash",
+    "relation": null,
+    "checked": "2026-12-18"
+   }
+  }
+ ],
+ "answers": [
+  "q-891fd140",
+  "q-01d9ce5d"
+ ],
+ "schema": 2,
+ "summary": "The paper formalizes a common problem in reinforcement learning where only incorrect solutions can be reliably verified (one-sided verifiability). Standard methods that reward apparently correct solutions fail because they reinforce shortcuts that pass partial checks. The authors propose Negative-Only Policy Optimization (NOPO), which treats verified positives as unlabeled data and updates the policy solely by suppressing verified negatives. Experiments across code, logic, and math benchmarks show NOPO improves pass@k over baselines when oracle rewards are unavailable, with gains persisting under inference-time scaling and cross-benchmark transfer.",
+ "why_it_matters": "Many real-world verification settings (unit tests, constraint checkers, LLM self-verification) can reliably detect failures but cannot guarantee correctness. This work provides a principled way to learn in such asymmetric verification regimes, which is critical for deploying RL in coding, reasoning, and other domains where full verification is infeasible.",
+ "research_question": "How can reinforcement learning policies be optimized when only negative examples (failures) can be reliably verified, while positive examples may contain false positives?",
+ "method": "The authors formalize one-sided verifiability (OSV) and propose NOPO, which combines a reference-relative negative suppression loss with a group-level adapter that scales updates by the proportion of non-falsified responses. They evaluate across three verifier types (unit-test, constraint-check, LLM self-verifier) on code, logic, and math benchmarks, comparing against baselines when oracle rewards are unavailable.",
+ "findings": [
+  "NOPO improves pass@k over baselines on code, logic, and math benchmarks under one-sided verifiability.",
+  "Gains persist under inference-time scaling and cross-benchmark transfer.",
+  "The method was tested across unit-test, constraint-check, and LLM self-verifiers."
+ ],
+ "evidence": {
+  "type": "benchmark",
+  "strength": "preliminary",
+  "rationale": "The abstract reports benchmark improvements across multiple tasks and verifiers but provides no specific numbers, statistical significance, or ablation details; full experimental results are not available from the abstract alone."
+ },
+ "limitations": [
+  "No quantitative results (pass@k values, effect sizes, or confidence intervals) are reported in the abstract.",
+  "Baseline methods and experimental settings are not specified in the abstract.",
+  "No ablation study or analysis of the group-level adapter's contribution is mentioned."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "The work formalizes the one-sided verifiability regime and proposes a novel negative-only optimization approach that departs from standard RLVR by treating verified positives as unlabeled.",
+ "key_claims": [
+  "One-sided verifiability (OSV) formalizes settings where verified negatives are reliable but verified positives may contain false positives.",
+  "Standard RLVR is unreliable under OSV because reinforcing verified positives rewards shortcuts.",
+  "NOPO treats verified positives as unlabeled and updates the policy only by suppressing verified negatives.",
+  "NOPO improves pass@k over baselines on code, logic, and math benchmarks when oracle rewards are unavailable."
+ ],
+ "concepts": [
+  "one-sided verifiability",
+  "negative-only policy optimization",
+  "verifiable rewards",
+  "reference-relative negative suppression",
+  "group-level adapter"
+ ],
+ "techniques": [
+  "reinforcement learning",
+  "policy optimization",
+  "verifiable rewards"
+ ],
+ "fields": [
+  "machine learning",
+  "reinforcement learning",
+  "natural language processing"
+ ],
+ "places": [],
+ "eli5": "When teaching a computer to solve problems, sometimes we can only reliably tell when it's wrong, not when it's right. This paper shows a way to teach the computer by only learning from its mistakes, ignoring the uncertain 'correct' answers, and this works better than trying to use both.",
+ "questions": [
+  "How does NOPO performance vary with the false positive rate in verified positives?",
+  "What theoretical guarantees does NOPO have under different verification noise levels?",
+  "How does the group-level adapter affect performance across tasks of varying difficulty?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-18T01:14:48+00:00",
+  "v": 2,
+  "against": "abstract",
+  "numbers": 0,
+  "found": 0,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-18T01:14:48+00:00",
+  "v": 1,
+  "against": "abstract",
+  "items": [
+   {
+    "quote": "We formalize this regime as one-sided verifiability (OSV): verified negatives are reliable counterexamples, but verified positives are merely non-falsified candidates and may contain many false positives.",
+    "found": true
+   },
+   {
+    "quote": "This asymmetry makes standard RLVR unreliable, because reinforcing verified positives can directly reward shortcuts that pass partial checks.",
+    "found": true
+   },
+   {
+    "quote": "NOPO combines a reference-relative negative suppression loss with a group-level adapter that scales each update by the proportion of non-falsified responses.",
+    "found": true
+   },
+   {
+    "quote": "Across unit-test, constraint-check, and LLM self-verifiers, NOPO improves pass@k over baselines on code, logic, and math benchmarks when oracle rewards are unavailable.",
+    "found": true
+   }
+  ]
+ },
+ "vec": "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3yIrIhKR/KdTqCUccqLFHqAj5yQ5p6CYxyFfmdCgYSJ/pUOjGZzNIe8U/qZ1ohoowKTzo2GczKAvH/wgqKOUpFkc+iQCILYhmpVyH4ShthJqoGIgjiHVpJeg3yT5JWQgZKdzo+0h2iOsE+EjyCAvHMCkS5Z0o2YkSanfoA8kQaFXpqUkvQAvHesjNiUvH1sn2aH5G9WlWyPAII6cHKVLpTSRkRxbJJOXY6Vemy8kr520nbOloKEpn5cgJZz1opKgSRrrJFChnihclOWYWicLJy2iXyH+k3Ok76IkIcmgISMhHe8W6iDomZIexaN0oG0m4B4xo1KenRzqJKIngCH2IMKdkJ09nDkijqQWHn8Z76cmpRikXyQPJPWYRJt5pw+kEg5NJ5ei9yUCoNgcZaGxoxwhKiWLmMMcSx7llkinqB2NobcmYqA8H12oHyeootyityTmk5ik9ZxXkSCfQqCqIeknvZxkpJqeoCRPAdmjl6OfInMmaqAuJy+kYpsnIAskEaesHn+ggSVqF50VuickilClsaIonMAYWaclHdIkD6RGpqQd/KNaITGgih2oJGwmi6emnMwf9CHOJKgcGR32pDYhyiROI0gmbqRHILGSNiJUJg6e3ZmoHAcgHKTinlEl+qTFoi8kKyAcn5CkS56eJ7iVeJ1EpgykDxYlnSkhhKN5ogImvCIMH44lWiF/HPwgdaLIIx2lbJW6HrOfE6TEoAyeuCLsFFKcJyREHtUVER49mCcg1KatkL4nsCH9JS8loB1llrOkHZloo4AfICC+pQkmESJ6pw6ffSOzm+Al7RnwGoCaqRuzHVedpqi+kxEiNB3xj30ePJg7I9Ym5Z2yJfOkViQloMmh8qR1IJ2koB7foeqkXqZZHsUcvRoupTolYijlIIqhBxzroOEgbqhaJWqhkyMuokKmySFXpC+n46AWEvITB6K+FD+iMYwtJoQcliK6lnOiuZt8nmAk/ZuiHh8ivKA5mjanzaSYnJ6fKSUEpEcmBB1pI9eZ2aDRpDImVyA5pZggzxq/JnmkoJ7UoKomlCD+IveJwKRlHiEgtpnlnA6baZlEHYMhJIDlFgOkJBCZpJqnkiiuJKIisaQRkrImThIIoOkhEyY/mWEFWACLItklFyRdo7Yl5CUuomYhN50DjDUhdST5opCiMqH2oGUfiyQ6GFogJiHXoMslQaZFIR8g3SBHpZYg36KCJ8SiLyO+ozmYNyDJIQ+jP6QKnWAgYCd/JQAg8iEJoC6qi5VZIjGh7KR+nb8nJCRpjLulP6HQovglCSCCmxyacCYioiYZ6iRKIHSfT6AyIsAitgwYKvOfoyY8kMEjv5lkoy+hQJ8pIcCidp01mDcdER3KDw2hRxyNI9inJqg5pOKVoZgxFmKbsSNNlwSd1Rj4JU0mRyLkkqighKBgpD2WM6LpjOWNKCJ3Gg4eECD+nvEYsaAToK+eZJxrJHKiICSGGqIbqJvZo80cRaVnmEocFBovI8akvyd0qBsjfKZQo9SN9idan06fziVlpRalmKAgHPmjlR+XnLeanJT5ooElBp/5mYUnyKNoofqhXiBbmIalnSTOpCqVRp9tJ2qjXRYZpgwdOaVKnNEgxqLUoZUhexCKl3kWHJn2IlOkJiiFndEYkChQpHQT16Rtl3ilJBwhqEIkASKiowKlSqO2mS+nFh23EqiPcCUNHvefWCaIpkUZ76D/obseLh8UJQIo8CSWnfCgZx4HouAixZGDnnaarybbGBKhhyDCHjmgThb0JZ+btqAWHUclZKQfImEkLCfTmZinj6HOHDKdKZ5Roq0b8qP2E6kYiJrFotkX5aB8pGQhZKCBocccxKY7pDWpcyO6pxUghKXiICopVCQLpdAlvqGPoyAl+x6noBSqFJwSJJ0hBBcEHV6jSqFGnQ2Wbp8Lpd+YRqYHIG0enScrI8AkeZ3xpiSd+5tRnu+fbCR8nHkmYqPFIpcfpyeTJEYi+KTgJCGlfBmgoFylC59sGAYk8SUgAdMnaCn2GmsjnB4YojchrhxLH92l7ZB5oz0W16LTpL8ZACAWp4KjDJ1ZHCmiz6WdHLomwp7lJOGe7KO0JMWl3iUlnSqhmh1mHM0YPSiaoICkiCBUIyEm1yQOJhYWwyCpGGWMAyiZJLugLwySJqgdc6hUHOUoJZ18lFOkoiI+oQMcgaW+oNaYMSL3FxoiKqCQJDsmV6RlHvAiZqDan42bKSPfJJQfdBnTJRgeCJ2OI5MhBJvhovcdvSSAnmmgiCYpGiEaSCI2pYKj6RUNpPefP6UuI5UgFx62pFOeEB0wIYiUpR3OoxQlvZwyJMSjIKCwpvYkKiDHJoSYciNgG6OicJ+Ioeyish9wj6mgiCNfHZymeSMXIOIY3qCiGwyi/SPUJSWhIZT9oySNv53anMudm5mTpaEIoA7HIl8YOJMRmU0jqJzsmrkcpYqcooGeNiS3ouWgtqF0Je8NlB0ZoAEmDSCQGsClr6LNHYCh7pK2GveeCyCUpFkUOR84oD8gmqFOJaqnmSXHIUqh9qNinsSlLx+qmTmfF6ZKoTUgPaZ9GgqefaMXpFknzRzFpf2hcSiIooKg76a4I/Sf3SODooud4521pLYVtSFdIlYe4p7lIMARJqWMpIqdhCSmHc6l+p42Jzon76ixJN0j2igWFhQjlaakJZUhUxsdqO4epaE4Hl6kQJ+3GC8fBRnhH++gtpWoFhkZ1J+0n2MeKqgwH4+csR+VpZEhZ5wRIdEjyBPcnyymMqX+ntaiJZ3VoMMk/515o3EeVKXbIJ6dDKUUJXgeo6NCnIGdgyWwItaOaxe2ppalAR0HIJak2KQrpM8e2JhipIAhypzVobWnRaHKHtIZYSJDIsmck6LMoh4k0yQZjxKZY54CpVoYyyQ7mMwDbicEpDyd5w4UH/KR6hYcpRmozKNwJT+nGSSrFuYmoJL6IiMfwiQ+miSklpWFJe0hrSQcJr4nBKMzJxqfRhnyJGQl/KKoH40k2Z5SoP0lgxiBorwWWhx2qOyfy6XLHXGiAyYEHVSktR+2GmGoFiPihA+gNCZ+IX2fy51DoO6glCR2ox8hDqTJnMemm52qKNsg+J8OmjolByS8Hm6k9qJMIamjnyKynpGeuxV2kTshBiMMGZUm4qfepKyniyb4o1EYKiDgpfOdBAq/lxKRUJpDH2QfOiTimGSohpxOARajKRjdmQAcz6Xfo/OQpqDamegdJSFxnICeXpIOnuEO/SOfG5Ya/xodJYycpJX7JjGp+SKamgEl+KCBJKueIKN2oyId9x/EIasl+hwem8cbE6KdGK+nLaKUoCIhNyFenyAkoyBBpH8C4yTAId8jTaj6onKjSCbeo1cgTSTcn5agIqTkJLOmeSXBolohkaaHIw0ggJ2gnHqTxiRpGJgVtxzSpk4eXxz/Fl6lwxz8IA4nkh7kHR8cj6OdIVCk/ZzeIY0g8SB/JBAjrqNMnkmbtYj4IPuiEhgKpzSVAaQNpfIjg6AlIAakOx9BnC8hDh9xoZOowKWXokYho6A/nrAgeYeionAdUB6zJIsK1BGol5OiEBOvGymjkx3jI1UnJ6aTofidRh23H3aeVqToHxAlryEVnwOeEZyLD4MiChocmo6gMARHnOekoqSXHpOaCSTknQyncSEEp1ya/ha4IYmjECOVI3Ghn6UMmyklFhDkoQea/yMXGvKcTCGyItSbfyBNpG6kZKTmniQdYR3UGZAd0BhdmqWigJ0UIiqlTqd2JF4dhIhSCMcfSR64oZsaGYViJDcR8yfvpDkkYBaDmLiMoaZuGt2ieqV+Jh0gBCJ2p1uijqIZJLeYrhXOJYUV8JxsJMehxhyal50j95/yoJkhUZ0HlVcasqMjI3cmZ6BxpTKcc6ZKIEGQxB9JHlqY16dmKLUcO6FmoveZ16HNF3Mi9J9yG20eNST3IEqjJZwYHO8k2J3DI3UmlyC5IxUhSigHI8mQ3J6gJdSeGyMSnvciNBUaIy8g4iYNpUUgUqK9JH4fUKasoqIYsaTXpQomQBc4pKCk7qAoKGEcGZEmIbAmV6W9Iu0hGRo0IqYlzyWIor2oxaGpoIWWAp5mJFYmw6EJmmagZoyQojKkCqk1ITaEHR62II0i3CKoIVYoSSOUpEOiQKN5oOef86cPI6ohwSJropalFKXgnYMe4p7dI9kidZ2cpGWmBBzEHrkjIaThm1ImVyJzIDoh9KJGD24e0KbCmhUlTKBZJGkleCR9IsqezSIlINWhuh3ZHPuiaxz7DPgfiSPcnT8o6STfpXQcFB+2IOajyRtTJb8djh8HIzcdOyXaGGae5yVeHaEmy6K5I1oc9ycBpkmh4J75I2+UI6B2HWMbZpZTGL0XPBqLqGmhXiTCJFKk1BaJpAycP6F/INQfpqAVIROeWyMBHU+cCwFuJdigTSYHoFokW5WxHp8faSTPIIuUJySxH0KRvZm+JR0dsZ4iItAVkB75Hzqk+5tZJGgidKPrI+SiHByeH6OfNSFBpCQhiZVWIO4ilqI0pdKkwQ4DpP2okaV2IRYjjaRtph8hEiDEJAugbiUSIWIgIh14IgEpoaQ8pUchGyNIIt2l6xCpI2uk4SR3JD6lL6jIJlskOiMMnj0mIyTqnNybipyBoB4e6iDgpV4chp1THfghi4y0m8klsSePoJodVCHuFOWm3Bs+qA+l8SGjlaMgJKS7FAcfbJ3YnbOg5yS6o0KcqJkSocYarJumIK0lMKF9mJaihqIaHVsmESUHoged9A0+kL6fUCXQoUcdxIlSoiigTCTAoFiinB50pIykwx0BocSncyF3Jt8l2KFsohwl4iHUo1afCp7FnSQkkJgapn6fViDXHzub0qJPH5gfO6a0pdAcCiDBImOl3CWWoOIlDJkcI9cA/KCkJ0whp5pboiscl5zKKCsgVKFQoM8nu6iuIGwa7KLVItIcJSDEm5EkVqjemxMfARwMooKm9qOAoNYezqDKnKcerqieoN2g/5pyE54j8ycQIw8oYJ1UpJ0hxyVEn5kThaHpj1WlVaW7Ea4fGqFVm5ykORcVpx2oYaHwGDQnFp1EHfakc5/2oggIRpZ6JMIiYiDGJPmhfh+uoVIgcCBrpPMkEyKWFrKnbaIHH5yk/Kb+pUIkiyF0IIUmsJlboomkNyQyHTSe9gr+Hvmb2SbwFuMdhSHdHjCodajdHh+byx7iIEAbrh8DKB+mHqKjHOKh4qXjCSgmJx7NoTMjN6QlkRQlKptLFzmciKakoGAf06PYJA2o3J3IJPKlzZ2WpdEk0CKgHtSZchR3JCclVBikpHQksad5JZiXxCL/na8oTKTTIEGfZygcFX4npZo3FlSmJKWKIvUcFaQ5HVofSSF4JdGjtJk2JGSX2BwPm9wfAhlDIh2cyaTokWeebhT7oice3qBuIbumppr7oP8UFqUKnlueIBMCH8sgtiRLJS2kPyQGoeIfy6EooIKeBiG1JbIlu6QTIPegD6TyIc4hZSR1JKwUOBzpl+AUWhhOJMqjdqQtlN2cIx/PHTqo8KIqpG4fRCg8HMgQp6dOp1MVeCGFpNUmXiCBnPug/BxjqOgc+6DGnCceP5hZot6cpiZMlOUiDyXLHZEgAyKSnrmZqZgapO0k05xDJC+Ymh7Fn2ig2pXYF+qYhyNapNmYCaDGlH4iTqKfoL2koqZYnxcb4JxWocaizxzcoLmDECE5lX8ZJ6StpCgf56J+JFobAKUoI9SRxSGPJ90kCKSuJdkgbSS9pEkiwqJxofodr6W5KE2kbyNSpD2edhvtnBClhqBCHC2cmp6EpNgj35geJNogGiQkIU6jV6HnHqgYR6BnIISj4yNXpTEjWaTDJMmftqbKJVWX2xqtpRokZaUHmOwjDaD3nB2gLxSaI6MoDKU2JX+hnKCTJEyViSQTJOYaJiKNneujBiHUo7Cg3qR3GBSdQSTAoaGU16OoIxCj0qb8pRESuiXypz+lXiBPpIUhh56nJ2UlUaA8Gt2heR8gFKGoeBt1oVSkRKVepGKaqh9sqMeY8aJWo0ggJJt7lwekY6HNJCAkhCiRnI6jYKKzosemniVlow0mhB0XpQejA5qhptWmHKRMohGgCiKyIeydc6MPIpykVBrTHxiczqFgIQeOtKHdJOigcxGQI7kh4p66pluf1pyoDdogawgpliieC50NHVajhSM/pZuezx7NJ1mgaaHZEVOnbpuooKkbEiJ9I5cWjpzUISwYO6JbFLukMSIgoX+jyiXkIYCf4BgTIJynjiW4nCYmh6hwHUgkgZ4KEfsSmyTGJLWY5hdXpUmihhThG0+Qix35FkYSlaOoJP+KWagKoNofYhyLqKqaORpMoVcm3KFpG3Yp2KQYpAiiq6DGoHuhD5UwDzQgGpTiod2hrCP+HgeYeiUrIBIkBiFRIH6hNplJIhikqp5XpREgVxA8KLIfByARptcihSg/n5aiZp+vms4gR57soQ4keqRJoTUkWyekleIjC597EH8ddiXsI2ucPSKPmRmZW6YMo/sghSPBJBmiHgdWmdkmhB9zJtGbdCWtFyCg9ozDmQUe+yTOoEam/51LH7mh1aATl5aeJxbZougbsJ5KHN6heRxBosslQKCdIXucQZxNl9McZqXbIrGicSSAlwsc+iGxJL2jwCQEItGgGaFIJJemCRv+JUmnqBefn6UiByKzomWbKp8YJDmbTyNenB+oEh6SHFgjJCNwo5KkNxlanJ6owqUfIXYj65yfnTQVSSKmHjAXYSXxnQ8oYSj3nbqfVKg+oggY+xqKHVYmQSXiHVIkcyWpqIoh5BCpJBafdyTdoeKjXZp+qN6jF6jBJgENDx+TGlYhJyXNo8mln6UHnfqhOBrWpPmdL6aXINWhWSFwHbijD5x2HryaiyXDICWjk6W2GaOkTqNGnKggZaI1mUqkgRmKDz8kGphfJxGjLCN4JoEk8h0jHiQmJxx4odmfgyCtpGYj0yV0IXYfJh89ok8hEJy0HxQhixxOKNAiNgtnFK4cPqHEJUmgZ54pofcgPZqjHYqRraIiGuKhaJT/JV6Y7w/mo9ig2CQfn4CerBbJJQQlhx+TIN+isSBzDRCk+aOYJ58ikJ7xpNuoqKJ9pColFSQtHGMfICDRI0EjoB1JnDacSyYDoKQgpSJUkxAlmJ/PoTgeo6OdI8UlXiktHBKe8R+jJBGbapUsmswWw59gl90lOJpxCYOMnyKrJKUi851KIH4mTabUpeoofKUEKuokAiTjoJ6beyOcHqohFyK4GaCn6h5UKMul/p02pp8lFxZsJvShSaBQJBAgUaKAnqGeRScjplimap01n5OYCCFOo/gdhBdqpA2h5KKEIPAagCJZoLCeBhtwnkUk46WzGLKjN5rTnaYdY6RaF5CneSdTmlAiUqD/JeKSRKXCJgGmsSDxjOYWRBkcJHCenaFgn/YOyqBiAucgK6KoItcfmafNoz4ZRJ/aJp0dex+7mXuWM4NrnbwgTiJKod+XDiTPmL4h4yDYIxQc+R5MJO+hK5J2GnobYyViHkGk4KWoHgEOzgPzHbAeiif8FX6gqKb9pLsmCqISIkIh+B8ToI2MvxveHS4mRJSjm18UHaKLIVklCiB8IjmkWSQ5ni0koRBpHVmXFChUJOwbkClJFyMiVyBZoI0RdZ1UomaasqSfleqi1BUcHr4jQyNcJFMjyajDn3keHCgIIV6imqU3Hsgj158MpXydhiF+mi4TvCZXIA8fH6SYpzmR5aU1lSwk+R2kHaUc3Z8Ln6gi9aTuIdUmHSVZolGhQiFeoYwknSdppJ0dOqgymMGeSBudG/wikZwEJqKjKaT0I10alB9Wo/Ol7iKEE1okH6GBoCYkhZg5HTemACR3IEckhB0coqOouKEKGnkbIhx9lOIibJ5BmfQfm6G3IBwg1ZnbIkUnbZM1mQUiL4LSJHkighgrmuskXqimGlCln53LHOYjYpgipMIli5+/IyweVSMhEz+irSP0JdifUCL8mSag0iBJk5UhLiWiHHaQxxa5IWik9otkl+YfrQxJJO2llZ0GoWSlGCJLoU0emil6oz2kF56/J5+mjiLrovihECWopdIimCSVIzYgVqSyFnAd7xwmm7sYSSfuIHikwhcqpBMgJqGHHN+YeKPNnJSl357kpVsdmRxHIhynOozFHhwcPSa5IAWk1B6zF8uir59BGBmYv4ksqDofyqVfn46cG50bIIOWCxk3nK6kkxzvle0hOpOopt8iYyHYnGOiCqcfl5YcQCUqnVUfGad6JP6V1p61EssgqiQqmTgaCqAcJP2ch6SwIVOimR0fpFGbJJiNIdgjAZ1ZFu2lkaLgISiieKK+JdUOEpEzkmmoSRjHpVWfrSORnIYgORwYILygViWYHIGkbCTCIP+jd6Abn3Ko/KKDl02oY6UxFT8mWahLJf0gDKE8pHKi66CCpmeQayRfGFemGSIaqJ+XKZplog2kz5gmomMgRSEimOShN6CwIcQnPyXkIiCgbSe5HNQkWKTdoVmerKfbmJUXLB8lobwi9pzVobEbWCg6p12kap3fEzCfdZs=",
+ "embed_model": "nvidia/nemotron-3.5-embed-8b",
+ "novelty": 0.408,
+ "linked": "2026-12-18T01:15:57+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7225984617",
+  "matched_by": "arxiv",
+  "checked": "2026-12-18",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 1,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 47,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2611.17287",
+  "institutions": [
+   "Nanyang Technological University"
+  ],
+  "authors": [
+   {
+    "name": "Jiacheng Xu",
+    "openalex": "A5161843533",
+    "orcid": null,
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Nanyang Technological University",
+      "openalex": "I172675005",
+      "ror": "https://ror.org/02e7b5302",
+      "country": "SG"
+     }
+    ]
+   },
+   {
+    "name": "Shuo He",
+    "openalex": "A5161868555",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Nanyang Technological University",
+      "openalex": "I172675005",
+      "ror": "https://ror.org/02e7b5302",
+      "country": "SG"
+     }
+    ]
+   },
+   {
+    "name": "Fuxiang Zhang",
+    "openalex": "A5161899429",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Nanyang Technological University",
+      "openalex": "I172675005",
+      "ror": "https://ror.org/02e7b5302",
+      "country": "SG"
+     }
+    ]
+   },
+   {
+    "name": "Chaojie Wang",
+    "openalex": "A5161832801",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": []
+   },
+   {
+    "name": "Bo An",
+    "openalex": "A5123171041",
+    "orcid": null,
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Nanyang Technological University",
+      "openalex": "I172675005",
+      "ror": "https://ror.org/02e7b5302",
+      "country": "SG"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "SG"
+  ],
+  "field": "Computer Science",
+  "topic_fields": [
+   {
+    "name": "Computer Science",
+    "id": "17"
+   }
+  ],
+  "subfield": "Artificial Intelligence",
+  "topic": "Reinforcement Learning in Robotics",
+  "citations_by_year": [
+   [
+    2026,
+    1
+   ]
+  ]
+ },
+ "cited": {
+  "found": true,
+  "checked": "2026-12-18",
+  "source": "Semantic Scholar",
+  "n": 1,
+  "capped": false,
+  "influential": 0,
+  "intents": {
+   "background": 0,
+   "methodology": 0,
+   "result": 0
+  },
+  "notable": []
+ }
+}
