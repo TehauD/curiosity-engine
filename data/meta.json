@@ -226,17 +226,42 @@
    },
    "feeds": {
     "per_feed": 8
+   },
+   "github": {
+    "enabled": true,
+    "per_query": 3,
+    "min_stars": 10,
+    "active_days": 365,
+    "contributors": 4,
+    "watch": 4,
+    "watch_people": 20,
+    "watch_days": 120,
+    "profiles_per_run": 60
+   },
+   "huggingface": {
+    "enabled": true,
+    "per_query": 2,
+    "min_likes": 5,
+    "active_days": 365,
+    "dataset_days": 1095,
+    "kinds": [
+     "model",
+     "dataset"
+    ],
+    "watch": 3,
+    "watch_people": 12,
+    "watch_days": 120
    }
   },
   "budget": {
    "requests_per_minute": 30,
-   "max_llm_calls_per_run": 90,
-   "max_new_items_per_run": 6,
+   "max_llm_calls_per_run": 60,
+   "max_new_items_per_run": 5,
    "triage_threshold": 7,
    "underfilled_slots": 1,
    "underfilled_margin": 1,
    "triage_rescore": true,
-   "questions_per_run": 5,
+   "questions_per_run": 3,
    "question_dormant_after": 8,
    "judge_pairs_per_run": 36,
    "max_minutes": 40,
