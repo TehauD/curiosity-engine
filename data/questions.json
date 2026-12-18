@@ -5781,7 +5781,7 @@
    "mass temperature superposition limit",
    "GRW CSL environmental decoherence comparison"
   ],
-  "status": "open",
+  "status": "explored",
   "created": "2026-12-17T03:59:25+00:00",
   "origin": {
    "reflection": "2026-12-17"
@@ -5792,7 +5792,22 @@
    "e85bbe37477a"
   ],
   "last_searched": "2026-12-18T13:41:52+00:00",
-  "answer": null,
+  "answer": {
+   "text": "The provided evidence does not yield a single, unified maximum mass–temperature scale for spatial superpositions. Instead, it gives three separate, model- or platform-specific limits:\n\n1. **Fundamental collapse models (CSL/DP):** The ratio of CSL to Diósi–Penrose decoherence exponents cancels mass and interrogation time entirely, depending only on geometry. For standard GRW parameters, the crossover where the two predictions equalize occurs at a branch separation of approximately 1.91 nm for point particles, with no mass or temperature dependence [f2c0da514928].\n\n2. **Environmental magnetic noise in a nanodiamond interferometer:** For a superposition separation of ~1 nm, current fluctuations in the superconducting wires must be kept below δI/I ≤ 1.3×10⁻⁸ to retain ~10 % coherence. This bound is derived for a specific NV-centered nanodiamond platform and does not directly translate to a general mass–temperature scaling [53806526695f].\n\n3. **Internal phonon decoherence:** A fundamental, unavoidable decoherence channel arises from phonons excited during the splitting process. Calculations show that a 1 µm sphere at 300 K loses interference contrast, and this effect can dominate over blackbody radiation for certain size and temperature regimes. The limit is argued to be universal for both active and passive splitting, but the paper does not provide a simple mass–temperature formula [e85bbe37477a].\n\nBecause these results address different mechanisms (collapse models, technical magnetic noise, and intrinsic phonon decoherence) and are not combined into a single scaling law, a definitive maximum mass–temperature scale cannot be stated from the given material.",
+   "confidence": "medium",
+   "date": "2026-12-18",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "evidence": [
+    "f2c0da514928",
+    "53806526695f",
+    "e85bbe37477a"
+   ],
+   "cited": [
+    "f2c0da514928",
+    "53806526695f",
+    "e85bbe37477a"
+   ]
+  },
   "horizon": "near-term",
   "kind": "limits",
   "settles": "An experiment or theory paper deriving a combined decoherence-collapse phase diagram showing the crossover mass-temperature-energy where fundamental collapse exceeds environmental decoherence for a given superposition size.",
@@ -5822,7 +5837,8 @@
     "note": "Provides scaling laws for internal phonon decoherence, showing a 1 μm sphere at 300 K loses contrast, informing mass-temperature limits for spatial superpositions.",
     "judge": "nvidia/nemotron-3-ultra-550b-a55b"
    }
-  }
+  },
+  "answered_at": "2026-12-18T21:51:40+00:00"
  },
  {
   "id": "q-f2a2ee08",
@@ -6020,6 +6036,134 @@
     "note": "Shows GRPO+NTHR improves correct response likelihood across 0.5B–3B models, but does not test larger scales or verifier accuracy for saturation.",
     "judge": "nvidia/nemotron-3-ultra-550b-a55b"
    }
+  },
+  "investigation": {
+   "v": 1,
+   "framed": "2026-12-18T21:55:53+00:00",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "evidence_seen": [
+    "22dc37183761",
+    "452cb12b2107"
+   ],
+   "hypotheses": [
+    {
+     "id": "h1",
+     "text": "Negative-only reinforcement matches positive reinforcement up to a critical model scale (e.g., ~7B–10B parameters), beyond which positive reinforcement pulls ahead because larger models can better exploit the verified-positive signal that negative-only discards.",
+     "predicts": "In a model-scale sweep with fixed task complexity and perfect verifier, the pass@k gap between negative-only and positive reinforcement stays near zero up to a threshold scale then widens monotonically.",
+     "since": "2026-12-18T21:55:53+00:00"
+    },
+    {
+     "id": "h2",
+     "text": "Negative-only reinforcement matches positive reinforcement up to a critical task complexity (e.g., reasoning depth >5 steps), beyond which the sparse negative signal becomes insufficient to guide learning regardless of model scale.",
+     "predicts": "In a task-complexity sweep at fixed model scale with perfect verifier, the pass@k gap stays near zero up to a threshold complexity then widens monotonically.",
+     "since": "2026-12-18T21:55:53+00:00"
+    },
+    {
+     "id": "h3",
+     "text": "The saturation or reversal point of negative-only reinforcement is primarily determined by verifier accuracy: with near-perfect verifiers it matches positive reinforcement at all tested scales and complexities, but with realistic noisy verifiers it saturates earlier and the saturation point shifts with noise rate.",
+     "predicts": "In a verifier-noise sweep at fixed scale and complexity, the pass@k gap stays near zero for low noise but widens as false-negative rate increases, with the noise level at which gap appears being the primary determinant of saturation.",
+     "since": "2026-12-18T21:55:53+00:00"
+    },
+    {
+     "id": "h4",
+     "text": "Negative-only reinforcement continues to match positive reinforcement at all model scales and task complexities because the verified-negative signal is fundamentally sufficient; apparent saturation in prior work reflects experimental limitations, not a true boundary.",
+     "predicts": "In all three sweeps (scale, complexity, verifier noise), the pass@k gap between negative-only and positive reinforcement remains statistically indistinguishable from zero across the entire tested range.",
+     "since": "2026-12-18T21:55:53+00:00"
+    }
+   ],
+   "weighs": [
+    {
+     "e": "452cb12b2107",
+     "h": "h1",
+     "bears": "neutral",
+     "why": "The NOPO paper tests inference-time scaling and cross-benchmark transfer but does not vary model scale during training, so it cannot reveal a model-scale saturation point.",
+     "second": null
+    },
+    {
+     "e": "452cb12b2107",
+     "h": "h2",
+     "bears": "neutral",
+     "why": "The paper evaluates on code, logic, and math benchmarks but does not systematically vary task complexity (e.g., reasoning depth) to identify a complexity threshold.",
+     "second": null
+    },
+    {
+     "e": "452cb12b2107",
+     "h": "h3",
+     "bears": "neutral",
+     "why": "Multiple verifier types are tested but verifier accuracy (noise level) is not systematically varied, so dependence on verifier accuracy cannot be assessed.",
+     "second": null
+    },
+    {
+     "e": "452cb12b2107",
+     "h": "h4",
+     "bears": "neutral",
+     "why": "Results are consistent with no saturation in the tested regime, but the regime does not extend to large model scales, high complexities, or controlled verifier noise, so the hypothesis remains untested.",
+     "second": null
+    },
+    {
+     "e": "22dc37183761",
+     "h": "h1",
+     "bears": "neutral",
+     "why": "GRPO+NTHR is evaluated only up to 3B parameters; no data exist for larger scales where h1 predicts saturation.",
+     "second": null
+    },
+    {
+     "e": "22dc37183761",
+     "h": "h2",
+     "bears": "neutral",
+     "why": "Task complexity is not varied; all experiments use fixed benchmarks (GSM8K, MATH) without controlling reasoning depth.",
+     "second": null
+    },
+    {
+     "e": "22dc37183761",
+     "h": "h3",
+     "bears": "neutral",
+     "why": "Verifier accuracy is not manipulated; the method uses ground-truth rewards, so noise dependence is untested.",
+     "second": null
+    },
+    {
+     "e": "22dc37183761",
+     "h": "h4",
+     "bears": "neutral",
+     "why": "Positive results at 0.5B–3B are consistent with h4 but do not probe the boundary conditions where h1–h3 predict divergence.",
+     "second": null
+    }
+   ],
+   "experiments": [
+    {
+     "text": "Train a series of models (1B, 3B, 7B, 30B, 70B) on a fixed math-reasoning benchmark using an oracle verifier, comparing negative-only RL (e.g., NOPO) against standard positive+negative RL (e.g., GRPO/PPO) at each scale.",
+     "measure": "Pass@k gap (positive+negative minus negative-only) as a function of model parameter count.",
+     "expect": {
+      "h1": "Gap near zero up to ~7B–10B, then widens significantly and monotonically.",
+      "h2": "Gap near zero at all scales (complexity fixed).",
+      "h3": "Gap near zero at all scales (verifier perfect).",
+      "h4": "Gap near zero at all scales."
+     }
+    },
+    {
+     "text": "At a fixed model scale (e.g., 7B), construct a suite of math-reasoning tasks with controlled reasoning depth (1 to 10 steps) using an oracle verifier, and compare negative-only vs. positive+negative RL.",
+     "measure": "Pass@k gap as a function of reasoning-step count.",
+     "expect": {
+      "h1": "Gap near zero at all complexities (scale fixed).",
+      "h2": "Gap near zero up to ~5 steps, then widens significantly.",
+      "h3": "Gap near zero at all complexities (verifier perfect).",
+      "h4": "Gap near zero at all complexities."
+     }
+    },
+    {
+     "text": "At fixed model scale (7B) and fixed task complexity (medium, ~5 steps), inject controlled false-negative noise into the verifier (0%, 5%, 10%, 20%, 30% of true negatives mislabeled as positive) and compare negative-only vs. positive+negative RL.",
+     "measure": "Pass@k gap as a function of verifier false-negative rate.",
+     "expect": {
+      "h1": "Gap curve similar across noise levels (scale-driven).",
+      "h2": "Gap curve similar across noise levels (complexity-driven).",
+      "h3": "Gap near zero at low noise, widens progressively as noise increases.",
+      "h4": "Gap near zero at all noise levels."
+     }
+    }
+   ],
+   "summary": "Current evidence demonstrates that negative-only reinforcement matches positive reinforcement across inference-time scaling and multiple benchmarks at small model scales (0.5B–3B), but it has not tested training-time model-scale saturation, systematic task-complexity limits, or verifier-accuracy dependence. The boundary conditions where negative-only reinforcement might saturate or reverse remain entirely unknown.",
+   "checked": false,
+   "history": []
   }
  },
  {
@@ -6270,12 +6414,12 @@
   "evidence": [
    "8385d1159e9c"
   ],
-  "last_searched": "2026-12-18T16:55:26+00:00",
+  "last_searched": "2026-12-18T21:19:31+00:00",
   "answer": null,
   "challenge": "p2",
   "kind": "challenge",
   "topic": "latent",
-  "searches": 2,
+  "searches": 3,
   "vec": "epEbp1Se+CdupUupDKN+qCEjXqYYpNacjiWNpKqcSKWpJf0lOKT1JJIpt6JImXiqWpcVocOjqI24JucSZxripOUZo6tYnO8kHCakIQ4pICZvGokc1B96ntMm0CAmpYMe7Zp7JAcUj6UHqaQkSSEyJ/2g3iAvJ7ScQia5EQSVLqYUJrQoLCOJoBakax2dpRUgtKJSoXUqySLzpHAhsaebIiUlmoApHCATmqIsItAiMiEBJnKgJpwUJCiY+Ba9EREnMKI9KOom66XWoMimWKZGpH+iJiG+J14mOSYBLJ+i+CLGnZ+g1yI0oEKkL5zfIN8mbyXMJBAhJan9Gl6m1yRcEGmieaV1HVgpKyGmpkOp6iBenjQl6iJNFpumxKf/G0ems6aQow+o1ic0IIugKx0IpOCkLiAuGwKZHaLUpVqg0aApoQWhPB3pGAKbDZonpLal1ZxhHyAhn6GBlF2g/yERJo8fUaCpnVkfUCNXlfIkTyVIIxOeJR06KBmNoKaiqKwjxpmloRijwiK0naai+CGeJaMlY6OMITkhnqUql8Go1qWBnCmdYqYlIC4OaZnZnYak1aNuoMMa96HZJM8hjCruIisokRoOIR6ouKRRhKCmxJ+/HdMliKd9nCWkdRRHmM0ePp1amGcm4Jg1Kbcm+aS1pn+NdiYAIDghOCFIE3ghVZjIFcmlJ5ljDMSaIyBlqY4WuCM0poijaCEgJQOkWCIAJ3EmWKWco/Uk5BwblcchQKI2EyyhmyZLFnAg2x+sI8sfGR3RJhUhg6JhpCahMR8DJicj1SKJJR6oaR7YnQEkpiC3otulhyScJEkU+iKZGWmiLiNEnBufTiOoo+aYx6aunsypHZkwI+8lwKUVI2MWGKeGKVAoOpsao2kjTyizJQkiyhmkHWinrKKUqCQQa6YaJjKhCCaaHWglAyS6JvQkQaCcIE6lAieuHduhYibRJ4QlmKSmlkIoZaVxncUceyfbpRIdJCFPJkAlxybEKLAZypHAlhapVBrmpdiijZ8VnUIeM5hppYCmeSeuJncnT6xjJVAZq6RGHPaipCX1IlCd9Zu3n60l2SYHn/EgqiGWHGmiC5+IHUqmHiGSGdibCBlrFPgd5iB0JG2lgqe6pkenKqdHHW+kKaDfJBCgPCUdH6elBCnvDz2jFBhlFDamBaJhIEUjJCgOoqGdF6DAKEIlNSPLJD6eahp7nrcShodOnYehuKSUotQoqxwIny2dTxitoZkhOCfHJiWibKEdJgah8Z9aHC8eNKR3HWsk9qQfnf+Y4ZS7IPGeyqK/oKooyJ5eJRWbbiV7mxojlBEsorIi9RwLolkdCaOYpa0nHSRGHA2fcCQwIl2c8aR2HG8gDRw4DjidiqWyIQ2h8iOuo9+MiyH2IyGjnKSUGhckpJvLndmewCQ/ITklPaNIn2sjMKTloWIkOJxUEZgn4pNDnFQdcSXFom8YtKQ+IoCaGSEznemjkKV2oOifiKmFGDmXS6SSIDuihKRZG1+owRf1lPaZyhlEpAQd1KUuFBKb8ZQrpCchB6Cro9kdTKHvGi6l6h7No7EkOiVSIYwj3BOsIZsVkx9UGV6SZA8KFUSHNII/pMkbvqYemIkbHSPUIaaePSPoIVSZRKehJIgj6aHqlsefAhFClw4kfCGcJ6WfFqgBGQOiDCTGnIQW9B9yBdkd057QoLIYfiSUoWGd6aOtpkglUaRWIbilqR2GKS2klZ4kJJgktyJFJjokEpmPoAol5p7voJAfHBXAJF8olqVdJZ+gaRzjIP8hrSalICgkbSa4pCsntiC2ndQWURNlmCIlt6CaIy8opKPHJlAhoiLGptGh75wUpJUcQ6VMG3GilRj3oFKkk6FaJ2MV7pzvn6OcsiboIEoiTaM/GE0fJR4ek9ghOaB8HImkYyDqo9mnshhbngQcwBzmHzqiWJMCIsMeTZSYn5IYq6BMmhsWmqH4opwkMyHVJMShj6AlowGekZ4+mboQgZyYHRiYDyGAocMJCKY3mAamE5t4je2iR6Dap6Uc8ByJorQdqB1iIMWhF5gvHhycfZlCJLql1ZlEIcemVJlCJdij0SMilFyg9JkNFFcfiZvAIxirNKIWoxEapyTxGQikziBcKVYhlxLgpaulZQSxpeeepKOqH+2ljCj3JJwkCSQlJfwcLpWboD4dNqHfpKKdqqViJpMjAaKilEul9iilpC2keJnSlEkbGqKRm9QkzxtQoZ2dJKHroZwcf6TonS8g7Z1lHP2h9h9HpPekUZaNoGOmT5g6Jn2nKqASix+lLZULJ3AVcRblFswfqxF5KNYhiaTIJEehTp9to9Mg0h3HHD6c1JHgl7QifRvMo5IhrB6Co1SbDSexn7SeqCQIKKuhkyEPHEcmgygfKHYm7SCApr2mvp74opelBZNgIf0jCJmAqPad+JjlmBMetB/Kn2iZehwAJSyl4J3Bok0gYiXlG6OhtZ1iKCoh1ai6oACgHaGmpHgkxJsjp6cmXqCoIkylUamWIIyi/KXnIIWYmJltnrWcfpaLJXAk9yK1FSKoNCILDQ0iRCHLpreSMx7pHekgupnFpRYb+Z5oJgAhbJxcnTGh4aRZpGEQyqVepW2bIyHZp38lCRTukw+ojRacnQYiT6auHL2d+aESpRGk2iaDKMIeahmNo7MZQaQhI2Ag+KQeIWenGCCSlX2hBKQEIX6o1CDgmsIcFCI9oPAc3ifEHvOXf5spjzglvR9EnFukmqUXnYQjHCO0jpmkhJtRnjkaBRZPKDwgyZ6GpLKiyCKhKWeOFCRRJ56iQpyZJFeg5gEnIVgghCCZHdkjgRoGEBYmOSgbmrqkpCK1nDChSpg0IYOg6CMVKIqg6SQNH8mjvSGZIQefRiDFJbKi4aEQqAQg84tMHwGhlx4NEwAZpR++G56hdKVmoo+cMaBnoRchKSTTniImiKAzodAepJwWoaukDp0FG5oR5RdhII2kloAsHhGdNigqJ4MliZsjp4ofLSkAoJaic6MyJd+cU5uTol0l+RkElmynlhcwKCSlUozmHv0MWigHoyud4J7nJPAd/Bw7lxwe76R5HU0evaEvotCnXCjMHTYRFqRhJpia1SZgkt8pi6a0oIkc8iQWIzCcmpz8pWsfj6Gopy0aEyhdHcagTJgXKcegZ5/LmCITL6XhH/ugvSLjH48pTZbfI0OYoaTTJP4fPZunGbyiEAoDnxqg7SSIImAiFqhfIV8b/xl8IBSZHaTbGD8ZDyHSpu0OVpkKKZik5iSepQCl5KJppuIV2yWAp14kyJQwpvmhSqGtIJwcxqZgEmEl16gtmuUdoCZvoMkO5ZzoFUybliabp+2f3qOQHLen1CFNITwm/xvXHKWPGyOtITCm7pwDlWekGxxCIK4kFZ0qFWqnk6RlJjWk4aSsnJcUuBQTJlcdyBsCIM8lrJzqplAkGxp4JYMUYZQkJaOeuaU5o5WdRJ09pIueeBkrI02gSCMspMGjEJ2NJKaayCFbIp2mF5gunDCoT55+JZ2mCKHiHtQhmqc0HU+gpKY/GIQbvIjWpWoMACSDHEUZZiLFHcEmcSELJMQmlR1MqPSnOKTwnO6h5qiHnNQhKR8aohcXB6HuHkGf/KVBowspLCNjpmUYPyOWnhWXZp0EpwilkaIfk0ig8abYIkEknaHmoJ+kF6WpoyMd4h8dJDOgkJ9mnfIkqRm6JeokYqHmJvMjz5j/FdcinyciIUOc1aA5oPoiwaG3GcmjHyOHpbsmLKZumQQh+R4sHCigPB9PozqaDaU8HzOkMSGZJo+jG5kllaOS0qUWnTMZ2B0IEdgYJ56BGrwl/J+dJQeZqyCQmrei0alqpcQmPKWsGMkkXKXwIUKlVSAnoRKhEyPzI+ii56WtoVAgWKLvInKeaZginSKX2iBio1akxRomolOluCMJosCl5KJ9pGihqSGbIQ2kFqU8kj4liZkSIOajZaEQpyMkvZFtoR2Ia6CHHCEk5aMrpYwfpycdowSiSZ8oJIYeQaiTCrOkm5g6JcYlXRXZpKcivKWboiSfqScsmpyhJ6PTKFghxiCxoJ0UDAoMHywjP5tsoZecrB1JpyujUCiBoFqm6KSXJUagR6APIfan8p5pplaiHqPkGBge9BliIYYozSN3IW6kMx/gpbenbaQpmUOchCfQpNukq6FYBf4jy5uJlsUnbxdQmkcnsaYBHQAcABtTpRCi0aClqAWcKqIVJCccuyM1JDQW2qDHnwkfX50iHhQhG5zhJFagOaSSHZUgqAq0H5+ghaFPHEInkqCnpGAlDZ9AoGygE5+bmXgeloVvpI6j+hsZmSOeRBuSlUwk56QsoLWWyKT2IGOcwB1xIwcbE5Ido70ieaEwKOWQOiV2o2mhX6fKoeKlFiA9iKoiuxhpH04jkafcm5KZByHanACjKaFoIF2cBilxJd8jVSBCkxYfWKq2IiaWO6BdGgGcAaFaGfeZ/xw8plSZRyDMJCykm5puJK4d7iPGouudDp2iISQh0SXbpAQmTyQ7nZUjSJtqpSohQZhSpP+aYyKMmlCdXSEVphMdbCSfmlAi6SPzJNqczKikH9Gbsw2cG4WhuhVfohMlPKH2ip4mh6FcIB+Y8ab2HC6ehKkvnGyggxSpplCghqdmJnCaCiWrIyYo5pd2ocecQCU9l56lgZ5qnmgiTKIhFaUgwR84o0+ep5xAqWoaoRQupJOZaZiKnjwgiZyfI8sneyKlID0lHZ65JJWXVqEPFg+cwxGAma2NHKRKktqn5J23HIceNSADHRycQiFKplyh96VnKAYgA5S4pGEihaVoIYEjGKA/BpGj9qbgoB4jHSPUpFIbhqJpnY8jWAYzJEugxqFZnaIjwiBZHHwhdx+ZpO6T2aEwJa4c6pyNnN4ioiRmIEKmOqMXpMUj1x3QJFwdTij5JZ4o2qBLpSag7aHTIoOktiCEJD+i75+BHtMj+Z9dJBmlrx/Ll+2fWaWOoe2gGqJonyQlByMQpNimk5zzDR2j0qTCnMkk2ySlmLShPCMTEdag4RyFJKqg2KJykz0cRZvJGQybIxzTodqoHB7slJ8gxZ+loLuhTCpSno8hdJ4mG+ITZBeoJPwlR6JPG6WlTibNH2gi2BXmEnYjfRqkokopYSFHHLej+p+jow+khaReoocfJKTZqImd0hqTp6+mJKNKmyOZcJh4oBEeEBr4nfYjxxSaINegJqZmIfchVKUxokOQAh9BJ7ehAiS9nZSYGpq8pQIW/x8jo8uhUBQxINsgBSAVGn4iBKQGoKScICWqodamYYT9qBchWSKqpkwgt6UIopslbBolKLKn2KYPp/YUSCBTIQMOxxx+mbmd26Aqp2WhFR1DI/wemiUCJRKmYii4GcagXCaKmVecYiDhIZwjJ6aUIkag4R+2Kr+gLSHHlWwciaLpG7Mlt6LHHpSVdiR2HxqQfqBwoeqlYaPHFyamxaedo0eXxCXblwwiYxpzm7wk+xzuiGQbGyitJs8YGxwxH1khk6TMolIf2SSsDSMkU53cn/kj0B47IB+g/xwWoYuhAqdImsekdyJZIMshWBxomcgeKh4GpB+cx55aJa8jTSR3GeAYQqe4oXgU+Bv+pTCJKiS5oYWZy4f7mMejSqAlpWca6RotpRCkYhxClwym0JVaoTooZZ68n3ehgYnWI4okiSNiIXUbJRXMoB6mMJ9CHKukRoGjJJ0cFSiLIDUl3KLeI6wgABwZpKml1CNjFwAjOpqWqBCejaFJqHWWzyDSI/MdxKDTJUKi459poKoooyj/HnGWvxyVoxYVop61oHaTahUWImUk8aJ0pWYcEiKqElQmt6KaoIakFCiQm0GoG6Tkn5QeUChTJOokeCOGloueVaeVIZQUPKGeJvMiOSRAoS6hHiSlm8UdPJ1nJpsYbBIzJASVzCf0GkUhAISdm9qmJp2Xnj0lbRxvnA6kaqUepFigp6CyozGAYh6bonAiYRYLJ7qYrSPiH8IiS6EplCulOCGZKNSWo6L/nL8kDB4fm82XSJoCHBKoQp8jkDkmfqewpSuj4SR4DA+fFAwQqCmfYiEDHeummJx1HXIRpiPWFOKmFJlMIYWa0ibkI92kMSebJZSgDCgzmjYiwxkWg/Yf1ZaUFwOpWiHtIYgadxxMIeOjQBwzlGae0B9XG5yepaBgJoIjMZuAILAkMSKAqH4kzaYLnUwgbCceqHIjsaGVlnmli6BnHLGn7JhUJj+YgyDBoseeY6FFnbigECSnJR+hviYJKpAclCJSJMCnwx8toSQlcKDRpkGZXSQAJ1ckaR24pAUfKx2rnJYdvSL7JLUi958lHbGCDZ4uo3QeJZs1oJicrqSTlcCfKSKHnNkhj6G/KPIeEKiaoVmnPJ9OJJecGB5iF3EdbKDzlvwoziH7ID+hJKERpQOfBB5xqtalpRVQI36lJhB3mH+jSiB6ppIhBB5spvCjaiSqIseUX54kpuEZ/4/xoi6hsSHSIW4jfaWPEjOhSputn6KctCHUHZ4oLaTQGROl+CRoo1KixaTtInWgA51PIQKnw5sfpF+kMqDDnZwkrqioHI0eQ5QlJj0f8pFynHigDZmPpKUWsh/3IzolPZo+pEMaw4/iItye16BcpJmmShTynHiJCIx0JBGn0piaqEAjDZ4+JYUZm6FFH4EiOCEtpe0hhqB4AU6gGaGGJHobJJyHo/AmnaD5GHmhmiAAKDMIdSdDJNof9B5apNginxgrp+slYKFFoAIl25iFIEUkbh9CqJCfOJ9gI3slZ6LmoAmj9ho1pTYhcRyzJVCfdCA5oRyaIKWeotGl/qd3Iw0luaCrIfUm2Ja0HDUbSKEnJYWjLyQSoh+ajRz1l1IUVyHlpFae/SHKIe+afql5pFUcRaTlJgAanpy4JCCjhyCYj9SdTKhBJBelo6GoJG+fZp7gHx8lR6RNIScktiXVoxsk36FaHcMceSZ8mf6gnqChqRYcFpivDgKjEhiip4sjHx4NoOiUMiYGoDQkBR3Al/ukBJyKJmaoq6VPkPmgFKaAma4bL6T/nwODYZsKJB8fuiTYJ0OfLiBqpXOnYCNeHIUkIaLapZmc3SBwpoal5yLjGn2lNiJJpqUeZibVJYqgRKQlliKmcaJkn0IYBideGNMkhCMPpmgdb6gvGYkgWajkIrOfq6E4E62h8iPoIGiob6IIIEke4ZQ9JGufzx8cH1GbwJ4qpMCgAiiLlBAdEArmndCgbiekmsKjZSFbof0iP6fkpPWeaSJqCo8d+R7opDmcXiUyGmIh7Zs5JNmlDKh+pTYkzBgXJcGjS53SJEudHCPbFmofgpsEKayiRaZPojUiwKF+Ft6mEqBfpEgk5aPGI0ShTB3iHVai5qLCJkElzyhaHogUvyjSHkioo5+xmb2jmJwrFyAl9KM4KLqmkCN5nOol/yBaIT4lgCRlpgMoFKMVoVkgHCgkJf2FBSIRoXGdFBQFJCofyp0moaIdeSV9HpUhdZkgpZadwxszofGkJKK9l64UtJl2pf8dZaE1pS6fSiE3JD0mBiVSJ6Uh95zBG3IkB57fGaOlaJpupXmf1aI4ofuQ/JnyogAkMaIZnPkgKZ6pJrWeQRBPojQa8Jx6IMghcJ9lptcbwaO8Ik8Yhh28JcwdxaGqJDgkmiCfG3UeX6WaiWMiSqUqG5Wnmpwjmm2juqUjIoaDBKDgDt6ZvJkqp28ZWiWno9MiQqVBHwQKHCH3oGkaPiNiH2qhfSQnJioihKSRJh0kUhe2HO2cXqhTGxyl36IjnVoigaG7GJIZPiaJpMSdDhBOkl8ltpoyo8+SH6nqJfoeC6UammccPKAFJASem6PDm9yjQSbWI54lhaP+mWeUU6VSHjihfSGsIyygjqXBGCslzKT/o4WoTif4GZMZdZ4xpOeitiKfkX6ZjhvDKFcoHicgJTqfbZpeoLuipCEmowwc8iROHr2m1KIilqydm4eqISWgFSMmoHmfaafBHhwjiiM7IBKkHyVdoJulNKSnHwkYD6VgG4ucrSR8ps6o1R6GJNucWyZ+pKUZaCRnnEghFKF5oWcfGhXCqF+gx5wrpcEb7yZ5msco/qRgolCeS6BHo3uqUJzhpAmbph9eJTahDJIkHhokvKZCo1yleqXgmcScG4VqHBIlRqQ9Ii+kyBI+ptGYS6anjWAgC6d4pUuXCyTRFRuan5pQHTUjUZoDqIGh5iM7mpUjfZ0mJHQmtCIXFbycGpWzoBkkbKLwpI2kxqFxHNKj3aSqqAMXb5xFoLEo6ZmQokymGRhmH+qj4Rj5JK+agKD0pFMqmh1apPklMyelJA4kuRxblEGirKUfm6OYUCBOpJgjaJ1VpF0ZtxW0pTGZX6JNJIegtx3ypoIb9KNbHy4gphlko52kVxxCjwel06Z1HdoieqHkEW0kpJ0coESghpz9In+gg5ldn4mS6KGcHSWkXiLTFU8j/KHhIh4ZlCbIn0uVE521pBklwiYAJJMki6E0HEQkNqI7JY8ZBCUGFtQY4SXpnYeeB51BI6IoBx4AlJSbCqQ1H0ClYSJyGPMn3qTRpc8gfpsTGWOY+gAAGOgj+SV8oLMgw6CfnECm/iIHo5gcvCM0I6slEiNJmRCibiOIIhqhkhkYnzylbSFPKHIeLKP5I2qabxrrJ1qjJRA2lzGV5KTypAIm+ad6F4kkqKSxm7Wh6Z+JprEkhJ+9nI2gD5B9pq0jRCLcIzmkESVmqBolvSaTpA4OYaQ4IvWkJZ5PoH+k9KUvJsWc5aFXmNcj35MlIBoko6S7ohIdwqcbJEKkkBh0hY8kXSfdlEqfARjyJrSLsSj3nXqkCB7IHCkhP5QakIWjCpQhFXigpKbMpFGgNCRJIVyYcSVAoPiiqifKjDif4hvMoLomGyJIqv2kjBxomlicxqU5pUkkOJ5coNWe4CJ4IqYg6CbKoMUf4xxyo1AjHhvlj22fYyYinTwp25zTCNCjUSMvHH2kUSPAJ0Cj4aPEGzSlpKDVH9Ki4JylkIckFyRJJAGjb6KtpdAcrBIiqBcj7SQnpoua3qgwoWKg2CLCk36fzR/JoZSbPxlHJTCh4ChHKSWh3h6LGvCjFCS1pHUfH5x1oIcQOaFLnJAfM6IJnkqg6hxvpB0nPyUTlD8jMR3jI9aaZptjmNWOjaWyH7EkA5nWHGml8J53oJEeRY69l94lUqAJou2hECAjJPGZp6IbmOEjsiLQJp0hDp9MFOAghRzElw0e1B6inpSluKIFJP+b/KBwoVecVB5/J70cOCDvnr+M3hsMlk+jaB6wJFucf6cxoWue1SDAHwAJYhuMnMoh0ZZ1IhcnZaBPJQCmMqHAJV8cMCAgJQgasZ4WjRQcvJQuEpain535JpacMaVCpx4Z2B0soh2m7x1jmmenNSFmHjWAmCV7qNGhRZ78IyWkdB0+nXqUSCPxGPYkQKLGIPMd45xBJ3IgpB4PpPyfRKTSo66emCE6o64gPSGHoSMfWyLfnfOn4BtnJhsfKZUVKCUcIhGJnXwdbh29ImYljyN5opSnmqjknrubpZuJIp+esiHoHnydD5q2owykZxVdHbIgVh6XpXEfe6FIHoyl85o1npoVkKBTo1Yl/p5TorOhy5XTo5qUByS1nPOTXBylguacwygSos0iu58cJOme5SO4GUqlyqBOGySpLaP0JpWgYyJNIZ4d9hq1oa2kHJPIl40dBKGEjwgeFqN9JsSnnZ2rIaIpJKSsIOkjJSRslBYV2YMTh5efVKe7laUifKMFmgamEJPDIRmdgaF2HbqnrZhtoZkg4ZpCIASiPChnoGceeKT3oe6muB6tI/YhRB7pHNOhpp95nOMOkB7NonaicqVFJLadi6kBFQyoGxy6Fx8ZFhrWHTwigCDfJV8iiY70JgunGSH2pPWfmSOop2IdnqRmA5AhhKFbpMyj0xZxJTCVTZtSJOIgkKeIJcYkPhphnv0bHpnSJNSR7h4dIgUh6SDqn+iPMoqwkckhGKL4JWMUB6ERlrWfyiSnIiammiW4oPoiABS6I5eYPafvIV+m4R7bp9MmGqEDJ2mk+Jc6pbekmR3tICwc5SMfGJggHqMnonsgkCHUJUUfSiXKnNojW5xAoficNaP9Fa6gOJhipGom0qaepkqV9x+kJCIdHhuInyWmOaVJJ1ge46D6mb4aBSRqoBIklyZWnIyc6SYPId4VxJzwk/UNeh1VJAKkfiILHVWgh584ImmlxqS5HGok5CE6IdYgEiSpIPqm5BrnJlmg3ySTJzik9aMdJpyZEyQhoxUORRmcGxgamySjHQCa5Z5RIQ2luBxSJRykJKW9pNUlFh7/Jm4ijyP2KFwYgR8uGLMohRGGJYml3JlaJASjfpgloyMSDptTIlCnRZ/wJP8hrqNUEhyhBiEEn7smmCA3oHyjuKFEh3aZMCRIFjGjXyGEJWGZWSQ2GOKiF6CNpTsXmKHBmvmOox9eIOSj3qHtC9ikb6FDoeEdxCPzoQgb5yKdnNIheJ58IXKhJJ5ynNQk/Bk2JlSa4qZCCOGkqKECkeqieCg+IVKkARNnFZKZDKRdJAsYGKYPgk6nG6LUGAMhhKK0Jmikfhm7pbodeJvsGFynHiTJpCClS6Sbof2kuRQ6o5CaeIOLF2skf6AjGj8b96NOJIQeRR1SIdqVGyEyooaVySRkF/mTtiHPJvQluCJKIICjyKQEKCAdipgOKewkwSGdmZchGqDVIRmRFKcbFB8eVRt6ptkiyqRfJKkeeKdRJCekDqj4oZuVvSABpDcgDhv6nlIeE6BSoZKd651tpV6poiDaIDggYxwCo/CmM6aeJucl/o4fHLcjwpq6oTuk66ESo/KdtpkGIHGX3qJXHYSkyCRIqJ4ieqBlpRsg2R0AlJcd9CSHIeajYRRUmwKoRSPHoAGjYSUApH2iiSeVpAeiiCOBojoLrpYLF5YhRJEvoZUkniSxpLigp5q5IlghQBj3pOqUoxr9oJgjyKI=",
   "embed_model": "nvidia/nemotron-3.5-embed-8b",
   "candidates": [],
@@ -6308,9 +6452,12 @@
    "question": "q-891fd140"
   },
   "evidence": [],
-  "last_searched": null,
+  "last_searched": "2026-12-18T21:19:31+00:00",
   "answer": null,
-  "topic": null
+  "topic": null,
+  "searches": 1,
+  "vec": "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mR5/pDMkM6QIok8jDSOXKMgeUaRvpQAhxxxfnlwgKSF8Ht6kbCT2p8GZiqLqouimqpi6ln0hYB7EJLuk0B8cIjcWyiHOpVGluKJIoIokTaN0o5meZKNaIPWn3yQUJXqWF5/UmrKj0p0fnxCYoKbDni8klx4ZGtaalZSrljImGSNTpW6iCyhmnpycnqUSnlYloyA4Fj2OhKE2HFofhSJ8n+Wk26H1IlOmN6HioxymniPEKO+lXp6fIi0i5qifIKsgwygYpTejdqBZhdudNZ7snIMgRCCFH+CmHKEyox4kkxwdI4qZbh1Ap5Uahw8QnrIfM5wioKImk6X6npwYFSS6JHuLcaG2pq6RIqSyoXikVqX9GFKez52XqGYluqZ9GEodbSL6JlykPKK0IwOkUygKEvegHpydqHqhVRz7oJ2iOKVqmYAi4aAUpgIhdiToo32c+KEEoXKKZiQDpP4goqfVpIInEyHIHEAgqZc8iwQkmxbgnMISlpPXC/ilHKXXH42cjRrCHkOlOZ3mJISlPyADpPsmQI1LIWua/RJwnSigPJFDJ5AjiigWJr0mZpNqKBIlRibcIW8oBySTI1yepKBSIGAoHCUljFIfHaCcnY+W76ZKmSKhXyC1HT6kIiVZnAmnbBtOHrib3CVmJDshgiDApH4YRCRypd2UNqV6pdSjspxJJWQiYhn+JCEd2x1YJmOmtaRpIHCePiYDnhKlnxkMmhQh8x7TJdEl1KAxqdemQSMvpVUliSDpp3mioqXxHtYU7CSlo/0lTiVAokWgCJN2nuCeKqEWpqqk955RIb6inZ6op2kYqhhAItwi7CSuI0wiKJ5EFgEBe59QJsIg/Z6sIB6osSZ8FiUeiiDuIMee1KUInV0i86AWHowkSJcjHkAg0Jrmn/UgjqF2IiEbbiVznAobNRwnIYWkhSFPlwQgjKhmoI2fSSUIllqkABsZF9qfcaPDHsCkPxg6pEkgq6HrF7sfiKFJkHqdMSNnoBSmPqYNqO8iESTTHNSiv6HRIWkoVB5tHpGiY6G3oD+mZKbeFkIgFRAPoHwlAaBEGj8jJ6JVGQapYCE2qKChFx8wDpEaTqJ5HkyY+ZzAFqGZ+idnp0ubUaVSm1mh4xnzoUclip8FnqkTrJaLmhuiMh2NHlWYBKB+ImeY2Z+xoqIorqjqovCUfBk1JoqfLRjQpYMk/aE2oW2e2aDhGFWfgSMpHU4WVpxbmUKd9KXUn8eg5SDnGvEkj6DXoC4dURk8nsimphxAHO6jQKXepr8eChbmowygpZTSHkQh2JyPJosgqR1ipB6kRKhyILGYfJUsoJIgQyXyoeWliSB/IQ4XeqeTJqGkn6TFCtaMRiIPEu0h4RgfJW4ljCg4onAlGKIWnu6mhaWOE0+gR5zFm0KfziOro+QcCKQzIICeV6DGF8UXJqAwJGKf/JlooOgcGpd9kzYemwEFoZklzJ6uHa4gryFXpIClOqYJHs2e6B9cnCsjA5UzlLWjUqYjobQifiOIoAoiH6Udn1AXtSRPJBGitKN8IRYmLKCtHqMnoRm2ImodASlhG4uiOKMnkREjeSDJiZMOa5XnHaokfCbepQ0iO6C0pQ8h658ppGuYMhkgqMMoIKGInFccxaDRJvKh/BSqnZ0QOp1lH1eTF6GMnEyWto/fnfOkB6bEngGZlCCeJPiTEKewplofVZsRowyoU6YRIMOb6yROJtAjwZtWnf8eyQJYpMakpqWKlPAZGamoIqeiQaFcpk6mAKb2naigM5H6I/MhlSB2pc8WYiU6opMhg6NCGzskfCOynBeh1KVfGzMkwJ8xoI4nwSLNJ6sl7COlIYKiuhPHIGyQvxVXnYWjUaAOnCkkNaL7ns+jjx5+obsSI5Z5g9WcoxjfGO4jGSTCHp2GKSavoBWo6yTSo98lW6BDJZUeKiUUp8qgaaCNpPCYfpaglbAgDiEgncegfCT+oICgUCcUJougyyBgGpughZvmJuGghpjZI5Od7Rs3mC0iKKA+JdUePSGsnoIhbqEyHuel5x61Ic4i9iJnnhIczaPQI5mkAiTPJ4mfch3mH68coqLBmawio6LqIwqfBSTElGwfeiFrI3ck3aHCHQcjRqWQosikeh//H9+mPaR3I+KWAR6pn96d1aAjmyej9iT2HQWiJaXhj3whxp2sorQm/Z5bJT2jYaSRJAcbzZdlJLaYjKjWHzeg1iOomh0k1yUujvunU51GoxgmD5vvpGgim5VgGTCg9xjWqMwiuydKn96VsSShmjkdOyavnuWlOpoLo4UZP5wxJSWWnyObGNmhrCACoEmi/xlFpAiaox8cpP8mTAjNI8oZiaUdoFojnyjQIWSZUxqsHlih0x+PIKWa4aLumLgkICSQohico6EoqJOkESVMoIKntCGzJZsokaLrpTcbsaDXHHIhBhXoFAgfraIsohChH6KjnmUcjJpCHOmgqqHAj86afCMjH62dsyJ2oyoJeZ5pIO2fHag1KHUAiSaOp30gwRWLJnopgR7ZIFglG5kWpR0lOqIIJEWbmyQLJDIojaSnH6Mg3BgGpxemQqS4IiqY9aM+HNshv6NjmwkbG5IfIbQkDJByJSwlMx8/n5Mf+CF/IW2jmyMYFgOgJaO/Gn4X/iN6otKhyCULpq4VVaQDI1gkHSGOFl2m/yOBobSWJp+9Id4li6SVJzSjFiOioDAkxCLVmtsilx19nEGmWCNUIteTraTmpdwZGKEapEgOnyBRp0gJkSV/m7IgDKA9ICyaiierpygochQpIkik1aluGnujnBrEJ7mXLpmwJEyc7aQAoQCkfJwjHQIkQRi4nsucraUjpeIezo+5JHcbpKRDoKadNJ3AnBalc6VRJuad3qTupAAjY52rJeGbTCJkIb2fCyW9o9Wg9qQoIi8mbiAWn4ojoqYZn6yYViNAneslJZSCn3yk4ZVKIZAmuRdHnw6bRiHoHiiiViFZIxghsCAdIIgkIJ1eJzUdaKNNnUwloKGbn6AhV6F8EAuN0iETpRAYGRZcoYah9yF1oq6Y2h7gHoOkDSWVmzmfRB1+pPqdvyBlH+8g7qRCpAqgIhiVmUGdNRQtJqkhtSMSGEyisCSFJWGkUZ7JIfmYF5zTIHqpgB4ZIsudYSrHjrYd9aBWn8Ugrx6vm5MiJ6VbH3SoRxtzpJAe86N8mq+gyaBYoK6dCCQDmSMkPSM0ozyf1h4PoM6fjBx3n8AgqqJ3HOsYzxcYmkyQy6AFl9kixKBEkaQdxCRgEe0i+h0GpGwVXaMKp/cdfRu1mMKloxq6HyEj+pxKIUYdsKCnoyOeSBrFj9ykoxyIIlYW3SACJYAhAB62IXGRKSQPob8i1KeCoeadBKeAKCck3CZGojSk5yXgHwuV7B5vn0UafSAsowgXK5clJDyepaDTo8Ee1yJSpMyjHaWhG3ajSSX/oCkfg6E3ImueQZfXHqQc5SNLnyOfBaIjpBoo/x+EnWShkiWHJaYlSKhqKLuV+qIimHgmqplNJ46QnaDnoQujbhh2ovccrQ42HqidqCccmhogHJYiILCnAKWWol2QeCRBoYKkBqLno8AkNaEgIv0aKaQoHi0eY5EfJK+mYInkouGeIQxMpBaatKH9ohmTHxvxoTsMr6Znn/ClVRoWKYmZpBNaoxuN1CF5pYCnjB0DF4UQG5eNDz2e2yNZmUqlhKYdIWqgohTPGckk2RX8pA2eEqGNHpilyJu9H5OcxqPfmn6gbxizJs0gDqGIo8QZ3JUCiboa1p7onfIh16CxKM6Pspzuohil1qJNIMsj5CRnHIukUCQ9ncKm3aOzIYYUR6eEmfck5aSoGiEfxx+tGSqlMSrDKI6awiFcIUOlYCDBFEmfm6lYIFuedKXZnBqfeiOFGHcbNKALnWqgnyM9pCOdmp2PJD8i56HaHqAhW6EDHRcgsxB8p6ShO50XoO0kbp8SIC0oeZuJpcqkDZ3bFVcSJSHroIIk56SBoEUf2CcHHwgeiBmbJGUkWh/GnhMdoZ3BpQ2SlRkoIUYjMJgFHVAhdaB9okkZhCa/onad0hhwn2gjk6FGnr8k5oyJoYUjnRj+oncfIaBDoAwgHSTGmJijhh7/n3GfIaWnpU2h8SLbJaekmKMEkf0fkR84IgIUVCO1mSylEJVmpFicFyHPpTwg+x+mI7whoyKcoVuPqJk8ndsZC6B8JW+YDY95oBuazBfBpQqhGSJloouaLJ5lIheJQx3RIi+kYiUnGKYguCKuJBecqpsXjzUfoSGJFhelDyR+j+umTR2PmASnWZ0coE6h8SFHH9Wia6XcGYMdqyQfpIujhaFQpXKhoqKOH2Ubk6Bjmhgl5R1mHEWkbp0mHAEQgiWXoscgZ6bwoQ0P3R+aGl+YVSm2HR8gPBlgptQfsiB4pxSkeSQ2GJ6gKiBdomGbfqTuITKirCUYJe6axiSjkz+eTZrKGGahhaVipUEcPKV+naOTlZdKBIwYQJsHJ0ehv4ymnb4UqqU4oAKo+5YDoBMk4J4MoMKfdZ4sGzckt6HDIg6cwB/2IZMmBZnaIlwmmx36o9wQ4xiGonWU+SItI9WeviSoIRIiKBTLmmIVJ6BUlCKjfaDDCpKjoiGPJhIgk6bdl9Um66CPoP4kGaOwpCYZIxLSIjYlKSPhlOGieR+XHjyWRh0QnWIZlCR6ItCjByfFJFSlqqA2J60RhqDXp82nVKHuoE8joiP5n+YcZCIEINUloBxboJ8bqSE1mrYaNxmnoiIiuh2qnkIlMyItoCwi3BstJLidZJy4jFSl7x92pFGgzJIBJNchOpXlnW8cOh45JREk4R5PJc0kY6KwoFAk4xfLJDCbySC7nbGa+B+mmBkcSBxWlUqmuCiXG/Ol2w2LCtcoKKBCHDOg5ZhrHdggIKlfnc4fRShyI2egZpj7pomhyBq8nysQ1CRFpD2gi6NeGmQidSHgoSgkmSUpoCoeippCoq6jbZ6oIeyay5teH9im3ijyIoMRfaXEI/kkRJ5CI3egBpJIJECekJ//I0Sg+iEUJJsYH6WEklyfeR0lIdyk1KD+pC6kuqPfJi0YxSMCJAAo5x0hoxMiih+hnnof7JOPoRqguCR2JhcUxxTVGvylSh9EHAoiq5jCH+Oj/qXsnokaWp90FSUk8h7yJZidLBXfoKEj3qVuJQugRSTtnuAguZtml24hi6SQIgYe6KYOJ7iMVZPiGuOl8SOTnd4cU5IOl/GdRCXsodcdgyjEH24gtSKkoD0ZpSO9pMunT6JuoAOiXyLzINCYGxwTIVQnkaSBHtGZsyVQn54Sd6D0Ed2Y86XepPOeCiH/n9+i6JcaI3ii6qDDpKygJaNioiAaUItumnAdbyS7ngQak6TiG5olviSQpf6fFyX+nGMjDiOioo6jv6P6mTugNR/QI+CUdBjHIf+WLhbwI2+hmycInYCjQSPVId8hI6B2oQmfJpvgH92hMCRem1IgNBm0oQqmTiHOmgyKaqF1JQIklB8pn0wiOqBcJyocvh3KJCMmYp6FGkQdaKGVJAkhdSWyH3EmjqVDnK2aUJf9nGgl9x3ZHdkfDZ1IFDcUWCLlJhCYkiWxJAujnx3oo82br5XGnPciaYQYoe4XlyBVJr2gy5lWnp6iq6K8H/+UjKVkoi+Z1RlIo64jQCNCnkOZGST7IzudXyH6G12gn58lpUUgTR+FJn4ivZiYo12dNxsRDnag8yQyH1+oJRKZoD4g5ZaOnMAle582HPiX85wzlNkZXpbnJMedTiBWJXIUISU7Hnmco5uHJCkguZ+uGmAd2KVVpb+hzqPuoMefBJfMFZMkdpsIoeSdRhbIHeKjrRxdpdUePRY1oAEVIqRUJw2iwppFIfYlXqfrJpgiaR+lI+8YByZOnqIY/YkzIguj+qJ7JicU5SENk00jpSIiGbCW+5g4FgijbqJdIL6eOaVcIcUnpxRpGKalLqTjIYyYayN3Jcoj3Bb5HjsipyizIN6huyH+GfuUWRG7ptKiS5+joKKXMKZHpcMmhaDBGN8kMRTVnoqlSqHaoKOakyAaoH6k1CSPGEWgF6jZo6ah/52cH6Ug3CJvJfKjA6HMJXqkRSeFJm0f/yK5pGiY96Q1me0fWqcipbMdlx8lHHwkNyDsoqUfaiFvpEKnG6FWJd6hqCA=",
+  "embed_model": "nvidia/nemotron-3.5-embed-8b"
  },
  {
   "id": "q-ffc0468f",
@@ -6324,6 +6471,45 @@
   "created": "2026-12-18T17:04:49+00:00",
   "origin": {
    "question": "q-891fd140"
+  },
+  "evidence": [],
+  "last_searched": "2026-12-18T21:19:31+00:00",
+  "answer": null,
+  "topic": null,
+  "searches": 1,
+  "vec": "16SSovIiMSOonzOszaVZm12ohJplpKyNLySAoqKcNKQUJ1Ao9KPunnYaJR2RpDql8514JOqjoR99HZukjhznIhigWKWoJSsg4iQxJ7oiDiZ9GJAlmR4ForggLZw6FzYfviIiIOGlfCBFp5CjAaPMJGAKuSYIIIgk/ghGpKiVOqL2D98Ry532IHIVFCEAEWofi6P3GwgpFA9ToDcmaCIkGfElrZZlJAabI4dBnjWXECHzJickOZ7TpVgkg6PSIrUkRCTemU0lHKCeorWmX4wQqLSn1iPwmiQpGKA8JwqgcY9+oXegIqCyoPGigafNIYYks6HipU0hmZzYH/Eg6Cc1mhemzacznekkvqNxnPMVGCSrpiImLqhiHDEl1JnKoecfuqE4luMeYKAPJlEkISMJGichbqlxISiiRCN1paWidhzppS2lchovFxSlXqm4nc4eBKApET0iMJJ1HU8izSEyGz2cxg89pHGcqKIrpAQoLiSfnt0mQSQcJx4ccCBWoP4jsiMQpoQfZiUxI9SQ4pYEIY6jUBxAoKWiYRoEJfglTJwEo3edsiPNmwIkKyEen6OcpZxNJoAk6qGGJocixh0WHBAY2qW+JzijQZ6DpyinVCUcoV0hE6GXJaIo4Bh9qGCiCyXwo0UobKFfo5KXGqU4IdaosiI4pWklZZwdo0smKSS4JfWoHaheGpQFhaYQplUm5yGbok4dsp9WnlqoVZ3go9ic4SEhHYydGCVQGGchBKN7IZweRCKyoqIhKaPFoKOaQJzkElgYLJ1mG0CkVCGHlwAlXqalGc2jXCVZn6WkXiAOHvslx6HbnIqkRhTZJRSn6R+ymbscPB8BoJ+kFaj/l5qjTKbIo4kLbaSXpdyh74ARFbEliSYjowGo2KfWEggkFh0gGOIYmCJNIFYZMCUnngYmkJVwpqcfKKCLmtcnDajZHpomYZtAnCad3CdDIDgghJf0FTYeVByeI4QfByDTpJscj6PjoRwbPyS8DBikMqWNHv+SJBvaHvCfsKaXpTSghyNfnuKikqDPHZSlNpxQI+imBST0FQ4gWqiOHkyk+p5Ook8kypyFHhOZ159yFQag5pyEkryffCcVJRAo4plxHxqiIaAhoLKeSSdvoMWTWyDOnoIkZaRYJB2jax5UqK0WBRmDn9akLKL0p4OjNCe5pAmkNKRooi2TViGTHtel6Y3aIPSjmR1fmF4hmCZvmACdpagIpjikPCV+JgCltyEtJpOj8yWhJ4sh6qDpJSIeIZg0p3yhu6KEp9YcHhrGnYkmrhuoJfyVXxjjoimmm6SdpSmo66AFqaejOyM9pV4oJh7doHGmzJuSE6il7qS8JH+hpp7/pquioRn/HRygzZ91oJwbpCcOnWUkYhoEoSOi+KDQlfigSyU6F/mfA6CCHROiTqJEnEoRLKb3orKdnCNVIJIn1qNjJv0fMZ2KF7GY3CVumV0E2Z3BoAMLrSdTI6yiTiC3pcuiiqB3mikkhh7YGoGhwiMAG2ylVKGMKNwXtyA4moEk0qN3He0e6yCkKAmjGZyFm9widRXrKEaWdSRwnXomHyPPIbWiAZy7nAggNSWGqCOjzKRLkxCiyI7DoEehHyPMohqlgCISorUn9JfOo/onwxyZFf0Tkh9VJWommiHapi4l7JN7paun1aF2IJAhSCL/oLsoxxiMKOOZpp87oLwm/6L3p86XcJ/9I8giJKSsorqllKXXGRinAh65GhiiKRmAnuIlwqWYm4kbr6iiI9AnnhhjIimgCiWnmJmlLp0WJP6dxaDInlSlkx1RnDiZ9CL/I/yhFJ/foRyekh3zHXCfDRjbHFiigiGknvEY6SiGocCZTRonKSqgpaD4JFelgQwGJZwibagtnysoeKEVnF4hnJVioo6gMR8gJOueRx3RIP8d4ZyiGosZgRoaqUCHohmJGemkLiOMpJMmH6ZdjTGmo6RCKJKluyUFpLgiqCK2oQ4elxawKCuaDCR9IoGgrp0LJ0UZqKi8nQohk6aPGzOZ9yCbIwqjV6JMoCulNqYjItAdE52CJI8g1qIGnxYklCLel88eGKOmnKWiQBj5opehVZVCJPmb1iAZnySjOZ37Ia2mZyVhocsh/iWtm+amsaFMnQCe4iR1mm+g4iKkosYeFIyJHYOfFJHPGLGkVBI9ocUjwJTgH22ZlBwgIOyaYZgmn0mWR6URpeGku6SJHUKhy4uYohmlSJdqmRUhrKC2mKscoqJKJXYgZ44oHimp/BuBHgWdCSempIChkiLfmskh+xurnBybVZhem7iCCBnTIi6gwqRhCduYpB1WHkAktKeRoekdqh/zpuCgPKRTn66g5qSbIpIkuqaxIroDPRykHQYf3J2Omt+Y7RrKE84n5JwYIWekl6EyJrIlLqEAkxWiuRraIkkiGyCJIyYWhqYnk/UirCM/olqTdCC6JQklYaErImCUHaNbnMiiC6A4JjEmDqCuoFElKajmp7ugLJQYJgiVnSSBpO4kximJIXKdFSiUJMCmtaeTJ0AiSpw4oCUTtx9QHCmlPyL6qYYkL58EJNkkzSafn2KdGB4Oql0kxpLFo1mZtqfFosoiqSKUnRSY+yR9H6IbnaS/IRimAKCuo/0d8KGPpd4euShynfMbfpBRpCkjziIdqV8gBCfTkCwgco6Io0ObpIyQJDunOR2ankwg+iSUJBgkJSfTKPSlBaF3F/eeYyN3IJ6UOyWIJricwKIblbsZOhySpbUi8RxMI3MlOCaHIDugVqFeqYgitqYXnuak2KauoACesCcKJtMkEyG2oGKh+yiIJNCg0imXIqwokhgaokOgLRiiJFghPZwBE46luJk5p6UojCCenveiGyX/n+qoLx0SH6YTr5R1pfulMiK6J/Enq6aYl+QgVqVPmVWowJkLJJQg050BoXQoICTcobYdK6c3IT4k1hp2lysdu5qDIu0a4qXFGLEZk6bnJTEc3xCnnW+cn6aSIRmdGyGOhAEplKVCGy8l+iRmo8ie1R4NG5+jhCAPoAmgKSCLpSYgB6F/meGfMiG+p4ogXSOZHMMfsKV9Ju2jcxgkGwujBZ/2H6Ik5x4oo4upNBTnmpogTKKcHSwkcyO/nEQfuaYUp5OkLxuDFn6lGaYpnluk1BjVp3+mFiUJGnkj3h90p5umyJppn1yhih/wJnqhv6ECHoYUDSMJn7CchiBKnq6TDiShnRUnaSS/IVEdzyOSlxonB4EOJYebYaCtJEAhWJWZnPuWwZwFJbYnnR2YGoijrqWzFZOY/5QBJhUgeiWvJlOlIaM9qHipYKMjHq+kiKMHIIgVSSUZJRqgTiYIIA2kmqMrGuqnsyCknbgiuCRCHSokAqQbHJGm/6L4JMIMJSbKntISxJ9XJsCk2qWEJdSkrSOXIwKgsKWUHuOh6aVFok2jhCRjpzYgWCDjIZqgwSCKmr0V+xlemfCcWRxaH/OfsaD4nYselyMDH3iopiKDJuIcWKJ+jDEgt5ilnHOjM5zIJoijWRnypcOTFSAGItwn9xjBm3Mam6BBk7oT3CIBp/4hFaV0lS2gBKiDpjYhNCQMod8n06CwoZMoayBBFToaEybeoP6kA5jTJgUh/aYIGtscIqiEn6QgVaivpZqcfSRGHggeqCWVpDCl1hsvDlUb2aFBpQEmrphUJ0wYhyLjo8CTp5qonNmleKW2o8ckTKBPozuRyqUYo0wh3h8wqJ8iECIAHnSh4SSlp6Ao1BYkotKfEKQmIw8i46JAnTIoUKBVqGebKiS4FPKn0yIToa+c5xvYmYCkB6cBJFid46J1oricoybpI8el4J2oHrckmBxaHSIiqKBKJcGdYyQYId0iS6S0F86agpVvEHIaPRy4oIujIqTJnmCcHp4yKCslOpuGos2lTqGjojOgnSVFIp4fMiJUJ8ShGyNkpMoft5wonxQd5yVfoqsYMyW4pWIZqJmzGCakeBC7I5ChPKU1pLwAtoVHHA+aZwtKIjOWix/6nM0WGimrpjWm/R5yJ8eh4iMHqCwofabFHP+b2BxxHigPbR6SpQAig5fEHZCoMR6vI9whN56up2gZe6TxITmjoxsGpUonaqJEqPCoMSUqoOOlnqi5nSUiQyOuoX2i/yVHGQgdDxT6HImU95VXkASZ+CSboCshmZYNopeVjSMfI3OmXqGnFJOd1hqEHNYhjSYZF6YiDyEdn/il46bsJ3ufsiWIpeiZTB4mJy2kaaN8pbagnpjBDLMg2x9ho+gUnBKmjCgkHyM4IA8hMZgzqgehgg30nkIl/KUTor4eViLhntOkdhyToV0jTKRqnnuhDiQxGDAkup5GHbanyaQ6qPqNwSJjIGUk8SS/F50MSJNkFEUoVKItqAIgQZ73pAochR0risccr6OQI9WjcBktniMmkqaFIMQc/BYAm0qitSHoFy2gQiJ3IDwj5x6HG2wfM6UsmTajEyGNHgumhZoGpgWh6JJdoLkhrqE7pZ2lNhxMJkMc+qOGntohQp9+muYdfqSlIbihlSL8IhURjqAkod2g/SQBpW4euCPzoe0gRSQAIZ8k0pfYpFQbgCY1J1wcDaM9Ivaf56FhG1AkzJ46IawmcCPfHlWiYqIXmkWhgQyDnnUdSw3wHjgl9iXVm1SR2ZfNIj+iaah2mYKlv5/2n6eau6WvIbIVjqM5IPwkbqCIpWGeHiYQIX+kpCPXod2n4aVrnfUiuyKXJ7mnmp6Gopeha6U/JCocCxCTnsUebR6pnV6mNZyyIq0pOiF0IyGj/yFhKfqaSqJnn1WhEaInF8Qg8aCvJWmf4aP3J6Oirh8RIrWiuhzDpgSgbKEImugeK6Qom5+oAaJKpoqeepNAF54fdae3mRik96ZkCImjmZuAILqjSCIyoCsgixwQDGykahxIIpUcYCFEJOegIJxNpW4cSB47pYSlkB/zH/eWESLCo52eI6PrGZym+BzZJAefCCHOFo2jypFvqOMheqVmJrIk36CKpe4dO6OTpqwkaiQRpA6ksJ40KPwhxaD7Jhuf1hHmHGSbMSXcEkgm8qTDJHyfABnUIxakl6aCoVWkq53PosuhCiC9KbIjC6cxJBqafChYIB+jqhsSl4uks6AunIcgCZyliA2gwB3jJFQk4ZpBIg8d4qUJmikgaCRClqKjv6MeIZoZrR7pn/Am/iEGJB4kb6SFn8OeXJ0fJkGhoBDMIwYiKxvOppqaCadWlLCkDZ7ZJDAhRSjtKCumOyMCHggmZJrMoNSmyiXgIT+ciKbmocIeAhw7IFyhqCHnpNqi0B4TJAmlEh1ooZGXT6hqICai/iRVpHiciSHomrKYUx5WHw4lWaYFnxyoPKSHlEKhB6A2pE2lHSbEE0SlSp18nDwmKqDMIREQoSO6IIOijx7oGdUk1yhWIpGZjJC5kIic4iJWIDgemA/yoHIe2JoGIB0kjqArp28kVCbNoQCcjCGbJhqdfybwlAqaex5zEaeiCR0yHWIkiyARqLUZ4yQ2m6meEaInn2EduSKVIdGglaSPHASkoZoFIm+boqYyIV4kJyCCpPaiGKVCjBkcB6PYKBMmBKEZovIo3ZxJHMIj5x7doiaZz6AHGRalCyT0IS6dbaOenBOdxBoPmMGdT5siJb6i6pDmoIUdGyRwqEQdfSGGokUl0iI0oGejmhtFnTccEyqLHq4l8RlsIeOiJyjtIjOVy57rpwQWJCmTJvUctaXyJS6cH5XhprmdfJmVFhoZrhfmG3MkcqbXoWggih3coeKdmR2TFxgYix9CKVaoLKa/IG0mJyKJJO4ihiO5qf+h9qC1I0OjzCEFH2QiFCF4oCaidqQ3qd+ThJ7DI2slMB28pTskEx9apfWeQSK6nj8lxSIUm9KebZtMIpQjKJ8dIOkiZRA5JPwlmaBPHkedlJven1Wp7SZRoJCkGyhCk8ui35jVHAcibKSyJjwjLqGFpnyTEKcAoxCh5ZfTm5CgeiWHo5udlRwynYQmwyIEFV8kVZ4LItwVEyI/pScaFKc3GB+hDiKrmz+beqaknnsipAStoDmjKKBTJEKkSJ6JIoag4yVkoz8fjqibIjMmBB23pdMlGJhNo3UeBiQkJxeUHRFvI9cfAaVsHkWXth5jIuyhWKFNFrokwyAFFgibtaFLp3gYLhQLI94kSxXFoHGjDg0Bnrigc6CoIDydLZIYHoCetRhZnUuaExDdHp6Q1ZznIGyecRoSpv8h3JkMFaIdy50KqB4f4addIlSj7aCHpPEl4qM6pF8SxBvsopKkraZhoYsjeKQTHRiiDqPUoMQj7CIQKFSe2Bm6HoUlcqJIo/sgE6fjH1QfCZ/VnAakjKRKpsQlj6VFJGiU5iDokY6hgaTEJ8gLiyHBjmYKtpi9FV8eRKY0HK0cPaXLKesbrZUeGLWciZ7qFfoeG5/thI2enqMGpZ+dgSWvpWOinp3nnTehxqRFE+0k1aMClAgjgiD1k88WGaWAF82kfKQIJTIkTpZaIMYlPCP0nCQkk5lVFGElHSJkozMmdh3/HJAg2aRQJEyjHZwLIRiaDqibJGIde6hnIO0jqKaKpKgnDhe4qv8kxJz1FE6UGajCILygmyMcIm6kpqTroGIhkp4eJPodtqCVo7kk+JwvoZag1ySuFm0kEJ9EpkehiSMnnDsj96SVHEIaWZw4JtAgDSRaJrkfBZqBoU+lep+oJI4kESGToC0heibCIAoh/iQco0Ohqp+SojKjKSIPISEesCV2ooaokp6upk+kch5rowacVaSAICsmkR5Yp8yeDJlZIScgYyW9oL2Idid4HgOULCWQqHAnk6KLJZGnWiBSoz6TLqODHoGk3iTzoGomdCBzovsgT6CKHf4GtihConcjwCarIkchzJzfJPKdCiIvIzyih6RyHdafs6JVIxwjH5/EJ1OfEJkzkIIoE50OIhGl/pS7HsYl0yd4om6ZlKBCKBAd/pFJpCiTaSV7DvynYaHoI0mg2Kboo94kjB19iyWjPCbAmGUkBZ3oJFQm3qKSGCOeGyH5mjKoGBjoJnwi1qEXnsqkkiA8KY4i4yXBF/8ngiTToaymD6FFJNQlFaEjHRucNZ/mp5Ul2hkjn8AcOSnsmm+bQSS4oKWY3KP3myigK5aAp3imTp56IgCkzB5XHlOUdCBGGtoosCKQo4OiQiYxpiEnoaYHJPSkBaQRobIgcKYsHFYhgRQPIeglwiX4oAsOX4kEHBmirSYMoWQXqSB1qUKmIqJ3I/mO1CXII5cl3SMcGs4eCKJ0IKkmEaa6JFomdRWjpqsVpgxkJWUcMpzzE/OVJh3OoGikvRx0I58e3hxSGLAkt5+PoYgLf6S8G+qkIR1YoPKgrqBfhNMomyCnFjmgLJfkooGcMKOPjB8oS6VqoiAoEaU4GrknNhokpoUmkaDSJqYkr6ErnJ0lAKMPHTkmySDDKG2ixpwFoTQnCacFILYl9xxEJHAhZJktnYGh1aIbpHWkLqQMndmSu5vSmxqgO54oIEomUJ0uIPec55xeqL0VExqjIJoesxWFlbilECF2m9KV9x2/o6kgVpPqIiKmDylFIrqe/KHbp0IZYKi/olWgUqNfqPAgm6UjnJciTp5EF/SinSBjnE4iUCApJfajVZ8zHIgmWqEuFtEcNSkdJcijOyYQJ18XExvToH+k2BEUpZkbvaQ/pQQkD52hIWEhrJ2OIVmgzyGxJfaIf6klpuCkcg+lmO2kzx8TpvkaH5y3KCciTZ0npT0WRp6SlW6kfCR8GLmdHRvDIJOiWChDIdSlU6MkGtSbkZq4pK2bdRQuIjmcYB1jI0OkJCVMHXGm7R5yFGMY75fZnbyTmqD4JJynKyYnHgkdDKSqI3wkQxlCHlYZQ6UOmG0gmSQMKWejBqPOIPUdVZwip3wgwaMZGMym+AitqOMiYh5HnC0fVCRWI/AgfRedGbMl/xm6pEyS+iX+D3Gl/h2npB6cQQwFFfqp/6YSDiydJyHLmcQUJiD+pCmirSFho6WZEY28mfKWQZpzn1Cd9qX2JISbgKh3DBUiRySDn30d8qLnJyaXqSbSp/sgypovod0l9JP7JK2Z36CjI9Kf+yFHoRCY9KJgIAsiaBRzE30m8BVOnHCmJKNrp06UE6pZFn2iQCmxHIKd+qXKoH2gUCU7lRah56B9GYscdqBoJSaf2qCvHbYfqh9DJeGjzx07IgIiBqKghGYbECKxI0Ycnxx/mG6lFaa2IKsli6IjoOCmtaBEou2YLyfHmAwZ2aA8pBolwQawplOdY5cNl+EeLyjfJCIhBJ7JnjMkEqadl2ggQhl4obGdCqM6oB0pTaHfHqecuqIVpUSkXqiJG3KYmqD3m3gmm5qmJxknlYpqGjaZHqb/pL2heqCKJM+b5ig6noEjHh07oLehmaiznI8PTRmxpLKekiOToJ4iSaR4KOQc+KDCIwchryeXm0wg96UNFzahHqXYHf2jx6EPoKkkUR3ukdEg1iNymo6oWhyYoiKg0Bz9HwKi+Rr5n9yhwCaTpLgh9JGkmq2ijRYEorsi2xRLoaydaKL8oWQgABJ8omykIqb0HQUgbiHgnr8kkSHCEc0gNBclKS0jUSTtH4Eaz6C3G+iWy59Ym3QeDxo4nhohmiXyCv8mmKO5I54eEKQkqFOl7yOvJcQeMZZ1oEYiIhzdmDspwCRLoEoi+x7UpMwmQiOuoWcktiF+pcWityi4pogYoaG1op2ivCURldohsSEPJX0h3afUo36mvhfeIO6kqJsdpQmmdKOLnXwmT6XBFKCgeKJAIiWiux+0I4wosqRoFBqiFqCoH3yhjJ1yol+ihiDFIOufd6VBIdMogCHYJH2lZIgEJ+IleBo5IkyhBaPhIz+mwSLyl68a2iAgKMWknCFWpoEjLJtJKMUiAph9pAkaW6Dwm9IilZwUGOCgsqXYH+4gXqj+noYQJyYmHbunpqcXohsiWqainS2dpx/zIa8knCAyjKQoS6T3IX4kDiFEGayUsiPsmbqVyx2koT8dVqQLGJgkPSRsoImbbZ4ppJofnZ8EnDGZPaShp54ARqDDJNcgiaBGqEMaEKbPJAShtqZeoB+drJ12IKib+yVtJKmhlCDNHkOpSCTUDaydYyX4mfSjhZt6FmElGST2mX0VPSRqnceZ/ZVwIRUOQB4zIk2kWBJOn3KkzB5VIK8fKx9cHbajaiZiHoYnX593l7GZyCITp9kkeqnZJBogD6I0KGQkbCbEmxGljyT0oAykViWVmw6PoR7Kol0kRRwHHwKoEKgjImwdSiMoJrkkuSEVmQel3Z1nJdohXSBVo30lRpHrHE6d9SNFoCqkTCX6oMMjTJ+RllyfH6XTohemU6Tapv+jkRnhny+oBCMYIbsgJ6U7pSWg0CT6Ifei1Rv1IEYknSehIV+hSCTyI2aetCe7JJAeqJmuHwYl1iMYJ0ydnye6JfUe0JKonJOj6KQgmJifASZkJCEn6RvYJLAiOSd7glKcVp7FAmkg9aFflwci1KFhk32iIqQUIxIlsSQRKP+iOaF4pGgf36TOoHomRiK4iQ4ilKdqp1QkZKCnlsCgQhyxnF+Z9aFyoWCJlyVcnZEgbBN6GIEZTKavlQEmD6R5gQgcw45QLE8gjyQ7ny2YCCYFlpqkh5dAIWklhZUTJR2ct55QosgjbiETnPIkXCX/GNSc+CUBJhUgvBUnJaggt4FYpkedwad/IcIhwqJFIUUewBsdpJ4lTKHpHTajZBKwF+gXZKoino+eZA2yFJWgJKLUHewhjhzfoFkdWRlVIAOgL6fKGT0gBSb7nhqkAR9UIK8ZiyY/IpycBB1tmBikbqKSlNSdriN1F+SerSSEJLqi2R9uKMSgLSC7mLyj9yDoKIol9SQcqMkf9x0roG0dHKNTIDGiOKIHIdAhiCQfoHUlrBlOo9+deZ+YDBqZZyPfpZ8XMyQdpYmhnqSzJvybriE5IsahNKApGd0d7STyoTcZ3R1LoYAefqAenpQnLwprJqWjV6NnlfSdIiAIFJGhSqVeo66n5KLhmhIP2KF2J7KaNqPJHg8iuR8TIrGbZJr/lvElp6PhHLeeFxiDG+KiFRmxpV4WoaIpHOkgASAxI3Ib/Rc9KFAY8p/CpDyhT5lZIfUgGahkIZOWC5u/pEGchhAMJb+f/qDvpxgUdyaimS+j/hHMJSEd8KHCpagiwKXXH0kcWqVOJlQYOqhJIFojciSaHD8UZiYGGOSk7Bi9IUyd9yWOGWSmEZ9cEYKluCRVnmAdjiHEGp+WwaDUJO2lPSaZpYCckSVZpVol9JyYnl0gB6VhJG2mXCPZoOIlpaFVp0ClmxhXn5ug7KKunAgZGZ3eoese16kDnO0oLJ5EqPYho53Noq0kghnPH04iwaLQpR4oZ6DdGtijAB73orqgsaG/oZSgnCRWmgSnlCRLJM8hVaR/nFwgniRJHlCivSSFnT+LE6OSlxkhWZcEprulY5m7oz8k85oZJzAcQyBLo72oMCHjmxCUeiN1oemhAiYdHVqdEBoOnzmdzx3TneohhyUcIcKl3qT8F2+biJCPnVqf2CPhI3elQB2xFMmeFJyXn18kgKXapKWoMR0EpKKhiCZrIpgZOqaclIWl/R+iJFMmYachI68lOyBEpCKgoSNrHAIe4yEdDN4njp12qP6aKCaIoM2hhCOGI1gleR80p7Uh+pzoGm6kSqQxixQg6R9YoIedEaSVJ3AloqBJnrof04ZEIPskYKFpJIOT3CH1INik9ZViHNckD6WbnLih9iLepM0hzaJJKP+mkyMeIGQN7R6RpK+ikiafpOSNtRjzGIkfdpW4HF4abiQuIMyicZ1/nYeh+yDqoPWgVaAumCCg5qPooSccmqCAIpgfVZjsnzwhh6ihkqyXEyLtnhiipxrJnn6V9qiNHhOmjyBRHYEbuRuEnwypESTCJggkCB2xIXekvSUGEMUKJ5m1GuuaHh4dnf+eNZrjHmQkn6HfI5EeNSe7IECo9BxAmoQhSBo=",
+  "embed_model": "nvidia/nemotron-3.5-embed-8b"
+ },
+ {
+  "id": "q-e3615caf",
+  "text": "Is there a theoretical framework that combines CSL/DP collapse, environmental magnetic noise, and internal phonon decoherence into a single mass–temperature phase diagram for spatial superpositions?",
+  "why": "Follow-up to: Room-temperature oxygen-vacancy qubits in 4H-SiC achieve 30.7 μs Hahn-echo coherence limited by electron-spin noise [262a74e3c7d5], while GRW and CSL collapse models predict matching superposition decay when parameters align [c45f9a5f8414]. What is the maximum mass-temperature scale at which spatial superpositions can be sustained before either environmental decoherence or fundamental collapse mechanisms dominate?",
+  "queries": [
+   "combined decoherence phase diagram mass temperature spatial superposition",
+   "CSL DP phonon decoherence unified scaling"
+  ],
+  "status": "open",
+  "created": "2026-12-18T21:51:40+00:00",
+  "origin": {
+   "question": "q-ccf1567b"
+  },
+  "evidence": [],
+  "last_searched": null,
+  "answer": null,
+  "topic": null
+ },
+ {
+  "id": "q-1837bed5",
+  "text": "What are the predicted superposition lifetimes for micron-scale spheres at cryogenic temperatures when internal phonon decoherence is suppressed?",
+  "why": "Follow-up to: Room-temperature oxygen-vacancy qubits in 4H-SiC achieve 30.7 μs Hahn-echo coherence limited by electron-spin noise [262a74e3c7d5], while GRW and CSL collapse models predict matching superposition decay when parameters align [c45f9a5f8414]. What is the maximum mass-temperature scale at which spatial superpositions can be sustained before either environmental decoherence or fundamental collapse mechanisms dominate?",
+  "queries": [
+   "phonon decoherence suppression cryogenic micron sphere superposition lifetime",
+   "spatial superposition lifetime massive objects low temperature"
+  ],
+  "status": "open",
+  "created": "2026-12-18T21:51:40+00:00",
+  "origin": {
+   "question": "q-ccf1567b"
   },
   "evidence": [],
   "last_searched": null,
