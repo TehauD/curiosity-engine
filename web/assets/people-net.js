@@ -106,7 +106,7 @@
     return null;
   }
   function draw() {
-    const topics = D.topics.map((_, g) => css(`--t${g % 11}`));
+    const topics = D.topics.map((_, g) => css(`--t${g % 12}`));
     const ink = css("--ink"), ink3 = css("--ink-3"), line2 = css("--line-2"), accent = css("--accent"), bg = css("--surface");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);

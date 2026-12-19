@@ -374,6 +374,10 @@ class Site:
         self.topics = meta.get("topics", [])
         self.tmap = {t["id"]: t for t in self.topics}
         self.tidx = {t["id"]: i for i, t in enumerate(self.topics)}
+        # Domains folded into another (config topics_merged): their old pages forward to the new one, and anything still
+        # filed under the old id is read as the new one. The engine re-files the items themselves and keeps the old id.
+        self.merged = {a: b for a, b in (meta.get("topics_merged") or {}).items() if b in self.tmap and a not in self.tmap}
+        self.former = {k: v for k, v in (meta.get("topics_former") or {}).items() if k not in self.tmap}
         self.items = {}
         for p in glob.glob(os.path.join(data, "items", "*.json")):
             it = rj(p)
@@ -386,9 +390,14 @@ class Site:
             ls = it.get("links") or []
             it["links"] = [l for l in ls if LC.verdict(l) == "confirmed"]
             it["links_unconfirmed"] = [l for l in ls if LC.verdict(l) != "confirmed"]
+            if it.get("topic") in self.merged:
+                it["topic"] = self.merged[it["topic"]]
             self.items[it["id"]] = it
         self.by_date = sorted(self.items.values(), key=lambda it: it["added"], reverse=True)
         self.questions = rj(os.path.join(data, "questions.json"), []) or []
+        for q in self.questions:
+            if q.get("topic") in self.merged:
+                q["topic"] = self.merged[q["topic"]]
         self.qmap = {q["id"]: q for q in self.questions}
         self.dialogue = rj(os.path.join(data, "dialogue.json"), []) or []
         self.leaps = rj(os.path.join(data, "leaps.json"), {}) or {}
@@ -435,7 +444,7 @@ class Site:
         return f"/d/{it['slug']}/"
 
     def tvar(self, topic_id):
-        return f"var(--t{self.tidx.get(topic_id, 0) % 11})"
+        return f"var(--t{self.tidx.get(topic_id, 0) % 12})"
 
     def chip(self, topic_id):
         t = self.tmap.get(topic_id)
@@ -729,6 +738,7 @@ class Site:
         redirect = lambda to: f'<!doctype html><meta http-equiv="refresh" content="0;url={to}"><link rel="canonical" href="{to}">'
         self.write("graph/index.html", redirect("/"))
         self.write("about/index.html", redirect("/methods/"))
+        self.merged_redirects(redirect)
         self.page("404.html", "Not found", '<div class="wrap"><h1>Lost in the corpus</h1><p>That page doesn\'t exist. <a href="/">Back to the map</a> or press <kbd>/</kbd> to search.</p></div>')
         self.finish()
         print(f"built {len(self.items)} items, {len(self.digests)} days, {len(self.questions)} questions, {len(self.clusters)} clusters → {self.out}")
@@ -1299,16 +1309,7 @@ class Site:
             num, _ = pnames.get(q["challenge"], ("?", ""))
             ev = [i for i in q.get("evidence", []) if i in self.items]
             notes = q.get("evidence_notes") or {}
-            def second(n):
-                two = (n or {}).get("second")
-                if not two:
-                    return ""
-                fam = E(two["model"].split("/")[0]) if two.get("model") else "another family"
-                if two.get("stance") == n.get("stance"):
-                    return f' <span class="judge ok" title="Judged again, blind, by a model from {fam}">✓ second family agrees</span>'
-                say = "saw no bearing" if two.get("stance") == "none" else f'says “{E(two["stance"])}”'
-                lead = "found only by the second family" if n.get("by_second") else f"second family {say}"
-                return f' <span class="judge split" title="{E(two.get("note") or "")}">⚖ judges differ: {lead}</span>'
+            second = self.judge_tag
             found = "".join(f'<li><a href="{self.url(self.items[i])}">{E(self.items[i]["title"])}</a>'
                             + (f' <span class="muted small">— {E(notes[i]["note"])}</span>' if (notes.get(i) or {}).get("note") else "")
                             + second(notes.get(i)) + "</li>" for i in ev)
@@ -1834,7 +1835,7 @@ class Site:
             a = (g + 0.15 + 0.7 * h) / nt * 2 * math.pi + tw * tf
             rr = 0.82 + 0.36 * ((h * 7.31) % 1)
             depth = (math.sin(a) + 1) / 2
-            dots.append((depth, f'<circle class="g{g % 11}" cx="{500 + rx * rr * math.cos(a):.1f}" cy="{bot - tf * (bot - top) + ry * rr * math.sin(a):.1f}" '
+            dots.append((depth, f'<circle class="g{g % 12}" cx="{500 + rx * rr * math.cos(a):.1f}" cy="{bot - tf * (bot - top) + ry * rr * math.sin(a):.1f}" '
                                 f'r="{2.4 + 3.2 * depth:.1f}" opacity="{0.3 + 0.65 * depth:.2f}"/>'))
         dots.sort(key=lambda d: d[0])
         return (f'<svg class="poster-svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet">{rings}'
@@ -2102,6 +2103,130 @@ class Site:
         if st["missing"]:
             out += f' · <span class="cflag">⚠ {st["missing"]} quote{"s" if st["missing"] != 1 else ""} not in the source</span>'
         return out + ' · <a href="#claims">the evidence trail</a>'
+
+    # How far a discovery's own claims have been checked against its source, as one label wherever it is used as
+    # evidence: a symbol and words as well as a colour, so unchecked readings never look like checked ones.
+    INTEGRITY = {"traced": ("✓", "Claims traced", "tr-ok", "Every key claim was found, word for word, in a sentence of the source."),
+                 "partly": ("◐", "Partly traced", "tr-warn", "Some key claims were found word for word in the source; the rest are not traced yet or have no single sentence."),
+                 "failed": ("⚠", "Quote not in source", "tr-bad", "The model's supporting quote for at least one claim is not in the source text: treat that claim as unsupported."),
+                 "untraced": ("○", "Not traced yet", "tr-muted", "Its claims are a model's reading of the source, not yet checked against it."),
+                 "none": ("○", "No claims to trace", "tr-muted", "No key claims were drawn from it."),
+                 "retracted": ("⚠", "Retracted", "tr-bad", "A retraction notice was found for it (Crossref, Retraction Watch).")}
+
+    INTEG_PHRASE = {"traced": "with every claim traced to its source", "partly": "partly traced", "untraced": "not traced yet",
+                    "failed": "with a quote not found in its source", "retracted": "retracted", "none": "with no claims to trace"}
+
+    def integrity(self, it):
+        """(state, "k of n") for a discovery's claims: one of Site.INTEGRITY."""
+        if it.get("retracted") or (it.get("authority") or {}).get("retracted"):
+            return "retracted", ""
+        n = len(it.get("key_claims") or [])
+        if not n:
+            return "none", ""
+        st = Counter(self.trace_state(it, i)[0] for i in range(n))
+        if st["missing"]:
+            return "failed", f'{st["missing"]} of {n}'
+        if st["untraced"] == n:
+            return "untraced", ""
+        return ("traced", "") if st["traced"] == n else ("partly", f'{st["traced"]} of {n}')
+
+    def integrity_tag(self, it):
+        state, part = self.integrity(it)
+        sym, lab, cls, tip = self.INTEGRITY[state]
+        c = it.get("claim_check") or {}
+        nums = c.get("numbers", 0) - c.get("found", 0) if c.get("against") else 0
+        extra = f' · ⚠ {nums} number{"s" if nums != 1 else ""} not in source' if nums > 0 else ""
+        return (f'<a class="itag {cls}" href="{self.url(it)}#claims" title="{E(tip)}">{sym} {lab}{" · " + part if part else ""}'
+                f'{extra}</a>')
+
+    def judge_tag(self, n):
+        """A second model family's blind verdict on a piece of evidence, where one was asked."""
+        two = (n or {}).get("second")
+        if not two:
+            return ""
+        fam = E(two["model"].split("/")[0]) if two.get("model") else "another family"
+        if two.get("stance") == n.get("stance"):
+            return f' <span class="judge ok" title="Judged again, blind, by a model from {fam}">✓ second family agrees</span>'
+        say = "saw no bearing" if two.get("stance") == "none" else f'says “{E(two["stance"])}”'
+        lead = "found only by the second family" if n.get("by_second") else f"second family {say}"
+        return f' <span class="judge split" title="{E(two.get("note") or "")}">⚖ judges differ: {lead}</span>'
+
+    def answer_basis(self, a, q):
+        """What an answer rests on: a model's synthesis, and how far the discoveries it cites have been checked."""
+        ids = [i for i in (a.get("cited") or a.get("evidence") or q.get("evidence") or []) if i in self.items]
+        if not ids:
+            return '<p class="small muted abasis">Written by a model. It cites no discovery still in the library.</p>'
+        st = Counter(self.integrity(self.items[i])[0] for i in ids)
+        parts = [f'{st[k]} {w}' for k, w in self.INTEG_PHRASE.items() if st.get(k)]
+        warn = (' <span class="cflag">⚠ None of it is checked against its source yet: the confidence is the model\'s own.</span>'
+                if not st.get("traced") and not st.get("partly") else "")
+        return (f'<p class="small muted abasis">A model\'s synthesis of {len(ids)} discover{"ies" if len(ids) != 1 else "y"} it cites: '
+                f'{", ".join(parts)}. What each source itself says is on its page, claim by claim.{warn}</p>')
+
+    def integrity_stats(self):
+        """How much of what the site says is checked, in counts: key claims by trace state, discoveries used as
+        evidence and cited in answers by their label, the number check, links and who confirmed them, second-family
+        verdicts on evidence, predictions graded, and how production values compare with the alternatives measured
+        alongside them (learn/values_compare.json). Computed from the data at build time; nothing here is estimated."""
+        if hasattr(self, "_integ"):
+            return self._integ
+        items = list(self.items.values())
+        claims = Counter(self.trace_state(it, i)[0] for it in items for i in range(len(it.get("key_claims") or [])))
+        ev_ids = {k for q in self.questions for k in q.get("evidence") or [] if k in self.items}
+        cited = {k for q in self.questions for k in ((q.get("answer") or {}).get("cited") or []) if k in self.items}
+        lab = lambda ids: dict(Counter(self.integrity(self.items[k])[0] for k in ids))
+        nums = [it["claim_check"] for it in items if (it.get("claim_check") or {}).get("numbers")]
+        notes = [n for q in self.questions for n in (q.get("evidence_notes") or {}).values()]
+        two = [n for n in notes if n.get("second")]
+        conf = [l for it in items for l in it.get("links", []) if not l.get("back")]
+        unconf = [l for it in items for l in it.get("links_unconfirmed", []) if not l.get("back")]
+        preds = self.predictions()
+        graded = [p for p in preds if p.get("status") in ("hit", "miss")]
+        cmp_ = rj(os.path.join(self.data, "learn", "values_compare.json"), {}) or {}
+        tot = sum(claims.values())
+        self._integ = {
+            "claims": {"total": tot, **{k: claims.get(k, 0) for k in self.TRACE}, "traced_share": round(claims.get("traced", 0) / tot, 3) if tot else None,
+                       "found_when_traced": round(claims.get("traced", 0) / (tot - claims.get("untraced", 0)), 3) if tot - claims.get("untraced", 0) else None},
+            "evidence": {"discoveries": len(ev_ids), "by_label": lab(ev_ids)},
+            "cited_in_answers": {"discoveries": len(cited), "by_label": lab(cited)},
+            "numbers": {"discoveries_with_numbers": len(nums), "with_a_number_not_in_source": sum(1 for c in nums if c.get("against") and c.get("numbers", 0) > c.get("found", 0))},
+            "links": {"confirmed_by_two_families": len(conf), "not_confirmed": len(unconf), "contradictions_confirmed": sum(1 for l in conf if l.get("relation") == "contradicts"),
+                      "human_reviews": len(self.reviews), "reviews_agreeing": sum(v["agree"] for v in self.rstats.values()), "reviews_counted": sum(v["n"] for v in self.rstats.values())},
+            "evidence_second_family": {"asked": len(two), "agree": sum(1 for n in two if n["second"].get("stance") == n.get("stance"))},
+            "predictions": {"made": len(preds), "pending": sum(1 for p in preds if p.get("status") == "pending"), "graded": len(graded),
+                            "due_ungraded": sum(1 for p in preds if p.get("status") == "pending" and str(p.get("due", "9")) <= datetime.now(timezone.utc).isoformat()),
+                            "brier": round(sum((p["confidence"] - (p["status"] == "hit")) ** 2 for p in graded) / len(graded), 3) if graded else None},
+            "values": cmp_,
+        }
+        return self._integ
+
+    def integrity_section(self):
+        I = self.integrity_stats()
+        c, ev, ca, lk, pr, two = I["claims"], I["evidence"], I["cited_in_answers"], I["links"], I["predictions"], I["evidence_second_family"]
+        P = lambda a, b: f"{100 * a / b:.0f}%" if b else "—"
+        row = lambda d: ", ".join(f'{n} {self.INTEG_PHRASE[k]}' for k, n in sorted(d.items(), key=lambda kv: -kv[1])) or "none yet"
+        vc = I["values"]
+        vtxt = ""
+        if vc.get("production"):
+            pv, sq = vc.get("previous") or {}, vc.get("shadow_quality") or {}
+            fmt = lambda d: f'ranks agree ρ = {d.get("spearman")}, {P(round((d.get("top_overlap") or 0) * 100), 100)} of the top tenth in common, {P(round(d.get("mattered", 0) * 100), 100)} would count as mattering'
+            vtxt = (f'<p><b>Value weights, compared.</b> Of {vc["n"]} discoveries old enough to judge, {P(round(vc["production"]["mattered"] * 100), 100)} matter under the weights the engine uses. '
+                    + (f'Under the weights before the last change: {fmt(pv)}. ' if pv else "")
+                    + (f'Under a quality hypothesis that weighs checked claims first and caps anything with fewer than half its claims traced at {sq["gate"]["cap"]} (so novelty and uptake cannot make up for unchecked evidence): {fmt(sq)}; '
+                       f'{sq["gated"]} were capped, and only {P(round(sq["verified_share"] * 100), 100)} have half their claims traced so far. ' if sq else "")
+                    + 'Only the first is acted on; the others are measured so a change of weights is judged by what it does.</p>')
+        return (f'<section id="integrity"><h2>Evidence integrity</h2><p>What the site says comes in two kinds: what a source reports, and what a model made of it. '
+                f'Each key claim is traced to a sentence of the source, found there word for word or not; every discovery used as evidence carries a label for how far its claims are checked '
+                f'(✓ traced, ◐ partly, ○ not traced yet, ⚠ quote not in source or retracted), and every answer says it is a model\'s synthesis and how many of the discoveries it cites are checked.</p>'
+                f'<ul class="plain">'
+                f'<li><b>Key claims:</b> {c["total"]:,}; {c["traced"]:,} traced word for word ({P(c["traced"], c["total"])}), {c["missing"]:,} with a quote not in the source, {c["none"]:,} with no single supporting sentence, {c["untraced"]:,} not traced yet. Of those traced, {P(c["traced"], c["total"] - c["untraced"])} were found.</li>'
+                f'<li><b>Discoveries used as evidence:</b> {ev["discoveries"]}: {row(ev["by_label"])}. <b>Cited in answers:</b> {ca["discoveries"]}: {row(ca["by_label"])}. These are traced first.</li>'
+                f'<li><b>Numbers:</b> {I["numbers"]["with_a_number_not_in_source"]} of {I["numbers"]["discoveries_with_numbers"]} discoveries with numbers have one not found in the source.</li>'
+                f'<li><b>Links:</b> {lk["confirmed_by_two_families"]} confirmed by two model families ({lk["contradictions_confirmed"]} contradictions), {lk["not_confirmed"]} not confirmed and not counted. '
+                f'Human reviews: {lk["human_reviews"]}' + (f', {lk["reviews_agreeing"]} of {lk["reviews_counted"]} bearing the engine out' if lk["reviews_counted"] else ": precision against a person is not measured until there are some (<a href=\"/review/\">review a few</a>)") + '.</li>'
+                f'<li><b>Evidence judged again by a second family:</b> {two["asked"]}, agreeing on {two["agree"]}.</li>'
+                f'<li><b>Predictions:</b> {pr["made"]} made, {pr["graded"]} graded' + (f', Brier score {pr["brier"]}' if pr["brier"] is not None else "") + (f', {pr["due_ungraded"]} due and waiting to be graded' if pr["due_ungraded"] else ", the rest not due yet" if pr["pending"] else "") + '.</li></ul>'
+                f'{vtxt}<p class="small muted">The same numbers as data: <a href="/api/v1/integrity.json">integrity.json</a>.</p></section>')
 
     def tensions(self, it):
         """Confirmed links in tension with a discovery, either way round: [(other, link)]."""
@@ -2421,6 +2546,11 @@ class Site:
             prov.append(("Embedded with", f'<code>{E(it["embed_model"])}</code>'))
         if it.get("deepened"):
             prov.append(("Re-read", tm(it["deepened"])))
+        if it.get("refiled"):
+            tname = lambda t: (self.tmap.get(t) or {}).get("name") or self.former.get(t) or t
+            why = lambda r: f' <span class="muted">({E(r["why"])})</span>' if r.get("why") else ""
+            prov.append(("Re-filed", "; ".join(f'from {E(tname(r.get("from")))} to {E(tname(r.get("to")))} on {tm(r["date"]) if r.get("date") else "—"}{why(r)}'
+                                                for r in it["refiled"])))
         prov.append(("Record", f'<a href="/api/v1/discoveries/{it["id"]}.json">API</a> · <a href="/data/items/{it["id"]}.json">raw JSON</a> · schema v{it.get("schema", 1)}'))
         sec.append(("provenance", "Provenance", '<dl class="facts">' + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in prov) + "</dl>"))
 
@@ -2630,6 +2760,33 @@ class Site:
         return "".join(svg), data, table
 
     # ── cross-topic exploration ────────────────────────────────
+    def domains_note(self):
+        """How discoveries are filed, and what moved the last time the domains changed (state.json domain_moves)."""
+        moves = self.state.get("domain_moves") or {}
+        last = moves.get(self.state.get("migrated_domains")) or {}
+        name = lambda t: (self.tmap.get(t) or {}).get("name") or self.former.get(t) or t
+        moved = ", ".join(f"{n} from {E(name(k.split('→')[0]))} to {E(name(k.split('→')[1]))}" for k, n in sorted(last.items(), key=lambda kv: -kv[1]))
+        merged = "; ".join(f"{E(name(a))} joined {E(name(b))}" for a, b in self.merged.items())
+        eg = [f"{what} under {E(name(t))}" for t, what in (("latent", "AI as the subject"), ("mind", "brain–AI comparisons"),
+                                                         ("quantum", "quantum technology"), ("reality", "the foundations of physics")) if t in self.tmap]
+        wild = " The Wildcard takes only what fits nowhere else." if "wonder" in self.tmap else ""
+        return (f'<p class="note">Each discovery is filed under one domain, by what it studies rather than the method it uses{": " + ", ".join(eg) if eg else ""}.{wild} '
+                f'When the domains change, a discovery moves only if its domain was merged or its own metadata (OpenAlex field or topic, arXiv category) '
+                f'says where it belongs; it keeps where it came from, so each move can be undone{". " + merged if merged else ""}{". Last change: " + moved if moved else ""}.</p>')
+
+    def merged_redirects(self, redirect):
+        """A domain folded into another keeps its addresses: its topic page and every pair page it had, in either order,
+        forward to the domain it joined, so old links and bookmarks still land somewhere true."""
+        for old, new in self.merged.items():
+            if os.path.exists(os.path.join(self.out, "topics", old, "index.html")):
+                continue
+            self.write(f"topics/{old}/index.html", redirect(f"/topics/{new}/"))
+            for t in self.topics:
+                to = f"/topics/{new}/" if t["id"] == new else self.pair_url(new, t["id"])
+                for rel in (f"topics/{old}/{t['id']}/index.html", f"topics/{t['id']}/{old}/index.html"):
+                    if not os.path.exists(os.path.join(self.out, rel)):
+                        self.write(rel, redirect(to))
+
     def pair_url(self, a, b):
         tids = [t["id"] for t in self.topics]
         a, b = sorted((a, b), key=lambda t: tids.index(t) if t in tids else 99)
@@ -2848,8 +3005,8 @@ class Site:
             ev = [self.items[i] for i in q.get("evidence", []) if i in self.items]
             notes = q.get("evidence_notes") or {}
             STANCE = {"for": "Points toward yes", "against": "Points toward no", "partial": "Related result or method"}
-            evh = "".join(f'<li><a href="{self.url(it)}">{E(it["title"])}</a> <span class="muted xs">{tm(it["added"])}</span>'
-                          + (f'<div class="small"><span class="tag stance-{E(n["stance"])}">{E(STANCE.get(n["stance"], n["stance"]))}</span> {E(n.get("note", ""))}</div>' if (n := notes.get(it["id"])) else "")
+            evh = "".join(f'<li><a href="{self.url(it)}">{E(it["title"])}</a> <span class="muted xs">{tm(it["added"])}</span> {self.integrity_tag(it)}'
+                          + (f'<div class="small"><span class="tag stance-{E(n["stance"])}">{E(STANCE.get(n["stance"], n["stance"]))}</span> {E(n.get("note", ""))}{self.judge_tag(n)}</div>' if (n := notes.get(it["id"])) else "")
                           + '</li>' for it in ev[-12:][::-1])
             need = (self.params.get("reflection") or {}).get("evidence_to_resolve", 3)
             pend = len(q.get("candidates") or [])
@@ -2868,7 +3025,7 @@ class Site:
                 ans = (f'<div class="answer"><div class="kicker">{"Answer" if q["status"] == "answered" else "Partial answer: what is known so far"} · '
                        f'confidence {E(a.get("confidence", "?"))} · {tm(a.get("date", ""))}</div>'
                        + (f'<p class="small muted">{basis}.</p>' if basis else "")
-                       + f'<div class="prose">{self.paras(a.get("text", ""))}</div>{earlier}</div>')
+                       + f'<div class="prose">{self.paras(a.get("text", ""))}</div>{self.answer_basis(a, q)}{earlier}</div>')
             why = f'<p class="muted">{E(q.get("why") or "")}</p>' if q.get("why") else ""
             if q.get("settles"):
                 why += f'<p class="settles"><b>What would settle it:</b> {E(q["settles"])}</p>'
@@ -3280,6 +3437,7 @@ class Site:
             d = h["at"][:10]
             daily[d] = h
             for t, n in (h.get("slots") or {}).items():
+                t = self.merged.get(t, t)
                 if t in tidx:
                     slots[d][tidx[t]] += n
         days = sorted(daily)
@@ -3597,6 +3755,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <section id="value"><h2>Value & learning</h2><p>Five days after arriving, a discovery is scored by what happened next: <code>{E(reward)}</code>. Uptake is how the wider research community has taken the work up, judged against work of its own field and year (OpenAlex's citation percentile, plus a little for each influential citation; stars or likes for projects, models and datasets); work under a year old has had no time to be cited and is never scored below neutral for it. It is there so that the engine's own questions (evidence and answers) are not the only judge of what mattered. Values train three things: the search bandit (Beta posteriors per query; weak queries rest after {ln.get('rest_after_pulls', 12)} searches), a logistic-regression taste model on candidate embeddings (time-based 75/25 holdout, blended in only when its AUC beats chance), and prediction calibration (Brier score). See the <a href="/observatory/">Observatory</a>.</p>
 <p><b>Search policy.</b> Queries are chosen by linear Thompson sampling over query features (a fixed 24-dimensional random projection of the query embedding, topic, origin, local corpus density, log tries), ridge prior 1, posterior scale {E(str((self.params.get('learning') or {}).get('exploration', 0.35)))}. Each run the fast model proposes up to two variants per topic (topics below 12 live queries); arms confidently worse than their topic's best (mean + 2 sd below, after 4 tries) are retired. A decision's reward is the soft-or of its discoveries' rewards, each blended from a calibrated proxy (triage score, novelty, early links; linear fit on mature items) to its settled value over the maturity window, plus an intrinsic bonus × {E(str((self.params.get('learning') or {}).get('intrinsic_weight', 0.25)))}: half count-style (1 − density of the queried region), half learning progress (fall in the reward model's absolute error per topic). Every choice logs its Thompson probability (300 posterior samples); alternative policies are scored prequentially with self-normalised importance sampling (weights clipped at 20) and 200-sample bootstrap intervals. Feed items (arXiv categories) are outside the policy and earn it nothing.</p>
 <p><b>Cost controls.</b> Before triage every candidate is embedded once and dropped if its cosine similarity to an existing discovery is at least {E(str(self.cfg_budget().get('dup_corpus', 0.93)))} or to another candidate in the run at least {E(str(self.cfg_budget().get('dup_batch', 0.95)))}. Hacker News, GitHub, Hugging Face and Wikipedia are searched for a topic only when a Thompson sample from its Beta(1 + hits, 1 + misses) belief (a hit is a search that yields a candidate passing triage; evidence decays ×{E(str(self.cfg_budget().get('source_gate_decay', 0.97)))} per run) is at least {E(str(self.cfg_budget().get('source_gate_min', 0.2)))}, or otherwise with probability {E(str(self.cfg_budget().get('source_gate_floor', 0.12)))}; arXiv is always searched. Links are judged three new discoveries per call. Full runs, after arXiv's daily announcement, also read the arXiv category feeds; light runs only search.</p></section>
+{self.integrity_section()}
 <section id="analysis"><h2>Analysis methods</h2><ul class="plain">
 <li><b>Atlas.</b> A 2D layout of the embeddings: PCA initialisation, then k-nearest-neighbour attraction (k=8) with negative-sampling repulsion; warm-started each run so positions are stable; if a warm start drifts into a near-line that keeps fewer true neighbours than plain PCA, it is rebuilt from scratch. {self.atlas_quality()} The <a href="/atlas/">Atlas</a> page draws the same layout flat: density contours come from a Gaussian kernel density estimate on a 72-column grid, traced at five fractions of the peak; theme and concept labels sit at the mean position of their discoveries, and labels that would overlap are left out. On both maps only a few labels are named at once: each candidate's weight (its kind, size and how recent it is) times how long it has waited since it was last named decides which comes next, and each stays about 14 seconds.</li>
 <li><b>Map forms.</b> The home map can take seven shapes built from the same data. Time spiral (the default) stacks discoveries by the order they arrived, each domain winding up its own strand. Constellation is a force layout. Torus puts each domain in a slice of a ring (time around the slice, theme around the tube). Sphere puts discoveries on a surface (domain as longitude, time as latitude) and each concept or question at the mean of the unit vectors of what it connects, so one joining distant domains sits deeper. Meaning uses the atlas (centred, scaled by its spread, and squeezed only at the edges so no outlier stretches it), with height for time. Argument arranges the evidence around the working thesis. Earth is a globe: each discovery stands over the place it studied, or else its authors' institution, at a height set by when it arrived (see <a href="#world">Places</a>). Except for Earth, these shapes are ways to read the data, not claims about the world. Faint <i>kinship</i> threads join each discovery to its two closest neighbours by embedding similarity (cosine ≥ 0.4) where no relation was written down.</li>
@@ -3625,7 +3784,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <li><b>Open knowledge graph.</b> After each run the site writes a typed graph (notes, the works they describe, topics, concepts, questions, themes) as static JSON, JSON-LD and CSV under <a href="/api/">/api/v1/</a>. Every edge records its basis (model, embedding, metadata, search or derived), so a model\'s judgement is never presented as a fact. Discovery pages embed the same description as JSON-LD.</li>
 <li><b>Similarity.</b> 20,000 random pairs for the background distribution, compared with linked pairs.</li>
 <li><b>Rising fields.</b> On full runs a few concepts from recent discoveries are looked up in OpenAlex by year (an exact-phrase search), counted only among papers whose main topic is in one of the OpenAlex fields of the discovery the concept came from (the fields of its up to three topics), and taken as a share of all papers in those fields that year. Rising means the share grew at least 25% in the last complete year, with at least {E(str((self.params.get('rising') or {}).get('min_papers', 20)))} papers; ideas speeding up from their earlier pace rank higher. Count predictions on the <a href="/horizon/">Horizon</a> page are measured the same way.</li></ul></section>
-<section id="params"><h2>Parameters</h2><div class="tw" tabindex="0"><table><thead><tr><th>Topic</th><th>Seed queries</th><th>Feeds</th></tr></thead><tbody>{topics}</tbody></table></div>
+<section id="params"><h2>Parameters</h2>{self.domains_note()}<div class="tw" tabindex="0"><table><thead><tr><th>Topic</th><th>Seed queries</th><th>Feeds</th></tr></thead><tbody>{topics}</tbody></table></div>
 <details class="data"><summary>All configuration</summary><pre style="white-space:pre-wrap;font-size:.78rem">{E(json.dumps(P, indent=2))}</pre></details></section>
 <section id="runs"><h2>Run log</h2><p class="note">The most recent runs. Charts, per-stage timings, console logs and the next scheduled run are on the <a href="/runs/">Runs</a> page. Calls are model API calls (hard cap {b.get('max_llm_calls_per_run', 90)} per run, ≤{b.get('requests_per_minute', 30)}/min).</p>
 <div class="toolbar"><button class="btn ghost sm" data-csv="runlog">Download CSV</button></div>
@@ -3649,7 +3808,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <li>A word can mean different things in different fields. Links and rising fields are guarded against this (see <a href="#words">Same word, different meaning</a>), but the guard is a model\'s judgement and a field classification, not a check of what each paper means by the word.</li>
 <li>Places are named by a model and can be missed, too broad or wrong; affiliations say where authors worked, not where research happened. The sources read are mostly English-language and arXiv-heavy, so some regions are under-represented.</li>
 <li>Arxiv abstracts are stored as openly licensed metadata; other source text is not republished.</li></ul></section>
-</article><aside><nav class="panel pad toc"><div class="kicker">On this page</div><a href="#pipeline">Pipeline</a><a href="#models">Models</a><a href="#appraisal">Appraisal</a><a href="#relations">Relationships</a><a href="#value">Value & learning</a><a href="#analysis">Analysis methods</a><a href="#authority">Authority metadata</a><a href="#world">Places</a><a href="#params">Parameters</a><a href="#runs">Run log</a><a href="#caveats">Limitations</a></nav>
+</article><aside><nav class="panel pad toc"><div class="kicker">On this page</div><a href="#pipeline">Pipeline</a><a href="#models">Models</a><a href="#appraisal">Appraisal</a><a href="#relations">Relationships</a><a href="#value">Value & learning</a><a href="#integrity">Evidence integrity</a><a href="#analysis">Analysis methods</a><a href="#authority">Authority metadata</a><a href="#world">Places</a><a href="#params">Parameters</a><a href="#runs">Run log</a><a href="#caveats">Limitations</a></nav>
 <div class="panel pad small"><div class="kicker">Data</div><p style="margin:.3rem 0">The whole corpus is downloadable as JSON, CSV, BibTeX and GraphML.</p><a href="/data/">Downloads →</a></div></aside></div>"""
         self.page("methods/index.html", "Methods", body, active="/methods/")
 
@@ -3754,7 +3913,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
                                "l": [[l["id"], l["relation"]] for l in it.get("links", []) if l["id"] in self.items],
                                "x": [[o, s] for o, s in acr.get(it["id"], [])[:3] if o in self.items],
                                "c": (it.get("concepts") or [])[:6]}
-        topics = {t["id"]: {"name": t["name"], "c": self.tidx[t["id"]] % 11, "url": f"/topics/{t['id']}/"} for t in self.topics}
+        topics = {t["id"]: {"name": t["name"], "c": self.tidx[t["id"]] % 12, "url": f"/topics/{t['id']}/"} for t in self.topics}
         self.write("trail.json", json.dumps({"items": items, "topics": topics, "order": [t["id"] for t in self.topics]}, separators=(",", ":")))
 
     def trail_page(self):
@@ -3985,7 +4144,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
                     sym, cls, txt = "·", "muted", "Both families: neutral."
                 return f'<td class="c {cls}" title="{E(txt + (" " + w["why"] if w.get("why") else ""))}">{sym}<span class="sr"> {E(txt)}</span></td>'
             mrows = "".join(f'<tr><th scope="row"><a href="{self.url(self.items[e])}">{E(clip(self.items[e]["title"], 90))}</a> '
-                            f'<span class="evc {self.ev_class(self.items[e])[1]}">{self.ev_class(self.items[e])[0]}</span></th>'
+                            f'<span class="evc {self.ev_class(self.items[e])[1]}">{self.ev_class(self.items[e])[0]}</span> {self.integrity_tag(self.items[e])}</th>'
                             + "".join(cell(e, h["id"]) for h in hs) + '</tr>' for e in ev)
             matrix = ('<div class="tw" tabindex="0"><table class="evmatrix"><thead><tr><th scope="col">Evidence</th>'
                       + "".join(f'<th scope="col" class="c">{h["id"].upper()}</th>' for h in hs) + f'</tr></thead><tbody>{mrows}</tbody></table></div>'
@@ -4106,7 +4265,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
         new = next((it for it in self.by_date if f"d:{it['id']}" not in used), None)
         if new:
             starts.append({"e": f"d:{new['id']}", "k": "The newest discovery", "t": new["title"], "why": f'added {new["added"][:10]}'})
-        topics = {t["id"]: {"n": t["name"], "c": self.tidx[t["id"]] % 11} for t in self.topics}
+        topics = {t["id"]: {"n": t["name"], "c": self.tidx[t["id"]] % 12} for t in self.topics}
         self.write("explore.json", json.dumps({"items": items, "terms": terms, "questions": questions, "topics": topics, "starts": starts,
                                                "concept_url": "/concepts/"}, separators=(",", ":"), ensure_ascii=False))
 

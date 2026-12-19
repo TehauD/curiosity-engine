@@ -85,7 +85,7 @@ class Learner:
         self.taste = read_json(self._p("taste.json"), {"history": []})
         self.predictions = read_json(self._p("predictions.json"), [])
         self.history = read_json(self._p("history.json"), [])
-        self.values = {}
+        self.values, self.compare = {}, {}
         self._sync_seed_arms(cfg)
 
     def _p(self, name):
@@ -113,7 +113,81 @@ class Learner:
                                    + W["prediction"] * (it["id"] in predicted) + W["uptake"] * self.uptake(it)
                                    + W["novelty"] * (min(1.0, it["novelty"] / 0.5) if it.get("novelty") is not None else 0.5), 3)
         self.values = vals
+        self.compare = self.compare_values(evidence, answered, predicted)
         return vals
+
+    # ── 1b. the same discoveries under other weightings: measured, never used ──
+    @staticmethod
+    def verified(it):
+        """0-1: how far a discovery's key claims are checked against its source: the share traced word for word; 0 if a
+        supporting quote is not in the source or it was retracted, and halved if a number in it is not in the source."""
+        if (it.get("authority") or {}).get("retracted") or it.get("retracted"):
+            return 0.0
+        n, cs = len(it.get("key_claims") or []), it.get("claim_support") or {}
+        xs = (cs.get("items") or []) if cs.get("against") else []
+        if not n or not xs:
+            return 0.0
+        if any(x.get("quote") and not x.get("found") for x in xs):
+            return 0.0
+        v = sum(1 for x in xs[:n] if x.get("found")) / n
+        c = it.get("claim_check") or {}
+        return v * 0.5 if c.get("against") and c.get("numbers", 0) > c.get("found", 0) else v
+
+    @staticmethod
+    def _ranks(xs):
+        order = np.argsort(np.asarray(xs, dtype=float), kind="stable")
+        r = np.empty(len(xs))
+        r[order] = np.arange(len(xs))
+        return r
+
+    def _agree(self, a, b):
+        """Spearman's rank correlation, and the share of the top tenth by one that is in the top tenth by the other."""
+        if len(a) < 3:
+            return {"spearman": None, "top_overlap": None}
+        ra, rb = self._ranks(a), self._ranks(b)
+        rho = float(np.corrcoef(ra, rb)[0, 1]) if ra.std() and rb.std() else None
+        k = max(1, len(a) // 10)
+        ta, tb = set(np.argsort(-np.asarray(a))[:k]), set(np.argsort(-np.asarray(b))[:k])
+        return {"spearman": round(rho, 3) if rho is not None else None, "top_overlap": round(len(ta & tb) / k, 3)}
+
+    def compare_values(self, evidence, answered, predicted):
+        """The discoveries old enough to judge, scored three ways: the production weights (the only ones the engine
+        acts on), the weights before the last change (reward_weights_previous), and a discovery-quality hypothesis
+        whose integrity gate keeps novelty and uptake from making up for claims that are unchecked or failed
+        (shadow_quality). Saved with how far each agrees with production, so a change of weights is judged by what it
+        does to the ranking."""
+        items = [it for it in self.c.items.values() if self.mature(it)]
+        if not items:
+            return {}
+        th = self.cfg["matters_threshold"]
+        comp = []
+        for it in items:
+            comp.append({"links": self.link_score(it), "bridge": float(self.bridges(it)), "evidence": float(it["id"] in evidence),
+                         "answer": float(it["id"] in answered), "prediction": float(it["id"] in predicted), "uptake": self.uptake(it),
+                         "novelty": min(1.0, it["novelty"] / 0.5) if it.get("novelty") is not None else 0.5, "verified": self.verified(it)})
+        prod = [self.values.get(it["id"], 0.0) for it in items]
+        out = {"at": iso(), "n": len(items), "threshold": th, "acts_on": "production",
+               "production": {"weights": dict(self.cfg["reward_weights"]), "mattered": round(sum(v >= th for v in prod) / len(prod), 3)}}
+        prev = self.cfg.get("reward_weights_previous")
+        if prev:
+            pv = [sum(w * c.get(k, 0.0) for k, w in prev.items()) for c in comp]
+            out["previous"] = {"weights": dict(prev), "mattered": round(sum(v >= th for v in pv) / len(pv), 3), **self._agree(prod, pv)}
+        sq = self.cfg.get("shadow_quality") or {}
+        if sq.get("weights"):
+            W, g = sq["weights"], sq.get("gate") or {}
+            lo, cap = float(g.get("min_verified", 0.5)), float(g.get("cap", 0.4))
+            qv, gated = [], 0
+            for c in comp:
+                parts = {"verification": c["verified"], "progress": (c["evidence"] + c["answer"]) / 2,
+                         "corroboration": (c["links"] + c["uptake"]) / 2, "cross": c["bridge"], "novelty": c["novelty"], "prediction": c["prediction"]}
+                q = sum(w * parts.get(k, 0.0) for k, w in W.items())
+                if c["verified"] < lo and q > cap:
+                    q, gated = cap, gated + 1
+                qv.append(q)
+            out["shadow_quality"] = {"weights": dict(W), "gate": {"min_verified": lo, "cap": cap}, "gated": gated,
+                                     "verified_share": round(sum(c["verified"] >= lo for c in comp) / len(comp), 3),
+                                     "mattered": round(sum(v >= th for v in qv) / len(qv), 3), **self._agree(prod, qv)}
+        return out
 
     @staticmethod
     def uptake(it, on=None):
@@ -468,3 +542,5 @@ class Learner:
         write_json(self._p("predictions.json"), self.predictions)
         write_json(self._p("history.json"), self.history[-5000:])
         write_json(self._p("values.json"), self.values)
+        if getattr(self, "compare", None):
+            write_json(self._p("values_compare.json"), self.compare)

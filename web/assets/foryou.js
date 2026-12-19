@@ -30,7 +30,7 @@
   const inv0 = new Set(Object.keys(get("ce.inv", {})));
   let D = null, BY = {}, TR = null, trLoading = false, setupOpen = null, ORDER = null;
 
-  const tcolor = t => `var(--t${(t?.g || 0) % 11})`;
+  const tcolor = t => `var(--t${(t?.g || 0) % 12})`;
   const chip = t => t ? `<a class="chip" style="--c:${tcolor(t)}" href="${esc(t.u)}">${esc(t.name)}</a>` : "";
   const title = id => BY[id] || (TR && TR.items[id] ? { t: TR.items[id].t, u: TR.items[id].u, tp: TR.items[id].p } : null);
 

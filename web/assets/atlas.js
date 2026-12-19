@@ -40,7 +40,7 @@
     const m = s.match(/[\d.]+/g) || [0, 0, 0]; return m.slice(0, 3).map(v => +v / 255); };
   const ageRank = p => dayIx.get(p.d) / Math.max(1, DAYS.length - 1);
   const colorOf = p => S.color === "theme" ? (p.cl < 0 ? T.ink3 : T.topics[p.cl % 8]) : S.color === "age" ? T.seq[Math.round(ageRank(p) * (T.seq.length - 1))]
-    : S.color === "ev" ? (p.ev < 0 ? T.ink3 : T.ord[p.ev]) : T.topics[p.g % 11];
+    : S.color === "ev" ? (p.ev < 0 ? T.ink3 : T.ord[p.ev]) : T.topics[p.g % 12];
 
   // ── view: data space to screen ──
   const xs = P.map(p => p.x), ys = P.map(p => p.y);
@@ -288,12 +288,12 @@
     const mx = Math.max(1, ...counts.values()), on = key === "dom" ? S.dom : S.src;
     box.innerHTML = vals.map(v => { const c = counts.get(v) || 0;
       return `<button type="button" data-k="${key}" data-v="${esc(v)}" aria-pressed="${on.has(v)}"${c || on.has(v) ? "" : " disabled"}>`
-        + `${key === "dom" ? `<i class="dot" style="--c:var(--t${v % 11})"></i>` : ""}<span>${esc(label(v))}</span><b>${c}</b><em style="--w:${(100 * c / mx).toFixed(1)}%"></em></button>`; }).join("");
+        + `${key === "dom" ? `<i class="dot" style="--c:var(--t${v % 12})"></i>` : ""}<span>${esc(label(v))}</span><b>${c}</b><em style="--w:${(100 * c / mx).toFixed(1)}%"></em></button>`; }).join("");
   }
   const SRCS = [...new Set(P.map(p => p.src))].sort((a, b) => P.filter(p => p.src === b).length - P.filter(p => p.src === a).length);
   function table() {
     const t = $("#atTable"), rows = focusSet().slice().sort((a, b) => b.d.localeCompare(a.d) || b.i - a.i);
-    t.tBodies[0].innerHTML = rows.map(p => `<tr data-id="${p.id}"><td><a href="${esc(p.u)}">${esc(p.t)}</a></td><td><i class="dot" style="--c:var(--t${p.g % 11})"></i> ${esc(tname[p.g])}</td>`
+    t.tBodies[0].innerHTML = rows.map(p => `<tr data-id="${p.id}"><td><a href="${esc(p.u)}">${esc(p.t)}</a></td><td><i class="dot" style="--c:var(--t${p.g % 12})"></i> ${esc(tname[p.g])}</td>`
       + `<td>${esc(p.src)}</td><td data-v="${p.d}">${esc(dfmt(p.d))}</td></tr>`).join("");
     t.querySelectorAll("th").forEach(h => h.removeAttribute("aria-sort"));
     CE.pager(t, true);
@@ -304,7 +304,7 @@
     L.innerHTML = S.color === "age" ? ramp(esc(dfmt(DAYS[0] || "")), esc(dfmt(DAYS.at(-1) || "")), T.seq)
       : S.color === "ev" ? [...D.strength].reverse().map((s, j) => `<span><i class="dot" style="--c:var(--o${3 - j})"></i>${esc(s)}</span>`).join("") + `<span><i class="dot" style="--c:var(--ink-3)"></i>not rated</span>`
       : S.color === "theme" ? D.themes.map((th, i) => `<span><i class="dot" style="--c:var(--t${i % 8})"></i>${esc(th.label)}</span>`).join("")
-      : D.topics.map(t => `<span><i class="dot" style="--c:var(--t${t.g % 11})"></i>${esc(t.name)}</span>`).join("");
+      : D.topics.map(t => `<span><i class="dot" style="--c:var(--t${t.g % 12})"></i>${esc(t.name)}</span>`).join("");
   }
   function sel() {
     const n = focusSet().length, lib = $("#atLib"), ids = focusSet().map(p => p.id);

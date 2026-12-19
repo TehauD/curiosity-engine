@@ -298,7 +298,14 @@ class OpenKG:
                    "discoveries": members, "top_concepts": conc.most_common(20), "ties": sorted(ties, key=lambda x: -(x["links"] * 3 + x["shared_concepts"]))}
             self.put(f"topics/{t['id']}.json", self.envelope("topic", rec))
             tl.append({k: rec[k] for k in ("id", "name", "description", "iri", "html")} | {"maturity": m["key"], "discoveries": len(members)})
+        for old, new in (getattr(S, "merged", None) or {}).items():
+            # A territory folded into another keeps its record, pointing at where its discoveries went.
+            self.put(f"topics/{old}.json", self.envelope("topic", {"id": old, "merged_into": new, "html": f"{self.base}/topics/{new}/",
+                                                                    "record": f"{self.api}/topics/{new}.json"}))
         self.put("topics.json", self.envelope("topics", tl, count=len(tl)), "The territories, with maturity and size.")
+        if hasattr(S, "integrity_stats"):
+            self.put("integrity.json", self.envelope("integrity", S.integrity_stats()),
+                     "How much is checked: key claims by trace state, evidence and answers by label, links and who confirmed them, predictions graded, value weightings compared.")
         self.files.append(("topics/{id}.json", "One territory: maturity, members, most-named concepts and its ties to every other territory."))
 
         # concepts (two spellings can share a slug: merge them)

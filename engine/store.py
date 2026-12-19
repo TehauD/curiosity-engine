@@ -103,9 +103,18 @@ class Corpus:
 
     def write_meta(self, cfg):
         """Site metadata for the stdlib-only site builder (which can't read YAML)."""
+        prev = read_json(self._p("meta.json"), {}) or {}
+        ids = {t["id"] for t in cfg["topics"]}
+        # The names of domains that left the list, kept for good, so a re-filed discovery can say where it came from.
+        former = {k: v for k, v in (prev.get("topics_former") or {}).items() if k not in ids}
+        former.update({t["id"]: t.get("name") or t["id"] for t in prev.get("topics") or [] if isinstance(t, dict) and t.get("id") and t["id"] not in ids})
         write_json(self._p("meta.json"), {
             "site": cfg["site"],
-            "topics": [{k: t.get(k) for k in ("id", "name", "description", "queries", "feeds")} for t in cfg["topics"]],
+            # In colour-slot order, so a domain's place in the list is its colour on the site (see config: color).
+            "topics": [{k: t.get(k) for k in ("id", "name", "description", "queries", "feeds", "color")}
+                       for _, t in sorted(enumerate(cfg["topics"]), key=lambda kt: (kt[1].get("color", kt[0]), kt[0]))],
+            "topics_merged": dict(cfg.get("topics_merged") or {}),
+            "topics_former": former,
             # Parameters shown on the Methods page, so readers can see exactly how the corpus is made.
             "params": {k: cfg.get(k) for k in ("sources", "budget", "currency", "linking", "reflection", "learning", "deepen", "models", "modes", "autotune", "persona", "leaps", "rising", "thesis")},
         })

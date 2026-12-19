@@ -47,6 +47,9 @@
   // Keyboard and screen-reader use: when something is opened from the keyboard (find, Enter on a list item, the
   // panels' buttons), focus moves to the inspector's heading so it is read out; closing it returns focus.
   let kbd = false, from = null;
+  // Touch (see "touch" in the map below): how far a tap may wander and how long it may last, and a fingertip's reach.
+  const TAP_SLOP = 10, TAP_MS = 700, DEAD_ON = 8, REACH = 22;
+  let touchMode = matchMedia("(pointer: coarse)").matches;
   addEventListener("keydown", () => { kbd = true; }, true);
   addEventListener("pointerdown", () => { kbd = false; }, true);
   const insp = $("#inspector");
@@ -75,7 +78,7 @@
       adj.get(l.source)?.push({ id: l.target, l, dir: "out" });
       adj.get(l.target)?.push({ id: l.source, l, dir: "in" });
     }
-    const topicColor = g => T.topics[(g || 0) % 11];
+    const topicColor = g => T.topics[(g || 0) % 12];
     const relColor = r => r === "evidence" ? T.rel.evidence : T.rel[D.relations[r]?.fam || "context"];
     const dark = () => T.theme === "dark";
     const hiddenTopics = () => new Set(P().hidden || []);
@@ -474,8 +477,8 @@
       .nodeVisibility(nodeVisible)
       .linkVisibility(() => false)   // links are drawn by the map itself (see "links" below), in every form
       .onNodeHover(n => (el.style.cursor = n ? "pointer" : "grab"))
-      .onNodeClick(n => !behindGlobe(n) && focus(n))
-      .onBackgroundClick(() => clearFocus())
+      .onNodeClick((n, e) => e?.pointerType !== "touch" && !behindGlobe(n) && focus(n))
+      .onBackgroundClick(e => e?.pointerType !== "touch" && clearFocus())
       .warmupTicks(60)
       .cooldownTicks(260);
 
@@ -888,7 +891,8 @@
     window.CEmap = { form: () => state.form, setForm: f => setForm(f), items: () => items.map(n => ({ id: n.id, rank: n.rank, x: n.x, y: n.y, z: n.z })),
                      targets: f => { const keep = LP, P = LAYOUT[f](); LP = keep; return items.map(n => P.get(n.id)); },
                      labels: () => { declutterLabels(); return { ...LABSTAT, keys: [...ROT.on.keys()] }; },
-                     rotate: () => { ROT.force = true; stillUntil = 0; declutterLabels(); return [...ROT.on.keys()]; } };
+                     rotate: () => { ROT.force = true; stillUntil = 0; declutterLabels(); return [...ROT.on.keys()]; },
+                     dots: () => D.nodes.filter(m => m.x !== undefined && nodeVisible(m) && !behindGlobe(m)).map(m => [m.id, screenOf(m)]).filter(d => d[1]) };
 
     // On Earth, questions and bridge concepts start hidden: each has lines to discoveries all over the globe, which bury
     // the geography. They come back on leaving, and the key turns them on meanwhile.
@@ -1678,7 +1682,7 @@
       const box = $("#inspector"), nb = adj.get(n.id) || [];
       let h = `<button class="x" aria-label="Close">×</button>` + (n.k === "i" ? streamBar(n) : "");
       // Where things crowd together, list the others drawn under the pointer so each one can still be reached.
-      const near = nearOnScreen(n, 20).slice(0, 6);
+      const near = nearOnScreen(n, touchMode ? REACH + 4 : 20).slice(0, 6);
       const alsoHere = near.length ? `<div class="kicker">Also here on the map</div>${near.map(m => nodeBtn(m.id)).join("")}` : "";
       if (n.k === "i") {
         const rels = nb.filter(a => a.l.r in D.relations).sort((a, b) => relRank(a.l.r) - relRank(b.l.r));
@@ -1909,7 +1913,7 @@
       }
       return best && { k: "edge", l: best.l };
     }
-    function pickAt(cx, cy) {
+    function pickAt(cx, cy, ranked) {
       const r = el.getBoundingClientRect(), px = cx - r.left, py = cy - r.top;
       ndc.set(px / r.width * 2 - 1, -(py / r.height) * 2 + 1);
       const cam = G.camera(); ray.setFromCamera(ndc, cam); ray.camera = cam;
@@ -1927,7 +1931,7 @@
         if (!best || rk < best.rk) best = { rk, p };
       }
       if (!best || best.rk > 1 + RANK.edge) { const e = pickEdge(px, py); if (e) best = { rk: 1 + RANK.edge, p: e }; }
-      return best && best.p;
+      return ranked ? best : best && best.p;
     }
     function act(p) {
       if (!p) return false;
@@ -1939,7 +1943,63 @@
       else if (p.k === "edge") focusEdge(p.l);
       return true;
     }
-    G.onBackgroundClick(e => { if (!act(pickAt(e.clientX, e.clientY))) clearFocus(); });
+    G.onBackgroundClick(e => { if (e?.pointerType === "touch") return; if (!act(pickAt(e.clientX, e.clientY))) clearFocus(); });
+
+    // ── touch: a finger is wider than anything drawn ─────────
+    // On a phone a tap is not left to the 3D library's exact hit, which any wobble of the finger cancels and any label or
+    // line in front of a dot intercepts. A tap is one finger that moves under TAP_SLOP px and lifts within TAP_MS; every
+    // other touch turns, pans or zooms the map and selects nothing. A tap goes, in order, to a dot right under the finger,
+    // the label it is on, the nearest dot within a fingertip's reach, then a hub, ring or link under it; otherwise it clears
+    // the selection. The card lists the other dots within reach ("Also here on the map"), so a crowded spot never hides one.
+    const TAP = { id: null, x: 0, y: 0, t: 0, moved: 0, multi: false };
+    function nearestDot(px, py) {
+      let best = null, bd = Infinity;
+      for (const m of D.nodes) {
+        if (m.x === undefined || !nodeVisible(m) || behindGlobe(m)) continue;
+        const q = screenOf(m); if (!q) continue;
+        const d = Math.hypot(q[0] - px, q[1] - py); if (d < bd) { bd = d; best = m; }
+      }
+      return best && { n: best, d: bd };
+    }
+    function touchPick(cx, cy) {
+      const r = el.getBoundingClientRect(), px = cx - r.left, py = cy - r.top;
+      const dot = nearestDot(px, py), shape = pickAt(cx, cy, true);
+      if (dot && dot.d <= DEAD_ON) return { node: dot.n };
+      if (shape && shape.rk === 0) return { p: shape.p };          // squarely on a label's text
+      if (dot && dot.d <= REACH) return { node: dot.n };
+      return shape ? { p: shape.p } : null;
+    }
+    // The browser follows a tap with a click at the same spot; by then the card may have opened under the finger, so that
+    // one click is swallowed.
+    let ghost = null;
+    document.addEventListener("click", e => {
+      if (ghost && performance.now() - ghost.t < 700 && Math.hypot(e.clientX - ghost.x, e.clientY - ghost.y) < 30) { e.preventDefault(); e.stopPropagation(); }
+      ghost = null;
+    }, true);
+    function touchTap(cx, cy) {
+      ghost = { x: cx, y: cy, t: performance.now() };
+      const t = touchPick(cx, cy);
+      if (t && t.node) focus(t.node);
+      else if (!(t && act(t.p))) clearFocus();
+    }
+    el.addEventListener("pointerdown", e => {
+      touchMode = e.pointerType === "touch";
+      if (!touchMode) return;
+      tip.hidden = true;
+      if (TAP.id !== null && performance.now() - TAP.t < 3000) { TAP.multi = true; return; }   // a second finger: a pinch
+      Object.assign(TAP, { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moved: 0, multi: false });
+    }, { passive: true, capture: true });
+    el.addEventListener("pointermove", e => {
+      if (e.pointerId === TAP.id) TAP.moved = Math.max(TAP.moved, Math.hypot(e.clientX - TAP.x, e.clientY - TAP.y));
+    }, { passive: true, capture: true });
+    const touchEnd = e => {
+      if (e.pointerType !== "touch" || e.pointerId !== TAP.id) return;
+      const tap = e.type === "pointerup" && !TAP.multi && TAP.moved < TAP_SLOP && performance.now() - TAP.t < TAP_MS;
+      TAP.id = null;
+      if (tap) touchTap(e.clientX, e.clientY);
+    };
+    el.addEventListener("pointerup", touchEnd, { passive: true, capture: true });
+    el.addEventListener("pointercancel", touchEnd, { passive: true, capture: true });
     // Hover: the same picks get a pointer and a short label, like the nodes do.
     const tip = document.createElement("div"); tip.className = "map-tip"; tip.hidden = true; document.body.appendChild(tip);
     const tipText = p => {
@@ -2278,7 +2338,7 @@
     const box = $("#todayInner"), t = D.today, me = D.persona || {}, name = me.name || "";
     const btn = id => {
       const n = D.nodes.find(x => x.id === id); if (!n) return "";
-      const c = n.k === "i" ? `var(--t${(n.g || 0) % 11})` : "var(--gold-mark)";
+      const c = n.k === "i" ? `var(--t${(n.g || 0) % 12})` : "var(--gold-mark)";
       return `<button class="nb" data-id="${esc(id)}"><i class="dot" style="--c:${c}"></i><span>${esc(clip(n.t, 78))}</span></button>`;
     };
     // Who is speaking: the engine's own voice, with its current state derived from its records.
@@ -2302,7 +2362,7 @@
       + `<p class="muted small">Themes group discoveries by how alike they read, across topics. Choose one to see it on the map.</p>`;
 
     const HK = { concept: "idea", circle: "circle", person: "researcher" }, HS = { forming: "✦ forming", growing: "↗ growing", steady: "steady" };
-    const hubsPane = (D.hubs || []).map(x => `<button class="theme-row hub-row" data-id="${esc(x.id)}"><i class="dot" style="--c:var(--t${(x.g || 0) % 11})"></i><span><b>${esc(x.t)}</b><small>${HK[x.kind] || x.kind} · ${x.n} discoveries${x.recent ? ` · ${x.recent} lately` : ""} · ${HS[x.state] || ""}</small></span></button>`).join("")
+    const hubsPane = (D.hubs || []).map(x => `<button class="theme-row hub-row" data-id="${esc(x.id)}"><i class="dot" style="--c:var(--t${(x.g || 0) % 12})"></i><span><b>${esc(x.t)}</b><small>${HK[x.kind] || x.kind} · ${x.n} discoveries${x.recent ? ` · ${x.recent} lately` : ""} · ${HS[x.state] || ""}</small></span></button>`).join("")
       + `<p class="muted small">Hubs are ideas, circles of researchers and people that keep gathering discoveries. On the time spiral each rises beside the strands and thickens as discoveries join it; press Replay to watch them form.</p>`;
 
     const horizonPane = (D.rising || []).map(r => `<button class="theme-row" data-id="rise:${esc(r.key)}"><i class="glyph" aria-hidden="true">↗</i><span><b>${esc(r.term)}</b><small>${pctOf(r.g1)} as a share of ${esc(r.field || "all")} papers in ${r.year} · ${(D.nodes.filter(n => (n.hz || []).includes(D.rising.indexOf(r)))).length} here</small></span></button>`).join("")
@@ -2341,8 +2401,8 @@
       ? `<button class="lg" data-id="ev:${s}"><i class="dot" style="--c:var(--o${3 - j})"></i>${s}</button>` : `<span><i class="dot" style="--c:var(--o${3 - j})"></i>${s}</span>`).join("");
     // On the live map a domain in the key picks out that domain; without the map it links to the domain's page.
     else h = D.topics.map((t, i) => X.live
-      ? `<button class="lg${hid.has(t.id) ? " off" : ""}" data-id="topic:${esc(t.id)}"${hid.has(t.id) ? ' title="Hidden in settings"' : ""}><i class="dot" style="--c:var(--t${i % 11})"></i>${esc(t.name)}</button>`
-      : `<a href="${esc(t.u)}"${hid.has(t.id) ? ' class="off" title="Hidden in settings"' : ""}><i class="dot" style="--c:var(--t${i % 11})"></i>${esc(t.name)}</a>`).join("");
+      ? `<button class="lg${hid.has(t.id) ? " off" : ""}" data-id="topic:${esc(t.id)}"${hid.has(t.id) ? ' title="Hidden in settings"' : ""}><i class="dot" style="--c:var(--t${i % 12})"></i>${esc(t.name)}</button>`
+      : `<a href="${esc(t.u)}"${hid.has(t.id) ? ' class="off" title="Hidden in settings"' : ""}><i class="dot" style="--c:var(--t${i % 12})"></i>${esc(t.name)}</a>`).join("");
     if (X.form === "earth") h = `<span class="lt">Pins</span><span><i class="pinmark" aria-hidden="true"></i>located</span>`
       + `<span><i class="pinmark dash" aria-hidden="true"></i>approximate or country only</span>`
       + `<a class="lg" href="/world/">Counts by country and region →</a>` + h;

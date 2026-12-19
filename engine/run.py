@@ -1059,9 +1059,11 @@ class Engine:
                                      text=clip(text, int(self.b.get("fulltext_chars", 14000)) + 3000))
             + "\nAlso include \"topic\": the id of the domain this work is mainly about, from this list:\n"
             + "\n".join(f"- {k}: {v['name']} - {v['description']}" for k, v in self.topics.items())
-            + "\nFile by what the work studies, not by the methods it uses: a paper about AI models' internals is "
-              "'latent' even if it borrows words from neuroscience; 'mind' is for biological minds, brains and "
-              "consciousness; an avalanche, snow or weather model is 'terrain'; the physical planet and its history is 'earth'.",
+            + "\nFile by what the work studies, not by the methods it uses: a model that predicts weather is 'earth', one "
+              "that folds proteins is 'life', even though both are machine learning; 'latent' is for AI itself (how models "
+              "learn, represent, reason and fail). 'mind' is for biological brains and minds, including comparisons of brains "
+              "with AI models; 'quantum' is quantum technology and information (qubits, algorithms, error correction, networks, "
+              "sensing), while what quantum theory says about reality is 'reality'. Use 'wonder' only for work that fits no domain.",
             max_tokens=6000, temperature=0.3, meta={"title": cand["title"]})
         return res, text
 
@@ -1298,13 +1300,18 @@ class Engine:
     def trace_claims(self):
         """Trace each key claim of older discoveries to the sentence of the source that supports it (discoveries read
         now are traced as they are read). The reading model copies a sentence per claim; claims.support checks it is in
-        the text word for word. Newest first, a few a run, one discovery to a call."""
+        the text word for word. What answers rest on first, then other evidence for questions, then the newest; a few a
+        run, one discovery to a call."""
         cfg = self.cfg.get("claim_check") or {}
         tries = int(cfg.get("trace_tries", 2))
+        cited = {k for q in self.c.questions for k in ((q.get("answer") or {}).get("cited") or [])}
+        evidence = {k for q in self.c.questions for k in q.get("evidence") or []}
+        tier = lambda it: 0 if it["id"] in cited else 1 if it["id"] in evidence else 2
         # A discovery whose reply failed this many times is set aside (still shown as not traced yet, never as lacking
-        # support): newest first, it would otherwise head the list every run and stop tracing for good.
+        # support): it would otherwise head the list every run and stop tracing for good.
         todo = sorted((it for it in self.c.items.values() if it.get("key_claims") and "claim_support" not in it
-                       and it.get("trace_tries", 0) < tries), key=lambda it: it["added"], reverse=True)[: int(cfg.get("trace_per_run", 5))]
+                       and it.get("trace_tries", 0) < tries), key=lambda it: (tier(it), [-ord(ch) for ch in it["added"]]))[: int(cfg.get("trace_per_run", 5))]
+        self.stats["trace_evidence_first"] = sum(1 for it in todo if tier(it) < 2)
         tally = Counter()
         for it in todo:
             if not self.late_ok(0.6) or not self.reserve_ok(6):
@@ -1342,6 +1349,55 @@ class Engine:
             print("claim tracing: " + ", ".join(f"{v} {k}" for k, v in tally.items()))
 
     # ── 5. embed + 6. connect ──────────────────────────────────
+    # ── domains: re-filing after the domain list changes ───────
+    DOMAIN_RULES = "2026-12-20"   # change when the rules below change, so they are applied once more
+    QUANTUM_RE = re.compile(r"\bqubits?\b|quantum[- ](?:comput|error[- ]correct|algorithm|circuit|network|key distribution|processor|advantage|memor|sensing|simulat|information)", re.I)
+    AI_CATS = {"cs.LG", "cs.AI", "cs.CL", "cs.CV", "stat.ML"}
+    AI_SUBFIELDS = {"Artificial Intelligence", "Computer Vision and Pattern Recognition"}
+
+    @classmethod
+    def refile_rule(cls, it, merged, topics):
+        """Where a discovery belongs under the current domains, and why, or (None, None) to leave it. Conservative:
+        a merged domain's discoveries follow it; otherwise a move needs the work's own metadata (OpenAlex field or topic,
+        arXiv category) to say so. The wildcard is never emptied."""
+        t, a, b = it.get("topic"), it.get("authority") or {}, it.get("biblio") or {}
+        if t in merged and merged[t] in topics:
+            return merged[t], "its domain was merged"
+        pc, text = b.get("primary_category"), " ".join([it.get("title") or ""] + list(it.get("concepts") or []))
+        if "quantum" in topics and t in ("reality", "latent", "emergence", "math") and (
+                cls.QUANTUM_RE.search(text) or (a.get("topic") == "Quantum Information and Cryptography" and pc == "quant-ph")):
+            return "quantum", "quantum computing or information (its title and concepts, or OpenAlex topic and arXiv category)"
+        if "mind" in topics and t == "latent" and (a.get("field") in ("Neuroscience", "Psychology") or pc == "q-bio.NC"):
+            return "mind", "brain science (OpenAlex field or arXiv category)"
+        if "latent" in topics and t in ("emergence", "math") and pc in cls.AI_CATS and a.get("subfield") in cls.AI_SUBFIELDS:
+            return "latent", "AI is what it studies (arXiv category and OpenAlex subfield agree)"
+        return None, None
+
+    def migrate_domains(self):
+        """Once per version of the rules: re-file discoveries and questions under the current domains. Each moved
+        discovery keeps where it came from in "refiled" (oldest first), so the move can be undone."""
+        st = self.c.state
+        if st.get("migrated_domains") == self.DOMAIN_RULES:
+            return
+        merged = {k: v for k, v in (self.cfg.get("topics_merged") or {}).items() if v in self.topics}
+        moved = Counter()
+        for it in self.c.items.values():
+            to, why = self.refile_rule(it, merged, self.topics)
+            if to and to != it.get("topic"):
+                it.setdefault("refiled", []).append({"from": it.get("topic"), "to": to, "why": why, "date": today()})
+                moved[(it.get("topic"), to)] += 1
+                it["topic"] = to
+                self.c.touch(it["id"])
+        for q in self.c.questions:
+            if q.get("topic") in merged:
+                q["topic"] = merged[q["topic"]]
+            if q.get("bridges"):
+                q["bridges"] = list(dict.fromkeys(merged.get(t, t) for t in q["bridges"]))
+        st["migrated_domains"] = self.DOMAIN_RULES
+        st.setdefault("domain_moves", {})[self.DOMAIN_RULES] = {f"{a}→{b}": n for (a, b), n in moved.items()}
+        self.stats["refiled"] = sum(moved.values())
+        print(f"domains: re-filed {sum(moved.values())} discoveries: " + (", ".join(f"{a} → {b}: {n}" for (a, b), n in moved.most_common()) or "none"))
+
     def migrate_meaning(self):
         """One-time: drop "context" links (topic overlap, not insight) and send similarity-only question evidence to be judged."""
         st = self.c.state
@@ -2509,7 +2565,7 @@ class Engine:
 
     def places_queue(self):
         """Discoveries read before places were asked for, those whose domain is most often about a place first."""
-        first = {"earth": 0, "terrain": 0, "ancient": 0, "wonder": 1, "sound": 2}
+        first = {"earth": 0, "ancient": 0, "life": 1, "wonder": 1, "sound": 2}
         return sorted((it for it in self.c.items.values() if "places" not in it),
                       key=lambda it: (first.get(it.get("topic"), 3), it["added"]))
 
@@ -2679,6 +2735,7 @@ class Engine:
         try:
             self.hold_reserve()
             try:
+                self._stage("domains", self.migrate_domains)
                 self._stage("meaning", self.migrate_meaning)
                 self._stage("migrate", self.migrate_embeddings)
                 self.mode_max_items = int(self.b.get("max_new_items_per_run", 6))

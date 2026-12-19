@@ -428,6 +428,50 @@ for (const dir of ["d", "people", "topics"]) {
       await p.goto(base + pk.href);
       await p.waitForSelector("#lactive [data-clear=ids]", { timeout: 8000 }).catch(() => fail("atlas: the Library did not take the pick"));
     }
+    // Touch on a phone: a tap that wobbles a few pixels still picks the dot it was aimed at (or one within a fingertip of
+    // it, which the card lists), the browser's click after it never lands on the card that opened, and a one-finger drag
+    // turns the map without choosing anything.
+    {
+      const { devices } = require("playwright");
+      const tctx = await b.newContext({ ...devices["iPhone 13"] });
+      await tctx.addInitScript(() => localStorage.setItem("ce:mapSeen", "1"));
+      const tp = await tctx.newPage();
+      await tp.goto(base + "/"); await tp.waitForFunction(() => window.CEmap && CEmap.dots, null, { timeout: 20000 }); await tp.waitForTimeout(2500);
+      const cdp = await tctx.newCDPSession(tp);
+      const touch = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+      const aim = () => tp.evaluate(() => {
+        const hud = [...document.querySelectorAll("header.top, #ticker, #today, #inspector, .dock, #mapLegend")].filter(e => !e.hidden).map(e => e.getBoundingClientRect());
+        const ok = (x, y) => x > 24 && y > 24 && x < innerWidth - 24 && y < innerHeight - 24 && !hud.some(r => x > r.left - 8 && x < r.right + 8 && y > r.top - 8 && y < r.bottom + 8);
+        const ds = CEmap.dots().filter(d => ok(d[1][0], d[1][1]));
+        return ds.length ? { d: ds[Math.floor(ds.length / 2)], all: ds } : null;
+      });
+      const closeCard = () => tp.evaluate(() => { const i = document.getElementById("inspector"); if (i && !i.hidden) i.querySelector(".x")?.click(); });
+      let good = 0, tried = 0;
+      for (let k = 0; k < 4; k++) {
+        await closeCard(); await tp.waitForTimeout(1500);
+        const a = await aim(); if (!a) break;
+        const [id, [x, y]] = a.d; tried++;
+        await touch("touchStart", x + 3, y - 2); await tp.waitForTimeout(30); await touch("touchMove", x + 5, y - 1); await tp.waitForTimeout(30); await touch("touchEnd");
+        await tp.waitForTimeout(400);
+        const got = await tp.evaluate(() => CEmap.sel());
+        const near = a.all.filter(d => Math.hypot(d[1][0] - x, d[1][1] - y) <= 12).map(d => d[0]);
+        if (got === id || near.includes(got)) good++;
+        else fail(`touch: a tap aimed at ${id} picked ${got}`);
+      }
+      if (!tried) fail("touch: no dot on screen to tap");
+      await closeCard(); await tp.waitForTimeout(1500);
+      const a = await aim();
+      if (a) {
+        const [, [x, y]] = a.d;
+        await touch("touchStart", x, y);
+        for (let k = 1; k <= 6; k++) { await touch("touchMove", x + 10 * k, y + 3 * k); await tp.waitForTimeout(16); }
+        await touch("touchEnd"); await tp.waitForTimeout(400);
+        const got = await tp.evaluate(() => CEmap.sel());
+        if (got) fail(`touch: a one-finger drag picked ${got}`);
+      }
+      console.log(`touch: ${good}/${tried} wobbly taps picked the dot aimed at`);
+      await tctx.close();
+    }
   } finally {
     await b.close();
     srv.kill();

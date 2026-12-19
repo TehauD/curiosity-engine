@@ -493,7 +493,8 @@ def test_deficits_point_at_underfilled_domains():
 
 
 def test_underfilled_domain_gets_one_near_miss():
-    e = _fake_engine({"sound": 40, "latent": 40, "ancient": 2})
+    # Every other domain holds some discoveries, so the one far behind its share is the one that gets the slot.
+    e = _fake_engine({**{t["id"]: 10 for t in CFG["topics"]}, "sound": 40, "latent": 40, "ancient": 2})
     d = Engine.deficits(e)
     good = [{"topic": "sound", "triage": 8}]
     cands = good + [{"topic": "ancient", "triage": 6, "title": "near"}, {"topic": "ancient", "triage": 4, "title": "far"}]
@@ -878,6 +879,25 @@ def test_mock_run_and_full_build(tmp_path):
         assert (site / page).exists(), page
     items = [json.loads(f.read_text()) for f in (data / "items").glob("*.json")]
     assert sum(1 for it in items if it.get("claim_check")) >= 20, "the claim check backfill did not run"
+    # Domains: the merged one's discoveries moved and say so; its old addresses forward to where they went.
+    assert not any(it["topic"] == "terrain" for it in items) and any(r["from"] == "terrain" for it in items for r in it.get("refiled", []))
+    assert 'url=/topics/earth/"' in (site / "topics/terrain/index.html").read_text()
+    assert 'url=/topics/cosmos/earth/"' in (site / "topics/terrain/cosmos/index.html").read_text()
+    assert 'url=/topics/sound/earth/"' in (site / "topics/sound/terrain/index.html").read_text()
+    assert "/topics/terrain/" not in (site / "sitemap.xml").read_text() if (site / "sitemap.xml").exists() else True
+    assert json.loads((site / "api/v1/topics/terrain.json").read_text())["data"]["merged_into"] == "earth"
+    moved = next(it for it in items if any(r["from"] == "terrain" for r in it.get("refiled", [])))
+    assert "Re-filed" in (site / "d" / moved["slug"] / "index.html").read_text()
+    # Evidence integrity: every piece of evidence wears a label, every answer says what it rests on, and the totals are
+    # published as data that adds up.
+    qp = (site / "questions/index.html").read_text()
+    assert 'class="itag' in qp and 'class="small muted abasis"' in qp and "A model's synthesis of" in qp
+    assert 'id="integrity"' in (site / "methods/index.html").read_text()
+    ig = json.loads((site / "api/v1/integrity.json").read_text())["data"]
+    c = ig["claims"]
+    assert c["total"] == c["traced"] + c["missing"] + c["none"] + c["untraced"] > 0
+    assert sum(ig["evidence"]["by_label"].values()) == ig["evidence"]["discoveries"] > 0
+    assert (data / "learn" / "values_compare.json").exists() and ig["values"].get("acts_on") == "production"
     topics = (site / "topics" / "index.html").read_text()
     assert 'id="tgdata"' in topics and 'class="mat ' in topics
     geo_d = json.loads((data / "geo.json").read_text())
@@ -1197,8 +1217,8 @@ def test_older_discoveries_are_traced_a_few_a_run():
             assert task == "trace" and "1. c1" in user
             return {"support": [kw["meta"]["text"], "not in the text at all, invented"]}
 
-    e = SimpleNamespace(nim=FakeNIM(), c=SimpleNamespace(items=items, touch=lambda i: None), cfg={"claim_check": {"trace_per_run": 5}},
-                        b={}, t0=time.time(), mock=True, reserve_ok=lambda n: True)
+    e = SimpleNamespace(nim=FakeNIM(), c=SimpleNamespace(items=items, questions=[], touch=lambda i: None), cfg={"claim_check": {"trace_per_run": 5}},
+                        b={}, t0=time.time(), mock=True, reserve_ok=lambda n: True, stats=defaultdict(int))
     e.late_ok = lambda frac: Engine.late_ok(e, frac)
     e._source_text = lambda it, summary=True: Engine._source_text(e, it, summary)
     Engine.trace_claims(e)
@@ -1225,8 +1245,8 @@ def test_a_discovery_that_cannot_be_traced_does_not_block_the_rest():
                 raise RuntimeError("NIM timeout: no 'understand' model answered earlier this run")
             return {"support": [kw["meta"]["text"], ""]}
 
-    e = SimpleNamespace(nim=FakeNIM(), c=SimpleNamespace(items=items, touch=lambda i: None), cfg={"claim_check": {"trace_per_run": 5, "trace_tries": 2}},
-                        b={}, t0=time.time(), mock=True, reserve_ok=lambda n: True)
+    e = SimpleNamespace(nim=FakeNIM(), c=SimpleNamespace(items=items, questions=[], touch=lambda i: None), cfg={"claim_check": {"trace_per_run": 5, "trace_tries": 2}},
+                        b={}, t0=time.time(), mock=True, reserve_ok=lambda n: True, stats=defaultdict(int))
     e.late_ok = lambda frac: Engine.late_ok(e, frac)
     e._source_text = lambda it, summary=True: Engine._source_text(e, it, summary)
     Engine.trace_claims(e)
@@ -1758,3 +1778,99 @@ def test_papers_and_their_code_link_both_ways():
     assert 'href="/d/gh/"' in paper and 'href="/d/hf/"' in paper and paper.startswith("<span>Code:")
     code = " ".join(build.Site.code_paper_bits(s, items["hf"]))
     assert 'href="/d/pa/"' in code and "arxiv.org/abs/2401.00001" in code and code.startswith("<span>Paper:")
+
+
+def test_domains_are_refiled_once_by_the_works_own_metadata_and_can_be_undone():
+    topics = {t["id"]: t for t in CFG["topics"]}
+    assert len({t.get("color") for t in CFG["topics"]}) == len(CFG["topics"]), "every domain has its own colour slot"
+    assert all(v in topics and k not in topics for k, v in (CFG.get("topics_merged") or {}).items())
+    it = lambda i, topic, title, **kw: {"id": i, "topic": topic, "title": title, "concepts": kw.pop("concepts", []), **kw}
+    items = {
+        "a": it("a", "terrain", "Avalanche risk from snowpack models"),
+        "b": it("b", "reality", "Logical qubits below threshold with surface codes"),
+        "c": it("c", "reality", "Black hole entropy and the quantum vacuum"),                      # foundations stay put
+        "d": it("d", "latent", "Grid cells in rodents", authority={"field": "Neuroscience"}),
+        "e": it("e", "math", "Scaling laws for transformers", biblio={"primary_category": "cs.LG"}, authority={"subfield": "Artificial Intelligence"}),
+        "f": it("f", "math", "Scaling laws for transformers", biblio={"primary_category": "cs.LG"}),  # one source alone is not enough
+        "g": it("g", "wonder", "Qubits in a teacup"),                                               # the wildcard is never emptied
+    }
+    qs = [_q("q1", "Where do glaciers go?", topic="terrain", bridges=["terrain", "earth", "cosmos"])]
+    touched = []
+    st = {}
+    e = SimpleNamespace(c=SimpleNamespace(items=items, questions=qs, state=st, touch=touched.append), cfg=CFG, topics=topics,
+                        stats=defaultdict(int), DOMAIN_RULES=Engine.DOMAIN_RULES, refile_rule=Engine.refile_rule)
+    Engine.migrate_domains(e)
+    assert [items[k]["topic"] for k in "abcdefg"] == ["earth", "quantum", "reality", "mind", "latent", "math", "wonder"]
+    assert items["a"]["refiled"] == [{"from": "terrain", "to": "earth", "why": "its domain was merged", "date": items["a"]["refiled"][0]["date"]}]
+    assert "refiled" not in items["c"] and sorted(touched) == ["a", "b", "d", "e"]
+    assert qs[0]["topic"] == "earth" and qs[0]["bridges"] == ["earth", "cosmos"]
+    assert st["migrated_domains"] == Engine.DOMAIN_RULES and e.stats["refiled"] == 4
+    assert st["domain_moves"][Engine.DOMAIN_RULES]["terrain→earth"] == 1
+    Engine.migrate_domains(e)                                  # once per version of the rules
+    assert len(touched) == 4 and len(items["a"]["refiled"]) == 1
+    for x in items.values():                                   # undo: every move says where it came from
+        for r in reversed(x.get("refiled", [])):
+            x["topic"] = r["from"]
+    assert [items[k]["topic"] for k in "abcdefg"] == ["terrain", "reality", "reality", "latent", "math", "math", "wonder"]
+
+
+def test_meta_keeps_the_names_of_domains_that_left(tmp_path):
+    from engine.store import Corpus
+    c = Corpus(str(tmp_path))
+    old = dict(CFG, topics=[{"id": "terrain", "name": "Terrain, snow & climate models"}] + CFG["topics"])
+    c.write_meta(old)
+    c.write_meta(CFG)
+    c.write_meta(CFG)                                          # still kept after it is gone from the previous meta too
+    meta = json.load(open(tmp_path / "meta.json"))
+    assert meta["topics_former"] == {"terrain": "Terrain, snow & climate models"}
+    assert [t["color"] for t in meta["topics"]] == list(range(len(CFG["topics"]))), "list position is the colour slot"
+    assert meta["topics_merged"] == {"terrain": "earth"}
+
+
+def test_claims_behind_answers_are_traced_before_newer_discoveries():
+    items = {i: {"id": i, "title": i, "added": d, "read_depth": "abstract", "abstract": f"The {i} result is large.", "key_claims": ["c1"]}
+             for i, d in (("new", "2026-12-19"), ("mid", "2026-12-10"), ("old", "2026-12-01"))}
+    seen = []
+
+    class FakeNIM:
+        models = {"understand": "nvidia/x"}
+
+        def chat(self, role, task, system, user, **kw):
+            seen.append(kw["meta"]["text"])
+            return {"support": [kw["meta"]["text"]]}
+
+    qs = [_q("q1", "Why?", evidence=["mid", "old"], answer={"cited": ["old"], "text": "x"})]
+    e = SimpleNamespace(nim=FakeNIM(), c=SimpleNamespace(items=items, questions=qs, touch=lambda i: None), cfg={"claim_check": {"trace_per_run": 2}},
+                        b={}, t0=time.time(), mock=True, reserve_ok=lambda n: True, stats=defaultdict(int))
+    e.late_ok = lambda frac: Engine.late_ok(e, frac)
+    e._source_text = lambda it, summary=True: Engine._source_text(e, it, summary)
+    Engine.trace_claims(e)
+    assert [x.split()[1] for x in seen] == ["old", "mid"], "what an answer cites, then other evidence, before what is merely newest"
+    assert "claim_support" not in items["new"] and e.stats["trace_evidence_first"] == 2
+
+
+def test_other_value_weightings_are_measured_beside_production_and_never_used(tmp_path):
+    from engine.store import Corpus
+    from engine import learn
+    c = Corpus(str(tmp_path))
+    old = "2026-11-01T00:00:00+00:00"
+    traced = {"against": "abstract", "items": [{"found": True, "quote": "a"}, {"found": True, "quote": "b"}]}
+    c.items = {
+        "a": {"id": "a", "topic": "sound", "added": old, "novelty": 0.1, "key_claims": ["x", "y"], "claim_support": traced},
+        "b": {"id": "b", "topic": "sound", "added": old, "novelty": 0.9, "key_claims": ["x", "y"], "biblio": {"stars": 5000}},   # unchecked, novel, popular
+        "c": {"id": "c", "topic": "math", "added": old, "novelty": 0.9, "key_claims": ["x"], "biblio": {"stars": 5000},
+              "claim_support": {"against": "abstract", "items": [{"found": False, "quote": "made up"}]}},                       # its quote is not in the source
+    }
+    c.questions = [{"id": "q", "status": "open", "evidence": ["a", "b"], "answer": {"cited": ["a"]}}]
+    cfg = {**CFG, "learning": {**CFG["learning"], "shadow_quality": {**CFG["learning"]["shadow_quality"], "gate": {"min_verified": 0.5, "cap": 0.15}}}}
+    L = learn.Learner(cfg, c)
+    vals = L.compute_values()
+    cmp_ = L.compare
+    assert cmp_["acts_on"] == "production" and cmp_["n"] == 3
+    assert vals == L.values and cmp_["production"]["weights"] == CFG["learning"]["reward_weights"], "production values are what the engine uses"
+    assert cmp_["previous"]["weights"] == CFG["learning"]["reward_weights_previous"] and "spearman" in cmp_["previous"]
+    assert learn.Learner.verified(c.items["a"]) == 1.0 and learn.Learner.verified(c.items["b"]) == 0.0 and learn.Learner.verified(c.items["c"]) == 0.0
+    sq = cmp_["shadow_quality"]
+    assert sq["gated"] == 2 and sq["verified_share"] == round(1 / 3, 3), "novelty and uptake cannot lift unchecked or failed claims past the cap"
+    L.save()
+    assert json.load(open(tmp_path / "learn" / "values_compare.json"))["n"] == 3

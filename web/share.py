@@ -15,7 +15,7 @@ except ImportError:  # the site still builds, without picture previews
 
 W, H = 1200, 630
 BG, INK, INK2, INK3, LINE, ACCENT = "#f6f7f9", "#14171c", "#4a5361", "#69727f", "#e2e5ea", "#1b64be"
-TOPIC = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647", "#8a94a6", "#a0662c", "#b5179e"]
+TOPIC = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647", "#8a94a6", "#a0662c", "#b5179e", "#7c3855"]
 
 
 def available():
@@ -72,7 +72,7 @@ class Cards:
             a = (g + 0.15 + 0.7 * h) / nt * 2 * math.pi + tw * tf
             rr = 0.82 + 0.36 * ((h * 7.31) % 1)
             depth = (math.sin(a) + 1) / 2
-            p = (cx + rx * rr * math.cos(a), bot - tf * (bot - top) + ry * rr * math.sin(a), (2.2 + 3.4 * depth) * scale, TOPIC[g % 11], depth)
+            p = (cx + rx * rr * math.cos(a), bot - tf * (bot - top) + ry * rr * math.sin(a), (2.2 + 3.4 * depth) * scale, TOPIC[g % 12], depth)
             dots.append(p)
             if it["id"] == mark:
                 hit = p
@@ -120,7 +120,7 @@ class Cards:
 
     def item(self, it, topic_name, authors, year):
         g = self.topics.index(it["topic"]) if it["topic"] in self.topics else 0
-        col = TOPIC[g % 11]
+        col = TOPIC[g % 12]
         im = Image.new("RGB", (W, H), BG)
         d = ImageDraw.Draw(im)
         d.rectangle([0, 0, 12, H], fill=col)
