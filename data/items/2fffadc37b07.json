@@ -1,0 +1,384 @@
+{
+ "id": "2fffadc37b07",
+ "slug": "correcting-noisy-verifier-rewards-in-reinforcement-2fffad",
+ "url": "https://arxiv.org/abs/2510.00915",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2025-10-01",
+ "added": "2026-12-19T14:12:01+00:00",
+ "date": "2026-12-19",
+ "topic": "latent",
+ "found_via": {
+  "query": "verifier noise reinforcement learning",
+  "question": "q-01d9ce5d"
+ },
+ "title": "Correcting noisy verifier rewards in reinforcement learning for math reasoning",
+ "original_title": "Reinforcement Learning with Verifiable yet Noisy Rewards under Imperfect Verifiers",
+ "biblio": {
+  "authors": [
+   "Xin-Qiang Cai",
+   "Wei Wang",
+   "Feng Liu",
+   "Tongliang Liu",
+   "Gang Niu",
+   "Masashi Sugiyama"
+  ],
+  "arxiv_id": "2510.00915",
+  "primary_category": "cs.LG",
+  "categories": [
+   "cs.LG",
+   "cs.AI"
+  ],
+  "pdf": "https://arxiv.org/pdf/2510.00915v5",
+  "updated": "2026-10-05"
+ },
+ "abstract": "Reinforcement Learning with Verifiable Rewards (RLVR) replaces costly human labeling with automated verifiers. To reduce verifier hacking, many RLVR systems binarize rewards to $\\{0,1\\}$, but imperfect verifiers inevitably introduce \\emph{false negatives} (rejecting correct answers) and \\emph{false positives} (accepting incorrect ones). We formalize verifier unreliability as a stochastic reward channel with asymmetric noise rates $ρ_0$ and $ρ_1$ -- the FP rate and the FN rate, respectively. From this abstraction we derive two lightweight corrections: (i) a \\emph{backward} correction that yields an unbiased surrogate reward and thus an unbiased policy-gradient estimator in expectation, and (ii) a \\emph{forward} correction that reweights score-function terms so the expected update aligns with the clean gradient direction and requires only the FN rate. We implement both as lightweight hooks in a group relative policy optimization pipeline, both corrections improve RLVR for math reasoning under synthetic and real verifier noise, with the forward variant being more stable under heavier noise. Finally, an appeals mechanism with a lightweight LLM verifier estimates the FN rate online and further improves performance.",
+ "read_depth": "full text",
+ "triage_score": 9.0,
+ "currency": -0.51,
+ "triage_reason": "Directly studies RLVR with imperfect verifiers, false negatives/positives, and binarized rewards",
+ "taste_p": 0.45,
+ "arm": null,
+ "pull": null,
+ "cvec": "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7597IMWNlKYxqUaidiStHo8g8ya8pTUhfBUao8amDyUDHp+bmpWBmDgfYaAgoTcliJ+ioPQk+qXUGMwVM6Nolc0mUyICHmIi45u9Cmaiq6UTGGQkXCURpeijQyQBJfGcj6UeoSUTISQFIPkeOJTRHZQj3x7QpU8jH6iaoYYhbKN1pKYlshzqHUUhEiWxo20mQ6QzJrKbLSAMJRKawJc+pYOlliEOJQikFhpsFGkkRp6/oFGgpp+uIwgkgqCpo1qlOpXVHggYxSaBGlWiOCe1HR2Tc5iloiCmsqhqnc+aXCgSoKGJQyXZnLAcwh58oGCV/yOCJFejGR+MGKckziPBGHEk4B0YosgeFaNIoNclZqVAnduksSUNJCgkQZ2PmbSVD53knMiZRCAHJJQa06S8HmEkshgEmVGigiAdo2Sl5KK4obglYKIgJSykKSURnnWowZi9Jp6i8KBspD8gP5zfJpopyRaupcIk+iO9oYiXyKRkgTYo86DiJeqhT46QIJ8c3qUEGRUZkx4IHeefKaCfI4SlcKOxo1KOZ6jkpr8kg6MIgUqhA6RmlgMf7plwGgsh3x1smGweyyHgINgi6yIvnRcYXhqYIvQkzx7mppKfKxZ1JLmeHSENHNUiaKdXpnAm56IQodQlbqNOpFIdDRsKIr4jT6UnGb4gUxlDofsVk6QmoLohbCMaJGwqAhCmGv8eUKHRHRyitBm5H5efDZyLlzeVLRYBooCW3BkcIK8fGyGHoN8bE6WjnHIbOCHsJuaeOyTJmY6h4yAmIK0jnx+DoQwbApQrnwodgiWipewjR53ZilIkZRuFJD+mc6hDnhYglqQ3okojb5wuKN0ilZzPIaGdZ6VDFFGXLaYQnVWhJqTYpnWhR6fIkYmjdxyaoOMSsqLCpjem2AVSpDCjg6LgJGyhqiKjpR+lhiHipIqkLJplJ6cdPaDpnNyigCDaGW4j/SK8nmWk1Z4doqcdchsOJfUlRqbfoUWkNKadIX8j/SI4okoilBNOoZQlpp4oDJ0hhh0vnv0kPiWDI3Gk0SJnpK0oKqCnHOsWhqVqp3UjraIMDIUkGZ50JyciaJ79CYKhVwMHp7yk9yXVJiUgX58Vn+kkGJ1XkFUkjyPOH/6iXhp4JnEg/x6nG+skFxTXpX2gnQ3yGiMXjaD9ng+lKqFaoE8jwxTXnZgiIiUDqFgl1aPcn8scNJvsoC8lKqDyIUSjoiJsoiSWRyK0HsqfeaJaoakiKZtEJtuY0CWyJDirnZ1PJAKg8BYhoYMmfSIRmNWnMp55o84kqiS9BxmOSyb9oHGWaSGbJJKk9iS+IzsksCQRJgKjMycKIv4nk6BonsGZ96hKo/ujAQ3Ro5Yhd6XgnXSlyhy6oZ+jBKUVp7qdKSLYGR2araLqF8mjSxz3mCQejyEdJpCdM6XNmS+i7ZxAGJMjTihrnPsl3yHbn2okl53goBmjpSMbIbKnpyUpHvmgV6ZPnBIgwKFJoZkgzA2rlmWfyCHNqOYhJBscovahhyYWn/ijfyWNmG6ibZ0InE2f6iZSHyCHG6VKpE+PaSIwl10b1aehnaIhRyFinsuc8xhZo5MaoZYwlXUU2R95oricuxBwJXAf7KUUpF4gKhyvm5QdvBq5JO+g8iVuIpij5iiIosIUd6ZioramHJoOpZggpADspfOlOiKwnVekZBxXpcCgjJ5FGD6ltKANps2ddKIDnaehryQnHK0h0J4tHW2gp6IKG1EOfaA6pF6j5ySuIgWRQKGyGMClxRXzJs8hJaQSnrUg7qGfIiMkix2QncedwSKIIsmjJ6EcoygahKX1HNqcCR5ppOudO4zJpU8j/AC8HdMT9qMZol+jAycIqMUgRaRdH/slcRxkpfoluacPoJ8k35HQpdSp4hxPKd6lwCJpKMwijJ1fISubxJc6paOdXaTfn5mgXCSLJUUkn6JsGlceGyFCHHmjWSdkoTogGptAIzgeVyfRJLyMV536GmekSBtinRinixwfoBYdoSEuoQ8ocyD2IfkkgiB9oZMaIaJXI26jCJpzIYAZYRjcqM6ncSWFlLaaQ5q8HjkYtqTPHQQkzhgAJNshEZypIRUdJ5yxpLSg3qX3Ia+Y5iXuHLSlRKULoeYoxSTrJZKbVyHrnzYhASfbHKGlPBJwJjQddajAn4wh95gXlZOjPqUApCyc6w4GpRklHBqGGL4kMhzUJj4laaOKILKhZaHwo8mdpybIJgai16ODJ54lAKVAJjMiBqFnoSMdVCRAnYshjCduo4SiIx8on3SkrZZFpEMXzZDjHaIdfByVpCWZlqL5Jd2fT5lLnv8m3KHaHHuWNaQ+pJubSKPrF0kdAiODlzSeNJhWnGug/ZBHlkMkHpjeJE2jgxhUIMidpZwKnj4mnaQuJOga8xwQptcdaac/pWAk26SwoaulzJ3UFykdUyXvJKyc3p1pINwlWpBYGNelnh5fnDakvZ8/G8IS/R6uozAi1CawoJKexKD+IEmdhhlimGag4BDgo6odsiXEpW8kWpx1ID2kqyXbJEaem6fVocSZLyIVFi+c66VDihMgG6hLJEAfVyIFn9Mn7yM0pA2gBCgep+ubsKRJHSmj0BhlIGyilBrdpHUc7ydZIFSc7ZwsHRKZK6cKozod/xn+IC2hUCCbJmomYKgwmxaW3CjRn4kkSZw0mDGYshhNphGc9x1vpUSa8KBvIQAlxaAIkHSemBMSpRogzZtgqMwW6aRFJAieSaG6oyAkUaXbHeQclCCTppajVaANpHmg55jYo3Qj7o0Uop2cn6EFJvchAqTsJ8knM5zuloWagCFSISOhnaFCoiqlaaTAIlelbJ0MoD2UKaQ8pQYgXyAyoNGUn6dDHcojJaFYnAoeqaBeoYMnQyC1HW0kpqUZpWAhoyQWBsClNCRqpUkky6HRFjSbtyOcoMuc+aYXKBeoviOhnv0j9RRboEGRnCQbJHCl0KDDIHkk7qCqlQglzKV8KQukJSGcIlQoK5T5lZcmM6IwmMyUr6LQmjUb6B/ypIqm4qRmmn4cSydNHyqltRzPoNWiuiNLoG6gyyQCJKeN8x7DkEsU6iE2oFkm/Z5dIfWkV46MJvMbvCR0poQlEJLPoFmn/aRwnjCdliQaIFekvBz9ofcl+x7zI/AmuKKdpVWjKCf+pKsk+x3fovejTpvjm7ykcR/EJaOehJaboeajtqWjHYIdeRr3ka8f/qHJphKhCaWAn9CTWSY4H8iadJ+8pIUgqBjmHA0lvaKhIOAcUQmWJLanGR0coQEdcKTPINcSNKAqpFqBWBjKI7UlYiHIpDYeKZnelHukPahin8shPp4Wo14kthxFobyi3SKfIIUjaqcRkA8YDCebnmQl6yCSoMEX5qc8mkYMziPDpM0dvZ1eIZ+cEqUjpMkguR6WmZ+gayTRp+aefaBKIgylyiP6IakjHRSmGcyhACB5HTmkSKSHJDCa7x9mIlojeqSBIyeaUpyvH42gTZzUpgIhJ6FIm48aqKSpodye+x3XGV0e8CanlsWkFKQQoDcgSR0boLUjMKJHpO4ek5aFJCWhmx2UjiQYCxUGlCaogKX7I2IfHKMdIWoYQBDgFwagLKJtn0sjNQ8mFNaguiAUofgfch+hHSqkEKWanKEcJgzvIdaYmp4fItimEZu6phyhdaKjIFCkmyeOJQ4YVKR/pTglKiRCI8qXVKTdHvoJRCPfms0goSEWpQUfX6epJbmbB5y8FcySRCLgpWKlFQinJpab0ZNMKLShtpdxnZsYRp4UnvIeBKAIIfqlgCD3pO0UCKDgk6mh26ScE4Wi/52XJOgjh6M3p0uh5KR0I+KZGqDtJCgfK6BNJCuhrSLQnpyjMhIMmGAkA5rAH3MlgyG1InwnMB6Wp34USqWXBVigkySpHGocc53MJ2gk9aSuEpqUMBtgpbKalJwnHMSegBkNiuoa4CM7HIwfXKQbGVEjtiCrHXWYXihbH7Ic4x4QHrKiixNVp30kwKPnIQkdwRf7pWSmcKalIeoiORjJIbWaJKVRo6co2xrjorSeCRauIg0mYaHgi1YoVKSSnAQR3x2bHlEnRSUapZKmGaDzomYghBWAIYMluqb/HRQaSyUKoCOYf6XBKOIcgRc9IAUX3KEvJKYo8iaBo52gD6U+mZSb+aHPHTKQbCFWH46RYqYtHIAc3qT0JiEba6TRoA2e3yH3JWCk46L3pQqkvSKHFnEl7yILJOIaEaRooEYj7JctJOgk7CXPJsek+xklpasd5CKmiRkY+iTHJCWmyBromo4oDCOdoC0fHictExednxgfHPaaKyJfJYSgwRoHJHud3Sc8Jc4n8hQpIe4kGyEhpP6ddB4KIaCkDJ8JiWKk4KSQnSsk0RdQqLieRyI9GDQimCMDo3YUj6TIn7eTZKJepEckpSMhI7ilRp4hJHwefiDXn+Mf/pkhoquix5TmImSdPCPpIDQchyXYI1yheCFjJKUgGyZim+AQaqGnH8sYl6QbHqWlthxVIwGex534nP2dnpwEnGaj3yPjo5SlWxPiIiilp6YIoKsi5qRJpmchhhXwIlQhBSXkpDSeniD9ptgkCqYjowwlAqEOJX2jEqXMIpCf7yTAIxOhf6OOJHykKCCeGZgjKKGtou8eiKfZpPshgiGhniAbdaBNJTofcZCQGPYljCRpqLoevpmyJVqmNJs6p16mWh9wIUojlqbEmYGabht7p3ydCSLmn7ykvqKaoZ+CtpRqnweYEqiQIeado6TzoOsnuCGzpPkUkp3mIf8h95gEpaMhfSKjpFolNyLRmjao5CKEJASotiEkn3KkzSXkHpAmP6aqopAZjJPTIyGkuY+0mcobLJqTmWiOdyIkEvcdQ544Ja0eWRI2pjQhmiGQIrykCyCAl6IfVJyhJSik7B1RJ4skEiNDnSOg7qWbKesi5JUwJJklwKZ9ImUciKSyJGYmISJwFfchBqTZn4cheIiWofumOKZ/pW4cdJw9kYifBKmTIBUUtJpImC8nCyUsI3wkVyX8mPMc4iS6GWQZtZfsl3OohqHYIyghAJ2Enz2ghCVNqNej4RzHpGomkpf0ntaElyJfFLYk9KB/JOAbNCKPJlmnOKJDppwk7iAwlOQjiiQtIIOjhKUroqedlqdJoSwkQyJAI8onRhq1ptkaGSPEo3KPYaANG6gkYSMfnCUZD5z1nLylkqdZpewjpxybHaOfuCEJJ3+kjaTwHliYe6WSIvcmf5jHnMYjiaeGHe8dtR2zIOqfMAbroGYivaJVjNSpNJCVHJKp1BoGpgMaShwsn4ybXBxCHjGY4xx4G/IVdZ4mID8a3xPTpUEklKX2IVOiGCabI1kjGSF4pE6klqTVJIeSr6JsIzEg3hA4GlMNNKBNpGYcc5qtIvEZhCYnItUjr6YCmOOeohTUFegi9qNpHV2mfKTQpY+hZ6Czn3YfKiBanFwl7iHTJiCZmiGPn0Yi053+H4OciyJpJH4oaZxNn74erpoPHWQZLxjVJcAniB5SI2KSJCBLKKGhAKT7nwyecCcRofqlXpw5IZYZjCcOmPMi7agPpXihUaFdpIQksKV5oJsU5h3pqJib7ZyFnNQabh/qIfueBiC2oSAhqiQEldsjviUFGa2VYhxHp7kiIaYEJAgafyCqpJehzaQlI14kCCDfnucbP5/CmEgf66Hkpgqp4qjuHDgmNqG2mnqcXiARHP4eKCRDJHEjTaRMpSGkiJ4rJSgkE6QpIRCZ0CVoJdihqph/HkAmq5E1l+YfgaNWokkW+qDqJjak/Z1PoTSkgx8DIzOkEqVVobmdH6GUoWQfQKI6noAbxSQMHSagtKEppYChDp4uHdMcqyXrpeglGKKaIcghK6IVGFodf5/joqQkXKh/mWkkH6EKp12hfI+xJngliKVDKD0kBpwVJc2hO5kOIy0kPyIZH8udYJxxpe2kX6FJpraeTybOED6ST6E9nQqWK6TEHMifNxaAozqfFBP0n0IgOKcSJXQjexElHfcaniUNmOCinCQRFdQRwxgppegh25uQpXsdayBsoimXCiLFoxEbWaL6IJqdPyJ0HUOiiKIkobKb7SQpInENDZNcqLUiXCFwql6h76a2pwSUHyUCINEb8aUIojqiox/gHM4fR6REI/aUwqI+HmihzSMrCtscX6EBpJYZyJdaonekTR7JJZ8gZx0ZoXseoyDfn1KckB7zIkGgI5VUIXWbMp5wnqKeOJv6ET8WypyCJBIk8hoGFkKjoZkMpc+liSg+k96hySQXmXigF5jRGJAh+qYrFEIhgBzZnmigVSIZodWg2yENokCgxhSOIQKh6wLCkz+Wm6QbHoCfo6ZPITmgOiC+p/uQ2wcaoZkkjKGbo6gktKS9oGqcQibHnC2mcyRpnsglap6UoAWZ8ybEIR0d+h15FogkzSYGJ/oibARQpLSZuKH9poIlfRJbJvUZJxOrpSEnn4LnomKkNJr7npAjWZ3gmFsiH4bqIbsglyLQoSAe86SDIjiQriTCIrQkKSX+oreT0Zl8ItEjdJF2H6ae0JXPHI0krpxgJO4VSSW6oXUaIyCOnn6gTSAJoxmet6NCJkKkdJ/2GrKoLCP0oPIccZq3oHugL58xIEYhQZ1rIOMhiCFsl8EhahnvIAOavCMWHmGirh07Ja2iVx5yIG2fiaRhINiktiLsjIidP5eWpT4lCii2pFWjhKWWG64ZSSbvoiKgbqK6H3wdJB+umsGggKFLpgih66RdD4wjkiP+INqdyR4GCz8b4CJCmgUmiiXZoh2jUaYJph+djiQyDWUjeyXymfMkOxy0qKOeLaRFHSsbxCOTln2cg5/qpyGjVqRJIMUgKyZ8nRokziPfn8Ci2Kh7nQikKKNkIy2ZNKUDH8+h2aDNkUyYmRnzlLejLCROouAJ/6Uwn0QCfKS4oVwkpSDyoZ+gd6BOIx0h6aDGG4OiH53GGlkewprAH9Qktxz0ptialCN4pvEl5yIWJLscKSXBqB8csaWpHjoh+58hKJAmayCIGAOgHaM6J5SjVaYOJN4hIaJqmcgT3pBSnI6gyR+KGsWbOqGHpOagDCBLJBOkgKX4H5chohn9IaKheyPBiS2lOKNVKJQaFabkpCmoFp3cGCAiDyV1HzIlBCUdIUcILxIgGsyabiICHeoeCCU8mVAgfqR2I2ol8KNqHZogKShHkhSLk51pJV6h5x7PkRSi76ETIHskwSCqpZcZUyHUIWog2BEtJNwneKawoDYYXKSnKQkmnpyunE2kuKFLJHCbPShTo9GmsqKDKBSmiRzUp4weGKE/n8ieIKLAIQQZ+pV2HMukhBRTn/4guJrLngohUyPYpCGn/iGXo/elOJ+NGOYjOSQ8oFCkvSZBpeIiPaCdINCkBCE8nP+BUaLCozuityPTHmgfZKBDJ8wSlB4MJVognyQ6JNEV76R2IGWGxJ0XJVWgWqNNJA6XXqIwKMYfL6bnGggg2SANI9YgUyNVISUfRCOjpEUUHZuBooGiSR64JBaaKR9HJh0geZlTJJmgDp91FF0TZyS/nNCl2qGEjwmaRJ1gIGyifRtknZqV5KT7o46iZqI0IG0KWiZDlykdSiJ8m7yYgRrjl/8fACAjHPoZfB5AnqeddCLkoJch8Ba1JNacbCSIIUudFyWmH9eilZz+m4cd7KOimEeagKjqnNWhYZkdEPsWDiHoIIQfcKUGnDSZ2iVuJF8cuqL1lbGOVqCpo26aFZ5SHMKfXx93iTul+6GhpKmjm6CDG1cnIaHoEvKhJJVyGzQalaTWHIIkyCGPGyijoh1tpGQjB5cCp2KYz6W2m1ykcSQzKWAYzaAdnHOh3JjBJNYcpSB/ofaiLBPREb0gS6QZpNkkDR6dGBWi0yZGF28oFSSqpy+mn5NNoUigZiPJF7oklxsjJXAdoaVxH0EduhQRJLwlz56foUcfChvHESMlch9CncQeUqbKH+eXIx6lINgeFgOfoR8hE6T5HmQcyiOPIxWnsiS/IH6Ux6RPFoskm5O2oR0eGZzkHs0ZNpahHM+iiB40FaUcR6GDHlKbLxxqnxge5SS5lIIkXiTGor6azCPzIn2hBpvIneSicyH/pTYmCSMlHuohl6ejpbMUXiUhGeqfkCIMHiagtppzkI0gQhhFEU8TLKGfn5KlWaLUqMyduCAcJj6maBvLIP2lGyUHH7QeURz6DWOlX6HCHD6klaS6pn0XSKPBo88YLyLCnaUevCLJIRmQO5+PH1ogCqQFosEmniIKoCacg6EPJGIAKB9ipdQmv6jXJbyfURjzoI0nfRwqIfCADJy6GjKkLKG2IaKlxB+UHyUh153sGZAoiiB1oJ+lPaAnJvuYGZ/dFEMeCiNfmUuk4J3eoXibdZ+9HAgd5hh9EYOm1SjQErWhISVyHOsIzJElpdynIKIoJbKn9xxyHHwlP5w4JA4iaiH2odWcXphNpMehLh0nIhKksiVCpICftiQ2pGOknJhXpoqeGicdpDCf7o1NJnUmCx2qICGjGSXiIj4kHqe+nVMVZqYZpPEcMZeKofggQaXGmEMmCCT2o8ai4xkZlj4hQiI=",
+ "understand_model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "The paper models verifier errors in reinforcement learning with verifiable rewards (RLVR) as a stochastic channel with false positive (FP) and false negative (FN) rates. It derives two lightweight corrections: a backward correction that yields an unbiased reward estimator requiring both noise rates, and a forward correction that reweights policy gradients using only the FN rate. Implemented as hooks in a GRPO pipeline, both corrections improve math reasoning under synthetic and real verifier noise, with the forward variant more stable under heavier noise. An appeals mechanism using a lightweight LLM verifier estimates the FN rate online and further boosts performance.",
+ "why_it_matters": "RLVR is a popular paradigm for training reasoning LLMs without human annotation, but automated verifiers systematically produce false positives and false negatives that corrupt learning. This work provides theory-grounded, practical corrections that operate at the policy-learning interface rather than fixing the verifier itself, making RLVR more robust to imperfect verifiers which are inevitable in practice.",
+ "research_question": "How can policy learning in RLVR be corrected for systematic false positive and false negative errors from automated verifiers without requiring perfect verifiers?",
+ "method": "The authors formalize verifier unreliability as a class-conditional noise channel with FP rate ρ₀ and FN rate ρ₁. They derive two corrections: (1) backward correction (PGBC) giving an unbiased reward estimator (R̂ = (R̃ - ρ₀)/(1 - ρ₀ - ρ₁)), and (2) forward correction (PGFC) reweighting score-function terms using only ρ₁. Both are implemented as drop-in hooks in a GRPO pipeline (using VERL) and evaluated on math reasoning with Qwen2.5-Math-1.5B, DeepSeek-R1-Distill-Qwen-1.5B, Llama-3.2-3B-Instruct, and Qwen2.5-Math-7B across six benchmarks (AIME-2024/2025, AMC-2023, MATH500, Minerva MATH, OlympiadBench) with Pass@1 and Pass@8 (16 samples, 5 seeds). Synthetic noise (ρ₀=0.1, ρ₁=0.2) and real-world noise (rule-based checker + TinyV LLM verifier for appeals) are tested, plus robustness to…",
+ "findings": [
+  "Both PGBC and PGFC improve RLVR for math reasoning under synthetic noise (ρ₀=0.1, ρ₁=0.2) and real-world verifier noise compared to uncorrected noisy rewards.",
+  "The forward correction (PGFC) is more stable than the backward correction (PGBC) under heavier noise because it avoids the high-variance denominator (1 - ρ₀ - ρ₁) and requires only the FN rate estimate.",
+  "An appeals mechanism using a lightweight LLM verifier (TinyV 1.5B) to estimate the FN rate online from disagreements on negatively labeled samples further improves performance.",
+  "GPT-4o exhibits 35%–66.8% false positive rate when answers start with 'Let's solve this problem step by step', and over 38% of model responses labeled incorrect by a rule-based pipeline were actually correct.",
+  "The forward correction only needs the FN rate, which is often the dominant noise source in real math RL pipelines due to brittle exact-match or limited equivalence rules in rule-based checkers."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "The paper reports controlled experiments with multiple model sizes, benchmarks, synthetic and real noise conditions, and ablation on noise mis-specification, but the provided text excerpt does not include the full result tables (e.g., Table 1) with exact Pass@1/Pass@8 numbers, so the quantitative…"
+ },
+ "limitations": [
+  "The noise model assumes instance-independent, class-conditional rates (ρ₀, ρ₁) and conditional independence from policy sampling, which real verifiers violate (e.g., content-dependent errors).",
+  "The backward correction requires accurate estimates of both FP and FN rates, which are difficult to obtain in practice and can lead to high variance when total noise is high.",
+  "Experiments are limited to math reasoning with specific verifiers (rule-based checker, TinyV); generalization to other domains or verifier types is not shown."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "The paper introduces a clean theoretical abstraction of verifier noise as a stochastic channel and derives two practical, algorithm-agnostic corrections (one requiring only FN rate) implemented as lightweight hooks in GRPO, plus an online appeals mechanism for FN estimation—addressing a recognized…",
+ "key_claims": [
+  "Verifier unreliability in RLVR can be formalized as a stochastic reward channel with asymmetric noise rates ρ₀ (FP) and ρ₁ (FN).",
+  "The backward correction yields an unbiased reward estimator R̂ = (R̃ - ρ₀)/(1 - ρ₀ - ρ₁) and thus an unbiased policy-gradient estimator in expectation.",
+  "The forward correction reweights score-function terms using only the FN rate ρ₁ so the expected update aligns with the clean gradient direction, and is more stable under heavy noise.",
+  "An appeals mechanism with a lightweight LLM verifier can estimate the FN rate online and further improve performance."
+ ],
+ "concepts": [
+  "reinforcement learning with verifiable r",
+  "verifier noise channel",
+  "false positive rate",
+  "false negative rate",
+  "backward correction",
+  "forward correction",
+  "appeals mechanism"
+ ],
+ "techniques": [
+  "group relative policy optimization",
+  "policy gradient",
+  "noise transition model",
+  "online estimation"
+ ],
+ "fields": [
+  "machine learning",
+  "reinforcement learning",
+  "natural language processing"
+ ],
+ "places": [],
+ "eli5": "When teaching an AI to solve math problems by having another program check its answers, the checker sometimes makes mistakes—it might say a wrong answer is right or a right answer is wrong. This paper shows how to fix the learning process so the AI still learns correctly even when the checker is imperfect, by adjusting how the AI updates itself based on the checker's mistakes.",
+ "questions": [
+  "How well do the corrections generalize to non-math domains where verifier error patterns may differ?",
+  "Can the forward correction's requirement of only the FN rate be relaxed further when both rates are unknown and difficult to estimate?",
+  "How does the appeals mechanism's performance depend on the quality of the lightweight LLM verifier used for estimation?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-19T14:12:01+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 5,
+  "found": 5,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-19T14:12:01+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "We model this verifier as a stochastic reward channel that flips the latent clean reward to an observed noisy one. This…",
+    "found": true,
+    "section": "Problem Setup"
+   },
+   {
+    "quote": "the estimator R̂ = (R̃ - ρ₀)/(1 - ρ₀ - ρ₁) is an unbiased estimator of the true reward R*(x,y), i.e., E[R̂] = R*.",
+    "found": false
+   },
+   {
+    "quote": "The PGFC approach is introduced to mitigate these issues. Instead of correcting the reward itself, this method directly modifies the policy gradient estimator to ensure its expectation is correctly aligned… notably, it needs only the FN rate estimate.",
+    "found": false
+   },
+   {
+    "quote": "From disagreements on negatives we maintain an online estimate ρ̂₁ (EMA over a sliding window to track policy drift). Results in Table 1 show a consistent…",
+    "found": false
+   }
+  ]
+ },
+ "vec": "txhhpK8hPiNXnC6tfaMuqHijcB0YqxckYKVqo8yi4hvlFg8lAqAplcUbDxx6pwsVd6ScnXqfbqmWIx+gbiEGKAGdvaCjp7yi5BFbKmgoaRyjoA0oGJP4oVoqn6DtJr4aiahzH2KkG6CkqQKeFBUEjQKlViCbHKSg3KKcoxKowKNZIVeYtBKmHuScxSASoqcnhqcuoO8ooqPDomgkX6TcIgIcYYodIASc3p/4pwESxBDcHrUlJ6NrKkskTaIsKGUlchpJIN8mo5UUJ+mpUKlBqLShdZkpqB4cUiDAjpSWCCYRIFcQW5I9mwGhv6ZnIk4lVSnZjZEmux6Vphkf/CAgnqAei5xmqRmlIBwqHWwSj54lp10ltKGFobWOSxxvI4ekAZkWpiyoZgU0JCkjSCeWnjek2J7Yng8f9SCLnoCa5Z94JdEaK5fXJ4GShaV5IA2njKERoWYlqaYJoFkk1SRtpc2jqKByJXgXIJpQpfmkOShmqE+ZLJ1YJGkpwJxGqCknNyTYFkSlDh56JNYdSpfOIiujNZrBGKCkGahypOmYxCSsFdIhepugGLmh6RUBJvmiAqmpHTGlUI2tIYkU0Cb0okolTarAH2Mgk6hlpBWk5KSZGFEloJ9BIvWkHahFGhSkZx5sG5gXEajpqZ0hhZwpFPsk2KFRI66mDCh+I4+nsyImol+noSIcpHUi5Kaqmdeh9CKYJNUka6HQHmKiXhlOlTAgcKWIHEUgDh6xGxwhyyZtG2WXGhfAI3weWJ/fmg2UxKTip4Ce/6fcoMql5BbOIH0leiUkoxep258Ipj0pih2+pu8kyacEmHGo8iAvIO+qKiT0FTkdoZuAocgk3KWAFNumqaizEY0iUJFnpv+mYiGkKKYkwR81qcGW9Cb1IKKgURyuoaWmQhg3ogclbCLgHJ4eDZyDpJeiRpgKGYUmeJlZG6+idaVeHJumZyYbIMihyCAZqJsc46mCnkGhMSFNlYiH6SS7Ft0lCBpfKRkhMBk5HxOn4yVOn1CmURjJJB2WZRwHKGidZCcAnWGL7aWLoIglopzGHwIf5h0nm1OeHCB/mZqdWiZvIqQVd6LGoc+haajBIbKggZ7+Ik8fs6cZIuKlYqNkI2YeRp3nJf2jVqB9GCEZHBRiIT4oWJK1JP8gISKxDjAeixuPpAqgoCc2ofccnaNDJR6doR8TpH2ku6bwJ1WjhRwlHN8lzCQDG+qgtaatHEUloCcqKHqhHSirFrmkgh47pEol+yGDEDQb7pqwl5UlyKRWFTYcW5hclvYaWybCo2Ke4CROpFGinCJbpJqm1yVegEsokJ0TIyQrq5IhJpSmXCbmm7qc9hzTINufCCRNmBYfUaPmouCjUx+MnQ6gRIWintmkvKKooZefKpytI74XBKVRFz6oUSF8m/AbaB/UnBCgNKetIRsVOZydqN8h9KbUHm+gbqkzHSwlppwpIMwcdKCWp+kkBCQ0FbwZe50il4YOl58OppWhkiJNJROiaAVnp9YimCANKPIPoxQYozMlrCbpIXcjUSXCI0Wn65yjpxuU1ZzxpkykUx/epMejJCHRGlGnwpOYKBqoJCDaIGCWaKQQIyif5h65pLsjs6D2nfsisxP6HBIaMZ5VoSEoRRt0I4okKBaLo8ykO6gnJr6Y3qcYpnglx5+nIJURVpFnqIOVeCeDH0spdBrRmHUiKpvap+0nhA20H2ahi6Z4lzin4hUzli4dRCW0J2olFp4EIZYgdBXGJp2jApttmSwlEp7RJSWYP4tqKJ0VlJ8+qEKiEBuMJnqlO6ACJ3MkSCUxlhIfVZ/GFtKkNiJEqZAcWiJiJZKkBiA9KA0gA56/qMQm4Ka8JuKcdyFZJH8moh7gIIYmhiL1pGuc3p5QGb6dbqBsnp2hKJa4oDoj1Ji1GFMVfyKqpNamQhtXp+UoZppPJZsWcSjepd8hVJ9PIbCjspgVpB6fGSQoI2EnAho2oL6fgJ2tHVIYMyFfnRofApzBIialBJtNnomTaqjQmhGkJRNwCnSjn6LepUimL6V8HKemYqB3Gj2nQ6QmkaUhxh46oFGlwqDYKB0cc6doIuwlHCQjpmUhYCSzmMYn1KI/mQuqSaQDJDwjyCdqI/wgJiBgloOhFSTzI70lMyQQpVKmcKFXmhKcfqCTJEOlNaN2oyUlZKOsorqh8KcbpMmhQRzAKIag7qHjJI0Wsw1gEmimx6DKommc5hsZGA8kuR2AnOcksKbNlNamjKCfHfylAB9hoyenKSYZoWmjpp/jn6ehaZh4IjWogiLmIBuiOZ1ylnAe5p/EpH+dNyZXK3MYMqdopyqj6CFtpYaSAB8souunFaRfnj4as6VMIlWkVKUKJGUnMybyjQGgOqeEJEIj0piVovagVRkkJZUe/xwiIm0jSp30peclLqKOJD2faagnqAeg6RlrFkYl0CQUo0mcK6G1ojamyBnPoNgVyoL0EXIjbKaEo1cbbaUKpD0l/J0FDCigVaJDFC0mOSUkI14k6J2yHCakqqDwnvAjLScLpm2klSUNJGQdsKaEpKUY6yM+JU4jWqIJHOUj66NWqB6A86ZtpLIkjqXHoOIjnaF6IkghTSNxoFonaqLGGXyaER7uIWWZZJ2Gpn2XQCIFI5Scj5/HHXsmWCIyCAuUrKVCG3IlJ6AdIOOhORxSF/8YxSTeIYmaVSeZJVyepKFpof+mgKmtmQUV8yZCnlieSCPFEwkhhhwvoR0fqJ8/ITOZlJmnGUQh4KA/I5cVMySDBWUhjqjtm/8iO6irGzWlNyTXHWWcUxuOEYkfbqD2HdcbGBhRJPoi5qd0nZEc+CVUn7Wh6iKVmpOfLh4ko+0igaAAJQ+lWiFTIbOowCB8JsCcpaI4pbOg/6DXI1onKJgznqolgSCflpwVq6SGIoQn0aLyIwKiqSDFJJEipaUrISQfHiDiINKcFRt2F9ej2pwWnf2eLKiAoYkh6p6qCAOgoKbrlFsiDZgAIuWWtpozpnchFSY1JAUYWJxJoXQerJ++Hasm8Jh0pkmYg6AJJVmhpBYcJbQnU6b0ppomj6VpnSokr5R2mxkObKO/JNsie56FosYdYh6toZodyKSZG5cjDhlPJdMpLZCco3+lcKEflKGkA6RcIuKheQ34I0yT7h4xnFCg3xyPHuogwiDWoZola6IzpA4YfyVEJ8MdPyNPF9OhIIm0odsiBB9rpGUQDJ6GpAEgrhvmodUiMSHRGeybqqLKIFqlDqr8HdAUTJ6SmZIhMxMCJRMn7YmlJRseRaJcD42f16QSJAKkEhhClmmgpKIiowSgFiFapW4k9RgIp2KikCCUpIIch6VSJCSkwCcGnlmUdRUPoNejAqe8JEsgRR3tlzSkTJh4I5cdUyNPoCWjnR9poy4YXBOrIsUmYKWLpnyiPqHjF9oizSHFqKInAiBiCpQljB1DoUQhoJ0honAkbaC/JEoepKDyoego2qN+IIMV/6Rho/4hsaSzH0EdJab+Juoi5qEunrejRhiPpyWhLCSzIrEi0aJInZIm5pZwoMYf+yT/GHqdAB3qJ/EfWya9IdMfiyKYpXIadZSwJ1YeyJQwGUGifaMIpu4gK5t2pHodlSFUpRAnhx7cHpEiaSV6o5Um/J9xI6mjiCPCqHiZmaGRIKmcsqSHoaedLiRQJIefDigxHGioACFWHh2iBCBzpQ0oRxwylvOnJZ3AnrMk1CG0C2+lxyWjpU+ech6XC8edRSMoJXIdOSGXJ3KkrhpwIX4dFqNIlSOjo6RmplykC6M5GKoNM6IxolSkmiCVoNiZ5qMTnwicsieoIEmcDhtkofuh7RYtIrohUB4nJhWdQaW2n0mlDp6nH0giOiMrlSAfKybvpFslQqJVGlyncxQwHtynGSCEGpCeU6Q1GqgfcqaWoKKdbCCAHVojfiSNqOibTaTgpkOm3yirnpqh6yGwoyShG6IxIfGafCasIdCec6DyowYUFiC6pBKfOak1GYUA4h3EINOlX6F9oFojLKXHJyihtSG5poeTv6UGJrYgAaRDpmIffCAYlsGXTRWiIHeWCiRvF3eioChepWkjxKRwpCiopg8+qLwkXyXIocmiDSYhofmksZ3Hoq+ahR67ooak0pyrp42j16T+HqKjDyVQGMIn+R3lEo+ROp7qmqMg4SEcGkainybUInUlfx6QIeCgRB9yJVWhUKhXF4gkyaJYINwkDCBtHjWjlCNxHpejSppzqKKjNadGFM0caBAmnk0ZH597qTQl6YkMpdQUcaJBpOOnpiIPqZgkoKSCJSMlfyQLpdIoI6ImoiYkWp6zod6pPiAhKJillSBmKNKcEqQsJZOZzaGrou+dj6NTFluh1yTFI+UidKNwHUEYzRAJHzmhZhzhmmwgl6NYGpUguSdkI4+THaBfHbamgJzroiuoSwVmoA4jGiWundgoeB9/HsQioBoxoi+Vl5y4JPYYYSO5msQhsR5KpIujUySjpF4h76IlJFKa/aU/JIIl1iHBJjSZJKBYJfocYCZYpS6awZ43Hqmb3SMElEyjZZuPoicm0CNVIECYKyhCI6EfGyTMmP6kThzXINEYFaZFIvghIR1fooyiCZ/yAQmlM5groB4S2SGJmV4l9RZIIvYWsJtGHl2SUZSOpXigvR/oJSGl2B2VJKMk7KM8IGQlhKXaE0ckfSSMlSeDviSMo9+iIBkYn9iachxBGUeiAaROnHIexSB6oiAYaaTHJOad1J00pHImdJy0my+dR5yCp34YjCLrGQwkP5VZpTumWKRToCAd95dnDN8iEI4TJSOkmqETE+wfHSDvFwsmIRzoJdwm1x0hpdMbOajnoXyahaapp4Ck3x2UmVkdZCRqDjohU5s8DoohiqGyHdKlliTfnkqd9qUsHF4T+aGaDGwcoiQRor+gOJ19mvafrRwlleUgR59RpUwQHh0im3sdFpXeGyKi9iXZJPKf86ddmi2PxQi4HKWdM6WGJCYU9qgnJiSfXyBloO4hNiF/pj6kTiWqpdogPJiMHwCjiSeNIZijuiRQoCMi9ijkIOEmo6AtHzYcWKizHkshQpRWIOmdfyCAJv0nU6MPIAgecyhRG9ogBqSzHOYZeRxWpd6gl5oDFgKcaJ5siqAR/R0QIIWk0aRbpPkh5p0PpBUaG6fPnTGV6JsQpM0jCaNjGUIg9SAEpBOjbp9HFx6gqZMImL6aK50DpO8ZjiBKJZoU56OQJiEo95vWGReVgSYFJIyfHKB2pMeeOZwLIjimJqCEowocph5SpiKUFZ+9pV2iGqiioo+YNaMdF4okk5kupI0eLCbZIVuNRKS5ohKcvSWVlQqkWig9paeaCh2aJEOaoB/8pHqbfadHJ8mmwiCMFDklOw4pId0ggSQqHcGlL6Gnn/keYBW4HM4lWqXZJt+ibSFxJEsoCQyhF3kkbKaMIBMftiJ5mYEieKL+qNKl0qWHnqcaWiXyIeCmuxojEf+mOYzTnpmiuSXJG/yldRULntSiERXEmBEklKRDIG+fkRoqIzInbx58plkhTpSOpNej6aGpGn4PTwvbHmGjmx5eo1EmHiVAJCsl7KENqJag2iYIp1Ql9iMUoPKR4yNqmTyfeyTrHUgQXRwGB48UfKZMi1OkFqEwHgUhaKLTp84RdaJLJCUeiyNyIKwbZZ2kpY2fjiVDIiEkhqJZmwiWqxjrIRumzSGToS4ck6UHJYMhk5hAoXQcXZwtIoUldiR4p8CcK5QjGNinaahuGGIf7iWRnxof7CEVmW2aE6TmINghgqPHoQkeByhHon4lkg4IotWYq6Yqo9EcVhqgoiea3Z9uJbif45PBnuggboe8oXmhMyKmolge46F1Iv+kBCSGIF0mhhtwJiuerZ+kJOIVo5kbJWihEh+9Jb8lIKEIGuwXYpm5IqGi4qWJpd0kYKbzpUUWLqEVol0PISQGHfUOsB9mIkyoraO8IEEce55SoPUiu6DkoVckcZwwJiujjpVLoo+ZeSC/HBSh36CeH2MjyaJmlhScXRwqkQmcvqEXDbskfiQYk0aheSAfAbYj1BztJCSjD6NnIOuhDaTlIAkfDCEwAuudvJNppMOb76DtIV6f4iRUJXuQuKSInLIkhx6/HFQc3oopIQcdOiTFI/Of1yBvogAfwKRcnxWdjpkpJPeJliS7oimoPBwTFxWk2pyFJtQUjxXOHEeUqJ1ElJgf1Z5fJIigBSW/oVGY8xlwIhWlSp8AEmSniaE2JWwnzppDptSguaeCIW+gViRRH9ofiRxjI2SlAyLopR0cuZXhoF0hsqE/nxYWdptFI48mpiKFqFMjKp9joGukUB5IIYkaWaTyJE0l86FFnKGedSBipsmd655cIBGeHaCCIWwe4xoxIHAdOqUWHOcjHSYuFrsUgSagIWyfqZ6XIo6jUZQ+pDQo1qE6IlQcbyMJnUWXN56eIoEgFJ8rIyOe4aZfpzUpgx2Eon+iapivJKYkjZ2ZnSwmaqUWHTuY75dyIPUjsiVcpLelfZFkoEMjzJnpJQongKgHIP2SVBt6o9+Y56WBJsegEx+LFzgeTBcXIagoeyiDo1ukVBiynRKiPacrHtMhQCUFJK0XH6W8oa0g2CFaJrInlqMpnf2m4R/lJnkVLKUVqHijTSWJHrsjthJ8JwuZbqVEFT8dS561gN4ZjBksJp+ljZtMoomeWhnNHb2hYRx6JgsX+CVyCPEmISAFpAugTyirH9GdvyD3H/kaESYUIfOj6xgjJcwXsB4EGIwkkaLAHvIkFyixpl6ZviLWHAQgkJjcI5Ch86e9oKgZRp6Yp+Wg8CYxJJ2crSHeokigbKAVopMfXJtJnyghUSbEIEakDB7dHKka/yIlmbIcvKCanXUcIR5kJpig3Bx9heuTzhZGJpkfnhAHIqgjaSUHnhUexxxiJCgZjqDcmu+iHB2SJa8iCKB1pRObpyCAnTqXYhpoolGibRswogeo4qcbnVkd2aDCpGolqyBoIp6hriQ7pRUazBmgn1cjUKKUoVsg8ZbsIBujIKUsotyXtiMAJhukhaShHjYcJSLekHYoX56rnHgYIqTnjdEf2RFQpFkb05x1JqAgpwg6IkcmhiM3qLMbjxidJe+pxSB+qE6nrh1LItAc8qRaIT+d46Htp+aheyWToCmk7aEFoL8iAQpUo7sj7KS1JaSjc5htnqUojiQYmoCeiaM2mfkcyyRunN4dAh0pn6QkAh9pm18TLh8rJ2aleJWKnJmhBCS8oE0l76ATpSUhLCBOIH0gkRpMnp2ZEx8+ovyh6iOsorgYKZypITge5JxOpaIZT5dNog6m6SDqIyGahqBXIsGebiGOJHUeVQ3PIE0iZqEEJ+AgnZ9zFGwiAKc6mlSk56VeJ3cjF6APFN0jTqjboqglM6IWImioF6Xcpu8Jt6A9EnMRuacRJOmWkZoLI0IoNSZ4JdglDReQob0krCUgo2KhUKEAnY6lK6bVIPAj3KBQpHedKR5IqFKiGp8Zo3giYBj/njqjAxK/lB0fqSJDmGodbCKOJ+GkaqLZnGQk+Rz2Ht0lJiiTIH+naKRAoNKciKOTm60hCiBFJgwoXRG5mQSi2iAJoR+hq6MNjqyejSYOH1OlxKBhHiul0KbkogQiVhb7IZWS1SabJBelZqGEGCWgqaehHxok/ySxpuglwKPOnxmXvBeKJhah36adlWQme6K6IZanlhwwG++q+R6spYghwSfhojgSYCTpHNYig4zIC5Ugr6TXmHui0h1Ppsolp52UI0+TUiNcmLki35GpoS+hb6MaI2CVW6YbIuMjsJiiFKyhKKKtpTKi7iDkJmcanh4pJwIiB6VxoFGhNBxqoBsepqKtIYynCaIYo/SheKCXn/AgriF4IckiEyIiKOcYLBUcndAg7KNPFluc+iLrJ8Amgp3mG48aWSAzFwEgAiGDIPIlEhswlVicmaGUJWGY2qauFm0aTR7eIWSkjZ88GyAgyChBmeElsKh1pVMVpxbyoAkddaa8oFmgaZw1qsAgG6OrHEEc4ZFEFCub4hP+nAQm9SackbkmdCLTmWIhMiQcqJAi5aNDIeahTiMPpImj4aGiHoggvSGTnyYgxqErHQAjp6P1pLmp2KnpmlkkuBzZHLehySIhmNIh/yRqGbodZaSxpGikAqB8IrQSJqiQItaa+yFkJ78d/6BnpHcd5SN2oAccIaKVpNIbYKLSJ+CjExjHn8Kk1Zd8n8mjfaQ6mmGjsJDmnpAgByTeFeokBiijJE6Y5J0znQ0gMqQBHakdeCNVpWgkGaZfI7wmPphLICQcjJpKo10jgp9Nlc8dUKLUptWe75pdJsQh+6ROJ00e7x3BJOOf+iKeJzueNB+QJDih7yUGomOcl6Ivo96auB19EGokSaSGoMubW6Q8oB6dWRzcpa+hVSAxjm4UXKZoJcsmOY28JD0Ugyc8mm6kaCQjGJiZoqBUpM4bapxqp44f5Y+cocShKRyCIrENp59eHGAdlCIGHWOga6agpuWihiYBHdydKZgZpNUi7SAWp+KhV6dnnK6ZiST4IyCeCKYfF+egOCH/HxYhkKSiJJ6fJB9GJEKaHiGcGWce36RYpBCj3hpsn1ih9Rq4IUUWPKS/lQydoiJUoPuf5x0zIiek3aNgJW6lGZ5vphKjYCEdnqIgLw3qJMcl2iVKpBWk6CQDpjynCSQZG9wdRSDKJBCmqCSsmzMfgqifIe8enyBCl6WggSY0oFSbTiTDoMGivaAJIealrpBcBFIfaKQbI4qUiKgZoIEYB51Tps6fMh65oZkkeh29GL8l9KVToX6gWCYwoqigARSIoYgkCR3bE5YPYCboJKSefyOwIhMmdSRMI/YhVCR9IdWmhZ0cpMUkBB5wJE4jIhcSpzQkvCWunW2lyBBBktkmlyQ7nbomkKQCHuogKyMeo9sjZ6O0oamcRCRnmwMicCb9pe8Tq6M1IvEjGSJPEz4e/p2nHOYkkB77I3qiyiZIotAYMSEulSqkBiZopSGhx6HBJH+ikKQtIFmlXiSMoscTXKQzmHGfsZ/6lKIgbRseJHgU7SYGpTQjXKQ6JPQOkxlDI3+j8J/HJ6KjACEimqqQtKNTIrOn6iA9JQineJqRj3gj4SQGpYGSp53+HkAdByRmniqlyJO4nN8Y5h73nGWgLx+oocymcKAbIjwkuhYkIZqYmojYGyokFSBAFJcpZCQdqDqlpaVbqE6jQyXdGxEgNSHElh0fZRaGqCyR8qD+GT4jkx2ioY2WZCGOqJ+gYKUrJb0gWSFwpN0klyOPnUekmaf9oROlDZjZFMoUZqFamnuZvh1tHXiiUx7jjQmetSUJl3cYxqZQop4faKMop5WQcZxXnr0X16BoJfchuBM+IIOhhCEmJEAlC56CE+UjoiP+pfGfAiDVqMUmniVhGkoejBZ7qB8VXKetH+ahVRi4KJUmLyAZoBSjbZpmJZqlI6SKIdwZAJkvm08kQJ9lGxSg36EKI3SULxiYnEihVhjSJEOi1qGvIbIfeR8xIW6lHyTGnmOoIaDEKDYlO6iLoFqnmZrNndQlaSheJXAZkiSvIc8evBmen/YZxSaKoQMe8SemIE4kWKMfpQIc+6RHKBSZKigAIdqYwp/WJzakgRbEIPmhmpofoDYmRCTOkiQgZh1GIQ8gmZsmJFklLKHPpCAgZKmyKFMml5PPndmkGR+6JPgZ6SEeoAyopKLzJy6lXBxIpNUiaxahntaUwJNiI/+arB8ko8qelyFxnpiZUBzcjQqZYCQHnuWicxB0noKkcJ5knW0g8CKYo4WliJcipAcg7BfGm9CiHpUcmQqjNKUhHYmlMSDnIF+bfqTKJsaiaaRYJrqcciJCDqkO2aUdJjyXsxsNIj6X+6Q9JWoibaECKYQi4aSZnykdsR1KJeUjEgsmGhmfbx8SpBUZfx9NooAiaJjMIX0ZxCEGKPEZtJ8/I0YcOgwPFTyg3ibdnN+o/KQmHB+jyBs6HoCkxyDNnyChu59FpBiiMaBJG2Kh9CVLok4hnh/VoroeOCPUFK+gUyXvGAcgeyQeFayZhhv7EASejiOgIIKdGiR6Hw6jXiOHoMKhIp8loTkhhpxTGNaYwqWdETWky6T0IkQh/iSxH8Un4KeSmXMdRSfIJXMbPKCAnR2joRekoiKYUBxtF/ygQR66mL6mJaDWo66g2pp3HWsmUY87Ifme9qEZHKMgWKaHmZEmlyK+InOh0RQfoxckGxkKqAsciKWsEsCeDSRQJrSbh6GGk0agj6WVJqQiByXYngWjQJ/aHhWhEqPuCEAmxASWpGCgXSVTGMokwxpKph+js6ZTnvuZFiVZm/of05myIR0iVKTZHAYhz6F0IiImSZxLIPuc5phTHy4nfh96jjkRdqd0lmmjxRS7JK0dgaJuoG8jW5ynoBUdFJGXH8+mkhmYHVSRa6GOIaIUqxpAnSsjGBoTG7eItKIWI1OjfSRpm3CesiBUICogxZesFbqZqiWfoO0kkCiSnKihhw7unYkC8aH/k6qihySOpzcnch79IpokwaJpo8EliyR9mG2fOiTMFVueq5/YIeuX1KExpMWbMJ3TkY2lgqS0qbqh8CZeJDqmlSRuIWKjWyUAnssSUKHXn2Wk+aEUnTOiHqQrpBsf9qUuppSk3aPkILQgPBxWltuiChy5HuogvJkLpagnIxW4l+8dL6PHJKCf9yR4HZ4gM6j9J1+iY5RUoDQl3hzNEMocvpyonFmjjaMRICWjXZx+GeWgjaJpGwwpyoXRnVqlW5jfJW+aXaSYIKwHyB1AoUioJiK1pC+ht6E3og2cpKQmIByl0CYPJRyioh56ER2T3yRHqC6n/qLMITalax4MDXgoXqSlGcYgYgkspD8d6hNmoRGlihpfIwCjGSUlppOjRycAo06klZ68qKQhsyKdl1Gia54KJbAoj5nklACdoyUJJhAldqbVDCyRbagEpUiemySToekhgqWypDEmGSZrpHOkd5uHoCaKfiA=",
+ "embed_model": "nvidia/nemotron-3.5-embed-8b",
+ "novelty": 0.316,
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W4414809531",
+  "matched_by": "arxiv",
+  "checked": "2026-12-19",
+  "type": "preprint",
+  "year": 2025,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 64,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 31,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2510.00915",
+  "institutions": [
+   "RIKEN",
+   "RIKEN Center for Advanced Intelligence Project",
+   "The University of Tokyo",
+   "The University of Melbourne",
+   "The University of Sydney"
+  ],
+  "authors": [
+   {
+    "name": "Xin-Qiang Cai",
+    "openalex": "A5029197051",
+    "orcid": null,
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "RIKEN",
+      "openalex": "I4210110652",
+      "ror": "https://ror.org/01sjwvz98",
+      "country": "JP"
+     },
+     {
+      "name": "RIKEN Center for Advanced Intelligence Project",
+      "openalex": "I4210126580",
+      "ror": "https://ror.org/03ckxwf91",
+      "country": "JP"
+     }
+    ]
+   },
+   {
+    "name": "Wang, Wei",
+    "openalex": null,
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "RIKEN",
+      "openalex": "I4210110652",
+      "ror": "https://ror.org/01sjwvz98",
+      "country": "JP"
+     },
+     {
+      "name": "RIKEN Center for Advanced Intelligence Project",
+      "openalex": "I4210126580",
+      "ror": "https://ror.org/03ckxwf91",
+      "country": "JP"
+     },
+     {
+      "name": "The University of Tokyo",
+      "openalex": "I74801974",
+      "ror": "https://ror.org/057zh3y96",
+      "country": "JP"
+     }
+    ]
+   },
+   {
+    "name": "Feng Liu",
+    "openalex": "A5100639398",
+    "orcid": "https://orcid.org/0000-0002-5005-9129",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "The University of Melbourne",
+      "openalex": "I165779595",
+      "ror": "https://ror.org/01ej9dk98",
+      "country": "AU"
+     }
+    ]
+   },
+   {
+    "name": "Tongliang Liu",
+    "openalex": "A5065250332",
+    "orcid": "https://orcid.org/0000-0002-9640-6472",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "The University of Sydney",
+      "openalex": "I129604602",
+      "ror": "https://ror.org/0384j8v12",
+      "country": "AU"
+     }
+    ]
+   },
+   {
+    "name": "Niu, Gang",
+    "openalex": null,
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "RIKEN",
+      "openalex": "I4210110652",
+      "ror": "https://ror.org/01sjwvz98",
+      "country": "JP"
+     },
+     {
+      "name": "RIKEN Center for Advanced Intelligence Project",
+      "openalex": "I4210126580",
+      "ror": "https://ror.org/03ckxwf91",
+      "country": "JP"
+     }
+    ]
+   },
+   {
+    "name": "Masashi Sugiyama",
+    "openalex": "A5072744508",
+    "orcid": "https://orcid.org/0000-0001-6658-6743",
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "RIKEN",
+      "openalex": "I4210110652",
+      "ror": "https://ror.org/01sjwvz98",
+      "country": "JP"
+     },
+     {
+      "name": "RIKEN Center for Advanced Intelligence Project",
+      "openalex": "I4210126580",
+      "ror": "https://ror.org/03ckxwf91",
+      "country": "JP"
+     },
+     {
+      "name": "The University of Tokyo",
+      "openalex": "I74801974",
+      "ror": "https://ror.org/057zh3y96",
+      "country": "JP"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "JP",
+   "AU"
+  ],
+  "field": "Computer Science",
+  "topic_fields": [
+   {
+    "name": "Computer Science",
+    "id": "17"
+   }
+  ],
+  "subfield": "Artificial Intelligence",
+  "topic": "Reinforcement Learning in Robotics",
+  "citations_by_year": [
+   [
+    2025,
+    1
+   ],
+   [
+    2026,
+    63
+   ]
+  ]
+ },
+ "cited": {
+  "found": true,
+  "checked": "2026-12-19",
+  "source": "Semantic Scholar",
+  "n": 50,
+  "capped": false,
+  "influential": 9,
+  "intents": {
+   "background": 0,
+   "methodology": 0,
+   "result": 0
+  },
+  "notable": [
+   {
+    "title": "Checking the Checkers: A Synthesis of Verifier Noise and Robustness in RLVR",
+    "year": 2026,
+    "url": "https://arxiv.org/abs/2610.17824",
+    "influential": true,
+    "intents": [],
+    "context": "…needs both rates and becomes noisy as J shrinks, whereas a forward correction needs only the false-negative rate, which can be estimated online by sending about 10 % of rule rejections to a small verifier; under format-dependent false negatives, it reaches 31.2 against 20.4 without correction [18]."
+   },
+   {
+    "title": "Where the Verifier Fails: A Category-Level Audit of Reward Signals in RLVR",
+    "year": 2026,
+    "url": "https://arxiv.org/abs/2609.01354",
+    "influential": true,
+    "intents": [],
+    "context": "Cai et al. (2025) formalise verifier unreliability as a stochastic reward channel with asymmetric noise rates ρ 0 (false positive) and ρ 1 (false negative), and derive backward and forward corrections to the policy gradient; notably, the forward correction requires only the false-negative rate as…"
+   },
+   {
+    "title": "VistaHop: Benchmarking Long-Horizon Visual DeepSearch",
+    "year": 2026,
+    "url": "https://arxiv.org/abs/2606.03273",
+    "influential": true,
+    "intents": [],
+    "context": "Figure 5 compares V ISTA H OP with MM-Search (Jiang et al., 2025b), VDR-Bench (Zeng et al., 2026), BrowseComp-V 3 (Zhang et al., 2026a), VTC-Bench (Zhu et al., 2026b), and MTA-Agent (Peng et al., 2026)."
+   },
+   {
+    "title": "Delay, Plateau, or Collapse: Evaluating the Impact of Systematic Verification Error on RLVR",
+    "year": 2026,
+    "url": "https://arxiv.org/abs/2605.02909",
+    "influential": true,
+    "intents": [],
+    "context": "More recently, it has also been extended to broader settings, with rewards based on rubrics (Gunjal et al., 2025) or semantic similarity in code (Wei et al., 2025)."
+   },
+   {
+    "title": "DyJR: Preserving Diversity in Reinforcement Learning with Verifiable Rewards via Dynamic Jensen-Shannon Replay",
+    "year": 2026,
+    "url": "https://arxiv.org/abs/2603.16157",
+    "influential": true,
+    "intents": [],
+    "context": "Diversity Maintenance in LLM RL To counteract the rapid collapse of policy diversity in RLVR (Agarwal et al., 2025; Cheng et al., 2025; Tan et al., 2025), researchers have employed entropy regularization techniques (Wang et al., 2025; Chen et al., 2025a)."
+   },
+   {
+    "title": "Noisy Data is Destructive to Reinforcement Learning with Verifiable Rewards",
+    "year": 2026,
+    "url": "https://arxiv.org/abs/2603.16140",
+    "influential": true,
+    "intents": [],
+    "context": "Even the best-performing RLVR algorithmic improvements [4, 8, 17, 38, 40] trained on 50% noise only match baseline GRPO [31] and underperform the model trained on clean data. manual verification (Section 3.3), we find that at least 16% of annotations labeled as “incor-rect” in prior work are…"
+   }
+  ]
+ }
+}

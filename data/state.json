@@ -1,5 +1,5 @@
 {
- "runs": 80,
+ "runs": 81,
  "models": {
   "triage": "nvidia/nemotron-3-ultra-550b-a55b",
   "understand": "nvidia/nemotron-3-ultra-550b-a55b",
@@ -8,50 +8,54 @@
   "second": "stepfun-ai/step-5-preview"
  },
  "last_run": {
-  "at": "2026-12-19T10:16:03+00:00",
-  "mode": "light",
-  "cap": 60,
-  "added": 2,
-  "calls": 35,
+  "at": "2026-12-19T14:24:38+00:00",
+  "mode": "full",
+  "cap": 120,
+  "added": 5,
+  "calls": 47,
   "owner_replies": 0,
   "link_reviews": 0,
-  "question_searches": 3,
-  "candidates": 92,
+  "questions_reshaped": 1,
+  "question_searches": 5,
+  "questions_watched": 1,
+  "watch_people": 40,
+  "watch_candidates": 0,
+  "watch_makers": 15,
+  "watch_projects": 4,
+  "candidates": 150,
   "dup_corpus": 0,
   "dup_batch": 0,
-  "triage_unscored": 3,
-  "currency_mean": -0.71,
-  "currency_lowered": 54,
-  "gated_off": 16,
-  "gated_on": 20,
-  "build_slot": 0,
-  "passed_triage": 26,
-  "read_summary": 1,
-  "read_readme": 1,
-  "links": 1,
-  "link_pairs": 12,
-  "authority_checked": 0,
-  "authority_found": 0,
-  "people_checked": 15,
-  "people_found": 15,
-  "makers_checked": 5,
-  "makers_found": 5,
+  "triage_unscored": 0,
+  "currency_mean": -0.52,
+  "currency_lowered": 75,
+  "gated_off": 17,
+  "gated_on": 21,
+  "question_reads": 3,
+  "build_slot": 2,
+  "passed_triage": 48,
+  "read_summary": 3,
+  "read_full_text": 2,
+  "authority_checked": 1,
+  "authority_found": 1,
+  "people_checked": 24,
+  "people_found": 24,
+  "makers_checked": 0,
+  "makers_found": 0,
   "places_asked": 0,
   "places_found": 1,
-  "notices_checked": 1,
+  "notices_checked": 4,
   "notices_found": 0,
-  "citations_checked": 1,
-  "investigations_framed": 0,
-  "investigations_checked": 0,
-  "started": "2026-12-19T09:38:11+00:00",
+  "citations_checked": 5,
+  "rising_checked": 6,
+  "started": "2026-12-19T13:41:38+00:00",
   "retries": 1,
-  "budget_hit": false,
+  "budget_hit": true,
   "sources": {
-   "GitHub": 40,
-   "arXiv": 10,
-   "OpenAlex": 30,
-   "Hugging Face": 11,
-   "Wikipedia": 1
+   "GitHub": 44,
+   "Hugging Face": 6,
+   "arXiv": 55,
+   "OpenAlex": 42,
+   "Wikipedia": 3
   },
   "skipped": {},
   "models": {
@@ -62,59 +66,59 @@
    "second": "stepfun-ai/step-5-preview"
   },
   "retired": {},
-  "corpus": 351,
+  "corpus": 356,
   "trigger": "schedule",
-  "gh_run": 50471702709,
-  "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/50471702709",
+  "via": "timer",
+  "gh_run": 50494358219,
+  "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/50494358219",
   "attempt": 1,
-  "policy_events": 1077,
-  "banked": 15,
-  "bank_used": 0,
+  "policy_events": 1094,
+  "bank_used": 30,
   "spent": {
-   "read": 7
+   "read": 6
   },
   "value": {
-   "read": 0.57
+   "read": 1.23
   },
   "alloc": {
-   "read": 2,
+   "read": 6,
    "deepen": 6,
-   "relink": 0,
+   "relink": 30,
    "judge": 12
   },
   "tuning": [],
   "stages": {
    "meaning": 0.0,
    "migrate": 0.0,
-   "listen": 0.7,
+   "listen": 0.6,
    "challenge": 0.0,
    "claims": 0.0,
    "confirm_waiting": 120.1,
    "ingenuity": 0.0,
-   "plan": 12.2,
-   "gather": 285.3,
-   "triage": 663.4,
-   "read": 79.9,
-   "connect": 842.5,
-   "digest": 21.6,
+   "plan": 33.1,
+   "gather": 348.9,
+   "triage": 1067.0,
+   "read": 385.6,
+   "connect": 0.3,
+   "digest": 40.7,
    "relink": 0.0,
    "bridge": 0.0,
    "confirm": 0.0,
-   "deepen": 3.3,
-   "authority": 0.0,
-   "people": 3.3,
-   "places": 0.4,
-   "scrutiny": 5.8,
+   "deepen": 3.2,
+   "authority": 0.4,
+   "people": 0.5,
+   "places": 1.5,
+   "scrutiny": 20.5,
    "leaps": 0.0,
-   "rising": 0.0,
+   "rising": 1.3,
    "resolve": 0.0,
    "grade": 0.0,
    "thesis": 0.0,
-   "trace": 234.0,
-   "investigate": 0.0,
-   "learn": 23.5
+   "trace": 230.7,
+   "investigate": 325.5,
+   "learn": 25.2
   },
-  "secs": 2296
+  "secs": 2605
  },
  "history": [
   {
@@ -7402,6 +7406,119 @@
     "learn": 23.5
    },
    "secs": 2296
+  },
+  {
+   "at": "2026-12-19T14:24:38+00:00",
+   "mode": "full",
+   "cap": 120,
+   "added": 5,
+   "calls": 47,
+   "owner_replies": 0,
+   "link_reviews": 0,
+   "questions_reshaped": 1,
+   "question_searches": 5,
+   "questions_watched": 1,
+   "watch_people": 40,
+   "watch_candidates": 0,
+   "watch_makers": 15,
+   "watch_projects": 4,
+   "candidates": 150,
+   "dup_corpus": 0,
+   "dup_batch": 0,
+   "triage_unscored": 0,
+   "currency_mean": -0.52,
+   "currency_lowered": 75,
+   "gated_off": 17,
+   "gated_on": 21,
+   "question_reads": 3,
+   "build_slot": 2,
+   "passed_triage": 48,
+   "read_summary": 3,
+   "read_full_text": 2,
+   "authority_checked": 1,
+   "authority_found": 1,
+   "people_checked": 24,
+   "people_found": 24,
+   "makers_checked": 0,
+   "makers_found": 0,
+   "places_asked": 0,
+   "places_found": 1,
+   "notices_checked": 4,
+   "notices_found": 0,
+   "citations_checked": 5,
+   "rising_checked": 6,
+   "started": "2026-12-19T13:41:38+00:00",
+   "retries": 1,
+   "budget_hit": true,
+   "sources": {
+    "GitHub": 44,
+    "Hugging Face": 6,
+    "arXiv": 55,
+    "OpenAlex": 42,
+    "Wikipedia": 3
+   },
+   "skipped": {},
+   "models": {
+    "triage": "nvidia/nemotron-3-ultra-550b-a55b",
+    "understand": "nvidia/nemotron-3-ultra-550b-a55b",
+    "reflect": "nvidia/nemotron-3-ultra-550b-a55b",
+    "embed": "nvidia/nemotron-3.5-embed-8b",
+    "second": "stepfun-ai/step-5-preview"
+   },
+   "retired": {},
+   "corpus": 356,
+   "trigger": "schedule",
+   "via": "timer",
+   "gh_run": 50494358219,
+   "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/50494358219",
+   "attempt": 1,
+   "policy_events": 1094,
+   "bank_used": 30,
+   "spent": {
+    "read": 6
+   },
+   "value": {
+    "read": 1.23
+   },
+   "alloc": {
+    "read": 6,
+    "deepen": 6,
+    "relink": 30,
+    "judge": 12
+   },
+   "tuning": [],
+   "stages": {
+    "meaning": 0.0,
+    "migrate": 0.0,
+    "listen": 0.6,
+    "challenge": 0.0,
+    "claims": 0.0,
+    "confirm_waiting": 120.1,
+    "ingenuity": 0.0,
+    "plan": 33.1,
+    "gather": 348.9,
+    "triage": 1067.0,
+    "read": 385.6,
+    "connect": 0.3,
+    "digest": 40.7,
+    "relink": 0.0,
+    "bridge": 0.0,
+    "confirm": 0.0,
+    "deepen": 3.2,
+    "authority": 0.4,
+    "people": 0.5,
+    "places": 1.5,
+    "scrutiny": 20.5,
+    "leaps": 0.0,
+    "rising": 1.3,
+    "resolve": 0.0,
+    "grade": 0.0,
+    "thesis": 0.0,
+    "trace": 230.7,
+    "investigate": 325.5,
+    "learn": 25.2
+   },
+   "secs": 2605
   }
  ],
  "last_reflection": "2026-12-19T01:29:11+00:00",
@@ -7422,7 +7539,7 @@
   ],
   "question|wiki": [
    0.0,
-   14.068
+   14.646
   ],
   "wonder|hn": [
    0.596,
@@ -7450,7 +7567,7 @@
   ],
   "mind|hn": [
    0.0,
-   14.646
+   15.207
   ],
   "cosmos|hn": [
    0.0,
@@ -7462,7 +7579,7 @@
   ],
   "latent|wiki": [
    0.0,
-   7.209
+   7.993
   ],
   "emergence|wiki": [
    0.0,
@@ -7470,7 +7587,7 @@
   ],
   "reality|hn": [
    0.0,
-   11.572
+   12.225
   ],
   "math|hn": [
    0.0,
@@ -7478,54 +7595,54 @@
   ],
   "math|wiki": [
    0.0,
-   5.568
+   6.401
   ],
   "reality|wiki": [
    0.0,
    1.97
   ],
   "ancient|gh": [
-   4.627,
-   0.941
+   4.488,
+   1.913
   ],
   "cosmos|gh": [
-   1.856,
-   2.854
-  ],
-  "earth|gh": [
-   1.883,
-   2.827
-  ],
-  "math|gh": [
    2.8,
    2.768
   ],
+  "earth|gh": [
+   1.827,
+   3.742
+  ],
+  "math|gh": [
+   3.716,
+   2.685
+  ],
   "sound|gh": [
-   0.913,
-   3.797
+   1.886,
+   3.683
   ],
   "terrain|gh": [
-   1.827,
-   2.883
+   1.772,
+   3.797
   ],
   "emergence|gh": [
-   2.883,
-   1.827
+   2.797,
+   2.772
   ],
   "latent|gh": [
-   4.709,
-   0.0
+   4.568,
+   1.0
   ],
   "mind|gh": [
-   2.856,
-   1.854
+   3.77,
+   1.798
   ],
   "reality|gh": [
-   2.827,
-   1.883
+   2.742,
+   2.827
   ],
   "wonder|gh": [
-   4.709,
+   5.568,
    0.0
   ],
   "ancient|hf": [
@@ -7537,36 +7654,36 @@
    1.0
   ],
   "emergence|hf": [
-   1.0,
-   0.97
+   0.97,
+   1.941
   ],
   "latent|hf": [
    0.0,
    1.97
   ],
   "math|hf": [
-   1.0,
-   0.97
+   0.97,
+   1.941
   ],
   "mind|hf": [
    0.0,
    1.0
   ],
   "sound|hf": [
-   0.97,
-   1.0
+   0.941,
+   1.97
   ],
   "terrain|hf": [
    0.0,
-   1.97
+   2.911
   ],
   "wonder|hf": [
    0.0,
    1.97
   ],
   "earth|hf": [
-   1.0,
-   0.0
+   0.97,
+   1.0
   ],
   "reality|hf": [
    0.0,
@@ -8720,13 +8837,13 @@
  "planner": {
   "acts": {
    "read": {
-    "yield": 0.1153,
-    "cost": 2.857,
-    "n": 71,
+    "yield": 0.1469,
+    "cost": 2.277,
+    "n": 72,
     "last": {
-     "calls": 7,
-     "value": 0.575,
-     "units": 2
+     "calls": 6,
+     "value": 1.234,
+     "units": 5
     }
    },
    "deepen": {
@@ -8760,8 +8877,8 @@
     }
    }
   },
-  "bank": 33,
-  "overhead": 33.0
+  "bank": 3,
+  "overhead": 35.8
  },
  "selfman": {
   "tuning": {
@@ -8946,16 +9063,16 @@
   "planner": {
    "acts": {
     "read": {
-     "yield": 0.1153,
-     "cost": 2.857,
-     "n": 71,
+     "yield": 0.1469,
+     "cost": 2.277,
+     "n": 72,
      "last": {
-      "calls": 7,
-      "value": 0.575,
-      "units": 2
+      "calls": 6,
+      "value": 1.234,
+      "units": 5
      },
-     "yield_now": 0.1204,
-     "cost_now": 2.857
+     "yield_now": 0.151,
+     "cost_now": 2.277
     },
     "deepen": {
      "yield": 0.2033,
@@ -8994,11 +9111,11 @@
      "cost_now": 0.968
     }
    },
-   "bank": 33,
-   "overhead": 33.0,
+   "bank": 3,
+   "overhead": 35.8,
    "enabled": true
   },
-  "at": "2026-12-19T10:16:03+00:00"
+  "at": "2026-12-19T14:24:38+00:00"
  },
  "owner_issues_read": [],
  "question_kinds_reviewed": true,
@@ -9123,9 +9240,9 @@
   "q": 0.93,
   "value": 0.295,
   "cross_q": 0.85,
-  "cross": 0.241,
-  "pairs": 61425,
-  "at": "2026-12-19T09:57:33+00:00"
+  "cross": 0.24,
+  "pairs": 63190,
+  "at": "2026-12-19T14:14:14+00:00"
  },
  "link_log": [
   [
@@ -14335,6 +14452,51 @@
    "3a30327c3ca7",
    "a91d670789c4",
    0.24
+  ],
+  [
+   "c6c690650b05",
+   "d92f1b2b3c4c",
+   0.288
+  ],
+  [
+   "aa84c05814e2",
+   "cccb89671b63",
+   0.239
+  ],
+  [
+   "bfb7d3bf07ea",
+   "e85bbe37477a",
+   0.244
+  ],
+  [
+   "bfb7d3bf07ea",
+   "e85bbe37477a",
+   0.244
+  ],
+  [
+   "aa84c05814e2",
+   "cccb89671b63",
+   0.239
+  ],
+  [
+   "c6c690650b05",
+   "d92f1b2b3c4c",
+   0.288
+  ],
+  [
+   "518ea1075b35",
+   "ac050ece6f4d",
+   0.197
+  ],
+  [
+   "275622393941",
+   "4b607f02d7dc",
+   0.266
+  ],
+  [
+   "91191233e432",
+   "32fdcddf102a",
+   0.29
   ]
  ],
  "second_negatives": [
@@ -14649,5 +14811,121 @@
    ""
   ]
  ],
- "source_gate_reset": 2
+ "source_gate_reset": 2,
+ "read_next": [
+  {
+   "url": "https://arxiv.org/abs/2612.28578",
+   "title": "Superselection sectors and covariance in curved spacetimes",
+   "text": "We study covariant superselection sectors of algebraic quantum field theories on 4-dimensional curved spacetimes with arbitrary topology. Extending our previous work, we introduce a notion of continuity for covariant cocycles over posets and establish their equivalence with covariant localized representations, thereby obtaining strongly continuous unitary representations of spacetime symmetries on superselection sectors. Furthermore, we associate with each covariant cocycle a unitary representation of the kernel of the covering morphism of the spacetime symmetry group, which provides a general notion extending the alternative between integer and half-integer spin in Minkowski spacetime. Finally, we construct models describing the interaction of leptonic fields with external flat non-abelian gauge potentials. These models reveal a non-trivial interplay between spacetime topology, gauge holonomy and observable quantities, and show how the holonomy representation of the external potential can be reconstructed from the observable charge component of the associated covariant cocycle and the corresponding Wilson loops.",
+   "source": "arXiv",
+   "published": "2026-12-17",
+   "meta": {
+    "authors": [
+     "Fabio Ciolli",
+     "Giuseppe Ruzzi",
+     "Ezio Vasselli"
+    ],
+    "arxiv_id": "2612.28578",
+    "primary_category": "hep-th",
+    "categories": [
+     "hep-th",
+     "math-ph",
+     "math.OA"
+    ],
+    "pdf": "https://arxiv.org/pdf/2612.28578v1",
+    "updated": "2026-12-17"
+   },
+   "topic": "math",
+   "query": "arxiv:math-ph",
+   "question": null,
+   "job": "feed"
+  },
+  {
+   "url": "https://github.com/algorithmicsuperintelligence/openevolve",
+   "title": "algorithmicsuperintelligence/openevolve: Open-source implementation of AlphaEvolve",
+   "text": "DESCRIPTION\nOpen-source implementation of AlphaEvolve\n\nREADME (selected sections)\n## OpenEvolve\nThe most advanced open-source evolutionary coding agent *Turn your LLMs into autonomous code optimizers that discover breakthrough algorithms* Quick Start • Used In Research • Examples • Docs • Discussions OpenEvolve is an open-source implementation of Google DeepMind's AlphaEvolve. It uses LLMs to mutate programs and evolves them with MAP-Elites and island populations, so you can point it at any problem you can score. It has become a standard tool and baseline for LLM-driven algorithm discovery: cited in hundreds of research papers, with 7,600+ GitHub stars, 1,200+ forks, 80+ contributors and 17,000+ monthly PyPI downloads.\n\n## Used In Research\nProducing new results | Paper | How OpenEvolve is used | | New Bounds for Zarankiewicz Numbers via Reinforced LLM Evolutionary Search | New bounds in extremal combinatorics, obtained with OpenEvolve | | Let the Barbarians In: How AI Can Accelerate Systems Performance Research | Ten systems performance case studies, using OpenEvolve among other tools | | Algorithmic Algorithm Development with LLMs | Contraction order optimization for tensor networks | | Even with AI, Bijection Discovery is Still Hard | Combinatorial bijection discovery | Security research | Paper | How OpenEvolve is used | | Trojan Hippo Bench | Adaptive red-teaming benchmark for persistent memory attacks on LLM agents | | Divide and Inject | Refining indirect prompt injection fragments | | LLM-Guided Prompt Evolution for Password Guessing | Evolving prompts that maximize cracking rate | | Targeted Black-Box Attacks on Perceptual Hash Algorithms | Evolutionary attack framework based on GigaEvo and OpenEvolve | Building on OpenEvolve | Paper | Relationship | | Hill Sampling for Test-Time Scaling | Builds on OpenEvolve's problems and evaluators | | CodeEvolve: Runtime-Enriched Target Selection | Extends OpenEvolve for Java and Salesforce Apex | | GraphIR | Neural architecture search states integrated into OpenEvolve | | SwarmEvolve: Latent Agent Swarms for Evolutionary Discovery and Optimization · Code | Uses OpenEvolve's problems and evaluators for 16 AlphaEvolve problems, and benchmarks against OpenEvolve | | Towards Feedback-to-Plan Decisions for Self-Evolving LLM Agents in CUDA Kernel Generation · Code | Forks OpenEvolve as the evolution engine to attribute feedback signals to planning decisions in CUDA kernel self-evolution. | New evolutionary agents…",
+   "source": "GitHub",
+   "published": "2025-05-15",
+   "meta": {
+    "github": "algorithmicsuperintelligence/openevolve",
+    "owner": "algorithmicsuperintelligence",
+    "owner_type": "Organization",
+    "description": "Open-source implementation of AlphaEvolve",
+    "stars": 8059,
+    "forks": 1278,
+    "language": "Python",
+    "topics": [
+     "alpha-evolve",
+     "alphacode",
+     "alphaevolve",
+     "coding-agent",
+     "deepmind",
+     "deepmind-lab",
+     "discovery",
+     "distributed-evolutionary-algorithms"
+    ],
+    "license": "Apache-2.0",
+    "created": "2025-05-15",
+    "pushed": "2026-12-19",
+    "authors": [
+     "algorithmicsuperintelligence"
+    ],
+    "papers": {
+     "arxiv": [
+      "2605.01120",
+      "2512.14806",
+      "2606.01975"
+     ]
+    }
+   },
+   "_reading": "DESCRIPTION\nOpen-source implementation of AlphaEvolve\n\nREADME (selected sections)\n## OpenEvolve\nThe most advanced open-source evolutionary coding agent *Turn your LLMs into autonomous code optimizers that discover breakthrough algorithms* Quick Start • Used In Research • Examples • Docs • Discussions OpenEvolve is an open-source implementation of Google DeepMind's AlphaEvolve. It uses LLMs to mutate programs and evolves them with MAP-Elites and island populations, so you can point it at any problem you can score. It has become a standard tool and baseline for LLM-driven algorithm discovery: cited in hundreds of research papers, with 7,600+ GitHub stars, 1,200+ forks, 80+ contributors and 17,000+ monthly PyPI downloads.\n\n## Used In Research\nProducing new results | Paper | How OpenEvolve is used | | New Bounds for Zarankiewicz Numbers via Reinforced LLM Evolutionary Search | New bounds in extremal combinatorics, obtained with OpenEvolve | | Let the Barbarians In: How AI Can Accelerate Systems Performance Research | Ten systems performance case studies, using OpenEvolve among other tools | | Algorithmic Algorithm Development with LLMs | Contraction order optimization for tensor networks | | Even with AI, Bijection Discovery is Still Hard | Combinatorial bijection discovery | Security research | Paper | How OpenEvolve is used | | Trojan Hippo Bench | Adaptive red-teaming benchmark for persistent memory attacks on LLM agents | | Divide and Inject | Refining indirect prompt injection fragments | | LLM-Guided Prompt Evolution for Password Guessing | Evolving prompts that maximize cracking rate | | Targeted Black-Box Attacks on Perceptual Hash Algorithms | Evolutionary attack framework based on GigaEvo and OpenEvolve | Building on OpenEvolve | Paper | Relationship | | Hill Sampling for Test-Time Scaling | Builds on OpenEvolve's problems and evaluators | | CodeEvolve: Runtime-Enriched Target Selection | Extends OpenEvolve for Java and Salesforce Apex | | GraphIR | Neural architecture search states integrated into OpenEvolve | | SwarmEvolve: Latent Agent Swarms for Evolutionary Discovery and Optimization · Code | Uses OpenEvolve's problems and evaluators for 16 AlphaEvolve problems, and benchmarks against OpenEvolve | | Towards Feedback-to-Plan Decisions for Self-Evolving LLM Agents in CUDA Kernel Generation · Code | Forks OpenEvolve as the evolution engine to attribute feedback signals to planning decisions in CUDA kernel self-evolution. | New evolutionary agents also routinely benchmark against OpenEvolve, including HarnessTTT, FrugalEvo, SEDIMA, EvoDuet, LoongFlow and AscendOptimizer. Using OpenEvolve in your work? Open a pull request to add it here, and see Citation.\n\n## Results\n| Domain | Achievement | Example | | GPU optimization | Hardware-optimized kernel discovery, with 2-3x speedups on real hardware | MLX Metal Kernels | | Mathematics | State-of-the-art circle packing (n=26) | Circle Packing | | Algorithm design | Adaptive sorting algorithms | Rust Adaptive Sort | | Scientific computing | Automated filter design | Signal Processing | | Multi-language | Python, Rust, R, Metal shaders | All Examples | | Generation 1 | Generation 190 | Generation 460 (final) | | Random placement | Learning structure | State-of-the-art result | Compared with manual optimization: | Aspect | Manual Optimization | OpenEvolve | | Time to solution | Days to weeks | Hours | | Exploration breadth | Limited by human creativity | Unlimited LLM creativity | | Reproducibility | Hard to replicate | Fully deterministic | | Multi-objective | Complex tradeoffs | Automatic Pareto optimization | | Scaling | Doesn't scale | Parallel evolution across islands |\n\n## How It Works\n- Quality-diversity evolution: MAP-Elites keeps diverse programs across feature dimensions. - Island populations: separate populations with periodic migration prevent premature convergence. - LLM ensembles: weighted combinations of models, from any OpenAI-compatible API or the Claude Code, GitHub Copilot and Codex CLIs. - Artifact feedback: errors and evaluator output feed the next generation's prompt. - Reproducibility: every component is seeded. Mark the code to evolve with EVOLVE-BLOCK-START and EVOLVE-BLOCK-END comments. More in How It Works. Good fits are performance optimization, algorithm discovery, scientific computing, competitive programming and multi-objective problems.\n\n## Examples\n| Project | Domain | What it evolves | | Function Minimization | Optimization | Random search to simulated annealing | | Circle Packing | Mathematics | The n=26 AlphaEvolve task | | AlphaEvolve Math Problems | Mathematics | Problems from AlphaEvolve's appendices | | MLX GPU Kernels | Hardware | Apple Silicon Metal kernels | | Rust Adaptive Sort | Algorithms | Data-aware sorting | | Symbolic Regression | Science | Equation discovery on LLM-SRBench | | Prompt Optimization | LLMs | Prompts instead of code | | Online Judge | Programming | Competitive programming solutions | | Web Scraper + OptiLLM | AI integration | Test-time compute | Running Google's AlphaEvolve examples? See the interoperability walkthrough.\n\n## Documentation\n- How It Works: the evolution pipeline and its features - LLM Providers: provider setup and cost - Configuration: options, evaluator arguments, prompt templates, island and population strategies, artifacts, and the visualizer - Run-level token budget explains how to limit reported usage across checkpoints with max_total_tokens. - System Messages: the guidance that matters most for good results - Showcase: worked before-and-after examples - FAQ and Roadmap Articles: - Towards Open Evolutionary Agents - OpenEvolve: GPU Kernel Discovery - OpenEvolve: Evolutionary Coding with LLMs",
+   "gh_query": "scientific discovery",
+   "topic": "wonder",
+   "query": "AI scientific discovery benchmark procedural generation",
+   "question": null,
+   "arm": "wonder|ai scientific discovery benchmark procedural generation",
+   "pull": "e-2afe551377",
+   "job": "gh"
+  },
+  {
+   "url": "https://github.com/leanprover-community/mathlib4",
+   "title": "leanprover-community/mathlib4: The math library of Lean 4",
+   "text": "DESCRIPTION\nThe math library of Lean 4\n\nREADME (selected sections)\n## mathlib4\nMathlib is a user maintained library for the Lean theorem prover. It contains both programming infrastructure and mathematics, as well as tactics that use the former and allow to develop the latter.\n\n## Using mathlib4 as a dependency\nPlease refer to https://github.com/leanprover-community/mathlib4/wiki/Using-mathlib4-as-a-dependency\n\n## Experimenting\nGot everything installed? Why not start with the tutorial project? For more pointers, see Learning Lean.\n\n## Documentation\nBesides the installation guides above and Lean's general documentation, the documentation of mathlib consists of: - The mathlib4 docs: documentation generated automatically from the source .lean files. - A description of currently covered theories, as well as an overview for mathematicians. - Some extra Lean documentation not specific to mathlib (see \"Miscellaneous topics\") - Documentation for people who would like to contribute to mathlib Much of the discussion surrounding mathlib occurs in a Zulip chat room, and you are welcome to join, or read along without signing up. Questions from users at all levels of expertise are welcome! We also provide an archive of the public discussions, which is useful for quick reference.\n\n## Guidelines\nMathlib has the following guidelines and conventions that must be followed - The style guide - A guide on the naming convention - The documentation style\n\n## Downloading cached build files\nYou can run lake exe cache get to download cached build files that are computed by mathlib4's automated workflow. If something goes mysteriously wrong, you can try one of lake clean or rm -rf .lake before trying lake exe cache get again. In some circumstances you might try lake exe cache get! which re-downloads cached build files even if they are available locally. Call lake exe cache to see its help menu.\n\n## Maintainers:\nFor a list containing more detailed information, see https://leanprover-community.github.io/teams/maintainers.html * Anne Baanen (@Vierkantor): algebra, number theory, tactics * Matthew Robert Ballard (@mattrobball): algebra, algebraic geometry, category theory * Riccardo Brasca (@riccardobrasca): algebra, number theory, algebraic geometry, category theory * Kevin Buzzard (@kbuzzard): algebra, number theory, algebraic geometry, category theory * Mario Carneiro (@digama0): lean formalization, tactics, type theory, proof engineering * Bryan Gin-ge Chen (@bryangingechen):…",
+   "source": "GitHub",
+   "published": "2021-05-09",
+   "meta": {
+    "github": "leanprover-community/mathlib4",
+    "owner": "leanprover-community",
+    "owner_type": "Organization",
+    "description": "The math library of Lean 4",
+    "stars": 4880,
+    "forks": 2088,
+    "language": "Lean",
+    "topics": [
+     "lean4"
+    ],
+    "license": "Apache-2.0",
+    "created": "2021-05-09",
+    "pushed": "2026-12-19",
+    "homepage": "https://leanprover-community.github.io/mathlib4_docs",
+    "authors": [
+     "leanprover-community"
+    ]
+   },
+   "_reading": "DESCRIPTION\nThe math library of Lean 4\n\nREADME (selected sections)\n## mathlib4\nMathlib is a user maintained library for the Lean theorem prover. It contains both programming infrastructure and mathematics, as well as tactics that use the former and allow to develop the latter.\n\n## Using mathlib4 as a dependency\nPlease refer to https://github.com/leanprover-community/mathlib4/wiki/Using-mathlib4-as-a-dependency\n\n## Experimenting\nGot everything installed? Why not start with the tutorial project? For more pointers, see Learning Lean.\n\n## Documentation\nBesides the installation guides above and Lean's general documentation, the documentation of mathlib consists of: - The mathlib4 docs: documentation generated automatically from the source .lean files. - A description of currently covered theories, as well as an overview for mathematicians. - Some extra Lean documentation not specific to mathlib (see \"Miscellaneous topics\") - Documentation for people who would like to contribute to mathlib Much of the discussion surrounding mathlib occurs in a Zulip chat room, and you are welcome to join, or read along without signing up. Questions from users at all levels of expertise are welcome! We also provide an archive of the public discussions, which is useful for quick reference.\n\n## Guidelines\nMathlib has the following guidelines and conventions that must be followed - The style guide - A guide on the naming convention - The documentation style\n\n## Downloading cached build files\nYou can run lake exe cache get to download cached build files that are computed by mathlib4's automated workflow. If something goes mysteriously wrong, you can try one of lake clean or rm -rf .lake before trying lake exe cache get again. In some circumstances you might try lake exe cache get! which re-downloads cached build files even if they are available locally. Call lake exe cache to see its help menu.\n\n## Maintainers:\nFor a list containing more detailed information, see https://leanprover-community.github.io/teams/maintainers.html * Anne Baanen (@Vierkantor): algebra, number theory, tactics * Matthew Robert Ballard (@mattrobball): algebra, algebraic geometry, category theory * Riccardo Brasca (@riccardobrasca): algebra, number theory, algebraic geometry, category theory * Kevin Buzzard (@kbuzzard): algebra, number theory, algebraic geometry, category theory * Mario Carneiro (@digama0): lean formalization, tactics, type theory, proof engineering * Bryan Gin-ge Chen (@bryangingechen): documentation, infrastructure * Johan Commelin (@jcommelin): algebra, number theory, category theory, algebraic geometry * Anatole Dedecker (@ADedecker): topology, functional analysis, calculus * Rémy Degenne (@RemyDegenne): probability, measure theory, analysis * Floris van Doorn (@fpvandoorn): measure theory, model theory, tactics * Frédéric Dupuis (@dupuisf): linear algebra, functional analysis * Sébastien Gouëzel (@sgouezel): topology, calculus, geometry, analysis, measure theory * Markus Himmel (@TwoFX): category theory * Yury G. Kudryashov (@urkud): analysis, topology, measure theory * Robert Y. Lewis (@robertylewis): tactics, documentation * Jireh Loreaux (@j-loreaux): analysis, topology, operator algebras * Heather Macbeth (@hrmacbeth): geometry, analysis * Patrick Massot (@patrickmassot): documentation, topology, geometry * Bhavik Mehta (@b-mehta): category theory, combinatorics * Kyle Miller (@kmill): combinatorics, tactics, metaprogramming * Kim Morrison (@kim-em): category theory, tactics * Oliver Nash (@ocfnash): algebra, geometry, topology * Filippo A. E. Nuccio (@faenuccio): algebra, functional analysis, homology, number theory * Joël Riou (@joelriou): category theory, homology, algebraic geometry * Michael Rothgang (@grunweg): differential geometry, analysis, topology, linters * Damiano Testa (@adomani): algebra, algebraic geometry, number theory, tactics, linters * Adam Topaz (@adamtopaz): algebra, category theory, algebraic geometry * Eric Wieser (@eric-wieser): algebra, infrastructure\n\n## Past maintainers:\n* Jeremy Avigad (@avigad): analysis * Reid Barton (@rwbarton): category theory, topology * Gabriel Ebner (@gebner): tactics, infrastructure, core, formal languages * Johannes Hölzl (@johoelzl): measure theory, topology * Simon Hudon (@cipher1024): tactics * Chris Hughes (@ChrisHughes24): algebra",
+   "topic": "math",
+   "query": "automated theorem proving open problems",
+   "question": null,
+   "arm": "math|automated theorem proving open problems",
+   "pull": "e-0ba73a45ac",
+   "job": "gh"
+  }
+ ],
+ "role_health": {
+  "second": {
+   "silent": 1,
+   "since": "2026-12-19T14:24:38+00:00",
+   "tried": "stepfun-ai/step-5-preview"
+  }
+ }
 }
