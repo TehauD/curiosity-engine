@@ -428,6 +428,12 @@
   window.CE = { get prefs() { return prefs; }, set, pager, schedule, clock, span, nextRunText, tokens, REL, relColor, esc, fmtDate, formatDates, saved, readMap, syncStars, toast, copy, download, openPalette, $, $$ };
 })();
 
-// Close the header "More" menu when clicking elsewhere or pressing Escape.
+// The header's menus: one open at a time; a click elsewhere or Escape closes it, and Escape returns focus to its name.
 document.addEventListener("click", (e) => { for (const d of document.querySelectorAll(".navmore[open]")) if (!d.contains(e.target)) d.open = false; });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") for (const d of document.querySelectorAll(".navmore[open]")) d.open = false; });
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  for (const d of document.querySelectorAll(".navmore[open]")) { const inside = d.contains(document.activeElement); d.open = false; if (inside) d.querySelector("summary").focus(); }
+});
+document.addEventListener("toggle", (e) => {
+  if (e.target.matches?.(".navmore") && e.target.open) for (const d of document.querySelectorAll(".navmore[open]")) if (d !== e.target) d.open = false;
+}, true);

@@ -47,8 +47,18 @@ STRENGTH_HELP = {
     "preliminary": "Early results, small samples, or judged from an abstract alone.",
     "anecdotal": "Opinion, demonstration or single observation without systematic evidence.",
 }
-# Most used first: the map (what is arriving), the people behind it and the horizon (where it is heading).
-NAV_MORE = {"/world/", "/conversation/", "/ingenuity/", "/uncharted/", "/topics/", "/analysis/", "/reflections/", "/trail/", "/observatory/", "/simulate/", "/investigations/", "/review/", "/methods/"}   # under "More" on wide screens
+# The header: the map on its own, then every page in five groups, each a menu on wide screens and a section of the menu on
+# narrow ones. Every page in NAV is in a group; a page's own group is marked while it is open.
+NAV_GROUPS = [
+    ("Discover", "What is arriving and where it leads", [("/", "Map"), ("/for-you/", "For you"), ("/explore/", "Explore"), ("/today/", "Today"),
+                                                       ("/horizon/", "Horizon"), ("/world/", "World"), ("/uncharted/", "Uncharted")]),
+    ("Library", "Everything read, and what it supports", [("/library/", "Library"), ("/evidence/", "Evidence"), ("/questions/", "Questions"),
+                                                          ("/investigations/", "Investigations"), ("/topics/", "Topics"), ("/trail/", "Your trail")]),
+    ("People", "The researchers and makers behind it", [("/people/", "People"), ("/people/network/", "How they connect"), ("/people/following/", "Following")]),
+    ("Insight", "What Wren makes of it", [("/thesis/", "Thesis"), ("/analysis/", "Analysis"), ("/reflections/", "Reflections"), ("/conversation/", "Conversation"),
+                                          ("/ingenuity/", "Ingenuity"), ("/observatory/", "Observatory"), ("/simulate/", "Simulate")]),
+    ("About", "How it works, and its data", [("/methods/", "Methods"), ("/review/", "Review links"), ("/runs/", "Runs"), ("/data/", "Data"), ("/api/", "API")]),
+]
 NAV = [("/", "Map"), ("/for-you/", "For you"), ("/explore/", "Explore"), ("/people/", "People"), ("/horizon/", "Horizon"), ("/today/", "Today"), ("/thesis/", "Thesis"), ("/library/", "Library"), ("/evidence/", "Evidence"), ("/questions/", "Questions"),
        ("/world/", "World"), ("/conversation/", "Conversation"), ("/ingenuity/", "Ingenuity"), ("/uncharted/", "Uncharted"), ("/topics/", "Topics"), ("/analysis/", "Analysis"),
        ("/reflections/", "Reflections"), ("/trail/", "Your trail"), ("/observatory/", "Observatory"), ("/simulate/", "Simulate"), ("/investigations/", "Investigations"), ("/review/", "Review links"), ("/methods/", "Methods")]
@@ -628,10 +638,12 @@ class Site:
 
     def page(self, rel, title, body, desc="", active="", body_class="", head="", scripts="", width="wide", image=None, image_alt=""):
         link = lambda h, n: f'<a href="{h}"{" class=on" if h == active else ""}{" aria-current=page" if h == active else ""}>{n}</a>'
-        links = ("".join(link(h, n) for h, n in NAV if h not in NAV_MORE)
-                 + f'<details class="navmore"><summary{" class=on" if active in NAV_MORE else ""}>More</summary><div class="navpop">'
-                 + "".join(link(h, n) for h, n in NAV if h in NAV_MORE) + "</div></details>"
-                 + '<span class="navflat">' + "".join(link(h, n) for h, n in NAV if h in NAV_MORE) + "</span>")
+        mine = lambda g: any(h == active for h, _ in g[2])
+        links = (f'<a class="navmap{" on" if active == "/" else ""}" href="/"{" aria-current=page" if active == "/" else ""}>Map</a>'
+                 + "".join(f'<details class="navmore"><summary{" class=on" if mine(g) else ""}>{g[0]}</summary><div class="navpop"><span class="navhint">{g[1]}</span>'
+                           + "".join(link(h, n) for h, n in g[2]) + "</div></details>" for g in NAV_GROUPS)
+                 + '<span class="navflat">' + "".join(f'<span class="navsec"><span class="navh">{g[0]}</span>' + "".join(link(h, n) for h, n in g[2]) + "</span>"
+                                                     for g in NAV_GROUPS) + "</span>")
         full = E(f"{title} · {self.site['title']}" if title else f"{self.site['title']} · a living map of discovery")
         d = E(clip(desc or self.site.get("tagline", ""), 200))
         base = self.site.get("url", "").rstrip("/")

@@ -122,8 +122,11 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
 .navmore > summary::after { content: " ▾"; font-size: .7em; }
 .navmore > summary:hover, .navmore[open] > summary { background: var(--surface-2); color: var(--ink); }
 .navmore > summary.on { color: var(--accent); background: var(--accent-soft); }
-.navpop { position: absolute; top: calc(100% + .3rem); left: 0; z-index: 60; display: flex; flex-direction: column; min-width: 11rem; padding: .35rem;
+.navpop { position: absolute; top: calc(100% + .3rem); left: 0; z-index: 60; display: flex; flex-direction: column; min-width: 13rem; padding: .35rem;
   background: var(--surface); border: 1px solid var(--line-2); border-radius: 10px; box-shadow: var(--shadow); }
+.navhint { padding: .3rem .6rem .35rem; font-size: max(var(--fs-min), .74rem); color: var(--ink-3); white-space: nowrap; }
+.navsec { display: contents; }
+.navh { display: none; }
 .tools { margin-left: auto; display: flex; align-items: center; gap: .3rem; }
 .iconbtn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; height: 2.1rem; min-width: 2.1rem; padding: 0 .55rem; border-radius: 9px;
   border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font: 500 .82rem var(--sans); cursor: pointer; position: relative; }
@@ -138,8 +141,12 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
   .menu-toggle { display: inline-flex; }
   .nav { display: none; order: 9; width: 100%; padding: .3rem 0 .4rem; }
   .top.open .nav { display: flex; }
-  .navmore { display: none; }
+  .navmore, .navmap { display: none; }
   .top.open .navflat { display: contents; }
+  /* The menu on a narrow screen: each group a section under its name. */
+  .navsec { display: flex; flex-wrap: wrap; gap: .1rem; width: 100%; padding: .2rem 0 .35rem; border-top: 1px solid var(--line); }
+  .navsec:first-child { border-top: 0; }
+  .navh { display: block; width: 100%; padding: .35rem .6rem .1rem; font: 600 max(var(--fs-min), .7rem) var(--sans); text-transform: uppercase; letter-spacing: .07em; color: var(--ink-3); }
   .search-btn .lbl, .search-btn kbd { display: none; }
 }
 /* Between the menu and wide screens the full row of links stays on one line: tighter links, and search as an icon. */
