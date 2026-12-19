@@ -71,6 +71,7 @@ for (const dir of ["d", "people", "topics"]) {
     if (t.days < 1 || t.upto !== t.n) fail(`map: timeline days ${t.days}, upto ${t.upto}/${t.n}`);
     if (!t.rib) fail("map: the timeline ribbon was not drawn");
     // Emerging hubs: drawn on the spiral, fewer early in the timeline, and one can be focused from the panel.
+    await p.waitForFunction(() => !window.CEhubs || !CEhubs.n || CEhubs.labels().some(l => l.show), null, { timeout: 15000 }).catch(() => {});
     const hb = await p.evaluate(() => { if (!window.CEhubs || !CEhubs.n) return null; const full = CEhubs.drawn(), overlaps = CEhubs.overlaps(), shown = CEhubs.labels().filter(l => l.show).length; CEtime.set(2); const early = CEhubs.drawn();
       CEtime.set(CEmap.items().length); CEhubs.focus(0); return { full, early, sel: CEhubs.sel(), overlaps, shown }; });
     if (hb && !(hb.full > 0 && hb.early < hb.full && hb.sel === 0 && hb.overlaps === 0 && hb.shown > 0)) fail(`map: hubs ${JSON.stringify(hb)}`);
@@ -438,7 +439,9 @@ for (const dir of ["d", "people", "topics"]) {
       const tp = await tctx.newPage();
       await tp.goto(base + "/"); await tp.waitForFunction(() => window.CEmap && CEmap.dots, null, { timeout: 20000 }); await tp.waitForTimeout(2500);
       const cdp = await tctx.newCDPSession(tp);
-      const touch = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+      // Each touch carries its own time, as a real finger's does, so a slow test machine does not stretch a tap.
+      let clock = Date.now() / 1000;
+      const touch = (type, x, y, dt = 0.03) => cdp.send("Input.dispatchTouchEvent", { type, timestamp: (clock += dt), touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
       const aim = () => tp.evaluate(() => {
         const hud = [...document.querySelectorAll("header.top, #ticker, #today, #inspector, .dock, #mapLegend")].filter(e => !e.hidden).map(e => e.getBoundingClientRect());
         const ok = (x, y) => x > 24 && y > 24 && x < innerWidth - 24 && y < innerHeight - 24 && !hud.some(r => x > r.left - 8 && x < r.right + 8 && y > r.top - 8 && y < r.bottom + 8);
@@ -451,20 +454,21 @@ for (const dir of ["d", "people", "topics"]) {
         await closeCard(); await tp.waitForTimeout(1500);
         const a = await aim(); if (!a) break;
         const [id, [x, y]] = a.d; tried++;
-        await touch("touchStart", x + 3, y - 2); await tp.waitForTimeout(30); await touch("touchMove", x + 5, y - 1); await tp.waitForTimeout(30); await touch("touchEnd");
+        clock = Date.now() / 1000; await touch("touchStart", x + 3, y - 2); await tp.waitForTimeout(30); await touch("touchMove", x + 5, y - 1); await tp.waitForTimeout(30); await touch("touchEnd");
         await tp.waitForTimeout(400);
-        const got = await tp.evaluate(() => CEmap.sel());
+        const got = await tp.evaluate(() => CEmap.sel()), last = await tp.evaluate(() => CEmap.lastTap || {});
         const near = a.all.filter(d => Math.hypot(d[1][0] - x, d[1][1] - y) <= 12).map(d => d[0]);
-        if (got === id || near.includes(got)) good++;
-        else fail(`touch: a tap aimed at ${id} picked ${got}`);
+        // The camera may still be easing between aiming and tapping: a dot within 12 px of the finger when it lifted counts.
+        if (got === id || near.includes(got) || (got && last.picked === got && last.d <= 12)) good++;
+        else fail(`touch: a tap aimed at ${id} picked ${got} (${JSON.stringify(await tp.evaluate(() => CEmap.lastTap || null))})`);
       }
       if (!tried) fail("touch: no dot on screen to tap");
       await closeCard(); await tp.waitForTimeout(1500);
       const a = await aim();
       if (a) {
         const [, [x, y]] = a.d;
-        await touch("touchStart", x, y);
-        for (let k = 1; k <= 6; k++) { await touch("touchMove", x + 10 * k, y + 3 * k); await tp.waitForTimeout(16); }
+        clock = Date.now() / 1000; await touch("touchStart", x, y);
+        for (let k = 1; k <= 6; k++) { await touch("touchMove", x + 10 * k, y + 3 * k, 0.016); await tp.waitForTimeout(16); }
         await touch("touchEnd"); await tp.waitForTimeout(400);
         const got = await tp.evaluate(() => CEmap.sel());
         if (got) fail(`touch: a one-finger drag picked ${got}`);

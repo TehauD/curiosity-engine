@@ -1224,7 +1224,7 @@
     // swapped while the visitor points, drags or zooms, and with reduced motion the set holds still. "All that fit"
     // places every label that has room, as before.
     const ROT = { on: new Map(), seen: new Map(), next: 0, t0: performance.now(), fill: true, sel: undefined, form: undefined, force: false };
-    const ROT_HOLD = 14000;
+    const ROT_HOLD = 14000, MISS_MS = 1500;   // how long a label is shown; how long one that lost its room keeps its turn
     let stillUntil = 0;
     for (const ev of ["pointermove", "pointerdown", "wheel", "touchstart"]) el.addEventListener(ev, () => (stillUntil = performance.now() + 2500), { passive: true });
     const rotating = () => P().labels !== "all" && P().labels !== "none";
@@ -1270,6 +1270,7 @@
         for (const dy of steps) { const b = box(L, dy); if (!b) break; if (free(b)) { pick = dy; b0 = b; break; } }
         L.box = b0; if (pick !== null) { L.dy = pick; placed.push(b0); }
         L.show = pick !== null;
+        if (rotating()) L.can = L.show || steps.some(dy => { const b = box(L, dy); return b && onCanvas(b) && !placed.some((p, j) => j < TBOX.length + HUDBOX.length && hit(p, b)); });
       }
       for (const L of HUBLAB) {
         L.cur += snap ? L.dy - L.cur : (L.dy - L.cur) * 0.35;
@@ -1360,17 +1361,17 @@
         // What could be named now: on screen, readable, and not pinned (the dates up the side and a chosen node are).
         const pool = new Map();
         for (const e of cand) if (e.key && e.pr < 1e6 && onScreen(e.s) && box(e.s, 1)) pool.set(e.key, e);
-        if (hubG.visible) for (const L of HUBLAB) if (L.can !== false || ROT.on.has("hub:" + L.i)) pool.set("hub:" + L.i, { key: "hub:" + L.i, kind: "hub", L, pr: L.pr });
+        if (hubG.visible) for (const L of HUBLAB) if (L.can === true || ROT.on.has("hub:" + L.i)) pool.set("hub:" + L.i, { key: "hub:" + L.i, kind: "hub", L, pr: L.pr });
         const drop = k => { ROT.on.delete(k); ROT.seen.set(k, now); };
         for (const k of [...ROT.on.keys()]) if (!pool.has(k)) drop(k);
-        const vis = new Set(), miss = (k, ok) => { const o = ROT.on.get(k); if (o) o.miss = ok ? 0 : o.miss + 1; };
+        const vis = new Set(), miss = (k, ok) => { const o = ROT.on.get(k); if (o) o.miss = ok ? 0 : o.miss || now; };
         const ons = kind => [...ROT.on.entries()].filter(([k]) => pool.get(k).kind === kind).sort((a, b) => a[1].at - b[1].at);
         for (const [k] of ons("dom")) { const e = pool.get(k), f = fit(e); if (f) { put(e, f); vis.add(e.s); } miss(k, !!f); }
         hubBoxes();
         for (const [k] of ons("hub")) miss(k, pool.get(k).L.show);
         for (const e of cand) if (e.kind === "guide" || e.pr >= 1e6) { if (!onScreen(e.s)) continue; const f = fit(e); if (f) { put(e, f); vis.add(e.s); } else st.culled++; }
         for (const kind of ["neb", "node"]) for (const [k] of ons(kind)) { const e = pool.get(k), f = fit(e); if (f) { put(e, f); vis.add(e.s); } miss(k, !!f); }
-        for (const [k, o] of [...ROT.on.entries()]) if (o.miss > 12) drop(k);
+        for (const [k, o] of [...ROT.on.entries()]) if (o.miss && now - o.miss > MISS_MS) { drop(k); ROT.fill = true; }   // its place goes to one that fits
         // Swap: the label shown longest gives way once it has been read, unless the visitor is busy with the map.
         if (ROT.force || (!reduce && !quiet && now >= ROT.next && ROT.on.size >= B)) {
           const old = [...ROT.on.entries()].sort((a, b) => a[1].at - b[1].at)[0];
@@ -1964,9 +1965,9 @@
     function touchPick(cx, cy) {
       const r = el.getBoundingClientRect(), px = cx - r.left, py = cy - r.top;
       const dot = nearestDot(px, py), shape = pickAt(cx, cy, true);
-      if (dot && dot.d <= DEAD_ON) return { node: dot.n };
+      if (dot && dot.d <= DEAD_ON) return { node: dot.n, d: dot.d };
       if (shape && shape.rk === 0) return { p: shape.p };          // squarely on a label's text
-      if (dot && dot.d <= REACH) return { node: dot.n };
+      if (dot && dot.d <= REACH) return { node: dot.n, d: dot.d };
       return shape ? { p: shape.p } : null;
     }
     // The browser follows a tap with a click at the same spot; by then the card may have opened under the finger, so that
@@ -1979,6 +1980,7 @@
     function touchTap(cx, cy) {
       ghost = { x: cx, y: cy, t: performance.now() };
       const t = touchPick(cx, cy);
+      if (window.CEmap && CEmap.lastTap) Object.assign(CEmap.lastTap, t ? (t.node ? { picked: t.node.id, d: Math.round(t.d) } : { picked: t.p.k }) : { picked: null });
       if (t && t.node) focus(t.node);
       else if (!(t && act(t.p))) clearFocus();
     }
@@ -1987,15 +1989,19 @@
       if (!touchMode) return;
       tip.hidden = true;
       if (TAP.id !== null && performance.now() - TAP.t < 3000) { TAP.multi = true; return; }   // a second finger: a pinch
-      Object.assign(TAP, { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moved: 0, multi: false });
+      Object.assign(TAP, { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), ts: e.timeStamp, moved: 0, multi: false });
     }, { passive: true, capture: true });
     el.addEventListener("pointermove", e => {
       if (e.pointerId === TAP.id) TAP.moved = Math.max(TAP.moved, Math.hypot(e.clientX - TAP.x, e.clientY - TAP.y));
     }, { passive: true, capture: true });
+    // How long the finger was down is read from the touches' own times, not from when this page got round to them, so
+    // a busy frame on a slow phone does not turn a quick tap into a long press.
     const touchEnd = e => {
       if (e.pointerType !== "touch" || e.pointerId !== TAP.id) return;
-      const tap = e.type === "pointerup" && !TAP.multi && TAP.moved < TAP_SLOP && performance.now() - TAP.t < TAP_MS;
+      const ms = e.timeStamp && TAP.ts ? e.timeStamp - TAP.ts : performance.now() - TAP.t;
+      const tap = e.type === "pointerup" && !TAP.multi && TAP.moved < TAP_SLOP && ms < TAP_MS;
       TAP.id = null;
+      window.CEmap && (CEmap.lastTap = { tap, ms: Math.round(ms), moved: Math.round(TAP.moved), multi: TAP.multi });
       if (tap) touchTap(e.clientX, e.clientY);
     };
     el.addEventListener("pointerup", touchEnd, { passive: true, capture: true });
