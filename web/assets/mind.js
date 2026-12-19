@@ -392,7 +392,7 @@
       if (state.sel) return state.hl.has(n.id) && mode !== "none";
       if (mode === "none") return false;
       if (mode === "all") return true;
-      return n.k !== "i" || hubs.has(n.id);
+      return n.k !== "i" || hubs.has(n.id) || fresh(n);
     };
 
     const pillarColor = n => (n.st === "contested" ? T.rel.tension : n.st === "weak" ? T.ink3 : T.accent);
@@ -887,7 +887,8 @@
     // A read-only view for the automated page tests: where each form puts things, and the timeline's ranks.
     window.CEmap = { form: () => state.form, setForm: f => setForm(f), items: () => items.map(n => ({ id: n.id, rank: n.rank, x: n.x, y: n.y, z: n.z })),
                      targets: f => { const keep = LP, P = LAYOUT[f](); LP = keep; return items.map(n => P.get(n.id)); },
-                     labels: () => { declutterLabels(); return LABSTAT; } };
+                     labels: () => { declutterLabels(); return { ...LABSTAT, keys: [...ROT.on.keys()] }; },
+                     rotate: () => { ROT.force = true; stillUntil = 0; declutterLabels(); return [...ROT.on.keys()]; } };
 
     // On Earth, questions and bridge concepts start hidden: each has lines to discoveries all over the globe, which bury
     // the geography. They come back on leaving, and the key turns them on meanwhile.
@@ -1213,6 +1214,28 @@
     // Hub labels that the camera has turned into each other slide apart on screen, or fade until there is room.
     const HUBLAB = [], _v = new THREE.Vector3();
     let TBOX = [];
+    // Labels a few at a time (the default, "hubs"): the most important and most relevant first (an emerging hub, a
+    // domain, the thesis, new arrivals, what a selection lights up), each held long enough to read, then giving its
+    // place to the one that has waited longest for its weight, so names never crowd out what can be chosen. Nothing is
+    // swapped while the visitor points, drags or zooms, and with reduced motion the set holds still. "All that fit"
+    // places every label that has room, as before.
+    const ROT = { on: new Map(), seen: new Map(), next: 0, t0: performance.now(), fill: true, sel: undefined, form: undefined, force: false };
+    const ROT_HOLD = 14000;
+    let stillUntil = 0;
+    for (const ev of ["pointermove", "pointerdown", "wheel", "touchstart"]) el.addEventListener(ev, () => (stillUntil = performance.now() + 2500), { passive: true });
+    const rotating = () => P().labels !== "all" && P().labels !== "none";
+    const rotBudget = () => { const W = el.clientWidth; return W >= 1100 ? 6 : W >= 700 ? 5 : 3; };
+    // The panels over the map: a label under one cannot be read, so none is placed there, and none runs off the edge.
+    const HUD = "header.top, #ticker, #today, #inspector, .dock, #mapLegend, #slicePop";
+    let HUDBOX = [], hudAt = 0;
+    const hudBoxes = () => {
+      if (performance.now() - hudAt < 500) return;   // panels move only when opened, folded or resized
+      hudAt = performance.now();
+      const er = el.getBoundingClientRect();
+      HUDBOX = [...document.querySelectorAll(HUD)].filter(p => !p.hidden).map(p => p.getBoundingClientRect())
+        .filter(r => r.width && r.height).map(r => [r.left - er.left, r.top - er.top, r.right - er.left, r.bottom - er.top]);
+    };
+    const onCanvas = b => b[0] >= 0 && b[1] >= 0 && b[2] <= el.clientWidth && b[3] <= el.clientHeight;
     function declutterHubs(snap) {
       if (!hubG.visible || !HUBLAB.length) return;
       const cam = G.camera(), W = el.clientWidth, H = el.clientHeight, k = H / (2 * Math.tan(cam.fov * Math.PI / 360));
@@ -1230,11 +1253,17 @@
         if (Math.abs(L.lab.scale.y - L.lab.__bh * m) > 1e-9) { L.lab.scale.set(L.lab.__bw * m, L.lab.__bh * m, 1); L.lab.__m = m; }
       }
       // Domain names come first: a hub's label steps around them.
-      const placed = TBOX.slice();
+      const placed = TBOX.concat(HUDBOX);
+      const free = b => onCanvas(b) && !placed.some(p => hit(p, b));
       for (const L of HUBLAB) {
         const steps = [L.dy, 0, 1, -1, 2, -2, 3].map((n, i) => i ? n * L.lab.scale.y * 1.3 : n);
+        if (rotating() && !ROT.on.has("hub:" + L.i) && !(state.sel && state.sel.hub === L.i)) {
+          // Not named just now: whether it could be, clear of the panels and the domains' names, for its turn.
+          L.can = steps.some(dy => { const b = box(L, dy); return b && onCanvas(b) && !placed.some((p, j) => j < TBOX.length + HUDBOX.length && hit(p, b)); });
+          L.box = null; L.show = false; continue;
+        }
         let pick = null, b0 = null;
-        for (const dy of steps) { const b = box(L, dy); if (!b) break; if (!placed.some(p => hit(p, b))) { pick = dy; b0 = b; break; } }
+        for (const dy of steps) { const b = box(L, dy); if (!b) break; if (free(b)) { pick = dy; b0 = b; break; } }
         L.box = b0; if (pick !== null) { L.dy = pick; placed.push(b0); }
         L.show = pick !== null;
       }
@@ -1261,7 +1290,8 @@
       + ({ t: 950, p: 850, q: 500, c: 400 + (n.n || 0), i: 300 + (n.deg || 0) * 4 + (hubs.has(n.id) ? 60 : 0) }[n.k] ?? 0);
     function declutterLabels() {
       const cam = G.camera(), W = el.clientWidth, H = el.clientHeight, k = H / (2 * Math.tan(cam.fov * Math.PI / 360));
-      const placed = [], tbox = [];
+      hudBoxes();
+      const placed = HUDBOX.slice(), tbox = [];
       const box = (s, pad) => {
         s.getWorldPosition(_w); const d = _w.distanceTo(cam.position); _w.project(cam);
         if (_w.z > 1 || _w.x < -1.2 || _w.x > 1.2 || _w.y < -1.2 || _w.y > 1.2) return null;
@@ -1281,26 +1311,95 @@
         if (r) { const bb = r.at(nowLab.center.y); placed.push(bb); tbox.push(bb); if (Math.abs(nowLab.scale.y - nowLab.__bh * r.m) > 1e-9) { nowLab.scale.set(nowLab.__bw * r.m, nowLab.__bh * r.m, 1); nowLab.__m = r.m; } }
       }
       const cand = [];
-      tLabels.forEach((s, i) => cand.push([s, 2000 + (byTopic[i] || []).length]));
-      for (const b of neb) cand.push([b.lab, 700]);
-      for (const o of guides.children) if (o.isSprite && typeof o.text === "string") cand.push([o, 1500]);
-      for (const n of D.nodes) if (n.__label) cand.push([n.__label, labelPrio(n)]);
-      cand.sort((a, b) => b[1] - a[1]);
+      tLabels.forEach((s, i) => cand.push({ s, pr: 2000 + (byTopic[i] || []).length, key: "dom:" + i, kind: "dom" }));
+      neb.forEach((b, i) => cand.push({ s: b.lab, pr: 700, key: "neb:" + i, kind: "neb" }));
+      for (const o of guides.children) if (o.isSprite && typeof o.text === "string") cand.push({ s: o, pr: 1500, kind: "guide" });
+      for (const n of D.nodes) if (n.__label) cand.push({ s: n.__label, pr: labelPrio(n), key: "n:" + n.id, kind: "node", n });
       const st = { shown: 0, culled: 0, minPx: Infinity, overlaps: 0 }, kept = [];
-      let hubsIn = false;
-      for (const [s, pr] of cand) {
-        // Domain names (priority 2000 and up) are placed before the hubs' labels; everything else after them.
-        if (!hubsIn && pr < 2000) { hubsIn = true; for (const L of HUBLAB) if (L.show && L.box && hubG.visible) placed.push(L.box); }
-        labelBase(s);
-        if (!onScreen(s)) { s.__culled = false; continue; }
-        const r = box(s, s.__culled ? 6 : 1), tries = pr >= 2000 && pr < 1e4 ? [s.center.y, ...SHIFTS] : [0.5];
-        let free = null, c = 0.5;
-        if (r) for (const t of tries) { const bb = r.at(t); if (!placed.some(p => hit(p, bb))) { free = bb; c = t; break; } }
-        if (free) { placed.push(free); kept.push(free); if (pr >= 2000) tbox.push(free); st.shown++; st.minPx = Math.min(st.minPx, free[3] - free[1] - 2 * (s.__culled ? 6 : 1)); } else st.culled++;
-        if (free && s.center.y !== c) s.center.set(0.5, c);
-        s.__culled = !free;
-        const m = free ? r.m : 1e-4;
-        if (s.__m !== m || Math.abs(s.scale.x - s.__bw * s.__m) > 1e-9) { s.scale.set(s.__bw * m, s.__bh * m, 1); s.__m = m; }
+      // Where a label fits now, if anywhere: a domain's name may step up or down to clear another.
+      const fit = e => {
+        const s = e.s, r = box(s, s.__culled ? 6 : 1), tries = e.kind === "dom" && e.pr < 1e4 ? [s.center.y, ...SHIFTS] : [0.5];
+        if (r) for (const t of tries) { const bb = r.at(t); if (onCanvas(bb) && !placed.some(p => hit(p, bb))) return { r, bb, c: t }; }
+        return null;
+      };
+      const put = (e, f) => {
+        placed.push(f.bb); kept.push(f.bb); if (e.kind === "dom") tbox.push(f.bb);
+        st.shown++; st.minPx = Math.min(st.minPx, f.bb[3] - f.bb[1] - 2 * (e.s.__culled ? 6 : 1)); e.fit = f;
+      };
+      const hubBoxes = () => { for (const L of HUBLAB) if (L.show && L.box && hubG.visible) placed.push(L.box); };
+      // Drawn at its place and size, or faded out and shrunk to nothing once gone (so it cannot be clicked).
+      const fade = reduce ? 1 : 0.4;
+      const draw = (e, on) => {
+        const s = e.s; if (s.__op0 === undefined) s.__op0 = s.material.opacity;
+        const f0 = s.__fade ?? 0, to = on ? 1 : 0, eased = rot && e.key && e.pr < 1e6;   // the dates and a chosen node do not fade
+        let f = eased ? f0 + (to - f0) * fade : to; if (Math.abs(to - f) < 0.04) f = to;
+        s.__fade = f; s.material.opacity = s.__op0 * f;
+        if (on) { const c = e.fit.c, m = e.fit.r.m; if (s.center.y !== c) s.center.set(0.5, c); if (s.__m !== m || Math.abs(s.scale.x - s.__bw * m) > 1e-9) { s.scale.set(s.__bw * m, s.__bh * m, 1); s.__m = m; } s.__culled = false; }
+        else if (f === 0) { if (s.__m !== 1e-4) { s.scale.set(s.__bw * 1e-4, s.__bh * 1e-4, 1); s.__m = 1e-4; } s.__culled = true; }
+      };
+      const rot = rotating();
+      for (const e of cand) labelBase(e.s);
+      if (!rot) {
+        ROT.on.clear(); ROT.fill = true;   // so that choosing "a few at a time" again starts afresh
+        cand.sort((a, b) => b.pr - a.pr);
+        let hubsIn = false;
+        for (const e of cand) {
+          // Domain names (priority 2000 and up) are placed before the hubs' labels; everything else after them.
+          if (!hubsIn && e.pr < 2000) { hubsIn = true; hubBoxes(); }
+          if (!onScreen(e.s)) { e.s.__culled = false; continue; }
+          const f = fit(e); if (f) put(e, f); else st.culled++;
+          draw(e, !!f);
+        }
+      } else {
+        const now = performance.now(), B = rotBudget(), quiet = now < stillUntil;
+        if (ROT.sel !== state.sel || ROT.form !== state.form) { ROT.sel = state.sel; ROT.form = state.form; ROT.fill = true; }
+        // What could be named now: on screen, readable, and not pinned (the dates up the side and a chosen node are).
+        const pool = new Map();
+        for (const e of cand) if (e.key && e.pr < 1e6 && onScreen(e.s) && box(e.s, 1)) pool.set(e.key, e);
+        if (hubG.visible) for (const L of HUBLAB) if (L.can !== false || ROT.on.has("hub:" + L.i)) pool.set("hub:" + L.i, { key: "hub:" + L.i, kind: "hub", L, pr: L.pr });
+        const drop = k => { ROT.on.delete(k); ROT.seen.set(k, now); };
+        for (const k of [...ROT.on.keys()]) if (!pool.has(k)) drop(k);
+        const vis = new Set(), miss = (k, ok) => { const o = ROT.on.get(k); if (o) o.miss = ok ? 0 : o.miss + 1; };
+        const ons = kind => [...ROT.on.entries()].filter(([k]) => pool.get(k).kind === kind).sort((a, b) => a[1].at - b[1].at);
+        for (const [k] of ons("dom")) { const e = pool.get(k), f = fit(e); if (f) { put(e, f); vis.add(e.s); } miss(k, !!f); }
+        hubBoxes();
+        for (const [k] of ons("hub")) miss(k, pool.get(k).L.show);
+        for (const e of cand) if (e.kind === "guide" || e.pr >= 1e6) { if (!onScreen(e.s)) continue; const f = fit(e); if (f) { put(e, f); vis.add(e.s); } else st.culled++; }
+        for (const kind of ["neb", "node"]) for (const [k] of ons(kind)) { const e = pool.get(k), f = fit(e); if (f) { put(e, f); vis.add(e.s); } miss(k, !!f); }
+        for (const [k, o] of [...ROT.on.entries()]) if (o.miss > 12) drop(k);
+        // Swap: the label shown longest gives way once it has been read, unless the visitor is busy with the map.
+        if (ROT.force || (!reduce && !quiet && now >= ROT.next && ROT.on.size >= B)) {
+          const old = [...ROT.on.entries()].sort((a, b) => a[1].at - b[1].at)[0];
+          if (old && (ROT.force || now - old[1].at >= ROT_HOLD)) drop(old[0]);
+        }
+        const weight = e => e.kind === "hub" ? (e.pr >= 1e3 ? 9 : 4 + Math.min(2.5, e.pr / 4) + (e.pr % 1 ? 1 : 0))
+          : e.kind === "dom" ? 3 : e.kind === "neb" ? 2.5 : e.pr >= 1e4 ? 8
+          : ({ t: 4, p: 3.5, q: 2.5, c: 2 + Math.min(1, (e.n.n || 0) / 8), i: 1.5 + Math.min(1.5, (e.n.deg || 0) / 4) + (e.n.__fresh ? 1.5 : 0) }[e.n.k] ?? 1);
+        const cap = { hub: Math.ceil(B / 2), dom: Math.max(1, Math.floor(B / 3)) };
+        const count = kind => [...ROT.on.keys()].filter(k => pool.get(k).kind === kind).length;
+        let room = ROT.fill || ROT.force || reduce || (!quiet && now >= ROT.next) ? B - ROT.on.size : 0;
+        if (!ROT.fill && !reduce) room = Math.min(room, 1);
+        const tried = new Set();
+        while (room > 0) {
+          let best = null, bs = -1;
+          for (const [k, e] of pool) {
+            if (ROT.on.has(k) || tried.has(k) || (cap[e.kind] && count(e.kind) >= cap[e.kind])) continue;
+            const sc = weight(e) * (now - (ROT.seen.get(k) ?? ROT.t0 - 30000));
+            if (sc > bs) { bs = sc; best = e; }
+          }
+          if (!best) break;
+          tried.add(best.key);
+          if (best.kind !== "hub") { const f = fit(best); if (!f) continue; put(best, f); vis.add(best.s); }
+          ROT.on.set(best.key, { at: now, miss: 0 }); room--;
+          if (!ROT.fill) ROT.next = now + ROT_HOLD / B;
+        }
+        ROT.fill = ROT.force = false;
+        for (const e of cand) if (e.kind !== "hub") {
+          // One hidden with its strand or its form starts from nothing when it returns, rather than flashing its old place.
+          if (!onScreen(e.s)) { if (e.s.__op0 !== undefined) { e.s.__fade = 0; e.s.material.opacity = 0; } e.s.__culled = false; continue; }
+          if (!vis.has(e.s)) st.culled++; draw(e, vis.has(e.s));
+        }
+        st.on = ROT.on.size; st.budget = B;
       }
       for (let i = 0; i < kept.length; i++) for (let j = i + 1; j < kept.length; j++) if (hit(kept[i], kept[j])) st.overlaps++;
       LABSTAT = st; TBOX = tbox;
@@ -2008,6 +2107,13 @@
       renderLegend(D, state.color, lensCtx);
       rebuildLinks();
     };
+    // Labels: the same setting as on the Settings page, here where its effect can be seen.
+    const labelsBy = $("#labelsBy");
+    if (labelsBy) {
+      const sync = () => { labelsBy.value = ["all", "none"].includes(P().labels) ? P().labels : "hubs"; };
+      sync(); addEventListener("ce:prefs", sync);
+      labelsBy.addEventListener("change", () => CE.set("labels", labelsBy.value));
+    }
     if (colorBy) {
       colorBy.value = state.color;
       colorBy.addEventListener("change", () => { state.color = colorBy.value; saveLens(); recolor(); });
@@ -2154,7 +2260,7 @@
         if (n.__glow) n.__glow.visible = dark();
         if (n.__label) n.__label.color = labelColor(n.__label.__role);
       }
-      tLabels.forEach((s, i) => { s.color = topicColor(i); s.material.opacity = dark() ? 0.45 : 0.7; });
+      tLabels.forEach((s, i) => { s.color = topicColor(i); s.__op0 = dark() ? 0.45 : 0.7; s.material.opacity = s.__op0 * (s.__fade ?? 1); });
       controls.autoRotate = orbitOn() && !state.sel;
       eMat.blending = pMat.blending = dark() ? THREE.AdditiveBlending : THREE.NormalBlending; eMat.needsUpdate = pMat.needsUpdate = true;
       applyHighlight(); refresh();

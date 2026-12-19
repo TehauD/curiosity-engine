@@ -74,6 +74,11 @@ for (const dir of ["d", "people", "topics"]) {
     const hb = await p.evaluate(() => { if (!window.CEhubs || !CEhubs.n) return null; const full = CEhubs.drawn(), overlaps = CEhubs.overlaps(), shown = CEhubs.labels().filter(l => l.show).length; CEtime.set(2); const early = CEhubs.drawn();
       CEtime.set(CEmap.items().length); CEhubs.focus(0); return { full, early, sel: CEhubs.sel(), overlaps, shown }; });
     if (hb && !(hb.full > 0 && hb.early < hb.full && hb.sel === 0 && hb.overlaps === 0 && hb.shown > 0)) fail(`map: hubs ${JSON.stringify(hb)}`);
+    // Labels a few at a time: no more than the budget, none overlapping, and a swap names something else.
+    await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+    const lb = await p.evaluate(() => { const a = CEmap.labels(), b = CEmap.rotate(), c = CEmap.labels(); return { a, b, c }; });
+    if (!(lb.a.on <= lb.a.budget && lb.a.on > 0 && lb.a.overlaps === 0 && lb.c.overlaps === 0)) fail(`map: labels ${JSON.stringify(lb.a)}`);
+    if (lb.a.on === lb.a.budget && lb.a.keys.join() === lb.b.join()) fail(`map: a swap left the same labels (${lb.b.join(", ")})`);
     const ranks = await p.evaluate(() => CEmap.items().map(n => n.rank));
     const n = ranks.length;
     if (n < 2) fail(`map: only ${n} discoveries`);
@@ -112,7 +117,8 @@ for (const dir of ["d", "people", "topics"]) {
     const pick = async (k, i, quiet) => {
       await p.goto(base + "/"); await p.waitForFunction(() => window.CEmap && CEmap.at, null, { timeout: 20000 }); await p.waitForTimeout(1500);
       let at = await p.evaluate(([k, i]) => CEmap.at(k, i), [k, i]);
-      if (!at) return quiet ? null : fail(`map: no ${k} drawn on screen to click`);
+      // A domain's name is shown in turn with the other labels, so it may not be on screen just now.
+      if (!at) return quiet || k === "topic" ? null : fail(`map: no ${k} drawn on screen to click`);
       // Under Wren's panel, fold the panel away as a visitor would and look again; under any other panel it cannot be
       // clicked there, and the panels' own lists reach it instead.
       if (await p.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest("#today"), at)) {
@@ -406,6 +412,10 @@ for (const dir of ["d", "people", "topics"]) {
       three: !!window.THREE || [...document.scripts].some(s => /mind-vendor/.test(s.src)) }));
     if (!at.n || at.shown !== at.n) fail(`atlas: ${at.shown} of ${at.n} discoveries shown`);
     if (at.n && !at.labels) fail("atlas: no labels drawn");
+    // Labels a few at a time: never more than the budget, and a swap names something else.
+    const ar = await p.evaluate(() => { const a = CEatlas.named(), b = CEatlas.rotate(); return { a, b, n: CEatlas.labels() }; });
+    if (ar.n > 5) fail(`atlas: ${ar.n} labels at once`);
+    if (ar.a.length >= 5 && ar.a.join() === ar.b.join()) fail("atlas: a swap left the same labels");
     if (at.three) fail("atlas: loaded the 3D library");
     const box = await p.evaluate(() => { const r = document.getElementById("atOv").getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; });
     await p.click('#atMode [data-v="lasso"]');

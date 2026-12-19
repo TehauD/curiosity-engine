@@ -149,26 +149,80 @@
     }
   }
 
-  // ── labels: themes, then concepts, then titles, as the view closes in ──
+  // ── labels: themes, then concepts, then titles, as the view closes in; a few at a time ──
+  // Only a handful are named at once, the most important first (the picked, large themes, widely shared concepts, recent
+  // titles). Each stays long enough to read, then gives way to the one that has waited longest for its weight, so names
+  // never cover what can be chosen. Zooming or panning re-chooses at once; nothing is swapped while the pointer is busy
+  // on the map, and with reduced motion the set holds still.
   const fontOf = (w, px) => `${w} ${px}px Inter, system-ui, sans-serif`;
-  function labels(placed) {
-    const out = [], k = V.k, sel = S.pick.size ? picked : null;
-    const add = (text, x, y, px, w, ink, pri) => out.push({ text, x, y, px, w, ink, pri });
-    if (k < 2.2) for (const th of D.themes) add(th.label, th.at[0], th.at[1], 13, 650, T.ink, 1000 + th.n);
-    if (k >= 1.6 && k < 6) for (const [name, n, x, y] of D.concepts) add(name, x, y, 12, 550, T.accent, 500 + n * 4);
-    if (k >= 4.5) for (const p of shown) add(p.t.length > 48 ? p.t.slice(0, 46).replace(/\s+\S*$/, "") + "…" : p.t, p.x, p.y, 11, 500, T.ink2, 100 + dayIx.get(p.d) / DAYS.length);
-    if (sel && sel.length <= 14) for (const p of sel) add(p.t.length > 48 ? p.t.slice(0, 46).replace(/\s+\S*$/, "") + "…" : p.t, p.x, p.y, 11, 600, T.ink, 5000);
-    out.sort((a, b) => b.pri - a.pri);
-    const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3], keep = [];
-    for (const L of out) {
+  const ROT = { on: new Map(), seen: new Map(), t0: performance.now(), alpha: new Map(), fading: [], ease: false, pickKey: "" };
+  const ROT_HOLD = 14000;
+  let stillUntil = 0;
+  const reduceMotion = () => CE.prefs.motion === "reduce" || (CE.prefs.motion !== "full" && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const budget = () => (W >= 900 ? 5 : W >= 600 ? 4 : 3);
+  const clipT = t => (t.length > 48 ? t.slice(0, 46).replace(/\s+\S*$/, "") + "…" : t);
+  function labels(avoid) {
+    const out = [], k = V.k, sel = S.pick.size ? picked : null, now = performance.now(), B = budget();
+    const add = (key, text, x, y, px, w, ink, pri, wt) => out.push({ key, text, x, y, px, w, ink, pri, wt });
+    if (k < 2.2) for (const th of D.themes) add("t:" + th.label, th.label, th.at[0], th.at[1], 13, 650, T.ink, 1000 + th.n, 3 + Math.min(2, th.n / 40));
+    if (k >= 1.6 && k < 6) for (const [name, n, x, y] of D.concepts) add("c:" + name, name, x, y, 12, 550, T.accent, 500 + n * 4, 2 + Math.min(2, n / 6));
+    if (k >= 4.5) for (const p of shown) add("p:" + p.id, clipT(p.t), p.x, p.y, 11, 500, T.ink2, 100, 1 + dayIx.get(p.d) / DAYS.length);
+    if (sel && sel.length <= 14) for (const p of sel) add("s:" + p.id, clipT(p.t), p.x, p.y, 11, 600, T.ink, 5000, 6);
+    const pk = sel ? sel.length + ":" + (sel[0]?.id || "") : "";
+    if (pk !== ROT.pickKey) { ROT.pickKey = pk; ROT.on.clear(); }   // a new pick is named first
+    const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3], keep = [], placed = [];
+    const fits = (L, also) => {
       oc.font = fontOf(L.w, L.px);
       const w = oc.measureText(L.text).width, X = sx(L.x), Y = sy(L.y) - (L.pri >= 5000 || L.pri < 500 ? radius() + 7 : 0);
       const b = [X - w / 2 - 3, Y - L.px / 2 - 3, X + w / 2 + 3, Y + L.px / 2 + 3];
-      if (b[0] < 2 || b[2] > W - 2 || b[1] < 2 || b[3] > H - 2 || placed.some(p => hit(p, b))) continue;
-      placed.push(b); keep.push([L, X, Y]);
+      if (b[0] < 2 || b[2] > W - 2 || b[1] < 2 || b[3] > H - 2 || placed.some(p => hit(p, b)) || also.some(p => hit(p, b))) return null;
+      return { b, X, Y };
+    };
+    const byKey = new Map(out.map(L => [L.key, L])), drop = key => { ROT.on.delete(key); ROT.seen.set(key, now); };
+    // Those already named keep their place while they fit (a pointer resting near one does not push it away)...
+    for (const [key] of [...ROT.on].sort((a, b) => a[1] - b[1])) {
+      const L = byKey.get(key), f = L && fits(L, []);
+      if (f) { placed.push(f.b); keep.push([L, f.X, f.Y]); } else drop(key);
     }
+    // ...and free places go to the most deserving, clear of the point under the pointer.
+    if (ROT.on.size < B) {
+      const score = L => L.wt * (now - (ROT.seen.get(L.key) ?? ROT.t0 - 30000));
+      for (const L of out.filter(L => !ROT.on.has(L.key)).sort((a, b) => score(b) - score(a))) {
+        if (ROT.on.size >= B) break;
+        const f = fits(L, avoid); if (!f) continue;
+        placed.push(f.b); keep.push([L, f.X, f.Y]); ROT.on.set(L.key, now);
+        ROT.alpha.set(L.key, ROT.ease && !reduceMotion() ? 0 : 1);
+      }
+    }
+    ROT.ease = false;
     return keep;
   }
+  // A swap while the map is left alone: the label named longest gives way, fading out as the next fades in.
+  function rotate(force) {
+    if (!force && (reduceMotion() || document.hidden || performance.now() < stillUntil || drag || lasso)) return;
+    const r = wrap.getBoundingClientRect(); if (!force && (r.bottom < 0 || r.top > innerHeight)) return;
+    const now = performance.now(), old = [...ROT.on].sort((a, b) => a[1] - b[1])[0];
+    if (!old || ROT.on.size < budget() || (!force && (now - old[1] < ROT_HOLD || now - (ROT.last || 0) < ROT_HOLD / budget()))) return;
+    ROT.last = now;
+    const L = LAB.find(x => x[0].key === old[0]);
+    ROT.on.delete(old[0]); ROT.seen.set(old[0], now);
+    if (L && !reduceMotion()) ROT.fading.push({ L: L[0], X: L[1], Y: L[2], a: 1, v: `${V.k},${V.cx},${V.cy}` });
+    ROT.ease = true; draw(); fadeLoop();
+  }
+  let fadeRaf = 0;
+  function fadeLoop() {
+    if (fadeRaf) return;
+    const step = () => {
+      fadeRaf = 0; let busy = false;
+      for (const f of ROT.fading) { f.a -= 0.12; busy ||= f.a > 0; }
+      ROT.fading = ROT.fading.filter(f => f.a > 0);
+      for (const [k, a] of ROT.alpha) if (a < 1) { ROT.alpha.set(k, Math.min(1, a + 0.12)); busy = true; }
+      drawOverlay();
+      if (busy) fadeRaf = requestAnimationFrame(step);
+    };
+    fadeRaf = requestAnimationFrame(step);
+  }
+  setInterval(() => rotate(false), 1000);
 
   // ── overlay: contours, labels, hover and the lasso ──
   let hover = null, lasso = null, LAB = [];
@@ -183,14 +237,16 @@
       });
       oc.globalAlpha = 1;
     }
-    const placed = [];
-    if (hover) placed.push([sx(hover.x) - 10, sy(hover.y) - 10, sx(hover.x) + 10, sy(hover.y) + 10]);
-    LAB = labels(placed);
+    const avoid = hover ? [[sx(hover.x) - 10, sy(hover.y) - 10, sx(hover.x) + 10, sy(hover.y) + 10]] : [];
+    LAB = labels(avoid);
     oc.textAlign = "center"; oc.textBaseline = "middle"; oc.lineJoin = "round";
-    for (const [L, X, Y] of LAB) {
-      oc.font = fontOf(L.w, L.px); oc.lineWidth = 3.5; oc.strokeStyle = T.mapbg || T.bg; oc.strokeText(L.text, X, Y);
+    const text = (L, X, Y, a) => {
+      oc.globalAlpha = a; oc.font = fontOf(L.w, L.px); oc.lineWidth = 3.5; oc.strokeStyle = T.mapbg || T.bg; oc.strokeText(L.text, X, Y);
       oc.fillStyle = L.ink; oc.fillText(L.text, X, Y);
-    }
+    };
+    for (const f of ROT.fading) if (f.v === `${V.k},${V.cx},${V.cy}`) text(f.L, f.X, f.Y, Math.max(0, f.a));
+    for (const [L, X, Y] of LAB) text(L, X, Y, ROT.alpha.get(L.key) ?? 1);
+    oc.globalAlpha = 1;
     if (hover) { oc.beginPath(); oc.arc(sx(hover.x), sy(hover.y), radius() + 3.5, 0, Math.PI * 2); oc.lineWidth = 2; oc.strokeStyle = T.ink; oc.stroke(); }
     if (lasso && lasso.length > 1) {
       oc.beginPath(); oc.moveTo(lasso[0][0], lasso[0][1]); for (const [x, y] of lasso) oc.lineTo(x, y); oc.closePath();
@@ -277,6 +333,7 @@
   const zoomAt = (X, Y, f) => { const x = dx(X), y = dy(Y); V.k = Math.max(0.6, Math.min(40, V.k * f)); V.cx = x - (X - W / 2) / (V.k * base); V.cy = y + (Y - H / 2) / (V.k * base); stage(); draw(); };
   ov.addEventListener("wheel", e => { e.preventDefault(); const [X, Y] = local(e); zoomAt(X, Y, Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0018))); }, { passive: false });
   const ptrs = new Map(); let drag = null, moved = false, pinch = 0;
+  for (const ev of ["pointermove", "pointerdown", "wheel", "keydown"]) (ev === "keydown" ? wrap : ov).addEventListener(ev, () => (stillUntil = performance.now() + 2500), { passive: true });
   ov.addEventListener("pointerdown", e => {
     ov.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, local(e)); moved = false;
     if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); lasso = null; drag = null; return; }
@@ -365,7 +422,7 @@
   size(); update();
 
   // A read-only hook for the automated page tests.
-  window.CEatlas = { gl: useGL, shown: () => shown.length, picked: () => S.pick.size, labels: () => LAB.length, contours: () => contours.reduce((s, c) => s + c.length, 0),
+  window.CEatlas = { gl: useGL, shown: () => shown.length, picked: () => S.pick.size, labels: () => LAB.length, named: () => [...ROT.on.keys()], rotate: () => { rotate(true); return [...ROT.on.keys()]; }, contours: () => contours.reduce((s, c) => s + c.length, 0),
     screen: id => { const p = byId.get(id); const r = ov.getBoundingClientRect(); return p && [r.left + sx(p.x), r.top + sy(p.y)]; },
     lasso: poly => pickPoly(poly, false), zoom: f => zoomAt(W / 2, H / 2, f), view: () => ({ ...V }) };
 })();
