@@ -247,6 +247,7 @@ budget:
   max_new_items_per_run: 10      # how many discoveries a run may add
   triage_threshold: 7            # 0-10; keep candidates scoring at least this
   build_slots: 1                 # projects, models and datasets that passed triage read in slots of their own, after the papers (modes set their own)
+  carry_over: 8                  # picks a run had no time left to read wait for the next run's triage (twice at most)
   build_taste_until: 20          # until the library holds this many of them, the learned taste (trained on papers) ranks them as average
   underfilled_slots: 1           # domains furthest behind their share of the search may read one candidate just under the bar
   underfilled_margin: 1          # how far under the bar (0-10 scale) that candidate may be
@@ -354,6 +355,7 @@ linking:
   confirm_chunk: 4               # pairs per request to the second family: 8 ran a reasoning model out of reply room
   confirm_retries: 3             # failed batches split in half and retried; after this many failures the rest wait
   confirm_waiting_first: true    # check links waiting from earlier runs at the start, before reading can use up the time
+  confirm_first_timeout: 120     # seconds that check gives a second-family model; one that hangs leaves the links for the check near the end
   confirm_negatives: 6           # pairs the first model turned down, sampled into that check to measure what it misses
   bridge_pairs_per_run: 6        # close cross-topic pairs with no link yet, put to the linking model each run (each pair once)
   question_match: 0.35           # similarity for an item to count as evidence for a question

@@ -299,9 +299,10 @@ def arxiv_fulltext(url, limit=14000):
     return "\n\n".join(f"## {t}\n{clip(x, max(300, int(min(q, len(x)) * scale)))}" for t, x, q in secs)
 
 
-def gather(cfg, queries, mock=False, is_seen=None, allow=None, feeds=True):
+def gather(cfg, queries, mock=False, is_seen=None, allow=None, feeds=True, failed=None):
     """queries: list of dicts {q, topic, question?}. Returns candidates with provenance.
     allow(job, topic) -> bool may switch off the optional sources (hn, wiki, gh, hf) per topic; arXiv always runs.
+    failed: a set that gathers "topic|job" for each search that failed (an outage or a rate limit is not a miss).
     GitHub and Hugging Face are searched for topic queries only: a project or a model rarely answers an open question.
     feeds=False skips the per-topic feeds (they only change once a day)."""
     allow = allow or (lambda job, topic: True)
@@ -341,6 +342,8 @@ def gather(cfg, queries, mock=False, is_seen=None, allow=None, feeds=True):
                 out += [{**c, **via, "job": name} for c in got]
             except Exception as e:
                 print(f"  {name:5} failed for {qd['q']!r}: {e}")
+                if failed is not None:
+                    failed.add(f"{qd['topic'] or 'question'}|{name}")
     for t in (cfg["topics"] if feeds else []):
         for f in t.get("feeds") or []:
             try:

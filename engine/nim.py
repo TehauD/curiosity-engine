@@ -3,6 +3,7 @@ import hashlib
 import json
 import random
 from collections import Counter
+from contextlib import contextmanager
 import re
 import time
 from datetime import datetime, timezone
@@ -122,7 +123,19 @@ class NIM:
             time.sleep(wait)
         self._last = time.monotonic()
 
-    def _post(self, path, payload, timeout=180):
+    @contextmanager
+    def brief(self, role, seconds):
+        """For an optional stage early in a run: each call for `role` gets one try of `seconds`, and a model that does
+        not answer in time is not failed over: later stages ask it again with their full patience, then the next models.
+        A model that is gone (404, 410, out of service) is still moved past at once."""
+        old = dict(getattr(self, "_brief", {}))
+        self._brief = {**old, role: float(seconds)}
+        try:
+            yield
+        finally:
+            self._brief = old
+
+    def _post(self, path, payload, timeout=180, once=False):
         if self.calls >= self.max_calls:
             raise BudgetExhausted(f"used {self.calls} calls")
         self.calls += 1
@@ -139,7 +152,7 @@ class NIM:
                 # A model that hangs once usually hangs again: give up fast so failover can move on.
                 stalls += isinstance(e, requests.Timeout)
                 # A long call that times out once is not worth repeating on the same model: move on.
-                if stalls >= (1 if timeout > 200 else 2):
+                if stalls >= (1 if timeout > 200 or once else 2):
                     raise RuntimeError(f"NIM timeout: {payload.get('model')} did not answer within {timeout}s")
                 self.retries += 1
                 print(f"    ! network error ({e.__class__.__name__}), retrying")
@@ -170,7 +183,10 @@ class NIM:
         merged = self.models[role] in getattr(self, "_no_system", set())
         msgs = ([{"role": "user", "content": f"{system}\n\n{user}"}] if merged
                 else [{"role": "system", "content": system}, {"role": "user", "content": user}])
-        budget, attempt, grown = max(max_tokens, 1024), 0, False
+        # A model that needed twice the room once this run starts there, instead of spending a call to find out again.
+        room = getattr(self, "_room", {}).get(self.models[role], 0)
+        budget, attempt, grown = max(max_tokens, 1024, min(room, 2 * max(max_tokens, 1024))), 0, room >= 2 * max(max_tokens, 1024)
+        brief = getattr(self, "_brief", {}).get(role)
         while attempt < 2:
             try:
                 data = self._post(
@@ -182,9 +198,12 @@ class NIM:
                     "max_tokens": budget,
                     "temperature": temperature if attempt == 0 else 0.2,
                 },
-                timeout=float((self.cfg["budget"].get("role_timeout") or {}).get(role, 180)),
+                timeout=brief or float((self.cfg["budget"].get("role_timeout") or {}).get(role, 180)),
+                once=bool(brief),
                 )
             except RuntimeError as e:
+                if brief and "NIM timeout" in str(e):
+                    raise
                 if self._failover(role, e):
                     return self.chat(role, task, system, user, max_tokens, temperature, meta, salvage)
                 # Some chat templates reject a separate system message: fold it in once.
@@ -217,6 +236,7 @@ class NIM:
             # broken model. Try once more with twice the room before counting it against the model.
             if choice.get("finish_reason") == "length" and not grown:
                 grown, budget = True, min(budget * 2, 16000)
+                self._room = {**getattr(self, "_room", {}), self.models[role]: max(budget, getattr(self, "_room", {}).get(self.models[role], 0))}
                 print(f"    · retrying with max_tokens={budget}")
                 continue
             if choice.get("finish_reason") == "length":

@@ -51,10 +51,21 @@ def repo_of(url):
     return m.group(2), ("dataset" if m.group(1) else "model")
 
 
-def _get(path, params=None, timeout=25):
+# Without a key the Hub allows 500 API requests and 50 full-text searches per 5 minutes per address, and a GitHub runner
+# shares its address with other users. A 429 rests that bucket for as long as the Hub says (its RateLimit header's t=),
+# so the rest of the run's searches fail at once without asking again.
+_rest = {"api": 0.0, "search": 0.0}
+
+
+def _get(path, params=None, timeout=25, bucket="api"):
+    if time.time() < _rest[bucket]:
+        raise RuntimeError(f"Hugging Face rate limit: resting {int(_rest[bucket] - time.time())}s more")
     r = _hf.get(HUB + path, params=params, timeout=timeout)
     if r.status_code == 429:
-        raise RuntimeError("Hugging Face rate limit reached")
+        m = re.search(r"\bt=(\d+)", r.headers.get("RateLimit") or "")
+        wait = min(3600, int(m.group(1))) if m else 300
+        _rest[bucket] = time.time() + wait
+        raise RuntimeError(f"Hugging Face rate limit reached (resets in {wait}s)")
     r.raise_for_status()
     return r
 
@@ -182,18 +193,12 @@ def _hit_ok(h, kind, since):
             and not any(t.startswith(("base_model:quantized:", "base_model:merge:")) for t in tags) and updated >= since)
 
 
-_ft_pause = [0.0]
-
-
 def fulltext(query, kind, since, k=12):
     """Repository ids whose card text matches the query, from the Hub's full-text search, best match first. The
     Hub's name search misses most topic phrases; this reads the cards."""
-    if time.time() < _ft_pause[0]:
-        return []
     try:
-        hits = _get("/api/search/full-text", {"q": query, "type": kind, "limit": k}).json().get("hits") or []
-    except RuntimeError:   # 50 searches per 5 minutes without a key: rest the full-text search, keep the rest going
-        _ft_pause[0] = time.time() + 300
+        hits = _get("/api/search/full-text", {"q": query, "type": kind, "limit": k}, bucket="search").json().get("hits") or []
+    except RuntimeError:   # its own, smaller bucket: while it rests, the name search keeps going
         return []
     except Exception:
         return []

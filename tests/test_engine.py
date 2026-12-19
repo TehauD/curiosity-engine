@@ -162,7 +162,47 @@ def test_model_that_thinks_through_every_reply_is_moved_past():
     with pytest.raises(ValueError):
         n.chat("understand", "x", "s", "u")            # first strike: this request is lost
     assert n.chat("understand", "x", "s", "u") == {"ok": 1}   # second strike moves the role on, and it answers
-    assert n.models["understand"] == second and seen.count(first) == 4
+    assert n.models["understand"] == second and seen.count(first) == 3, "the second strike starts with the room the first needed"
+
+
+def test_a_model_that_needed_more_room_starts_there_next_time():
+    n, sent = _nim(), []
+
+    class R:
+        status_code, headers, text = 200, {}, ""
+
+        def __init__(self, room):
+            self.room = room
+
+        def json(self):
+            if self.room < 2048:
+                return {"choices": [{"message": {"content": ""}, "finish_reason": "length"}]}
+            return {"choices": [{"message": {"content": '{"ok": 1}'}, "finish_reason": "stop"}]}
+
+    def post(url, json, timeout):
+        sent.append(json["max_tokens"])
+        return R(json["max_tokens"])
+
+    n.s.post = post
+    assert n.chat("understand", "x", "s", "u") == {"ok": 1} and n.chat("understand", "y", "s", "u") == {"ok": 1}
+    assert sent == [1024, 2048, 2048], "one call to learn the model's room, not one per request"
+
+
+def test_an_early_optional_check_gives_a_hanging_model_one_short_try_and_no_failover():
+    import requests as rq
+    n, seen = _nim(), []
+    first = n.models["understand"]
+
+    def post(url, json, timeout):
+        seen.append((json["model"], timeout))
+        raise rq.Timeout("hung")
+
+    n.s.post = post
+    with n.brief("understand", 50):
+        with pytest.raises(RuntimeError, match="NIM timeout"):
+            n.chat("understand", "x", "s", "u")
+    assert seen == [(first, 50)] and n.models["understand"] == first, "one short try; later stages ask it again"
+    assert not getattr(n, "_brief", {}) and "understand" not in getattr(n, "_gave_up", set())
 
 
 def test_currency_weighs_age_and_current_activity():
@@ -1397,7 +1437,7 @@ def test_hugging_face_reads_cards_by_full_text_and_leaves_junk_out(monkeypatch):
             {"name": "lab/chat", "type": "dataset", "tags": "chat", "updatedAt": str(now), "formatted": {"fileContent": [{"text": "a joint venture"}]}}]
     calls = []
 
-    def fake_get(path, params=None, timeout=25):
+    def fake_get(path, params=None, timeout=25, bucket="api"):
         calls.append(path)
         if path == "/api/search/full-text":
             return SimpleNamespace(json=lambda: {"hits": hits})
@@ -1412,12 +1452,21 @@ def test_hugging_face_reads_cards_by_full_text_and_leaves_junk_out(monkeypatch):
     assert [c["meta"]["hf"] for c in got] == ["lab/hyperscan-eeg"] and got[0]["hf_query"] == "full text"
     assert "/api/datasets/bad/eeg-NSFW-lora" not in calls and "/api/datasets/lab/old-eeg" not in calls, "junk and stale hits are never fetched"
     assert not H._keep({"id": "x/Model-Uncensored-Abliterated", "tags": []}, "model") and not H._keep({"id": "x/y", "tags": ["not-for-all-audiences"]}, "dataset")
-    # The Hub allows 50 full-text searches per 5 minutes without a key: a refusal rests that search, not the source.
-    def refuse(path, params=None, timeout=25):
-        raise RuntimeError("Hugging Face rate limit reached")
-    monkeypatch.setattr(H, "_get", refuse)
-    monkeypatch.setattr(H, "_ft_pause", [0.0])
-    assert H.fulltext("hyperscanning eeg", "dataset", "2020-01-01") == [] and H._ft_pause[0] > H.time.time()
+    # The Hub allows 50 full-text searches per 5 minutes without a key: a refusal rests that search, not the source,
+    # for as long as the Hub says, and nothing is asked again while it rests.
+    monkeypatch.undo()
+    asked = []
+    monkeypatch.setattr(H, "_rest", {"api": 0.0, "search": 0.0})
+    monkeypatch.setattr(H._hf, "get", lambda url, params=None, timeout=25: asked.append(url) or SimpleNamespace(
+        status_code=429, headers={"RateLimit": '"search";r=0;t=120'}))
+    assert H.fulltext("hyperscanning eeg", "dataset", "2020-01-01") == [] and len(asked) == 1
+    assert 100 < H._rest["search"] - H.time.time() <= 120 and H._rest["api"] == 0.0
+    assert H.fulltext("hyperscanning eeg", "model", "2020-01-01") == [] and len(asked) == 1, "resting: not asked again"
+    with pytest.raises(RuntimeError, match="resets in 300s"):
+        monkeypatch.setattr(H._hf, "get", lambda url, params=None, timeout=25: SimpleNamespace(status_code=429, headers={}))
+        H._list("model", {"search": "eeg"})
+    with pytest.raises(RuntimeError, match="resting"):
+        H.search("hyperscanning eeg joint action", 1, kinds=("model",))
 
 
 def test_a_project_or_model_that_passed_triage_gets_a_slot_once_the_gate_forgets_broken_searches():
@@ -1444,12 +1493,47 @@ def test_a_project_or_model_that_passed_triage_gets_a_slot_once_the_gate_forgets
     picked = papers[:4]
     assert Engine.build_slot(e, picked, papers + [tool], 7) == [] and picked == papers[:4]
     st = {"source_gate": {"latent|gh": [0, 3], "sound|hf": [0, 2], "sound|hn": [1, 4]}}
-    g = SimpleNamespace(c=SimpleNamespace(state=st))
+    g = SimpleNamespace(c=SimpleNamespace(state=st), GATE_RESETS=Engine.GATE_RESETS)
     Engine.forget_gate_misses(g)
-    assert st["source_gate"] == {"sound|hn": [1, 4]} and st["source_gate_reset"] == 1
+    assert st["source_gate"] == {"sound|hn": [1, 4]} and st["source_gate_reset"] == 2
     st["source_gate"]["latent|gh"] = [0, 1]
     Engine.forget_gate_misses(g)
     assert st["source_gate"]["latent|gh"] == [0, 1], "only once"
+    st = {"source_gate": {"latent|gh": [2, 3], "sound|hf": [1, 2]}, "source_gate_reset": 1}
+    Engine.forget_gate_misses(SimpleNamespace(c=SimpleNamespace(state=st), GATE_RESETS=Engine.GATE_RESETS))
+    assert st["source_gate"] == {"latent|gh": [2, 3]} and st["source_gate_reset"] == 2, "a rate limit's misses: Hugging Face only"
+    # A search that failed (an outage, a rate limit) is neither a hit nor a miss.
+    e = SimpleNamespace(b={"triage_threshold": 7}, GATED=Engine.GATED, stats=defaultdict(int), gate_failed={"sound|hf"},
+                        gate_used={"sound|hf": True, "sound|gh": True, "latent|hf": True},
+                        c=SimpleNamespace(state={"source_gate": {"sound|hf": [1.0, 1.0]}}))
+    Engine.update_gate(e, [{"job": "gh", "topic": "sound", "triage": 8}, {"job": "hf", "topic": "latent", "triage": 3}])
+    gate = e.c.state["source_gate"]
+    assert gate["sound|hf"] == [1.0, 1.0] and gate["sound|gh"] == [1.0, 0.0] and gate["latent|hf"] == [0.0, 1.0]
+
+
+def test_picks_a_run_had_no_time_to_read_wait_for_the_next_runs_triage():
+    from engine.store import Corpus
+    st = {}
+    e = SimpleNamespace(b={"carry_over": 2}, FRESH=Engine.FRESH, c=SimpleNamespace(state=st, items={}))
+    a = {"url": "https://github.com/lab/tool", "title": "lab/tool", "source": "GitHub", "job": "gh", "topic": "latent",
+         "triage": 9, "triage_model": 9, "currency": 0, "_cur_applied": True, "cvec_raw": [0.1] * 4, "blend": 0.8, "taste_p": 0.3}
+    b = {"url": "https://arxiv.org/abs/1", "title": "paper", "source": "arXiv", "job": "arxiv", "topic": "math", "triage": 8}
+    c = {"url": "https://arxiv.org/abs/2", "title": "third", "source": "arXiv", "job": "arxiv", "topic": "math", "triage": 7}
+    old = {"url": "https://arxiv.org/abs/3", "title": "twice", "source": "arXiv", "triage": 8, "carried": 2}
+    Engine.carry_over(e, [old, a, b, c])
+    assert [x["title"] for x in st["read_next"]] == ["lab/tool", "paper"], "up to carry_over of them, twice at most"
+    kept = st["read_next"][0]
+    assert set(kept) == {"url", "title", "source", "job", "topic"}, "scored afresh next run; no vectors kept"
+    json.dumps(st)
+    e.c.items = {Corpus.item_id(b["url"]): {}}
+    got = Engine.carried_picks(e, {"https://example.org/new"})
+    assert [x["title"] for x in got] == ["lab/tool"] and got[0]["carried"] == 1 and "read_next" not in st, "not what is now in the library"
+    Engine.carry_over(e, [a])
+    assert Engine.carried_picks(e, {a["url"]}) == [], "a pick this run's searches found again is not offered twice"
+    g = SimpleNamespace(b={"triage_threshold": 7}, GATED=Engine.GATED, stats=defaultdict(int), gate_failed=set(),
+                        gate_used={"latent|gh": True}, c=SimpleNamespace(state={}))
+    Engine.update_gate(g, [{**a, "carried": 1}])
+    assert g.c.state["source_gate"]["latent|gh"] == [0.0, 1.0], "a carried pick says nothing about this run's search"
 
 
 def test_projects_and_models_are_ranked_at_the_median_taste_until_the_library_holds_enough():

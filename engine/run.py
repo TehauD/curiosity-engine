@@ -87,6 +87,7 @@ class Engine:
             nim.max_calls += self.bank_used
         self.rng = random.Random()
         self.gate_used = {}
+        self.gate_failed = set()  # "topic|job" searches that failed this run: neither a hit nor a miss
 
     def reserve_ok(self, need=6):
         held = (getattr(self, "hold", None) or (0, 0))[0]
@@ -305,6 +306,31 @@ class Engine:
     GATED = ("hn", "wiki", "gh", "hf")
     BUILD = ("GitHub", "Hugging Face")
 
+    # Fields a pick gets from this run's scoring and ranking: a carried pick is scored afresh in the next run.
+    FRESH = ("triage", "currency", "_cur_applied", "cvec_raw", "blend", "taste_p", "underfilled")
+
+    def carry_over(self, rest):
+        """Picks that passed triage but that this run had no time left to read (a slow model day) are kept for the next
+        run's triage (budget.carry_over of them; twice at most), instead of being lost: scored candidates are marked
+        seen, so no search would bring them back."""
+        keep = [{k: v for k, v in c.items() if not k.startswith(self.FRESH)} for c in rest if int(c.get("carried") or 0) < 2]
+        keep = keep[: int(self.b.get("carry_over", 8))]
+        if keep:
+            self.c.state["read_next"] = keep
+            print(f"reading stopped: {len(keep)} picks wait for the next run")
+        return keep
+
+    def carried_picks(self, found=()):
+        """The picks the last run had no time to read, offered to this run's triage with the new candidates (`found`:
+        their URLs, so a pick this run's searches found again is not offered twice)."""
+        got = [c for c in self.c.state.pop("read_next", None) or []
+               if c.get("url") not in found and Corpus.item_id(c.get("url") or "") not in self.c.items]
+        for c in got:
+            c["carried"] = int(c.get("carried") or 0) + 1
+        if got:
+            print(f"carried over: {len(got)} picks the last run had no time to read")
+        return got
+
     def build_slot(self, picked, good, thr):
         """Software, models and datasets compete with papers for few slots: a run reads up to budget.build_slots of them
         (modes set their own) that passed triage, in slots of their own after its papers, so no paper loses its place.
@@ -343,19 +369,25 @@ class Engine:
               f"until the library holds {until} (it holds {have})")
         return p
 
+    # Beliefs learned from searches that said nothing about the source, forgotten once each (state source_gate_reset).
+    GATE_RESETS = ((1, ("|gh", "|hf"), "GitHub and Hugging Face beliefs learned from searches that could not match"),
+                   (2, ("|hf",), "Hugging Face beliefs that counted a rate limit as a miss"))
+
     def forget_gate_misses(self):
         """The first GitHub and Hugging Face searches asked whole phrases of names and descriptions and found almost
-        nothing: those misses say nothing about the sources, so their beliefs are forgotten once (state source_gate_reset)."""
+        nothing, and later a Hugging Face rate limit was counted as misses: those say nothing about the sources, so
+        their beliefs are forgotten once."""
         st = self.c.state
-        if int(st.get("source_gate_reset") or 0) >= 1:
-            return
         g = st.get("source_gate") or {}
-        gone = [k for k in g if k.endswith(("|gh", "|hf"))]
-        for k in gone:
-            del g[k]
-        st["source_gate_reset"] = 1
-        if gone:
-            print(f"source gate: forgot {len(gone)} GitHub and Hugging Face beliefs learned from searches that could not match")
+        for level, ends, why in self.GATE_RESETS:
+            if int(st.get("source_gate_reset") or 0) >= level:
+                continue
+            gone = [k for k in g if k.endswith(ends)]
+            for k in gone:
+                del g[k]
+            st["source_gate_reset"] = level
+            if gone:
+                print(f"source gate: forgot {len(gone)} {why}")
 
     def allow(self, job, topic):
         """Thompson gate for the optional sources: a Beta belief per topic and source that a search there turns up at
@@ -376,7 +408,7 @@ class Engine:
         gate = self.c.state.setdefault("source_gate", {})
         hits = defaultdict(int)
         for x in cands:
-            if x.get("job") in self.GATED and x.get("triage_model", x.get("triage", 0)) >= thr:
+            if x.get("job") in self.GATED and not x.get("carried") and x.get("triage_model", x.get("triage", 0)) >= thr:
                 hits[f"{x.get('topic') or 'question'}|{x['job']}"] += 1
         decay = float(self.b.get("source_gate_decay", 0.97))  # old evidence fades, so a source can earn its way back
         report = []
@@ -386,6 +418,9 @@ class Engine:
                 continue
             a, b = gate.get(key, [0.0, 0.0])
             hit = hits[key] > 0
+            if not hit and key in getattr(self, "gate_failed", ()):  # the source did not answer (an outage, a rate limit)
+                report.append(f"{key} failed")
+                continue
             gate[key] = [round(a * decay + hit, 3), round(b * decay + (not hit), 3)]
             report.append(f"{key} {'hit' if hit else 'miss'}")
         self.stats["gated_off"] = sum(not v for v in self.gate_used.values())
@@ -396,7 +431,8 @@ class Engine:
     def gather(self, queries):
         self.forget_gate_misses()
         seen_now, out = set(), []
-        for cand in gather(self.cfg, queries, mock=self.mock, is_seen=self.c.is_seen, allow=self.allow, feeds=self.mode == "full"):
+        for cand in gather(self.cfg, queries, mock=self.mock, is_seen=self.c.is_seen, allow=self.allow, feeds=self.mode == "full",
+                           failed=self.gate_failed):
             u = cand["url"]
             if not u or not cand["title"] or u in seen_now or self.c.is_seen(u):
                 continue
@@ -1449,7 +1485,15 @@ class Engine:
                 got[j] = (rel, clip(str(l.get("note", "")), 300))
         return got
 
-    def confirm_links(self, only=None, sample=False):
+    def confirm_waiting(self):
+        """Links waiting from earlier runs, checked at the start, before reading can use up the run's time. Optional this
+        early, as the check near the end asks again: a second-family model gets one short try per batch
+        (linking.confirm_first_timeout), and one that does not answer leaves the links for that check, instead of the run
+        spending minutes failing over from model to model (three hung for 4 minutes each, three runs in a row)."""
+        with self.nim.brief("second", float((self.cfg.get("linking") or {}).get("confirm_first_timeout", 120))):
+            return self.confirm_links(brief=True)
+
+    def confirm_links(self, only=None, sample=False, brief=False):
         """The agreement step. A link counts (is drawn, counted, and used by anything that learns or reasons) only when
         a model of another family, shown the pair blind with the same prompt and rules, finds a link of the same kind
         (engine/linkcheck.py). `only`: check just these new links. Otherwise the oldest unchecked links, and with
@@ -1499,6 +1543,9 @@ class Engine:
             except (ValueError, RuntimeError) as e:
                 fails += 1
                 who = self.nim.models.get("second") or second
+                if brief and "NIM timeout" in str(e):
+                    print(f"  link check ({who}) did not answer in time; the waiting links are asked again near the end of the run")
+                    break
                 if fails > int(lk.get("confirm_retries", 3)) or self.nim.gave_up("second"):
                     print(f"  link check ({who}) failed: {str(e)[:120]}; the rest wait, uncounted, for the next run")
                     break
@@ -2526,7 +2573,7 @@ class Engine:
                 # Links already waiting from earlier runs are checked before reading can use up the run's time: on a slow
                 # day reading alone takes all of it, and the check at the end never came (17 links waited three runs).
                 if (self.cfg.get("linking") or {}).get("confirm_waiting_first", True):
-                    self._stage("confirm_waiting", self.confirm_links)
+                    self._stage("confirm_waiting", self.confirm_waiting)
                 self._stage("ingenuity", self.ingenuity)  # early, cheap: no chat calls, one embedding when the list changes
                 with self.timer("plan"):
                     queries = self.plan()
@@ -2534,14 +2581,16 @@ class Engine:
                 with self.timer("gather"):
                     cands = self.gather(queries)
                 print(f"gather: {len(cands)} new candidates")
+                cands += self.carried_picks({c["url"] for c in cands})
                 with self.timer("triage"):
                     picked = self.triage(cands)
                 quiet = len(cands) < int(self.b.get("quiet_candidates", 4))
                 if quiet:
                     print(f"quiet run: only {len(cands)} new candidates")
                 with self.timer("read"), self.spend("read"):
-                    for cand in picked:
+                    for n, cand in enumerate(picked):
                         if not self.reserve_ok(12):
+                            self.carry_over(picked[n:])
                             break
                         try:
                             it = self.understand(cand)
@@ -2557,6 +2606,7 @@ class Engine:
                             self.c.seen.pop(Corpus.item_id(cand["url"]), None)  # retry next run
                             if self.nim.gave_up("understand"):
                                 print("  reading stops: no reading model answers this run; the rest wait for the next")
+                                self.carry_over([cand] + picked[n + 1 :])
                                 break
                             continue
                         new_items.append(it)
