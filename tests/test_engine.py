@@ -1421,19 +1421,28 @@ def test_hugging_face_reads_cards_by_full_text_and_leaves_junk_out(monkeypatch):
 
 
 def test_a_project_or_model_that_passed_triage_gets_a_slot_once_the_gate_forgets_broken_searches():
-    e = SimpleNamespace(b={}, stats=defaultdict(int), BUILD=Engine.BUILD)
-    papers = [{"title": f"paper {i}", "source": "arXiv", "triage": 9} for i in range(4)]
+    e = SimpleNamespace(b={"build_slots": 2}, stats=defaultdict(int), BUILD=Engine.BUILD)
+    papers = [{"title": f"paper {i}", "source": "arXiv", "triage": 9, "topic": "sound"} for i in range(4)]
     q = {"title": "evidence", "source": "OpenAlex", "triage": 9, "question": "q-1"}
-    tool = {"title": "lab/tool", "source": "GitHub", "triage": 7}
-    weak = {"title": "lab/weak", "source": "Hugging Face", "triage": 5}
+    tool = {"title": "lab/tool", "source": "GitHub", "triage": 8, "topic": "sound"}
+    tool2 = {"title": "lab/tool2", "source": "GitHub", "triage": 8, "topic": "latent"}
+    model = {"title": "hub/model", "source": "Hugging Face", "triage": 7, "topic": "sound"}
+    weak = {"title": "lab/weak", "source": "Hugging Face", "triage": 5, "topic": "mind"}
     picked = papers[:3] + [q]
-    Engine.build_slot(e, picked, papers + [q, weak, tool], 7, 4)
-    assert picked == papers[:2] + [tool, q], "the last slot that is not a question's evidence goes to the project"
+    got = Engine.build_slot(e, picked, papers + [q, tool, tool2, weak, model], 7)
+    assert picked[:4] == papers[:3] + [q], "no paper and no question's evidence loses its place"
+    assert got == [tool, model] and picked[4:] == got, "the best first, then the other source before a second project"
+    assert e.stats["build_slot"] == 2
+    picked = papers[:2] + [tool]
+    assert Engine.build_slot(e, picked, papers + [tool, tool2, model], 7) == [model], "a project picked on merit counts"
+    e.b = {"build_slots": 1}
     picked = papers[:2]
-    assert Engine.build_slot(e, picked, papers + [tool], 7, 2) is None and picked == papers[:2], "a run reading fewer than four is left as it is"
+    assert Engine.build_slot(e, picked, papers + [tool, model], 7) == [tool] and len(picked) == 3, "a light run reads one more"
+    picked = papers[:2]
+    assert Engine.build_slot(e, picked, papers + [weak], 7) == [] and picked == papers[:2], "only what passed triage"
     e.b = {"build_slots": 0}
     picked = papers[:4]
-    assert Engine.build_slot(e, picked, papers + [tool], 7, 4) is None
+    assert Engine.build_slot(e, picked, papers + [tool], 7) == [] and picked == papers[:4]
     st = {"source_gate": {"latent|gh": [0, 3], "sound|hf": [0, 2], "sound|hn": [1, 4]}}
     g = SimpleNamespace(c=SimpleNamespace(state=st))
     Engine.forget_gate_misses(g)
@@ -1441,6 +1450,16 @@ def test_a_project_or_model_that_passed_triage_gets_a_slot_once_the_gate_forgets
     st["source_gate"]["latent|gh"] = [0, 1]
     Engine.forget_gate_misses(g)
     assert st["source_gate"]["latent|gh"] == [0, 1], "only once"
+
+
+def test_projects_and_models_are_ranked_at_the_median_taste_until_the_library_holds_enough():
+    e = SimpleNamespace(b={}, BUILD=Engine.BUILD, c=SimpleNamespace(items={"a": {"source": "arXiv"}, "b": {"source": "GitHub"}}))
+    good = [{"source": "arXiv"}, {"source": "GitHub"}, {"source": "OpenAlex"}, {"source": "Hugging Face"}, {"source": "arXiv"}]
+    p = [0.9, 0.1, 0.5, 0.2, 0.7]
+    assert Engine.build_taste(e, good, p) == [0.9, 0.7, 0.5, 0.7, 0.7], "the taste learned on papers does not hold them back"
+    assert p == [0.9, 0.1, 0.5, 0.2, 0.7], "the learned scores are kept as they are"
+    e.b = {"build_taste_until": 1}
+    assert Engine.build_taste(e, good, p) == p, "once the library holds enough, the learned taste ranks them too"
 
 
 def test_a_project_still_being_worked_on_earns_back_its_age():

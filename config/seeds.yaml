@@ -246,7 +246,8 @@ budget:
   max_llm_calls_per_run: 90      # hard stop per run
   max_new_items_per_run: 10      # how many discoveries a run may add
   triage_threshold: 7            # 0-10; keep candidates scoring at least this
-  build_slots: 1                 # in a run reading 4+, a project, model or dataset that passed triage takes a slot if none was picked
+  build_slots: 1                 # projects, models and datasets that passed triage read in slots of their own, after the papers (modes set their own)
+  build_taste_until: 20          # until the library holds this many of them, the learned taste (trained on papers) ranks them as average
   underfilled_slots: 1           # domains furthest behind their share of the search may read one candidate just under the bar
   underfilled_margin: 1          # how far under the bar (0-10 scale) that candidate may be
   triage_rescore: true           # the strongest model re-scores the shortlist near the bar (the fast model ranks only moderately like it)
@@ -337,8 +338,8 @@ currency:
   question_factor: 0.5  # evidence for an open question carries only this share of the age penalty
 
 modes:
-  full:  { max_new_items_per_run: 6, questions_per_run: 5, max_llm_calls_per_run: 90 }
-  light: { max_new_items_per_run: 5, questions_per_run: 3, max_llm_calls_per_run: 60 }
+  full:  { max_new_items_per_run: 6, questions_per_run: 5, max_llm_calls_per_run: 90, build_slots: 2 }
+  light: { max_new_items_per_run: 5, questions_per_run: 3, max_llm_calls_per_run: 60, build_slots: 1 }
 
 linking:
   # Similarity only chooses which pairs are asked about; the linking model decides, and a link counts only when a model

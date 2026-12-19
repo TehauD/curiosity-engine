@@ -305,20 +305,43 @@ class Engine:
     GATED = ("hn", "wiki", "gh", "hf")
     BUILD = ("GitHub", "Hugging Face")
 
-    def build_slot(self, picked, good, thr, limit):
-        """Software, models and datasets compete with papers for few slots, and the learned taste has seen few of them:
-        in a run reading at least four, when none was picked, the best that passed triage takes the last slot that is
-        not evidence for a question (budget.build_slots: 0 turns this off). Changes `picked` in place."""
-        if int(self.b.get("build_slots", 1)) <= 0 or limit < 4 or any(x.get("source") in self.BUILD for x in picked):
-            return None
-        alt = next((x for x in good if x.get("source") in self.BUILD and x.get("triage", 0) >= thr and x not in picked), None)
-        at = next((i for i in range(len(picked) - 1, -1, -1) if not picked[i].get("question")), None)
-        if alt is None or at is None:
-            return None
-        print(f"build slot: {alt['title'][:70]!r} in place of {picked[at]['title'][:50]!r}")
-        picked[at] = alt
-        self.stats["build_slot"] = 1
-        return alt
+    def build_slot(self, picked, good, thr):
+        """Software, models and datasets compete with papers for few slots: a run reads up to budget.build_slots of them
+        (modes set their own) that passed triage, in slots of their own after its papers, so no paper loses its place.
+        Projects picked on merit count toward them; a source and a topic not yet among them come first. Read last,
+        they are the first to wait for the next run when calls run short. 0 turns this off. Extends `picked` in place."""
+        want = int(self.b.get("build_slots", 1)) - sum(x.get("source") in self.BUILD for x in picked)
+        pool = [x for x in good if x.get("source") in self.BUILD and x.get("triage", 0) >= thr and x not in picked]
+        added = []
+        while want > 0 and pool:
+            had = [x for x in picked if x.get("source") in self.BUILD]
+            srcs, tops = {x["source"] for x in had}, {x.get("topic") for x in had}
+            x = min(pool, key=lambda x: (x["source"] in srcs, x.get("topic") in tops))  # stable: best first among equals
+            pool.remove(x)
+            picked.append(x)
+            added.append(x)
+            want -= 1
+            print(f"build slot: [{x.get('topic')}] {x['title'][:70]!r} ({x['source']}, triage {x.get('triage', 0):g})")
+        self.stats["build_slot"] = len(added)
+        return added
+
+    def build_taste(self, good, p):
+        """The learned taste has been trained on papers: until the library holds budget.build_taste_until projects,
+        models and datasets, they are ranked as if their taste were the median of this run's other candidates, so triage
+        decides between them and papers. Returns the scores to rank by; `p` is left as it is."""
+        until = int(self.b.get("build_taste_until", 20))
+        have = sum(it.get("source") in self.BUILD for it in self.c.items.values())
+        p = [float(v) for v in p]
+        builds = [i for i, x in enumerate(good) if x.get("source") in self.BUILD]
+        if have >= until or not builds:
+            return p
+        rest = sorted(v for x, v in zip(good, p) if x.get("source") not in self.BUILD)
+        mid = (rest[(len(rest) - 1) // 2] + rest[len(rest) // 2]) / 2 if rest else 0.5
+        for i in builds:
+            p[i] = mid
+        print(f"taste: {len(builds)} projects, models and datasets scored at the median ({mid:.2f}) "
+              f"until the library holds {until} (it holds {have})")
+        return p
 
     def forget_gate_misses(self):
         """The first GitHub and Hugging Face searches asked whole phrases of names and descriptions and found almost
@@ -774,9 +797,10 @@ class Engine:
             vecs = [x["cvec_raw"] for x in good]
             p, w = self.L.taste_predict(vecs, self.nim.models["embed"]), self.L.taste_weight()
             if p is not None:
-                for x, pi in zip(good, p):
+                used = self.build_taste(good, p)  # ranks by these; the learned score itself is kept as it is
+                for x, pi, ui in zip(good, p, used):
                     x["taste_p"] = round(float(pi), 3)
-                    x["blend"] = (1 - w) * x["triage"] / 10 + w * float(pi)
+                    x["blend"] = (1 - w) * x["triage"] / 10 + w * ui
                 good.sort(key=lambda x: -x["blend"])
                 print(f"taste: learned filter blended in at weight {w:.2f}")
         deficit = self.deficits()
@@ -802,9 +826,10 @@ class Engine:
                         x = buckets[k].pop(0)
                         per[x.get("topic")] += 1
                         picked.append(x)
-        self.build_slot(picked, good, thr, limit)
+        extra = self.build_slot(picked, good, thr)
         self.stats["passed_triage"] = len(good)
-        print(f"triage: {len(good)}/{len(cands)} passed, keeping {len(picked)}")
+        print(f"triage: {len(good)}/{len(cands)} passed, keeping {len(picked)}"
+              + (f" ({len(extra)} in project, model and dataset slots)" if extra else ""))
         return picked
 
     def reserve_underfilled(self, good, cands, thr, deficit):
