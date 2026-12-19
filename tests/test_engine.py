@@ -17,8 +17,8 @@ import yaml
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from engine import analyze, claims, currency as CUR, health, linkcheck as LC, thesis as TH  # noqa: E402
-from engine.nim import NIM, BudgetExhausted  # noqa: E402
+from engine import analyze, claims, currency as CUR, health, linkcheck as LC, runlog, thesis as TH  # noqa: E402
+from engine.nim import NIM, BudgetExhausted, EmbeddingDown  # noqa: E402
 from engine.run import Engine  # noqa: E402
 from engine.util import iso  # noqa: E402
 
@@ -1798,7 +1798,8 @@ def test_domains_are_refiled_once_by_the_works_own_metadata_and_can_be_undone():
     touched = []
     st = {}
     e = SimpleNamespace(c=SimpleNamespace(items=items, questions=qs, state=st, touch=touched.append), cfg=CFG, topics=topics,
-                        stats=defaultdict(int), DOMAIN_RULES=Engine.DOMAIN_RULES, refile_rule=Engine.refile_rule)
+                        stats=defaultdict(int), DOMAIN_RULES=Engine.DOMAIN_RULES, refile_rule=Engine.refile_rule,
+                        refile_back=Engine.refile_back)
     Engine.migrate_domains(e)
     assert [items[k]["topic"] for k in "abcdefg"] == ["earth", "quantum", "reality", "mind", "latent", "math", "wonder"]
     assert items["a"]["refiled"] == [{"from": "terrain", "to": "earth", "why": "its domain was merged", "date": items["a"]["refiled"][0]["date"]}]
@@ -1812,6 +1813,85 @@ def test_domains_are_refiled_once_by_the_works_own_metadata_and_can_be_undone():
         for r in reversed(x.get("refiled", [])):
             x["topic"] = r["from"]
     assert [items[k]["topic"] for k in "abcdefg"] == ["terrain", "reality", "reality", "latent", "math", "math", "wonder"]
+
+
+def test_a_later_version_of_the_domain_rules_takes_back_a_move_it_no_longer_makes():
+    topics = {t["id"]: t for t in CFG["topics"]}
+    by_rule = [{"from": "reality", "to": "quantum", "why": Engine.WHY_QUANTUM, "date": "2026-12-19"}]
+    it = lambda i, title, concepts, **kw: {"id": i, "topic": "quantum", "title": title, "concepts": concepts, **kw}
+    items = {
+        "lhc": it("lhc", "First observation of quantum entanglement in top quark pairs at the LHC",
+                  ["quantum entanglement", "top quark", "quantum information"], refiled=list(by_rule)),
+        "qubit": it("qubit", "Decoherence sources in room-temperature qubits", [], refiled=list(by_rule)),
+        "sim": it("sim", "Quantum simulation of quark confinement on a trapped-ion processor", ["quarks"], refiled=list(by_rule)),
+        "read": it("read", "Spin correlations of top quarks at the LHC", ["quantum information"]),  # filed by reading: left alone
+        "new": dict(it("new", "Bell inequality violation in top quark pairs", ["quantum information", "top quark"]), topic="reality"),
+    }
+    st, touched = {"migrated_domains": "2026-12-20"}, []
+    e = SimpleNamespace(c=SimpleNamespace(items=items, questions=[], state=st, touch=touched.append), cfg=CFG, topics=topics,
+                        stats=defaultdict(int), DOMAIN_RULES=Engine.DOMAIN_RULES, refile_rule=Engine.refile_rule,
+                        refile_back=Engine.refile_back)
+    Engine.migrate_domains(e)
+    assert [items[k]["topic"] for k in ("lhc", "qubit", "sim", "read", "new")] == ["reality", "quantum", "quantum", "quantum", "reality"]
+    back = items["lhc"]["refiled"][-1]
+    assert (back["from"], back["to"]) == ("quantum", "reality") and back["why"].startswith("taken back: a measurement in particle physics")
+    assert touched == ["lhc"] and st["domain_moves"][Engine.DOMAIN_RULES] == {"quantum→reality": 1}
+    st["migrated_domains"] = "a later version"                 # a take-back is never taken back, nor moved in again
+    Engine.migrate_domains(e)
+    assert items["lhc"]["topic"] == "reality" and len(items["lhc"]["refiled"]) == 2 and touched == ["lhc"]
+
+
+def test_embedding_never_switches_model_mid_run_and_reading_waits_instead():
+    n, seen = _nim(), []
+    first = n.models["embed"] = CFG["models"]["embed"][0]
+    n.available = list(CFG["models"]["embed"])
+
+    class R:
+        headers, status_code = {}, 400
+        text = '{"status":400,"detail":"Function id \'x\': DEGRADED function cannot be invoked for account \'AcCt1234\'"}'
+
+    n.s.post = lambda url, json, timeout: seen.append(json["model"]) or R()
+    with pytest.raises(EmbeddingDown) as err:
+        n.embed(["a text"])
+    assert n.models["embed"] == first and seen == [first], "another model's vectors could not be compared with the stored ones"
+    assert first in n.health and "AcCt1234" not in n.health[first]["reason"] and "AcCt1234" not in str(err.value.__cause__)
+    with pytest.raises(EmbeddingDown):
+        n.embed(["another text"])                              # no second request this run
+    assert seen == [first] and NIM.model_failed(err.value)
+
+    carried = []
+    def down(cands):
+        raise EmbeddingDown("NIM embed: down")
+    e = SimpleNamespace(prefilter=down, stats=defaultdict(int), carry_over=carried.extend)
+    cands = [{"url": "https://example.org/a"}, {"url": "https://example.org/b", "carried": 1}]
+    assert Engine.triage(e, cands) == [] and e.stats["read_waited"] == 2
+    assert carried == [cands[1]], "a pick carried from the last run keeps waiting"
+
+
+def test_analysis_is_kept_while_the_embedding_model_covers_fewer_discoveries(tmp_path):
+    from engine.util import vec_encode
+    path = tmp_path / "analysis.json"
+    path.write_text(json.dumps({"model": "m", "n": 3, "clusters": [{"id": 0}]}))
+    items = {f"i{k}": {"id": f"i{k}", "added": str(k), "vec": vec_encode([1.0, float(k)]), "embed_model": "m", "topic": "math",
+                       "title": f"t{k}", "concepts": [], "links": []} for k in range(3)}
+    corpus = SimpleNamespace(items=items)
+    a = analyze.analyse(corpus, "another-model", str(path))   # an outage, or a migration still under way
+    assert a.get("kept") and json.loads(path.read_text()) == {"model": "m", "n": 3, "clusters": [{"id": 0}]}
+    path.write_text(json.dumps({"model": "another-model", "n": 0}))   # what an outage wrote before this fix
+    a = analyze.analyse(corpus, "m", str(path))
+    assert not a.get("kept") and json.loads(path.read_text())["n"] == 3, "the next good run rebuilds it"
+
+
+def test_account_ids_are_scrubbed_from_errors_records_and_saved_logs(tmp_path):
+    msg = 'NIM 404: {"status":404,"detail":"Function \'f\': Not found for account \'AcCt1234xyz\'"}'
+    assert "AcCt1234" not in runlog.scrub(msg) and "account '•••'" in runlog.scrub(msg)
+    assert "AcCt1234" not in runlog.scrub("reason: … for account 'AcCt1234")   # cut short before the closing quote
+    assert "AcCt1234" not in runlog.scrub('{"account_id": "AcCt1234xyz"}')
+    assert "AcCt1234" not in json.dumps(runlog.scrub_tree({"history": [{"crashed": msg, "n": 3}]}))
+    (tmp_path / "runlog.json").write_text(json.dumps([{"at": "earlier", "lines": [[0.0, msg]]}]))
+    runlog.save(str(tmp_path), "now", SimpleNamespace(lines=[(0.0, "done")]))
+    saved = (tmp_path / "runlog.json").read_text()
+    assert "AcCt1234" not in saved and json.loads(saved)[-1]["at"] == "now", "earlier runs' lines are cleaned too"
 
 
 def test_meta_keeps_the_names_of_domains_that_left(tmp_path):

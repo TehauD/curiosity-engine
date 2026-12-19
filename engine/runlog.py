@@ -13,6 +13,9 @@ _SECRET = [
     (re.compile(r"nvapi-[A-Za-z0-9_\-]+"), "nvapi-•••"),
     (re.compile(r"(?i)(bearer\s+)[A-Za-z0-9._\-]+"), r"\1•••"),
     (re.compile(r"(?i)((?:api[_-]?key|token|secret|password)\s*[=:]\s*)\S+"), r"\1•••"),
+    # The account an API error names (NVIDIA: "Not found for account '…'"): not a key, but it identifies the owner.
+    (re.compile(r"(?i)(account\s+['\"])[^'\"\s]+"), r"\1•••"),          # also when the text was cut before the quote
+    (re.compile(r'(?i)("account(?:_?id)?"\s*:\s*")[^"\s]+'), r"\1•••"),
 ]
 
 
@@ -29,6 +32,17 @@ def scrub(line):
     for rx, rep in _SECRET:
         line = rx.sub(rep, line)
     return line
+
+
+def scrub_tree(o):
+    """scrub() every string in a JSON-like value, so records saved before a pattern was added are cleaned too."""
+    if isinstance(o, str):
+        return scrub(o)
+    if isinstance(o, list):
+        return [scrub_tree(v) for v in o]
+    if isinstance(o, dict):
+        return {k: scrub_tree(v) for k, v in o.items()}
+    return o
 
 
 class Tee:
@@ -98,7 +112,9 @@ def save(data_dir, at, tee, keep=KEEP_RUNS):
             logs = json.load(f)
     except (OSError, ValueError):
         logs = []
-    logs = [l for l in logs if l.get("at") != at][-(keep - 1):] + [{"at": at, "lines": [[t, s] for t, s in lines]}]
+    # Earlier runs' lines are scrubbed again, so a pattern added later also cleans what was saved before it.
+    logs = [{**l, "lines": [[t, scrub(s)] for t, s in l.get("lines") or []]} for l in logs if l.get("at") != at][-(keep - 1):]
+    logs += [{"at": at, "lines": [[t, s] for t, s in lines]}]
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(logs, f, ensure_ascii=False, separators=(",", ":"))

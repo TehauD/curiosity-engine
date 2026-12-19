@@ -254,8 +254,14 @@ def outliers(ids, V, nb, k=12):
 
 
 def analyse(corpus, model, path):
+    """Recompute and write the analysis. The last one is kept, unwritten, while `model` covers fewer discoveries than
+    it did: no embeddings at all this run, or a change of embedding model whose migration is still under way. An
+    outage never replaces a full analysis with an empty one."""
     prev = read_json(path, {}) or {}
     ids, V = _matrix(corpus, model)
+    if prev.get("n") and len(ids) < prev["n"] and (not ids or prev.get("model") != model):
+        print(f"analysis: kept the last one ({prev['n']} discoveries, {prev.get('model')}); {model} covers {len(ids)}")
+        return {**prev, "kept": True}
     nb = neighbours(ids, V)
     cl, item_cluster = clusters(corpus, ids, V, prev.get("clusters", []) if prev.get("model") == model else [])
     out = {

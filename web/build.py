@@ -2548,7 +2548,7 @@ class Site:
             prov.append(("Re-read", tm(it["deepened"])))
         if it.get("refiled"):
             tname = lambda t: (self.tmap.get(t) or {}).get("name") or self.former.get(t) or t
-            why = lambda r: f' <span class="muted">({E(r["why"])})</span>' if r.get("why") else ""
+            why = lambda r: f' <span class="muted">— {E(r["why"])}</span>' if r.get("why") else ""
             prov.append(("Re-filed", "; ".join(f'from {E(tname(r.get("from")))} to {E(tname(r.get("to")))} on {tm(r["date"]) if r.get("date") else "—"}{why(r)}'
                                                 for r in it["refiled"])))
         prov.append(("Record", f'<a href="/api/v1/discoveries/{it["id"]}.json">API</a> · <a href="/data/items/{it["id"]}.json">raw JSON</a> · schema v{it.get("schema", 1)}'))

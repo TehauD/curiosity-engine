@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 
 import requests
 
+from .runlog import scrub
 from .util import extract_json, iso, strip_think
 
 BASE = "https://integrate.api.nvidia.com/v1"
@@ -22,6 +23,11 @@ class BudgetExhausted(Exception):
 class ContentRejected(ValueError):
     """The API's content-safety screen refused an input. A ValueError, so callers that skip a bad model reply skip
     this too, and never a RuntimeError, so it does not trigger a switch to another model."""
+
+
+class EmbeddingDown(RuntimeError):
+    """No embeddings this run: the corpus's embedding model did not answer, and another model's vectors could not be
+    compared with the stored ones. Its message starts with "NIM ", so a stage treats it as NVIDIA's failure and skips."""
 
 
 class NIM:
@@ -211,9 +217,9 @@ class NIM:
                 delay = min(delay * 2, 120)
                 continue
             if r.status_code == 422 and "safety" in r.text.lower():
-                raise ContentRejected(f"NIM {r.status_code}: {r.text[:200]}")
-            if r.status_code >= 400:
-                raise RuntimeError(f"NIM {r.status_code}: {r.text[:400]}")
+                raise ContentRejected(f"NIM {r.status_code}: {scrub(r.text[:200])}")
+            if r.status_code >= 400:  # scrubbed: NVIDIA's errors can name the account, and they reach the public logs
+                raise RuntimeError(f"NIM {r.status_code}: {scrub(r.text[:400])}")
             self.mark_ok(payload.get("model"))
             return r.json()
         raise RuntimeError(f"NIM {path} failed after retries")
@@ -331,7 +337,7 @@ class NIM:
         h = self.health.setdefault(model, {})
         now = iso()
         h.setdefault("down_since", now)
-        h["last_down"], h["reason"] = now, " ".join(str(msg).split())[:160]
+        h["last_down"], h["reason"] = now, scrub(" ".join(str(msg).split()))[:160]
         h["fails"] = int(h.get("fails", 0)) + 1
 
     def mark_ok(self, model):
@@ -382,6 +388,14 @@ class NIM:
         self._dead = getattr(self, "_dead", set()) | {dead}
         if self.unavailable(msg):
             self.mark_down(dead, msg)
+        if role == "embed":
+            # Never another embedding model in the middle of a run: its vectors cannot be compared with the stored ones,
+            # so every step after this one would see an empty corpus. Embedding waits for the next run. A change of model
+            # is made on purpose in config/seeds.yaml, at the start of a run, and the corpus follows (migrate_embeddings).
+            print(f"::warning::{dead} is unavailable ({str(err)[:60]}); no embeddings this run, as another model's vectors "
+                  "could not be compared with the stored ones")
+            self._gave_up = getattr(self, "_gave_up", set()) | {role}
+            return False
         tries = self._tries = getattr(self, "_tries", Counter())
         tries[role] += 1
         limit = 1 if self.probing(role) else int((self.cfg["budget"].get("role_failovers") or {}).get(role, 9))
@@ -407,11 +421,15 @@ class NIM:
     def embed(self, texts, input_type="passage"):
         if not texts:
             return []
+        if self.gave_up("embed"):
+            raise EmbeddingDown(f"NIM embed: {self.models.get('embed')} did not answer earlier this run")
         try:
             return self.zero_fill(self._embed(texts, input_type))
         except RuntimeError as e:
             if self._failover("embed", e):
                 return self.embed(texts, input_type)
+            if self.gave_up("embed"):
+                raise EmbeddingDown(f"NIM embed: {self.models.get('embed')} is unavailable this run") from e
             raise
 
     def _embed(self, texts, input_type):

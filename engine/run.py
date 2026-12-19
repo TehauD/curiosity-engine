@@ -26,7 +26,7 @@ import yaml
 from . import authority, claims, currency as CUR, forecast as FC, geo, github, hf, inquiry as IQ, leaps as LP, linkcheck as LC, owner, people, prompts as P, runlog, scholarly, thesis as TH
 from .learn import Learner
 from .policy import Policy
-from .nim import NIM, BudgetExhausted, ContentRejected, MockNIM
+from .nim import NIM, BudgetExhausted, ContentRejected, EmbeddingDown, MockNIM
 from .autotune import Planner, Tuner
 from .sources import arxiv_fulltext, fetch_page_text, gather
 from .store import DATA, Corpus
@@ -890,7 +890,17 @@ class Engine:
         print(f"rescore: strongest model re-scored {len(short)} shortlisted candidates; {moved} changed side of the bar")
 
     def triage(self, cands):
-        cands = self.prefilter(cands)
+        try:
+            cands = self.prefilter(cands)
+        except RuntimeError as e:
+            if not NIM.model_failed(e):
+                raise
+            # A discovery is checked for duplicates, linked and placed by its vector: without one, reading waits. The
+            # candidates are not marked seen, so searches can bring them back; the picks carried from the last run stay.
+            print(f"::warning::reading waits for the next run: no embedding this run ({str(e)[:80]})")
+            self.stats["read_waited"] = len(cands)
+            self.carry_over([c for c in cands if c.get("carried")])
+            return []
         ctx = self.score_candidates(cands)
         # The model judged content; how current and active the work is adjusts the score (engine/currency.py).
         CUR.apply(cands, self.cfg.get("currency"))
@@ -907,10 +917,13 @@ class Engine:
         if good and self.reserve_ok(22):
             good = good[:48]
             missing = [x for x in good if not x.get("cvec_raw")]
-            for x, v in zip(missing, self.nim.embed([f"{x['title']}. {clip(x['text'], 600)}" for x in missing], "passage")):
-                x["cvec_raw"] = v
-            vecs = [x["cvec_raw"] for x in good]
-            p, w = self.L.taste_predict(vecs, self.nim.models["embed"]), self.L.taste_weight()
+            try:
+                for x, v in zip(missing, self.nim.embed([f"{x['title']}. {clip(x['text'], 600)}" for x in missing], "passage")):
+                    x["cvec_raw"] = v
+            except EmbeddingDown as e:
+                print(f"taste: not blended in this run ({e})")
+            vecs = [x["cvec_raw"] for x in good] if all(x.get("cvec_raw") for x in good) else None
+            p, w = (self.L.taste_predict(vecs, self.nim.models["embed"]) if vecs else None), self.L.taste_weight()
             if p is not None:
                 used = self.build_taste(good, p)  # ranks by these; the learned score itself is kept as it is
                 for x, pi, ui in zip(good, p, used):
@@ -1063,7 +1076,8 @@ class Engine:
               "that folds proteins is 'life', even though both are machine learning; 'latent' is for AI itself (how models "
               "learn, represent, reason and fail). 'mind' is for biological brains and minds, including comparisons of brains "
               "with AI models; 'quantum' is quantum technology and information (qubits, algorithms, error correction, networks, "
-              "sensing), while what quantum theory says about reality is 'reality'. Use 'wonder' only for work that fits no domain.",
+              "sensing), while what quantum theory says about reality is 'reality', and so is entanglement measured in particle "
+              "collisions. Use 'wonder' only for work that fits no domain.",
             max_tokens=6000, temperature=0.3, meta={"title": cand["title"]})
         return res, text
 
@@ -1350,10 +1364,47 @@ class Engine:
 
     # ── 5. embed + 6. connect ──────────────────────────────────
     # ── domains: re-filing after the domain list changes ───────
-    DOMAIN_RULES = "2026-12-20"   # change when the rules below change, so they are applied once more
+    DOMAIN_RULES = "2026-12-21"   # change when the rules below change, so they are applied once more
     QUANTUM_RE = re.compile(r"\bqubits?\b|quantum[- ](?:comput|error[- ]correct|algorithm|circuit|network|key distribution|processor|advantage|memor|sensing|simulat|information)", re.I)
+    # Entanglement measured in particle collisions is particle physics that borrows quantum information's words: it
+    # stays in Fundamental physics unless its title is about quantum technology itself (rules of 2026-12-21).
+    COLLIDER_RE = re.compile(r"\bLHC\b|collider|\bquarks?\b|\bhadrons?\b|\bBelle\b", re.I)
+    WHY_QUANTUM = "quantum computing or information (its title and concepts, or OpenAlex topic and arXiv category)"
+    WHY_MIND = "brain science (OpenAlex field or arXiv category)"
+    WHY_AI = "AI is what it studies (arXiv category and OpenAlex subfield agree)"
+    RULE_WHYS = (WHY_QUANTUM, WHY_MIND, WHY_AI)   # moves a later version of the rules may take back
     AI_CATS = {"cs.LG", "cs.AI", "cs.CL", "cs.CV", "stat.ML"}
     AI_SUBFIELDS = {"Artificial Intelligence", "Computer Vision and Pattern Recognition"}
+
+    @classmethod
+    def collider(cls, it):
+        a, b = it.get("authority") or {}, it.get("biblio") or {}
+        return (b.get("primary_category") == "hep-ex" or "particle physics" in (a.get("topic") or "").lower()
+                or bool(cls.COLLIDER_RE.search(" ".join([it.get("title") or ""] + list(it.get("concepts") or [])))))
+
+    @classmethod
+    def quantum_work(cls, it):
+        """Quantum technology or information is what the work is about: its title says so, or OpenAlex and arXiv agree;
+        or its concepts say so and it is not a measurement in particle physics."""
+        a, b = it.get("authority") or {}, it.get("biblio") or {}
+        if cls.QUANTUM_RE.search(it.get("title") or "") or (
+                a.get("topic") == "Quantum Information and Cryptography" and b.get("primary_category") == "quant-ph"):
+            return True
+        return bool(cls.QUANTUM_RE.search(" ".join(it.get("concepts") or []))) and not cls.collider(it)
+
+    @classmethod
+    def refile_back(cls, it, merged, topics):
+        """A discovery an earlier version of the rules moved, which the current rules would not move: back where it came
+        from, and why; else (None, None). Merges, the engine's own filing and moves back are never taken back."""
+        t, last = it.get("topic"), (it.get("refiled") or [None])[-1]
+        if not last or last.get("to") != t or last.get("why") not in cls.RULE_WHYS or last.get("from") not in topics:
+            return None, None
+        again, _ = cls.refile_rule({**it, "topic": last["from"]}, merged, topics)
+        if again == t:
+            return None, None
+        if t == "quantum" and cls.collider(it):
+            return last["from"], "taken back: a measurement in particle physics, not quantum technology (rules of 2026-12-21)"
+        return last["from"], "taken back: the current rules no longer place it there"
 
     @classmethod
     def refile_rule(cls, it, merged, topics):
@@ -1363,14 +1414,13 @@ class Engine:
         t, a, b = it.get("topic"), it.get("authority") or {}, it.get("biblio") or {}
         if t in merged and merged[t] in topics:
             return merged[t], "its domain was merged"
-        pc, text = b.get("primary_category"), " ".join([it.get("title") or ""] + list(it.get("concepts") or []))
-        if "quantum" in topics and t in ("reality", "latent", "emergence", "math") and (
-                cls.QUANTUM_RE.search(text) or (a.get("topic") == "Quantum Information and Cryptography" and pc == "quant-ph")):
-            return "quantum", "quantum computing or information (its title and concepts, or OpenAlex topic and arXiv category)"
+        pc = b.get("primary_category")
+        if "quantum" in topics and t in ("reality", "latent", "emergence", "math") and cls.quantum_work(it):
+            return "quantum", cls.WHY_QUANTUM
         if "mind" in topics and t == "latent" and (a.get("field") in ("Neuroscience", "Psychology") or pc == "q-bio.NC"):
-            return "mind", "brain science (OpenAlex field or arXiv category)"
+            return "mind", cls.WHY_MIND
         if "latent" in topics and t in ("emergence", "math") and pc in cls.AI_CATS and a.get("subfield") in cls.AI_SUBFIELDS:
-            return "latent", "AI is what it studies (arXiv category and OpenAlex subfield agree)"
+            return "latent", cls.WHY_AI
         return None, None
 
     def migrate_domains(self):
@@ -1383,6 +1433,8 @@ class Engine:
         moved = Counter()
         for it in self.c.items.values():
             to, why = self.refile_rule(it, merged, self.topics)
+            if not to:
+                to, why = self.refile_back(it, merged, self.topics)
             if to and to != it.get("topic"):
                 it.setdefault("refiled", []).append({"from": it.get("topic"), "to": to, "why": why, "date": today()})
                 moved[(it.get("topic"), to)] += 1
@@ -2732,6 +2784,10 @@ class Engine:
 
     def run(self):
         new_items = []
+        st = self.c.state
+        for k in ("history", "last_run"):  # records saved before a scrub pattern was added are cleaned on the next run
+            if k in st:
+                st[k] = runlog.scrub_tree(st[k])
         try:
             self.hold_reserve()
             try:
@@ -2848,7 +2904,7 @@ class Engine:
                     self.c.add_item(it)
         except Exception as e:  # noqa: BLE001 — an unexpected error must not throw away what the run already did
             import traceback
-            self.crashed = f"{type(e).__name__}: {str(e)[:300]}"
+            self.crashed = runlog.scrub(f"{type(e).__name__}: {e}")[:300]
             print(f"::error::the run stopped early: {self.crashed}")
             traceback.print_exc(file=sys.stdout)
             for it in new_items:
@@ -3010,7 +3066,8 @@ def _learn(self, run):
     try:
         from .analyze import analyse
         a = analyse(self.c, model, self.c._p("analysis.json"))
-        print(f"analysis: {len(a['clusters'])} clusters, {a['graph']['edges']} edges, {len(a['graph']['components'])} components")
+        if not a.get("kept"):
+            print(f"analysis: {len(a['clusters'])} clusters, {a['graph']['edges']} edges, {len(a['graph']['components'])} components")
     except Exception as e:
         print(f"analysis skipped: {e}")
     snap = L.snapshot(run, self.picks)
@@ -3055,7 +3112,7 @@ def main():
     check_key_expiry(cfg)
     # Which models have been unavailable, and since when: a model down for a week is retired to the end of its list.
     prev = read_json(os.path.join(args.data, "state.json"), {}) or {}
-    nim.health = dict(prev.get("model_health") or {})
+    nim.health = runlog.scrub_tree(dict(prev.get("model_health") or {}))
     # Roles no model answered for last run: this run tries one model for each, a different one each time.
     nim.role_health = dict(prev.get("role_health") or {})
     models = nim.resolve_models()
