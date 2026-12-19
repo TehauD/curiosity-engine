@@ -430,7 +430,8 @@ body.mind footer.site { display: none; }
 .hpanel.left { top: 6rem; left: 1rem; width: min(360px, calc(100vw - 2rem)); max-height: calc(100% - max(15rem, var(--dockH, 0px) + 8rem)); padding: .2rem 1.1rem 1rem; }
 .hpanel.left h1 { font-size: 1.3rem; margin: .2rem 0 .5rem; }
 .hpanel.left .lede { font-size: .9rem; margin: .3rem 0 .8rem; }
-.hpanel.left.closed { max-height: 2.7rem; overflow: hidden; }
+.hpanel.left.closed { max-height: 2.7rem; overflow: hidden; width: auto; padding-right: 1.1rem; }
+.hpanel.left.closed .collapse, .maplegend.closed > .collapse { width: auto; }
 .hpanel.left.closed .inner { display: none; }
 .collapse { position: sticky; top: 0; display: block; width: 100%; text-align: left; background: none; border: 0; color: var(--ink-3); font: 600 max(var(--fs-min), .72rem) var(--sans);
   letter-spacing: .08em; text-transform: uppercase; padding: .8rem 0 .3rem; cursor: pointer; }
@@ -765,14 +766,28 @@ footer.site .nextrun::before { content: " · "; }
 
 /* ── map forms: shape picker, notes, link options ───────────── */
 .maplegend { max-height: calc(100vh - 14rem); overflow: auto; width: 17rem; }
-.forms { display: grid; grid-template-columns: repeat(3, 1fr); gap: .2rem; margin-bottom: .1rem; }
-.forms button { display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: .35rem .1rem .3rem; border: 1px solid transparent; border-radius: 9px;
-  background: none; color: var(--ink-2); font: 500 .62rem var(--sans); cursor: pointer; }
-.forms button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
+.maplegend > .collapse { padding: 0 0 .35rem; position: static; }
+.maplegend.closed { width: auto; padding: .45rem .9rem; }
+.maplegend.closed > .collapse { padding: 0; }
+#mapLegend.closed > :not(.collapse) { display: none; }
+/* The shapes, named by what each lets you see; the two less used sit under "More shapes". */
+.forms { display: flex; flex-direction: column; gap: .1rem; margin-bottom: .1rem; }
+.forms button { display: flex; align-items: center; gap: .55rem; padding: .3rem .45rem; border: 1px solid transparent; border-radius: 9px; text-align: left;
+  background: none; color: var(--ink-2); font: 600 max(var(--fs-min), .78rem)/1.2 var(--sans); cursor: pointer; }
+.forms button span { display: flex; justify-content: space-between; align-items: baseline; gap: .4rem; flex: 1; min-width: 0; }
+.forms button small { font: 500 max(var(--fs-min), .68rem) var(--sans); color: var(--ink-3); white-space: nowrap; }
+.forms button svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
 .forms button circle[r="2"], .forms button circle[r="1.6"] { fill: currentColor; }
 .forms button:hover { background: var(--surface-2); color: var(--ink); }
 .forms button[aria-checked="true"] { color: var(--accent); background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
-.forms button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.forms button[aria-checked="true"] small { color: inherit; }
+.forms button:focus-visible, .formmore:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.formextra { display: none; flex-direction: column; gap: .1rem; }
+.formextra.open { display: flex; }
+.formmore { align-self: flex-start; background: none; border: 0; padding: .15rem .45rem; color: var(--accent); font: 600 max(var(--fs-min), .72rem) var(--sans); cursor: pointer; }
+.formmore::before { content: "+ "; }
+.formmore[aria-expanded="true"]::before { content: "− "; }
+.howto .formnote { margin-top: .2rem; }
 .formnote { margin: .1rem 0 .25rem; font: max(var(--fs-min), .74rem)/1.45 var(--sans); color: var(--ink-2); }
 .lmore > summary { cursor: pointer; font: 600 max(var(--fs-min), .68rem) var(--sans); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); padding: .15rem 0; list-style: none; }
 .lmore > summary::-webkit-details-marker { display: none; }
@@ -793,9 +808,10 @@ footer.site .nextrun::before { content: " · "; }
   .maplegend { display: flex; top: 4.6rem; right: .5rem; bottom: auto; width: auto; padding: .3rem; border-radius: 12px; overflow: visible; }
   .maplegend .lens { padding: 0; margin: 0; border: 0; }
   .maplegend .lens > :not(.forms), .maplegend #legend { display: none; }
-  .forms { grid-template-columns: 1fr; }
   .forms button { padding: .3rem; }
   .forms button span { display: none; }
+  .formextra { display: flex; }
+  .maplegend > .collapse, .maplegend .lens > .formmore { display: none; }
 }
 
 /* ── working thesis ─────────────────────────────────────────── */

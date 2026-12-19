@@ -1751,18 +1751,23 @@ class Site:
     <div class="timeline"><button id="play" title="Replay how the map grew, day by day">▶ Replay</button><button data-sample title="Jump to a random discovery (R)">⤨ Sample</button><div class="tlr"><canvas id="timeRib" aria-hidden="true"></canvas><input id="time" type="range" min="0" max="0" value="0" aria-label="Timeline: how far into the map's history to show"></div><span id="timeLabel"></span></div>
   </div>
   <div class="slicepop glass" id="slicePop" role="group" hidden></div>
-  <div class="maplegend glass">
-    <div class="lens">
-    <div class="forms" id="formBy" role="radiogroup" aria-label="Shape of the map">
-      <button data-form="spiral" title="Time spiral (1)"><svg viewBox="0 0 24 24"><path d="M5 20c6 0 14-1 14-3.5S5 14 5 11.5 19 9 19 6.5 11 3 6 3"/></svg><span>Time</span></button>
-      <button data-form="constellation" title="Constellation (2)"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2"/><circle cx="17" cy="6" r="2"/><circle cx="12" cy="17" r="2"/><path d="M6 7l11-1M6 7l6 10M17 6l-5 11"/></svg><span>Constellation</span></button>
-      <button data-form="torus" title="Torus (3)"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="5.5"/><ellipse cx="12" cy="11.4" rx="3.4" ry="1.6"/></svg><span>Torus</span></button>
-      <button data-form="sphere" title="Hologram sphere (4)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="8.5" ry="3"/><circle cx="12" cy="12" r="1.6"/></svg><span>Sphere</span></button>
-      <button data-form="field" title="Field of meaning (5)"><svg viewBox="0 0 24 24"><path d="M3 17l5-3 4 2 5-4 4 2M3 12l5-3 4 2 5-4 4 2"/></svg><span>Meaning</span></button>
-      <button data-form="argument" title="The working thesis as an argument (6)"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2"/><path d="M12 6.5v3M12 9.5 5 14M12 9.5l7 4.5M12 9.5V14"/><circle cx="5" cy="15.5" r="1.6"/><circle cx="12" cy="15.5" r="1.6"/><circle cx="19" cy="15.5" r="1.6"/><path d="M3 20.5l2-3.4M7 20.5l-2-3.4M12 17.1v3.4M17 20.5l2-3.4"/></svg><span>Argument</span></button>
-      <button data-form="earth" title="On Earth (7)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-3 3.2-3 13.8 0 17M12 3.5c3 3.2 3 13.8 0 17"/></svg><span>Earth</span></button>
+  <div class="maplegend glass" id="mapLegend">
+    <button class="collapse" id="legendToggle" type="button" aria-expanded="true" aria-controls="legendInner">Shape and key ▾</button>
+    <div class="lens" id="legendInner">
+    <div class="forms" id="formBy" role="radiogroup" aria-label="Shape of the map: what to see the discoveries by">
+      <button data-form="spiral" title="Time spiral (1)"><svg viewBox="0 0 24 24"><path d="M5 20c6 0 14-1 14-3.5S5 14 5 11.5 19 9 19 6.5 11 3 6 3"/></svg><span>When it arrived<small>Time</small></span></button>
+      <button data-form="constellation" title="Constellation (2)"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2"/><circle cx="17" cy="6" r="2"/><circle cx="12" cy="17" r="2"/><path d="M6 7l11-1M6 7l6 10M17 6l-5 11"/></svg><span>What connects<small>Constellation</small></span></button>
+      <button data-form="field" title="Field of meaning (5)"><svg viewBox="0 0 24 24"><path d="M3 17l5-3 4 2 5-4 4 2M3 12l5-3 4 2 5-4 4 2"/></svg><span>What reads alike<small>Meaning</small></span></button>
+      <button data-form="earth" title="On Earth (7)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-3 3.2-3 13.8 0 17M12 3.5c3 3.2 3 13.8 0 17"/></svg><span>Where it was studied<small>Earth</small></span></button>
+      <button data-form="argument" title="The working thesis as an argument (6)"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2"/><path d="M12 6.5v3M12 9.5 5 14M12 9.5l7 4.5M12 9.5V14"/><circle cx="5" cy="15.5" r="1.6"/><circle cx="12" cy="15.5" r="1.6"/><circle cx="19" cy="15.5" r="1.6"/><path d="M3 20.5l2-3.4M7 20.5l-2-3.4M12 17.1v3.4M17 20.5l2-3.4"/></svg><span>How the thesis stands<small>Argument</small></span></button>
+      <div class="formextra" id="formExtra">
+      <button data-form="torus" title="Torus (3)"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="5.5"/><ellipse cx="12" cy="11.4" rx="3.4" ry="1.6"/></svg><span>Across domains<small>Torus</small></span></button>
+      <button data-form="sphere" title="Hologram sphere (4)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="8.5" ry="3"/><circle cx="12" cy="12" r="1.6"/></svg><span>Domain by time<small>Sphere</small></span></button>
+      </div>
     </div>
+    <button class="formmore" id="formMore" type="button" aria-expanded="false" aria-controls="formExtra">More shapes</button>
     <p class="formnote" id="formNote" aria-live="polite"></p>
+    <details class="lmore howto"><summary>How to read it</summary><p class="formnote" id="formHow"></p></details>
     <label>Colour <select id="colorBy"><option value="topic">topic</option><option value="theme">theme</option><option value="age">age</option><option value="value">value</option><option value="nov">novelty</option><option value="ev">evidence</option></select></label>
     <details class="lmore"><summary>Links, size, motion</summary>
     <label>Size <select id="sizeBy"><option value="deg">connections</option><option value="value">value</option><option value="nov">novelty</option><option value="same">equal</option></select></label>

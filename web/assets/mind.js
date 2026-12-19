@@ -11,6 +11,22 @@
   let T = CE.tokens();
   const webgl = () => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch { return false; } };
 
+  // Wren's panel and the key fold to a tab at the edge and open as they were left, kept with the map's lens;
+  // on a phone they start folded.
+  const PANELS = (() => { try { return JSON.parse(localStorage.getItem("ce:mapLens"))?.panels || {}; } catch { return {}; } })();
+  function foldable(panel, tog, key) {
+    if (!panel || !tog) return;
+    const phone = matchMedia("(max-width: 760px)").matches;
+    const fold = (closed, keep) => {
+      panel.classList.toggle("closed", closed); tog.setAttribute("aria-expanded", String(!closed));
+      if (!keep || phone) return;
+      PANELS[key] = closed ? "closed" : "open";
+      try { const L = JSON.parse(localStorage.getItem("ce:mapLens")) || {}; L.panels = PANELS; localStorage.setItem("ce:mapLens", JSON.stringify(L)); } catch {}
+    };
+    fold(phone ? key === "today" : PANELS[key] === "closed");
+    tog.addEventListener("click", () => fold(!panel.classList.contains("closed"), true));
+  }
+
   const ITEM_PARTICLES = { contradicts: 4, extends: 2, supports: 1, analogy: 1, applies: 1, context: 0, evidence: 1, concept: 0 };
 
   // The 3D library (about 1.6 MB) is fetched only after the first paint, so the poster and the map's data come first.
@@ -86,11 +102,11 @@
       layers: { c: true, q: true, t: saved.t ?? saved.arrange === "theme", k: saved.k ?? true, h: saved.h ?? true }, upto: items.length,
       color: saved.color || "topic", arrange: themes.length ? saved.arrange || "topic" : "topic",
       form: (saved.fv === 2 && saved.form) || "spiral", size: saved.size || "deg", edges: saved.edges || "all", ecol: saved.ecol || "rel",
-      flow: saved.flow ?? true, surf: saved.surf ?? true };
+      flow: saved.flow ?? true, surf: saved.surf ?? true, panels: PANELS };
     const urlForm = new URLSearchParams(location.search).get("form");
     if (["constellation", "torus", "sphere", "spiral", "field", "argument", "earth"].includes(urlForm)) state.form = urlForm;
     const saveLens = () => { try { localStorage.setItem("ce:mapLens", JSON.stringify({ color: state.color, arrange: state.arrange, t: state.layers.t, k: state.layers.k, h: state.layers.h,
-      fv: 2, form: state.form, size: state.size, edges: state.edges, ecol: state.ecol, flow: state.flow, surf: state.surf, fade: state.fade })); } catch {} };
+      fv: 2, form: state.form, size: state.size, edges: state.edges, ecol: state.ecol, flow: state.flow, surf: state.surf, fade: state.fade, panels: state.panels })); } catch {} };
 
     // ── slicers: which discoveries the map shows, by where they came from, what they are and how they stand ──────
     // Each facet keeps a set of chosen values (none chosen means all). Counts are crossfiltered: a facet counts what
@@ -334,6 +350,7 @@
     const lensCtx = { themes, themeColor: i => themeColor(i), t0: items[0]?.d, t1: items.at(-1)?.d, STRN };
 
     renderToday(D);
+    foldable($("#mapLegend"), $("#legendToggle"), "key");
     renderLegend(D, state.color, lensCtx);
     if (!items.length) return message("The mind is still forming. The engine publishes its first discoveries within a few hours.");
     if (!webgl()) return message("Your browser can't draw the 3D map.");
@@ -583,6 +600,16 @@
       argument: "The working thesis at the top, the pillars it rests on around it, and the discoveries that bear on each pillar: support fans out beyond it (blue), qualifications hang below (grey), challenges press inward (orange). Pulses run from the evidence into the claim. Discoveries not yet tied to the thesis wait, dimmed, on the disc below.",
       field: "Placed by meaning alone: discoveries that read alike sit together, whatever their domain (a 2D map of the text embeddings). Height is when each arrived. Concepts and questions float above what they connect. Near means alike; long distances and directions across the map carry little meaning.",
       earth: "On the globe: each discovery stands on a pin over the place it studied (a lake, a desert, a sea, a dig) or, if it names none, where its authors worked. A solid pin is located (on Wikipedia, or at the institution's coordinates from OpenAlex); a dashed pin is only approximate or country-level. Pin height is when it arrived (the dates are on the upright at the North Pole), so work on one place stacks up. Links follow great circles, arching higher the farther apart. Drag to turn the globe; choosing a discovery turns it into view. Discoveries with no place yet hang in the ring below the South Pole. Questions and bridge concepts are hidden here (their lines reach everywhere); the key brings them back. Counts by country and region are on the World page.",
+    };
+    // One line to say what a form shows; the full reading is under "How to read it".
+    const FORM_SHORT = {
+      spiral: "Time rises from the first discovery to the latest; each domain winds up its own strand, and each ring is a day.",
+      constellation: "Connections pull related discoveries together; each domain keeps its own territory.",
+      torus: "Each domain is a slice of the ring; links between domains arc through the hole.",
+      sphere: "Domain sets the longitude and time the latitude; concepts that join distant domains sink toward the centre.",
+      field: "Placed by meaning alone: discoveries that read alike sit together, whatever their domain.",
+      argument: "The working thesis at the top, the pillars it rests on, and the evidence for and against each.",
+      earth: "Each discovery stands over the place it studied or, if it names none, where its authors worked.",
     };
     // How each placement on Earth was found, said wherever it is shown: a reader should never take an estimate for a fix.
     const GEO_HOW = { place: "Located on Wikipedia.", approximate: "Approximate: the reading model's own estimate, inside the country it named; not found on Wikipedia.",
@@ -859,7 +886,8 @@
     function settled() { placeTerritories(); layoutLinks(); }
     // A read-only view for the automated page tests: where each form puts things, and the timeline's ranks.
     window.CEmap = { form: () => state.form, setForm: f => setForm(f), items: () => items.map(n => ({ id: n.id, rank: n.rank, x: n.x, y: n.y, z: n.z })),
-                     targets: f => { const keep = LP, P = LAYOUT[f](); LP = keep; return items.map(n => P.get(n.id)); } };
+                     targets: f => { const keep = LP, P = LAYOUT[f](); LP = keep; return items.map(n => P.get(n.id)); },
+                     labels: () => { declutterLabels(); return LABSTAT; } };
 
     // On Earth, questions and bridge concepts start hidden: each has lines to discoveries all over the globe, which bury
     // the geography. They come back on leaving, and the key turns them on meanwhile.
@@ -1184,6 +1212,7 @@
     const HUBKIND = { concept: "idea", circle: "circle of researchers", person: "researcher" };
     // Hub labels that the camera has turned into each other slide apart on screen, or fade until there is room.
     const HUBLAB = [], _v = new THREE.Vector3();
+    let TBOX = [];
     function declutterHubs(snap) {
       if (!hubG.visible || !HUBLAB.length) return;
       const cam = G.camera(), W = el.clientWidth, H = el.clientHeight, k = H / (2 * Math.tan(cam.fov * Math.PI / 360));
@@ -1194,9 +1223,16 @@
         return [cx - w, cy - h, cx + w, cy + h];
       };
       const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
-      const placed = [];
+      // Drawn at least 11 px tall wherever the camera is, like every other label.
       for (const L of HUBLAB) {
-        const steps = [L.dy, 0, 1, -1, 2, -2, 3].map((n, i) => i ? n * L.lh * 1.3 : n);
+        labelBase(L.lab); _v.set(L.x, L.y, L.z);
+        const m = Math.min(3, Math.max(1, 11 / Math.max(1e-6, L.lab.__bh * k / _v.distanceTo(cam.position))));
+        if (Math.abs(L.lab.scale.y - L.lab.__bh * m) > 1e-9) { L.lab.scale.set(L.lab.__bw * m, L.lab.__bh * m, 1); L.lab.__m = m; }
+      }
+      // Domain names come first: a hub's label steps around them.
+      const placed = TBOX.slice();
+      for (const L of HUBLAB) {
+        const steps = [L.dy, 0, 1, -1, 2, -2, 3].map((n, i) => i ? n * L.lab.scale.y * 1.3 : n);
         let pick = null, b0 = null;
         for (const dy of steps) { const b = box(L, dy); if (!b) break; if (!placed.some(p => hit(p, b))) { pick = dy; b0 = b; break; } }
         L.box = b0; if (pick !== null) { L.dy = pick; placed.push(b0); }
@@ -1213,6 +1249,67 @@
           L.line.visible = L.show && (lift > L.lh * 0.2 || L.far);
         }
       }
+    }
+    // Every other label: drawn at least LABEL_PX tall on screen, most important first; one that would overlap a label
+    // already placed (hub labels and the present moment's date first) is hidden until there is room, and hovering its
+    // discovery still names it. A label shown keeps its place unless crowded; a hidden one needs a clear margin to return,
+    // so labels do not flicker while the map turns.
+    const LABEL_PX = 11, _w = new THREE.Vector3();
+    let LABSTAT = null;
+    const onScreen = o => { let x = o; for (; x.parent; x = x.parent) if (x.visible === false) return false; return x.isScene === true; };
+    const labelPrio = n => n === state.sel ? 1e6 : (state.sel && state.hl.has(n.id) ? 1e4 : 0)
+      + ({ t: 950, p: 850, q: 500, c: 400 + (n.n || 0), i: 300 + (n.deg || 0) * 4 + (hubs.has(n.id) ? 60 : 0) }[n.k] ?? 0);
+    function declutterLabels() {
+      const cam = G.camera(), W = el.clientWidth, H = el.clientHeight, k = H / (2 * Math.tan(cam.fov * Math.PI / 360));
+      const placed = [], tbox = [];
+      const box = (s, pad) => {
+        s.getWorldPosition(_w); const d = _w.distanceTo(cam.position); _w.project(cam);
+        if (_w.z > 1 || _w.x < -1.2 || _w.x > 1.2 || _w.y < -1.2 || _w.y > 1.2) return null;
+        const lines = (String(s.text).match(/\n/g) || []).length + 1, px = k / d;
+        const need = LABEL_PX * lines / Math.max(1e-6, s.__bh * px);
+        if (need > 10) return null;
+        const m = Math.max(1, need);
+        const w = s.__bw * m * px / 2 + pad, hh = s.__bh * m * px, h = hh / 2 + pad, cx = (_w.x + 1) * W / 2, cy = (1 - _w.y) * H / 2;
+        return { m, hh, cx, cy, w, h, at: c => { const y = cy - (0.5 - c) * hh; return [cx - w, y - h, cx + w, y + h]; } };
+      };
+      // A domain's name may step up or down a line or two to clear another; it stays with its domain's strand.
+      const SHIFTS = [0.5, -0.75, 1.75, -2, 3];
+      const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+      // The present moment's date first: always drawn, readable, and kept clear by every other label.
+      if (nowLab && onScreen(nowLab)) {
+        labelBase(nowLab); const r = box(nowLab, 2);
+        if (r) { const bb = r.at(nowLab.center.y); placed.push(bb); tbox.push(bb); if (Math.abs(nowLab.scale.y - nowLab.__bh * r.m) > 1e-9) { nowLab.scale.set(nowLab.__bw * r.m, nowLab.__bh * r.m, 1); nowLab.__m = r.m; } }
+      }
+      const cand = [];
+      tLabels.forEach((s, i) => cand.push([s, 2000 + (byTopic[i] || []).length]));
+      for (const b of neb) cand.push([b.lab, 700]);
+      for (const o of guides.children) if (o.isSprite && typeof o.text === "string") cand.push([o, 1500]);
+      for (const n of D.nodes) if (n.__label) cand.push([n.__label, labelPrio(n)]);
+      cand.sort((a, b) => b[1] - a[1]);
+      const st = { shown: 0, culled: 0, minPx: Infinity, overlaps: 0 }, kept = [];
+      let hubsIn = false;
+      for (const [s, pr] of cand) {
+        // Domain names (priority 2000 and up) are placed before the hubs' labels; everything else after them.
+        if (!hubsIn && pr < 2000) { hubsIn = true; for (const L of HUBLAB) if (L.show && L.box && hubG.visible) placed.push(L.box); }
+        labelBase(s);
+        if (!onScreen(s)) { s.__culled = false; continue; }
+        const r = box(s, s.__culled ? 6 : 1), tries = pr >= 2000 && pr < 1e4 ? [s.center.y, ...SHIFTS] : [0.5];
+        let free = null, c = 0.5;
+        if (r) for (const t of tries) { const bb = r.at(t); if (!placed.some(p => hit(p, bb))) { free = bb; c = t; break; } }
+        if (free) { placed.push(free); kept.push(free); if (pr >= 2000) tbox.push(free); st.shown++; st.minPx = Math.min(st.minPx, free[3] - free[1] - 2 * (s.__culled ? 6 : 1)); } else st.culled++;
+        if (free && s.center.y !== c) s.center.set(0.5, c);
+        s.__culled = !free;
+        const m = free ? r.m : 1e-4;
+        if (s.__m !== m || Math.abs(s.scale.x - s.__bw * s.__m) > 1e-9) { s.scale.set(s.__bw * m, s.__bh * m, 1); s.__m = m; }
+      }
+      for (let i = 0; i < kept.length; i++) for (let j = i + 1; j < kept.length; j++) if (hit(kept[i], kept[j])) st.overlaps++;
+      LABSTAT = st; TBOX = tbox;
+    }
+    // A label's own size, as SpriteText last drew it: it redraws, and resets its scale, when its text or height change.
+    function labelBase(s) {
+      const key = `${s.text}|${s.textHeight}|${s.strokeWidth}|${s.fontWeight}`;
+      if (s.__bw && s.__bk === key) return;
+      s.__bw = s.scale.x; s.__bh = s.scale.y; s.__bk = key; s.__m = 1;
     }
     const angGap = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
     function drawHubs() {
@@ -1320,13 +1417,17 @@
     }
 
     // ── form picker ───────────────────────────────────────────
-    const formBox = $("#formBy"), note = $("#formNote");
+    const formBox = $("#formBy"), note = $("#formNote"), how = $("#formHow"), more = $("#formMore"), extra = $("#formExtra");
+    const showExtra = open => { if (!more || !extra) return; extra.classList.toggle("open", open); more.setAttribute("aria-expanded", String(open)); more.textContent = open ? "Fewer shapes" : "More shapes"; };
+    more?.addEventListener("click", () => showExtra(more.getAttribute("aria-expanded") !== "true"));
     const crossCount = () => G.graphData().links.filter(l => l.r in D.relations && crossing(l)).length;
     const relCount = () => G.graphData().links.filter(l => l.r in D.relations).length;
     const kinCross = () => G.graphData().links.filter(l => l.r === "kin" && crossing(l)).length;
     function syncForm() {
       formBox?.querySelectorAll("[data-form]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.form === state.form)));
-      if (note) note.textContent = FORM_NOTE[state.form] + (state.form === "torus" ? ` ${crossCount()} of ${relCount()} written connections cross domains; ${kinCross()} faint kinship threads do.` : "")
+      if (extra?.querySelector(`[data-form="${state.form}"]`)) showExtra(true);
+      if (note) note.textContent = FORM_SHORT[state.form];
+      if (how) how.textContent = FORM_NOTE[state.form] + (state.form === "torus" ? ` ${crossCount()} of ${relCount()} written connections cross domains; ${kinCross()} faint kinship threads do.` : "")
         + (state.form === "field" && D.atlas ? ` On the latest run it kept ${Math.round(D.atlas.kept * 100)}% of each discovery's ${D.atlas.k} nearest neighbours in meaning as its nearest here (chance: ${Math.round(D.atlas.chance * 100)}%).` : "")
         + " Anything drawn can be chosen: a discovery, a link, a hub, a day, a domain. Then ← → step through what it holds, and R samples one at random.";
       const ab = $("#arrangeBy"); if (ab) ab.disabled = !themes.length || state.form !== "constellation";
@@ -1778,8 +1879,10 @@
             if (pickAt(x, y)?.k === "now") return [x, y];
           }
           return front; } for (const root of [hubG, guides, nowG]) root.traverse(x => x.userData.pick && x.userData.pick.k === k && (x.userData.pick.i ?? x.userData.pick.g) === i && !x.isGroup && shown(x) && o.push(x));
-        if (k === "topic") shown(tLabels[i]) && o.push(tLabels[i]);
-        const x = o.find(y => y.isSprite) || o.find(y => y.isMesh); if (!x) return null; x.getWorldPosition(_p); const q = screenOf(_p); if (!q) return null; const r = el.getBoundingClientRect(); return [q[0] + r.left, q[1] + r.top]; },
+        if (k === "topic") shown(tLabels[i]) && !tLabels[i].__culled && o.push(tLabels[i]);
+        const x = o.find(y => y.isSprite) || o.find(y => y.isMesh); if (!x) return null; x.getWorldPosition(_p); const dist = _p.distanceTo(G.camera().position), q = screenOf(_p); if (!q) return null; const r = el.getBoundingClientRect();
+        const lift = x.isSprite && x.center && x.center.y !== 0.5 ? (0.5 - x.center.y) * x.scale.y * (el.clientHeight / (2 * Math.tan(G.camera().fov * Math.PI / 360))) / dist : 0;
+        return [q[0] + r.left, q[1] + r.top - lift]; },
     });
 
     document.addEventListener("click", e => {
@@ -2033,6 +2136,7 @@
       if (stems) layoutStems();
       if (++frame % 30 === 0) placeTerritories();
       if (frame % 4 === 0) declutterHubs(reduce);
+      if (frame % 6 === 3) declutterLabels();
       requestAnimationFrame(tick);
     })();
 
@@ -2116,8 +2220,7 @@
     });
     const tog = $("#todayToggle"), panel = $("#today");
     if (name) tog.textContent = `${name} ▾`;
-    if (matchMedia("(max-width: 760px)").matches) { panel.classList.add("closed"); tog.setAttribute("aria-expanded", "false"); }
-    tog.addEventListener("click", () => { const c = panel.classList.toggle("closed"); tog.setAttribute("aria-expanded", String(!c)); });
+    foldable(panel, tog, "today");
   }
 
   function renderLegend(D, mode = "topic", X = {}) {
