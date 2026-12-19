@@ -253,11 +253,15 @@ budget:
   underfilled_margin: 1          # how far under the bar (0-10 scale) that candidate may be
   triage_rescore: true           # the strongest model re-scores the shortlist near the bar (the fast model ranks only moderately like it)
   questions_per_run: 3           # open questions searched each run (full runs search more; see modes)
-  question_dormant_after: 8      # a question searched this often with no judged evidence goes dormant
+  question_dormant_after: 8      # a question searched this often with no judged evidence is reworded once; if the new wording finds nothing in as many searches it is retired (the owner's) or rested (Wren's). One with some evidence that finds no more in this many searches is written up with what it has
+  question_reshapes_per_run: 2   # rewordings a run (one model call each)
+  questions_watched_per_run: 1   # the owner's answered questions keep watching for new evidence: this many take a search turn each run
+  question_share: 0.34           # at most this share of a run's reads (rounded up) goes to candidates found by question searches; the rest is general reading in every domain
   judge_pairs_per_run: 36        # question/discovery pairs the model checks per run (similarity only proposes them)
   max_minutes: 40               # stop starting new model work after this long, so a run always saves before the job limit
   role_timeout: {triage: 120, reflect: 360, second: 240}  # seconds per attempt; long reasoning calls get more patience but only one attempt per model
   role_failovers: {reflect: 2, second: 3}  # reasoning models tried per run before giving up until the next run; 'second' gets a third family, as links count only once it answers
+  probe_after_silent_run: [second, reflect]  # a role no model answered for last run tries one model this run, the next one on its list each time
   hard_stop_minutes: 43         # no model call may run past this, whatever it is waiting for (the job is killed at 50)
   reserve: {minutes: 8, calls: 12}  # held back from reading and upkeep for claim tracing then investigations, run last in every run
   retire_after_days: 7          # a model NVIDIA reports unavailable this long, with no success since, moves to the end of its list
@@ -394,7 +398,7 @@ claim_check:
 learning:
   # What counts as value: substantive links (contradicts > extends > applies > supports; analogy only across topics),
   # a cross-topic bridge, judged evidence for an open question, being cited in an answer or a graded prediction, novelty.
-  reward_weights: { links: 0.25, bridge: 0.15, evidence: 0.20, answer: 0.20, prediction: 0.05, novelty: 0.15 }
+  reward_weights: { links: 0.20, bridge: 0.10, evidence: 0.10, answer: 0.10, prediction: 0.05, novelty: 0.15, uptake: 0.30 }  # uptake: how the research community has taken the work up (citation percentile for its field and year, influential citations, stars); neutral for work under a year old
   maturity_days: 5          # judge a discovery's value after this long
   matters_threshold: 0.45   # value at/above which a discovery "mattered"
   exploit_slots: 1          # extra search each run for the best-performing query

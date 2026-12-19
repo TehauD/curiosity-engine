@@ -40,6 +40,12 @@ class NIM:
         # and last reported unavailable, when it last answered, when it was last re-checked. See retired().
         self.health = {}
         self.retire_days = float(b.get("retire_after_days", 7))
+        # Roles that went a whole run without one reply (state.json → role_health, kept by the engine). The next run
+        # tries one model for such a role, a different one each time, instead of spending minutes on every listed
+        # model again. See probing().
+        self.role_health = {}
+        self.probe_roles = set(b.get("probe_after_silent_run") or ["second", "reflect"])
+        self._asked, self._answered = set(), set()
         self.probe_hours = float(b.get("retired_probe_hours", 24))
         self._last = 0.0
         self.s = requests.Session()
@@ -66,8 +72,11 @@ class NIM:
         in config/seeds.yaml comes first; then any listed chat model of another family. None if there is none."""
         avail = set(getattr(self, "available", []) or [])
         dead = getattr(self, "_dead", set())
-        pool = list(self.cfg["models"].get("second") or []) + [m for r in ("understand", "reflect", "triage") for m in self.cfg["models"].get(r) or []]
-        pick = next((m for m in self.ordered(dict.fromkeys(pool)) if (m in avail or not avail) and m not in dead and self.family(m) != self.family(avoid)), None)
+        def usable(m):
+            return (m in avail or not avail) and m not in dead and self.family(m) != self.family(avoid)
+        first = [m for m in self.ordered(dict.fromkeys(self.cfg["models"].get("second") or [])) if usable(m)]
+        rest = [m for m in self.ordered(dict.fromkeys(m for r in ("understand", "reflect", "triage") for m in self.cfg["models"].get(r) or [])) if usable(m)]
+        pick = next(iter(self.rotate("second", first) + rest), None)
         if pick:
             self.models["second"] = pick
             self._gave_up = getattr(self, "_gave_up", set()) - {"second"}
@@ -83,7 +92,7 @@ class NIM:
         for role, prefs in self.cfg["models"].items():
             if role == "second":
                 continue  # chosen below, relative to the understand model
-            pick = next((m for m in self.ordered(prefs, role) if m in available), None)
+            pick = next(iter(self.rotate(role, [m for m in self.ordered(prefs, role) if m in available])), None)
             if pick and self.retired(pick):
                 self.health.setdefault(pick, {})["last_probe"] = iso()
                 print(f"  re-checking retired model {pick} for '{role}' (unavailable since {self.health[pick].get('down_since', '?')[:10]})")
@@ -98,7 +107,42 @@ class NIM:
             self.models[role] = pick
         if not self.second_opinion(self.models.get("understand")):
             print("::warning::No model of a second family is offered; thesis evidence is judged by one family only")
+        for role in sorted(self.probe_roles & set(self.models)):
+            if self.probing(role):
+                print(f"{role}: no model answered in the last {self.silent_runs(role)} run(s); trying only {self.models[role]} this run")
         return self.models
+
+    # ── roles that went silent ─────────────────────────────────
+    def silent_runs(self, role):
+        """Runs in a row in which `role` was asked and no model gave a single reply."""
+        return int((self.role_health.get(role) or {}).get("silent", 0))
+
+    def probing(self, role):
+        """After a run in which no model answered for `role`, this run tries one model for it, not the whole list:
+        when every listed model hangs, the next run learns as much from one try as from three, at a third of the wait."""
+        return role in self.probe_roles and self.silent_runs(role) > 0
+
+    def rotate(self, role, models):
+        """`models` as tried this run: while `role` is silent, each run starts one place further down its list, so a
+        different model gets the one try each time and one that recovers is found within a few runs."""
+        k = self.silent_runs(role) % len(models) if models and self.probing(role) else 0
+        return models[k:] + models[:k]
+
+    def role_report(self):
+        """role_health for the next run: a probed role that was asked and never answered is one run more silent; one
+        reply of any kind clears it."""
+        out = {r: dict(h) for r, h in self.role_health.items() if r in self.probe_roles}
+        for role in self._asked & self.probe_roles:
+            h = out.setdefault(role, {})
+            if role in self._answered:
+                for k in ("silent", "since", "tried"):
+                    h.pop(k, None)
+                h["last_answer"] = iso()
+            else:
+                h["silent"] = int(h.get("silent", 0)) + 1
+                h.setdefault("since", iso())
+                h["tried"] = self.models.get(role)
+        return {r: h for r, h in out.items() if h}
 
     def _fallback(self, role, available):
         must, prefer = self.HINTS.get(role, ([], []))
@@ -180,6 +224,7 @@ class NIM:
         usable answer from a reply that was cut off, instead of paying for a retry."""
         if role in getattr(self, "_gave_up", set()):
             raise RuntimeError(f"NIM timeout: no '{role}' model answered earlier this run")
+        self._asked = getattr(self, "_asked", set()) | {role}
         merged = self.models[role] in getattr(self, "_no_system", set())
         msgs = ([{"role": "user", "content": f"{system}\n\n{user}"}] if merged
                 else [{"role": "system", "content": system}, {"role": "user", "content": user}])
@@ -211,6 +256,7 @@ class NIM:
                     self._no_system = getattr(self, "_no_system", set()) | {self.models[role]}
                     return self.chat(role, task, system, user, max_tokens, temperature, meta, salvage)
                 raise
+            self._answered = getattr(self, "_answered", set()) | {role}
             choice = data["choices"][0]
             msg = choice.get("message") or {}
             text = msg.get("content") or ""
@@ -338,8 +384,10 @@ class NIM:
             self.mark_down(dead, msg)
         tries = self._tries = getattr(self, "_tries", Counter())
         tries[role] += 1
-        if tries[role] >= int((self.cfg["budget"].get("role_failovers") or {}).get(role, 9)):
-            print(f"::warning::{dead} is unavailable ({str(err)[:60]}); no more '{role}' models tried this run")
+        limit = 1 if self.probing(role) else int((self.cfg["budget"].get("role_failovers") or {}).get(role, 9))
+        if tries[role] >= limit:
+            print(f"::warning::{dead} is unavailable ({str(err)[:60]}); no more '{role}' models tried this run"
+                  + (f" (no '{role}' model answered last run either, so this run tried one)" if self.probing(role) else ""))
             self._gave_up = getattr(self, "_gave_up", set()) | {role}
             return False
         avail = getattr(self, "available", [])
@@ -520,6 +568,10 @@ class MockNIM(NIM):
         if task == "grade":
             hit = rnd.random() < meta.get("confidence", 0.5)
             return {"outcome": "hit" if hit else "miss", "evidence": meta.get("ids", [])[:1], "reason": "mock"}
+        if task == "reshape":
+            q = user.split("\n", 1)[0].removeprefix("Question: ").strip()
+            return {"text": f"What measurable result would show {q[:1].lower() + q[1:].rstrip('?')}?", "queries": ["mock measurable result", "mock dataset", "mock method"],
+                    "settles": "A replicated measurement.", "why": "Mock: asked in the field's own terms."}
         if task == "resolve":
             return {"status": "partial", "answer": "Evidence so far suggests a partial answer. [mock]", "confidence": "low",
                     "follow_ups": [{"text": "What is the mechanism?", "queries": ["mechanism"]}]}

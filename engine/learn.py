@@ -29,7 +29,7 @@ from .util import clip, iso, now, read_json, short_hash, today, vec_decode, writ
 from . import linkcheck as LC
 
 DEFAULTS = {
-    "reward_weights": {"links": 0.25, "bridge": 0.15, "evidence": 0.20, "answer": 0.20, "prediction": 0.05, "novelty": 0.15},
+    "reward_weights": {"links": 0.20, "bridge": 0.10, "evidence": 0.10, "answer": 0.10, "prediction": 0.05, "novelty": 0.15, "uptake": 0.30},
     "maturity_days": 5,          # an item's value is judged after this long
     "matters_threshold": 0.45,   # value at/above which an item "mattered"
     "exploit_slots": 1,          # extra searches given to the best arm overall
@@ -95,8 +95,9 @@ class Learner:
     def compute_values(self):
         """A discovery's value is what it did for understanding: substantive links (a contradiction counts most,
         an analogy only across fields), judged evidence for open questions, being cited in an answer or in grading
-        a prediction, and genuine novelty. Topic overlap alone earns nothing."""
-        W = {"prediction": 0.0, **self.cfg["reward_weights"]}
+        a prediction, genuine novelty, and how the wider research community has taken it up (so the engine's own
+        questions are not the only judge of what mattered). Topic overlap alone earns nothing."""
+        W = {"prediction": 0.0, "uptake": 0.0, **self.cfg["reward_weights"]}
         evidence, answered, predicted = set(), set(), set()
         for q in self.c.questions:
             evidence.update(q.get("evidence", []))
@@ -109,10 +110,36 @@ class Learner:
         for it in self.c.items.values():
             vals[it["id"]] = round(W["links"] * self.link_score(it) + W["bridge"] * self.bridges(it)
                                    + W["evidence"] * (it["id"] in evidence) + W["answer"] * (it["id"] in answered)
-                                   + W["prediction"] * (it["id"] in predicted)
+                                   + W["prediction"] * (it["id"] in predicted) + W["uptake"] * self.uptake(it)
                                    + W["novelty"] * (min(1.0, it["novelty"] / 0.5) if it.get("novelty") is not None else 0.5), 3)
         self.values = vals
         return vals
+
+    @staticmethod
+    def uptake(it, on=None):
+        """0-1: how the research community has taken the work up, against work of its own field and year: OpenAlex's
+        citation percentile, plus a little for each influential citation (Semantic Scholar); for a project, model or
+        dataset, its stars or likes on a log scale (1,000 saturate). Work under a year old has had no time to be cited,
+        so it never scores below neutral (0.5); a retracted paper scores 0."""
+        a = it.get("authority") or {}
+        if a.get("retracted") or it.get("retracted"):
+            return 0.0
+        b = it.get("biblio") or {}
+        n = b.get("stars") if b.get("stars") is not None else b.get("likes")
+        try:
+            age = ((on or now()) - datetime.fromisoformat(str(it.get("published"))[:10] + "T00:00:00+00:00")).days
+        except ValueError:
+            age = 0
+        if n is not None:
+            sig = math.log10(1 + max(0, int(n))) / 3
+        elif a.get("percentile") is not None:
+            sig = float(a["percentile"]) + 0.1 * min(int((it.get("cited") or {}).get("influential") or 0), 3)
+        elif a.get("cited_by") is not None and age >= 365:
+            sig = math.log1p(int(a["cited_by"]) / (age / 365)) / math.log1p(20)  # 20 citations a year saturate
+        else:
+            return 0.5
+        sig = max(0.0, min(1.0, sig))
+        return max(0.5, sig) if age < 365 else sig
 
     REL_W = {"contradicts": 1.0, "extends": 0.8, "applies": 0.7, "supports": 0.5, "analogy": 0.7}
 

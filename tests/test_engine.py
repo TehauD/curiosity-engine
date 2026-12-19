@@ -205,6 +205,154 @@ def test_an_early_optional_check_gives_a_hanging_model_one_short_try_and_no_fail
     assert not getattr(n, "_brief", {}) and "understand" not in getattr(n, "_gave_up", set())
 
 
+def test_after_a_silent_run_one_backup_model_is_tried_and_the_next_run_tries_another():
+    import requests as rq
+    second = [m for m in CFG["models"]["second"] if NIM.family(m) != NIM.family(CFG["models"]["understand"][0])]
+    seen = []
+
+    def run(health):
+        n = _nim()
+        n.available = sorted(set(n.available) | set(second))
+        n.role_health = health
+        n.models["understand"] = CFG["models"]["understand"][0]
+        n.second_opinion(n.models["understand"])
+        first = n.models["second"]
+
+        def post(url, json, timeout):
+            seen.append(json["model"])
+            raise rq.Timeout("hung")
+
+        n.s.post = post
+        for _ in range(3):
+            with pytest.raises(RuntimeError):
+                n.chat("second", "x", "s", "u")
+        return n, first
+
+    n, first = run({})
+    assert len(seen) == min(3, len(second)) and seen[0] == second[0], "a normal run tries the listed models"
+    health = n.role_report()
+    assert health["second"]["silent"] == 1
+
+    seen.clear()
+    n, first = run(health)
+    assert seen == [second[1]], "after a silent run: one try, one place further down the list"
+    health = n.role_report()
+    assert health["second"]["silent"] == 2
+
+    seen.clear()
+    n, first = run(health)
+    assert seen == [second[2 % len(second)]]
+
+    n.role_health, n._asked, n._answered = health, {"second"}, {"second"}
+    assert "silent" not in n.role_report()["second"], "one reply clears it"
+
+
+# ── questions: reworded, retired, still watching ───────────────
+def _q(qid, text, **kw):
+    q = {"id": qid, "text": text, "why": "", "queries": [text], "status": "open", "created": iso(), "origin": {}, "evidence": [],
+         "last_searched": None, "answer": None}
+    q.update(kw)
+    return q
+
+
+def _life(questions, items=None):
+    calls = []
+
+    class N:
+        models = {"understand": "a/u", "reflect": "a/r"}
+
+        def chat(self, role, task, system, user, **kw):
+            calls.append((role, task, user))
+            if task == "reshape":
+                return {"text": "Which measured result would show it?", "queries": ["measured result", "benchmark", "dataset"],
+                        "settles": "A replicated measurement.", "why": "Asked in the field's own terms."}
+            return {"status": "partial", "answer": "So far [aaaaaaaaaaaa].", "confidence": "low", "follow_ups": [{"text": "And then?", "queries": ["then"]}]}
+
+    added = []
+    c = SimpleNamespace(questions=questions, items=items or {}, state={"runs": 1}, touch=lambda i: None,
+                        open_questions=lambda: [q for q in questions if q["status"] == "open"], add_question=lambda *a, **k: added.append(a))
+    e = SimpleNamespace(c=c, nim=N(), b={"question_dormant_after": 8, "question_reshapes_per_run": 1, "questions_per_run": 3, "questions_watched_per_run": 1},
+                        stats=defaultdict(int), cfg=CFG, topics={t["id"]: t for t in CFG["topics"]}, L=SimpleNamespace(record_pulls=lambda p: None),
+                        reserve_ok=lambda n=6: True, add_asked=lambda: None, choose_queries=lambda run: [])
+    for f in ("plan", "barren_questions", "reshape", "watching", "active_questions", "resolve"):
+        setattr(e, f, getattr(Engine, f).__get__(e))
+    e.answered_with = Engine.answered_with
+    return e, calls, added
+
+
+def test_a_question_that_finds_nothing_is_reworded_once_then_retired():
+    owner = _q("q-owner", "Is mathematics discovered or invented?", pinned=True, searches=8, rejected=["x"])
+    wren = _q("q-wren", "Why do things happen?", searches=8)
+    e, calls, _ = _life([owner, wren])
+    qs = e.plan()
+    assert owner["text"] == "Which measured result would show it?" and owner["id"] == "q-owner", "same id, so the config does not add it again"
+    assert owner["reshaped"]["from"] == "Is mathematics discovered or invented?" and owner["reshaped"]["searches"] == 8
+    assert [x["question"] for x in qs] == ["q-owner"] and owner["searches"] == 1, "the new wording is searched; the other waits its turn"
+    assert wren["status"] == "open" and wren["searches"] == 8 and "reshaped" not in wren
+    e.plan()
+    assert wren.get("reshaped") and wren["searches"] == 1, "one rewording a run: its turn comes next run"
+    owner["searches"] = wren["searches"] = 8
+    e.plan()
+    assert owner["status"] == "retired" and "before and after" in owner["retired"]["why"] and "16 searches" in owner["retired"]["why"]
+    assert wren["status"] == "dormant", "Wren's own rests, for a reflection to ask a better one"
+    assert [t for _, t, _ in calls] == ["reshape", "reshape"]
+
+
+def test_an_owners_answered_question_keeps_watching_and_is_answered_again():
+    items = {i * 12: {"id": i * 12, "title": i, "summary": i, "key_claims": [i]} for i in "abcdefgh"}
+    ev = [i * 12 for i in "abc"]
+    owner = _q("q-own", "Old question?", pinned=True, status="answered", evidence=list(ev), searches=3, last_searched="2026-01-01",
+               answer={"text": "First answer.", "confidence": "medium", "date": "2026-12-01", "evidence": list(ev)})
+    opens = [_q(f"q-{k}", f"Open {k}?", last_searched=f"2026-12-0{k}") for k in range(1, 5)]
+    e, calls, added = _life([owner] + opens, items)
+    assert e.active_questions()[-1] is owner, "its new evidence is still judged, after the open questions'"
+    qs = e.plan()
+    assert [x["question"] for x in qs] == ["q-1", "q-2", "q-own"], "one turn a run, after the open questions"
+    e.resolve()
+    assert not calls, "nothing new since the answer"
+    owner["evidence"] += [i * 12 for i in "def"]
+    e.resolve()
+    assert owner["answer"]["basis"] == "revised" and owner["answer"]["n_evidence"] == 6
+    assert owner["earlier_answers"][0]["text"] == "First answer." and owner["status"] == "explored"
+    assert not added, "a revision asks no follow-up questions"
+
+
+def test_a_question_that_stops_finding_evidence_is_written_up_with_what_it_has():
+    items = {"a" * 12: {"id": "a" * 12, "title": "A", "summary": "A", "key_claims": []}}
+    q = _q("q-stall", "Half found?", evidence=["a" * 12], searches=10, evidence_search=2)
+    fresh = _q("q-fresh", "Just found?", evidence=["a" * 12], searches=4, evidence_search=3)
+    e, calls, added = _life([q, fresh], items)
+    e.resolve()
+    assert q["status"] == "explored" and q["answer"]["basis"] == "stalled" and fresh["status"] == "open"
+    assert not added
+
+
+def test_questions_take_at_most_their_share_of_the_reads_unless_nothing_else_passed():
+    e = SimpleNamespace(b={"max_new_items_per_run": 6, "question_share": 0.34}, stats=defaultdict(int), topics={t["id"]: t for t in CFG["topics"]})
+    e.pick_reads = Engine.pick_reads.__get__(e)
+    qs = [{"title": f"q{i}", "topic": "mind", "question": f"q-{i % 3}"} for i in range(6)]
+    general = [{"title": f"t{i}", "topic": t} for i, t in enumerate(["sound", "earth", "cosmos", "sound", "reality"])]
+    got = e.pick_reads(qs + general, {})
+    assert sum(1 for x in got if x.get("question")) == 3 == e.stats["question_reads"] and len(got) == 6
+    got = e.pick_reads(qs + general[:1], {})
+    assert len(got) == 6 and sum(1 for x in got if x.get("question")) == 5, "slots nothing else could fill go back to questions"
+
+
+def test_uptake_judges_work_against_its_field_and_year_and_spares_new_work():
+    from datetime import datetime, timezone
+    from engine.learn import Learner
+    on = datetime(2026, 12, 19, tzinfo=timezone.utc)
+    up = lambda **kw: Learner.uptake({"published": kw.pop("published", "2022-01-01"), "authority": kw.pop("authority", {}), **kw}, on)
+    assert up(published="2026-11-01", authority={"cited_by": 0, "percentile": 0.0}) == 0.5, "too new to have been cited: neutral"
+    assert up(published="2026-06-01", authority={"percentile": 0.97}) == 0.97, "new work already taken up is credited"
+    assert up(authority={"percentile": 0.1}) == 0.1, "a few years on and rarely cited"
+    assert up(authority={"percentile": 0.8}, cited={"influential": 5}) == pytest.approx(1.0)
+    assert up(authority={"cited_by": 0}) == 0.0 and 0.9 < up(authority={"cited_by": 100}) <= 1.0
+    assert up(authority={"percentile": 0.99, "retracted": True}) == 0.0
+    assert up(biblio={"stars": 999}) == pytest.approx(1.0) and 0.4 < up(biblio={"stars": 30}) < 0.6
+    assert up() == 0.5, "no record: neutral"
+
+
 def test_currency_weighs_age_and_current_activity():
     from datetime import date
     T = date(2026, 12, 13)

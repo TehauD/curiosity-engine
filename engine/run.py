@@ -157,7 +157,7 @@ class Engine:
     def backlog(self):
         return {"read": int(self.b.get("max_new_items_per_run", 6)), "deepen": len(self.deepen_queue()),
                 "relink": len(self.relink_queue()),
-                "judge": max(12, sum(len(q.get("candidates") or []) for q in self.c.open_questions()))}
+                "judge": max(12, sum(len(q.get("candidates") or []) for q in self.active_questions()))}
 
     def allocate(self, budget=None, overhead=None, only=None, min_yield=None):
         """Split this run's calls across the optional work by what each kind has been worth per call."""
@@ -221,7 +221,9 @@ class Engine:
 
     # ── 1. plan ────────────────────────────────────────────────
     def add_asked(self):
-        """Questions the owner asks in the config: added once, pinned (never retired or rested by the engine)."""
+        """Questions the owner asks in the config: added once and pinned. A pinned question is never rested or retired by a
+        reflection; like any question it is reworded once if searching finds nothing, and retired if the new wording
+        finds nothing either (see plan). Once answered it keeps watching for new evidence (see watching)."""
         for a in self.cfg.get("asked") or []:
             if not isinstance(a, dict) or not a.get("text"):
                 continue
@@ -242,21 +244,98 @@ class Engine:
         self.picks = [q["arm"] for q in qs]
         self.L.record_pulls(self.picks)
         # Open questions steer the search: the least recently searched first, rotating through each one's queries.
-        # A question searched many times without any judged evidence goes dormant, so reflection can ask better ones.
-        dormant_after = int(self.b.get("question_dormant_after", 8))
-        for q in self.c.open_questions():
-            if not q.get("pinned") and q.get("searches", 0) >= dormant_after * (2 if q.get("horizon") == "long-shot" else 1) and not q.get("evidence") and not q.get("candidates"):
-                q["status"], q["dormant"] = "dormant", iso()
-                self.stats["questions_dormant"] += 1
-                print(f"question dormant after {q['searches']} searches with no evidence: {q['text']!r}")
-        # The pillar under test (a challenge question) is searched every run; the others take turns.
-        pending = sorted(self.c.open_questions(), key=lambda q: (not q.get("challenge"), q.get("last_searched") or ""))
-        for q in pending[: int(self.b.get("questions_per_run", 2))]:
+        waiting = self.barren_questions()
+        # The pillar under test (a challenge question) is searched every run; the others take turns. An owner's
+        # answered question still watching for news takes one turn a run, when there are more open ones than turns.
+        slots = int(self.b.get("questions_per_run", 2))
+        pending = sorted((q for q in self.c.open_questions() if q["id"] not in waiting), key=lambda q: (not q.get("challenge"), q.get("last_searched") or ""))
+        watch = sorted((q for q in self.c.questions if self.watching(q)), key=lambda q: q.get("last_searched") or "")[: int(self.b.get("questions_watched_per_run", 1))]
+        chosen = pending[: slots - len(watch[:1]) if len(pending) >= slots else slots]
+        chosen += watch[: max(0, slots - len(chosen))]
+        for q in chosen:
             k = q.get("searches", 0)
             qs.append({"q": q["queries"][k % len(q["queries"])], "topic": q.get("topic"), "question": q["id"]})
             q["last_searched"], q["searches"] = iso(), k + 1
         self.stats["question_searches"] = sum(1 for x in qs if x.get("question"))
+        self.stats["questions_watched"] = sum(1 for q in chosen if self.watching(q))
         return qs
+
+    # ── question lifecycle ─────────────────────────────────────
+    # A question that finds nothing is usually asked in words the research is not written in. After
+    # question_dormant_after searches with no evidence and nothing waiting to be judged, it is reworded once (same id,
+    # same curiosity, the field's own vocabulary). If the new wording also finds nothing in as many searches, it is
+    # retired (an owner's question) or rested (one of Wren's own, so the next reflection can ask a better one). A
+    # question with some evidence that stops finding more is written up with what it has (see resolve). An owner's
+    # answered question keeps watching: searched now and then, its new evidence judged, its answer written again once
+    # enough has come in.
+    def watching(self, q):
+        return bool(q.get("pinned")) and q["status"] in ("answered", "explored")
+
+    def active_questions(self):
+        """Questions still gathering evidence: the open ones first, then the owner's answered ones that keep watching."""
+        return self.c.open_questions() + [q for q in self.c.questions if self.watching(q)]
+
+    def barren_questions(self):
+        """Reword, retire or rest the questions that found nothing. Returns the ids of those waiting for their turn to
+        be reworded (a few a run), which are not searched again in their old words meanwhile."""
+        after = int(self.b.get("question_dormant_after", 8))
+        left, waiting = int(self.b.get("question_reshapes_per_run", 2)), set()
+        for q in self.c.open_questions():
+            if q.get("evidence") or q.get("candidates") or q.get("searches", 0) < after:
+                continue
+            if not q.get("reshaped") and not q.get("challenge") and q.get("reshape_tries", 0) < 2:
+                if left > 0:
+                    left -= 1
+                    if self.reshape(q):
+                        continue
+                waiting.add(q["id"])
+                continue
+            total = q.get("searches", 0) + int((q.get("reshaped") or {}).get("searches", 0))
+            if q.get("pinned"):
+                why = (f"No evidence in {total} searches, before and after it was reworded." if q.get("reshaped")
+                       else f"No evidence in {total} searches; it could not be reworded.")
+                q["status"], q["retired"] = "retired", {"date": today(), "why": why}
+                self.stats["questions_retired"] += 1
+                print(f"question retired: {why} {q['text']!r}")
+            else:
+                q["status"], q["dormant"] = "dormant", iso()
+                self.stats["questions_dormant"] += 1
+                print(f"question dormant after {total} searches with no evidence: {q['text']!r}")
+        return waiting
+
+    def reshape(self, q):
+        """One call: the question in words research is written in, with new queries. Same id, so an owner's question
+        is not added again from the config; the old wording is kept and shown."""
+        if not self.reserve_ok(6):
+            return False
+        rej = [self.c.items[i] for i in (q.get("rejected") or [])[-5:] if i in self.c.items]
+        t = self.topics.get(q.get("topic")) or {}
+        user = P.RESHAPE_USER.format(question=q["text"], why=q.get("why") or "(not given)",
+                                     topic=f"{t.get('name', q.get('topic') or 'any')}: {t.get('description', '')}".strip(": "),
+                                     searches=q.get("searches", 0), queries="; ".join(q.get("queries") or []),
+                                     rejected="\n".join(f"- {it['title']}: {clip(it.get('summary') or '', 160)}" for it in rej) or "(none)")
+        try:
+            res = self.nim.chat("understand", "reshape", P.RESHAPE_SYS, user, max_tokens=900, temperature=0.4)
+        except (ValueError, RuntimeError) as e:
+            q["reshape_tries"] = q.get("reshape_tries", 0) + 1
+            print(f"  rewording {q['id']} failed: {str(e)[:100]}")
+            return False
+        text = clip(" ".join(str(res.get("text") or "").split()), 300)
+        queries = [clip(" ".join(str(x).split()), 80) for x in res.get("queries") or [] if str(x).strip()][:3]
+        if len(text) < 15 or not queries or text.lower().strip("? ") == q["text"].lower().strip("? "):
+            q["reshape_tries"] = q.get("reshape_tries", 0) + 1
+            print(f"  rewording {q['id']} gave nothing usable")
+            return False
+        q["reshaped"] = {"from": q["text"], "queries": list(q.get("queries") or []), "searches": q.get("searches", 0), "date": today(),
+                         "model": self.nim.models.get("understand"), "why": clip(" ".join(str(res.get("why") or "").split()), 300)}
+        q["text"], q["queries"], q["searches"], q["last_searched"] = text, queries, 0, None
+        if str(res.get("settles") or "").strip():
+            q["settles"] = clip(" ".join(str(res["settles"]).split()), 300)
+        for k in ("vec", "embed_model", "reshape_tries"):
+            q.pop(k, None)
+        self.stats["questions_reshaped"] += 1
+        print(f"question reworded after {q['reshaped']['searches']} searches with no evidence: {q['reshaped']['from']!r} → {text!r}")
+        return True
 
     def choose_queries(self, run):
         """The learned search policy (contextual Thompson sampling); the simpler per-query bandit is the fallback."""
@@ -841,6 +920,15 @@ class Engine:
                 print(f"taste: learned filter blended in at weight {w:.2f}")
         deficit = self.deficits()
         good += self.reserve_underfilled(good, cands, thr, deficit)
+        picked = self.pick_reads(good, deficit)
+        extra = self.build_slot(picked, good, thr)
+        self.stats["passed_triage"] = len(good)
+        print(f"triage: {len(good)}/{len(cands)} passed, keeping {len(picked)}"
+              + (f" ({len(extra)} in project, model and dataset slots)" if extra else ""))
+        return picked
+
+    def pick_reads(self, good, deficit):
+        """Which of the candidates that passed triage are read this run."""
         # Round-robin across topics/questions so one busy topic can't crowd out the rest.
         # Question buckets come first, so evidence for open questions is read before general browsing.
         buckets = defaultdict(list)
@@ -853,19 +941,26 @@ class Engine:
         order = sorted(buckets, key=lambda k: (not str(k).startswith("q-"), not buckets[k][0].get("underfilled"), -round(deficit.get(k, 0), 2), -weight(k)))
         picked, limit = [], int(self.b.get("max_new_items_per_run", 10))
         cap, per = max(1, -(-limit // 2)), Counter()
-        while len(picked) < limit and any(buckets.values()):
-            for k in order:
-                for _ in range(weight(k)):
-                    while buckets[k] and per[buckets[k][0].get("topic")] >= cap and not buckets[k][0].get("question"):
-                        buckets[k].pop(0)
-                    if buckets[k] and len(picked) < limit:
-                        x = buckets[k].pop(0)
-                        per[x.get("topic")] += 1
-                        picked.append(x)
-        extra = self.build_slot(picked, good, thr)
-        self.stats["passed_triage"] = len(good)
-        print(f"triage: {len(good)}/{len(cands)} passed, keeping {len(picked)}"
-              + (f" ({len(extra)} in project, model and dataset slots)" if extra else ""))
+        # Questions take at most question_share of the reads (rounded up): their evidence is read first, but what the
+        # engine happens to be asking must not set the whole library's course. Slots left once everything else that
+        # passed has been read go back to them.
+        qcap, qn = max(1, math.ceil(limit * float(self.b.get("question_share", 0.34)))), 0
+        for spill in (False, True):
+            while len(picked) < limit and any(buckets.values()):
+                n0 = len(picked)
+                for k in order:
+                    isq = str(k).startswith("q-")
+                    for _ in range(weight(k)):
+                        while buckets[k] and per[buckets[k][0].get("topic")] >= cap and not buckets[k][0].get("question"):
+                            buckets[k].pop(0)
+                        if buckets[k] and len(picked) < limit and (spill or not isq or qn < qcap):
+                            x = buckets[k].pop(0)
+                            per[x.get("topic")] += 1
+                            qn += isq
+                            picked.append(x)
+                if len(picked) == n0:
+                    break
+        self.stats["question_reads"] = qn
         return picked
 
     def reserve_underfilled(self, good, cands, thr, deficit):
@@ -1585,7 +1680,7 @@ class Engine:
     # ── 7. match items to open questions ───────────────────────
     def match_questions(self, new_items):
         model = self.nim.models["embed"]
-        open_q = self.c.open_questions()
+        open_q = self.active_questions()
         need = [q for q in open_q if q.get("embed_model") != model]
         if need and self.reserve_ok(3):
             for q, v in zip(need, self.nim.embed([q["text"] for q in need], "query")):
@@ -1615,7 +1710,7 @@ class Engine:
 
     def judge_evidence(self):
         """Similarity only proposes evidence; the model decides whether a discovery really bears on a question."""
-        pairs = [(q, iid) for q in self.c.open_questions() for iid in q.get("candidates", []) if iid in self.c.items]
+        pairs = [(q, iid) for q in self.active_questions() for iid in q.get("candidates", []) if iid in self.c.items]
         for b in range(0, min(len(pairs), int(self.b.get("judge_pairs_per_run", 36))), 12):
             if not self.reserve_ok(8):
                 break
@@ -1642,6 +1737,7 @@ class Engine:
                     if not q["evidence"]:
                         q["first_evidence_search"] = max(1, q.get("searches", 0))
                     q["evidence"].append(iid)
+                    q["evidence_search"] = q.get("searches", 0)  # when it last found something, for the stall rule
                     q.setdefault("evidence_notes", {})[iid] = yes[j]
                     if q["id"] not in it["answers"]:
                         it["answers"].append(q["id"])
@@ -2073,32 +2169,59 @@ class Engine:
         print(f"leaps: {len(pairs)} pairs considered, {kept} uncharted connections kept, {L.requests} OpenAlex requests")
 
     # ── 10. resolve one ripe question ──────────────────────────
+    @staticmethod
+    def answered_with(q):
+        """How many pieces of evidence the question had when its answer was written."""
+        a = q.get("answer") or {}
+        if "n_evidence" in a:
+            return int(a["n_evidence"])
+        used = [q["evidence"].index(i) for i in a.get("evidence") or [] if i in q.get("evidence", [])]
+        return max(used) + 1 if used else len(q.get("evidence") or [])
+
     def resolve(self):
+        """One write-up a run: a question with enough evidence first; then an owner's answered question whose new
+        evidence since the answer is as much again (the answer is written afresh, the earlier one kept); then a question
+        that found some evidence but none for question_dormant_after searches (written up with what it has, as a
+        partial answer, rather than searched for ever)."""
         need = self.cfg["reflection"]["evidence_to_resolve"]
+        after = int(self.b.get("question_dormant_after", 8))
+        since = lambda q: q.get("searches", 0) - int(q.get("evidence_search", q.get("first_evidence_search", 0)) or 0)
         ripe = [q for q in self.c.open_questions() if len(q["evidence"]) >= need]
-        if not ripe:
+        again = [q for q in self.c.questions if self.watching(q) and len(q["evidence"]) - self.answered_with(q) >= need]
+        stalled = [q for q in self.c.open_questions() if q["evidence"] and len(q["evidence"]) < need and not q.get("candidates")
+                   and not q.get("challenge") and since(q) >= after]
+        if ripe:
+            q, basis = max(ripe, key=lambda q: len(q["evidence"])), None
+        elif again:
+            q, basis = max(again, key=lambda q: len(q["evidence"]) - self.answered_with(q)), "revised"
+        elif stalled:
+            q, basis = max(stalled, key=since), "stalled"
+        else:
             return
-        q = max(ripe, key=lambda q: len(q["evidence"]))
         ev = [self.c.items[i] for i in q["evidence"][-8:] if i in self.c.items]
         notes = q.get("evidence_notes") or {}
         lines = "\n".join(f"{it['id']} | {it['title']} | {(notes.get(it['id']) or {}).get('stance', '?')}: {(notes.get(it['id']) or {}).get('note', '')}"
                           f" | {it['summary']} | {'; '.join(it['key_claims'])}" for it in ev)
         res = self.nim.chat("reflect", "resolve", P.RESOLVE_SYS + P.persona(self.cfg), P.RESOLVE_USER.format(question=q["text"], evidence=lines),
                             max_tokens=4000, temperature=0.4)
+        if basis == "revised":
+            q["earlier_answers"] = ((q.get("earlier_answers") or []) + [{**q["answer"], "status": q["status"]}])[-3:]
         q["status"] = "answered" if str(res.get("status")).startswith("answered") else "explored"
         q["answered_at"] = iso()
         q["answer"] = {"text": str(res.get("answer", "")).strip(), "confidence": str(res.get("confidence", "low")),
-                       "date": today(), "model": self.nim.models["reflect"], "evidence": [it["id"] for it in ev]}
+                       "date": today(), "model": self.nim.models["reflect"], "evidence": [it["id"] for it in ev], "n_evidence": len(q["evidence"]),
+                       **({"basis": basis} if basis else {})}
         cited = set(re.findall(r"\[([0-9a-f]{12})\]", q["answer"]["text"]))
         q["answer"]["cited"] = [it["id"] for it in ev if it["id"] in cited]
-        for f in (res.get("follow_ups") or [])[:2]:
+        # Follow-ups only from a first full answer: a revision or a write-up of a stalled question adds no new questions.
+        for f in (res.get("follow_ups") or [])[:2] if not basis else []:
             if isinstance(f, dict) and f.get("text"):
                 nq = self.c.add_question(str(f["text"]), f"Follow-up to: {q['text']}", [str(x) for x in f.get("queries") or []] or None,
                                          origin={"question": q["id"]})
                 if nq:
                     nq["topic"] = q.get("topic")
         self.stats["resolved"] += 1
-        print(f"resolved: {q['text']!r} → {q['status']}")
+        print(f"resolved{f' ({basis})' if basis else ''}: {q['text']!r} → {q['status']}")
 
     # ── 10b. investigations: competing hypotheses for each question ──
     def _ev_lines(self, q, notes=True):
@@ -2561,7 +2684,7 @@ class Engine:
                 self.mode_max_items = int(self.b.get("max_new_items_per_run", 6))
                 self._stage("listen", self.listen)
                 self.allocate()
-                if any(q.get("candidates") for q in self.c.open_questions()):
+                if any(q.get("candidates") for q in self.active_questions()):
                     y0 = self.stats["evidence_judged_yes"] + self.stats["evidence_judged_no"]
                     with self.spend("judge"):
                         self._stage("judge", self.judge_evidence)
@@ -2679,6 +2802,8 @@ class Engine:
             st["runs"] = st.get("runs", 0) + 1
             st["models"] = self.nim.models
             st["model_health"] = {m: h for m, h in getattr(self.nim, "health", {}).items() if h}
+            if hasattr(self.nim, "role_report"):
+                st["role_health"] = self.nim.role_report()
             run = {"at": iso(), "mode": self.mode, "cap": self.nim.max_calls, "added": len([i for i in new_items if i["id"] in self.c.items]), "calls": self.nim.calls, **self.stats,
                    "started": self.started, "retries": getattr(self.nim, "retries", 0), "budget_hit": self.budget_hit,
                    "sources": dict(self.sources), "skipped": self.skipped, "models": dict(self.nim.models), "retired": self.nim.retired_now() if hasattr(self.nim, "retired_now") else {}, "corpus": len(self.c.items),
@@ -2872,7 +2997,10 @@ def main():
         nim = NIM(cfg, key)
     check_key_expiry(cfg)
     # Which models have been unavailable, and since when: a model down for a week is retired to the end of its list.
-    nim.health = dict((read_json(os.path.join(args.data, "state.json"), {}) or {}).get("model_health") or {})
+    prev = read_json(os.path.join(args.data, "state.json"), {}) or {}
+    nim.health = dict(prev.get("model_health") or {})
+    # Roles no model answered for last run: this run tries one model for each, a different one each time.
+    nim.role_health = dict(prev.get("role_health") or {})
     models = nim.resolve_models()
     for m, h in nim.retired_now().items():
         print(f"::warning::{m} has been unavailable since {str(h.get('down_since'))[:10]}; retired to the end of its list "

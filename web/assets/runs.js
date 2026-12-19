@@ -60,7 +60,7 @@
     question_match: ["Closeness needed to propose evidence for a question", v => v.toFixed(2), "rises when the model rejects most proposals"],
     triage_margin: ["How far below the bar the strongest model re-checks", v => `${v} point${v === 1 ? "" : "s"}`, "deeper when low scorers often pass on re-check"],
     shortlist_mult: ["Shortlist size, in multiples of a run's reading", v => `${v}×`, "grows when the fast model is often reversed"],
-    question_dormant_after: ["Searches before a question without evidence pauses", v => `${v}`, "≈1.5× what answered questions needed"],
+    question_dormant_after: ["Searches before a question without evidence is reworded (and as many again before it is retired)", v => `${v}`, "≈1.5× what answered questions needed"],
   };
   const SM = D.self || {};
   if (SM.planner) {
@@ -114,7 +114,7 @@
       ${kv("Found → passed triage → added", `${n(r.candidates)} → ${n(r.passed_triage)} → ${n(r.added)}`)}
       ${kv("Shortlist re-checked by the strongest model", r.triage_rescored ? `${n(r.triage_rescored)} candidates · ${n(r.triage_flipped)} changed from keep to drop or back` : "")}
       ${kv("How papers were read", r.read_full_text != null || r.read_abstract != null ? `${n(r.read_full_text)} from full text · ${n(r.read_abstract)} from the abstract only` : "")}
-      ${kv("Searches for open questions", r.question_searches ? `${n(r.question_searches)}${r.questions_dormant ? ` · ${n(r.questions_dormant)} question(s) paused for lack of evidence` : ""}` : "")}
+      ${kv("Searches for open questions", r.question_searches ? `${n(r.question_searches)}${r.questions_watched ? ` (${n(r.questions_watched)} for an answered question still watching)` : ""}${r.questions_reshaped ? ` · ${n(r.questions_reshaped)} reworded after finding nothing` : ""}${r.questions_retired ? ` · ${n(r.questions_retired)} retired` : ""}${r.questions_dormant ? ` · ${n(r.questions_dormant)} question(s) paused for lack of evidence` : ""}` : "")}
       ${kv("Evidence checked", r.evidence_judged_yes != null || r.evidence_judged_no != null ? `${n(r.evidence_judged_yes)} kept · ${n(r.evidence_judged_no)} rejected as not bearing on the question` : "")}
       ${kv("Budget plan", r.alloc && Object.keys(r.alloc).length ? Object.entries(r.alloc).map(([a, u]) => `${esc(ACT[a]?.[0] || a)}: ${u}`).join(" · ") : "")}
       ${kv("Calls spent → value", r.spent ? Object.entries(r.spent).map(([a, c]) => `${esc(ACT[a]?.[0] || a)} ${c} → ${(r.value?.[a] ?? 0).toFixed(1)}`).join(" · ") : "")}

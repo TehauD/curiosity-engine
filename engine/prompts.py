@@ -309,6 +309,29 @@ Return JSON:
 }}
 Give at most 2 follow_ups."""
 
+RESHAPE_SYS = VOICE + (
+    " You reword a research question that has been searched for many times without finding a single piece of evidence."
+    " Usually the question is fine but asked in words research is not written in: too philosophical to test, too broad,"
+    " or phrased in everyday terms where papers use technical ones. Keep what it is curious about. Make it a question that"
+    " published research (papers, datasets, code, models) could actually bear on, in the vocabulary that work uses, and"
+    " for a broad audience: basic science, not clinical."
+)
+
+RESHAPE_USER = """Question: {question}
+Why it was asked: {why}
+Field: {topic}
+Searched {searches} times with these queries, finding nothing that bears on it: {queries}
+Nearby work that was found but judged NOT to bear on it (a sign of what the literature does contain):
+{rejected}
+
+Return JSON only:
+{{
+ "text": "the reworded question, one sentence, specific and answerable by research",
+ "queries": ["3 search queries in the field's own technical vocabulary, each 2-6 words"],
+ "settles": "what result would settle it, one sentence",
+ "why": "what changed and why, one sentence"
+}}"""
+
 GRADE_SYS = VOICE + (
     " You grade a prediction the engine made earlier, strictly and fairly, against its stated resolution criteria, using"
     " only the papers listed: the engine's own discoveries and searches of arXiv and OpenAlex over the prediction's window."
