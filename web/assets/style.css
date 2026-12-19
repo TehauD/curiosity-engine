@@ -1400,3 +1400,18 @@ ul.fylist { list-style: none; padding: 0; margin: .3rem 0 .6rem; }
 ul.fysub { list-style: none; padding: 0 0 0 .8rem; margin: .1rem 0 0; border-left: 2px solid var(--line); }
 .fysubh { margin: .4rem 0 0; }
 .fysub li { margin: .25rem 0; font-size: .9rem; }
+
+/* ── long lists, shown a part at a time ───────────────────────── */
+.pg-off { display: none !important; }
+.pgfoot { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .8rem 0 1.4rem; }
+/* The evidence summary: one bar of how the claims stand, with a key that filters the table. */
+.evbar { margin: .4rem 0 1.1rem; }
+.evsegs { display: flex; gap: 2px; height: 14px; }
+.evsegs i { display: block; min-width: 4px; background: var(--c); cursor: pointer; }
+.evsegs i:first-child { border-radius: 4px 0 0 4px; } .evsegs i:last-child { border-radius: 0 4px 4px 0; } .evsegs i:only-child { border-radius: 4px; }
+.evkey { display: flex; flex-wrap: wrap; gap: .3rem .5rem; margin-top: .5rem; }
+.evkey button { display: inline-flex; align-items: center; gap: .35rem; min-height: 28px; padding: .15rem .55rem; border: 1px solid var(--line); border-radius: 99px;
+  background: var(--surface); color: var(--ink); font: max(var(--fs-min), .8rem) var(--sans); cursor: pointer; }
+.evkey button i { width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+.evkey button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.evkey button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

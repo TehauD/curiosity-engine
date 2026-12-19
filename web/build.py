@@ -2885,7 +2885,9 @@ class Site:
         for title, s in groups:
             qs = [q for q in self.questions if q["status"] == s]
             if qs:
-                body += f'<h2>{title}</h2>' + "".join(block(q) for q in reversed(qs))
+                # Open questions are all shown; the others a few at a time, the settled ones first.
+                per = {"open": 0, "answered": 8, "explored": 8}.get(s, 5)
+                body += f'<h2>{title}</h2><div class="qlist"{f" data-pager={chr(34)}{per}{chr(34)}" if per else ""}>' + "".join(block(q) for q in reversed(qs)) + "</div>"
         if not self.questions:
             body += "<p>No questions yet: they appear after the first reflection.</p>"
         self.page("questions/index.html", "Questions", body + "</div>", active="/questions/")
@@ -3774,6 +3776,15 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
                  f'<dt>No single sentence</dt><dd>{st["none"]:,}</dd><dt>Not traced yet</dt><dd>{st["untraced"]:,} <span class="muted">(older discoveries are traced a few each run)</span></dd>'
                  f'<dt>Quotes not in the source</dt><dd>{offered["missing"]:,} of {offered["quoted"]:,} quotes offered ({P(offered["missing"], offered["quoted"])}, '
                  f'95% interval {ci(offered["missing"], offered["quoted"])}) <span class="muted">· how often the reading model offers evidence that is not there</span></dd></dl>')
+        # How the claims stand, as one bar: each part (and its key) filters the table to that state.
+        TONE = {"traced": ("✓", "var(--good)"), "none": ("–", "var(--ink-3)"), "untraced": ("…", "var(--line-2)"), "missing": ("✕", "var(--bad)")}
+        parts = [(k, st[k]) for k in ("traced", "none", "untraced", "missing") if st[k]]
+        bar = ('<div class="evbar" id="evBar"><div class="evsegs" aria-hidden="true">'
+               + "".join(f'<i data-trace="{k}" style="flex:{n};--c:{TONE[k][1]}" title="{self.TRACE[k][0]}: {n:,} ({P(n, total)})"></i>' for k, n in parts)
+               + '</div><div class="evkey" role="group" aria-label="Show only claims that are">'
+               + "".join(f'<button type="button" data-trace="{k}" aria-pressed="false" title="{E(self.TRACE[k][2])}"><i style="--c:{TONE[k][1]}"></i>{TONE[k][0]} {self.TRACE[k][0]} '
+                         f'<b>{n:,}</b> <span class="muted">{P(n, total)}</span></button>' for k, n in parts)
+               + '</div></div>') if total else ""
         opt = lambda name, vals: (f'<label class="small">{name} <select data-f="{name.lower()}"><option value="">all</option>'
                                   + "".join(f'<option value="{E(v)}">{E(l)}</option>' for v, l in vals) + '</select></label>')
         tools = ('<div class="toolbar evtools">'
@@ -3783,10 +3794,10 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
                  + opt("Topic", [(t["id"], t["name"]) for t in self.topics])
                  + '<input type="search" data-f="q" placeholder="Search claims" aria-label="Search claims">'
                  + '<span class="small muted" id="evCount"></span><button class="btn ghost sm" data-csv="evtable">CSV</button></div>')
-        table = ('<div class="tw" tabindex="0"><table class="sortable" id="evtable"><thead><tr><th data-sort="text">Claim</th><th data-sort="text">Discovery</th>'
+        table = ('<div class="tw" tabindex="0"><table class="sortable" id="evtable" data-pager><thead><tr><th data-sort="text">Claim</th><th data-sort="text">Discovery</th>'
                  '<th data-sort="text">Topic</th><th data-sort="text">Evidence</th><th data-sort="text">Peer review</th><th data-sort="text">Trace</th>'
                  '<th data-sort="text">Numbers</th><th class="n" data-sort="num">Tensions</th></tr></thead><tbody>' + "".join(rows) + '</tbody></table></div>')
-        body = (f'<div class="pagehead"><div class="kicker">Evidence explorer</div><h1>Trace every claim</h1>{lede}</div>{facts}{tools}{table}'
+        body = (f'<div class="pagehead"><div class="kicker">Evidence explorer</div><h1>Trace every claim</h1>{lede}</div>{bar}{facts}{tools}{table}'
                 '<p class="note">Traced: the reading model copied the sentence it relies on and the engine found it in the source word for word (apart from case, '
                 'spacing and typographic quotes). “Open” uses a text fragment, so browsers that support one scroll to the passage. Quote not in source: the '
                 'model offered a passage the source does not contain, the clearest sign of a fabricated claim. Numbers: every number in the claim was found '
@@ -4122,7 +4133,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 {row("Start page", "What opens when you visit the home page.", seg("home", [("map", "3D map"), ("today", "Today"), ("foryou", "For you")]))}
 {row("Dates", "Show absolute dates or how long ago.", seg("dates", [("absolute", "Absolute"), ("relative", "Relative")]))}
 {row("Time zone", "Times in your local zone or UTC.", seg("tz", [("local", "Local"), ("utc", "UTC")]))}
-{row("Library page size", "Rows per page in the Library.", seg("perPage", [(25, "25"), (50, "50"), (100, "100"), (250, "250")]))}
+{row("Library page size", "Rows per page in the Library, and rows shown at a time in the Evidence table.", seg("perPage", [(25, "25"), (50, "50"), (100, "100"), (250, "250")]))}
 {row("Open sources in a new tab", "Links to papers and articles open in a new tab.", sw("newtab"))}
 {row("Remember what I read", "Dim discoveries you have opened and keep your trail. Kept only in this browser; nothing is sent anywhere.", sw("markRead"))}
 </fieldset>

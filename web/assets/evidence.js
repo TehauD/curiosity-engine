@@ -5,6 +5,13 @@
   if (!table) return;
   const ctl = [...document.querySelectorAll(".evtools [data-f]")], count = document.getElementById("evCount");
   const rows = [...table.tBodies[0].rows];
+  // The summary bar: each part filters the table to that trace state.
+  document.getElementById("evBar")?.addEventListener("click", e => {
+    const a = e.target.closest("[data-trace]"); if (!a) return; e.preventDefault();
+    const sel = ctl.find(c => c.dataset.f === "trace"); if (!sel) return;
+    sel.value = sel.value === a.dataset.trace ? "" : a.dataset.trace; apply();
+    table.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
   const q = new URLSearchParams(location.search);
   ctl.forEach(c => { if (q.has(c.dataset.f)) c.value = q.get(c.dataset.f); });
   const apply = () => {
@@ -17,6 +24,8 @@
       n += ok;
     }
     count.textContent = `${n.toLocaleString()} of ${rows.length.toLocaleString()} claims`;
+    document.querySelectorAll("#evBar [data-trace]").forEach(a => a.setAttribute("aria-pressed", String(f.trace === a.dataset.trace)));
+    CE.pager(table, true);
     const u = new URLSearchParams();
     ctl.forEach(c => { if (c.value.trim()) u.set(c.dataset.f, c.value.trim()); });
     history.replaceState(null, "", u.toString() ? `?${u}` : location.pathname);

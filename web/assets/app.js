@@ -288,8 +288,44 @@
       return dir === "ascending" ? x.localeCompare(y) : y.localeCompare(x);
     });
     rows.forEach(r => tb.appendChild(r));
+    if (table.dataset.pager !== undefined) pager(table);
   }
   document.addEventListener("click", e => { const th = e.target.closest("th[data-sort]"); if (th && !th.closest("[data-managed]")) sortTable(th); });
+  // ── long lists: the first entries, then more on request ──
+  // A table or list with data-pager shows its first entries (data-pager="N", else the rows-per-page setting) and a
+  // button for more. Entries a filter hides (the hidden attribute) are not counted; a link to an entry further down
+  // opens the list to it.
+  const PG = new WeakMap();
+  function pager(box, reset) {
+    const per = +box.dataset.pager || +prefs.perPage || 50;
+    const items = box.tBodies ? [...box.tBodies[0].rows] : [...box.children];
+    let st = PG.get(box);
+    if (!st) {
+      st = { shown: per, foot: document.createElement("div") }; PG.set(box, st);
+      st.foot.className = "pgfoot"; (box.closest(".tw") || box).after(st.foot);
+      st.foot.addEventListener("click", e => {
+        const b = e.target.closest("button[data-pg]"); if (!b) return;
+        const first = items.filter(r => !r.hidden)[st.shown];
+        st.shown = b.dataset.pg === "all" ? Infinity : st.shown + per; pager(box);
+        first?.querySelector("a, button, summary")?.focus({ preventScroll: true });
+      });
+    }
+    if (reset) st.shown = per;
+    const live = items.filter(r => !r.hidden), n = Math.min(st.shown, live.length), left = live.length - n;
+    live.forEach((r, i) => r.classList.toggle("pg-off", i >= st.shown));
+    for (const r of items) if (r.hidden) r.classList.remove("pg-off");
+    st.foot.hidden = left <= 0;
+    if (left > 0) st.foot.innerHTML = `<span class="small muted">Showing ${n.toLocaleString()} of ${live.length.toLocaleString()}</span>`
+      + `<button class="btn ghost sm" type="button" data-pg="more">Show ${Math.min(per, left).toLocaleString()} more</button><button class="btn ghost sm" type="button" data-pg="all">Show all ${live.length.toLocaleString()}</button>`;
+  }
+  function pagerReveal() {
+    const t = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    const off = t && t.closest(".pg-off"), box = off && off.closest("[data-pager]");
+    if (!box) return;
+    PG.get(box).shown = Infinity; pager(box); t.scrollIntoView();
+  }
+  addEventListener("hashchange", pagerReveal);
+
   function tableCSV(table) {
     return [...table.rows].map(r => [...r.cells].map(c => `"${(c.dataset.v ?? c.textContent).trim().replace(/"/g, '""')}"`).join(",")).join("\n");
   }
@@ -386,8 +422,10 @@
     $("#clearRead")?.addEventListener("click", () => { store(READ, {}); syncStars(); toast("Reading history cleared"); });
   }
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", wire) : wire();
+  const pagers = () => { $$("[data-pager]").forEach(b => pager(b)); pagerReveal(); };
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", pagers) : pagers();
 
-  window.CE = { get prefs() { return prefs; }, set, schedule, clock, span, nextRunText, tokens, REL, relColor, esc, fmtDate, formatDates, saved, readMap, syncStars, toast, copy, download, openPalette, $, $$ };
+  window.CE = { get prefs() { return prefs; }, set, pager, schedule, clock, span, nextRunText, tokens, REL, relColor, esc, fmtDate, formatDates, saved, readMap, syncStars, toast, copy, download, openPalette, $, $$ };
 })();
 
 // Close the header "More" menu when clicking elsewhere or pressing Escape.
