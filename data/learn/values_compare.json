@@ -1,0 +1,50 @@
+{
+ "at": "2026-12-19T18:01:22+00:00",
+ "n": 232,
+ "threshold": 0.45,
+ "acts_on": "production",
+ "production": {
+  "weights": {
+   "links": 0.2,
+   "bridge": 0.1,
+   "evidence": 0.1,
+   "answer": 0.1,
+   "prediction": 0.05,
+   "novelty": 0.15,
+   "uptake": 0.3
+  },
+  "mattered": 0.332
+ },
+ "previous": {
+  "weights": {
+   "links": 0.25,
+   "bridge": 0.15,
+   "evidence": 0.2,
+   "answer": 0.2,
+   "prediction": 0.05,
+   "novelty": 0.15
+  },
+  "mattered": 0.164,
+  "spearman": 0.641,
+  "top_overlap": 0.739
+ },
+ "shadow_quality": {
+  "weights": {
+   "verification": 0.25,
+   "progress": 0.25,
+   "corroboration": 0.2,
+   "cross": 0.15,
+   "novelty": 0.1,
+   "prediction": 0.05
+  },
+  "gate": {
+   "min_verified": 0.5,
+   "cap": 0.4
+  },
+  "gated": 29,
+  "verified_share": 0.034,
+  "mattered": 0.017,
+  "spearman": 0.93,
+  "top_overlap": 0.565
+ }
+}

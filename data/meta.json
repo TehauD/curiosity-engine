@@ -1,141 +1,154 @@
 {
  "site": {
   "title": "Discover",
-  "tagline": "A living map of sound, the mind, the planet, the sky and the ancient world, kept by a curiosity engine that never sleeps.",
+  "tagline": "A living textbook of discovery: new research across the sciences, read, checked and connected as it appears.",
   "url": "https://discover.the-daily.studio",
   "repo": "TehauD/curiosity-engine"
  },
  "topics": [
   {
    "id": "sound",
-   "name": "Sound, rhythm & synthesis",
-   "description": "Music technology, drum and audio synthesis, AI music generation, harmony, and the science of how we hear.",
+   "name": "Sound & music",
+   "description": "The science and technology of sound and music: acoustics, hearing and auditory perception, music cognition, audio signal processing, speech and audio synthesis, and music technology.",
    "queries": [
-    "drum synthesis",
+    "auditory perception",
+    "music cognition",
+    "room acoustics",
+    "audio signal processing",
     "neural audio synthesis",
-    "music generation model",
-    "rhythm perception",
-    "computational harmony",
-    "audio signal processing"
+    "speech perception",
+    "musical rhythm"
    ],
    "feeds": [
-    "arxiv:cs.SD",
-    "arxiv:eess.AS"
-   ]
+    "arxiv:cs.SD+eess.AS"
+   ],
+   "color": 0
   },
   {
    "id": "latent",
-   "name": "Representations: brains & machines",
-   "description": "How brains and machines encode the world: neural codes and cognitive maps in the brain, what AI models learn inside (latent spaces, interpretability), and where the two converge.",
+   "name": "AI & machine learning",
+   "description": "Artificial intelligence as a subject of study: how machine-learning models learn, what they represent inside, how they reason, generalise and fail, interpretability, alignment and evaluation, and new architectures and training methods. Work that merely uses AI as a tool for another field belongs to that field.",
    "queries": [
-    "neural population coding",
-    "cognitive map hippocampus",
-    "brain model representational alignment",
-    "latent space geometry",
     "mechanistic interpretability",
-    "sparse autoencoder features"
+    "large language model reasoning",
+    "scaling laws",
+    "representation learning",
+    "AI alignment evaluation",
+    "generalization deep learning theory",
+    "reinforcement learning agents"
    ],
-   "feeds": []
+   "feeds": [
+    "arxiv:cs.LG+cs.AI+cs.CL"
+   ],
+   "color": 1
   },
   {
-   "id": "terrain",
-   "name": "Terrain, snow & climate models",
-   "description": "Landscapes and how they are modelled: terrain generation and elevation models, snow, glaciers and avalanches, and machine learning for weather and climate.",
+   "id": "life",
+   "name": "Life & evolution",
+   "description": "How living things work and came to be: evolution, genetics and genomes, cells and molecules, development, microbes, plants and animals, ecology and biodiversity, and the origin of life. Basic science, not clinical medicine.",
    "queries": [
-    "terrain generation",
-    "digital elevation model",
-    "snowpack avalanche",
-    "machine learning weather forecasting",
-    "glacier dynamics",
-    "procedural landscape"
+    "evolution discovery",
+    "genome evolution",
+    "cell biology discovery",
+    "origin of life",
+    "microbial ecology",
+    "animal behavior evolution",
+    "biodiversity ecology",
+    "developmental biology"
    ],
-   "feeds": []
+   "feeds": [
+    "arxiv:q-bio.PE+q-bio.GN"
+   ],
+   "color": 2
   },
   {
    "id": "emergence",
-   "name": "Emergence & networks",
-   "description": "How simple rules and connections produce surprising collective behaviour: networks, swarms, self-organisation.",
+   "name": "Complex systems",
+   "description": "How collective behaviour arises from many interacting parts: networks, self-organisation, phase transitions, swarms and collective motion, synchronisation, and the statistical physics of complex systems in nature and society.",
    "queries": [
-    "emergent behavior",
     "network science",
     "self-organization",
-    "collective intelligence"
+    "collective behavior",
+    "statistical physics complex systems",
+    "synchronization",
+    "critical phenomena"
    ],
-   "feeds": []
+   "feeds": [
+    "arxiv:nlin.AO+physics.soc-ph"
+   ],
+   "color": 3
   },
   {
    "id": "cosmos",
-   "name": "Sky & cosmos",
-   "description": "The sky and what lies beyond it: planets and exoplanets, stars and galaxies, the origins of the universe and of life, and how people have watched and recorded the sky through history.",
+   "name": "Space & astronomy",
+   "description": "Astronomy, astrophysics and cosmology: planets and exoplanets, stars, galaxies and black holes, the early universe, dark matter and dark energy, and space exploration.",
    "queries": [
     "exoplanet discovery",
     "James Webb telescope",
-    "origin of the universe",
-    "astrobiology",
-    "solar system formation",
-    "historical astronomical records"
+    "black hole observation",
+    "galaxy formation",
+    "cosmology dark energy",
+    "planetary science"
    ],
    "feeds": [
-    "arxiv:astro-ph.EP"
-   ]
+    "arxiv:astro-ph.EP+astro-ph.GA+astro-ph.CO"
+   ],
+   "color": 4
   },
   {
    "id": "mind",
-   "name": "Mind & connection",
-   "description": "How minds work and how they connect: consciousness, brain rhythms and electromagnetic fields, perception, memory, inter-brain synchrony between people, extended and collective cognition, and the philosophy of mind. Basic science, not clinical medicine.",
+   "name": "Brain & mind",
+   "description": "How brains work and how minds arise from them: neuroscience from cells to circuits, perception, memory, learning, attention, consciousness, cognition and behaviour, social minds, and comparisons between brains and AI models. Basic science, not clinical medicine.",
    "queries": [
-    "inter-brain synchrony",
+    "neural circuits",
+    "memory consolidation",
     "neural correlates of consciousness",
-    "ephaptic coupling",
-    "brain electromagnetic field",
-    "extended mind cognition",
     "brain oscillations cognition",
-    "collective cognition",
-    "theories of consciousness"
+    "perception neuroscience",
+    "decision making brain",
+    "social cognition",
+    "brain model representational alignment"
    ],
    "feeds": [
     "arxiv:q-bio.NC"
-   ]
+   ],
+   "color": 5
   },
   {
    "id": "ancient",
-   "name": "Ancient cultures & ingenuity",
-   "description": "What ancient people were capable of, and how: megalithic sites and the cultures that built them; quarrying, moving and shaping great stones; archaeoastronomy and calendars; water engineering; ancient materials, metallurgy and machines such as the Antikythera mechanism; mathematics and measurement; navigation and voyaging; writing, oral traditions and how knowledge was kept; domestication and landscape engineering; experimental archaeology that recovers lost techniques; dating methods and ancient DNA. Evidence-based archaeology and archaeometry, not lost-civilisation speculation.",
+   "name": "Human past",
+   "description": "What the evidence says about the human past: archaeology and archaeometry, ancient DNA and migrations, early technologies and engineering, ancient science, astronomy, mathematics and calendars, writing and records, and experimental archaeology. Evidence-based, not speculation.",
    "queries": [
-    "megalithic monument",
-    "Gobekli Tepe",
-    "archaeoastronomy alignment",
-    "ancient stone transport",
-    "Stonehenge origins",
-    "ancient technology rediscovered",
+    "archaeology discovery",
     "ancient DNA migration",
-    "prehistoric engineering",
-    "experimental archaeology reconstruction",
-    "ancient materials archaeometry",
-    "Antikythera mechanism",
-    "Polynesian wayfinding navigation",
-    "ancient hydraulic engineering",
-    "oral tradition deep time accuracy",
-    "ancient mathematics tablet",
-    "Amazonian earthworks lidar"
+    "archaeometry",
+    "early human technology",
+    "experimental archaeology",
+    "ancient astronomy",
+    "ancient engineering",
+    "lidar archaeology"
    ],
-   "feeds": []
+   "feeds": [],
+   "color": 6
   },
   {
    "id": "earth",
-   "name": "Deep Earth & deep time",
-   "description": "The planet itself and its long history: geology and deep time, Earth's interior, plate tectonics, oceans, past climates, the origin of life, and new discoveries about how Earth works.",
+   "name": "Earth & climate",
+   "description": "The planet as a physical system: geology and deep time, Earth's interior, plate tectonics and earthquakes, volcanoes, oceans, the atmosphere, weather and climate past and present, ice, snow and glaciers, landscapes and the models that simulate them.",
    "queries": [
     "Earth's deep interior",
-    "deep ocean discovery",
+    "plate tectonics",
     "paleoclimate record",
-    "plate tectonics origin",
-    "early Earth life",
-    "geomagnetic field history"
+    "climate dynamics",
+    "ocean circulation",
+    "glacier ice sheet",
+    "earthquake physics",
+    "weather forecasting model"
    ],
    "feeds": [
-    "arxiv:physics.geo-ph"
-   ]
+    "arxiv:physics.geo-ph+physics.ao-ph"
+   ],
+   "color": 7
   },
   {
    "id": "wonder",
@@ -147,53 +160,72 @@
     "new species discovered",
     "mystery solved"
    ],
-   "feeds": []
+   "feeds": [],
+   "color": 8
   },
   {
    "id": "reality",
-   "name": "Quantum, fields & causality",
-   "description": "The physics of what reality is made of: quantum mechanics and its foundations (measurement, superposition, decoherence, what the wavefunction is), quantum information and computing as probes of nature, entanglement and nonlocality, cause and effect (including indefinite causal order and the arrow of time), gravity and the nature of spacetime, fields, and ideas that space itself may emerge from something deeper. Experiments and theory, not speculation presented as fact.",
+   "name": "Fundamental physics",
+   "description": "What matter, forces, space and time are made of: particle physics, quantum foundations (measurement, entanglement, nonlocality, decoherence), gravity, gravitational waves and spacetime, quantum field theory, and the arrow of time. Experiments and theory, not speculation presented as fact.",
    "queries": [
-    "quantum entanglement experiment",
+    "particle physics discovery",
+    "quantum foundations experiment",
     "Bell test nonlocality",
-    "indefinite causal order",
-    "arrow of time physics",
-    "emergent spacetime entanglement",
-    "quantum gravity experiment",
     "gravitational wave observations",
-    "quantum field theory foundations",
-    "quantum measurement problem experiment",
-    "macroscopic quantum superposition",
-    "quantum foundations interpretation test",
-    "quantum advantage experiment",
-    "quantum information thermodynamics"
+    "quantum gravity",
+    "dark matter detection",
+    "arrow of time physics",
+    "macroscopic quantum superposition"
    ],
    "feeds": [
-    "arxiv:quant-ph"
-   ]
+    "arxiv:gr-qc+hep-ex"
+   ],
+   "color": 9
   },
   {
    "id": "math",
-   "name": "Mathematics & structure",
-   "description": "Mathematics as discovery: new theorems and the ideas behind them, conjectures that fall and problems still open, symmetry and groups, topology, knots and geometry, numbers and primes, infinity, logic and proof (including computer- and AI-assisted proof), chaos and dynamical systems, the mathematics of quantum theory, and why mathematics describes the physical world so well; also how people in every culture counted, measured and reasoned. Ideas explained, not exercises.",
+   "name": "Mathematics",
+   "description": "Mathematics as discovery: new theorems and the ideas behind them, conjectures proved and refuted, open problems, number theory, geometry and topology, combinatorics, probability, logic and proof (including computer- and AI-assisted proof), mathematical physics, and the history of mathematics. Ideas explained, not exercises.",
    "queries": [
     "long-standing conjecture proved",
     "mathematics breakthrough proof",
     "computer-assisted proof",
-    "formal proof AI theorem proving",
-    "topology in physics",
-    "prime numbers new result",
-    "symmetry group theory discovery",
-    "unreasonable effectiveness of mathematics",
-    "mathematical structure of quantum mechanics",
-    "history of mathematics ancient"
+    "formal proof theorem proving",
+    "number theory new result",
+    "topology geometry discovery",
+    "combinatorics breakthrough",
+    "history of mathematics"
    ],
    "feeds": [
-    "arxiv:math.HO",
-    "arxiv:math-ph"
-   ]
+    "arxiv:math.HO+math-ph"
+   ],
+   "color": 10
+  },
+  {
+   "id": "quantum",
+   "name": "Quantum computing & information",
+   "description": "Quantum technology and the science of quantum information: qubits and quantum hardware, quantum algorithms and error correction, quantum networks, communication and cryptography, quantum sensing and simulation. Foundations of quantum theory belong to Fundamental physics.",
+   "queries": [
+    "quantum error correction",
+    "qubit hardware",
+    "quantum algorithm",
+    "quantum advantage experiment",
+    "quantum network entanglement distribution",
+    "quantum sensing",
+    "quantum simulation"
+   ],
+   "feeds": [
+    "arxiv:quant-ph"
+   ],
+   "color": 11
   }
  ],
+ "topics_merged": {
+  "terrain": "earth"
+ },
+ "topics_former": {
+  "terrain": "Terrain, snow & climate models"
+ },
  "params": {
   "sources": {
    "arxiv": {
@@ -256,16 +288,16 @@
   },
   "budget": {
    "requests_per_minute": 30,
-   "max_llm_calls_per_run": 90,
-   "max_new_items_per_run": 6,
+   "max_llm_calls_per_run": 60,
+   "max_new_items_per_run": 5,
    "triage_threshold": 7,
-   "build_slots": 2,
+   "build_slots": 1,
    "carry_over": 8,
    "build_taste_until": 20,
    "underfilled_slots": 1,
    "underfilled_margin": 1,
    "triage_rescore": true,
-   "questions_per_run": 5,
+   "questions_per_run": 3,
    "question_dormant_after": 8,
    "question_reshapes_per_run": 2,
    "questions_watched_per_run": 1,
@@ -343,6 +375,28 @@
     "novelty": 0.15,
     "uptake": 0.3
    },
+   "reward_weights_previous": {
+    "links": 0.25,
+    "bridge": 0.15,
+    "evidence": 0.2,
+    "answer": 0.2,
+    "prediction": 0.05,
+    "novelty": 0.15
+   },
+   "shadow_quality": {
+    "weights": {
+     "verification": 0.25,
+     "progress": 0.25,
+     "corroboration": 0.2,
+     "cross": 0.15,
+     "novelty": 0.1,
+     "prediction": 0.05
+    },
+    "gate": {
+     "min_verified": 0.5,
+     "cap": 0.4
+    }
+   },
    "maturity_days": 5,
    "matters_threshold": 0.45,
    "exploit_slots": 1,
@@ -417,17 +471,11 @@
    "min_term_papers": 40,
    "max_together": 5,
    "watch_per_run": 3,
-   "favour": [
-    "mind",
-    "ancient",
-    "sound",
-    "earth",
-    "cosmos"
-   ],
+   "favour": [],
    "families": [
     [
-     "terrain",
-     "earth"
+     "reality",
+     "quantum"
     ]
    ]
   },
