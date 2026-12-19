@@ -10,7 +10,7 @@ const base = `http://127.0.0.1:${PORT}`;
 const fails = [];
 const fail = m => { fails.push(m); console.log("FAIL", m); };
 const PAGES = ["/", "/api/", "/people/", "/people/network/", "/people/following/", "/today/", "/thesis/", "/ingenuity/", "/library/", "/questions/", "/uncharted/", "/horizon/", "/world/",
-  "/conversation/", "/analysis/", "/topics/", "/observatory/", "/simulate/", "/methods/", "/evidence/", "/review/", "/investigations/", "/explore/", "/for-you/"];
+  "/conversation/", "/analysis/", "/topics/", "/observatory/", "/simulate/", "/methods/", "/evidence/", "/review/", "/investigations/", "/explore/", "/for-you/", "/atlas/"];
 // One of each kind of detail page too (a discovery, a researcher, a topic), picked from the build.
 const fs = require("fs");
 for (const dir of ["d", "people", "topics"]) {
@@ -397,6 +397,27 @@ for (const dir of ["d", "people", "topics"]) {
     await p.keyboard.press("Enter");
     await p.waitForFunction(w => document.querySelector(".exfocus h2")?.textContent.toLowerCase().includes(w), word.toLowerCase(), { timeout: 3000 })
       .catch(() => fail("explore: choosing a search hit did not open it"));
+
+    // The Atlas: every placed discovery drawn without the 3D library; a lasso picks a region, the table follows it,
+    // and the Library opens on exactly that pick.
+    await p.goto(base + "/atlas/");
+    await p.waitForFunction(() => window.CEatlas, null, { timeout: 10000 }).catch(() => fail("atlas: did not start"));
+    const at = await p.evaluate(async () => ({ n: (await (await fetch("/atlas.json")).json()).pts.length, shown: CEatlas.shown(), labels: CEatlas.labels(),
+      three: !!window.THREE || [...document.scripts].some(s => /mind-vendor/.test(s.src)) }));
+    if (!at.n || at.shown !== at.n) fail(`atlas: ${at.shown} of ${at.n} discoveries shown`);
+    if (at.n && !at.labels) fail("atlas: no labels drawn");
+    if (at.three) fail("atlas: loaded the 3D library");
+    const box = await p.evaluate(() => { const r = document.getElementById("atOv").getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; });
+    await p.click('#atMode [data-v="lasso"]');
+    await p.mouse.move(box[0] + box[2] * .02, box[1] + box[3] * .02); await p.mouse.down();
+    for (const [fx, fy] of [[.98, .02], [.98, .98], [.02, .98], [.02, .02]]) await p.mouse.move(box[0] + box[2] * fx, box[1] + box[3] * fy, { steps: 5 });
+    await p.mouse.up(); await p.waitForTimeout(300);
+    const pk = await p.evaluate(() => ({ picked: CEatlas.picked(), rows: document.querySelectorAll("#atTable tbody tr").length, href: document.getElementById("atLib").getAttribute("href") }));
+    if (at.n && (!pk.picked || pk.rows !== pk.picked)) fail(`atlas: the lasso picked ${pk.picked}, the table lists ${pk.rows}`);
+    if (pk.picked) {
+      await p.goto(base + pk.href);
+      await p.waitForSelector("#lactive [data-clear=ids]", { timeout: 8000 }).catch(() => fail("atlas: the Library did not take the pick"));
+    }
   } finally {
     await b.close();
     srv.kill();

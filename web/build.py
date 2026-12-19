@@ -50,7 +50,7 @@ STRENGTH_HELP = {
 # The header: the map on its own, then every page in five groups, each a menu on wide screens and a section of the menu on
 # narrow ones. Every page in NAV is in a group; a page's own group is marked while it is open.
 NAV_GROUPS = [
-    ("Discover", "What is arriving and where it leads", [("/", "Map"), ("/for-you/", "For you"), ("/explore/", "Explore"), ("/today/", "Today"),
+    ("Discover", "What is arriving and where it leads", [("/", "Map"), ("/atlas/", "Atlas"), ("/for-you/", "For you"), ("/explore/", "Explore"), ("/today/", "Today"),
                                                        ("/horizon/", "Horizon"), ("/world/", "World"), ("/uncharted/", "Uncharted")]),
     ("Library", "Everything read, and what it supports", [("/library/", "Library"), ("/evidence/", "Evidence"), ("/questions/", "Questions"),
                                                           ("/investigations/", "Investigations"), ("/topics/", "Topics"), ("/trail/", "Your trail")]),
@@ -61,7 +61,7 @@ NAV_GROUPS = [
 ]
 NAV = [("/", "Map"), ("/for-you/", "For you"), ("/explore/", "Explore"), ("/people/", "People"), ("/horizon/", "Horizon"), ("/today/", "Today"), ("/thesis/", "Thesis"), ("/library/", "Library"), ("/evidence/", "Evidence"), ("/questions/", "Questions"),
        ("/world/", "World"), ("/conversation/", "Conversation"), ("/ingenuity/", "Ingenuity"), ("/uncharted/", "Uncharted"), ("/topics/", "Topics"), ("/analysis/", "Analysis"),
-       ("/reflections/", "Reflections"), ("/trail/", "Your trail"), ("/observatory/", "Observatory"), ("/simulate/", "Simulate"), ("/investigations/", "Investigations"), ("/review/", "Review links"), ("/methods/", "Methods")]
+       ("/reflections/", "Reflections"), ("/trail/", "Your trail"), ("/observatory/", "Observatory"), ("/simulate/", "Simulate"), ("/investigations/", "Investigations"), ("/review/", "Review links"), ("/methods/", "Methods"), ("/atlas/", "Atlas")]
 ICONS = {
     "search": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
     "star": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
@@ -718,6 +718,7 @@ class Site:
         self.investigation_pages()
         self.explore_page()
         self.evidence_page()
+        self.atlas_page()
         self.trail_page()
         self.people.pages()
         self.for_you_page()
@@ -1777,7 +1778,7 @@ class Site:
       <button data-form="sphere" title="Hologram sphere (4)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="8.5" ry="3"/><circle cx="12" cy="12" r="1.6"/></svg><span>Domain by time<small>Sphere</small></span></button>
       </div>
     </div>
-    <button class="formmore" id="formMore" type="button" aria-expanded="false" aria-controls="formExtra">More shapes</button>
+    <p class="formatlas"><button class="formmore" id="formMore" type="button" aria-expanded="false" aria-controls="formExtra">More shapes</button><a href="/atlas/">Flat atlas →</a></p>
     <p class="formnote" id="formNote" aria-live="polite"></p>
     <details class="lmore howto"><summary>How to read it</summary><p class="formnote" id="formHow"></p></details>
     <label>Colour <select id="colorBy"><option value="topic">topic</option><option value="theme">theme</option><option value="age">age</option><option value="value">value</option><option value="nov">novelty</option><option value="ev">evidence</option></select></label>
@@ -3583,7 +3584,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <p><b>Search policy.</b> Queries are chosen by linear Thompson sampling over query features (a fixed 24-dimensional random projection of the query embedding, topic, origin, local corpus density, log tries), ridge prior 1, posterior scale {E(str((self.params.get('learning') or {}).get('exploration', 0.35)))}. Each run the fast model proposes up to two variants per topic (topics below 12 live queries); arms confidently worse than their topic's best (mean + 2 sd below, after 4 tries) are retired. A decision's reward is the soft-or of its discoveries' rewards, each blended from a calibrated proxy (triage score, novelty, early links; linear fit on mature items) to its settled value over the maturity window, plus an intrinsic bonus × {E(str((self.params.get('learning') or {}).get('intrinsic_weight', 0.25)))}: half count-style (1 − density of the queried region), half learning progress (fall in the reward model's absolute error per topic). Every choice logs its Thompson probability (300 posterior samples); alternative policies are scored prequentially with self-normalised importance sampling (weights clipped at 20) and 200-sample bootstrap intervals. Feed items (arXiv categories) are outside the policy and earn it nothing.</p>
 <p><b>Cost controls.</b> Before triage every candidate is embedded once and dropped if its cosine similarity to an existing discovery is at least {E(str(self.cfg_budget().get('dup_corpus', 0.93)))} or to another candidate in the run at least {E(str(self.cfg_budget().get('dup_batch', 0.95)))}. Hacker News, GitHub, Hugging Face and Wikipedia are searched for a topic only when a Thompson sample from its Beta(1 + hits, 1 + misses) belief (a hit is a search that yields a candidate passing triage; evidence decays ×{E(str(self.cfg_budget().get('source_gate_decay', 0.97)))} per run) is at least {E(str(self.cfg_budget().get('source_gate_min', 0.2)))}, or otherwise with probability {E(str(self.cfg_budget().get('source_gate_floor', 0.12)))}; arXiv is always searched. Links are judged three new discoveries per call. Full runs, after arXiv's daily announcement, also read the arXiv category feeds; light runs only search.</p></section>
 <section id="analysis"><h2>Analysis methods</h2><ul class="plain">
-<li><b>Atlas.</b> A 2D layout of the embeddings: PCA initialisation, then k-nearest-neighbour attraction (k=8) with negative-sampling repulsion; warm-started each run so positions are stable; if a warm start drifts into a near-line that keeps fewer true neighbours than plain PCA, it is rebuilt from scratch. {self.atlas_quality()}</li>
+<li><b>Atlas.</b> A 2D layout of the embeddings: PCA initialisation, then k-nearest-neighbour attraction (k=8) with negative-sampling repulsion; warm-started each run so positions are stable; if a warm start drifts into a near-line that keeps fewer true neighbours than plain PCA, it is rebuilt from scratch. {self.atlas_quality()} The <a href="/atlas/">Atlas</a> page draws the same layout flat: density contours come from a Gaussian kernel density estimate on a 72-column grid, traced at five fractions of the peak; theme and concept labels sit at the mean position of their discoveries, and labels that would overlap are left out.</li>
 <li><b>Map forms.</b> The home map can take seven shapes built from the same data. Time spiral (the default) stacks discoveries by the order they arrived, each domain winding up its own strand. Constellation is a force layout. Torus puts each domain in a slice of a ring (time around the slice, theme around the tube). Sphere puts discoveries on a surface (domain as longitude, time as latitude) and each concept or question at the mean of the unit vectors of what it connects, so one joining distant domains sits deeper. Meaning uses the atlas (centred, scaled by its spread, and squeezed only at the edges so no outlier stretches it), with height for time. Argument arranges the evidence around the working thesis. Earth is a globe: each discovery stands over the place it studied, or else its authors' institution, at a height set by when it arrived (see <a href="#world">Places</a>). Except for Earth, these shapes are ways to read the data, not claims about the world. Faint <i>kinship</i> threads join each discovery to its two closest neighbours by embedding similarity (cosine ≥ 0.4) where no relation was written down.</li>
 <li><b>Map slicers.</b> The map filters on what each discovery's record already says: its source (where the engine found it; feeds and other sites count together), its kind, its standing (the same class its page shows, from its evidence grade and publication record), its publication status by OpenAlex (published, preprint, retracted, or no scholarly record, as for software and datasets), what led the engine to it (a question it was chasing, a domain's standing search, a person it follows, a citation recommendation, a watched feed), its domain, and, in your browser only, whether it is by someone you follow. Values within a slicer combine with “or”, slicers with “and”; each count is what that value would leave given the other slicers and the timeline. <i>Only those with these links</i> keeps discoveries with a shown link to another that passes. The filters change what is drawn, never the layout or the data.</li>
 <li><b>Working thesis.</b> One idea the engine keeps revising (the <a href="/thesis/">Thesis</a> page). After each reflection, and at least weekly, one model call reads the 50 discoveries closest in meaning to the thesis and its pillars (embedding similarity), everything it already cites, the pinned questions and the owner's messages, and rewrites the statement, its pillars, each piece of evidence's stance (supports, qualifies, challenges) and what would change its mind. Only discoveries it was shown may be cited; every version is kept. The map's <i>Argument</i> form draws it.</li>
@@ -3817,6 +3818,67 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
                 '<a href="/methods/#evidence">Methods</a>.</p>')
         self.page("evidence/index.html", "Evidence", body, desc="Every claim the engine has written, traced to the passage of the source that supports it.",
                   active="/evidence/", scripts='<script src="/assets/evidence.js" defer></script>')
+
+    # ── atlas ───────────────────────────────────────────────────
+    def atlas_page(self):
+        """The Atlas: every discovery on a flat map of meaning (the engine's own 2D layout of the text embeddings), drawn
+        without the 3D library. Density contours, labels that refine as you zoom (themes, then concepts, then titles), a
+        lasso, and a timeline, facets and table that follow what is picked, ready to open in the Library."""
+        pos = self.atlas_pos
+        cl_idx = {c["id"]: k for k, c in enumerate(self.clusters)}
+        its = [it for it in sorted(self.items.values(), key=lambda it: it["added"]) if it["id"] in pos]
+        pts = []
+        for it in its:
+            x, y = pos[it["id"]]
+            st = (it.get("evidence") or {}).get("strength")
+            pts.append([it["id"], round(x, 4), round(y, 4), self.tidx.get(it["topic"], 0), cl_idx.get(self.item_cluster.get(it["id"]), -1), it["date"],
+                        it["title"], self.url(it), it.get("source") or "", it.get("kind") or "paper", STRENGTH.index(st) if st in STRENGTH else -1])
+        mean = lambda ps: [round(sum(p[0] for p in ps) / len(ps), 4), round(sum(p[1] for p in ps) / len(ps), 4)]
+        themes = []
+        for c in self.clusters:
+            ps = [pos[i] for i in c["items"] if i in pos and i in self.items]
+            if ps:
+                themes.append({"label": c["label"], "n": len(ps), "at": mean(ps)})
+        conc = []
+        for name, members in self.concepts.items():
+            ps = [pos[m["id"]] for m in members if m["id"] in pos]
+            if len(ps) >= 2:
+                conc.append([name, len(ps), *mean(ps)])
+        conc.sort(key=lambda c: (-c[1], c[0]))
+        self.write("atlas.json", jdump({"topics": [{"id": t["id"], "name": t["name"], "g": i} for i, t in enumerate(self.topics)],
+                                        "strength": STRENGTH, "pts": pts, "themes": themes, "concepts": conc[:240]}))
+        n = len(pts)
+        body = (f'<div class="pagehead"><div class="kicker">Atlas</div><h1>The map of meaning, flat</h1>'
+                f'<p class="lede">{n:,} discoveries placed by what they say: neighbours read alike, whatever their domain. Zoom in for concepts, then titles; '
+                'lasso a region, and the timeline, counts and table follow it to the Library.</p></div>'
+                '<div class="toolbar attools">'
+                '<div class="seg" id="atMode" role="group" aria-label="Dragging on the map"><button type="button" data-v="pan" aria-pressed="true">Move</button>'
+                '<button type="button" data-v="lasso" aria-pressed="false">Lasso</button></div>'
+                '<label class="small">Colour <select id="atColor"><option value="topic">domain</option><option value="theme">theme</option>'
+                '<option value="age">age</option><option value="ev">evidence</option></select></label>'
+                '<label class="small chk"><input type="checkbox" id="atDensity" checked> density</label>'
+                '<input type="search" id="atFind" class="grow" placeholder="Keep titles that match…" aria-label="Keep discoveries whose title matches">'
+                '<span class="small muted" id="atCount" aria-live="polite"></span></div>'
+                f'<div class="atstage" id="atWrap"><canvas id="atGL" role="img" aria-label="Flat map of {n:,} discoveries placed by meaning. The same discoveries are listed in the table below."></canvas>'
+                '<canvas id="atOv" aria-hidden="true"></canvas>'
+                '<div class="atlas-zoom"><button class="iconbtn" type="button" id="atIn" aria-label="Zoom in">+</button><button class="iconbtn" type="button" id="atOut" aria-label="Zoom out">−</button>'
+                '<button class="iconbtn" type="button" id="atReset" aria-label="Show the whole map">⟲</button></div><div class="tt" id="atTip" hidden></div></div>'
+                '<div class="legend" id="atLegend"></div>'
+                '<div class="atlinked">'
+                '<section class="panel pad"><h2 class="h5">When they arrived</h2><svg id="atTime" role="img" aria-label="Discoveries per day"></svg>'
+                '<p class="xs muted" id="atTimeNote">Drag across days to keep only those.</p></section>'
+                '<section class="panel pad"><h2 class="h5">Domain</h2><div class="atfacet" id="atDom" role="group" aria-label="Keep only a domain"></div></section>'
+                '<section class="panel pad"><h2 class="h5">Source</h2><div class="atfacet" id="atSrc" role="group" aria-label="Keep only a source"></div></section></div>'
+                '<div class="toolbar atsel"><span id="atSelInfo" aria-live="polite"></span><a class="btn" id="atLib" href="/library/">Open in the Library</a>'
+                '<button class="btn ghost sm" type="button" id="atClear" hidden>Clear the pick</button><button class="btn ghost sm" data-csv="atTable" type="button">CSV</button></div>'
+                '<div class="tw" tabindex="0"><table class="sortable" id="atTable" data-pager><thead><tr><th data-sort="text">Discovery</th><th data-sort="text">Domain</th>'
+                '<th data-sort="text">Source</th><th data-sort="text">Added</th></tr></thead><tbody></tbody></table></div>'
+                f'<p class="note">The positions are the engine\'s own flat layout of the text embeddings, the same as the map\'s Meaning shape. '
+                f'{self.atlas_quality() or "Near means alike; long distances and directions across the map carry little meaning."} Density contours show where discoveries crowd, '
+                'for what is shown. The 3D map is <a href="/?form=field">here</a>.</p>'
+                '<noscript><p>The Atlas needs JavaScript. The same discoveries are in the <a href="/library/">Library</a>.</p></noscript>')
+        self.page("atlas/index.html", "Atlas", body, desc="Every discovery on a flat map of meaning, with a lasso, a timeline and the Library one click away.",
+                  active="/atlas/", head='<link rel="preload" href="/atlas.json" as="fetch" crossorigin>', scripts='<script src="/assets/atlas.js" defer></script>')
 
     # ── investigations ─────────────────────────────────────────
     STANDING = {"leads": ("Leads", "One hypothesis's interval lies wholly above every rival's."),

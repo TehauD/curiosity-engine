@@ -1422,3 +1422,38 @@ ul.fysub { list-style: none; padding: 0 0 0 .8rem; margin: .1rem 0 0; border-lef
 .evkey button i { width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
 .evkey button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
 .evkey button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* ── Atlas: the flat map of meaning and its linked views ─────── */
+.attools { flex-wrap: wrap; align-items: center; }
+.attools .chk { display: inline-flex; align-items: center; gap: .3rem; }
+.atstage { position: relative; height: clamp(22rem, 64vh, 46rem); border: 1px solid var(--line); border-radius: 14px; background: var(--map-bg); overflow: hidden; touch-action: none; }
+.atstage canvas { position: absolute; inset: 0; display: block; }
+.atstage #atOv { cursor: grab; }
+.atstage .tt { position: absolute; pointer-events: none; z-index: 3; }
+.atstage .atlas-zoom { position: absolute; right: .7rem; top: .7rem; display: flex; flex-direction: column; gap: .3rem; z-index: 2; }
+#atLegend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: .6rem 0 1.2rem; font-size: max(var(--fs-min), .8rem); color: var(--ink-2); align-items: center; }
+#atLegend > span { display: inline-flex; align-items: center; gap: .4rem; }
+#atLegend .lramp { display: inline-block; width: 9rem; height: 10px; border-radius: 4px; }
+.atlinked { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr) minmax(0, 1fr); gap: 1rem; margin-bottom: 1rem; }
+.atlinked h2 { font-size: .9rem; margin: 0 0 .5rem; }
+@media (max-width: 900px) { .atlinked { grid-template-columns: minmax(0, 1fr); } }
+#atTime { width: 100%; display: block; touch-action: none; cursor: col-resize; }
+#atTime .hit { fill: transparent; }
+#atTime .tb { fill: var(--line-2); } #atTime .tb.off { opacity: .35; }
+#atTime .ts { fill: var(--accent); }
+#atTime g.brush .tb { fill: color-mix(in srgb, var(--accent) 35%, var(--line-2)); }
+#atTime .tl { font: max(var(--fs-min), .7rem) var(--sans); fill: var(--ink-3); }
+.atfacet { display: flex; flex-direction: column; gap: 2px; max-height: 15rem; overflow: auto; }
+.atfacet button { position: relative; display: flex; align-items: center; gap: .45rem; min-height: 26px; padding: .1rem .45rem; border: 1px solid transparent; border-radius: 7px;
+  background: none; color: var(--ink); font: max(var(--fs-min), .8rem) var(--sans); text-align: left; cursor: pointer; overflow: hidden; }
+.atfacet button span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; position: relative; z-index: 1; }
+.atfacet button b { font: 600 max(var(--fs-min), .74rem) var(--mono); color: var(--ink-2); position: relative; z-index: 1; }
+.atfacet button .dot { position: relative; z-index: 1; }
+.atfacet button em { position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); background: var(--surface-2); border-radius: 7px; }
+.atfacet button:hover { border-color: var(--line-2); }
+.atfacet button[aria-pressed="true"] { border-color: var(--accent); }
+.atfacet button[aria-pressed="true"] em { background: var(--accent-soft); }
+.atfacet button:disabled { color: var(--ink-3); cursor: default; }
+.atsel { align-items: center; }
+.formatlas { display: flex; align-items: center; justify-content: space-between; margin: 0; }
+.formatlas a { font: 600 max(var(--fs-min), .72rem) var(--sans); }

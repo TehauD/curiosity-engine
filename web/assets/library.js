@@ -36,8 +36,10 @@
     ven: P.get("ven") || "", oa: list(P.get("oa")), fld: P.get("fld") || "", ins: P.get("ins") || "",
     sort: P.get("sort") || "add", dir: P.get("dir") || "desc", page: +P.get("page") || 1, view: P.get("view") || "table",
     cols: P.get("cols") || (hasAuth ? "standing" : "engine"),
+    ids: list(P.get("ids")),   // a set picked elsewhere (the Atlas's lasso), kept until cleared
   };
-  const RESET = { q: "", topic: [], src: "", ev: "", nov: "", kind: "", cl: "", from: "", to: "", st: [], cit: null, pc: null, y: null, fw: "", ven: "", oa: [], fld: "", ins: "" };
+  let idSet = new Set(S.ids);
+  const RESET = { ids: [], q: "", topic: [], src: "", ev: "", nov: "", kind: "", cl: "", from: "", to: "", st: [], cit: null, pc: null, y: null, fw: "", ven: "", oa: [], fld: "", ins: "" };
   const inR = (v, rg) => v != null && (rg.lo == null || v >= rg.lo) && (rg.hi == null || v < rg.hi);
   const rStr = rg => rg ? `${rg.lo ?? ""}-${rg.hi ?? ""}` : "";
 
@@ -87,6 +89,7 @@
   // ── filtering ──
   // Each predicate is named for the facet it belongs to, so a facet can count rows with every filter but its own.
   const PRED = {
+    ids: r => !S.ids.length || idSet.has(r.id),
     topic: r => S.topic.length ? S.topic.includes(r.tp) : !(CE.prefs.hidden || []).includes(r.tp),
     src: r => !S.src || r.src === S.src,
     ev: r => !S.ev || STR.indexOf(r.ev) >= STR.indexOf(S.ev),
@@ -214,6 +217,7 @@
   function renderActive() {
     const a = [];
     const add = (key, label, val) => a.push(`<button class="fchip on" data-clear="${key}"${val != null ? ` data-v="${esc(val)}"` : ""} aria-label="Remove filter: ${esc(label)}">${esc(label)} <span aria-hidden="true">×</span></button>`);
+    if (S.ids.length) add("ids", `${S.ids.length.toLocaleString()} picked on the Atlas`);
     if (S.q) add("q", `“${S.q}”`);
     S.topic.forEach(t => add("topic", tname[t] || t, t));
     if (S.src) add("src", S.src); if (S.ev) add("ev", `Evidence ≥ ${S.ev}`); if (S.nov) add("nov", `Novelty ≥ ${S.nov}`);
@@ -232,6 +236,7 @@
 
   function syncURL() {
     const p = new URLSearchParams();
+    if (S.ids.length) p.set("ids", S.ids.join(","));
     if (S.q) p.set("q", S.q); if (S.topic.length) p.set("topic", S.topic.join(","));
     for (const k of ["src", "ev", "nov", "kind", "cl", "from", "to", "fw", "ven", "fld", "ins"]) if (S[k]) p.set(k, S[k]);
     for (const k of ["st", "oa"]) if (S[k].length) p.set(k, S[k].join(","));
@@ -287,6 +292,7 @@
     else if (key === "add") { S.from = S.to = ""; $("#lfrom").value = $("#lto").value = ""; }
     else if (Array.isArray(S[key])) S[key] = v != null ? S[key].filter(x => x !== v) : [];
     else { S[key] = RESET[key]; const ctlId = { q: "lq", src: "lsrc", ev: "lev", nov: "lnov", kind: "lkind", cl: "lcl" }[key]; if (ctlId) $("#" + ctlId).value = ""; }
+    idSet = new Set(S.ids);
     go();
   }
   host.addEventListener("click", e => {
