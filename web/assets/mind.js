@@ -1768,9 +1768,16 @@
     Object.assign(window.CEmap, {
       pickAt, sel: () => state.sel && (state.sel.id || null), seq: () => state.seq && { n: state.seq.ids.length, label: state.seq.label },
       at: (k, i) => { const o = [];
-        if (k === "now" && i === "edge") {  // the front of the present-moment ring, for when a label is drawn over its date
-          if (!nowEdge || !shown(nowEdge)) return null; nowEdge.localToWorld(_p.set(0, nowDisc.userData.R, 0)); const q = screenOf(_p); if (!q) return null;
-          const r = el.getBoundingClientRect(); return [q[0] + r.left, q[1] + r.top]; } for (const root of [hubG, guides, nowG]) root.traverse(x => x.userData.pick && x.userData.pick.k === k && (x.userData.pick.i ?? x.userData.pick.g) === i && !x.isGroup && shown(x) && o.push(x));
+        if (k === "now" && i === "edge") {  // a point of the present-moment ring that nothing is drawn over, for when labels cover its date
+          if (!nowEdge || !shown(nowEdge)) return null; const r = el.getBoundingClientRect(), R = nowDisc.userData.R; let front = null;
+          for (let j = 0; j < 72; j++) {    // from the front, alternately left and right
+            const t = Math.PI / 2 + (j % 2 ? 1 : -1) * Math.ceil(j / 2) * Math.PI / 36;
+            nowEdge.localToWorld(_p.set(R * Math.cos(t), R * Math.sin(t), 0)); const q = screenOf(_p); if (!q) continue;
+            const x = q[0] + r.left, y = q[1] + r.top; front = front || [x, y];
+            if (q[0] < 2 || q[1] < 2 || q[0] > r.width - 2 || q[1] > r.height - 2 || document.elementFromPoint(x, y)?.tagName !== "CANVAS") continue;
+            if (pickAt(x, y)?.k === "now") return [x, y];
+          }
+          return front; } for (const root of [hubG, guides, nowG]) root.traverse(x => x.userData.pick && x.userData.pick.k === k && (x.userData.pick.i ?? x.userData.pick.g) === i && !x.isGroup && shown(x) && o.push(x));
         if (k === "topic") shown(tLabels[i]) && o.push(tLabels[i]);
         const x = o.find(y => y.isSprite) || o.find(y => y.isMesh); if (!x) return null; x.getWorldPosition(_p); const q = screenOf(_p); if (!q) return null; const r = el.getBoundingClientRect(); return [q[0] + r.left, q[1] + r.top]; },
     });
