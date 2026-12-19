@@ -260,6 +260,7 @@
    "max_new_items_per_run": 5,
    "triage_threshold": 7,
    "build_slots": 1,
+   "build_taste_until": 20,
    "underfilled_slots": 1,
    "underfilled_margin": 1,
    "triage_rescore": true,
@@ -377,12 +378,14 @@
    "full": {
     "max_new_items_per_run": 6,
     "questions_per_run": 5,
-    "max_llm_calls_per_run": 90
+    "max_llm_calls_per_run": 90,
+    "build_slots": 2
    },
    "light": {
     "max_new_items_per_run": 5,
     "questions_per_run": 3,
-    "max_llm_calls_per_run": 60
+    "max_llm_calls_per_run": 60,
+    "build_slots": 1
    }
   },
   "autotune": {
