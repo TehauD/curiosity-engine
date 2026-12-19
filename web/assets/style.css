@@ -915,6 +915,7 @@ footer.site .nextrun::before { content: " · "; }
 .health.warn .hmark { background: var(--warn, #c77700); }
 .health ul { margin: .4rem 0 0; padding-left: 1.1rem; }
 .health li { margin: .2rem 0; }
+.health > div { min-width: 0; overflow-wrap: anywhere; }  /* an error's long unbroken text wraps on a phone */
 
 /* provenance at a glance + claim check */
 .provcard { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: .8rem 1rem .6rem; margin: 1rem 0 1.4rem; box-shadow: var(--shadow); }
