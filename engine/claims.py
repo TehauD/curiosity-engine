@@ -20,7 +20,13 @@ SCALE = {"thousand": 1e3, "k": 1e3, "million": 1e6, "billion": 1e9, "bn": 1e9, "
 NUM = re.compile(r"(?<![\w.])(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(?:\s*(thousand|million|billion|trillion|bn|kyrs?|ka|myrs?|ma|gyrs?|ga|k)\b)?", re.I)
 FIELDS = (("key_claims", "Key claim"), ("findings", "Finding"))
 # The checker's version. Raise it when it learns a new way a number is written, and flagged discoveries are checked again.
-V = 2
+V = 3
+# A number right after one of these words points into the paper (Section 3.2, Figure 5, Eq. 4): a place, not a quantity.
+REF = re.compile(r"(?:\b(?:sections?|sec|figures?|figs?|tables?|tab|equations?|eqs?|appendix|chapter|theorem|lemma|corollary|"
+                 r"proposition|algorithm|step|line|row|column|panel)\.?|§)\s*$", re.I)
+# Names with a number inside them: a transient (AT2017gfo, SN2011fe) or an event code (GW170817, GRB 170817A).
+GLUED = re.compile(r"(?<=[A-Za-z])(\d{2,})")
+EVENT = re.compile(r"\b[A-Z]{1,4}[ -]?(\d{2})(\d{2})(\d{2})[A-Za-z]?\b")
 
 
 def _val(num, scale=None):
@@ -38,6 +44,8 @@ def numbers(text):
         before = text[max(0, a - 1):a]
         if (before and before in "-(/^_") or (after.isalpha() and not m.group(2)):
             continue  # part of a name: SU(2), GPT-4, 3D, x^2
+        if REF.search(text[max(0, a - 16):a]):
+            continue  # a pointer into the paper: Section 3.2, Figure 5
         out.append((m.group(0).strip(), _val(m.group(1), m.group(2))))
     return out
 
@@ -46,6 +54,11 @@ def source_values(text):
     """Every value the source text states, digits or words, including percent/fraction forms of the same number."""
     t = re.sub(r"(\d)\s*[   ]\s*(\d{3})\b", r"\1\2", text or "")  # 10 000 → 10000
     vals = {v for _, v in numbers_all(t)}
+    # A year or count written inside a name still counts: "the 2017 merger" for AT2017gfo or GW170817.
+    vals |= {float(g) for g in GLUED.findall(t)}
+    for yy, mm, dd in EVENT.findall(t):
+        if 1 <= int(mm) <= 12 and 1 <= int(dd) <= 31:
+            vals.add(float((1900 if int(yy) > 70 else 2000) + int(yy)))
     for w in re.findall(r"[a-z]+", t.lower()):
         if w in WORDS:
             vals.add(float(WORDS[w]))

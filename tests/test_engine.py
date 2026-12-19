@@ -373,6 +373,16 @@ def test_claim_check_reads_geological_units_and_records_its_version():
     assert r["missing"] == [] and r["found"] == 2 and r["v"] == claims.V
 
 
+def test_claim_check_reads_numbers_inside_names_and_skips_pointers():
+    it = {"key_claims": ["The kilonova is dimmer than the 2017 merger", "The 1987 supernova and the 2011 one"],
+          "findings": ["See Section 3.2 and Figure 5 for the 41.7 dB result"], "summary": ""}
+    src = "Compared with AT2017gfo (GW170817) and SN 1987A, and SN2011fe, the gain is 41.7 dB."
+    r = claims.check(it, src, "full text")
+    assert r["missing"] == [] and r["found"] == 4      # 2017, 1987, 2011, 41.7: section and figure numbers are not checked
+    assert claims.check({"key_claims": ["Since 2015"], "findings": [], "summary": ""}, "GW150914 was the first", "full text")["missing"] == []
+    assert claims.check({"key_claims": ["Since 2015"], "findings": [], "summary": ""}, "GW1509 was the first", "full text")["missing"]   # not a date
+
+
 def test_atlas_is_centred_and_says_how_faithful_it_is(tmp_path):
     from engine.learn import Learner
     from engine.util import vec_encode
