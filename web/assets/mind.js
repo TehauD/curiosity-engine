@@ -1358,15 +1358,16 @@
       } else {
         const now = performance.now(), B = rotBudget(), quiet = now < stillUntil;
         if (ROT.sel !== state.sel || ROT.form !== state.form) { ROT.sel = state.sel; ROT.form = state.form; ROT.fill = true; }
-        // What could be named now: on screen, readable, and not pinned (the dates up the side and a chosen node are).
+        // What could be named now: on screen, readable, and not pinned. Pinned: the dates up the side, a chosen node, and
+        // the domains' names, which are the form's scaffolding (which strand or arc is which), not its content.
         const pool = new Map();
-        for (const e of cand) if (e.key && e.pr < 1e6 && onScreen(e.s) && box(e.s, 1)) pool.set(e.key, e);
+        for (const e of cand) if (e.key && e.kind !== "dom" && e.pr < 1e6 && onScreen(e.s) && box(e.s, 1)) pool.set(e.key, e);
         if (hubG.visible) for (const L of HUBLAB) if (L.can === true || ROT.on.has("hub:" + L.i)) pool.set("hub:" + L.i, { key: "hub:" + L.i, kind: "hub", L, pr: L.pr });
         const drop = k => { ROT.on.delete(k); ROT.seen.set(k, now); };
         for (const k of [...ROT.on.keys()]) if (!pool.has(k)) drop(k);
         const vis = new Set(), miss = (k, ok) => { const o = ROT.on.get(k); if (o) o.miss = ok ? 0 : o.miss || now; };
         const ons = kind => [...ROT.on.entries()].filter(([k]) => pool.get(k).kind === kind).sort((a, b) => a[1].at - b[1].at);
-        for (const [k] of ons("dom")) { const e = pool.get(k), f = fit(e); if (f) { put(e, f); vis.add(e.s); } miss(k, !!f); }
+        for (const e of cand) if (e.kind === "dom") { if (!onScreen(e.s)) continue; const f = fit(e); if (f) { put(e, f); vis.add(e.s); } else st.culled++; }
         hubBoxes();
         for (const [k] of ons("hub")) miss(k, pool.get(k).L.show);
         for (const e of cand) if (e.kind === "guide" || e.pr >= 1e6) { if (!onScreen(e.s)) continue; const f = fit(e); if (f) { put(e, f); vis.add(e.s); } else st.culled++; }
@@ -1378,9 +1379,9 @@
           if (old && (ROT.force || now - old[1].at >= ROT_HOLD)) drop(old[0]);
         }
         const weight = e => e.kind === "hub" ? (e.pr >= 1e3 ? 9 : 4 + Math.min(2.5, e.pr / 4) + (e.pr % 1 ? 1 : 0))
-          : e.kind === "dom" ? 3 : e.kind === "neb" ? 2.5 : e.pr >= 1e4 ? 8
+          : e.kind === "neb" ? 2.5 : e.pr >= 1e4 ? 8
           : ({ t: 4, p: 3.5, q: 2.5, c: 2 + Math.min(1, (e.n.n || 0) / 8), i: 1.5 + Math.min(1.5, (e.n.deg || 0) / 4) + (e.n.__fresh ? 1.5 : 0) }[e.n.k] ?? 1);
-        const cap = { hub: Math.ceil(B / 2), dom: Math.max(1, Math.floor(B / 3)) };
+        const cap = { hub: Math.ceil(B / 2) };
         const count = kind => [...ROT.on.keys()].filter(k => pool.get(k).kind === kind).length;
         let room = ROT.fill || ROT.force || reduce || (!quiet && now >= ROT.next) ? B - ROT.on.size : 0;
         if (!ROT.fill && !reduce) room = Math.min(room, 1);
