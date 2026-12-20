@@ -1,6 +1,8 @@
 """Fast checks of the engine's own logic (no network, no model calls). Run: python -m pytest -q tests"""
+import hashlib
 import json
 import os
+import random
 import re
 import shutil
 import subprocess
@@ -872,11 +874,12 @@ def test_mock_run_and_full_build(tmp_path):
     assert json.loads((data / "ingenuity.json").read_text()).get("caps"), "ingenuity sorting produced nothing"
     r = subprocess.run([sys.executable, "web/build.py", "--data", str(data), "--out", str(site)], cwd=ROOT, capture_output=True, text=True, timeout=600)
     assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-3000:]
-    # Researcher and concept pages, their feeds and API records are packed into bundles that the site's Worker serves
-    # (web/pack.py, web/worker.js): none is left as a file, each answers through the Worker as stored, and unpacked
-    # they are the pages the rest of this test reads.
-    assert "packed " in r.stdout and (site / "_pack" / "index.json").exists()
+    # Researcher and concept pages, their feeds and API records, and each discovery's API record and raw JSON are packed
+    # into bundles that the site's Worker serves (web/pack.py, web/worker.js): none is left as a file, each answers
+    # through the Worker as stored, and unpacked they are the pages the rest of this test reads.
+    assert "packed " in r.stdout and (site / "_pack" / "index.json").exists() and "Cloudflare's limit is 20,000" in r.stdout
     left = [*site.glob("people/*/feed.xml"), *site.glob("concepts/*/index.html"), *site.glob("api/v1/people/*.json"), *site.glob("api/v1/concepts/*.json"),
+            *site.glob("api/v1/discoveries/*.json"), *site.glob("data/items/*.json"),
             *(f for f in site.glob("people/*/index.html") if f.parent.name not in ("network", "following"))]
     assert not left, left[:5]
     if shutil.which("node"):
@@ -1968,6 +1971,48 @@ def test_other_value_weightings_are_measured_beside_production_and_never_used(tm
     assert sq["gated"] == 2 and sq["verified_share"] == round(1 / 3, 3), "novelty and uptake cannot lift unchecked or failed claims past the cap"
     L.save()
     assert json.load(open(tmp_path / "learn" / "values_compare.json"))["n"] == 3
+
+
+def test_split_downloads_join_to_the_same_bytes_and_headers(tmp_path):
+    """A large download under /data/ or /api/ is stored as parts and removed; joined, the parts are the file byte for
+    byte; it keeps its headers (_headers included) and an ETag of its whole body; small files, unknown file types and
+    files elsewhere stay as they are; splitting twice gives the same parts; through the real Worker each split file
+    answers whole (when node is available); and the limit check names a file Cloudflare would refuse."""
+    site = tmp_path / "site"
+    rnd = random.Random(7)
+    blob = rnd.randbytes
+    files = {"data/corpus.json": b'{"items":"' + blob(3_500_000).hex().encode()[:3_500_000] + b'"}',
+             "api/v1/graph.jsonld": "é".encode() + blob(2_300_000)}
+    keep = {"data/small.json": b"{}", "data/blob.xyz": blob(2_200_000), "assets/big.js": blob(2_200_000),
+            "people/index.html": b"<!doctype html>people", "people/ada-l/index.html": b"<!doctype html>Ada"}
+    for rel, data in {**files, **keep}.items():
+        (site / rel).parent.mkdir(parents=True, exist_ok=True)
+        (site / rel).write_bytes(data)
+    shutil.copy(os.path.join(ROOT, "web", "_headers"), site / "_headers")
+    PACK.pack(str(site), ["people/ada-l/index.html"], "discover.the-daily.studio")
+    done = PACK.split(str(site), "discover.the-daily.studio", part=1024 * 1024)
+    assert sorted(a for a, _, _ in done) == ["/api/v1/graph.jsonld", "/data/corpus.json"]
+    assert dict((a, k) for a, _, k in done) == {"/data/corpus.json": 4, "/api/v1/graph.jsonld": 3}
+    assert not any((site / r).exists() for r in files) and all((site / r).exists() for r in keep if r != "people/ada-l/index.html")
+    m = json.loads((site / "_parts" / "index.json").read_text())["files"]
+    for rel, data in files.items():
+        f = m["/" + rel]
+        assert PACK.joined(str(site), "/" + rel) == data and f["size"] == len(data) == sum(n for _, n in f["parts"])
+        assert f["etag"] == hashlib.md5(data).hexdigest() and all(n <= 1024 * 1024 for _, n in f["parts"])
+        h = {k.lower(): v for k, v in f["headers"]}
+        assert h["access-control-allow-origin"] == "*" and h["cache-control"] == PACK.CACHE and "strict-transport-security" in h
+    assert {k.lower(): v for k, v in m["/api/v1/graph.jsonld"]["headers"]}["content-type"] == "application/ld+json; charset=utf-8"
+    assert {k.lower(): v for k, v in m["/data/corpus.json"]["headers"]}["content-type"] == "application/json"
+    first = {str(f.relative_to(site)): f.read_bytes() for f in (site / "_parts").rglob("*") if f.is_file()}
+    if shutil.which("node"):
+        chk = subprocess.run(["node", "tests/serve.js", "--check", str(site)], cwd=ROOT, capture_output=True, text=True, timeout=120)
+        assert chk.returncode == 0 and "2 split downloads answer whole" in chk.stdout, chk.stdout + chk.stderr
+    assert PACK.unpack(str(site)) == 3
+    assert all((site / r).read_bytes() == d for r, d in files.items())
+    shutil.rmtree(site / "_parts")
+    PACK.split(str(site), "discover.the-daily.studio", part=1024 * 1024)
+    assert {str(f.relative_to(site)): f.read_bytes() for f in (site / "_parts").rglob("*") if f.is_file()} == first, "the same file split differently"
+    assert PACK.check(str(site)) == [] and set(PACK.check(str(site), limit=2_000_000)) == {("data/blob.xyz", 2_200_000), ("assets/big.js", 2_200_000)}
 
 
 def test_packed_pages_keep_every_byte_header_and_redirect(tmp_path):

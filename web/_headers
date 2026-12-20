@@ -35,6 +35,9 @@ https://:project.pages.dev/*
   Content-Type: application/atom+xml; charset=utf-8
   Access-Control-Allow-Origin: *
 
-# Bundles of researcher and concept pages, read by the site's Worker (web/worker.js and web/pack.py); not pages themselves.
+# Bundles of small pages and records, and the parts of large downloads, read by the site's Worker (web/worker.js and
+# web/pack.py); not pages themselves.
 /_pack/*
+  X-Robots-Tag: noindex
+/_parts/*
   X-Robots-Tag: noindex

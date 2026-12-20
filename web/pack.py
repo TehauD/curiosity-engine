@@ -1,14 +1,19 @@
-"""Pack the many small pages of single researchers and concepts into a few bundle files.
+"""Keep the built site inside the free Cloudflare plan's two file limits, without changing a single address.
 
-A free Cloudflare site holds at most 20,000 files, and each discovery brings about five new researchers and six new
-concepts, each with its own page (and a feed and an API record), so the site would pass that limit within weeks.
-The build still writes every page exactly as before; this step then moves the pages it was told to pack into bundles
-under /_pack/, and web/worker.js answers each one at its usual address with the same body, headers and redirects that
-Cloudflare gave the plain file. Nothing about the addresses or the pages changes.
+At most 20,000 files. Each discovery brings about five new researchers and six new concepts, each with its own page
+(and a feed and an API record), plus its own API record and raw JSON, so the site would pass that limit within
+months. pack() moves those many small files into a few bundles under /_pack/.
+
+At most 25 MiB a file. The full downloads (corpus.json, the graph exports) grow with every discovery and would pass
+that within months. split() stores each large download as parts under /_parts/.
+
+The build still writes every file exactly as before; these steps then move them, and web/worker.js answers each at
+its usual address with the same body, headers and redirects that Cloudflare gave the plain file.
 
 Layout: /_pack/index.json says how many bundles there are, which address prefixes are packed and the header sets
 used; /_pack/<n>.json maps an address to [header set, ETag, gzipped body in base64, header set of its redirects].
-An address goes to bundle fnv1a(address) & (count - 1), the same hash web/worker.js uses.
+An address goes to bundle fnv1a(address) & (count - 1), the same hash web/worker.js uses. /_parts/index.json maps
+each split address to its size, ETag, headers and parts, in order.
 Standard library only, like the rest of the build.
 """
 import base64
@@ -18,11 +23,19 @@ import json
 import os
 import re
 
-PREFIXES = ("/people/", "/concepts/", "/api/v1/people/", "/api/v1/concepts/")
+PREFIXES = ("/people/", "/concepts/", "/api/v1/people/", "/api/v1/concepts/", "/api/v1/discoveries/", "/data/items/")
 SHARD_BYTES = 512 * 1024  # a bundle the Worker can read well inside the free plan's CPU time per request
 MIN_SHARDS = 16
-# What Cloudflare's static files send before _headers is applied (checked against the live site).
-TYPES = {".html": "text/html", ".json": "application/json", ".xml": "application/xml"}
+# What Cloudflare's static files send before _headers is applied (checked against the live site; None: no
+# Content-Type at all).
+TYPES = {".html": "text/html", ".json": "application/json", ".xml": "application/xml", ".csv": "text/csv",
+         ".jsonld": "application/ld+json", ".bib": None, ".graphml": None}
+# Splitting: downloads under these folders past SPLIT_OVER are stored as parts of at most PART_BYTES (at least two, so
+# the Worker's joining is in use long before any file nears the limit). LIMIT is Cloudflare's, per file.
+SPLIT_UNDER = ("/data/", "/api/")
+SPLIT_OVER = 2 * 1024 * 1024
+PART_BYTES = 8 * 1024 * 1024
+LIMIT = 25 * 1024 * 1024
 CACHE = "public, max-age=0, must-revalidate"
 
 
@@ -87,11 +100,29 @@ def headers_for(rules, path, base):
     return [[k, v] for k, v in out.values()]
 
 
+def base_headers(rel):
+    t = TYPES.get(os.path.splitext(rel)[1], "application/octet-stream")
+    return ([("Content-Type", t)] if t else []) + [("Cache-Control", CACHE)]
+
+
+def site_rules(out, host):
+    hp = os.path.join(out, "_headers")
+    return parse_headers(open(hp, encoding="utf-8").read() if os.path.exists(hp) else "", host)
+
+
+def remove(out, rel):
+    """Delete a moved file, and any folder that leaves empty."""
+    os.remove(os.path.join(out, rel))
+    d = os.path.dirname(os.path.join(out, rel))
+    while d != out and os.path.isdir(d) and not os.listdir(d):
+        os.rmdir(d)
+        d = os.path.dirname(d)
+
+
 # ── packing ─────────────────────────────────────────────────────
 def pack(out, rels, host=""):
     """Move the files `rels` (paths relative to `out`) into bundles under out/_pack/. Returns (files packed, bundles)."""
-    hp = os.path.join(out, "_headers")
-    rules = parse_headers(open(hp, encoding="utf-8").read() if os.path.exists(hp) else "", host)
+    rules = site_rules(out, host)
     sets, index = [], {}
 
     def hset(h):
@@ -108,8 +139,7 @@ def pack(out, rels, host=""):
         if not any(a.startswith(p) and len(a) > len(p) for p in PREFIXES):
             raise ValueError(f"{a} is not a page under a packed prefix")
         body = open(path, "rb").read()
-        ext = os.path.splitext(rel)[1]
-        h = hset(headers_for(rules, a, [("Content-Type", TYPES.get(ext, "application/octet-stream")), ("Cache-Control", CACHE)]))
+        h = hset(headers_for(rules, a, base_headers(rel)))
         # A page's redirects (to its trailing slash) carry only the rules for the address asked for, as on the live site.
         r = hset(headers_for(rules, a.rstrip("/"), [])) if a.endswith("/") else -1
         z = base64.b64encode(gzip.compress(body, 9, mtime=0)).decode("ascii")
@@ -129,12 +159,59 @@ def pack(out, rels, host=""):
     with open(os.path.join(pdir, "index.json"), "w", encoding="utf-8") as f:
         json.dump({"v": 1, "n": n, "count": len(entries), "prefixes": list(PREFIXES), "headers": sets}, f, separators=(",", ":"))
     for rel in set(rels):
-        os.remove(os.path.join(out, rel))
-        d = os.path.dirname(os.path.join(out, rel))
-        while d != out and os.path.isdir(d) and not os.listdir(d):
-            os.rmdir(d)
-            d = os.path.dirname(d)
+        remove(out, rel)
     return len(entries), n
+
+
+# ── splitting ───────────────────────────────────────────────────
+def split(out, host="", over=SPLIT_OVER, part=PART_BYTES):
+    """Store each download under SPLIT_UNDER larger than `over` as parts under out/_parts/, in order, and remove it.
+    Returns [(address, size, parts)]. A file type whose headers are not known is left alone (check() then names it if
+    it ever passes the limit)."""
+    rules, files, done = site_rules(out, host), {}, []
+    for root, dirs, names in os.walk(out):
+        dirs[:] = sorted(d for d in dirs if not d.startswith("_"))
+        for name in sorted(names):
+            rel = os.path.relpath(os.path.join(root, name), out)
+            a = address(rel)
+            size = os.path.getsize(os.path.join(out, rel))
+            if size <= over or not a.startswith(SPLIT_UNDER) or os.path.splitext(rel)[1] not in TYPES or a.endswith("/"):
+                continue
+            body = open(os.path.join(out, rel), "rb").read()
+            k = max(2, -(-size // part))
+            step = -(-size // k)
+            parts = []
+            for i in range(k):
+                p = f"/_parts{a}.{i}.part"
+                dest = os.path.join(out, p.lstrip("/"))
+                os.makedirs(os.path.dirname(dest), exist_ok=True)
+                with open(dest, "wb") as f:
+                    f.write(body[i * step:(i + 1) * step])
+                parts.append([p, len(body[i * step:(i + 1) * step])])
+            files[a] = {"size": size, "etag": hashlib.md5(body).hexdigest(), "headers": headers_for(rules, a, base_headers(rel)), "parts": parts}
+            remove(out, rel)
+            done.append((a, size, k))
+    if files:
+        with open(os.path.join(out, "_parts", "index.json"), "w", encoding="utf-8") as f:
+            json.dump({"v": 1, "files": files}, f, separators=(",", ":"), sort_keys=True)
+    return done
+
+
+def joined(out, a):
+    """A split download's bytes, put back together from its parts."""
+    m = json.load(open(os.path.join(out, "_parts", "index.json"), encoding="utf-8"))["files"][a]
+    return b"".join(open(os.path.join(out, p.lstrip("/")), "rb").read() for p, _ in m["parts"])
+
+
+def check(out, limit=LIMIT):
+    """Files Cloudflare would refuse (over its per-file limit), largest first: [(path, bytes)]."""
+    big = []
+    for root, _, names in os.walk(out):
+        for name in names:
+            f = os.path.join(root, name)
+            if os.path.getsize(f) > limit:
+                big.append((os.path.relpath(f, out), os.path.getsize(f)))
+    return sorted(big, key=lambda x: -x[1])
 
 
 def entries(out):
@@ -149,14 +226,19 @@ def body(entry):
 
 
 def unpack(out):
-    """Write the packed files back where the build first wrote them (for tests and local browsing)."""
+    """Write the packed and split files back where the build first wrote them (for tests and local browsing)."""
     n = 0
-    for a, e in entries(out):
+    put = []
+    if os.path.exists(os.path.join(out, "_pack", "index.json")):
+        put += [(a, body(e)) for a, e in entries(out)]
+    if os.path.exists(os.path.join(out, "_parts", "index.json")):
+        put += [(a, joined(out, a)) for a in json.load(open(os.path.join(out, "_parts", "index.json"), encoding="utf-8"))["files"]]
+    for a, data in put:
         rel = (a + "index.html" if a.endswith("/") else a).lstrip("/")
         path = os.path.join(out, rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "wb") as f:
-            f.write(body(e))
+            f.write(data)
         n += 1
     return n
 

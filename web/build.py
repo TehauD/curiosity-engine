@@ -747,9 +747,22 @@ class Site:
         self.merged_redirects(redirect)
         self.page("404.html", "Not found", '<div class="wrap"><h1>Lost in the corpus</h1><p>That page doesn\'t exist. <a href="/">Back to the map</a> or press <kbd>/</kbd> to search.</p></div>')
         self.finish()
-        if self.pack and self.packable:
-            n, b = PACK.pack(self.out, self.packable, re.sub(r"^https?://", "", self.site.get("url", "")).strip("/"))
-            print(f"packed {n} researcher and concept pages into {b} bundles (served by web/worker.js)")
+        if self.pack:
+            host = re.sub(r"^https?://", "", self.site.get("url", "")).strip("/")
+            if self.packable:
+                n, b = PACK.pack(self.out, self.packable, host)
+                print(f"packed {n} researcher, concept and discovery records into {b} bundles (served by web/worker.js)")
+            parts = PACK.split(self.out, host)
+            if parts:
+                print(f"split {len(parts)} large downloads into {sum(k for _, _, k in parts)} parts (joined by web/worker.js): "
+                      + ", ".join(f"{a} {size / 1048576:.1f} MiB" for a, size, _ in parts))
+            # Cloudflare's free plan refuses a deploy with more than 20,000 files or any file over 25 MiB: say so here, plainly.
+            count = sum(len(f) for _, _, f in os.walk(self.out))
+            big = PACK.check(self.out)
+            print(f"site: {count:,} files (Cloudflare's limit is 20,000)")
+            if big or count > 20000:
+                why = ([f"{count:,} files (the limit is 20,000)"] if count > 20000 else []) + [f"{r} is {n / 1048576:.1f} MiB (the limit is 25)" for r, n in big]
+                raise SystemExit("Cloudflare would refuse this site: " + "; ".join(why))
         print(f"built {len(self.items)} items, {len(self.digests)} days, {len(self.questions)} questions, {len(self.clusters)} clusters → {self.out}")
 
     def share_cards(self):
@@ -3825,7 +3838,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
         items = self.by_date
         os.makedirs(os.path.join(self.out, "data", "items"), exist_ok=True)
         for it in items:
-            self.write(f"data/items/{it['id']}.json", json.dumps(it, ensure_ascii=False, indent=1))
+            self.write(f"data/items/{it['id']}.json", json.dumps(it, ensure_ascii=False, indent=1), pack=True)
         corpus = {"generated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "site": self.site.get("url"),
                   "license": "CC-BY-4.0 for the engine's own notes; third-party metadata keeps its sources' terms (see /legal/)",
                   "license_url": "https://creativecommons.org/licenses/by/4.0/",
@@ -4447,7 +4460,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default=os.path.join(ROOT, "data"))
     ap.add_argument("--out", default=os.path.join(ROOT, "public"))
-    ap.add_argument("--no-pack", action="store_true", help="leave every researcher and concept page as its own file (local browsing)")
+    ap.add_argument("--no-pack", action="store_true", help="leave every page and download as its own file, unpacked and unsplit (local browsing)")
     a = ap.parse_args()
     Site(a.data, a.out, pack=not a.no_pack).build()
 

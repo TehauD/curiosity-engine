@@ -272,7 +272,7 @@ class OpenKG:
             nid = f"discovery:{it['id']}"
             rec.update({"iri": self.iri("discovery", it["id"]), "html": self.base + S.url(it), "work": self.work(it),
                         "edges": {"out": [{**e, "label": lab(e["o"])} for e in out_e[nid]], "in": [{**e, "label": lab(e["s"])} for e in in_e[nid]]}})
-            self.put(f"discoveries/{it['id']}.json", self.envelope("discovery", rec, jsonld=self.ld_discovery(it)))
+            self.put(f"discoveries/{it['id']}.json", self.envelope("discovery", rec, jsonld=self.ld_discovery(it)), pack=True)
         self.put("discoveries.json", self.envelope("discoveries", listing, count=len(listing)),
                  "Every discovery: id, title, topic, date, evidence class, publication status, concepts, work key, links.")
         self.files.append(("discoveries/{id}.json", "One discovery in full: the note, its work, provenance, the claim check and every edge in and out, plus JSON-LD."))

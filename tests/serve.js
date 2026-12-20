@@ -1,11 +1,12 @@
 /* A local server for a built site that answers the way Cloudflare does: a request is served from the files when one
    matches (folders at their trailing slash, as with html_handling "auto-trailing-slash"); anything else goes to the
-   site's own Worker (web/worker.js), which serves the packed researcher and concept pages. So the browser tests run
-   against the real Worker code.
+   site's own Worker (web/worker.js), which serves the packed pages and records and joins the split downloads. So the
+   browser tests run against the real Worker code.
      const { start, pages, exists } = require("./serve.js");   const srv = await start(site, port); … srv.close();
    To browse a build locally:  node tests/serve.js <site dir> [port]
-   And as a check of the packed pages:  node tests/serve.js --check <site dir>
-     every packed page answers 200 with its stored body and headers, 304 for its ETag, 307 to its trailing slash,
+   And as a check of the packed pages and split downloads:  node tests/serve.js --check <site dir>
+     every packed page answers 200 with its stored body and headers, 304 for its ETag, 307 to its trailing slash;
+     every split download answers 200 with its parts joined, its length, headers and ETag, 304 and HEAD;
      and a missing page is a 404. */
 const http = require("http");
 const fs = require("fs");
@@ -32,7 +33,7 @@ function assets(site) {
     try { p = decodeURIComponent(u.pathname); } catch { return new Response(null, { status: 400 }); }
     const f = inside(site, p);
     const send = file => new Response(request.method === "HEAD" ? null : fs.readFileSync(file),
-      { status: 200, headers: { "Content-Type": TYPES[path.extname(file).slice(1)] || "application/octet-stream" } });
+      { status: 200, headers: { "Content-Type": TYPES[path.extname(file).slice(1)] || "application/octet-stream", "Content-Length": String(fs.statSync(file).size) } });
     const moved = to => new Response(null, { status: 307, headers: { Location: to + u.search } });
     if (f) {
       if (p.endsWith("/") && isFile(path.join(f, "index.html"))) return send(path.join(f, "index.html"));
@@ -47,9 +48,10 @@ function assets(site) {
 async function handler(site) {
   const worker = (await import(pathToFileURL(WORKER).href)).default;
   const files = assets(site), env = { ASSETS: { fetch: r => files(r instanceof Request ? r : new Request(r)) } };
+  const ctx = { waitUntil: p => p.catch(() => {}) };
   return async request => {
     const r = await files(request);
-    return r.status !== 404 ? r : worker.fetch(request, env);
+    return r.status !== 404 ? r : worker.fetch(request, env, ctx);
   };
 }
 
@@ -86,6 +88,12 @@ function packed(site) {
   }
   seen.set(site, out);
   return out;
+}
+
+/** The split downloads: { address: { size, etag, headers, parts } } (none when no file was large enough). */
+function split(site) {
+  const idx = path.join(path.resolve(site), "_parts", "index.json");
+  return fs.existsSync(idx) ? JSON.parse(fs.readFileSync(idx, "utf8")).files : {};
 }
 
 /** The detail pages built under /<dir>/ (their folder names), whether plain files or packed, sorted. */
@@ -127,17 +135,32 @@ async function check(site) {
       if (r.headers.get("content-security-policy") !== m.headers[pe[3]].find(([k]) => k === "Content-Security-Policy")?.[1]) fails.push(`${ask}: redirect lacks the security headers`);
     }
   }
-  for (const miss of ["/people/no-such-person-xyz/", "/concepts/no-such-concept-xyz/", "/api/v1/people/A0.json", "/no-such-page/"]) {
+  const big = split(site);
+  for (const [a, f] of Object.entries(big)) {
+    const r = await get(a), body = Buffer.from(await r.arrayBuffer());
+    const want = Buffer.concat(f.parts.map(([p]) => fs.readFileSync(path.join(site, p))));
+    if (r.status !== 200) { fails.push(`${a}: HTTP ${r.status}`); continue; }
+    if (want.length !== f.size || !body.equals(want)) fails.push(`${a}: ${body.length} bytes joined, not its ${f.size} bytes in order`);
+    if (r.headers.get("content-length") !== String(f.size)) fails.push(`${a}: Content-Length ${r.headers.get("content-length")}`);
+    for (const [k, v] of f.headers) if (r.headers.get(k) !== v) fails.push(`${a}: ${k} is ${r.headers.get(k)}, not ${v}`);
+    if (r.headers.get("etag") !== `"${f.etag}"`) fails.push(`${a}: no ETag`);
+    if ((await get(a, { "If-None-Match": `W/"${f.etag}"` })).status !== 304) fails.push(`${a}: not 304 for its own ETag`);
+    const head = await get(a, {}, "HEAD");
+    if (head.status !== 200 || (await head.arrayBuffer()).byteLength) fails.push(`${a}: HEAD gave ${head.status} with a body`);
+    if ((await get(a + "/")).status !== 404) fails.push(`${a}/: not a 404`);
+  }
+  for (const miss of ["/people/no-such-person-xyz/", "/concepts/no-such-concept-xyz/", "/api/v1/people/A0.json", "/api/v1/discoveries/000000000000.json",
+                      "/data/items/000000000000.json", "/data/no-such-download.json", "/no-such-page/"]) {
     const r = await get(miss);
     if (r.status !== 404) fails.push(`${miss}: ${r.status}, not 404`);
   }
   if ((await get("/people/")).status !== 200) fails.push("/people/ (a plain file) did not answer");
   for (const f of fails.slice(0, 30)) console.log("FAIL", f);
-  console.log(fails.length ? `${fails.length} problems` : `ok: ${all.length} packed pages answer as stored`);
+  console.log(fails.length ? `${fails.length} problems` : `ok: ${all.length} packed pages answer as stored; ${Object.keys(big).length} split downloads answer whole`);
   return fails.length === 0;
 }
 
-module.exports = { start, pages, exists, packed };
+module.exports = { start, pages, exists, packed, split };
 
 if (require.main === module) {
   if (process.argv[2] === "--check" && process.argv[3]) check(process.argv[3]).then(ok => process.exit(ok ? 0 : 1));

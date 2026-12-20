@@ -127,7 +127,7 @@ Report vulnerabilities privately: see [SECURITY.md](SECURITY.md).
    - Deploy command: `npx wrangler deploy` (it reads [`wrangler.jsonc`](wrangler.jsonc): the Worker's name, the `public` folder and the custom domain; put your own domain there)
    - Environment variable: `PYTHON_VERSION` = `3.12`
 
-   A free Cloudflare site holds at most 20,000 files, and every discovery brings new researchers and concepts, each with a page, a feed or an API record. So the build packs those pages into a few dozen bundles ([`web/pack.py`](web/pack.py)), and a small Worker ([`web/worker.js`](web/worker.js)) serves each one at its usual address with the same headers, ETag and redirects as a plain file. Every other file is served directly; only a request that matches no file reaches the Worker, well inside the free plan's 100,000 a day. `python3 web/build.py --no-pack` leaves every page as its own file.
+   A free Cloudflare site holds at most 20,000 files, and at most 25 MiB in any one. Every discovery brings new researchers and concepts, each with a page, a feed or an API record, plus its own API record and raw JSON; and the full downloads (`corpus.json`, the graph exports) grow with every discovery. So the build packs those small files into a few dozen bundles, and stores each download over 2 MiB as parts of at most 8 MiB ([`web/pack.py`](web/pack.py)). A small Worker ([`web/worker.js`](web/worker.js)) answers each at its usual address with the same bytes, headers, ETag and redirects as a plain file, streaming a split download back whole. Every other file, the discovery pages included, is served directly; only a request that matches no file reaches the Worker, well inside the free plan's 100,000 a day. The build log ends with the site's file count, and the build stops with a plain message if Cloudflare would refuse the site. `python3 web/build.py --no-pack` leaves every page and download as its own file.
 5. **Runs on time (optional, free).** GitHub drops many scheduled runs on busy hours. A small Cloudflare Worker in [`ops/timer`](ops/timer/README.md) starts every planned slot on time; GitHub's schedule stays as the backup. It needs one GitHub token limited to this repository's Actions.
 6. **Recommended.** In the repository's Settings → Code security, turn on private vulnerability reporting, secret scanning with push protection, and Dependabot alerts.
 
@@ -160,7 +160,7 @@ config/seeds.yaml        topics, sources, budget, models, persona
 engine/                  the loop: search, read, connect, reflect, learn (Python)
 data/                    the corpus: plain JSON, versioned by git
 web/build.py             static site generator; web/people.py (people network), web/share.py (preview cards)
-web/pack.py, worker.js   researcher and concept pages packed into bundles, and the Worker that serves them
+web/pack.py, worker.js   small pages and records packed into bundles, large downloads split into parts, and the Worker that serves them
 wrangler.jsonc           how Cloudflare deploys the site
 web/assets/              the site's scripts and styles; vendor/ bundles three.js and 3d-force-graph (no npm)
 tests/                   pytest suite, Playwright page checks, accessibility and Lighthouse audits
