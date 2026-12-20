@@ -22,6 +22,9 @@ from engine.nim import NIM, BudgetExhausted, EmbeddingDown  # noqa: E402
 from engine.run import Engine  # noqa: E402
 from engine.util import iso  # noqa: E402
 
+sys.path.insert(0, os.path.join(ROOT, "web"))
+import pack as PACK  # noqa: E402
+
 CFG = yaml.safe_load(open(os.path.join(ROOT, "config", "seeds.yaml")))
 
 
@@ -869,6 +872,17 @@ def test_mock_run_and_full_build(tmp_path):
     assert json.loads((data / "ingenuity.json").read_text()).get("caps"), "ingenuity sorting produced nothing"
     r = subprocess.run([sys.executable, "web/build.py", "--data", str(data), "--out", str(site)], cwd=ROOT, capture_output=True, text=True, timeout=600)
     assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-3000:]
+    # Researcher and concept pages, their feeds and API records are packed into bundles that the site's Worker serves
+    # (web/pack.py, web/worker.js): none is left as a file, each answers through the Worker as stored, and unpacked
+    # they are the pages the rest of this test reads.
+    assert "packed " in r.stdout and (site / "_pack" / "index.json").exists()
+    left = [*site.glob("people/*/feed.xml"), *site.glob("concepts/*/index.html"), *site.glob("api/v1/people/*.json"), *site.glob("api/v1/concepts/*.json"),
+            *(f for f in site.glob("people/*/index.html") if f.parent.name not in ("network", "following"))]
+    assert not left, left[:5]
+    if shutil.which("node"):
+        chk = subprocess.run(["node", "tests/serve.js", "--check", str(site)], cwd=ROOT, capture_output=True, text=True, timeout=300)
+        assert chk.returncode == 0, chk.stdout[-3000:] + chk.stderr[-2000:]
+    assert PACK.unpack(str(site)) > 0
     for f in site.rglob("*.html"):
         h = f.read_text()
         assert not re.search(r"<script>alert|<img src=x|<iframe src=javascript|onerror=alert\(2\)>|(?:href|src)=\"javascript:", h), f
@@ -1954,3 +1968,42 @@ def test_other_value_weightings_are_measured_beside_production_and_never_used(tm
     assert sq["gated"] == 2 and sq["verified_share"] == round(1 / 3, 3), "novelty and uptake cannot lift unchecked or failed claims past the cap"
     L.save()
     assert json.load(open(tmp_path / "learn" / "values_compare.json"))["n"] == 3
+
+
+def test_packed_pages_keep_every_byte_header_and_redirect(tmp_path):
+    """Packing moves the named files into bundles and nothing else; unpacked they are byte for byte what was written;
+    each carries the headers Cloudflare gave the plain file (_headers included); the bundles do not change when the
+    pages do not; and through the real Worker each page answers as stored (when node is available)."""
+    site = tmp_path / "site"
+    pages = {"people/ada-l/index.html": "<!doctype html><title>Ada</title>é", "people/ada-l/feed.xml": "<feed>Ada</feed>",
+             "concepts/entropy/index.html": "<!doctype html><title>Entropy</title>", "api/v1/people/A1.json": '{"kind":"person"}',
+             "api/v1/concepts/entropy.json": '{"kind":"concept"}'}
+    keep = {"people/network/index.html": "<!doctype html>network", "people/index.html": "<!doctype html>people", "api/v1/people.json": "[]"}
+    for rel, txt in {**pages, **keep}.items():
+        (site / rel).parent.mkdir(parents=True, exist_ok=True)
+        (site / rel).write_text(txt, encoding="utf-8")
+    shutil.copy(os.path.join(ROOT, "web", "_headers"), site / "_headers")
+    n, b = PACK.pack(str(site), list(pages), "discover.the-daily.studio")
+    assert n == len(pages) and b >= 16 and b & (b - 1) == 0
+    assert all(not (site / r).exists() for r in pages) and all((site / r).exists() for r in keep)
+    assert not (site / "people" / "ada-l").exists() and not (site / "concepts").exists()
+    first = {f.name: f.read_bytes() for f in (site / "_pack").iterdir()}
+    m = json.loads((site / "_pack" / "index.json").read_text())
+    recs = dict(PACK.entries(str(site)))
+    assert set(recs) == {"/people/ada-l/", "/people/ada-l/feed.xml", "/concepts/entropy/", "/api/v1/people/A1.json", "/api/v1/concepts/entropy.json"}
+    hdr = lambda a, i=0: {k.lower(): v for k, v in m["headers"][recs[a][i]]}
+    assert hdr("/people/ada-l/")["content-type"] == "text/html" and "content-security-policy" in hdr("/people/ada-l/")
+    assert hdr("/people/ada-l/feed.xml")["content-type"] == "application/atom+xml; charset=utf-8"
+    assert hdr("/people/ada-l/feed.xml")["access-control-allow-origin"] == "*" == hdr("/api/v1/people/A1.json")["access-control-allow-origin"]
+    assert "access-control-allow-origin" not in hdr("/concepts/entropy/") and "x-robots-tag" not in hdr("/concepts/entropy/")
+    redirect = hdr("/people/ada-l/", 3)
+    assert "content-type" not in redirect and "strict-transport-security" in redirect and recs["/people/ada-l/feed.xml"][3] == -1
+    if shutil.which("node"):
+        chk = subprocess.run(["node", "tests/serve.js", "--check", str(site)], cwd=ROOT, capture_output=True, text=True, timeout=120)
+        assert chk.returncode == 0 and "5 packed pages" in chk.stdout, chk.stdout + chk.stderr
+    assert PACK.unpack(str(site)) == len(pages)
+    assert all((site / r).read_text(encoding="utf-8") == t for r, t in pages.items())
+    PACK.pack(str(site), list(pages), "discover.the-daily.studio")
+    assert {f.name: f.read_bytes() for f in (site / "_pack").iterdir()} == first, "the same pages packed into different bundles"
+    with pytest.raises(ValueError):
+        PACK.pack(str(site), ["people/index.html"], "discover.the-daily.studio")

@@ -1,0 +1,18 @@
+// How Cloudflare deploys the site (Workers Builds runs `python3 web/build.py`, then `npx wrangler deploy`).
+// Every file of the build is served as it is; a request that matches no file goes to web/worker.js, which serves the
+// researcher and concept pages packed by web/pack.py at their usual addresses. The asset settings below are the ones
+// the site already ran with: folders answer at their trailing slash, and a missing page is a plain 404.
+{
+  "name": "curiosity-engine",
+  "main": "web/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  },
+  "routes": [{ "pattern": "discover.the-daily.studio", "custom_domain": true }]
+}

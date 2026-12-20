@@ -1,7 +1,7 @@
 /* Browser checks of a built site: every main page loads without script errors, and the map's forms really spread
    discoveries out (the kind of bug that flattened the sphere and time forms). Usage: node tests/pages.js <site dir> */
 const { chromium } = require("playwright");
-const { spawn } = require("child_process");
+const serve = require("./serve.js");
 const path = require("path");
 
 const site = path.resolve(process.argv[2] || "public");
@@ -14,14 +14,12 @@ const PAGES = ["/", "/api/", "/people/", "/people/network/", "/people/following/
 // One of each kind of detail page too (a discovery, a researcher, a topic), picked from the build.
 const fs = require("fs");
 for (const dir of ["d", "people", "topics"]) {
-  const sub = fs.existsSync(path.join(site, dir)) ? fs.readdirSync(path.join(site, dir)).sort()
-    .find(n => !["network", "following"].includes(n) && fs.existsSync(path.join(site, dir, n, "index.html"))) : null;
+  const sub = serve.pages(site, dir).find(n => !["network", "following"].includes(n));
   if (sub) PAGES.push(`/${dir}/${sub}/`); else fail(`no ${dir}/ detail page was built`);
 }
 
 (async () => {
-  const srv = spawn("python3", ["-m", "http.server", String(PORT), "--bind", "127.0.0.1"], { cwd: site, stdio: "ignore" });
-  await new Promise(r => setTimeout(r, 1200));
+  const srv = await serve.start(site, PORT);  // files first, then the site's Worker, as on Cloudflare
   const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
   try {
     for (const theme of ["light", "dark"]) {
@@ -478,7 +476,7 @@ for (const dir of ["d", "people", "topics"]) {
     }
   } finally {
     await b.close();
-    srv.kill();
+    srv.close();
   }
   console.log(fails.length ? `${fails.length} problem(s)` : "pages: all checks passed");
   process.exit(fails.length ? 1 : 0);

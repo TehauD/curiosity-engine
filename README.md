@@ -24,7 +24,7 @@ The research belongs to its authors. What the engine adds is a lens: which work 
 - **Connects what it reads.** It names specific relations between discoveries (extends, supports, contradicts, applies, analogy across fields) and keeps only substantive ones: a link counts once a model of another family, shown the pair blind, agrees, or the site's owner does in a blind review. It also maps the people behind the work.
 - **Asks and pursues questions.** Open questions steer part of the search: at most a third of each run's reading, so the rest stays general. Evidence is judged for and against them, and they are answered once enough has gathered. A question that finds nothing is reworded once in the vocabulary research uses, then retired if it still finds nothing. One that stops finding more is written up with what it has. The owner's answered questions keep watching and are answered again when new evidence comes in. Dated predictions are graded later.
 - **Learns where to look.** The language models are fixed; the engine's own judgment learns: what proved valuable, which searches pay off, and a taste model for what will matter.
-- **Publishes everything** as a fast static site with open data, an API and a feed, and costs nothing to run: it uses NVIDIA's free API tier, GitHub Actions and Cloudflare Pages.
+- **Publishes everything** as a fast static site with open data, an API and a feed, and costs nothing to run: it uses NVIDIA's free API tier, GitHub Actions and Cloudflare's free Workers plan.
 
 ## The site
 
@@ -122,15 +122,16 @@ Report vulnerabilities privately: see [SECURITY.md](SECURITY.md).
 1. **API key.** Repository → Settings → Secrets and variables → Actions → *New repository secret*: `NVIDIA_API_KEY`, with your `nvapi-…` key from [build.nvidia.com](https://build.nvidia.com).
 2. **Check it.** Actions → *check-key* → Run workflow. It prints the model chosen for each role and makes one test call.
 3. **First run.** Actions → *curiosity-engine* → Run workflow. After that it runs on its own schedule.
-4. **Publish.** Cloudflare → Workers & Pages → Create → Pages → *Connect to Git* → this repository.
+4. **Publish.** Cloudflare → Workers & Pages → Create → *Import a repository* → this repository.
    - Build command: `python3 web/build.py`
-   - Build output directory: `public`
+   - Deploy command: `npx wrangler deploy` (it reads [`wrangler.jsonc`](wrangler.jsonc): the Worker's name, the `public` folder and the custom domain; put your own domain there)
    - Environment variable: `PYTHON_VERSION` = `3.12`
-   - *Custom domains*: add your domain.
+
+   A free Cloudflare site holds at most 20,000 files, and every discovery brings new researchers and concepts, each with a page, a feed or an API record. So the build packs those pages into a few dozen bundles ([`web/pack.py`](web/pack.py)), and a small Worker ([`web/worker.js`](web/worker.js)) serves each one at its usual address with the same headers, ETag and redirects as a plain file. Every other file is served directly; only a request that matches no file reaches the Worker, well inside the free plan's 100,000 a day. `python3 web/build.py --no-pack` leaves every page as its own file.
 5. **Runs on time (optional, free).** GitHub drops many scheduled runs on busy hours. A small Cloudflare Worker in [`ops/timer`](ops/timer/README.md) starts every planned slot on time; GitHub's schedule stays as the backup. It needs one GitHub token limited to this repository's Actions.
 6. **Recommended.** In the repository's Settings → Code security, turn on private vulnerability reporting, secret scanning with push protection, and Dependabot alerts.
 
-Every engine run commits to `data/`, and Pages rebuilds the site.
+Every engine run commits to `data/`, and Cloudflare rebuilds the site.
 
 ## Configuration
 
@@ -147,7 +148,7 @@ Everything is in [`config/seeds.yaml`](config/seeds.yaml):
 ```bash
 pip install -r requirements.txt
 python -m engine.run --mock --data /tmp/demo        # offline run with fake sources and models
-python3 web/build.py --data /tmp/demo --out /tmp/site && python3 -m http.server -d /tmp/site
+python3 web/build.py --data /tmp/demo --out /tmp/site && node tests/serve.js /tmp/site   # serves it as Cloudflare does
 python -m pytest -q tests                           # engine, build and site-data tests
 node tests/pages.js public                          # browser checks of every page (Playwright)
 node tests/audit.js public                          # accessibility (axe-core) and Lighthouse audits; needs axe-core and lighthouse from npm
@@ -159,6 +160,8 @@ config/seeds.yaml        topics, sources, budget, models, persona
 engine/                  the loop: search, read, connect, reflect, learn (Python)
 data/                    the corpus: plain JSON, versioned by git
 web/build.py             static site generator; web/people.py (people network), web/share.py (preview cards)
+web/pack.py, worker.js   researcher and concept pages packed into bundles, and the Worker that serves them
+wrangler.jsonc           how Cloudflare deploys the site
 web/assets/              the site's scripts and styles; vendor/ bundles three.js and 3d-force-graph (no npm)
 tests/                   pytest suite, Playwright page checks, accessibility and Lighthouse audits
 .github/workflows/       engine.yml (schedule), test.yml (CI), check.yml (key and model checks)

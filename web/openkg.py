@@ -241,8 +241,8 @@ class OpenKG:
         return {"@context": self.context(), "@graph": g}
 
     # ── writing ──
-    def put(self, rel, obj, desc=None, raw=False):
-        self.S.write(f"api/{VERSION}/{rel}", obj if raw else json.dumps(obj, ensure_ascii=False, separators=(",", ":")))
+    def put(self, rel, obj, desc=None, raw=False, pack=False):
+        self.S.write(f"api/{VERSION}/{rel}", obj if raw else json.dumps(obj, ensure_ascii=False, separators=(",", ":")), pack=pack)
         if desc:
             self.files.append((rel, desc))
 
@@ -325,7 +325,7 @@ class OpenKG:
             rec = {"id": k, "name": sorted(v["names"])[0], "aliases": sorted(v["names"])[1:], "iri": self.iri("concept", k), "html": f"{self.base}/concepts/{k}/",
                    "first_seen": min(it["date"] for it in its), "topics": sorted({it["topic"] for it in its}),
                    "discoveries": [it["id"] for it in its], "alongside": co[k].most_common(16)}
-            self.put(f"concepts/{k}.json", self.envelope("concept", rec))
+            self.put(f"concepts/{k}.json", self.envelope("concept", rec), pack=True)
             cl.append({"id": k, "name": rec["name"], "discoveries": len(its), "topics": len(rec["topics"]), "first_seen": rec["first_seen"]})
         cl.sort(key=lambda c: (-c["discoveries"], c["id"]))
         self.put("concepts.json", self.envelope("concepts", cl, count=len(cl)), "Every concept, how often and in how many territories it appears.")
@@ -343,7 +343,7 @@ class OpenKG:
                        "affiliations": [{"id": ik, **{x: a.get(x) for x in ("name", "ror", "country")}, "as_of": a.get("date")} for ik, a in p["aff"].items()],
                        "coauthors": [[o, n] for o, n in p["co"].most_common(50)], "first_seen": p["first"], "last_seen": p["last"],
                        "record": {x: pr.get(x) for x in ("works", "cited_by", "institutions", "topics", "checked")} if pr else None}
-                self.put(f"people/{k}.json", self.envelope("person", rec))
+                self.put(f"people/{k}.json", self.envelope("person", rec), pack=True)
                 pl.append({"id": k, "name": p["name"], "orcid": p.get("orcid"), "discoveries": len(p["items"]), "topics": list(p["topics"]),
                            "affiliation": next(iter(p["aff"].values()), {}).get("name"), "html": rec["html"], "api": rec["iri"]})
             pl.sort(key=lambda x: (-x["discoveries"], x["name"]))

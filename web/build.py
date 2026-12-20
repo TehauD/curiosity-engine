@@ -22,6 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import openkg  # noqa: E402
+import pack as PACK  # noqa: E402
 import people as PPL  # noqa: E402
 import share as SHARE  # noqa: E402
 import world as WORLD  # noqa: E402
@@ -366,8 +367,9 @@ def safe_url(u):
 
 
 class Site:
-    def __init__(self, data, out):
+    def __init__(self, data, out, pack=True):
         self.data, self.out = data, out
+        self.pack, self.packable = pack, []  # pages served from bundles (see pack.py and worker.js)
         meta = rj(os.path.join(data, "meta.json"), {}) or {}
         self.site = meta.get("site", {"title": "Discover", "tagline": "", "url": ""})
         self.params = meta.get("params") or {}
@@ -434,7 +436,9 @@ class Site:
         self.graph = self.A.get("graph", {})
 
     # ── helpers ────────────────────────────────────────────────
-    def write(self, rel, content):
+    def write(self, rel, content, pack=False):
+        if pack:
+            self.packable.append(rel)
         path = os.path.join(self.out, rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8", newline="") as f:
@@ -645,7 +649,9 @@ class Site:
                 f'<div class="meta"><span>{E(it["source"])}</span>{f"<span>{E(au)}</span>" if au else ""}'
                 f'<span>{tm(it["added"])}</span>{links}</div></article>')
 
-    def page(self, rel, title, body, desc="", active="", body_class="", head="", scripts="", width="wide", image=None, image_alt=""):
+    def page(self, rel, title, body, desc="", active="", body_class="", head="", scripts="", width="wide", image=None, image_alt="", pack=False):
+        if pack:
+            self.packable.append(rel)
         link = lambda h, n: f'<a href="{h}"{" class=on" if h == active else ""}{" aria-current=page" if h == active else ""}>{n}</a>'
         mine = lambda g: any(h == active for h, _ in g[2])
         links = (f'<a class="navmap{" on" if active == "/" else ""}" href="/"{" aria-current=page" if active == "/" else ""}>Map</a>'
@@ -741,6 +747,9 @@ class Site:
         self.merged_redirects(redirect)
         self.page("404.html", "Not found", '<div class="wrap"><h1>Lost in the corpus</h1><p>That page doesn\'t exist. <a href="/">Back to the map</a> or press <kbd>/</kbd> to search.</p></div>')
         self.finish()
+        if self.pack and self.packable:
+            n, b = PACK.pack(self.out, self.packable, re.sub(r"^https?://", "", self.site.get("url", "")).strip("/"))
+            print(f"packed {n} researcher and concept pages into {b} bundles (served by web/worker.js)")
         print(f"built {len(self.items)} items, {len(self.digests)} days, {len(self.questions)} questions, {len(self.clusters)} clusters → {self.out}")
 
     def share_cards(self):
@@ -2975,7 +2984,7 @@ class Site:
                     f'<section><h2>Appears alongside</h2><p class="tags">{rel or "<span class=muted>Nothing yet.</span>"}</p></section></div>'
                     f'<section class="block"><h2>Discoveries</h2><div class="cards grid">{"".join(self.card(it) for it in its)}</div></section>'
                     f'<script type="application/json" id="cdata">{jdump({"weeks": weeks, "counts": s["weeks"]})}</script>')
-            self.page(f"concepts/{slug(c)}/index.html", c, body, active="/topics/",
+            self.page(f"concepts/{slug(c)}/index.html", c, body, active="/topics/", pack=True,
                       head='<script src="/assets/charts.js" defer></script>', scripts='<script src="/assets/pages.js" defer></script>')
         rows = "".join(f'<tr><td><a class="t" href="/concepts/{slug(c)}/">{E(c)}</a></td><td class="n">{st[c]["n"]}</td><td class="n">{len(st[c]["topics"])}</td>'
                        f'<td data-v="{st[c]["first"]}">{tm(st[c]["first"])}</td><td data-spark="{",".join(map(str, st[c]["weeks"][-12:]))}" style="--c:var(--q5)"></td></tr>'
@@ -4438,8 +4447,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default=os.path.join(ROOT, "data"))
     ap.add_argument("--out", default=os.path.join(ROOT, "public"))
+    ap.add_argument("--no-pack", action="store_true", help="leave every researcher and concept page as its own file (local browsing)")
     a = ap.parse_args()
-    Site(a.data, a.out).build()
+    Site(a.data, a.out, pack=not a.no_pack).build()
 
 
 if __name__ == "__main__":

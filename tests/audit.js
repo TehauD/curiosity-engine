@@ -5,18 +5,17 @@
       below. Performance is reported but not enforced: shared CI machines are too noisy for a stable number.
    Usage: node tests/audit.js <site dir>   (needs playwright, axe-core and lighthouse from npm) */
 const { chromium } = require("playwright");
-const { spawn } = require("child_process");
+const serve = require("./serve.js");
 const fs = require("fs");
 const path = require("path");
 
 const site = path.resolve(process.argv[2] || "public");
 const PORT = 8700 + Math.floor(Math.random() * 100);
 const base = `http://127.0.0.1:${PORT}`;
-const first = dir => fs.readdirSync(path.join(site, dir)).filter(f => fs.statSync(path.join(site, dir, f)).isDirectory() && fs.existsSync(path.join(site, dir, f, "index.html")))
-  .filter(f => !["network", "following"].includes(f)).sort()[0];
+const first = dir => serve.pages(site, dir).filter(f => !["network", "following"].includes(f))[0];
 const PAGES = ["/", "/today/", "/thesis/", "/ingenuity/", "/library/", "/people/", "/people/network/", "/people/following/", "/questions/",
   "/uncharted/", "/horizon/", "/world/", "/conversation/", "/analysis/", "/topics/", "/observatory/", "/simulate/", "/methods/", "/api/", "/legal/", "/settings/", "/evidence/", "/review/", "/investigations/", "/explore/", "/for-you/", "/atlas/",
-  `/people/${first("people")}/`, `/d/${first("d")}/`].filter(u => fs.existsSync(path.join(site, u, "index.html")));
+  `/people/${first("people")}/`, `/d/${first("d")}/`].filter(u => serve.exists(site, u));
 const LH = ["/", "/today/", "/library/", `/d/${first("d")}/`];
 const FLOOR = { accessibility: 0.95, "best-practices": 0.9, seo: 0.9 };
 const fails = [];
@@ -24,15 +23,15 @@ const fail = m => { fails.push(m); console.log("FAIL", m); };
 const summary = [];
 
 (async () => {
-  const srv = spawn("python3", ["-m", "http.server", String(PORT), "--bind", "127.0.0.1"], { cwd: site, stdio: "ignore" });
-  await new Promise(r => setTimeout(r, 1200));
+  const srv = await serve.start(site, PORT);  // files first, then the site's Worker, as on Cloudflare
   const axeSrc = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
   const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
   try {
     // ── axe-core ───────────────────────────────────────────────
     summary.push("### Accessibility (axe-core)", "", "| Page | Theme | Serious or critical | Minor or moderate |", "|---|---|---|---|");
     for (const theme of ["light", "dark"]) {
-      const ctx = await b.newContext({ viewport: { width: 1280, height: 860 }, reducedMotion: "reduce" });
+      // Packed pages arrive with the site's real security headers; axe is injected as an inline script, so let it past the CSP.
+      const ctx = await b.newContext({ viewport: { width: 1280, height: 860 }, reducedMotion: "reduce", bypassCSP: true });
       await ctx.addInitScript(t => { localStorage.setItem("ce.prefs", JSON.stringify({ theme: t })); localStorage.setItem("ce:mapSeen", "1"); }, theme);
       const p = await ctx.newPage();
       for (const u of PAGES) {
@@ -73,7 +72,7 @@ const summary = [];
         }
       }
     }
-  } finally { await chrome.close(); srv.kill(); }
+  } finally { await chrome.close(); srv.close(); }
 
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary.join("\n") + "\n");
   console.log(fails.length ? `audit: ${fails.length} problem(s)` : "audit: all checks passed");

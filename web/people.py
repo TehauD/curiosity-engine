@@ -423,7 +423,7 @@ class People:
                 + f'</article><aside><div class="panel pad"><dl class="facts stack">{"".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in facts)}</dl></div>'
                 f'<p class="small muted pnote">{note}</p></aside></div>')
         self.person_feed(p, its)
-        S.page(f"people/{p['slug']}/index.html", p["name"], body, active="/people/",
+        S.page(f"people/{p['slug']}/index.html", p["name"], body, active="/people/", pack=True,
                desc=f"{p['name']}: {'projects' if maker else 'research'} read by the Discover engine.",
                head=f'<link rel="alternate" type="application/atom+xml" href="{p["url"]}feed.xml" title="{E(p["name"])} on {E(S.site["title"])}">',
                scripts='<script src="/assets/pages.js" defer></script><script src="/assets/follow.js" defer></script>')
@@ -528,7 +528,7 @@ class People:
                 f'<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom"><title>{E(p["name"])} on {E(S.site["title"])}</title>'
                 f'<subtitle>New discoveries by {E(p["name"])} read by the Discover engine.</subtitle>'
                 f'<link href="{E(base + p["url"])}"/><link rel="self" href="{E(base + p["url"])}feed.xml"/><id>{E(base + p["url"])}</id>'
-                f'<updated>{E(when(its[0]) if its else "1970-01-01T00:00:00Z")}</updated>{entries}</feed>')
+                f'<updated>{E(when(its[0]) if its else "1970-01-01T00:00:00Z")}</updated>{entries}</feed>', pack=True)
 
     def following_page(self):
         S = self.S
