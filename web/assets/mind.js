@@ -2236,7 +2236,14 @@
     G.onBackgroundClick(e => { if (e?.pointerType === "touch") return; if (!act(pickAt(e.clientX, e.clientY))) clearFocus(); });
     // On the globe a click can pass through the Earth to a discovery on its far side: that one is hidden, so the click
     // goes to whatever is drawn at that spot instead (a place's name, a ring), as a click on open space would.
-    G.onNodeClick((n, e) => { if (e?.pointerType === "touch") return; if (!behindGlobe(n)) return focus(n); if (!act(pickAt(e.clientX, e.clientY))) clearFocus(); });
+    // A place's name is drawn over everything on the globe, so a click on the name goes to the place, not to a dot it covers.
+    G.onNodeClick((n, e) => {
+      if (e?.pointerType === "touch") return;
+      const hit = state.form === "earth" ? pickAt(e.clientX, e.clientY, true) : null;
+      if (hit && hit.rk === 0 && hit.p.k === "place") return act(hit.p);
+      if (!behindGlobe(n)) return focus(n);
+      if (!act(hit ? hit.p : pickAt(e.clientX, e.clientY))) clearFocus();
+    });
 
     // ── touch: a finger is wider than anything drawn ─────────
     // On a phone a tap is not left to the 3D library's exact hit, which any wobble of the finger cancels and any label or

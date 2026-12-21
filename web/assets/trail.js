@@ -80,6 +80,9 @@
       it.n.forEach(([o, s]) => add(o, w * s, `close in meaning to ${from}`));
       it.l.forEach(([o, rel]) => add(o, w * 0.6, `linked to ${from} (${esc(rel)})`));
       it.x.forEach(([o, s]) => add(o, w * 0.8 * s, `the closest match in ${esc(d.topics[d.items[o].p]?.name || "another topic")} to ${from}`));
+      // Read while the embedding model was down, so not yet placed by meaning: the discoveries sharing its rarer words
+      // stand in until it is (worked out when the site was built).
+      if (!it.n.length) (it.s || []).forEach(([o, s, word]) => add(o, w * s, `shares “${esc(word)}” with ${from} (not yet placed by meaning)`));
     });
     const out = [], per = {};
     for (const [id] of [...score].sort((a, b) => b[1] - a[1])) {
@@ -115,7 +118,7 @@
     // Where next.
     const sug = suggest(d, log);
     if (log.length) {
-      h += `<section class="block"><h2>Where next</h2><p class="note">Unread discoveries near what you have read lately: close in meaning, linked by the engine, or the nearest match in another territory. Worked out in this browser from your trail.</p>
+      h += `<section class="block"><h2>Where next</h2><p class="note">Unread discoveries near what you have read lately: close in meaning, linked by the engine, or the nearest match in another territory (for a discovery not yet placed by meaning, those sharing its rarer words). Worked out in this browser from your trail.</p>
         <ul class="plain nexts">${sug.map(x => `<li><a href="${I[x.id].u}"><b>${esc(I[x.id].t)}</b></a> ${chip(d, I[x.id].p)}<div class="small muted">${x.why}</div></li>`).join("") || '<li class="muted">You have read everything near your trail. Try a territory you have not visited.</li>'}</ul></section>`;
     } else {
       const firsts = d.order.map(p => Object.entries(I).filter(([, it]) => it.p === p).sort((a, b) => b[1].d.localeCompare(a[1].d))[0]).filter(Boolean);

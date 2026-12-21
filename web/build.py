@@ -3957,19 +3957,49 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
                 f'arXiv metadata (titles, authors, abstracts) is used under arXiv\'s open metadata licence.</p></div>')
         self.page("data/index.html", "Data", body, active="/methods/")
 
+    STAND_IN_STOP = {"with", "from", "that", "this", "their", "using", "based", "into", "over", "between", "across", "through",
+                     "under", "when", "what", "which", "than", "more", "show", "shows", "reveal", "reveals", "study", "new"}
+
+    def stand_in_neighbours(self, ids, k=6):
+        """For discoveries not yet placed by meaning (read while the embedding model was down): the discoveries that
+        share the most of their rarer words (title, concepts, techniques, fields), each word weighted by how rare it
+        is in the library, with the rarest word shared. A stand-in until the vectors come, and named as one."""
+        def words(it):
+            text = " ".join([it.get("title") or ""] + [str(x) for f in ("concepts", "techniques", "fields") for x in (it.get(f) or [])])
+            return {w for w in re.findall(r"[a-z][a-z0-9-]{3,}", text.lower()) if w not in self.STAND_IN_STOP}
+        W = {i: words(it) for i, it in self.items.items()}
+        df = Counter(w for ws in W.values() for w in ws)
+        idf = {w: math.log(len(W) / n) for w, n in df.items()}
+        mass = {i: sum(idf[w] for w in ws) for i, ws in W.items()}
+        out = {}
+        for i in ids:
+            mine, sc = W.get(i) or set(), []
+            for j, ws in W.items():
+                shared = sorted(mine & ws)
+                if j == i or not shared:
+                    continue
+                v = sum(idf[w] for w in shared) / math.sqrt((mass[i] * mass[j]) or 1)
+                sc.append((round(v, 3), j, max(shared, key=lambda w: idf[w])))
+            sc.sort(key=lambda r: (-r[0], r[1]))
+            out[i] = [[j, v, w] for v, j, w in sc[:k] if v >= 0.08]
+        return out
+
     def trail_data(self):
         """Everything the trail page needs to suggest where to go next, computed in the browser from what the visitor
         read (kept in their browser only): for each discovery its neighbours by meaning, written links, closest
-        matches in other topics, and concepts."""
+        matches in other topics, and concepts; for one not yet placed by meaning, stand-ins by shared words."""
         nb = self.A.get("neighbours") or {}
         acr = (self.A.get("across") or {}).get("items") or {}
+        unplaced = [i for i in self.items if not any(o in self.items for o, _ in nb.get(i, []))]
+        stand = self.stand_in_neighbours(unplaced) if unplaced else {}
         items = {}
         for it in self.items.values():
             items[it["id"]] = {"t": it["title"], "u": self.url(it), "p": it["topic"], "d": it.get("date", ""),
                                "n": [[o, s] for o, s in nb.get(it["id"], [])[:6] if o in self.items],
                                "l": [[l["id"], l["relation"]] for l in it.get("links", []) if l["id"] in self.items],
                                "x": [[o, s] for o, s in acr.get(it["id"], [])[:3] if o in self.items],
-                               "c": (it.get("concepts") or [])[:6]}
+                               "c": (it.get("concepts") or [])[:6],
+                               **({"s": stand[it["id"]]} if stand.get(it["id"]) else {})}
         topics = {t["id"]: {"name": t["name"], "c": self.tidx[t["id"]] % 12, "url": f"/topics/{t['id']}/"} for t in self.topics}
         self.write("trail.json", json.dumps({"items": items, "topics": topics, "order": [t["id"] for t in self.topics]}, separators=(",", ":")))
 
