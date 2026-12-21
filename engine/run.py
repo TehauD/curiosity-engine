@@ -3025,6 +3025,138 @@ def bench_triage(cfg, nim, data, n=36):
     print("BENCH_TRIAGE " + json.dumps({"reference": ref_model, "reference_secs": round(rt, 1), "n": len(cands), "rows": rows}))
 
 
+BENCH_SHORT = ("Read this and return JSON {\"summary\": \"one sentence\", \"concepts\": [\"three\", \"short\", \"concepts\"]}.\n\n"
+               "Text: Researchers found that drum patterns played by groups of musicians self-organise into shared micro-timing, "
+               "much like flocking birds align their headings.")
+BENCH_ITEMS = [
+    ("Tidal mixing sets the depth of the Atlantic overturning", "Simulations and mooring records show that tidal energy dissipated over rough topography controls how deep the overturning circulation reaches."),
+    ("A sparse autoencoder recovers rotation symmetry in vision features", "Features learned by a sparse autoencoder on a vision model fall into orbits under rotation, revealing an equivariant structure."),
+    ("Old Babylonian tablet computes reciprocal pairs", "A newly read tablet lists regular reciprocal pairs with a worked procedure, earlier than known sources."),
+    ("Infants synchronise their gaze to rhythmic speech", "Eye-tracking of 60 infants shows gaze shifts phase-locked to the syllable rhythm of their parents' speech."),
+    ("Faster matrix multiplication for small sizes found by search", "A learned search discovers schemes for 4x5 by 5x5 products with fewer multiplications than known."),
+    ("A hot rocky exoplanet shows signs of a thin atmosphere", "JWST thermal emission from a lava world is cooler on the day side than a bare rock would allow."),
+    ("Ravens plan tool use for future events", "Ravens choose and keep a tool for a task they can only do after a delay, as apes do."),
+    ("Topological phonons in a metamaterial carry a quantum metric", "A mechanical lattice shows edge vibrations whose geometry matches a predicted quantum metric."),
+]
+BENCH_REAL = ("Score each discovery 0-10 for how surprising and well-founded it is to a curious generalist. Return ONLY JSON: "
+              "{\"scores\": [{\"i\": 1, \"score\": 7, \"why\": \"a few words\"}, ...]} with one entry per item.\n\n"
+              + "\n".join(f"{i}. {t}: {a}" for i, (t, a) in enumerate(BENCH_ITEMS, 1)))
+
+
+def bench_all(cfg, nim, timeout=75, real_timeout=150, workers=6, minutes=38):
+    """Try every chat and embedding model NVIDIA lists for this key, once each, a few at a time, and report which
+    answer: for when the models listed in config/seeds.yaml stop answering. A chat model gets a short JSON task, and if it
+    answers, a realistic one (scoring eight discoveries); an embedding model embeds one passage. Errors are scrubbed, as
+    these logs are public. Ends with one BENCH_ALL line of JSON."""
+    import threading
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    from .nim import BASE
+    from .util import extract_json
+    avail = list(getattr(nim, "available", []) or [])
+    pref = [m for r in ("understand", "triage", "reflect", "second") for m in cfg["models"].get(r) or []]
+    embeds = [m for m in avail if "embed" in m.lower() and "rerank" not in m.lower()]
+    def chat_ok(m):
+        parts = m.lower().split("/")[-1].replace("_", "-").replace(".", "-").split("-")
+        return m not in embeds and "rerank" not in m.lower() and not any(a in parts for a in NIM.AVOID)
+    chats = sorted((m for m in avail if chat_ok(m)), key=lambda m: (m not in pref, pref.index(m) if m in pref else 0, m))
+    print(f"bench: {len(avail)} models offered; probing {len(chats)} chat and {len(embeds)} embedding models, {workers} at a time", flush=True)
+    lock, last, stop = threading.Lock(), [0.0], time.time() + minutes * 60
+    local = threading.local()
+
+    def post(path, payload, secs):
+        if not hasattr(local, "s"):
+            local.s = __import__("requests").Session()
+            local.s.headers.update(nim.s.headers)
+        for attempt in range(3):
+            with lock:  # NVIDIA allows about 40 requests a minute
+                wait = last[0] + 1.6 - time.monotonic()
+                if wait > 0:
+                    time.sleep(wait)
+                last[0] = time.monotonic()
+            t0 = time.time()
+            try:
+                r = local.s.post(f"{BASE}{path}", json=payload, timeout=secs)
+            except Exception as e:  # noqa: BLE001
+                return None, time.time() - t0, "timeout" if "Timeout" in e.__class__.__name__ else f"network {e.__class__.__name__}"
+            if r.status_code == 429 and attempt < 2:
+                time.sleep(15)
+                continue
+            if r.status_code >= 400:
+                return None, time.time() - t0, runlog.scrub(f"NIM {r.status_code}: {' '.join(r.text.split())[:150]}")
+            try:
+                return r.json(), time.time() - t0, None
+            except ValueError:
+                return None, time.time() - t0, "not JSON"
+        return None, 0.0, "rate limited"
+
+    def reply(data):
+        ch = (data.get("choices") or [{}])[0]
+        msg = ch.get("message") or {}
+        for txt in (msg.get("content"), msg.get("reasoning_content"), msg.get("reasoning")):
+            try:
+                return extract_json(txt or ""), ch.get("finish_reason")
+            except (ValueError, json.JSONDecodeError):
+                pass
+        return None, ch.get("finish_reason")
+
+    def probe_chat(m):
+        if time.time() > stop:
+            return {"model": m, "kind": "chat", "status": "not tried (out of time)"}
+        msgs = lambda u: [{"role": "system", "content": "You answer with a single JSON object."}, {"role": "user", "content": u}]
+        data, secs, err = post("/chat/completions", {"model": m, "messages": msgs(BENCH_SHORT), "max_tokens": 2000, "temperature": 0.2}, timeout)
+        row = {"model": m, "kind": "chat", "secs": round(secs, 1)}
+        if err:
+            return {**row, "status": err}
+        got, fin = reply(data)
+        if not got:
+            return {**row, "status": f"no JSON (finish={fin})"}
+        row["status"] = "ok"
+        if time.time() > stop:
+            return row
+        data, secs, err = post("/chat/completions", {"model": m, "messages": msgs(BENCH_REAL), "max_tokens": 3000, "temperature": 0.2}, real_timeout)
+        row["real_secs"] = round(secs, 1)
+        if err:
+            row["real"] = err
+        else:
+            got, fin = reply(data)
+            n = len([x for x in (got or {}).get("scores") or [] if isinstance(x, dict) and "score" in x]) if isinstance(got, dict) else 0
+            row["real"] = "ok" if n >= len(BENCH_ITEMS) - 1 else f"{n}/{len(BENCH_ITEMS)} scored (finish={fin})"
+        return row
+
+    def probe_embed(m):
+        if time.time() > stop:
+            return {"model": m, "kind": "embed", "status": "not tried (out of time)"}
+        data, secs, err = post("/embeddings", {"model": m, "input": ["Tidal mixing sets the depth of the Atlantic overturning circulation."],
+                                               "input_type": "passage", "encoding_format": "float", "truncate": "END"}, timeout)
+        row = {"model": m, "kind": "embed", "secs": round(secs, 1)}
+        if err:
+            return {**row, "status": err}
+        try:
+            row.update(status="ok", dim=len(data["data"][0]["embedding"]))
+        except (KeyError, IndexError, TypeError):
+            row["status"] = "odd reply"
+        return row
+
+    rows = []
+    with ThreadPoolExecutor(workers) as ex:
+        futs = [ex.submit(probe_embed, m) for m in embeds] + [ex.submit(probe_chat, m) for m in chats]
+        for f in as_completed(futs):
+            r = f.result()
+            rows.append(r)
+            print(f"bench {r['kind']:5} {r['model']:50} {r.get('secs', 0):6.1f}s  {r['status'][:90]}"
+                  + (f"  | real task: {r['real'][:60]} in {r.get('real_secs')}s" if "real" in r else "")
+                  + (f"  | {r['dim']} dims" if "dim" in r else ""), flush=True)
+    good_chat = sorted((r for r in rows if r["kind"] == "chat" and r.get("real") == "ok"), key=lambda r: r.get("real_secs", 999))
+    good_emb = [r for r in rows if r["kind"] == "embed" and r["status"] == "ok"]
+    print("\nanswering chat models, fastest on the real task first:")
+    for r in good_chat:
+        print(f"  {r['model']:50} {r['secs']:6.1f}s short, {r['real_secs']:6.1f}s real" + ("  (in seeds.yaml)" if r["model"] in pref else ""))
+    print("answering embedding models:")
+    for r in good_emb:
+        print(f"  {r['model']:50} {r['secs']:6.1f}s, {r['dim']} dims" + ("  (the corpus's model)" if r["model"] == (cfg["models"].get("embed") or [None])[0] else ""))
+    print("BENCH_ALL " + json.dumps({"offered": len(avail), "rows": sorted(rows, key=lambda r: (r["kind"], r["model"]))}), flush=True)
+
+
 def check_key_expiry(cfg):
     exp = str((cfg.get("api_key") or {}).get("expires") or "")
     if not exp:
@@ -3087,7 +3219,7 @@ def main():
     ap.add_argument("--max-items", type=int, help="override max_new_items_per_run")
     ap.add_argument("--mode", choices=["full", "light"], default="full",
                     help="full: read the daily arXiv feeds and add more; light: searches only, fewer additions")
-    ap.add_argument("--bench", action="store_true", help="time every preferred chat model on this key")
+    ap.add_argument("--bench", action="store_true", help="try every chat and embedding model NVIDIA lists for this key")
     ap.add_argument("--bench-triage", action="store_true", help="compare fast models' triage with the strongest model on live candidates")
     args = ap.parse_args()
 
@@ -3125,24 +3257,7 @@ def main():
         bench_triage(cfg, nim, args.data)
         return
     if args.bench:
-        import time as _t
-        prompt = ("Read this and return JSON {\"summary\": \"one sentence\", \"concepts\": [\"three\", \"short\", \"concepts\"]}.\n\n"
-                  "Text: Researchers found that drum patterns played by groups of musicians self-organise into shared micro-timing, "
-                  "much like flocking birds align their headings.")
-        seen = set()
-        for role in ("triage", "understand", "reflect"):
-            for m in cfg["models"][role]:
-                if m in seen or m not in getattr(nim, "available", []):
-                    continue
-                seen.add(m)
-                nim.models["bench"] = m
-                nim.cfg["models"]["bench"] = [m]
-                t0 = _t.time()
-                try:
-                    r = nim.chat("bench", "bench", "You answer with a single JSON object.", prompt, max_tokens=1500)
-                    print(f"bench {m:45} {_t.time() - t0:6.1f}s  ok   {str(r)[:120]}")
-                except Exception as e:
-                    print(f"bench {m:45} {_t.time() - t0:6.1f}s  FAIL {str(e)[:120]}")
+        bench_all(cfg, nim)
         return
     if args.check:
         print(f"\n{len(getattr(nim, 'available', []))} models offered to this key:")
