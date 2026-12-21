@@ -1,72 +1,66 @@
 {
- "runs": 94,
+ "runs": 95,
  "models": {
   "triage": "nvidia/nemotron-3.5-bolt-e4b",
   "understand": "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "reflect": "stepfun-ai/step-5-preview",
+  "reflect": "moonshotai/kimi-k3.1-pro",
   "embed": "nvidia/nemotron-3.5-embed-8b",
-  "second": "moonshotai/kimi-k3.1-pro"
+  "second": "stepfun-ai/step-5-preview"
  },
  "last_run": {
-  "at": "2026-12-21T14:08:01+00:00",
-  "mode": "light",
-  "cap": 60,
+  "at": "2026-12-21T14:50:12+00:00",
+  "mode": "full",
+  "cap": 120,
   "added": 0,
-  "calls": 10,
+  "calls": 9,
   "owner_replies": 0,
   "link_reviews": 0,
-  "question_searches": 3,
+  "question_searches": 5,
   "questions_watched": 1,
-  "candidates": 148,
-  "read_waited": 148,
-  "bridge_links": 0,
-  "authority_checked": 0,
-  "authority_found": 0,
-  "people_checked": 0,
-  "people_found": 0,
-  "makers_checked": 0,
-  "makers_found": 0,
-  "places_asked": 0,
-  "places_found": 0,
-  "citations_checked": 0,
+  "watch_people": 40,
+  "watch_candidates": 6,
+  "watch_makers": 15,
+  "watch_projects": 4,
+  "candidates": 218,
+  "read_waited": 218,
   "trace_evidence_first": 8,
   "investigations_framed": 0,
   "investigations_checked": 0,
-  "started": "2026-12-21T13:32:59+00:00",
+  "started": "2026-12-21T14:08:45+00:00",
   "retries": 3,
-  "budget_hit": false,
+  "budget_hit": true,
   "sources": {
-   "arXiv": 53,
-   "OpenAlex": 42,
-   "GitHub": 36,
-   "Hugging Face": 13,
-   "Hacker News": 4
+   "OpenAlex": 46,
+   "GitHub": 42,
+   "Hugging Face": 11,
+   "arXiv": 98,
+   "Hacker News": 2,
+   "Semantic Scholar": 19
   },
   "skipped": {
-   "policy": "EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b is unavailable this run",
-   "resolve": "RuntimeError: NIM timeout: stepfun-ai/step-5-preview did not answer within 360.0s"
+   "policy": "EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b is unavailable this run"
   },
   "models": {
    "triage": "nvidia/nemotron-3.5-bolt-e4b",
    "understand": "nvidia/nemotron-3.5-lightning-30b-a3b",
-   "reflect": "stepfun-ai/step-5-preview",
+   "reflect": "moonshotai/kimi-k3.1-pro",
    "embed": "nvidia/nemotron-3.5-embed-8b",
-   "second": "moonshotai/kimi-k3.1-pro"
+   "second": "stepfun-ai/step-5-preview"
   },
   "retired": {},
   "corpus": 356,
   "trigger": "schedule",
-  "gh_run": 50811996456,
-  "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/50811996456",
+  "via": "timer",
+  "gh_run": 50813540130,
+  "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/50813540130",
   "attempt": 1,
-  "banked": 15,
-  "bank_used": 0,
+  "bank_used": 30,
   "spent": {
-   "relink": 6
+   "relink": 4
   },
   "value": {},
   "alloc": {
-   "read": 5,
+   "read": 6,
    "deepen": 6,
    "relink": 30,
    "judge": 12
@@ -76,81 +70,23 @@
    "domains": 0.0,
    "meaning": 0.0,
    "migrate": 0.0,
-   "listen": 0.6,
+   "listen": 0.5,
    "challenge": 0.0,
    "claims": 0.0,
-   "confirm_waiting": 120.1,
+   "confirm_waiting": 120.0,
    "ingenuity": 0.0,
-   "plan": 0.1,
-   "gather": 203.0,
+   "plan": 365.3,
+   "gather": 945.0,
    "triage": 0.0,
    "read": 0.0,
-   "relink": 0.0,
-   "bridge": 1063.8,
-   "confirm": 240.1,
-   "deepen": 0.0,
-   "authority": 0.0,
-   "people": 0.0,
-   "places": 0.0,
-   "scrutiny": 0.0,
-   "leaps": 0.0,
-   "rising": 0.0,
-   "resolve": 472.2,
-   "grade": 0.0,
-   "thesis": 0.0,
-   "trace": 1.5,
-   "investigate": 0.0,
-   "learn": 5.6
+   "relink": 669.1,
+   "trace": 147.2,
+   "investigate": 240.1,
+   "learn": 4.0
   },
-  "secs": 2107
+  "secs": 2491
  },
  "history": [
-  {
-   "at": "2026-12-06T18:49:02+00:00",
-   "added": 10,
-   "calls": 43,
-   "proposed": 10,
-   "candidates": 43,
-   "passed_triage": 27,
-   "links": 4,
-   "authority_checked": 39,
-   "authority_found": 38,
-   "started": "2026-12-06T18:29:35+00:00",
-   "retries": 0,
-   "budget_hit": false,
-   "sources": {
-    "arXiv": 40,
-    "Hacker News": 1,
-    "Wikipedia": 2
-   },
-   "skipped": {},
-   "models": {
-    "triage": "nvidia/nemotron-3.5-bolt-e4b",
-    "understand": "nvidia/nemotron-3.5-bolt-e4b",
-    "reflect": "nvidia/nemotron-3-ultra-550b-a55b",
-    "embed": "nvidia/nemotron-3.5-embed-1b"
-   },
-   "corpus": 39,
-   "trigger": "manual",
-   "gh_run": 47685570473,
-   "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/47685570473",
-   "attempt": 1,
-   "policy_events": 6,
-   "stages": {
-    "plan": 8.3,
-    "gather": 42.8,
-    "triage": 21.4,
-    "read": 520.5,
-    "connect": 335.3,
-    "digest": 195.1,
-    "deepen": 43.1,
-    "authority": 0.9,
-    "resolve": 0.0,
-    "grade": 0.0,
-    "learn": 0.1
-   },
-   "secs": 1167
-  },
   {
    "at": "2026-12-06T19:56:23+00:00",
    "mode": "full",
@@ -8754,6 +8690,85 @@
     "learn": 5.6
    },
    "secs": 2107
+  },
+  {
+   "at": "2026-12-21T14:50:12+00:00",
+   "mode": "full",
+   "cap": 120,
+   "added": 0,
+   "calls": 9,
+   "owner_replies": 0,
+   "link_reviews": 0,
+   "question_searches": 5,
+   "questions_watched": 1,
+   "watch_people": 40,
+   "watch_candidates": 6,
+   "watch_makers": 15,
+   "watch_projects": 4,
+   "candidates": 218,
+   "read_waited": 218,
+   "trace_evidence_first": 8,
+   "investigations_framed": 0,
+   "investigations_checked": 0,
+   "started": "2026-12-21T14:08:45+00:00",
+   "retries": 3,
+   "budget_hit": true,
+   "sources": {
+    "OpenAlex": 46,
+    "GitHub": 42,
+    "Hugging Face": 11,
+    "arXiv": 98,
+    "Hacker News": 2,
+    "Semantic Scholar": 19
+   },
+   "skipped": {
+    "policy": "EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b is unavailable this run"
+   },
+   "models": {
+    "triage": "nvidia/nemotron-3.5-bolt-e4b",
+    "understand": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "reflect": "moonshotai/kimi-k3.1-pro",
+    "embed": "nvidia/nemotron-3.5-embed-8b",
+    "second": "stepfun-ai/step-5-preview"
+   },
+   "retired": {},
+   "corpus": 356,
+   "trigger": "schedule",
+   "via": "timer",
+   "gh_run": 50813540130,
+   "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/50813540130",
+   "attempt": 1,
+   "bank_used": 30,
+   "spent": {
+    "relink": 4
+   },
+   "value": {},
+   "alloc": {
+    "read": 6,
+    "deepen": 6,
+    "relink": 30,
+    "judge": 12
+   },
+   "tuning": [],
+   "stages": {
+    "domains": 0.0,
+    "meaning": 0.0,
+    "migrate": 0.0,
+    "listen": 0.5,
+    "challenge": 0.0,
+    "claims": 0.0,
+    "confirm_waiting": 120.0,
+    "ingenuity": 0.0,
+    "plan": 365.3,
+    "gather": 945.0,
+    "triage": 0.0,
+    "read": 0.0,
+    "relink": 669.1,
+    "trace": 147.2,
+    "investigate": 240.1,
+    "learn": 4.0
+   },
+   "secs": 2491
   }
  ],
  "last_reflection": "2026-12-19T01:29:11+00:00",
@@ -10094,9 +10109,9 @@
    "relink": {
     "yield": 0.0001,
     "cost": 0.22,
-    "n": 36,
+    "n": 37,
     "last": {
-     "calls": 6,
+     "calls": 4,
      "value": 0,
      "units": 0
     }
@@ -10112,7 +10127,7 @@
     }
    }
   },
-  "bank": 45,
+  "bank": 15,
   "overhead": 5.0
  },
  "selfman": {
@@ -10324,13 +10339,13 @@
     "relink": {
      "yield": 0.0001,
      "cost": 0.22,
-     "n": 36,
+     "n": 37,
      "last": {
-      "calls": 6,
+      "calls": 4,
       "value": 0,
       "units": 0
      },
-     "yield_now": 0.0106,
+     "yield_now": 0.0104,
      "cost_now": 0.22
     },
     "judge": {
@@ -10346,11 +10361,11 @@
      "cost_now": 1.067
     }
    },
-   "bank": 45,
+   "bank": 15,
    "overhead": 5.0,
    "enabled": true
   },
-  "at": "2026-12-21T14:08:01+00:00"
+  "at": "2026-12-21T14:50:12+00:00"
  },
  "owner_issues_read": [],
  "question_kinds_reviewed": true,
@@ -10531,9 +10546,9 @@
   },
   "nvidia/nemotron-3-ultra-550b-a55b": {
    "down_since": "2026-12-19T17:41:43+00:00",
-   "last_down": "2026-12-21T13:38:23+00:00",
+   "last_down": "2026-12-21T14:32:36+00:00",
    "reason": "NIM 400: {\"status\":400,\"title\":\"Bad Request\",\"detail\":\"Function id '948fe171-ce7a-4332-8bc0-5e14e90259f9': DEGRADED function cannot be invoked\"}",
-   "fails": 16
+   "fails": 17
   },
   "nvidia/nemotron-3.5-embed-8b": {
    "down_since": "2026-12-19T17:57:47+00:00",
@@ -10573,7 +10588,7 @@
   "cross_q": 0.85,
   "cross": 0.24,
   "pairs": 63190,
-  "at": "2026-12-21T13:38:23+00:00"
+  "at": "2026-12-21T14:32:36+00:00"
  },
  "link_log": [
   [
@@ -16485,6 +16500,36 @@
    "346efe9b3a1c",
    "dae3d0acf291",
    0.258
+  ],
+  [
+   "91191233e432",
+   "32fdcddf102a",
+   0.29
+  ],
+  [
+   "090a4eee494f",
+   "e17fbc6728b0",
+   0.25
+  ],
+  [
+   "3902424d2a65",
+   "a84f34fcec56",
+   0.291
+  ],
+  [
+   "bf8b00296b59",
+   "953320d7dd08",
+   0.284
+  ],
+  [
+   "f9f6694df532",
+   "47847e1474ed",
+   0.246
+  ],
+  [
+   "4f4fe17d3010",
+   "2d0eed0c453b",
+   0.283
   ]
  ],
  "second_negatives": [
@@ -16802,9 +16847,9 @@
  "source_gate_reset": 2,
  "role_health": {
   "second": {
-   "silent": 14,
+   "silent": 15,
    "since": "2026-12-19T14:24:38+00:00",
-   "tried": "moonshotai/kimi-k3.1-pro"
+   "tried": "stepfun-ai/step-5-preview"
   },
   "reflect": {
    "silent": 8,
