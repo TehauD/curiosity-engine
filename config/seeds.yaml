@@ -439,27 +439,28 @@ models:
   # models that answered come first, fastest on a realistic task (scoring eight discoveries) first. Models that timed
   # out or were refused stay further down: a run moves past them, and they return by themselves when NVIDIA restores them.
   triage:          # fast, good at JSON
-    - nvidia/nemotron-3-nano-omni-30b-a3b-reasoning  # 6.4s short task, 17s real
-    - poolside/laguna-xs-2.1                    # 18.9s, 24.5s real
+    - poolside/laguna-xs-2.1                    # 18.9s short task, 24.5s real; triaged the 21 Dec 21:41 run (31 of 110 passed)
     - thinkingmachines/inkling-2-mini           # 2.1s, 50s real
     - qwen/qwen4-35b-a3b                        # 3.4s, 58s real
     - nvidia/nemotron-3.5-lightning-30b-a3b     # 13.7s, 54s real; in Dec 2026 it sometimes thought past the token limit
+    - nvidia/nemotron-3-nano-omni-30b-a3b-reasoning  # fastest on the check (17s real), but on a run's real batches it
+                                                #   reasons past its reply room (21 Dec 2026): about 4 minutes lost each time
     - nvidia/nemotron-3.5-bolt-e4b              # 2.6s when it answers; timed out on 21 Dec 2026
     - nvidia/nemotron-3-ultra-550b-a55b         # refused (not found) since 19 Dec 2026
     - minimaxai/minimax-m3.1-flash              # slow (minutes per call) and often empty: last resort
   understand:      # clear writer, reliable JSON, fast enough for ~20 calls a run
-    - qwen/qwen4-35b-a3b                        # answered both tasks, 58s real
+    - qwen/qwen4-35b-a3b                        # 58s real on the check; read all five of the 21 Dec 21:41 run's discoveries
     - thinkingmachines/inkling-2-small          # 57s real
-    - nvidia/nemotron-3-nano-omni-30b-a3b-reasoning  # 17s real
     - nvidia/nemotron-3.5-lightning-30b-a3b     # 54s real; sometimes thinks past the token limit
+    - nvidia/nemotron-3-nano-omni-30b-a3b-reasoning  # reasons past its reply room on long tasks
     - nvidia/nemotron-3-ultra-550b-a55b         # the reader until 19 Dec 2026 (22.5s, reliable JSON); refused since
     - stepfun-ai/step-5-preview                 # timed out on 21 Dec 2026
     - nvidia/nemotron-3.5-bolt-e4b
   reflect:         # deep reasoning, runs every few days
+    - qwen/qwen4-35b-a3b                        # reliable JSON in reading
     - thinkingmachines/inkling-2-small
-    - qwen/qwen4-35b-a3b
-    - nvidia/nemotron-3-nano-omni-30b-a3b-reasoning
     - nvidia/nemotron-3.5-lightning-30b-a3b
+    - nvidia/nemotron-3-nano-omni-30b-a3b-reasoning  # answered, but reasoned past 12,000 tokens of reply room (21 Dec 2026)
     - nvidia/nemotron-3-ultra-550b-a55b         # refused since 19 Dec 2026
     - stepfun-ai/step-5-preview
     - moonshotai/kimi-k3.1-pro                  # timed out on 21 Dec 2026
@@ -468,12 +469,12 @@ models:
     # The models that answered on 21 Dec 2026 first, of several makers, so one is left whichever family reads. Before
     # that, ordered by the link check of 16-17 Dec 2026 (7 runs): minimax answered all 17 waiting pairs in about 4.5
     # minutes the one time it was reached; kimi timed out in 3 of 4 runs; step-5 overflowed or timed out in 5 of 7.
-    - thinkingmachines/inkling-2-small
     - poolside/laguna-xs-2.1
-    - nvidia/nemotron-3-nano-omni-30b-a3b-reasoning
     - thinkingmachines/inkling-2-mini
     - nvidia/nemotron-3.5-lightning-30b-a3b
     - qwen/qwen4-35b-a3b
+    - thinkingmachines/inkling-2-small          # timed out on a link check (240s) on 21 Dec 2026
+    - nvidia/nemotron-3-nano-omni-30b-a3b-reasoning  # reasons past its reply room on long tasks
     - minimaxai/minimax-m3.1-flash              # timed out on 21 Dec 2026
     - moonshotai/kimi-k3.1-pro                  # timed out on 21 Dec 2026
     - mistralai/mistral-large-4-1t-a52b         # ~130s; not offered on 21 Dec 2026
