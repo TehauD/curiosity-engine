@@ -710,6 +710,50 @@ class Engine:
                  "meta": {"authors": ["G. Example"], "venue": "Mock Letters", "cited_by": 3}} for k, b in enumerate(best[:2])]
 
     # ── 3. triage (small model) ────────────────────────────────
+    @staticmethod
+    def ident_keys(title, url, meta=None):
+        """What makes two records the same work without comparing meanings: its arXiv id, its DOI and its title
+        (lower case, letters and digits only, at least four words so a short generic title never matches)."""
+        from .sources import arxiv_id
+        meta = meta or {}
+        keys = set()
+        ax = meta.get("arxiv_id") or arxiv_id(url or "")
+        if ax:
+            keys.add("ax:" + re.sub(r"v\d+$", "", str(ax).lower()))
+        doi = str(meta.get("doi") or "").lower().removeprefix("https://doi.org/").strip()
+        if doi:
+            keys.add("doi:" + doi)
+        words = re.findall(r"[a-z0-9]+", str(title or "").lower())
+        if len(words) >= 4:
+            keys.add("t:" + " ".join(words))
+        return keys
+
+    def prefilter_plain(self, cands):
+        """The duplicate check for a run with no embeddings: a candidate is dropped when its arXiv id, DOI or title is
+        already in the corpus or earlier in this run's list. Near-duplicates under other titles get past it; they are
+        rarer than exact ones, and the linking stage still sees both once vectors are back."""
+        known = set()
+        for it in self.c.items.values():
+            b = it.get("biblio") or {}
+            for t in {it.get("title"), it.get("original_title")}:
+                known |= self.ident_keys(t, it.get("url"), b)
+        keep, dup_c, dup_b, seen = [], 0, 0, set()
+        for x in cands:
+            k = self.ident_keys(x.get("title"), x.get("url"), x.get("meta"))
+            if k & known:
+                dup_c += 1
+                self.c.mark_seen(x["url"])
+            elif k & seen:
+                dup_b += 1
+                self.c.mark_seen(x["url"])
+            else:
+                keep.append(x)
+                seen |= k
+        self.stats["dup_corpus"], self.stats["dup_batch"] = dup_c, dup_b
+        print(f"prefilter (no embeddings): {len(keep)}/{len(cands)} kept ({dup_c} already in the corpus, {dup_b} duplicates "
+              "within the run, by arXiv id, DOI or title)")
+        return keep
+
     def prefilter(self, cands):
         """Embed every candidate once (one call per 16) and drop near-duplicates before any model reads them:
         of something already in the corpus, or of another candidate this run. The vectors are reused later."""
@@ -895,12 +939,21 @@ class Engine:
         except RuntimeError as e:
             if not NIM.model_failed(e):
                 raise
-            # A discovery is checked for duplicates, linked and placed by its vector: without one, reading waits. The
-            # candidates are not marked seen, so searches can bring them back; the picks carried from the last run stay.
-            print(f"::warning::reading waits for the next run: no embedding this run ({str(e)[:80]})")
-            self.stats["read_waited"] = len(cands)
-            self.carry_over([c for c in cands if c.get("carried")])
-            return []
+            if not self.b.get("read_without_embeddings", True):
+                # The old way: reading waits. The candidates are not marked seen, so searches can bring them back; the
+                # picks carried from the last run stay.
+                print(f"::warning::reading waits for the next run: no embedding this run ({str(e)[:80]})")
+                self.stats["read_waited"] = len(cands)
+                self.carry_over([c for c in cands if c.get("carried")])
+                return []
+            # A discovery is linked, placed on the meaning map and matched to questions by its vector. Without one this
+            # run, it is still read and saved: duplicates are checked by arXiv id, DOI and title instead, and the next run
+            # with embeddings gives it a vector, links it and places it (migrate_embeddings). An embedding model that is
+            # down for days no longer stops the library growing (19-21 Dec 2026: 15 runs added nothing).
+            print(f"::warning::no embeddings this run ({str(e)[:80]}): reading goes on; what is read is linked and placed "
+                  "once embeddings are back")
+            self.stats["read_unembedded"] = 1
+            cands = self.prefilter_plain(cands)
         ctx = self.score_candidates(cands)
         # The model judged content; how current and active the work is adjusts the score (engine/currency.py).
         CUR.apply(cands, self.cfg.get("currency"))
@@ -1487,16 +1540,37 @@ class Engine:
         if not model or not old:
             return
         cap = int(self.b.get("migrate_per_run", 160))
-        batch = old[:cap]
+        # Discoveries read while no embedding model answered come first. They are few and need a request or two, so a
+        # light run, too small to move a batch of older ones, still gives them their vectors.
+        waiting = [it for it in old if it.get("vec_wait")][:32]
+        batch = waiting + [it for it in old if not it.get("vec_wait")][: max(0, cap - len(waiting))]
         if not self.reserve_ok(2 * (len(batch) // 16 + 1) + 40):
-            return
+            batch = waiting
+            if not batch or not self.reserve_ok(2 * (len(batch) // 16 + 1) + 12):
+                return
         cvecs = self.nim.embed([f"{it['title']}. {clip(it['summary'], 600)}" for it in batch], "passage")
         self.embed_items(batch)
         for it, cv in zip(batch, cvecs):
             it["cvec"] = vec_encode(cv)
             self.c.touch(it["id"])
-        self.stats["migrated"] = len(batch)
-        print(f"embeddings: moved {len(batch)} discoveries to {model}, {len(old) - len(batch)} still to go")
+        waited = [it for it in batch if it.pop("vec_wait", None)]
+        self.stats["migrated"] = len(batch) - len(waited)
+        if len(batch) > len(waited):
+            print(f"embeddings: moved {len(batch) - len(waited)} discoveries to {model}, {len(old) - len(batch)} still to go")
+        if waited:
+            # Read while no embedding model answered: now measured against the corpus and matched to questions here, and
+            # linked after this run's reading as if read today. Any the budget leaves unlinked, relink takes later.
+            ids, M = self.c.vectors(model)
+            pos = {i: j for j, i in enumerate(ids)}
+            for it in waited:
+                sims = M @ vec_decode(it["vec"])
+                if it["id"] in pos:
+                    sims[pos[it["id"]]] = -1
+                it["novelty"] = round(1 - float(sims.max()), 3) if len(ids) > 1 else 1.0
+            self.stats["vec_filled"] = len(waited)
+            self.filled = waited  # linked after this run's reading, with it (run)
+            print(f"embeddings: {len(waited)} discoveries read while embeddings were down now have vectors")
+            self.match_questions(waited)
 
     def embed_items(self, items):
         texts = [f"{it['title']}. {it['summary']} {it['why_it_matters']} Concepts: {', '.join(it['concepts'])}" for it in items]
@@ -1790,17 +1864,20 @@ class Engine:
         model = self.nim.models["embed"]
         open_q = self.active_questions()
         need = [q for q in open_q if q.get("embed_model") != model]
-        if need and self.reserve_ok(3):
-            for q, v in zip(need, self.nim.embed([q["text"] for q in need], "query")):
-                q["vec"], q["embed_model"] = vec_encode(v), model
+        if need and self.reserve_ok(3) and not self.nim.gave_up("embed"):
+            try:
+                for q, v in zip(need, self.nim.embed([q["text"] for q in need], "query")):
+                    q["vec"], q["embed_model"] = vec_encode(v), model
+            except RuntimeError as e:
+                if not NIM.model_failed(e):
+                    raise
         thr = self.cfg["linking"]["question_match"]
         for q in open_q:
-            if q.get("embed_model") != model:
-                continue
-            qv = vec_decode(q["vec"])
+            qv = vec_decode(q["vec"]) if q.get("embed_model") == model and q.get("vec") else None
             for it in new_items:
                 direct = it["found_via"].get("question") == q["id"]
-                if direct or float(vec_decode(it["vec"]) @ qv) >= thr:
+                close = qv is not None and it.get("vec") and it.get("embed_model") == model and float(vec_decode(it["vec"]) @ qv) >= thr
+                if direct or close:
                     cands = q.setdefault("candidates", [])
                     if it["id"] not in q["evidence"] and it["id"] not in cands and it["id"] not in q.get("rejected", []):
                         cands.append(it["id"])
@@ -2841,6 +2918,7 @@ class Engine:
                             self.stats["read_failed"] += 1
                             self.c.seen.pop(Corpus.item_id(cand["url"]), None)  # retry next run
                             if self.nim.gave_up("understand"):
+                                self.stats["read_stopped"] = 1
                                 print("  reading stops: no reading model answers this run; the rest wait for the next")
                                 self.carry_over([cand] + picked[n + 1 :])
                                 break
@@ -2849,19 +2927,33 @@ class Engine:
                         print(f"  + [{it['topic']}] {it['title']}")
                 if new_items:
                     with self.timer("connect"), self.spend("read"):
-                        self.embed_items(new_items)
+                        try:
+                            self.embed_items(new_items)
+                        except RuntimeError as e:
+                            if not NIM.model_failed(e):
+                                raise
+                            for it in new_items:  # saved as read; the next run with embeddings links and places them
+                                it["vec_wait"] = iso()
+                            self.stats["vec_waiting"] = len(new_items)
+                            print(f"  no embeddings this run: {len(new_items)} new discoveries are saved and wait to be linked")
+                        done = [it for it in new_items if it.get("vec") and it.get("embed_model") == self.nim.models["embed"]]
                         ids, M = self.c.vectors(self.nim.models["embed"])
-                        for it in new_items:
+                        for it in done:
                             it["novelty"] = round(1 - float((M @ vec_decode(it["vec"])).max()), 3) if len(ids) else 1.0
                         for it in new_items:
                             self.c.add_item(it)
-                        self.confirm_links(self.connect(new_items))  # counted below only once a second family agrees
+                        if done:
+                            self.confirm_links(self.connect(done))  # counted below only once a second family agrees
                         self.match_questions(new_items)
                     for it in new_items:
                         self.gain["read"] += (self.L.link_score(it) + 0.5 * bool(it.get("answers"))
                                               + 0.3 * min(1.0, (it.get("novelty") or 0) / 0.5))
                     self.units["read"] += len(new_items)
                     self._stage("digest", self.digest, new_items)
+                filled = [it for it in getattr(self, "filled", []) if not it.get("linked")]
+                if filled:  # read while embeddings were down; their vectors came this run (migrate_embeddings)
+                    with self.timer("connect"), self.spend("read"):
+                        self._stage("link_waited", lambda: self.confirm_links(self.connect(filled)))
                 # Re-plan the maintenance work with what is actually left. A light run spends it only on work that has paid
                 # as well per call as reading new papers; the rest is banked for the next full run.
                 left = self.nim.max_calls - self.nim.calls
@@ -2893,14 +2985,14 @@ class Engine:
                 self.budget_hit = True
                 print(f"budget reached ({e}); saving what we have" + (", then the reserved stages" if getattr(self, "hold", None) else ""))
                 for it in new_items:
-                    if it["id"] not in self.c.items and it.get("vec"):
+                    if it["id"] not in self.c.items and (it.get("vec") or it.get("vec_wait")):
                         self.c.add_item(it)
             self.run_reserved()
         except BudgetExhausted as e:
             self.budget_hit = True
             print(f"budget reached ({e}); saving what we have")
             for it in new_items:
-                if it["id"] not in self.c.items and it.get("vec"):
+                if it["id"] not in self.c.items and (it.get("vec") or it.get("vec_wait")):
                     self.c.add_item(it)
         except Exception as e:  # noqa: BLE001 — an unexpected error must not throw away what the run already did
             import traceback
@@ -2908,7 +3000,7 @@ class Engine:
             print(f"::error::the run stopped early: {self.crashed}")
             traceback.print_exc(file=sys.stdout)
             for it in new_items:
-                if it["id"] not in self.c.items and it.get("vec"):
+                if it["id"] not in self.c.items and (it.get("vec") or it.get("vec_wait")):
                     self.c.add_item(it)
         finally:
             st = self.c.state

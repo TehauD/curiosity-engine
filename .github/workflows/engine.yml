@@ -140,8 +140,16 @@ jobs:
           echo "::error::The site did not build with this run's data (the data was saved). See the build step's log."
           exit 1
 
+      # A day of runs that add nothing marks one run failed (then one more each day it lasts), so GitHub's failed-run
+      # email says so: green runs that added nothing for two days went unnoticed in December 2026. The data is saved
+      # first; the engine-health issue says why.
+      - name: Fail after a day with nothing added
+        id: gate
+        if: steps.loop.outputs.skipped != 'true'
+        run: python -m engine.health --gate
+
       - name: Report a failed run
-        if: failure()
+        if: failure() && steps.gate.outcome != 'failure'   # the gate's failure is reported by the health check already
         env:
           GITHUB_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

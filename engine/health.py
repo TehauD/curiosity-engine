@@ -7,6 +7,7 @@ goes to data/health.json (shown on the Observatory page) and, when run on GitHub
 
     python -m engine.health            # after a run: check the history
     python -m engine.health --failed   # from the workflow when the run itself failed or was cut off
+    python -m engine.health --gate     # exits 1 once a day while runs add nothing, so GitHub reports a failed run
 """
 import argparse
 import json
@@ -21,6 +22,7 @@ TITLE = "Engine health: something keeps going wrong"
 
 SKIP_STREAK = 3      # the same stage skipped in this many runs in a row
 EMPTY_STREAK = 4     # this many runs in a row that added nothing
+GATE_RUNS = 6        # ...and this many (about a day of planned runs) mark one run failed, then one more every GATE_RUNS
 SLOW_SECS = 2580     # 43 minutes: the model calls' hard stop; the job is killed at 50
 SLOW_OF = (2, 3)     # slow in 2 of the last 3 runs
 
@@ -55,14 +57,9 @@ def check(history, failed=None, site_failed=None, now=None):
                         "detail": f"Unavailable since {str((why or {}).get('down_since'))[:10]}: {(why or {}).get('reason') or 'no reason given'}. "
                                   "Runs use the next model on its list and re-check this one once a day; it returns by itself if it "
                                   "answers again. To stop the daily re-check, remove it from config/seeds.yaml → models."})
-        empty = 0
-        for r in reversed(h):
-            if r.get("added", 0):
-                break
-            empty += 1
+        empty = empty_streak(h)
         if empty >= EMPTY_STREAK:
-            out.append({"key": "empty", "title": f"The last {empty} runs added no discoveries",
-                        "detail": "Searches may be returning nothing new, triage may be too strict, or reading may be failing."})
+            out.append({"key": "empty", "title": f"The last {empty} runs added no discoveries", "detail": empty_cause(h, empty)})
         dropped = _scheduled_runs(h, now)
         if dropped is not None:
             n, planned = dropped
@@ -77,6 +74,43 @@ def check(history, failed=None, site_failed=None, now=None):
             out.append({"key": "slow", "title": f"{len(slow)} of the last {min(len(h), SLOW_OF[1])} runs hit the time limit for model calls",
                         "detail": "Usually a slow or unavailable model service. Runs still save, but later stages may be cut short."})
     return out
+
+
+def empty_streak(h):
+    n = 0
+    for r in reversed(h):
+        if r.get("added", 0):
+            break
+        n += 1
+    return n
+
+
+def empty_cause(h, n):
+    """Why the last n runs added nothing, when the runs recorded it; otherwise the usual suspects."""
+    runs = h[-n:] if n else []
+    waited = sum(1 for r in runs if r.get("read_waited"))
+    stopped = sum(1 for r in runs if r.get("read_stopped"))
+    crashed = sum(1 for r in runs if str(r.get("crashed") or "").startswith("RuntimeError: NIM"))
+    found = []
+    if waited:
+        found.append(f"in {waited} no embedding model answered, so reading waited")
+    if stopped:
+        found.append(f"in {stopped} no reading model answered")
+    if crashed:
+        found.append(f"in {crashed} a model's error stopped the run")
+    if found:
+        said = ", ".join(found[:-1]) + (" and " if len(found) > 1 else "") + found[-1]
+        return (f"Searches still ran, but of these {n} runs {said}. The models are NVIDIA's (free tier): "
+                "see the runs' logs for their errors. The check-key workflow, started by hand with its model check ticked, "
+                "lists every model that answers this key; config/seeds.yaml → models sets which are used, in order.")
+    return "Searches may be returning nothing new, triage may be too strict, or reading may be failing."
+
+
+def gate(history, every=GATE_RUNS):
+    """(fail this run?, empty streak): once the runs have added nothing for `every` runs, and every `every` runs after,
+    so a day with nothing added ends in one failed run, which GitHub reports by email, and not in a day of them."""
+    n = empty_streak([r for r in history if isinstance(r, dict)])
+    return n >= every and (n - every) % every == 0, n
 
 
 def _scheduled_runs(h, now=None):
@@ -155,8 +189,18 @@ def main(argv=None):
     ap.add_argument("--failed", nargs="?", const="this run", default=None, help="the run failed (optionally: its URL)")
     ap.add_argument("--site-failed", default=None, help="the site did not build with this run's data (its URL)")
     ap.add_argument("--no-issue", action="store_true")
+    ap.add_argument("--gate", action="store_true", help="only: exit 1 when this run should be marked failed (see gate)")
     a = ap.parse_args(argv)
     history = (read_json(os.path.join(a.data, "state.json"), {}) or {}).get("history") or []
+    if a.gate:
+        hit, n = gate(history)
+        if hit:
+            h = [r for r in history if isinstance(r, dict)]
+            print(f"::error::The last {n} runs added no discoveries. {empty_cause(h, n)} This run's data was saved; it is marked "
+                  "failed so that GitHub reports it. The engine-health issue and the Observatory page say the same.")
+            return 1
+        print(f"gate: {n} runs in a row added nothing" if n else "gate: the last run added discoveries")
+        return 0
     probs = check(history, a.failed, a.site_failed)
     rep = report(probs, history, a.failed or a.site_failed)
     write_json(os.path.join(a.data, "health.json"), rep)

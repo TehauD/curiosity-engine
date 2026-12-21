@@ -483,6 +483,35 @@ def test_health_flags_repeated_skips_empty_runs_and_slowness():
     assert health.check([], failed="url")[0]["key"] == "failed"
 
 
+def test_runs_that_add_nothing_name_the_cause_and_fail_once_a_day():
+    waited = {"added": 0, "read_waited": 140}
+    h = [{"added": 3}] + [waited] * 5
+    empty = next(p for p in health.check(h) if p["key"] == "empty")
+    assert "in 5 no embedding model answered" in empty["detail"] and "check-key" in empty["detail"]
+    plain = next(p for p in health.check([{"added": 3}] + [{"added": 0}] * 5) if p["key"] == "empty")
+    assert plain["detail"].startswith("Searches may be returning nothing new")
+    runs = [{"added": 2}] + [{"added": 0}] * 20
+    failed = [n for n in range(1, 21) if health.gate(runs[: n + 1])[0]]
+    assert failed == [6, 12, 18], "a day of empty runs fails one run, then one more a day, never a day of red runs"
+    assert health.gate(runs[:1]) == (False, 0)
+
+
+def test_wren_says_when_the_models_are_what_holds_it_back():
+    sys.path.insert(0, os.path.join(ROOT, "web"))
+    import build
+    trouble = lambda h: build.Site.model_trouble(SimpleNamespace(state={"history": h}))
+    good = {"added": 3, "started": "2026-12-19T10:00:00+00:00"}
+    waited = lambda day: {"added": 0, "read_waited": 140, "started": f"2026-12-{day}T02:00:00+00:00"}
+    assert trouble([good]) is None and trouble([]) is None
+    state, why = trouble([good, waited(19), waited(20), waited(21)])
+    assert state == "Waiting on my models" and "since 19 Dec" in why and "held off reading" in why
+    state, why = trouble([good, waited(19), {"added": 0, "read_stopped": 1, "started": "2026-12-20T02:00:00+00:00"}])
+    assert "models I read with" in why and "since 19 Dec" in why
+    state, why = trouble([waited(18), good, {"added": 2, "read_unembedded": 1, "vec_waiting": 2, "started": "2026-12-21T02:00:00+00:00"}])
+    assert state == "Reading, linking later" and "since 21 Dec" in why
+    assert trouble([{"added": 0, "started": "2026-12-21T02:00:00+00:00"}]) is None, "nothing new that passed the bar is not a model's fault"
+
+
 # ── reading slots for underfilled domains ──────────────────────
 def _fake_engine(items_by_topic):
     topics = {t["id"]: t for t in CFG["topics"]}
@@ -1889,10 +1918,80 @@ def test_embedding_never_switches_model_mid_run_and_reading_waits_instead():
     carried = []
     def down(cands):
         raise EmbeddingDown("NIM embed: down")
-    e = SimpleNamespace(prefilter=down, stats=defaultdict(int), carry_over=carried.extend)
+    e = SimpleNamespace(prefilter=down, stats=defaultdict(int), carry_over=carried.extend, b={"read_without_embeddings": False})
     cands = [{"url": "https://example.org/a"}, {"url": "https://example.org/b", "carried": 1}]
     assert Engine.triage(e, cands) == [] and e.stats["read_waited"] == 2
-    assert carried == [cands[1]], "a pick carried from the last run keeps waiting"
+    assert carried == [cands[1]], "with reading without embeddings turned off, a pick carried from the last run keeps waiting"
+
+
+def test_duplicates_are_caught_by_arxiv_id_doi_and_title_when_there_are_no_embeddings():
+    k = Engine.ident_keys
+    assert k("A Study of Quantum Error Correction Codes", "https://arxiv.org/abs/2512.01234v2", {}) >= {"ax:2512.01234"}
+    assert k("x", "https://example.org", {"doi": "https://doi.org/10.1/AbC"}) == {"doi:10.1/abc"}
+    assert k("Attention Is All", "https://example.org", {}) == set(), "a title under four words never matches on its own"
+    items = {"a": {"title": "Neural Scaling Laws for Sparse Mixtures", "url": "https://arxiv.org/abs/2511.00001v1", "biblio": {}},
+             "b": {"title": "Ein Titel", "original_title": "The Physics of Singing Sand Dunes Explained", "url": "https://x.org/1",
+                   "biblio": {"doi": "10.5/dune"}}}
+    seen = []
+    e = SimpleNamespace(c=SimpleNamespace(items=items, mark_seen=seen.append), stats=defaultdict(int), ident_keys=Engine.ident_keys)
+    cands = [{"url": "https://arxiv.org/abs/2511.00001v3", "title": "A new version", "meta": {}},              # same arXiv id
+             {"url": "https://journal.org/x", "title": "the physics of singing sand-dunes, explained", "meta": {}},  # same title
+             {"url": "https://doi.org/10.5/DUNE", "title": "Different words entirely here", "meta": {"doi": "10.5/dune"}},
+             {"url": "https://example.org/new", "title": "Coral Reefs Recover After Heat Waves", "meta": {}},
+             {"url": "https://other.org/new", "title": "Coral reefs recover after heat waves!", "meta": {}}]         # twice in a run
+    kept = Engine.prefilter_plain(e, cands)
+    assert [x["url"] for x in kept] == ["https://example.org/new"]
+    assert e.stats["dup_corpus"] == 3 and e.stats["dup_batch"] == 1 and len(seen) == 4
+
+
+def _down_nim(cfg):
+    from engine.nim import MockNIM
+
+    class Down(MockNIM):
+        def embed(self, texts, input_type="passage"):
+            if not texts:
+                return []
+            self._gave_up = getattr(self, "_gave_up", set()) | {"embed"}
+            raise EmbeddingDown("NIM embed: the embedding model is unavailable this run")
+    nim = Down(cfg)
+    nim.resolve_models()
+    return nim
+
+
+def test_discoveries_are_read_while_embeddings_are_down_and_linked_once_they_are_back(tmp_path, monkeypatch):
+    """19-21 Dec 2026: the embedding model was refused for two days and 15 runs added nothing. Reading now goes on: what
+    is read is saved without a vector, and the next run with embeddings gives it one, its novelty, its questions and links."""
+    from engine import run as R
+    from engine.nim import MockNIM
+    from engine.store import Corpus
+    data = tmp_path / "data"
+    shutil.copytree(os.path.join(ROOT, "data"), data)
+    before = {p.stem for p in (data / "items").glob("*.json")}
+    monkeypatch.chdir(ROOT)
+
+    def cfg():
+        c = R.load_cfg()
+        c["budget"].update((c.get("modes") or {}).get("light") or {})
+        return c
+    c1 = cfg()
+    R.Engine(c1, Corpus(str(data)), _down_nim(c1), mock=True, mode="light").run()
+    last = json.loads((data / "state.json").read_text())["history"][-1]
+    new = {p.stem for p in (data / "items").glob("*.json")} - before
+    assert new and last["added"] == len(new), last
+    assert last.get("read_unembedded") and last.get("vec_waiting") == len(new) and not last.get("crashed"), last
+    waiting = [json.loads((data / "items" / f"{i}.json").read_text()) for i in new]
+    assert all(it.get("vec_wait") and not it.get("vec") and it.get("summary") for it in waiting)
+
+    c2 = cfg()
+    nim = MockNIM(c2)
+    nim.resolve_models()
+    R.Engine(c2, Corpus(str(data)), nim, mock=True, mode="light").run()
+    last = json.loads((data / "state.json").read_text())["history"][-1]
+    assert last.get("vec_filled") == len(new), last
+    back = [json.loads((data / "items" / f"{i}.json").read_text()) for i in new]
+    assert all(it.get("vec") and it.get("embed_model") == nim.models["embed"] and "vec_wait" not in it and it.get("novelty") is not None
+               for it in back)
+    assert any(it.get("linked") for it in back), "the waiting discoveries are put to the linking model once they have vectors"
 
 
 def test_analysis_is_kept_while_the_embedding_model_covers_fewer_discoveries(tmp_path):

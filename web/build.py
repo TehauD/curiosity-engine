@@ -1047,7 +1047,10 @@ class Site:
         bridges = [(it, l) for it in recent for l in it.get("links", []) if not l.get("back") and l["id"] in self.items
                    and self.items[l["id"]]["topic"] != it["topic"]]
         answered = [q for q in self.questions if q.get("answered_at") and q["answered_at"] >= (hist[0].get("started") or "" if hist else "")]
-        if answered:
+        trouble = self.model_trouble()
+        if trouble:
+            state, why = trouble
+        elif answered:
             state, why = "Writing up an answer", f"{len(answered)} of my questions gathered enough evidence to answer."
         elif tensions:
             state, why = "Puzzling over a tension", f"{clip(tensions[0][0]['title'], 70)} pulls against something I'd read before."
@@ -1066,6 +1069,36 @@ class Site:
         return {"name": p.get("name") or "", "state": state, "why": why, "thought": thought, "note": note, "ask": self.open_ask(),
                 "question": cur[0]["id"] if cur else None, "surprise": surprise["id"] if surprise and surprise.get("novelty") else None,
                 "dropped": tot("links_dropped"), "against": sum(1 for q in self.questions for n in (q.get("evidence_notes") or {}).values() if n.get("stance") == "against")}
+
+    def model_trouble(self):
+        """When the models are what holds the engine back, it says so, rather than a mood: for two days in December 2026
+        it said "Little new has passed my bar lately" while no embedding model would answer and 15 runs added nothing.
+        Taken from the run history: since when, counted back from the latest run."""
+        h = [r for r in (self.state.get("history") or []) if isinstance(r, dict)]
+        if not h:
+            return None
+        nim = lambda r: str(r.get("crashed") or "").startswith("RuntimeError: NIM")
+        blocked = lambda r: not r.get("added") and (r.get("read_waited") or r.get("read_stopped") or nim(r))
+        partial = lambda r: r.get("read_unembedded") or r.get("vec_waiting")
+        def since(test):
+            n = 0
+            for r in reversed(h):
+                if not test(r):
+                    break
+                n += 1
+            return n, nice_date(str(h[-n].get("started") or h[-n].get("at") or "")).rsplit(" ", 1)[0] if n else ""
+        n, day = since(blocked)
+        if n:
+            if h[-1].get("read_waited"):
+                return "Waiting on my models", (f"The model I check new work against hasn't answered since {day}, so I've held "
+                                                "off reading. I'll pick up where I left off when it's back.")
+            return "Waiting on my models", (f"The models I read with haven't answered since {day}, so nothing new has come in. "
+                                            "I'll pick up where I left off when they're back.")
+        n, day = since(partial)
+        if n:
+            return "Reading, linking later", (f"The model I place and link discoveries with hasn't answered since {day}. I'm "
+                                              "still reading; what I read is linked and placed on the map once it's back.")
+        return None
 
     # ── conversation with the owner ────────────────────────────
     def persona_name(self):
@@ -3797,7 +3830,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <li><b>Topic maturity.</b> Frontier: under five discoveries, first one under three weeks ago. Sparse: under five after that. Growing: under fifteen, or no links to other topics. Established: the rest. Ties between topics on the Topics page count shared concepts plus three per written cross-topic link.</li>
 <li><b>Human ingenuity.</b> The <a href="/ingenuity/">Ingenuity</a> page sorts discoveries into ten capabilities (config/ingenuity.json). Each capability's description is embedded once; every discovery in the ancient-cultures domain goes to its nearest capability by cosine similarity, and a discovery from another domain only if its similarity reaches the median of the ancient ones. The landmarks on that page are a hand-checked list, each with a primary study (DOI checked against Crossref) where one exists; no model writes them.</li>
 <li><b>Balance.</b> Domains whose share of the library trails their share of the search read first, and the one furthest behind may read its best candidate even when it falls one point short of the triage bar.</li>
-<li><b>Health and tests.</b> After every run a health check looks for patterns one run would not show (a stage skipped three runs running, four runs adding nothing, runs hitting the time limit, GitHub dropping most scheduled runs, a run stopped early by an unexpected error) and reports them at the top of the <a href="/observatory/">Observatory</a> and in one GitHub issue that closes itself when they clear. A run that stops early still saves what it did, and every data file is checked before it is saved to the repository. Every code change is tested before it reaches a live run: the engine's logic, a full offline cycle, the whole build with hostile text in it, every internal link, and every main page in a browser.</li>
+<li><b>Health and tests.</b> After every run a health check looks for patterns one run would not show (a stage skipped three runs running, four runs adding nothing and why, runs hitting the time limit, GitHub dropping most scheduled runs, a run stopped early by an unexpected error) and reports them at the top of the <a href="/observatory/">Observatory</a> and in one GitHub issue that closes itself when they clear; after about a day of runs that add nothing, one run a day is marked failed so the owner hears of it. When the embedding model does not answer, reading goes on: duplicates are checked by arXiv id, DOI and title, and what is read is linked and placed once embeddings are back. A run that stops early still saves what it did, and every data file is checked before it is saved to the repository. Every code change is tested before it reaches a live run: the engine's logic, a full offline cycle, the whole build with hostile text in it, every internal link, and every main page in a browser.</li>
 <li><b>Fitness versus truth.</b> The <a href="/simulate/">Simulate</a> page runs a small evolutionary game in the browser: two perceptual strategies with the same number of categories, one binning the resource quantity and one binning its payoff, compete under replicator dynamics.</li>
 <li><b>Themes.</b> Spherical k-means on normalised embeddings, k = √(n/2) clamped to 2–24, warm-started from the previous run's most central members. Named with class-based TF-IDF over concepts.</li>
 <li><b>Network.</b> Undirected graph of named relationships. PageRank (damping 0.85), betweenness (Brandes; sampled from 400 sources above 400 nodes), local clustering coefficient, connected components.</li>

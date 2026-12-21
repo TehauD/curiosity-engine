@@ -291,6 +291,7 @@ budget:
   source_gate_min: 0.2           # search Hacker News / Wikipedia for a topic when it's believed to pay off at least this often
   source_gate_floor: 0.12        # ... and otherwise still try it this often, so it can earn its way back
   migrate_per_run: 160           # after an embedding-model change, re-embed this many older discoveries per run
+  read_without_embeddings: true  # when the embedding model does not answer, read anyway; link and place what was read once it does
 
 # The engine's voice. Digests, reflections and answers are written in the first person as this persona; research
 # notes stay neutral. Rename it, or remove the name to write without a persona.
