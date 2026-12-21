@@ -3045,8 +3045,8 @@ class Engine:
             runlog.save(self.c.root, run["at"], getattr(self, "tee", None))
 
 
-TRIAGE_BENCH = ["nvidia/nemotron-3.5-bolt-e4b", "nvidia/nemotron-3.5-lightning-30b-a3b", "minimaxai/minimax-m3.1-flash",
-                "z-ai/glm-5.3-flash", "google/gemma-3-12b-it", "thinkingmachines/inkling-2-small"]
+TRIAGE_BENCH = ["nvidia/nemotron-3-nano-omni-30b-a3b-reasoning", "poolside/laguna-xs-2.1", "thinkingmachines/inkling-2-mini",
+                "qwen/qwen4-35b-a3b", "nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia/nemotron-3.5-bolt-e4b"]
 
 
 def _ranks(v):
@@ -3074,7 +3074,7 @@ def bench_triage(cfg, nim, data, n=36):
     print(f"gathered {len(cands)} candidates", flush=True)
     thr = float(cfg["budget"].get("triage_threshold", 6))
     avail = set(getattr(nim, "available", []))
-    ref_model = next((m for m in ("nvidia/nemotron-3-ultra-550b-a55b", nim.models["understand"]) if m in avail or not avail), nim.models["understand"])
+    ref_model = nim.models["understand"]  # the strongest model that answers: the reading model (config/seeds.yaml order)
 
     def scores(model):
         nim.models["triage"] = model
