@@ -121,20 +121,22 @@ class World:
         studied) or "d" (where its authors worked), what is there, its link on the World page, how it was located].
         The last is "place" (found on Wikipedia), "approximate" (the reading model's estimate, inside the country it
         named), "country" (only the country is known), "inst" (the institution's own coordinates, from OpenAlex) or
-        "authors" (only the authors' country is known); None when nothing is known."""
+        "authors" (only the authors' country is known); then the institution's city as OpenAlex gives it ("" for the
+        others) and the country's name ("" when unknown), which the globe names its busiest places by; None when
+        nothing is known."""
         for k in self.item_places.get(iid) or []:
             p = self.places[k]
-            return [*p["ll"], "a", self.pname(p), f"/world/?place={k}", p["prec"]]
+            return [*p["ll"], "a", self.pname(p), f"/world/?place={k}", p["prec"], "", self.cname(p["a2"]) if p["a2"] else ""]
         a = (self.S.items[iid].get("authority") or {})
         for au in a.get("authors") or []:
             for i in au.get("institutions") or []:
                 r = self.inst.get(str(i.get("openalex") or "").rsplit("/", 1)[-1])
                 if r:
                     return [*r["ll"], "d", r["name"] + (f", {r['city']}" if r.get("city") and r["city"] not in r["name"] else ""),
-                            f"/world/?inst={r['id']}", "inst"]
+                            f"/world/?inst={r['id']}", "inst", r.get("city") or "", self.cname(r["a2"]) if r.get("a2") else ""]
         for a2 in self.item_done.get(iid) or []:   # institutions not located yet: the authors' first country
             c = self.by[a2]
-            return [*geo.unproject(c["x"], c["y"]), "d", c["name"], f"/world/?c={a2}", "authors"]
+            return [*geo.unproject(c["x"], c["y"]), "d", c["name"], f"/world/?c={a2}", "authors", "", c["name"]]
         return None
 
     COLS = ["id", "title", "role", "place", "named_as", "country", "lat", "lon", "basis", "source"]

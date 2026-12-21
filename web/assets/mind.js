@@ -108,7 +108,10 @@
       flow: saved.flow ?? true, surf: saved.surf ?? true, panels: PANELS };
     const urlForm = new URLSearchParams(location.search).get("form");
     if (["constellation", "torus", "sphere", "spiral", "field", "argument", "earth"].includes(urlForm)) state.form = urlForm;
-    const saveLens = () => { try { localStorage.setItem("ce:mapLens", JSON.stringify({ color: state.color, arrange: state.arrange, t: state.layers.t, k: state.layers.k, h: state.layers.h,
+    // On Earth, questions, bridge concepts and kinship threads start hidden (see setForm); what is kept is the choice
+    // made outside it, so a visit to the globe changes nothing elsewhere.
+    let earthLayers = null;
+    const saveLens = () => { try { localStorage.setItem("ce:mapLens", JSON.stringify({ color: state.color, arrange: state.arrange, t: state.layers.t, k: earthLayers ? earthLayers.k : state.layers.k, h: state.layers.h,
       fv: 2, form: state.form, size: state.size, edges: state.edges, ecol: state.ecol, flow: state.flow, surf: state.surf, fade: state.fade, panels: state.panels })); } catch {} };
 
     // ── slicers: which discoveries the map shows, by where they came from, what they are and how they stand ──────
@@ -602,7 +605,7 @@
       spiral: "Time rises from the first discovery at the bottom to the latest at the top; each domain winds up its own strand, and each ring is a day, labelled with how many arrived. The bright disc is the moment you are looking at: drag the timeline or press Replay to watch the map grow. Long links reach back in time; questions ride the axis at the moment they were asked. Outside the strands, emerging hubs rise: ideas, circles and people that keep gathering discoveries, thickening as each one joins.",
       argument: "The working thesis at the top, the pillars it rests on around it, and the discoveries that bear on each pillar: support fans out beyond it (blue), qualifications hang below (grey), challenges press inward (orange). Pulses run from the evidence into the claim. Discoveries not yet tied to the thesis wait, dimmed, on the disc below.",
       field: "Placed by meaning alone: discoveries that read alike sit together, whatever their domain (a 2D map of the text embeddings). Height is when each arrived. Concepts and questions float above what they connect. Near means alike; long distances and directions across the map carry little meaning.",
-      earth: "On the globe: each discovery stands on a pin over the place it studied (a lake, a desert, a sea, a dig) or, if it names none, where its authors worked. A solid pin is located (on Wikipedia, or at the institution's coordinates from OpenAlex); a dashed pin is only approximate or country-level. Pin height is when it arrived (the dates are on the upright at the North Pole), so work on one place stacks up. Links follow great circles, arching higher the farther apart. Drag to turn the globe; choosing a discovery turns it into view. Discoveries with no place yet hang in the ring below the South Pole. Questions and bridge concepts are hidden here (their lines reach everywhere); the key brings them back. Counts by country and region are on the World page.",
+      earth: "On the globe: each discovery stands on a pin over the place it studied (a lake, a desert, a sea, a dig) or, if it names none, where its authors worked. A solid pin is located (on Wikipedia, or at the institution's coordinates from OpenAlex); a dashed pin is only approximate or country-level. A dotted ring on the ground round an approximate pin shows roughly how far off it may be (wider when only the country is known). Pin height is when it arrived: read it off the dated rings round the globe's edge, where pins stand side-on against them; the accent ring is the moment the timeline points to, and moves with it. Written connections follow great circles, arching higher the farther apart, and fade as they pass round the far side. The busiest places are named on the ground, more of them as you zoom in; choosing one shows what was found there. Drag to turn the globe; choosing a discovery turns it into view. Discoveries with no place yet hang in the ring below the South Pole. Questions, bridge concepts and kinship threads are hidden here (their lines reach everywhere, wherever the work was done); the key brings them back. Counts by country and region are on the World page.",
     };
     // One line to say what a form shows; the full reading is under "How to read it".
     const FORM_SHORT = {
@@ -769,7 +772,7 @@
           P.set(n.id, onGlobe(n.geo[0] + j * Math.cos(a) / Math.max(0.2, Math.cos(n.geo[1] * deg)), n.geo[1] + j * Math.sin(a), R * (1 + A0 + A1 * tf)));
         } else {       // no place known yet: a ring hanging below the South Pole, in domain order
           const a = TAU * (off.length > 1 ? offAt.get(n.id) / off.length : 0) - Math.PI / 2;
-          P.set(n.id, { x: R * 0.62 * Math.cos(a), y: -R * (1.28 - 0.08 * tf), z: R * 0.62 * Math.sin(a) });
+          P.set(n.id, { x: R * 0.56 * Math.cos(a), y: -R * (1.21 - 0.07 * tf), z: R * 0.56 * Math.sin(a) });
           LP.off.add(n.id);
         }
       }
@@ -793,6 +796,53 @@
       const t0 = tca - Math.sqrt(R * R - d2);
       return t0 > 0 && t0 < L - 0.5;
     }
+    // Places where work gathers: everything placed within about 1.2 degrees (some 130 km: a city and its neighbours) of a
+    // spot counts as one place, seeded at the busiest exact spots first. Each discovery there names a spot: an institution
+    // by its city as OpenAlex records it, a site studied by its own name, and one placed only by country by that country,
+    // at half weight. A place is called by the name most of its discoveries give; where none has most, by the only country
+    // they are all in if no other place is in it, or else as "that city's area". A name two places share gets its country.
+    // Only places with two or more discoveries are named; one alone has its own label.
+    const gcDeg = (lo1, la1, lo2, la2) => { const f1 = la1 * deg, f2 = la2 * deg; return Math.acos(Math.max(-1, Math.min(1, Math.sin(f1) * Math.sin(f2) + Math.cos(f1) * Math.cos(f2) * Math.cos((lo2 - lo1) * deg)))) / deg; };
+    const PLACES = (() => {
+      const ORG = /universit|institut|college|academy|cent(er|re)|laborator|school|hospital|museum|council|agency|foundation|research|survey|society|observatory|polytechn|ministry|national|corporation|sezione|section|division|department|campus|\binc\b|\bltd\b|\(/i;
+      const parts = g => String(g[3] || "").split(",").map(x => x.trim()).filter(Boolean);
+      const nameOf = g => {
+        if (g[5] === "country" || g[5] === "authors") return [g[7] || parts(g).pop() || "", 0.5];
+        if (g[5] !== "inst") return [parts(g)[0] || "", 1];
+        if (g[6]) return [g[6], 1];
+        const p = parts(g); return p.length > 1 && !ORG.test(p[p.length - 1]) ? [p[p.length - 1], 1] : ["", 0];
+      };
+      const at = new Map();
+      for (const n of items) if (n.geo) { const k = n.geo[0].toFixed(2) + "," + n.geo[1].toFixed(2); if (!at.has(k)) at.set(k, []); at.get(k).push(n); }
+      const out = [];
+      for (const ns of [...at.values()].sort((a, b) => geoExact(b[0]) - geoExact(a[0]) || b.length - a.length || a[0].rank - b[0].rank)) {
+        const [lo, la] = ns[0].geo, c = out.find(c => gcDeg(c.lo, c.la, lo, la) < 1.2);
+        if (c) c.its.push(...ns); else out.push({ lo, la, its: ns.slice(), seed: nameOf(ns[0].geo)[0] });
+      }
+      const kept = out.filter(c => c.its.length >= 2), inCountry = {};
+      for (const c of kept) { c.lands = [...new Set(c.its.map(n => n.geo[7]).filter(Boolean))]; for (const l of c.lands) inCountry[l] = (inCountry[l] || 0) + 1; }
+      const named = kept.map(c => {
+        const by = {}, city = new Set();
+        for (const n of c.its) { const [nm, w] = nameOf(n.geo); if (nm) { by[nm] = (by[nm] || 0) + w; if (n.geo[5] === "inst") city.add(nm); } }
+        const rank = Object.entries(by).sort((a, b) => b[1] - a[1] || (b[0] === c.seed) - (a[0] === c.seed) || a[0].length - b[0].length || a[0].localeCompare(b[0])), top = rank[0];
+        if (!top) return null;
+        const land = c.lands.length === 1 && inCountry[c.lands[0]] === 1 && c.its.every(n => n.geo[7]) ? c.lands[0] : "";
+        // an area takes a city's name where there is one: a site's name ("Hadrian's Villa") would not stand for the rest
+        c.name = top[1] * 2 > c.its.length ? top[0] : land || `${(rank.find(([nm]) => city.has(nm)) || top)[0]} area`;
+        c.how = top[1] * 2 > c.its.length ? "most" : land ? "country" : "area";
+        return c;
+      }).filter(Boolean);
+      const count = {}; for (const c of named) count[c.name] = (count[c.name] || 0) + 1;
+      const ids = new Set();
+      return named.map(c => {
+        let name = c.name;
+        if (count[name] > 1 && c.lands.length === 1 && !name.includes(c.lands[0])) name = c.how === "area" ? `${name.replace(/ area$/, "")}, ${c.lands[0]} area` : `${name}, ${c.lands[0]}`;
+        let id = name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "place";
+        for (let j = 2; ids.has(id); j++) id = id.replace(/-\d+$/, "") + "-" + j;
+        ids.add(id);
+        return { lo: c.lo, la: c.la, its: c.its, name, how: c.how, lands: c.lands, id, lab: null };
+      });
+    })();
     // A link on the globe follows the great circle between its ends, lifted like a flight path: higher the farther apart.
     function globeArc(a, b, lift, P3) {
       const ra = Math.hypot(a.x, a.y, a.z) || 1, rb = Math.hypot(b.x, b.y, b.z) || 1;
@@ -877,8 +927,9 @@
     function frameView(ms) {
       if (!frameTo) return;
       if (state.form === "earth" && LP.R) {   // the whole globe, seen from a little above the latitude most of the work is at
-        const asp = G.camera().aspect || 1.6, el = Math.max(12, Math.min(38, LP.lat0 * 0.8)) * deg, d = LP.R * 4.7 * Math.max(1, 0.9 / asp);
-        G.cameraPosition({ x: 0, y: Math.sin(el) * d, z: Math.cos(el) * d }, { x: 0, y: 0, z: 0 }, ms);
+        aimView(); stepView(!ms);
+        const elv = Math.max(12, Math.min(38, LP.lat0 * 0.8)) * deg, d = VO.fit = earthFit(VO.fr);
+        G.cameraPosition({ x: 0, y: Math.sin(elv) * d, z: Math.cos(elv) * d }, { x: 0, y: 0, z: 0 }, ms);
         return;
       }
       let rb = 1; for (const p of frameTo.values()) rb = Math.max(rb, Math.hypot(p.x, p.y, p.z));
@@ -887,22 +938,100 @@
       G.cameraPosition({ x: 0, y: e * k, z: k }, { x: 0, y: 0, z: 0 }, ms);
     }
     function settled() { placeTerritories(); layoutLinks(); }
+
+    // ── framing on Earth: the globe in the open space between the panels ──
+    // The projection's centre moves to the middle of the space the panels leave (the camera still turns about the globe's
+    // centre, so dragging spins the Earth), and the camera stands as far off as the globe, its tallest pins and the ring of
+    // unplaced discoveries need to fit there. When a panel folds, the card opens or the window changes, the globe glides
+    // to the new space, at the same zoom. Other forms keep the plain centred view.
+    const VO = { x: 0, y: 0, tx: 0, ty: 0, set: false, fr: null, fit: 0 };
+    function freeRect() {
+      const W = el.clientWidth, H = el.clientHeight, er = el.getBoundingClientRect();
+      const box = q => {
+        const p = document.querySelector(q); if (!p || p.hidden) return null;
+        const r = p.getBoundingClientRect();
+        return r.width > 4 && r.height > 4 ? { l: r.left - er.left, t: r.top - er.top, r: r.right - er.left, b: r.bottom - er.top, w: r.width, h: r.height } : null;
+      };
+      let l = 0, t = 0, r = W, b = H;
+      for (const q of ["header.top", "#ticker"]) { const x = box(q); if (x && x.t < H * 0.3) t = Math.max(t, x.b); }
+      const dock = box(".dock"); if (dock && dock.t > H * 0.5) b = Math.min(b, dock.t);
+      // A side panel narrows the space where it stands tall beside the globe (folded to a tab, it does not); a card as
+      // wide as the screen, as on a phone, sits under it instead. A card that covers most of a phone leaves a strip above
+      // it: the globe keeps its size and centres there, so the discovery turned to face the viewer stays in sight.
+      let peek = 0;
+      for (const q of ["#today", "#inspector", "#mapLegend"]) {
+        const x = box(q); if (!x || x.h < (b - t) * 0.25) continue;
+        if (x.w > W * 0.6) { if (x.t > (t + b) / 2) b = Math.min(b, x.t); else if (x.t - t >= 64) peek = peek ? Math.min(peek, x.t) : x.t; continue; }
+        if (x.l + x.w / 2 < W / 2) l = Math.max(l, x.r); else r = Math.min(r, x.l);
+      }
+      const f = r - l < 160 || b - t < 160 ? { l: 0, t: 0, r: W, b: H } : { l, t, r, b };
+      return peek && r - l >= 160 ? { l, t, r, b: peek, fit: f } : f;
+    }
+    // How far off the camera stands for the globe to fill the space f: the silhouette of a sphere of radius E seen from d
+    // spans asin(E / d) either side of its centre.
+    function earthFit(f = freeRect()) {
+      f = f.fit || f;
+      const H = el.clientHeight || 1, tf = Math.tan(G.camera().fov * Math.PI / 360);
+      const top = LP.R * (1 + LP.A0 + LP.A1) * 1.04, low = LP.off && LP.off.size ? LP.R * 1.38 : top;
+      const m = Math.max(10, 0.03 * Math.min(f.r - f.l, f.b - f.t));
+      const need = (E, px) => { const T = Math.max(0.02, px * tf / (H / 2)); return E * Math.sqrt(1 + T * T) / T; };
+      return Math.max(need(top, (f.r - f.l) / 2 - m), need(Math.max(top, low), (f.b - f.t) / 2 - m));
+    }
+    // On a middling screen Wren's panel and the key would leave the globe a narrow strip, so on Earth the panel starts
+    // folded (its tab stays), unless the visitor has opened or folded it themselves; it opens again on leaving Earth.
+    let autoFolded = false;
+    function foldForEarth(on) {
+      const p = $("#today"), tg = $("#todayToggle");
+      if (!p || !tg || PANELS.today || matchMedia("(max-width: 760px)").matches) return;
+      if (on && !p.classList.contains("closed")) {
+        const L = $("#mapLegend")?.getBoundingClientRect(), Tp = p.getBoundingClientRect();
+        if (L && L.width && L.left - Tp.right < 520) { p.classList.add("closed"); tg.setAttribute("aria-expanded", "false"); autoFolded = true; }
+      } else if (!on && autoFolded) { autoFolded = false; if (p.classList.contains("closed")) { p.classList.remove("closed"); tg.setAttribute("aria-expanded", "true"); } }
+    }
+    function aimView() {
+      if (state.form !== "earth") { VO.tx = VO.ty = 0; VO.fr = null; return; }
+      const f = VO.fr = freeRect();
+      VO.tx = el.clientWidth / 2 - (f.l + f.r) / 2; VO.ty = el.clientHeight / 2 - (f.t + f.b) / 2;
+      // The space grew or shrank (a panel folded, the window changed): keep the zoom the visitor chose, relative to the fit.
+      if (VO.fit && LP.R && LP.A1 && !anim && !state.sel) {
+        const d1 = earthFit(f), k = d1 / VO.fit;
+        if (Math.abs(k - 1) > 0.05) { const c = G.camera().position; VO.fit = d1; G.cameraPosition({ x: c.x * k, y: c.y * k, z: c.z * k }, { x: 0, y: 0, z: 0 }, reduce ? 0 : 700); }
+      }
+    }
+    function stepView(snap) {
+      if (!VO.set && !VO.tx && !VO.ty && !VO.x && !VO.y) return;
+      const k = snap || reduce ? 1 : 0.14;
+      VO.x += (VO.tx - VO.x) * k; VO.y += (VO.ty - VO.y) * k;
+      if (Math.abs(VO.tx - VO.x) < 0.3) VO.x = VO.tx;
+      if (Math.abs(VO.ty - VO.y) < 0.3) VO.y = VO.ty;
+      const cam = G.camera(), W = el.clientWidth, H = el.clientHeight, v = cam.view;
+      if (VO.x || VO.y) {
+        if (!VO.set || !v || v.offsetX !== VO.x || v.offsetY !== VO.y || v.fullWidth !== W || v.fullHeight !== H) cam.setViewOffset(W, H, VO.x, VO.y, W, H);
+        VO.set = true;
+      } else if (VO.set) { cam.clearViewOffset(); VO.set = false; }
+    }
     // A read-only view for the automated page tests: where each form puts things, and the timeline's ranks.
     window.CEmap = { form: () => state.form, setForm: f => setForm(f), items: () => items.map(n => ({ id: n.id, rank: n.rank, x: n.x, y: n.y, z: n.z })),
                      targets: f => { const keep = LP, P = LAYOUT[f](); LP = keep; return items.map(n => P.get(n.id)); },
                      labels: () => { declutterLabels(); return { ...LABSTAT, keys: [...ROT.on.keys()] }; },
                      rotate: () => { ROT.force = true; stillUntil = 0; declutterLabels(); return [...ROT.on.keys()]; },
-                     dots: () => D.nodes.filter(m => m.x !== undefined && nodeVisible(m) && !behindGlobe(m)).map(m => [m.id, screenOf(m)]).filter(d => d[1]) };
+                     dots: () => D.nodes.filter(m => m.x !== undefined && nodeVisible(m) && !behindGlobe(m)).map(m => [m.id, screenOf(m)]).filter(d => d[1]),
+                     // On Earth: the open space the globe is framed in, where its centre and edge fall, and the places named
+                     globe: () => { if (state.form !== "earth" || !LP.R) return null; const cam = G.camera(), c = screenOf({ x: 0, y: 0, z: 0 }), rt = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0).multiplyScalar(LP.R), e = screenOf(rt);
+                       return { free: VO.fr, off: [VO.x, VO.y], c, r: c && e ? Math.hypot(e[0] - c[0], e[1] - c[1]) : 0, kin: state.layers.k }; },
+                     places: () => PLACES.map(c => ({ id: c.id, name: c.name, n: c.its.length, text: c.lab ? c.lab.text : "", at: c.lab && c.lab.visible && c.lab.material.opacity > 0.3 && c.lab.scale.x > 0.01 ? screenOf(c.lab.position) : null })) };
 
     // On Earth, questions and bridge concepts start hidden: each has lines to discoveries all over the globe, which bury
-    // the geography. They come back on leaving, and the key turns them on meanwhile.
-    let earthLayers = null;
-    const setLayer = (k, on) => { state.layers[k] = on; syncPop(); };
+    // the geography. So do kinship threads, which join discoveries that read alike wherever they were done: on a map
+    // they are a web of great circles that says nothing about place. They come back on leaving, and the key turns them
+    // on meanwhile.
+    const setLayer = (k, on) => { state.layers[k] = on; syncPop(); if (k === "k") { const c = $("#kinOn"); if (c) c.checked = on; } };
     function setForm(f, first = false) {
       const was = state.form;
       state.form = f; saveLens();
-      if (f === "earth" && (first || was !== "earth")) { earthLayers = { c: state.layers.c, q: state.layers.q }; setLayer("c", false); setLayer("q", false); if (!first) refresh(); }
-      else if (f !== "earth" && earthLayers) { setLayer("c", earthLayers.c); setLayer("q", earthLayers.q); earthLayers = null; refresh(); }
+      if (f === "earth" && (first || was !== "earth")) { earthLayers = { c: state.layers.c, q: state.layers.q, k: state.layers.k }; setLayer("c", false); setLayer("q", false); setLayer("k", false); if (!first) refresh(); }
+      else if (f !== "earth" && earthLayers) { setLayer("c", earthLayers.c); setLayer("q", earthLayers.q); setLayer("k", earthLayers.k); earthLayers = null; refresh(); }
+      farSide.value = f === "earth" ? 1 : 0; foldForEarth(f === "earth"); aimView();
       controls.autoRotate = orbitOn() && !state.sel;
       if (!first) clearFocus();
       G.enableNodeDrag(f === "constellation");
@@ -928,6 +1057,17 @@
     const pGeo = new THREE.BufferGeometry();
     const pMat = new THREE.PointsMaterial({ map: glowTex, size: 7, vertexColors: true, transparent: true, depthWrite: false, sizeAttenuation: true, blending: dark() ? THREE.AdditiveBlending : THREE.NormalBlending });
     const pPts = new THREE.Points(pGeo, pMat); pPts.frustumCulled = false; G.scene().add(pPts);
+    // On Earth a link, or a pulse on it, fades as it passes round to the far side of the globe, so the hemisphere in view
+    // reads first and the far side's arcs do not tangle with it over the edge. Elsewhere farSide is 0 and nothing changes.
+    const farSide = { value: 0 };
+    for (const m of [eMat, pMat]) m.onBeforeCompile = sh => {
+      sh.uniforms.uFar = farSide;
+      sh.vertexShader = "uniform float uFar;\n" + sh.vertexShader.replace("#include <color_vertex>", `#include <color_vertex>
+        #ifdef USE_COLOR_ALPHA
+        { vec3 wp = (modelMatrix * vec4(position, 1.0)).xyz; float f = dot(normalize(wp), normalize(cameraPosition - wp));
+          vColor.a *= mix(1.0, 0.12 + 0.88 * smoothstep(-0.32, 0.12, f), uFar); }
+        #endif`);
+    };
     let E = [], pulses = [];
     const ends = l => [byId.get(nid(l.source)), byId.get(nid(l.target))];
     const crossing = l => {
@@ -1065,7 +1205,7 @@
     const faint = () => new THREE.MeshBasicMaterial({ color: T.ink3, wireframe: true, transparent: true, opacity: dark() ? 0.035 : 0.05, depthWrite: false });
     function showGuides() {
       for (const o of guides.children.slice()) { guides.remove(o); o.traverse(x => { x.geometry?.dispose(); x.material?.map?.dispose?.(); x.material?.uniforms?.map?.value?.dispose?.(); x.material?.dispose?.(); }); }
-      stems = null;
+      stems = feet = halos = SHELLS = null; for (const c of PLACES) c.lab = null;
       if (state.form === "constellation" || (!state.surf && state.form !== "earth")) return;   // the globe is content, not a guide
       const live = i => byTopic[i].length > 0;
       if (state.form === "torus") {
@@ -1101,29 +1241,54 @@
       }
     }
     // ── the globe ──────────────────────────────────────────────
-    // Land and sea are painted once into a texture (longitude across, latitude down), the sphere shades darker toward its
-    // edge so it reads as round, and borders and the graticule are drawn as lines just above it, sharp at any zoom.
-    let stems = null;
-    const GLOBE = () => dark() ? { sea: "#0d1524", land: "#243149", rim: "#3d6bb3", rimA: 0.7, line: 0.32, grat: 0.07 }
-                               : { sea: "#eef3f8", land: "#c4cdda", rim: "#93a4bb", rimA: 0.5, line: 0.42, grat: 0.12 };
+    // Land and sea are painted once into a texture (longitude across, latitude down), the sea a shade deeper along every
+    // coast, as on a printed atlas. The sphere is lit softly from the upper left and shades toward its edge so it reads as
+    // round, inside a thin band of air; borders and the graticule are drawn as lines just above it, sharp at any zoom.
+    let stems = null, feet = null, halos = null, SHELLS = null;
+    const GLOBE = () => dark()
+      ? { sea: "#0b1424", land: "#223049", halo: "#15243c", rim: "#4a76bd", rimA: 0.5, lit: [0.74, 0.4], line: 0.3, grat: 0.06, air: "#4f82d6", airA: 0.4 }
+      : { sea: "#d3dfeb", land: "#f8f6f1", halo: "#bccde0", rim: "#8aa0bb", rimA: 0.36, lit: [0.88, 0.16], line: 0.38, grat: 0.1, air: "#9ab6d6", airA: 0.36 };
+    const MONO = "ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, monospace";
+    let dotTex = null;
+    const dotMap = () => {
+      if (dotTex) return dotTex;
+      const c = document.createElement("canvas"); c.width = c.height = 32; const g = c.getContext("2d");
+      g.fillStyle = "#fff"; g.beginPath(); g.arc(16, 16, 13, 0, TAU); g.fill();
+      return (dotTex = new THREE.CanvasTexture(c));
+    };
     function drawGlobe() {
       const R = LP.R, C = GLOBE(), W = 2048, H = 1024, cv = document.createElement("canvas"), g2 = cv.getContext("2d");
       cv.width = W; cv.height = H;
-      g2.fillStyle = C.sea; g2.fillRect(0, 0, W, H); g2.fillStyle = C.land;
-      for (const L of EARTH.lines) {
-        g2.beginPath();
-        for (let i = 0; i + 1 < L.length; i += 2) g2[i ? "lineTo" : "moveTo"]((L[i] + 180) / 360 * W, (90 - L[i + 1]) / 180 * H);
-        g2.closePath(); g2.fill();
-      }
+      const land = () => {
+        for (const L of EARTH.lines) {
+          g2.beginPath();
+          for (let i = 0; i + 1 < L.length; i += 2) g2[i ? "lineTo" : "moveTo"]((L[i] + 180) / 360 * W, (90 - L[i + 1]) / 180 * H);
+          g2.closePath(); g2.fill();
+        }
+      };
+      g2.fillStyle = C.sea; g2.fillRect(0, 0, W, H);
+      // the coastal shade: the land drawn once casting a soft shadow on the sea, then again over it, so none lies on land
+      g2.fillStyle = C.land; g2.shadowColor = C.halo; g2.shadowBlur = 14; land();
+      g2.shadowColor = "rgba(0,0,0,0)"; g2.shadowBlur = 0; land();
       // colours are managed like the rest of the scene (decoded from sRGB, encoded for wherever it is drawn: the screen,
       // or the glow pass in dark mode), so the globe matches the page in both themes
       const tex = new THREE.CanvasTexture(cv); tex.anisotropy = 4; tex.colorSpace = THREE.SRGBColorSpace;
+      const VS = "varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main() { vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }";
       const sphere = new THREE.Mesh(new THREE.SphereGeometry(R, 96, 64), new THREE.ShaderMaterial({
-        uniforms: { map: { value: tex }, rim: { value: new THREE.Color(C.rim) }, rimA: { value: C.rimA } },
-        vertexShader: "varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main() { vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }",
-        fragmentShader: "uniform sampler2D map; uniform vec3 rim; uniform float rimA; varying vec2 vUv; varying vec3 vN; varying vec3 vV;\nvoid main() { vec3 c = texture2D(map, vUv).rgb; float f = pow(1.0 - max(dot(normalize(vN), normalize(vV)), 0.0), 2.2); gl_FragColor = vec4(mix(c, rim, f * rimA), 1.0);\n#include <colorspace_fragment>\n}",
+        uniforms: { map: { value: tex }, rim: { value: new THREE.Color(C.rim) }, rimA: { value: C.rimA }, lit: { value: new THREE.Vector2(C.lit[0], C.lit[1]) } },
+        vertexShader: VS,
+        // a soft key light from the upper left of the view, then the edge shading
+        fragmentShader: "uniform sampler2D map; uniform vec3 rim; uniform float rimA; uniform vec2 lit; varying vec2 vUv; varying vec3 vN; varying vec3 vV;\nvoid main() { vec3 n = normalize(vN); vec3 c = texture2D(map, vUv).rgb * min(1.0, lit.x + lit.y * max(dot(n, normalize(vec3(-0.45, 0.55, 0.7))), 0.0)); float f = pow(1.0 - max(dot(n, normalize(vV)), 0.0), 2.2); gl_FragColor = vec4(mix(c, rim, f * rimA), 1.0);\n#include <colorspace_fragment>\n}",
       }));
       sphere.rotation.y = -(LP.lon0 + 90) * deg; sphere.renderOrder = -1; guides.add(sphere);
+      // the air: the inside of a slightly larger sphere, brightest just off the globe's edge and gone by its own
+      const air = new THREE.Mesh(new THREE.SphereGeometry(R * 1.05, 72, 48), new THREE.ShaderMaterial({
+        uniforms: { c: { value: new THREE.Color(C.air) }, a: { value: C.airA } }, side: THREE.BackSide, transparent: true, depthWrite: false,
+        blending: dark() ? THREE.AdditiveBlending : THREE.NormalBlending,
+        vertexShader: VS,
+        fragmentShader: "uniform vec3 c; uniform float a; varying vec2 vUv; varying vec3 vN; varying vec3 vV;\nvoid main() { float k = smoothstep(0.0, 0.3, -dot(normalize(vN), normalize(vV))); gl_FragColor = vec4(c, a * k * k);\n#include <colorspace_fragment>\n}",
+      }));
+      air.renderOrder = -1; guides.add(air);
       // borders, with long straight runs bent to follow the surface; the cuts along the date line and the pole are not borders
       const seg = [], lift = R * 1.002, push = (lo, la) => { const p = onGlobe(lo, la, lift); seg.push(p.x, p.y, p.z); };
       for (const L of EARTH.lines) for (let i = 0; i + 3 < L.length; i += 2) {
@@ -1151,29 +1316,133 @@
                        : new THREE.LineBasicMaterial({ color: T.ink3, transparent: true, opacity: dark() ? 0.4 : 0.5, depthWrite: false });
         const o = new THREE.LineSegments(sg, m); o.frustumCulled = false; guides.add(o); return o;
       };
-      stems = [pin(false), pin(true)]; layoutStems();
+      stems = [pin(false), pin(true)];
+      // Where a located pin meets the ground, a small dot. An approximate or country-level one gets instead a dotted ring
+      // round the place it was put, as wide as the guess may be off (wider for a country), so an estimate never reads as
+      // a fix. Both fade with their discovery (the timeline, the filters, a selection elsewhere).
+      const fg = new THREE.BufferGeometry(), fc = new Float32Array(items.length * 4), ink = new THREE.Color(T.ink2);
+      for (let i = 0; i < items.length; i++) fc.set([ink.r, ink.g, ink.b, 0], i * 4);
+      fg.setAttribute("position", new THREE.BufferAttribute(new Float32Array(items.length * 3), 3)); fg.setAttribute("color", new THREE.BufferAttribute(fc, 4));
+      feet = new THREE.Points(fg, new THREE.PointsMaterial({ size: 3.4, sizeAttenuation: false, map: dotMap(), vertexColors: true, transparent: true, opacity: dark() ? 0.8 : 0.75, depthWrite: false }));
+      feet.frustumCulled = false; guides.add(feet);
+      const aprx = items.filter(n => n.geo && !geoExact(n));
+      if (aprx.length) {
+        const SEG = 18, hp = new Float32Array(aprx.length * SEG * 6), hc = new Float32Array(aprx.length * SEG * 8), c3 = new THREE.Color(T.ink3);
+        aprx.forEach((n, i) => {
+          const rho = (n.geo[5] === "approximate" ? 2.2 : 4.4) * deg, la = n.geo[1] * deg, lo = n.geo[0];
+          const at = j => {   // the point at bearing j/SEG of a full turn, rho away on the sphere
+            const b = j / SEG * TAU, f = Math.asin(Math.sin(la) * Math.cos(rho) + Math.cos(la) * Math.sin(rho) * Math.cos(b));
+            const l = lo + Math.atan2(Math.sin(b) * Math.sin(rho) * Math.cos(la), Math.cos(rho) - Math.sin(la) * Math.sin(f)) / deg;
+            return onGlobe(l, f / deg, R * 1.003);
+          };
+          for (let j = 0; j < SEG; j++) {   // every other half-step drawn: a dotted ring
+            const p = at(j), q = at(j + 0.5), o = (i * SEG + j) * 6;
+            hp.set([p.x, p.y, p.z, q.x, q.y, q.z], o);
+            for (let h = 0; h < 2; h++) hc.set([c3.r, c3.g, c3.b, 0], (i * SEG + j) * 8 + h * 4);
+          }
+        });
+        const hg = new THREE.BufferGeometry(); hg.setAttribute("position", new THREE.BufferAttribute(hp, 3)); hg.setAttribute("color", new THREE.BufferAttribute(hc, 4));
+        const o = new THREE.LineSegments(hg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }));
+        o.frustumCulled = false; guides.add(o);
+        halos = { o, its: aprx, seg: SEG, a: new Float32Array(aprx.length).fill(-1) };
+      }
+      layoutStems();
       // the ring of discoveries with no place yet, and how many wait there
       const nOff = items.filter(n => !n.geo).length;
       if (nOff) {
-        const ring = []; for (let q = 0; q <= 96; q++) { const a = q / 96 * TAU; ring.push(new THREE.Vector3(R * 0.62 * Math.cos(a), -R * 1.24, R * 0.62 * Math.sin(a))); }
+        const ring = []; for (let q = 0; q <= 96; q++) { const a = q / 96 * TAU; ring.push(new THREE.Vector3(R * 0.56 * Math.cos(a), -R * 1.175, R * 0.56 * Math.sin(a))); }
         guides.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(ring), new THREE.LineBasicMaterial({ color: T.ink3, transparent: true, opacity: 0.35, depthWrite: false })));
-        const s = new SpriteText(`${nOff} not yet placed`, 7, T.ink3); s.material.depthWrite = false; s.position.set(0, -R * 1.24 - 16, R * 0.62 + 6); guides.add(s);
+        const s = new SpriteText(`${nOff} not yet placed`, 6, T.ink3); s.material.depthWrite = false; s.position.set(0, -R * 1.175 - 12, R * 0.56 + 4); guides.add(s);
       }
-      // the time axis: height above the ground is when a discovery arrived, read off this upright at the North Pole
-      timeTicks(R * LP.A1, 0, { x: 0, z: 0, y: R * (1 + LP.A0 + LP.A1 / 2) }, 2.6);
+      // the busiest places, named on the ground just south of where their pins stand (see placePlaces)
+      PLACES.forEach((c, i) => {
+        // a halo in the map's own colour, as an atlas does, and drawn after the pins, so a crowded city keeps its name legible
+        const s = new SpriteText("", 3, T.ink2); s.fontFace = "Inter, 'SF Pro Text', system-ui, sans-serif"; s.fontWeight = "600";
+        s.strokeWidth = 0.9; s.strokeColor = T.mapbg; s.renderOrder = 5;
+        s.material.depthWrite = false; s.material.depthTest = false; s.material.opacity = 0.92; s.visible = false;
+        const p = onGlobe(c.lo, c.la - 2.4, R * 1.004); s.position.set(p.x, p.y, p.z); s.__geo = p; c.lab = s;
+        guides.add(pickTag(s, { k: "place", i }));
+      });
+      placePlaces();
+      timeShells();
     }
     function layoutStems() {
-      const A = stems.map(o => o.geometry.getAttribute("position"));
+      const A = stems.map(o => o.geometry.getAttribute("position")), F = feet.geometry.getAttribute("position").array, FC = feet.geometry.getAttribute("color");
+      const fade = n => !state.sel || state.hl.has(n.id) ? 1 : 0.22;
       items.forEach((n, i) => {
         const o = i * 6, w = geoExact(n) ? 0 : 1;
         A[1 - w].array.fill(0, o, o + 6);
         const v = A[w].array;
-        if (!n.geo || n.x === undefined || !live(n)) { v.fill(0, o, o + 6); return; }
+        if (!n.geo || n.x === undefined || !live(n)) { v.fill(0, o, o + 6); FC.array[i * 4 + 3] = 0; return; }
         const L = Math.hypot(n.x, n.y, n.z) || 1, k = LP.R * 1.002 / L;
         v[o] = n.x * k; v[o + 1] = n.y * k; v[o + 2] = n.z * k; v[o + 3] = n.x; v[o + 4] = n.y; v[o + 5] = n.z;
+        F[i * 3] = v[o]; F[i * 3 + 1] = v[o + 1]; F[i * 3 + 2] = v[o + 2]; FC.array[i * 4 + 3] = w ? 0 : fade(n);
       });
       A.forEach(a => (a.needsUpdate = true));
+      feet.geometry.getAttribute("position").needsUpdate = FC.needsUpdate = true;
       stems[1].computeLineDistances();
+      if (halos) {
+        const C = halos.o.geometry.getAttribute("color"); let ch = false;
+        halos.its.forEach((n, i) => {
+          const a = live(n) && n.x !== undefined ? (dark() ? 0.5 : 0.6) * fade(n) : 0;
+          if (a === halos.a[i]) return;
+          halos.a[i] = a; ch = true;
+          for (let j = 0; j < halos.seg * 2; j++) C.array[(i * halos.seg * 2 + j) * 4 + 3] = a;
+        });
+        if (ch) C.needsUpdate = true;
+      }
+    }
+    // Time on the globe: a pin's height is when its discovery arrived. Faint dated rings round the globe's edge give the
+    // scale, where the pins seen side-on stand against them; the accent ring is the moment the timeline points to, and
+    // moves as it is dragged or replayed. Each ring follows the outline of the shell at its height as the camera sees it.
+    function timeShells() {
+      const circ = new Float32Array(129 * 3);
+      for (let q = 0; q <= 128; q++) { const a = q / 128 * TAU; circ[q * 3] = Math.cos(a); circ[q * 3 + 1] = Math.sin(a); }
+      const ring = (q, color, op, dash, text, pick) => {
+        const g = new THREE.Group(), geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(circ.slice(), 3));
+        const line = new THREE.Line(geo, dash ? new THREE.LineDashedMaterial({ color, transparent: true, opacity: op, dashSize: 0.016, gapSize: 0.026, depthWrite: false })
+                                              : new THREE.LineBasicMaterial({ color, transparent: true, opacity: op, depthWrite: false }));
+        if (dash) line.computeLineDistances();
+        line.frustumCulled = false;
+        const lab = new SpriteText(text, 3.3, color); lab.fontFace = MONO; lab.material.depthWrite = false; lab.material.depthTest = false; lab.material.opacity = 0.9;
+        g.add(line, pickTag(lab, pick)); guides.add(g);
+        return { g, line, lab, q };
+      };
+      const rings = [0, 0.5, 1].map(q => { const n = items[Math.round(q * nRank)]; return n && ring(q, T.ink3, dark() ? 0.34 : 0.45, true, short(n.d), { k: "day", i: DAYS.indexOf(dayOf(n.rank)) }); }).filter(Boolean);
+      const now = ring(1, T.accent, dark() ? 0.6 : 0.5, false, "", { k: "now" }); now.lab.fontWeight = "600";
+      SHELLS = { rings, now };
+      placeShells();
+    }
+    const _sv = new THREE.Vector3();
+    function placeShells() {
+      if (!SHELLS || state.form !== "earth" || !LP.R) return;
+      const cam = G.camera().position, d = cam.length() || 1, k1 = Math.max(1, Math.min(items.length, state.upto)), nn = items[k1 - 1], now = SHELLS.now;
+      now.q = tfrac(nn);
+      const txt = k1 === items.length ? `${short(nn.d)} · now` : short(nn.d);
+      if (now.lab.text !== txt) now.lab.text = txt;
+      _sv.copy(cam).divideScalar(d);
+      for (const s of [...SHELLS.rings, now]) {
+        const r = LP.R * (1 + LP.A0 + LP.A1 * s.q), k = Math.min(0.995, r / d), rs = r * Math.sqrt(1 - k * k);
+        s.g.position.copy(_sv).multiplyScalar(r * k); s.g.lookAt(cam); s.line.scale.set(rs, rs, 1);
+        // dated at the top, each just above its ring (by its drawn height: the labeller may have enlarged it to stay readable)
+        const h = (s.lab.__bh || s.lab.scale.y) * Math.max(1, s.lab.__m || 1);
+        s.lab.position.set(0, rs + h * 0.62 + 0.8, 0);
+        if (s !== now) s.g.visible = Math.abs(s.q - now.q) > 0.08;   // the moment's own ring stands for it
+      }
+    }
+    // Places named on the ground: the busiest in view, more of them the closer the camera, each with how many of its
+    // discoveries the timeline and filters leave.
+    function placePlaces() {
+      if (state.form !== "earth" || !PLACES.length || !PLACES[0].lab) return;
+      const d = G.camera().position.length() || 1, z = (VO.fit || d) / d;
+      const N = Math.round(Math.max(2, Math.min(30, (el.clientWidth < 700 ? 2.5 : 4.5) * z * z)));
+      const cnt = PLACES.map(c => c.its.filter(m => live(m)).length);
+      const top = new Set(PLACES.map((c, i) => i).filter(i => cnt[i] >= 2 && !behindGlobe(PLACES[i].lab.__geo)).sort((a, b) => cnt[b] - cnt[a] || a - b).slice(0, N));
+      PLACES.forEach((c, i) => {
+        const on = top.has(i) && (!state.sel || PLACES[i].its.some(m => state.hl.has(m.id)));
+        c.lab.visible = on;
+        const txt = `${clip(c.name, 24)} · ${cnt[i]}`; if (on && c.lab.text !== txt) c.lab.text = txt;
+      });
     }
     const yAt = r => -LP.H / 2 + Math.max(0, Math.min(1, r / nRank)) * LP.H;
     function dayRings() {
@@ -1298,6 +1567,7 @@
       hudBoxes();
       const placed = HUDBOX.slice(), tbox = [];
       const box = (s, pad) => {
+        if (s.__on && behindGlobe(s.__on)) return null;   // on Earth, nothing is named from behind the globe
         s.getWorldPosition(_w); const d = _w.distanceTo(cam.position); _w.project(cam);
         if (_w.z > 1 || _w.x < -1.2 || _w.x > 1.2 || _w.y < -1.2 || _w.y > 1.2) return null;
         const lines = (String(s.text).match(/\n/g) || []).length + 1, px = k / d;
@@ -1318,8 +1588,10 @@
       const cand = [];
       tLabels.forEach((s, i) => cand.push({ s, pr: 2000 + (byTopic[i] || []).length, key: "dom:" + i, kind: "dom" }));
       neb.forEach((b, i) => cand.push({ s: b.lab, pr: 700, key: "neb:" + i, kind: "neb" }));
-      for (const o of guides.children) if (o.isSprite && typeof o.text === "string") cand.push({ s: o, pr: 1500, kind: "guide" });
-      for (const n of D.nodes) if (n.__label) cand.push({ s: n.__label, pr: labelPrio(n), key: "n:" + n.id, kind: "node", n });
+      guides.traverse(o => { if (o.isSprite && typeof o.text === "string") { o.__on = o.__geo; cand.push({ s: o, pr: 1500, kind: "guide" }); } });
+      // On Earth a label is drawn over the globe rather than cut by it where it overhangs the edge.
+      const earth = state.form === "earth";
+      for (const n of D.nodes) if (n.__label) { n.__label.__on = n; n.__label.material.depthTest = !earth; cand.push({ s: n.__label, pr: labelPrio(n), key: "n:" + n.id, kind: "node", n }); }
       const st = { shown: 0, culled: 0, minPx: Infinity, overlaps: 0 }, kept = [];
       // Where a label fits now, if anywhere: a domain's name may step up or down to clear another.
       const fit = e => {
@@ -1600,18 +1872,8 @@
       applyHighlight();
       inspect(n);
       pauseOrbit();
-      if (fly && n.x !== undefined && state.form === "earth" && LP.R) {
-        // On the globe, turn to face what was chosen and what it connects (the far side included), keeping the globe's
-        // centre as the pivot so dragging still spins the Earth.
-        const v = { x: 0, y: 0, z: 0 }; let rad = 0;
-        for (const id of state.hl) { const m = byId.get(id); if (m?.x === undefined || LP.off.has(id)) continue; const L = Math.hypot(m.x, m.y, m.z) || 1; v.x += m.x / L; v.y += m.y / L; v.z += m.z / L; }
-        let L = Math.hypot(v.x, v.y, v.z);
-        if (L < 0.2) { v.x = n.x; v.y = n.y; v.z = n.z; L = Math.hypot(n.x, n.y, n.z) || 1; }
-        const u = { x: v.x / L, y: Math.max(-0.85, Math.min(0.85, v.y / L)), z: v.z / L }, U = Math.hypot(u.x, u.y, u.z) || 1;
-        for (const id of state.hl) { const m = byId.get(id); if (m?.x !== undefined && !LP.off.has(id)) rad = Math.max(rad, Math.acos(Math.max(-1, Math.min(1, (m.x * u.x + m.y * u.y + m.z * u.z) / U / (Math.hypot(m.x, m.y, m.z) || 1))))); }
-        const d = LP.R * (2.8 + Math.min(1.8, rad * 1.4));
-        G.cameraPosition({ x: u.x / U * d, y: u.y / U * d, z: u.z / U * d }, { x: 0, y: 0, z: 0 }, 1400);
-      } else if (fly && n.x !== undefined && state.form === "constellation") {
+      if (fly && n.x !== undefined && state.form === "earth" && LP.R) faceGlobe(state.hl, n);
+      else if (fly && n.x !== undefined && state.form === "constellation") {
         const dist = 170, r = Math.hypot(n.x, n.y, n.z) || 1, k = 1 + dist / r;
         G.cameraPosition({ x: n.x * k, y: n.y * k + 10, z: n.z * k }, { x: n.x, y: n.y, z: n.z }, 1400);
       } else if (fly && n.x !== undefined) {
@@ -1624,6 +1886,19 @@
         G.cameraPosition({ x: c.x + dx / L * d, y: c.y + dy / L * d, z: c.z + dz / L * d }, c, 1400);
       }
       setQS((n.id));
+    }
+
+    // On the globe, turn to face a choice and what it connects (the far side included), keeping the globe's centre as the
+    // pivot so dragging still spins the Earth; the closer the things chosen sit together, the nearer the camera comes.
+    function faceGlobe(ids, n, ms = 1400) {
+      const v = { x: 0, y: 0, z: 0 }; let rad = 0;
+      for (const id of ids) { const m = byId.get(id); if (m?.x === undefined || LP.off.has(id)) continue; const L = Math.hypot(m.x, m.y, m.z) || 1; v.x += m.x / L; v.y += m.y / L; v.z += m.z / L; }
+      let L = Math.hypot(v.x, v.y, v.z);
+      if (L < 0.2) { if (!n || n.x === undefined || LP.off.has(n.id)) return; v.x = n.x; v.y = n.y; v.z = n.z; L = Math.hypot(n.x, n.y, n.z) || 1; }
+      const u = { x: v.x / L, y: Math.max(-0.85, Math.min(0.85, v.y / L)), z: v.z / L }, U = Math.hypot(u.x, u.y, u.z) || 1;
+      for (const id of ids) { const m = byId.get(id); if (m?.x !== undefined && !LP.off.has(id)) rad = Math.max(rad, Math.acos(Math.max(-1, Math.min(1, (m.x * u.x + m.y * u.y + m.z * u.z) / U / (Math.hypot(m.x, m.y, m.z) || 1))))); }
+      const d = (VO.fit || LP.R * 4.7) / 4.7 * (2.8 + Math.min(1.8, rad * 1.4));
+      G.cameraPosition({ x: u.x / U * d, y: u.y / U * d, z: u.z / U * d }, { x: 0, y: 0, z: 0 }, ms);
     }
 
     function focusTheme(i, fly = true) {
@@ -1739,6 +2014,7 @@
     function frameIds(ids, ms = 1400) {
       const pts = [...ids].map(id => byId.get(id)).filter(m => m && m.x !== undefined && live(m));
       if (!pts.length) return;
+      if (state.form === "earth" && LP.R) return faceGlobe(new Set(pts.map(m => m.id)), null, ms);   // a set on the globe: turn to it
       const c = { x: 0, y: 0, z: 0 };
       for (const m of pts) { c.x += m.x / pts.length; c.y += m.y / pts.length; c.z += m.z / pts.length; }
       const ds = pts.map(m => Math.hypot(m.x - c.x, m.y - c.y, m.z - c.z)).sort((a, b) => a - b);
@@ -1787,6 +2063,15 @@
           ${mixOf(its0)}${stepBtns(its)}<div class="kicker">What arrived</div>${listOf(its, 15)}
           <p class="setacts">${i > 0 ? `<button class="btn ghost sm" data-id="day:${esc(DAYS[i - 1].d)}">‹ Day before</button>` : ""}${i < DAYS.length - 1 ? `<button class="btn ghost sm" data-id="day:${esc(DAYS[i + 1].d)}">Day after ›</button>` : ""}<button class="btn ghost sm" data-upto="${x.to + 1}" title="Move the timeline here: the map as it stood at the end of this day">Show the map as of this day</button></p>`,
         { label: nice(x.d) });
+    }
+    function focusPlace(i) {
+      const c = PLACES[i]; if (!c) return;
+      const ex = c.its.filter(geoExact).length, about = c.its.filter(m => m.geo[2] === "a").length;
+      selectSet("place:" + c.id, c.its, its => `<div class="kicker">Place on Earth</div><h2>${esc(c.name)}</h2>
+          <div class="meta mono"><span>${c.its.length} discoveries</span><span>${about} studied here</span><span>${c.its.length - about} by researchers here</span></div>
+          <p class="muted small">Everything placed within about 130 km of here${c.lands.length ? `, in ${esc(c.lands.slice(0, 4).join(", "))}${c.lands.length > 4 ? " and more" : ""}` : ""}. ${ex} located exactly${ex < c.its.length ? `; ${c.its.length - ex} only approximately or by country` : ""}. ${c.how === "most" ? "Named for what most of them name." : c.how === "country" ? "No one city has most of them; it is the only such place in its country." : "No one city has most of them; named for the one most give."}</p>
+          ${mixOf(c.its)}${stepBtns(its)}<div class="kicker">Here</div>${listOf(its, 15)}<p><a class="btn ghost sm" href="/world/">Counts by country and region →</a></p>`,
+        { label: c.name });
     }
     function focusEdge(l) {
       const s = byId.get(nid(l.source)), t = byId.get(nid(l.target)); if (!s || !t) return;
@@ -1899,7 +2184,7 @@
 
     // ── picking: everything drawn besides the nodes ─────────
     const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-    const RANK = { hub: 0, theme: 1, topic: 1, now: 2, edge: 3, day: 4, region: 6 };
+    const RANK = { hub: 0, theme: 1, topic: 1, now: 2, place: 2, edge: 3, day: 4, region: 6 };
     const shown = o => { for (let x = o; x; x = x.parent) if (x.visible === false) return false; return !(o.material && o.material.opacity < 0.05); };
     const segD = (px, py, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / L)); return Math.hypot(px - ax - t * dx, py - ay - t * dy); };
     function pickEdge(px, py, tol = 4) {
@@ -1908,7 +2193,9 @@
         if (e.a < 0.05 || (e.l.r === "kin" && !state.hlLinks.has(e.l))) continue;   // faint kinship threads only once lit
         let prev = null;
         for (let j = 0; j < K; j++) {
-          const q = screenOf({ x: e.pts[j * 3], y: e.pts[j * 3 + 1], z: e.pts[j * 3 + 2] });
+          const w = { x: e.pts[j * 3], y: e.pts[j * 3 + 1], z: e.pts[j * 3 + 2] };
+          if (behindGlobe(w)) { prev = null; continue; }   // the part of an arc the globe hides cannot be clicked
+          const q = screenOf(w);
           if (q && prev) { const d = segD(px, py, prev[0], prev[1], q[0], q[1]); if (d < bd) { bd = d; best = e; } }
           prev = q;
         }
@@ -1941,11 +2228,15 @@
       else if (p.k === "topic") focusTopic(p.g);
       else if (p.k === "theme" || p.k === "region") focusTheme(p.i);
       else if (p.k === "day") focusDay(p.i);
+      else if (p.k === "place") focusPlace(p.i);
       else if (p.k === "now") focusDay(DAYS.indexOf(dayOf(state.upto - 1)));
       else if (p.k === "edge") focusEdge(p.l);
       return true;
     }
     G.onBackgroundClick(e => { if (e?.pointerType === "touch") return; if (!act(pickAt(e.clientX, e.clientY))) clearFocus(); });
+    // On the globe a click can pass through the Earth to a discovery on its far side: that one is hidden, so the click
+    // goes to whatever is drawn at that spot instead (a place's name, a ring), as a click on open space would.
+    G.onNodeClick((n, e) => { if (e?.pointerType === "touch") return; if (!behindGlobe(n)) return focus(n); if (!act(pickAt(e.clientX, e.clientY))) clearFocus(); });
 
     // ── touch: a finger is wider than anything drawn ─────────
     // On a phone a tap is not left to the 3D library's exact hit, which any wobble of the finger cancels and any label or
@@ -2082,6 +2373,7 @@
       const [k, v] = [id.slice(0, id.indexOf(":")), id.slice(id.indexOf(":") + 1)];
       if (k === "topic") { const g = D.topics.findIndex(t => t.id === v); if (g < 0) return false; focusTopic(g); return true; }
       if (k === "day") { const i = DAYS.findIndex(x => x.d === v); if (i < 0) return false; focusDay(i); return true; }
+      if (k === "place") { const i = PLACES.findIndex(c => c.id === v); if (i < 0) return false; focusPlace(i); return true; }
       if (k === "edge") { const l = G.graphData().links[+v]; if (!l) return false; focusEdge(l); return true; }
       if (k === "ev") { focusStrength(v); return true; }
       if (k === "set") { focusAll(v); return true; }
@@ -2307,6 +2599,7 @@
       if (anim || (state.form === "constellation" && performance.now() - lastTick < 400)) layoutLinks();
       if (pulses.length) movePulses(t);
       if (stems) layoutStems();
+      if (state.form === "earth" || VO.set) { if (frame % 10 === 5) aimView(); stepView(); placeShells(); if (frame % 15 === 7) placePlaces(); }
       if (++frame % 30 === 0) placeTerritories();
       if (frame % 4 === 0) declutterHubs(reduce);
       if (frame % 6 === 3) declutterLabels();
@@ -2335,7 +2628,7 @@
     }
     addEventListener("ce:prefs", retheme);
 
-    addEventListener("resize", () => { G.width(innerWidth).height(innerHeight); bloom.setSize(innerWidth, innerHeight); });
+    addEventListener("resize", () => { G.width(innerWidth).height(innerHeight); bloom.setSize(innerWidth, innerHeight); aimView(); stepView(true); });
   }
 
   // ── HUD panels (no WebGL needed) ───────────────────────────
@@ -2410,9 +2703,11 @@
     else h = D.topics.map((t, i) => X.live
       ? `<button class="lg${hid.has(t.id) ? " off" : ""}" data-id="topic:${esc(t.id)}"${hid.has(t.id) ? ' title="Hidden in settings"' : ""}><i class="dot" style="--c:var(--t${i % 12})"></i>${esc(t.name)}</button>`
       : `<a href="${esc(t.u)}"${hid.has(t.id) ? ' class="off" title="Hidden in settings"' : ""}><i class="dot" style="--c:var(--t${i % 12})"></i>${esc(t.name)}</a>`).join("");
-    if (X.form === "earth") h = `<span class="lt">Pins</span><span><i class="pinmark" aria-hidden="true"></i>located</span>`
-      + `<span><i class="pinmark dash" aria-hidden="true"></i>approximate or country only</span>`
-      + `<a class="lg" href="/world/">Counts by country and region →</a>` + h;
+    if (X.form === "earth") h = `<span class="lt">On the globe</span><span><i class="pinmark" aria-hidden="true"></i>pin over a located place</span>`
+      + `<span><i class="pinmark dash" aria-hidden="true"></i>approximate or country only, ringed</span>`
+      + `<span><i class="shellmark" aria-hidden="true"></i>pin height: when it arrived</span>`
+      + `<span><i class="kinline arc" aria-hidden="true"></i>arc: a written connection</span>`
+      + `<a class="lg" href="/world/">Counts by country and region →</a><span class="lt">Domains</span>` + h;
     if (X.form === "argument") h = `<span class="lt">Evidence on a pillar</span><span><i class="kinline" style="border-top:2px solid var(--r-agree)"></i>supports</span><span><i class="kinline" style="border-top:2px solid var(--r-context)"></i>qualifies</span><span><i class="kinline" style="border-top:2px solid var(--r-tension)"></i>challenges</span><span class="lt">Discoveries</span>` + h;
     // The marks in the key switch their layer on and off, like the filter chips.
     const mark = (k, glyph, label) => X.live && X.layers ? `<button class="lg" data-lyr="${k}" aria-pressed="${!!X.layers[k]}" title="Show or hide ${label}s">${glyph}${label}</button>` : `<span>${glyph}${label}</span>`;

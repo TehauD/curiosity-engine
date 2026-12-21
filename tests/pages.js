@@ -207,6 +207,43 @@ for (const dir of ["d", "people", "topics"]) {
     const fin = await p.evaluate(() => [CEtime.upto(), CEmap.items().length]);
     if (!(early < fin[1] && fin[0] === fin[1])) fail(`map: intro went ${early} → ${fin[0]} of ${fin[1]}`);
 
+    // Earth: the whole globe sits centred in the space the panels leave it; the key stays whole on screen; kinship rests
+    // while on Earth and comes back after; a place named on the ground opens what was found there.
+    {
+      const e = await (await b.newContext({ viewport: { width: 1280, height: 860 } })).newPage();
+      await e.goto(base + "/");
+      await e.waitForFunction(() => window.CEmap && CEmap.form() === "spiral", null, { timeout: 20000 });
+      const kin0 = await e.evaluate(() => document.querySelector("#kinOn")?.checked);
+      await e.click('[data-form="earth"]');
+      // the globe glides into place, so give it time to come to rest
+      await e.waitForFunction(() => { const g = CEmap.globe(), f = g && g.free; return f && g.c && Math.hypot(g.c[0] - (f.l + f.r) / 2, g.c[1] - (f.t + f.b) / 2) < 3; }, null, { timeout: 10000 }).catch(() => {});
+      await e.waitForTimeout(500);
+      const g = await e.evaluate(() => CEmap.globe());
+      if (!g || !g.c || !g.free) fail(`map earth: no globe (${JSON.stringify(g)})`);
+      else {
+        const f = g.free, mid = [(f.l + f.r) / 2, (f.t + f.b) / 2];
+        if (!(g.r > 100 && Math.hypot(g.c[0] - mid[0], g.c[1] - mid[1]) < 4)) fail(`map earth: globe (radius ${g.r}) not centred in the open space (${g.c} vs ${mid})`);
+        if (!(g.c[0] - g.r >= f.l - 1 && g.c[0] + g.r <= f.r + 1 && g.c[1] - g.r >= f.t - 1 && g.c[1] + g.r <= f.b + 1)) fail(`map earth: the globe runs out of the open space (${JSON.stringify(g)})`);
+        if (g.kin !== false) fail("map earth: kinship threads drawn on the globe");
+      }
+      const key = await e.evaluate(() => { const k = document.getElementById("mapLegend"), r = k.getBoundingClientRect();
+        return { r: [r.left, r.top, r.right, r.bottom], top: document.getElementById("ticker").getBoundingClientRect().bottom, dock: document.querySelector(".dock").getBoundingClientRect().top, W: innerWidth, sw: k.scrollWidth, cw: k.clientWidth }; });
+      if (!(key.r[0] >= 0 && key.r[2] <= key.W && key.r[1] >= key.top - 1 && key.r[3] <= key.dock + 1 && key.sw <= key.cw)) fail(`map earth: the key is cut off or overlaps (${JSON.stringify(key)})`);
+      const pl = [];
+      for (const c of await e.evaluate(() => CEmap.places())) if (c.at && await e.evaluate(([x, y]) => document.elementFromPoint(x, y)?.tagName === "CANVAS", c.at)) pl.push(c);
+      if (!pl.length) fail("map earth: no place named on the globe");
+      else {
+        await e.mouse.click(pl[0].at[0], pl[0].at[1]); await e.waitForTimeout(800);
+        const r = await e.evaluate(() => [CEmap.sel(), !document.getElementById("inspector").hidden]);
+        if (!(String(r[0]).startsWith("place:") && r[1])) fail(`map earth: clicking "${pl[0].text}" selected ${r[0]}`);
+        await e.keyboard.press("Escape");
+      }
+      await e.click('[data-form="spiral"]'); await e.waitForTimeout(800);
+      const back = await e.evaluate(() => [CEmap.globe(), document.querySelector("#kinOn")?.checked]);
+      if (back[0] !== null || back[1] !== kin0) fail(`map earth: leaving Earth left ${JSON.stringify(back)} (kinship was ${kin0})`);
+      await e.context().close();
+    }
+
     // The World page: both layers draw, a country opens what was done there, the domain filter narrows the dots,
     // and a link to a place opens it.
     await p.goto(base + "/world/");
