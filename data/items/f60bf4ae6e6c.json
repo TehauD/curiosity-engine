@@ -1,0 +1,163 @@
+{
+ "id": "f60bf4ae6e6c",
+ "slug": "realpdebench-real-fluid-flow-measurements-paired-w-f60bf4",
+ "url": "https://huggingface.co/datasets/AI4Science-WestlakeU/RealPDEBench",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2025-12-29",
+ "added": "2026-12-21T21:56:55+00:00",
+ "date": "2026-12-21",
+ "topic": "emergence",
+ "found_via": {
+  "query": "statistical physics complex systems",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "RealPDEBench: real fluid-flow measurements paired with matched simulations",
+ "original_title": "AI4Science-WestlakeU/RealPDEBench: RealPDEBench is a benchmark of paired real-world measurements and matched numerical simulations for complex physical systems. It is designed for spatiotemporal forecasting and sim-to-real transfer evaluation on *real data*. This Hub repository…",
+ "biblio": {
+  "hf": "AI4Science-WestlakeU/RealPDEBench",
+  "hf_kind": "dataset",
+  "owner": "AI4Science-WestlakeU",
+  "likes": 10,
+  "downloads": 20003,
+  "license": "cc-by-nc-4.0",
+  "created": "2025-12-29",
+  "pushed": "2026-11-15",
+  "topics": [
+   "scientific-ml",
+   "physics",
+   "pde",
+   "sim-to-real",
+   "fluid-dynamics",
+   "combustion",
+   "spatiotemporal"
+  ],
+  "papers": {
+   "arxiv": [
+    "2601.01829"
+   ]
+  },
+  "authors": [
+   "AI4Science-WestlakeU"
+  ],
+  "makers": [
+   {
+    "login": "AI4Science-WestlakeU",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "description": "RealPDEBench is a benchmark of paired real-world measurements and matched numerical simulations for complex physical systems. It is designed for spatiotemporal forecasting and sim-to-real transfer evaluation on *real data*. This Hub repository (AI4Science-WestlakeU/RealPDEBench) is the release…"
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 9.0,
+ "currency": 0.0,
+ "triage_reason": "Novel benchmark of real-world PDE data, high relevance",
+ "taste_p": null,
+ "arm": "emergence|statistical physics complex systems",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "RealPDEBench is a Hugging Face dataset that pairs laboratory measurements of fluid flows with numerical simulations of the same setups, so that machine-learning models for predicting how fields evolve in space and time can be tested on real data rather than only on simulated data. It covers five scenarios — a cylinder, a controlled cylinder, fluid–structure interaction, a foil, and a combustion case — with about 735 trajectories (roughly 364 real and 368 numerical) and about 783 GB in total. Real data come from particle image velocimetry in a water tunnel (velocity components u,v) and from high-speed OH* chemiluminescence imaging for combustion, while the matched simulations are CFD or large-eddy simulation runs that also carry unmeasured fields such as pressure and 15 combustion species fields. Trajectories are split into a 'remain' pool and sets held entirely out for in-distribution and out-of-distribution testing, and the card defines three training protocols: simulation-only, real-only, and simulation pretraining with real finetuning. The card documents the data in detail but reproduces no benchmark scores; it points to a paper (arXiv:2601.01829) and a Table 1 that is not shown here.",
+ "why_it_matters": "Most benchmarks for learning to predict physical systems are built entirely from simulations, so they cannot show how well a model copes with measurement noise, incomplete observables, or real boundary conditions. Pairing experiments with matched simulations gives fluid mechanics and scientific machine learning a common testbed for quantifying that sim-to-real gap, including whether extra simulated fields the experiment never measured can still help. The non-commercial licence (CC-BY-NC-4.0) and the ~783 GB size will shape who can actually use it.",
+ "research_question": "Can models trained on numerical simulations of physical systems be evaluated — and made to transfer — on real experimental measurements of the same systems?",
+ "method": "This is a dataset/benchmark release, not an experiment report: five scenarios combine laboratory measurements (particle image velocimetry in a circulating water tunnel for cylinder, controlled_cylinder, fsi and foil; high-speed OH* chemiluminescence imaging for combustion) with matched CFD (2D finite-volume plus immersed-boundary, 3D GPU solvers) or large-eddy simulation with detailed NH3/CH4/air chemistry. Trajectories are stored as complete time series in Hugging Face Arrow format with JSON index files, per-channel normalisation statistics, and parameter-based splits that reserve whole trajectories for in-distribution or out-of-distribution testing. The card specifies three evaluation protocols (simulated training, real training, simulated pretraining plus real finetuning), all scored…",
+ "findings": [
+  "The release contains five scenarios and about 735 trajectories in total (≈364 real and ≈368 numerical), with per-scenario counts of 92/92 (cylinder), 96/96 (controlled_cylinder), 51/51 (fsi), 98/99 (foil) and 30/30 (combustion) real/numerical.",
+  "The full dataset is about 783 GB (212 GB real, 571 GB numerical) across 649 Arrow files, with the largest shard around 2.1 GB; foil is the largest scenario at 258 GB and combustion the smallest at 67 GB.",
+  "Real experiments span wide parameter ranges — Reynolds number 1800–12000 (cylinder), 1781–9843 with control frequency 0.5–1.4 Hz (controlled_cylinder), 3272–9068 with mass ratio 18.2–20.8 (fsi), 2968–17031 with angle of attack 0°–20° (foil) — and combustion covers CH4 ratio 20–100% at equivalence ratio 0.75–1.3.",
+  "Version 2.0.1 replaced 12 real-data shards (1 cylinder, 2 controlled_cylinder, 9 foil) to fix inconsistent unit conversions, and the card states these corrections 'can substantially reduce errors, especially RMSE', so v2.0.1 results are not directly comparable to Table 1 of the paper.",
+  "Held-out test sets are unevenly distributed: cylinder, controlled_cylinder and foil each reserve 10 in-distribution and 10 out-of-distribution real trajectories, fsi reserves 12 out-of-distribution only, and combustion reserves none (all 30 real trajectories are in the 'remain' pool)."
+ ],
+ "evidence": {
+  "type": "dataset",
+  "strength": "preliminary",
+  "rationale": "The card documents the dataset's composition, sizes, splits and provenance in detail, but reports no benchmark scores of its own — Table 1 is referenced but not reproduced — so its usefulness as an evaluation instrument is asserted rather than demonstrated here."
+ },
+ "limitations": [
+  "No evaluation results appear in the card: the three training paradigms and 'Table 1' are described but no RMSE or accuracy numbers are given, so claims about the sim-to-real gap cannot be checked from this text.",
+  "Version instability is acknowledged: unit-conversion fixes in v2.0.1 change RMSE substantially, results across versions are not comparable, and HDF5 archives downloaded before 2026-10-01 silently contain the older v2.0.0 data.",
+  "Coverage is narrow and observation is partial — only four water-tunnel flow cases plus one combustor, grids of 128×128 or 128×256, real data limited to one or two measured channels while simulations carry unmeasured fields, no held-out distribution-shift tests for fsi or combustion, and a non-commercial CC-BY-NC-4.0 licence on a ~783 GB download."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Pairing real experimental measurements with matched simulations across five scenarios, with parameter-based in/out-of-distribution test splits, goes beyond the usual purely synthetic PDE benchmarks, though the card itself does not yet show what the benchmark reveals.",
+ "key_claims": [
+  "The dataset pairs real-world measurements with matched numerical simulations for each scenario.",
+  "Models are scored on real trajectories in order to measure the sim-to-real gap.",
+  "Simulations contain extra modalities that were never measured, such as pressure and species fields.",
+  "Some real trajectories are reserved entirely for in-distribution or out-of-distribution testing."
+ ],
+ "concepts": [
+  "sim-to-real transfer",
+  "spatiotemporal forecasting",
+  "turbulence",
+  "fluid-structure interaction",
+  "distribution shift",
+  "benchmark dataset"
+ ],
+ "techniques": [
+  "particle image velocimetry",
+  "large eddy simulation",
+  "computational fluid dynamics",
+  "immersed boundary method"
+ ],
+ "fields": [
+  "fluid dynamics",
+  "scientific machine learning",
+  "combustion"
+ ],
+ "places": [],
+ "eli5": "Scientists filmed real water flowing around objects in a water tunnel, and also ran computer simulations of exactly the same flows. Both are released together so that AI models trained on the tidy computer versions can be tested on the messy real thing to see how well they really do.",
+ "questions": [
+  "How large is the sim-to-real gap in practice — how much worse do models trained on CFD or LES perform when scored on real trajectories?",
+  "Does simulating-then-finetuning on real data beat training on real data alone, given how few real trajectories exist per scenario?",
+  "Can models exploit simulated fields that were never measured (pressure, species) through modality masking, and does that help on the real data?"
+ ],
+ "kind": "dataset",
+ "claim_check": {
+  "checked": "2026-12-21T21:56:55+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 43,
+  "found": 42,
+  "missing": [
+   {
+    "field": "summary",
+    "i": 0,
+    "numbers": [
+     "2601.01829"
+    ]
+   }
+  ]
+ },
+ "claim_support": {
+  "checked": "2026-12-21T21:56:55+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "Paired real + simulated data: each scenario provides experimental measurements and corresponding CFD/LES simulations.",
+    "found": true
+   },
+   {
+    "quote": "Real-world evaluation: models are evaluated on real trajectories to quantify the sim-to-real gap.",
+    "found": true
+   },
+   {
+    "quote": "Multi-modal mismatch: simulations include additional unmeasured modalities (e.g., pressure, species fields), enabling modality-masking and transfer strategies.",
+    "found": true
+   },
+   {
+    "quote": "out_dist_test_params: trajectories with out-of-distribution (edge/extreme) parameters, entirely reserved for testing.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-21T21:56:55+00:00"
+}

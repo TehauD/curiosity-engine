@@ -329,7 +329,8 @@
    "dup_batch": 0.95,
    "source_gate_min": 0.2,
    "source_gate_floor": 0.12,
-   "migrate_per_run": 160
+   "migrate_per_run": 160,
+   "read_without_embeddings": true
   },
   "currency": {
    "grace_months": 6,
@@ -407,24 +408,41 @@
   },
   "models": {
    "triage": [
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+    "poolside/laguna-xs-2.1",
+    "thinkingmachines/inkling-2-mini",
+    "qwen/qwen4-35b-a3b",
+    "nvidia/nemotron-3.5-lightning-30b-a3b",
     "nvidia/nemotron-3.5-bolt-e4b",
     "nvidia/nemotron-3-ultra-550b-a55b",
-    "nvidia/nemotron-3.5-lightning-30b-a3b",
     "minimaxai/minimax-m3.1-flash"
    ],
    "understand": [
+    "qwen/qwen4-35b-a3b",
+    "thinkingmachines/inkling-2-small",
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+    "nvidia/nemotron-3.5-lightning-30b-a3b",
     "nvidia/nemotron-3-ultra-550b-a55b",
     "stepfun-ai/step-5-preview",
-    "nvidia/nemotron-3.5-bolt-e4b",
-    "nvidia/nemotron-3.5-lightning-30b-a3b"
+    "nvidia/nemotron-3.5-bolt-e4b"
    ],
    "reflect": [
+    "thinkingmachines/inkling-2-small",
+    "qwen/qwen4-35b-a3b",
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+    "nvidia/nemotron-3.5-lightning-30b-a3b",
     "nvidia/nemotron-3-ultra-550b-a55b",
     "stepfun-ai/step-5-preview",
     "moonshotai/kimi-k3.1-pro",
     "mistralai/mistral-large-4-1t-a52b"
    ],
    "second": [
+    "thinkingmachines/inkling-2-small",
+    "poolside/laguna-xs-2.1",
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+    "thinkingmachines/inkling-2-mini",
+    "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "qwen/qwen4-35b-a3b",
     "minimaxai/minimax-m3.1-flash",
     "moonshotai/kimi-k3.1-pro",
     "mistralai/mistral-large-4-1t-a52b",
