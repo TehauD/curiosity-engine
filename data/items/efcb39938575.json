@@ -182,5 +182,31 @@
    }
   ]
  },
- "places": []
+ "places": [],
+ "claim_support": {
+  "checked": "2026-12-21T06:17:37+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "Thus, matching aggregate accuracy does not imply convergence to the same internal representation or even identical per-example predictions.",
+    "found": true,
+    "section": "Behavioral matching does not eliminate representational history"
+   },
+   {
+    "quote": "Mean history scores are 0.1532 at 10,000 updates, 0.1625 at 25,000, and 0.1902 at 50,000.",
+    "found": true,
+    "section": "Fifty thousand common updates do not erase the measured difference"
+   },
+   {
+    "quote": "The persistent representation difference therefore cannot be explained solely by the original use of disjoint 0–4 and 5–9 output classes.",
+    "found": true,
+    "section": "The effect persists when both histories use the same labels"
+   },
+   {
+    "quote": "At 50,000 updates, H_repr^ReLU=0.1548, H_repr^LeakyReLU=0.1150.",
+    "found": false
+   }
+  ]
+ }
 }
