@@ -1967,6 +1967,8 @@ def test_discoveries_are_read_while_embeddings_are_down_and_linked_once_they_are
     data = tmp_path / "data"
     shutil.copytree(os.path.join(ROOT, "data"), data)
     before = {p.stem for p in (data / "items").glob("*.json")}
+    # The copied data may already hold discoveries waiting for a vector (read on a live run while embeddings were down).
+    earlier = {p.stem for p in (data / "items").glob("*.json") if json.loads(p.read_text()).get("vec_wait")}
     monkeypatch.chdir(ROOT)
 
     def cfg():
@@ -1987,8 +1989,8 @@ def test_discoveries_are_read_while_embeddings_are_down_and_linked_once_they_are
     nim.resolve_models()
     R.Engine(c2, Corpus(str(data)), nim, mock=True, mode="light").run()
     last = json.loads((data / "state.json").read_text())["history"][-1]
-    assert last.get("vec_filled") == len(new), last
-    back = [json.loads((data / "items" / f"{i}.json").read_text()) for i in new]
+    assert last.get("vec_filled") == len(new | earlier), last
+    back = [json.loads((data / "items" / f"{i}.json").read_text()) for i in new | earlier]
     assert all(it.get("vec") and it.get("embed_model") == nim.models["embed"] and "vec_wait" not in it and it.get("novelty") is not None
                for it in back)
     assert any(it.get("linked") for it in back), "the waiting discoveries are put to the linking model once they have vectors"
