@@ -381,7 +381,9 @@ class Site:
         self.merged = {a: b for a, b in (meta.get("topics_merged") or {}).items() if b in self.tmap and a not in self.tmap}
         self.former = {k: v for k, v in (meta.get("topics_former") or {}).items() if k not in self.tmap}
         self.items = {}
-        for p in glob.glob(os.path.join(data, "items", "*.json")):
+        # Sorted: a folder lists its files in an order that differs between machines and fresh checkouts, and that
+        # order would decide ties in lists, so the same data would build different pages on Cloudflare each time.
+        for p in sorted(glob.glob(os.path.join(data, "items", "*.json"))):
             it = rj(p)
             if not it:
                 continue
@@ -416,9 +418,9 @@ class Site:
         self.runlog = rj(os.path.join(data, "runlog.json"), []) or []
         self.schedule = cron_schedule()
         self.sched_json = jdump(self.run_summary())
-        self.digests = sorted((d for d in (rj(p) for p in glob.glob(os.path.join(data, "digests", "*.json"))) if d),
+        self.digests = sorted((d for d in (rj(p) for p in sorted(glob.glob(os.path.join(data, "digests", "*.json")))) if d),
                               key=lambda d: d["date"], reverse=True)
-        self.reflections = sorted((r for r in (rj(p) for p in glob.glob(os.path.join(data, "reflections", "*.json"))) if r),
+        self.reflections = sorted((r for r in (rj(p) for p in sorted(glob.glob(os.path.join(data, "reflections", "*.json")))) if r),
                                   key=lambda r: r["date"], reverse=True)
         self.A = rj(os.path.join(data, "analysis.json"), {}) or {}
         L = os.path.join(data, "learn")
