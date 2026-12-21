@@ -215,14 +215,15 @@ for (const dir of ["d", "people", "topics"]) {
       await e.waitForFunction(() => window.CEmap && CEmap.form() === "spiral", null, { timeout: 20000 });
       const kin0 = await e.evaluate(() => document.querySelector("#kinOn")?.checked);
       await e.click('[data-form="earth"]');
-      // the globe glides into place, so give it time to come to rest
-      await e.waitForFunction(() => { const g = CEmap.globe(), f = g && g.free; return f && g.c && Math.hypot(g.c[0] - (f.l + f.r) / 2, g.c[1] - (f.t + f.b) / 2) < 3; }, null, { timeout: 10000 }).catch(() => {});
+      // The globe glides into place a fraction of the way each frame: under a second in a browser drawing on a graphics
+      // card, but a CI runner draws in software at a few frames a second and once took more than 10s (21 Dec 2026).
+      const rested = await e.waitForFunction(() => { const g = CEmap.globe(), f = g && g.free; return f && g.c && Math.hypot(g.c[0] - (f.l + f.r) / 2, g.c[1] - (f.t + f.b) / 2) < 3; }, null, { timeout: 40000 }).then(() => true, () => false);
       await e.waitForTimeout(500);
       const g = await e.evaluate(() => CEmap.globe());
       if (!g || !g.c || !g.free) fail(`map earth: no globe (${JSON.stringify(g)})`);
       else {
         const f = g.free, mid = [(f.l + f.r) / 2, (f.t + f.b) / 2];
-        if (!(g.r > 100 && Math.hypot(g.c[0] - mid[0], g.c[1] - mid[1]) < 4)) fail(`map earth: globe (radius ${g.r}) not centred in the open space (${g.c} vs ${mid})`);
+        if (!(g.r > 100 && Math.hypot(g.c[0] - mid[0], g.c[1] - mid[1]) < 4)) fail(`map earth: globe (radius ${g.r}) not centred in the open space (${g.c} vs ${mid})${rested ? "" : "; still moving after 40s"}`);
         if (!(g.c[0] - g.r >= f.l - 1 && g.c[0] + g.r <= f.r + 1 && g.c[1] - g.r >= f.t - 1 && g.c[1] + g.r <= f.b + 1)) fail(`map earth: the globe runs out of the open space (${JSON.stringify(g)})`);
         if (g.kin !== false) fail("map earth: kinship threads drawn on the globe");
       }
