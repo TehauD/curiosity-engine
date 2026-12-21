@@ -767,12 +767,15 @@ class Site:
 
     def share_cards(self):
         """Link-preview pictures: one for the site, one per discovery (see share.py). Skipped without Pillow."""
-        self.og_default, self.og_cards = None, None
+        self.og_default, self.og_cards = None, {}
         if not SHARE.available():
             print("share cards skipped: Pillow is not installed")
             return
-        self.og_cards = SHARE.Cards(self.site, list(reversed(self.by_date[:900])), [t["id"] for t in self.topics], self.out)
-        self.og_default = self.og_cards.default()
+        spiral, topics = list(reversed(self.by_date[:900])), [t["id"] for t in self.topics]
+        self.og_default = SHARE.Cards(self.site, spiral, topics, self.out).default()
+        year = lambda it: (it.get("biblio") or {}).get("year") or (it.get("published") or it.get("date") or "")[:4]
+        jobs = [(it, (self.tmap.get(it["topic"]) or {}).get("name", ""), self.authors(it, 3), year(it)) for it in self.items.values()]
+        self.og_cards = SHARE.draw_items(self.site, spiral, topics, self.out, jobs)
 
     def og_meta(self, image, alt, base):
         image = image or self.og_default
@@ -2605,10 +2608,7 @@ class Site:
 {body_secs}
 </article><aside>{aside}</aside></div>
 <script type="application/json" id="cite-data">{cite_json}</script>"""
-        card = None
-        if self.og_cards:
-            year = (it.get("biblio") or {}).get("year") or (it.get("published") or it.get("date") or "")[:4]
-            card = self.og_cards.item(it, (self.tmap.get(it["topic"]) or {}).get("name", ""), self.authors(it, 3), year)
+        card = self.og_cards.get(it["id"])
         self.page(f"d/{it['slug']}/index.html", it["title"], body, desc=it["summary"][:200], active="/library/", image=card,
                   image_alt=f"{it['title']}: a discovery on Discover",
                   head=f'<script type="application/ld+json">{jdump(openkg.item_jsonld(self, it))}</script>',
@@ -4457,6 +4457,11 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 
 
 def main():
+    # Python orders sets by a hash seeded at random in each process. Fixed, every build of the same data writes the
+    # same files, so pages that did not change keep their ETag in visitors' browsers and are not uploaded again.
+    if os.environ.get("PYTHONHASHSEED") != "0":
+        os.environ["PYTHONHASHSEED"] = "0"
+        os.execv(sys.executable, [sys.executable, os.path.abspath(__file__), *sys.argv[1:]])
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default=os.path.join(ROOT, "data"))
     ap.add_argument("--out", default=os.path.join(ROOT, "public"))

@@ -6,7 +6,9 @@ their text-only previews.
 """
 import hashlib
 import math
+import multiprocessing
 import os
+from concurrent.futures import ProcessPoolExecutor
 
 try:
     from PIL import Image, ImageDraw, ImageFont
@@ -95,7 +97,9 @@ class Cards:
     def _save(self, im, rel):
         path = os.path.join(self.out, rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        im.convert("P", palette=Image.Palette.ADAPTIVE, colors=128).save(path, optimize=True)
+        # Fast octree colour reduction and ordinary compression: the same picture to the eye and the same file size
+        # as an adaptive palette with optimize=True, at about a quarter of the time (a build draws one per discovery).
+        im.quantize(colors=128, method=Image.Quantize.FASTOCTREE).save(path, compress_level=6)
         return "/" + rel
 
     def default(self):
@@ -145,6 +149,45 @@ class Cards:
                 pass
             d.text((1010 - _font(20).getlength(when) / 2, 548), when, font=_font(20), fill=INK3)
         return self._save(im, f"og/d/{it['slug']}.png")
+
+
+# ── every discovery's card, across the machine's CPUs ─────────────
+CARD_FIELDS = ("id", "topic", "title", "date", "slug")
+_cards = None
+
+
+def _start(site, items, topics, out):
+    global _cards
+    _cards = Cards(site, items, topics, out)
+
+
+def _draw(job):
+    it, topic_name, authors, year = job
+    return it["id"], _cards.item(it, topic_name, authors, year)
+
+
+def cpus():
+    """CPUs this process may use (at most 4: past that the build gains little)."""
+    n = getattr(os, "process_cpu_count", None)
+    n = n() if n else (len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count())
+    return max(1, min(4, n or 1))
+
+
+def draw_items(site, items_oldest_first, topics, out, jobs, workers=None, min_parallel=64):
+    """Draw a card for each job (discovery, topic name, authors, year): {discovery id: path}. Cards are independent,
+    so with more than one CPU and enough of them they are drawn in parallel processes; the files are the same."""
+    slim = lambda it: {k: it.get(k) for k in CARD_FIELDS}
+    items, jobs = [slim(it) for it in items_oldest_first], [(slim(it), *rest) for it, *rest in jobs]
+    workers = workers or cpus()
+    if workers > 1 and len(jobs) >= min_parallel:
+        try:
+            with ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("spawn"), initializer=_start,
+                                     initargs=(site, items, topics, out)) as ex:
+                return dict(ex.map(_draw, jobs, chunksize=max(1, len(jobs) // (workers * 4))))
+        except Exception as e:  # a machine that cannot start processes still gets every card, one at a time
+            print(f"share cards: drawing in parallel failed ({type(e).__name__}: {e}); drawing them one at a time")
+    _start(site, items, topics, out)
+    return dict(map(_draw, jobs))
 
 
 def _mix(a, b, t):

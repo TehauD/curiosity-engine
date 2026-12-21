@@ -110,13 +110,17 @@ def site_rules(out, host):
     return parse_headers(open(hp, encoding="utf-8").read() if os.path.exists(hp) else "", host)
 
 
-def remove(out, rel):
-    """Delete a moved file, and any folder that leaves empty."""
-    os.remove(os.path.join(out, rel))
-    d = os.path.dirname(os.path.join(out, rel))
-    while d != out and os.path.isdir(d) and not os.listdir(d):
-        os.rmdir(d)
-        d = os.path.dirname(d)
+def remove(out, rels):
+    """Delete moved files, then each folder they leave empty (each folder looked at once, deepest first: a folder of
+    thousands of records is listed once, not once per record)."""
+    dirs = set()
+    for rel in rels:
+        os.remove(os.path.join(out, rel))
+        dirs.add(os.path.dirname(os.path.join(out, rel)))
+    for d in sorted(dirs, key=lambda d: d.count(os.sep), reverse=True):
+        while d != out and os.path.isdir(d) and not os.listdir(d):
+            os.rmdir(d)
+            d = os.path.dirname(d)
 
 
 # ── packing ─────────────────────────────────────────────────────
@@ -158,8 +162,7 @@ def pack(out, rels, host=""):
             json.dump(s, f, separators=(",", ":"), sort_keys=True)
     with open(os.path.join(pdir, "index.json"), "w", encoding="utf-8") as f:
         json.dump({"v": 1, "n": n, "count": len(entries), "prefixes": list(PREFIXES), "headers": sets}, f, separators=(",", ":"))
-    for rel in set(rels):
-        remove(out, rel)
+    remove(out, set(rels))
     return len(entries), n
 
 
@@ -189,8 +192,9 @@ def split(out, host="", over=SPLIT_OVER, part=PART_BYTES):
                     f.write(body[i * step:(i + 1) * step])
                 parts.append([p, len(body[i * step:(i + 1) * step])])
             files[a] = {"size": size, "etag": hashlib.md5(body).hexdigest(), "headers": headers_for(rules, a, base_headers(rel)), "parts": parts}
-            remove(out, rel)
-            done.append((a, size, k))
+            done.append((a, size, k, rel))
+    remove(out, [rel for *_, rel in done])
+    done = [(a, size, k) for a, size, k, _ in done]
     if files:
         with open(os.path.join(out, "_parts", "index.json"), "w", encoding="utf-8") as f:
             json.dump({"v": 1, "files": files}, f, separators=(",", ":"), sort_keys=True)

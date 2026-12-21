@@ -874,6 +874,16 @@ def test_mock_run_and_full_build(tmp_path):
     assert json.loads((data / "ingenuity.json").read_text()).get("caps"), "ingenuity sorting produced nothing"
     r = subprocess.run([sys.executable, "web/build.py", "--data", str(data), "--out", str(site)], cwd=ROOT, capture_output=True, text=True, timeout=600)
     assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-3000:]
+    # The same data builds the same site, whatever hash seed Python starts with: only the build time differs, so pages
+    # that did not change keep their ETag. Preview cards drawn in parallel are the same files as drawn one at a time.
+    again = tmp_path / "again"
+    r2 = subprocess.run([sys.executable, "web/build.py", "--data", str(data), "--out", str(again)], cwd=ROOT, capture_output=True, text=True,
+                        timeout=600, env={**os.environ, "PYTHONHASHSEED": "12345"})
+    assert r2.returncode == 0, r2.stdout[-3000:] + r2.stderr[-3000:]
+    stamp = re.compile(rb'"(?:generated|dateModified)": ?"[^"]*"')
+    first, second = _served(site), _served(again)
+    assert set(first) == set(second) and any(a.startswith("/og/d/") for a in first)
+    assert [a for a in first if stamp.sub(b"", first[a]) != stamp.sub(b"", second[a])] == []
     # Researcher and concept pages, their feeds and API records, and each discovery's API record and raw JSON are packed
     # into bundles that the site's Worker serves (web/pack.py, web/worker.js): none is left as a file, each answers
     # through the Worker as stored, and unpacked they are the pages the rest of this test reads.
@@ -1971,6 +1981,41 @@ def test_other_value_weightings_are_measured_beside_production_and_never_used(tm
     assert sq["gated"] == 2 and sq["verified_share"] == round(1 / 3, 3), "novelty and uptake cannot lift unchecked or failed claims past the cap"
     L.save()
     assert json.load(open(tmp_path / "learn" / "values_compare.json"))["n"] == 3
+
+
+def _served(site):
+    """Every address a built site answers, with its bytes: plain files, packed pages and joined downloads."""
+    out = {}
+    for f in site.rglob("*"):
+        rel = f.relative_to(site).as_posix()
+        if f.is_file() and not rel.startswith(("_pack/", "_parts/")):
+            out["/" + rel] = f.read_bytes()
+    if (site / "_pack" / "index.json").exists():
+        out.update((a, PACK.body(e)) for a, e in PACK.entries(str(site)))
+    if (site / "_parts" / "index.json").exists():
+        out.update((a, PACK.joined(str(site), a)) for a in json.loads((site / "_parts" / "index.json").read_text())["files"])
+    return out
+
+
+def test_share_cards_drawn_in_parallel_are_the_same_files(tmp_path, capsys):
+    """Cards drawn across processes are byte for byte the cards drawn one at a time, and each is a 1200x630 PNG."""
+    sys.path.insert(0, os.path.join(ROOT, "web"))
+    import share
+    if not share.available():
+        pytest.skip("Pillow is not installed")
+    items = [{"id": f"i{n:02d}", "slug": f"item-{n}", "topic": ["cosmos", "mind", "life"][n % 3], "title": f"Discovery number {n} about something",
+              "date": f"2026-12-{n % 28 + 1:02d}", "summary": "not drawn", "vec": [0.1] * 8} for n in range(12)]
+    jobs = [(it, "Topic", "A. Author, B. Author", 2026) for it in items]
+    one, two = tmp_path / "one", tmp_path / "two"
+    a = share.draw_items({"title": "Discover"}, items, ["cosmos", "mind", "life"], str(one), jobs, workers=1)
+    b = share.draw_items({"title": "Discover"}, items, ["cosmos", "mind", "life"], str(two), jobs, workers=2, min_parallel=0)
+    assert "parallel failed" not in capsys.readouterr().out, "the cards were not drawn in parallel"
+    assert a == b == {it["id"]: f"/og/d/{it['slug']}.png" for it in items}
+    for it in items:
+        f = f"og/d/{it['slug']}.png"
+        assert (one / f).read_bytes() == (two / f).read_bytes()
+        with share.Image.open(one / f) as im:
+            assert im.size == (1200, 630) and im.format == "PNG"
 
 
 def test_split_downloads_join_to_the_same_bytes_and_headers(tmp_path):
