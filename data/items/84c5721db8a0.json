@@ -203,5 +203,31 @@
    "why": "its domain was merged",
    "date": "2026-12-19"
   }
- ]
+ ],
+ "claim_support": {
+  "checked": "2026-12-22T13:35:15+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "The coupled formulation learned both fields without prescribed data, achieving mean height and velocity RMSEs of 0.043 and 0.079 in non-dimensional units.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "A fundamental difficulty arises when the Savage–Hutter system is trained using only PDE, initial-condition and boundary-condition losses: the network converges to the trivial zero solution h≡0, u≡0, v≡0, rather than the physically meaningful flow.",
+    "found": false
+   },
+   {
+    "quote": "Purely physics-based training converged to the trivial zero solution; augmenting the loss with 10 sparse training points from final deposit profiles produced a physics-informed, data-assisted hybrid framework.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Global height RMSE ranged from 2.7 to 6.7 mm across four experimental cases, while mean wetted-area IoU ranged from 69 to 81 %, demonstrating consistent performance across variations in pile mass and slope angle.",
+    "found": true,
+    "section": "abstract"
+   }
+  ]
+ }
 }
