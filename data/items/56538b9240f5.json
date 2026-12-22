@@ -1,0 +1,216 @@
+{
+ "id": "56538b9240f5",
+ "slug": "bacteria-can-only-catch-slow-sinking-marine-snow-a-56538b",
+ "url": "https://arxiv.org/abs/2611.13165",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-11-09",
+ "added": "2026-12-22T09:53:12+00:00",
+ "date": "2026-12-22",
+ "topic": "life",
+ "found_via": {
+  "query": "microbial ecology",
+  "question": null
+ },
+ "title": "Bacteria can only catch slow-sinking marine snow: a measured speed threshold in the ocean carbon pump",
+ "original_title": "Chemotactic Horizons Regulate Threshold Dynamics in the Biological Carbon Pump",
+ "biblio": {
+  "authors": [
+   "Rahul Chajwa",
+   "Manu Prakash"
+  ],
+  "arxiv_id": "2611.13165",
+  "primary_category": "physics.bio-ph",
+  "categories": [
+   "physics.bio-ph",
+   "cond-mat.soft",
+   "physics.ao-ph"
+  ],
+  "comment": "24 pages, 10 figures (5 main and 5 supplementary), 2 tables",
+  "pdf": "https://arxiv.org/pdf/2611.13165v1",
+  "updated": "2026-11-09"
+ },
+ "abstract": "Microbial encounters with sinking marine snow regulate organic carbon remineralization, acting as a critical knob in the ocean's biological carbon pump. Yet how the vast diversity of microbes in the open ocean respond to natural chemotactic cues coupling sedimentation-induced flow to microbial encounters in the ocean remains unresolved. Here we report shipboard measurements of microbial motility around freshly collected marine snow under imposed flows spanning ecologically relevant sinking speeds. Via high resolution single cell tracking at sea, we map a highly diverse repertoire of microbial motility, including rapid switching between motile and non-motile states. We identify a chemotactic horizon from measured reorientation towards chemical gradients, defining a spatial region around an aggregate within which chemotactic alignment overcomes flow-induced rotation due to sedimentation. This interplay produces a non-monotonic dependence of encounter rates on aggregate sinking speed, with a peak at 14.4 m/day followed by a sharp decline beyond 78.1 m/day, with a tracer-like regime at high effective sinking speeds. We incorporate the measured encounter rates into a kinetic transport equation in position-velocity phase space, with an effective nonlinear damping arising from velocity-dependent remineralization. The resulting particle dynamics reveal a threshold-induced separatrix dividing overdamped and ballistic microbial populations, leading to velocity segregation. Our study connects direct measurements of microbial motility and sedimentation-induced flow to the emergent phase-space for fate of marine snow in the biological pump, establishing a quantitative multiscale framework for investigating ocean carbon export.",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Chemotaxis controls carbon pump threshold dynamics",
+ "taste_p": null,
+ "arm": "life|microbial ecology",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "Marine snow — sinking aggregates of organic particles — is broken apart by bacteria that reach it, and this recycling determines how much carbon escapes to the deep ocean. The authors tracked individual bacteria around freshly collected marine snow aboard a research vessel in the California Current, imposing water flows that mimic different sinking speeds. They found that encounters between microbes and particles do not simply increase with sinking speed: they peak at about 14.4 m/day and fall to essentially zero beyond about 78.1 m/day, because above some speed the flow-induced rotation of the particle overwhelms the bacteria's ability to align with the chemical plume. They call the region where chemotaxis still wins the 'chemotactic horizon', and show that feeding these measured encounter rates into a transport model produces a threshold that splits sinking particles into two behaviours — ones that stall and ones that keep falling — implying a sharp boundary in how carbon is exported.",
+ "why_it_matters": "Ocean carbon models lump all of the microbe–particle interaction into a single fitted decay exponent, which is a major source of uncertainty in estimates of how much CO2 the ocean absorbs. If microbial encounter with sinking particles has a speed threshold, then carbon export depends on a nonlinear, measurable biological switch rather than a smooth constant. The work gives marine microbiologists, biogeochemists and climate modellers a directly measured quantity to build on.",
+ "research_question": "How do open-ocean microbes find and encounter sinking marine snow when sedimentation-driven flow is present, and does that encounter rate change with sinking speed?",
+ "method": "Shipboard experiments on R/V Kilo Moana (cruise KM2410, VIISTA campaign, summer 2024) off 40.54°N, 124.81°W: seawater from the deep chlorophyll maximum (20 m) was DNA-stained with Hoechst 33342 and pumped past marine snow aggregates collected at 80 m in a sediment trap, through a microfluidic channel with imposed flows from 0 to 820 µm/s. Individual cells were imaged at 5 fps with an open-source microscope (SQUID) and tracked by an algorithmic pipeline (TrackMate, Laplacian-of-Gaussian detection, Kalman linking) followed by frame-by-frame manual correction, yielding 2657 tracks with ≥4 spots in the motility analysis (~10^4 across all flow scenarios). Measured encounter rates were then fed into a kinetic transport equation in position–velocity phase space and a steady 2D…",
+ "findings": [
+  "Encounter rate between microbes and sinking aggregates peaks at a sinking speed of 14.4 m/day and falls to zero at a threshold speed of 78.1 m/day, giving a non-monotonic relationship rather than a steadily increasing one.",
+  "Without imposed flow, the natural microbial population shows only weak attraction up the oxygen gradient, with a mean velocity component along the gradient of 2.72 µm/s.",
+  "Nearly half of the tracked microbes were not swimming at any given moment, and the population showed a diverse repertoire of motility including rapid switching between motile and non-motile states.",
+  "At high effective sinking speeds particles behave like passive tracers, and the model's phase portrait contains a separatrix (with a critical line of asymptotically halting particles at depth z_max) dividing overdamped from ballistic transport, i.e. velocity segregation of particles."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "The core numbers come from direct single-cell tracking of a natural microbial community at sea, which is a genuine measurement, but they rest on one site, one cruise and one season, with flows imposed in a benchtop channel rather than in situ, and the phase-space threshold result is model-derived…"
+ },
+ "limitations": [
+  "Sedimentation flow was reproduced by pumping stained seawater past an aggregate in a microchannel; residual peristaltic flow fluctuations had to be handled by time-averaging, and the geometry is a 2D slice of a 3D sinking particle.",
+  "The chemical signal was modelled as a single diffusive molecule (oxygen) with a fixed boundary concentration, standing in for the unknown cocktail of compounds marine snow actually releases, and the chemotaxis estimate excludes steps within ~13° of the gradient direction.",
+  "The link from measured encounter rate to actual particle degradation (and hence to the Martin-curve exponent β) is an assumption in the model, not a measured flux; everything comes from a single open-ocean station in summer 2024, so generality across regions, seasons and taxa is untested."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Single-cell tracking of natural microbial motility around freshly collected marine snow in the open ocean, combined with a defined 'chemotactic horizon' and a velocity threshold, appears to be a new observational constraint rather than an extension of an existing result.",
+ "key_claims": [
+  "Microbe–marine snow encounter rates peak at 14.4 m/day and collapse beyond 78.1 m/day.",
+  "There is a measurable spatial 'chemotactic horizon' around an aggregate where chemotactic alignment beats flow-induced rotation.",
+  "Chemo-attraction toward the aggregate is weak in still water (mean 2.72 µm/s along the gradient).",
+  "Roughly half of the tracked microbes are non-motile at any given instant."
+ ],
+ "concepts": [
+  "biological carbon pump",
+  "marine snow",
+  "chemotaxis",
+  "microbial motility",
+  "sedimentation-induced flow",
+  "phase space threshold",
+  "ocean carbon export"
+ ],
+ "techniques": [
+  "single-cell tracking",
+  "fluorescence dna staining",
+  "particle image velocimetry",
+  "advection-diffusion simulation"
+ ],
+ "fields": [
+  "marine microbiology",
+  "biogeochemistry",
+  "fluid dynamics"
+ ],
+ "places": [
+  {
+   "name": "California Current System, United States",
+   "lat": 40.54,
+   "lon": -124.81
+  }
+ ],
+ "eli5": "When dead algae and gunk clump together and sink in the ocean, bacteria find the clumps and chew them apart before the carbon can reach the deep sea. These experiments show bacteria can only catch clumps that sink slowly — past a certain speed the water rushing around the clump spins it too fast for the bacteria to line up and home in, so fast-sinking clumps slip by.",
+ "questions": [
+  "Does the ~78 m/day threshold hold in other ocean regions, seasons and depths, or does it shift with community composition and particle chemistry?",
+  "Do individual microbial taxa contribute differently to encounters, and does the large non-motile fraction reflect true dormancy or a staining/imaging artefact?",
+  "Can the measured encounter threshold be tied to actual carbon flux attenuation, and would it change the fitted exponent in existing Martin-curve style models?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-22T09:53:12+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 8,
+  "found": 8,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-22T09:53:12+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "This interplay produces a non-monotonic dependence of encounter rates on aggregate sinking speed, with a peak at 14.4 m/day followed by a sharp decline beyond 78.1 m/day, with a tracer-like regime at high effective sinking speeds.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "We identify a chemotactic horizon from measured reorientation towards chemical gradients, defining a spatial region around an aggregate within which chemotactic alignment overcomes flow-induced rotation due to sedimentation.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "We find a weak chemo-attraction in the absence of flow, with mean $\\mathrm{v_{||}}=2.72\\mu$ m/s.",
+    "found": true,
+    "section": "Probing the Chemotactic Horizons with Flow"
+   },
+   {
+    "quote": "The resulting tracks reveal that, 1) nearly half of the microbes were not swimming at any given time",
+    "found": true,
+    "section": "Conclusions"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-22T09:54:37+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7225781609",
+  "matched_by": "arxiv",
+  "checked": "2026-12-22",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 0,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 86,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2611.13165",
+  "institutions": [
+   "Stanford University"
+  ],
+  "authors": [
+   {
+    "name": "Rahul Chajwa",
+    "openalex": "A5044377386",
+    "orcid": "https://orcid.org/0000-0002-6488-1834",
+    "position": "first",
+    "corresponding": false,
+    "institutions": []
+   },
+   {
+    "name": "Manu Prakash",
+    "openalex": "A5033422995",
+    "orcid": "https://orcid.org/0000-0002-8046-8388",
+    "position": "last",
+    "corresponding": true,
+    "institutions": [
+     {
+      "name": "Stanford University",
+      "openalex": "I97018004",
+      "ror": "https://ror.org/00f54p054",
+      "country": "US"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "US"
+  ],
+  "field": "Earth and Planetary Sciences",
+  "topic_fields": [
+   {
+    "name": "Earth and Planetary Sciences",
+    "id": "19"
+   },
+   {
+    "name": "Physics and Astronomy",
+    "id": "31"
+   },
+   {
+    "name": "Environmental Science",
+    "id": "23"
+   }
+  ],
+  "subfield": "Oceanography",
+  "topic": "Marine Plankton and Biogeochemistry",
+  "citations_by_year": []
+ }
+}

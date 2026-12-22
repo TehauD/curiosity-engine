@@ -1,0 +1,154 @@
+{
+ "id": "5d76e0fca70d",
+ "slug": "acoustic-lidar-mapping-a-room-s-walls-in-3d-from-o-5d76e0",
+ "url": "https://huggingface.co/zeechimp/acoustic-lidar",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2026-10-02",
+ "added": "2026-12-22T09:54:37+00:00",
+ "date": "2026-12-22",
+ "topic": "sound",
+ "found_via": {
+  "query": "room acoustics",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "Acoustic lidar: mapping a room's walls in 3D from one click and eight microphones",
+ "original_title": "zeechimp/acoustic-lidar: A click and eight cheap microphones reconstruct the reflectors in a room as a point cloud. A lidar emits a pulse and measures the round-trip time of each reflection. A microphone array can do the same with sound. For a source S, a reflector P, and a microphone M, the total…",
+ "biblio": {
+  "hf": "zeechimp/acoustic-lidar",
+  "hf_kind": "model",
+  "owner": "zeechimp",
+  "likes": 1,
+  "downloads": 0,
+  "pipeline": "other",
+  "library": "acoustic-lidar",
+  "license": "apache-2.0",
+  "created": "2026-10-02",
+  "pushed": "2026-10-02",
+  "topics": [
+   "acoustic-lidar",
+   "acoustics",
+   "lidar",
+   "point-cloud",
+   "image-source-method",
+   "back-projection",
+   "robot-navigation",
+   "numpy"
+  ],
+  "authors": [
+   "zeechimp"
+  ],
+  "makers": [
+   {
+    "login": "zeechimp",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "description": "A click and eight cheap microphones reconstruct the reflectors in a room as a point cloud. A lidar emits a pulse and measures the round-trip time of each reflection. A microphone array can do the same with sound. For a source S, a reflector P, and a microphone M, the total acoustic path length is…"
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 8.0,
+ "currency": 0.0,
+ "triage_reason": "Acoustic LIDAR using microphone arrays for 3D reconstruction",
+ "taste_p": null,
+ "arm": "sound|room acoustics",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "acoustic-lidar is a single-file tool that reconstructs the reflecting surfaces of a room as a 3D point cloud from a single click and eight microphones, with no learned model and no labelled training data. Its logic is geometric: for a source, a reflector and a microphone, the total path |S − P| + |P − M| defines an ellipsoid with the source and microphone at its foci, so each measured echo time constrains the reflector to a surface, and intersecting the ellipsoids from eight microphones pins down a position. In its own demo — a simulated 3 × 2.5 × 2 m shoebox room driven by an image-source simulator — it detects 188 echo peaks, scores 232,500 grid points, keeps 3,000 points, and finishes in roughly three seconds on a laptop CPU. The card reports that all six walls appear in every run, alongside 4–8 spurious clusters that vary with the random seed. The author states plainly that the underlying pieces (image-source modelling, ellipsoid back-projection, impulse-response peak detection) are not new; the contribution is packaging them into one runnable file.",
+ "why_it_matters": "If the approach transfers to real recordings, a speaker plus eight cheap MEMS microphones could map walls and obstacles in conditions that defeat optical lidar — dust, fog, or highly reflective surfaces — at a fraction of the cost. It is also a compact, fully transparent teaching example of how echo arrival times alone encode geometry, with no machine learning involved. For now the demonstration is entirely simulated, so the practical payoff is unproven.",
+ "research_question": "Can the reflectors of a room be located in three dimensions from the arrival times of echoes recorded by a small, cheap microphone array, without a learned model or labelled training data?",
+ "method": "A software demo with a self-reported simulation benchmark. The tool generates impulse responses for eight microphones in a 3 × 2.5 × 2 m shoebox room using an image-source model with up to two bounces per axis (200+ image sources per microphone), then smooths each response with a 150 µs window, takes local maxima above 6% of the envelope peak, and greedily prunes to peaks at least 800 µs apart, excluding the direct arrival by a distance cutoff. Candidate reflector positions on a 232,500-point grid are scored by how well the predicted path time matches the observed peaks at each microphone; the score map is thresholded at 55% of its maximum, voxel-binned at 6 cm, and capped at 3,000 points.",
+ "findings": [
+  "In the simulated shoebox room (3 × 2.5 × 2 m, eight microphones in a 0.5 m cube around a central click, 300 µs half-width Gaussian pulse), peak detection found 188 echo peaks in total, 22–26 per microphone.",
+  "Impulse-response simulation for 8 microphones × 1920 samples took 0.11 s, back-projection over 232,500 grid points took 0.49 s, and the full pipeline ran in about 3 s on a laptop CPU.",
+  "Thresholding the score map at 55% of its maximum and voxel-binning at 6 cm retained 3,000 points, and the card reports 4–8 false clusters that vary with the random seed.",
+  "The card states that all six walls are correctly represented in every run of the demo, while noting the exact count of true clusters depends on wall alpha and grid resolution.",
+  "No real recordings were used: the impulse responses come from an image-source simulator, and the card states that reconstruction quality on real recordings is unknown."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "preliminary",
+  "rationale": "The card reports a concrete self-run benchmark, but every number comes from the author's own image-source simulation of a single shoebox room, with no real recordings, no quantitative error metric against known reflector positions, and no external validation."
+ },
+ "limitations": [
+  "Only synthetic, shoebox-geometry, specular-reflection impulse responses were tested; the card states that real rooms add air absorption, diffraction, furniture and non-ideal surfaces, and that quality on real recordings is unknown.",
+  "Second-order reflections generate 4–8 spurious clusters, and higher-order image sources compound the problem; the output is a scattered point cloud, not a mesh, since no surface reconstruction is implemented.",
+  "The method recovers reflector positions only, not surface material or roughness, and requires a known fixed source position plus microphones synchronised to a fraction of the pulse width (a 1 ms clock offset becomes a 34 cm range error); the listed applications and the 'few tens of dollars' cost figure are asserted rather than demonstrated."
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "The card itself lists the image-source method (Allen & Berkley, 1979), ellipsoid back-projection and impulse-response peak detection as prior art, and describes its own contribution as packaging them into one reproducible file.",
+ "key_claims": [
+  "One click and eight microphones can reconstruct a room's reflectors as a 3D point cloud with no learned model or labelled data.",
+  "In the demo, all six walls of the simulated room are recovered in every run.",
+  "The demonstration runs entirely on simulated impulse responses, not real recordings.",
+  "Microphone synchronisation is critical: a 1 ms clock offset produces a 34 cm range error."
+ ],
+ "concepts": [
+  "ellipsoid back-projection",
+  "image-source method",
+  "impulse response",
+  "time of flight",
+  "specular reflection",
+  "point cloud",
+  "microphone array"
+ ],
+ "techniques": [
+  "image-source simulation",
+  "echo peak detection",
+  "grid back-projection",
+  "voxel binning"
+ ],
+ "fields": [
+  "acoustics",
+  "audio signal processing",
+  "robotics"
+ ],
+ "places": [],
+ "eli5": "If you clap once in an empty room, the sound bounces off the walls and comes back to your ears a tiny bit later. By timing those echoes with eight cheap microphones, you can work out where each wall must be and draw the room as a cloud of dots in 3D — like radar, but with sound.",
+ "questions": [
+  "Does the ellipsoid back-projection still localise reflectors on real recordings, where air absorption, diffraction and furniture are present?",
+  "Can the 4–8 spurious clusters from second-order reflections be suppressed, for example by modelling reflection order or adding more microphones?",
+  "How much accuracy is lost when the source position is uncertain, and could the method estimate source and reflectors jointly?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-22T09:54:37+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 17,
+  "found": 17,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-22T09:54:37+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "A single click and eight microphones reconstruct the reflectors in a room as a 3D point cloud, with no learned model and no labelled training data.",
+    "found": true
+   },
+   {
+    "quote": "Wall-cluster identification rate: the six walls are correctly represented in every run of the demo.",
+    "found": true
+   },
+   {
+    "quote": "The demo uses the image-source simulator, not real recordings.",
+    "found": true
+   },
+   {
+    "quote": "A clock offset of 1 ms becomes a 34 cm range error.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-22T09:54:37+00:00"
+}
