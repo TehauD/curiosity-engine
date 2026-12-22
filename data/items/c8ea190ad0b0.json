@@ -1,0 +1,197 @@
+{
+ "id": "c8ea190ad0b0",
+ "slug": "hierarchical-emergence-of-network-bursting-in-a-fo-c8ea19",
+ "url": "https://arxiv.org/abs/2609.13858",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-09-12",
+ "added": "2026-12-22T21:22:25+00:00",
+ "date": "2026-12-22",
+ "topic": "sound",
+ "found_via": {
+  "query": "endogenous rhythms sequence models",
+  "question": "q-86ec128e"
+ },
+ "title": "Hierarchical emergence of network bursting in a four-cell central pattern generator model",
+ "original_title": "Hierarchical emergence of network bursting in a four-cell central pattern generator model",
+ "biblio": {
+  "authors": [
+   "Krishna Pusuluri",
+   "Huiwen Wu",
+   "Andrey L. Shilnikov"
+  ],
+  "arxiv_id": "2609.13858",
+  "primary_category": "q-bio.NC",
+  "categories": [
+   "q-bio.NC",
+   "nlin.AO"
+  ],
+  "pdf": "https://arxiv.org/pdf/2609.13858v1",
+  "updated": "2026-09-12"
+ },
+ "abstract": "How can a neural circuit rhythmically burst when none of its constituent neurons can endogenously do so? We address this question through a bottom-up reconstruction of a 4-cell neural circuit modeled after the swim central pattern generator (CPG) of the sea slug \\textit{Dendronotus iris}. We first map the intrinsic regimes of a swim interneuron (SiN) model neuron and show that slow mutual inhibition can generate anti-phase bursting in a half-center oscillator (HCO) assembled from tonic-spiking or quiescent cells. A slow--fast phase-space deconstruction explains this pairwise rhythm as a release mechanism. We then move on to CPG parametrization, in which cells 1 and 2 are quiescent, while cells 3 and 4 are tonic spikers but their isolated HCO can only exhibit tonic spiking or suppression. Bursting therefore does not arise at either the cellular or HCO level. It appears only after the two modules are assembled into the complete 4-cell network, where cross excitation, cross inhibition, and rectified electrical coupling act together to support a robust network rhythm-generation. Event-based symbolic encoding and GPU-parallel parameter sweeps show that this higher-order collective state occupies extended parameter domains rather than a single tuned point, and they quantify how the network interactions reshape those domains and the spike counts per burst. Symbolic sweeps identify the healthy range of activity regimes (periodic sequences) and transition boundaries; Lempel--Ziv complexity is used as a descriptor of aperiodic symbolic output rather than as proof of chaos or dynamical instability. Our results establish a hierarchy of rhythm generation---from intrinsic cell dynamics, through conditional HCO bursting, to bursting that emerges only in the fully assembled 4-cell CPG---and provide experimentally accessible predictions for perturbing its chemical and electrical couplings.",
+ "read_depth": "full text",
+ "triage_score": 9.0,
+ "currency": 0.0,
+ "triage_reason": "Directly addresses emergence of rhythmicity without intrinsic oscillators",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "The study constructs a bottom-up computational model of a four-cell neural circuit based on the swim central pattern generator of the sea slug Dendronotus iris. It shows that slow mutual inhibition can generate anti-phase bursting in a half-center oscillator built from non-bursting cells, and that robust bursting only emerges when the two half-center oscillators are coupled with cross excitation, cross inhibition, and rectified electrical coupling. Parameter sweeps reveal that the bursting state occupies extended regions of parameter space rather than a single tuned point, and quantify spike counts per burst.",
+ "why_it_matters": "It reveals a hierarchical mechanism for rhythm generation in neural circuits, demonstrating that bursting can arise solely from network-level interactions. This insight may inform the design of artificial neural networks and the interpretation of experimental data from central pattern generators in invertebrates and other species.",
+ "research_question": "How can a neural circuit rhythmically burst when none of its constituent neurons can endogenously burst?",
+ "method": "The authors used a conductance-based swim interneuron (SiN) model and performed GPU-parallel biparametric parameter sweeps across synaptic conductances. Voltage trajectories were integrated with a fourth-order Runge–Kutta method, and output was encoded using symbolic voltage thresholds. Event-based symbolic encoding and parallel sweeps quantified how network interactions reshape parameter domains and spike counts per burst.",
+ "findings": [
+  "The network generates pronounced emergent bursting with approximately 14 spikes per burst.",
+  "This parameter set corresponds to the regime with 18 spikes per burst shown in Fig. 12 D.",
+  "The parameter values are 0.006, 0.04, 0.04, and 0.006 for g_{14_23_inh}, g_{41_32_exc}, alpha_{34_43_inh}, and beta_{34_43_inh}, respectively."
+ ],
+ "evidence": {
+  "type": "simulation",
+  "strength": "moderate",
+  "rationale": "The work relies on computational simulations of a conductance-based neuron model; findings are derived from systematic parameter sweeps and symbolic encoding, which provide robust internal validity but lack empirical validation."
+ },
+ "limitations": [
+  "The model is a simplified representation of the Dendronotus swim CPG and may not capture all biophysical details of the real sea slug.",
+  "Results are specific to the chosen parameter ranges and may not generalize to other central pattern generators.",
+  "The analysis uses symbolic encoding and Lempel-Ziv complexity as a descriptor, not as a direct measure of dynamical chaos, which may limit interpretation of aperiodic output."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It demonstrates that bursting can arise only at the full network level, revealing a new organizational principle in central pattern generators.",
+ "key_claims": [
+  "Slow mutual inhibition can generate anti-phase bursting in a half-center oscillator assembled from tonic-spiking or quiescent cells.",
+  "Cross excitation, cross inhibition, and rectified electrical coupling act synergistically to generate this higher-order collective state of the CPG network.",
+  "The bursting state occupies extended parameter domains rather than a single tuned point.",
+  "The network generates emergent bursting with approximately 14 spikes per burst under certain parameter settings."
+ ],
+ "concepts": [
+  "half-center oscillator",
+  "slow-fast decomposition",
+  "symbolic encoding",
+  "parameter domains",
+  "rectified electrical coupling"
+ ],
+ "techniques": [
+  "biparametric sweeps",
+  "gpu-parallel parameter sweeps",
+  "symbolic encoding"
+ ],
+ "fields": [
+  "mind",
+  "emergence"
+ ],
+ "places": [],
+ "eli5": "The study builds a tiny computer model of a sea slug's swimming circuit. It shows that even when none of the model cells can burst on their own, putting them together with the right connections makes the whole circuit burst rhythmically.",
+ "questions": [
+  "How does varying the strength of rectified electrical coupling affect the bursting pattern?",
+  "Can similar hierarchical bursting emerge in other neural circuits beyond the sea slug swim CPG?",
+  "What specific ion channels or conductances enable the transition from tonic spiking to bursting in the SiN model?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-22T21:22:25+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 11,
+  "found": 11,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-22T21:22:25+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "We first map the intrinsic regimes of a swim interneuron (SiN) model neuron and show that slow mutual inhibition can generate anti-phase bursting in a half-center oscillator (HCO) assembled from tonic-spiking or quiescent cells.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Cross excitation, cross inhibition, and rectified electrical coupling act synergistically to generate this higher-order collective state of the CPG network.",
+    "found": true,
+    "section": "Conclusions and future directions"
+   },
+   {
+    "quote": "Event-based symbolic encoding and GPU-parallel parameter sweeps show that this higher-order collective state occupies extended parameter domains rather than a single tuned point.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "The network generates pronounced emergent bursting with approximately 14 spikes per burst.",
+    "found": true,
+    "section": "Synergistic excitation, inhibition, and electrical coupling generate emergent 4-cell bursting in the swim CPG model"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-22T21:27:32+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7210281256",
+  "matched_by": "arxiv",
+  "checked": "2026-12-22",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 0,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 38,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2609.13858",
+  "institutions": [],
+  "authors": [
+   {
+    "name": "Krishna Pusuluri",
+    "openalex": "A5047676167",
+    "orcid": "https://orcid.org/0000-0001-6234-8393",
+    "position": "first",
+    "corresponding": true,
+    "institutions": []
+   },
+   {
+    "name": "Huiwen Ju",
+    "openalex": "A5029428047",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": []
+   },
+   {
+    "name": "Andrey L. Shilnikov",
+    "openalex": "A5023386693",
+    "orcid": "https://orcid.org/0000-0002-4879-4327",
+    "position": "last",
+    "corresponding": false,
+    "institutions": []
+   }
+  ],
+  "countries": [],
+  "field": "Neuroscience",
+  "topic_fields": [
+   {
+    "name": "Neuroscience",
+    "id": "28"
+   },
+   {
+    "name": "Physics and Astronomy",
+    "id": "31"
+   }
+  ],
+  "subfield": "Cognitive Neuroscience",
+  "topic": "Neural dynamics and brain function",
+  "citations_by_year": []
+ }
+}
