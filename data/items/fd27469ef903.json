@@ -1,0 +1,145 @@
+{
+ "id": "fd27469ef903",
+ "slug": "brain-perception-decoder-reconstructing-videos-sou-fd2746",
+ "url": "https://github.com/facebookresearch/brain-perception-decoder",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2026-12-10",
+ "added": "2026-12-22T18:16:02+00:00",
+ "date": "2026-12-22",
+ "topic": "sound",
+ "found_via": {
+  "query": "auditory perception",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "Brain Perception Decoder: Reconstructing Videos, Sounds, and Language from fMRI",
+ "original_title": "facebookresearch/brain-perception-decoder: Brain Perception Decoder Reconstructing Long-Form Videos, Sounds and Language from fMRI",
+ "biblio": {
+  "github": "facebookresearch/brain-perception-decoder",
+  "owner": "facebookresearch",
+  "owner_type": "Organization",
+  "description": "Brain Perception Decoder Reconstructing Long-Form Videos, Sounds and Language from fMRI",
+  "stars": 186,
+  "forks": 18,
+  "license": "MIT",
+  "created": "2026-12-10",
+  "pushed": "2026-12-10",
+  "authors": [
+   "facebookresearch",
+   "yohann-benchetrit"
+  ],
+  "makers": [
+   {
+    "login": "facebookresearch",
+    "type": "Organization",
+    "role": "owner",
+    "host": "github"
+   },
+   {
+    "login": "yohann-benchetrit",
+    "type": "User",
+    "role": "contributor",
+    "commits": 1,
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 9.0,
+ "currency": 0.5,
+ "triage_reason": "Reconstructing audio from brain signals",
+ "taste_p": null,
+ "arm": "sound|auditory perception",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "The Brain Perception Decoder uses fMRI data from people watching movies to generate reconstructions of the video, audio, and spoken language for 30‑second clips. It produces recognizable gist of scenes and audio waveforms and words, even though details are imperfect. The model beats prior decoders on most evaluation metrics and reveals that features such as number of people, voice gender, and dialogue topics are decodable. These results show that large‑scale neural patterns can be used to infer natural‑scene content.",
+ "why_it_matters": "If brains can be decoded to reconstruct continuous media, it advances understanding of how sensory information is represented and could improve brain‑computer interfaces, assist communication for patients, and inform AI models of perception. It also provides a tool for probing shared and individual neural representations of natural experiences.",
+ "research_question": "How can functional brain activity recorded while watching natural movies be used to reconstruct continuous video, audio, and language?",
+ "method": "The authors trained a multimodal neural architecture, called Universal Brain Model, on fMRI recordings collected while participants watched full‑length movies for up to 30 seconds, then used the trained model to generate reconstructions of the visual frames, sound waveforms, and transcribed language from new fMRI data, comparing performance to existing decoders.",
+ "findings": [
+  "The model reconstructs video, audio, and language from up to 30 seconds of fMRI recorded while participants watch full-length movies.",
+  "It often reconstructs the gist of movie scenes for individual participants despite imperfect pixel, waveform, or word detail.",
+  "It outperforms existing decoders on almost all metrics and reveals decodable features such as number of people, voice gender, and dialogue topics."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "The study uses a single experimental paradigm with fMRI data from a limited number of participants, providing moderate evidence for its claims."
+ },
+ "limitations": [
+  "Reconstructions are imperfect, especially at the level of pixels, waveforms, or words.",
+  "The approach is limited to 30‑second fMRI clips, so longer or different natural stimuli are not tested.",
+  "Performance may vary across participants and depends on the specific movie content, limiting generalizability."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It is the first model that jointly reconstructs continuous video, audio, and language from natural movie fMRI, advancing the ability to decode rich natural‑scene representations.",
+ "key_claims": [
+  "The Brain Perception Decoder can reconstruct videos, sounds, and language from up to 30 s of fMRI while participants watch full-length movies.",
+  "Although imperfect at the level of pixels, waveforms or words, the model often reconstructs the gist of movie scenes for individual participants.",
+  "It outperforms existing decoders on almost all metrics.",
+  "It enables the automatic discovery of decodable features such as the number of people on screen, the gender of voices, and the topics of dialogue."
+ ],
+ "concepts": [
+  "brain decoding",
+  "fmri",
+  "multimodal architecture",
+  "continuous reconstruction",
+  "natural scenes",
+  "decodable features"
+ ],
+ "techniques": [
+  "universal brain model",
+  "multimodal architecture"
+ ],
+ "fields": [
+  "mind",
+  "latent",
+  "sound"
+ ],
+ "places": [],
+ "eli5": "The Brain Perception Decoder looks at brain scans while people watch movies and tries to draw pictures, sounds, and words that match what they saw and heard, showing that our brains keep a kind of movie inside them.",
+ "questions": [
+  "How well does the decoder work with other types of natural stimuli beyond movies?",
+  "Can the model reconstruct detailed visual content, not just the gist?",
+  "Will the approach work with real‑time brain recordings or only with pre‑collected data?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-22T18:16:02+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 3,
+  "found": 3,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-22T18:16:02+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "Here, we introduce Brain Perception Decoder, a multimodal architecture that reconstructs continuous videos, sounds and language from up to 30 s of functional magnetic resonance imaging (fMRI) recorded while participants watch full-length movies.",
+    "found": true
+   },
+   {
+    "quote": "Although imperfect at the level of pixels, waveforms or words, our model often reconstructs the gist of movie scenes for individual participants.",
+    "found": true
+   },
+   {
+    "quote": "It outperforms existing decoders on almost all metrics and enables the automatic discovery of decodable features.",
+    "found": true
+   },
+   {
+    "quote": "These findings establish generative decoding as a way to decipher what the brain represents of natural scenes, and how this information is organized in neural activity.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-22T18:16:02+00:00"
+}

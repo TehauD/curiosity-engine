@@ -1,60 +1,51 @@
 {
- "runs": 102,
+ "runs": 103,
  "models": {
   "triage": "poolside/laguna-xs-2.1",
-  "understand": "thinkingmachines/inkling-2-small",
-  "reflect": "qwen/qwen4-35b-a3b",
+  "understand": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+  "reflect": "thinkingmachines/inkling-2-small",
   "embed": "nvidia/nemotron-3.5-embed-8b",
   "second": "poolside/laguna-xs-2.1"
  },
  "last_run": {
-  "at": "2026-12-22T14:25:12+00:00",
-  "mode": "full",
-  "cap": 116,
-  "added": 0,
-  "calls": 45,
+  "at": "2026-12-22T18:23:17+00:00",
+  "mode": "light",
+  "cap": 60,
+  "added": 2,
+  "calls": 38,
   "owner_replies": 0,
   "link_reviews": 0,
-  "question_searches": 5,
+  "question_searches": 3,
   "questions_watched": 1,
-  "watch_people": 40,
-  "watch_candidates": 4,
-  "watch_makers": 18,
-  "watch_projects": 4,
-  "candidates": 216,
+  "candidates": 124,
   "read_unembedded": 1,
   "dup_corpus": 1,
   "dup_batch": 0,
   "triage_unscored": 0,
-  "triage_rescored": 21,
-  "triage_flipped": 11,
-  "currency_mean": -0.18,
-  "currency_lowered": 66,
-  "gated_off": 13,
-  "gated_on": 29,
-  "question_reads": 2,
+  "currency_mean": -0.67,
+  "currency_lowered": 68,
+  "gated_off": 16,
+  "gated_on": 22,
+  "question_reads": 1,
   "build_slot": 1,
-  "passed_triage": 60,
-  "authority_checked": 0,
-  "authority_found": 0,
-  "people_checked": 0,
-  "people_found": 0,
-  "makers_checked": 0,
-  "makers_found": 0,
-  "places_asked": 0,
-  "places_found": 0,
-  "citations_checked": 0,
-  "rising_checked": 6,
+  "passed_triage": 31,
+  "read_full_text": 1,
+  "read_failed": 1,
+  "read_abstract": 1,
+  "read_readme": 1,
+  "vec_waiting": 2,
   "trace_evidence_first": 8,
-  "started": "2026-12-22T13:42:12+00:00",
-  "retries": 2,
+  "investigations_framed": 2,
+  "investigations_checked": 2,
+  "started": "2026-12-22T17:41:22+00:00",
+  "retries": 4,
   "budget_hit": true,
   "sources": {
-   "GitHub": 34,
-   "arXiv": 116,
-   "Hugging Face": 12,
-   "OpenAlex": 43,
-   "Semantic Scholar": 11
+   "arXiv": 36,
+   "OpenAlex": 38,
+   "GitHub": 35,
+   "Hugging Face": 10,
+   "Hacker News": 5
   },
   "skipped": {
    "migrate": "EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b is unavailable this run",
@@ -62,146 +53,52 @@
   },
   "models": {
    "triage": "poolside/laguna-xs-2.1",
-   "understand": "thinkingmachines/inkling-2-small",
-   "reflect": "qwen/qwen4-35b-a3b",
+   "understand": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+   "reflect": "thinkingmachines/inkling-2-small",
    "embed": "nvidia/nemotron-3.5-embed-8b",
    "second": "poolside/laguna-xs-2.1"
   },
   "retired": {},
-  "corpus": 375,
+  "corpus": 377,
   "trigger": "schedule",
   "via": "timer",
-  "gh_run": 51072237128,
-  "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/51072237128",
+  "gh_run": 51125987725,
+  "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/51125987725",
   "attempt": 1,
-  "bank_used": 26,
-  "spent": {},
+  "bank_used": 0,
+  "spent": {
+   "read": 7
+  },
   "value": {},
   "alloc": {
-   "read": 6,
-   "deepen": 6,
-   "relink": 30,
+   "read": 2,
+   "deepen": 0,
+   "relink": 0,
    "judge": 12
   },
-  "tuning": [
-   "shortlist_mult 3.5 → 4: the strongest model reverses 48% of fast calls"
-  ],
+  "tuning": [],
   "stages": {
    "domains": 0.0,
    "meaning": 0.0,
-   "migrate": 0.0,
-   "listen": 0.6,
+   "migrate": 0.1,
+   "listen": 0.7,
    "challenge": 0.0,
    "claims": 0.0,
    "confirm_waiting": 0.0,
    "ingenuity": 0.0,
    "plan": 0.0,
-   "gather": 350.9,
-   "triage": 1678.2,
-   "read": 0.0,
-   "relink": 0.0,
-   "bridge": 0.0,
-   "confirm": 0.0,
-   "deepen": 0.0,
-   "authority": 0.0,
-   "people": 0.1,
-   "places": 0.0,
-   "scrutiny": 78.3,
-   "leaps": 0.0,
-   "rising": 3.3,
-   "resolve": 0.0,
-   "trace": 194.1,
-   "investigate": 274.3,
-   "learn": 5.9
+   "gather": 193.5,
+   "triage": 161.2,
+   "read": 1724.4,
+   "connect": 0.0,
+   "digest": 0.0,
+   "trace": 177.9,
+   "investigate": 257.3,
+   "learn": 7.9
   },
-  "secs": 2586
+  "secs": 2523
  },
  "history": [
-  {
-   "at": "2026-12-07T17:44:34+00:00",
-   "mode": "light",
-   "cap": 60,
-   "added": 3,
-   "calls": 36,
-   "question_searches": 3,
-   "candidates": 42,
-   "dup_corpus": 0,
-   "dup_batch": 0,
-   "triage_unscored": 0,
-   "triage_rescored": 16,
-   "triage_flipped": 6,
-   "gated_off": 3,
-   "gated_on": 4,
-   "passed_triage": 7,
-   "read_full_text": 8,
-   "read_failed": 1,
-   "read_summary": 2,
-   "link_pairs": 8,
-   "links": 0,
-   "links_dropped": 0,
-   "authority_checked": 1,
-   "authority_found": 1,
-   "notices_checked": 3,
-   "notices_found": 0,
-   "citations_checked": 8,
-   "started": "2026-12-07T17:08:59+00:00",
-   "retries": 2,
-   "budget_hit": false,
-   "sources": {
-    "OpenAlex": 26,
-    "arXiv": 16
-   },
-   "skipped": {},
-   "models": {
-    "triage": "nvidia/nemotron-3.5-bolt-e4b",
-    "understand": "nvidia/nemotron-3.5-lightning-30b-a3b",
-    "reflect": "nvidia/nemotron-3-ultra-550b-a55b",
-    "embed": "nvidia/nemotron-3.5-embed-8b"
-   },
-   "corpus": 78,
-   "trigger": "schedule",
-   "gh_run": 47875160941,
-   "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/47875160941",
-   "attempt": 1,
-   "policy_events": 54,
-   "banked": 15,
-   "bank_used": 0,
-   "spent": {
-    "read": 8,
-    "deepen": 10
-   },
-   "value": {
-    "read": 0.77,
-    "deepen": 1.8
-   },
-   "alloc": {
-    "read": 4,
-    "deepen": 6,
-    "relink": 1,
-    "judge": 12
-   },
-   "tuning": [
-    "link_min_similarity 0.38 → 0.4: only 2% of checked pairs became links"
-   ],
-   "stages": {
-    "meaning": 0.0,
-    "migrate": 0.0,
-    "plan": 0.0,
-    "gather": 199.8,
-    "triage": 836.0,
-    "read": 415.5,
-    "connect": 23.9,
-    "digest": 4.0,
-    "relink": 0.0,
-    "deepen": 528.2,
-    "authority": 1.0,
-    "scrutiny": 127.3,
-    "resolve": 0.0,
-    "grade": 0.0,
-    "learn": 0.2
-   },
-   "secs": 2136
-  },
   {
    "at": "2026-12-08T03:24:58+00:00",
    "mode": "full",
@@ -9092,6 +8989,97 @@
     "learn": 5.9
    },
    "secs": 2586
+  },
+  {
+   "at": "2026-12-22T18:23:17+00:00",
+   "mode": "light",
+   "cap": 60,
+   "added": 2,
+   "calls": 38,
+   "owner_replies": 0,
+   "link_reviews": 0,
+   "question_searches": 3,
+   "questions_watched": 1,
+   "candidates": 124,
+   "read_unembedded": 1,
+   "dup_corpus": 1,
+   "dup_batch": 0,
+   "triage_unscored": 0,
+   "currency_mean": -0.67,
+   "currency_lowered": 68,
+   "gated_off": 16,
+   "gated_on": 22,
+   "question_reads": 1,
+   "build_slot": 1,
+   "passed_triage": 31,
+   "read_full_text": 1,
+   "read_failed": 1,
+   "read_abstract": 1,
+   "read_readme": 1,
+   "vec_waiting": 2,
+   "trace_evidence_first": 8,
+   "investigations_framed": 2,
+   "investigations_checked": 2,
+   "started": "2026-12-22T17:41:22+00:00",
+   "retries": 4,
+   "budget_hit": true,
+   "sources": {
+    "arXiv": 36,
+    "OpenAlex": 38,
+    "GitHub": 35,
+    "Hugging Face": 10,
+    "Hacker News": 5
+   },
+   "skipped": {
+    "migrate": "EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b is unavailable this run",
+    "policy": "EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b did not answer earlier this run"
+   },
+   "models": {
+    "triage": "poolside/laguna-xs-2.1",
+    "understand": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+    "reflect": "thinkingmachines/inkling-2-small",
+    "embed": "nvidia/nemotron-3.5-embed-8b",
+    "second": "poolside/laguna-xs-2.1"
+   },
+   "retired": {},
+   "corpus": 377,
+   "trigger": "schedule",
+   "via": "timer",
+   "gh_run": 51125987725,
+   "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/51125987725",
+   "attempt": 1,
+   "bank_used": 0,
+   "spent": {
+    "read": 7
+   },
+   "value": {},
+   "alloc": {
+    "read": 2,
+    "deepen": 0,
+    "relink": 0,
+    "judge": 12
+   },
+   "tuning": [],
+   "stages": {
+    "domains": 0.0,
+    "meaning": 0.0,
+    "migrate": 0.1,
+    "listen": 0.7,
+    "challenge": 0.0,
+    "claims": 0.0,
+    "confirm_waiting": 0.0,
+    "ingenuity": 0.0,
+    "plan": 0.0,
+    "gather": 193.5,
+    "triage": 161.2,
+    "read": 1724.4,
+    "connect": 0.0,
+    "digest": 0.0,
+    "trace": 177.9,
+    "investigate": 257.3,
+    "learn": 7.9
+   },
+   "secs": 2523
   }
  ],
  "last_reflection": "2026-12-19T01:29:11+00:00",
@@ -9104,7 +9092,7 @@
   ],
   "latent|hn": [
    0.0,
-   16.278
+   16.79
   ],
   "question|hn": [
    0.0,
@@ -9175,84 +9163,84 @@
    2.911
   ],
   "ancient|gh": [
-   6.45,
-   4.449
+   7.256,
+   4.316
   ],
   "cosmos|gh": [
-   6.015,
-   4.19
+   5.835,
+   5.064
   ],
   "earth|gh": [
-   2.434,
-   7.772
+   2.361,
+   8.539
   ],
   "math|gh": [
-   5.81,
-   5.09
+   5.636,
+   5.937
   ],
   "sound|gh": [
-   2.56,
-   6.932
+   3.483,
+   6.724
   ],
   "terrain|gh": [
    1.772,
    3.797
   ],
   "emergence|gh": [
-   2.33,
-   7.877
+   2.26,
+   8.641
   ],
   "latent|gh": [
-   6.549,
-   3.657
+   7.353,
+   3.547
   ],
   "mind|gh": [
-   3.141,
-   7.065
+   4.047,
+   6.853
   ],
   "reality|gh": [
-   2.284,
-   7.922
+   3.215,
+   7.684
   ],
   "wonder|gh": [
-   8.321,
-   1.886
+   8.071,
+   2.829
   ],
   "ancient|hf": [
    1.913,
    5.296
   ],
   "cosmos|hf": [
-   0.97,
-   3.739
+   0.941,
+   4.627
   ],
   "emergence|hf": [
    1.719,
    5.491
   ],
   "latent|hf": [
-   1.0,
-   4.568
+   1.97,
+   4.431
   ],
   "math|hf": [
    0.859,
    5.543
   ],
   "mind|hf": [
-   1.886,
-   4.515
+   1.829,
+   5.38
   ],
   "sound|hf": [
-   1.725,
-   6.268
+   2.673,
+   6.08
   ],
   "terrain|hf": [
    0.0,
    2.911
   ],
   "wonder|hf": [
-   0.0,
-   4.709
+   1.0,
+   4.568
   ],
   "earth|hf": [
    0.833,
@@ -9263,28 +9251,28 @@
    4.709
   ],
   "life|gh": [
-   2.768,
-   2.8
+   2.685,
+   3.716
   ],
   "life|hf": [
-   0.886,
-   4.683
+   0.859,
+   5.543
   ],
   "life|hn": [
    0.0,
-   2.911
+   3.824
   ],
   "quantum|gh": [
-   3.657,
-   1.911
+   3.547,
+   2.854
   ],
   "quantum|hf": [
-   1.913,
-   1.911
+   1.856,
+   2.854
   ],
   "quantum|hn": [
    0.0,
-   2.911
+   3.824
   ]
  },
  "tuning": {
@@ -10441,13 +10429,13 @@
  "planner": {
   "acts": {
    "read": {
-    "yield": 0.0551,
-    "cost": 1.533,
-    "n": 77,
+    "yield": 0.0358,
+    "cost": 2.221,
+    "n": 78,
     "last": {
-     "calls": 5,
-     "value": 0,
-     "units": 0
+     "calls": 7,
+     "value": 0.0,
+     "units": 2
     }
    },
    "deepen": {
@@ -10482,7 +10470,7 @@
    }
   },
   "bank": 0,
-  "overhead": 36.0
+  "overhead": 34.2
  },
  "selfman": {
   "tuning": {
@@ -10667,16 +10655,16 @@
   "planner": {
    "acts": {
     "read": {
-     "yield": 0.0551,
-     "cost": 1.533,
-     "n": 77,
+     "yield": 0.0358,
+     "cost": 2.221,
+     "n": 78,
      "last": {
-      "calls": 5,
-      "value": 0,
-      "units": 0
+      "calls": 7,
+      "value": 0.0,
+      "units": 2
      },
-     "yield_now": 0.0613,
-     "cost_now": 1.533
+     "yield_now": 0.0424,
+     "cost_now": 2.221
     },
     "deepen": {
      "yield": 0.1782,
@@ -10716,10 +10704,10 @@
     }
    },
    "bank": 0,
-   "overhead": 36.0,
+   "overhead": 34.2,
    "enabled": true
   },
-  "at": "2026-12-22T14:25:12+00:00"
+  "at": "2026-12-22T18:23:17+00:00"
  },
  "owner_issues_read": [],
  "question_kinds_reviewed": true,
@@ -10936,9 +10924,9 @@
   },
   "nvidia/nemotron-3.5-embed-8b": {
    "down_since": "2026-12-19T17:57:47+00:00",
-   "last_down": "2026-12-22T13:42:12+00:00",
+   "last_down": "2026-12-22T17:41:22+00:00",
    "reason": "NIM 400: {\"status\":400,\"title\":\"Bad Request\",\"detail\":\"Function id '74e6ba8f-affb-4847-80e5-1d0a79d3b834': DEGRADED function cannot be invoked\"}",
-   "fails": 18
+   "fails": 19
   },
   "nvidia/nemotron-3.5-embed-1b": {
    "down_since": "2026-12-19T17:57:49+00:00",
@@ -18592,7 +18580,7 @@
  "source_gate_reset": 2,
  "role_health": {
   "second": {
-   "last_answer": "2026-12-22T10:24:22+00:00"
+   "last_answer": "2026-12-22T18:23:17+00:00"
   },
   "reflect": {
    "last_answer": "2026-12-22T10:24:22+00:00",
@@ -18614,432 +18602,5 @@
   "2026-12-21": {
    "quantum→reality": 3
   }
- },
- "read_next": [
-  {
-   "url": "https://doi.org/10.1007/jhep07(2024)192",
-   "title": "Quantum entanglement and Bell inequality violation in semi-leptonic top decays",
-   "text": "Quantum entanglement is a fundamental property of quantum mechanics. Recently, studies have explored entanglement in the $$ t\\overline{t} $$ t t ¯ system at the Large Hadron Collider (LHC) when both the top quark and anti-top quark decay leptonically. Entanglement is detected via correlations between the polarizations of the top and anti-top and these polarizations are measured through the angles of the decay products of the top and anti-top. In this work, we propose searching for evidence of quantum entanglement in the semi-leptonic decay channel where the final state includes one lepton, one neutrino, two b -flavor tagged jets, and two light jets from the W decay. We find that this channel is both easier to reconstruct and has a larger effective quantity of data than the fully leptonic channel. As a result, the semi-leptonic channel is 60% more sensitive to quantum entanglement and a factor of 3 more sensitive to Bell inequality violation, compared to the leptonic channel. In 139 fb − 1 (3 ab −1) of data at the LHC (HL-LHC), it should be feasible to measure entanglement at a precision of ≲ 3% (0. 7%). Detecting Bell inequality violation, on the other hand, is more challenging. With 300 fb −1 (3 ab −1) of integrated luminosity at the LHC Run-3 (HL-LHC), we expect a sensitivity of 1. 3 σ (4. 1 σ). In our study, we utilize a realistic parametric fitting procedure to optimally recover the true angular distributions from detector effects. Compared to unfolding this procedure yields more stable results.",
-   "source": "OpenAlex",
-   "published": "2024-07-22",
-   "meta": {
-    "authors": [
-     "Tao Han",
-     "Matthew Low",
-     "Tong Arthur Wu"
-    ],
-    "doi": "10.1007/jhep07(2024)192",
-    "arxiv_id": "2310.17696",
-    "venue": "Journal of High Energy Physics",
-    "year": 2024,
-    "cited_by": 122,
-    "openalex": "https://openalex.org/W4400913096",
-    "authority": {
-     "found": true,
-     "source": "OpenAlex",
-     "openalex": "https://openalex.org/W4400913096",
-     "matched_by": "search",
-     "checked": "2026-12-22",
-     "type": "article",
-     "year": 2024,
-     "status": "published",
-     "venue": "Journal of High Energy Physics",
-     "venue_type": "journal",
-     "publisher": "Springer Nature",
-     "published_doi": "https://doi.org/10.1007/jhep07(2024)192",
-     "cited_by": 122,
-     "fwci": 12.3666,
-     "percentile": 0.99609375,
-     "top1": true,
-     "top10": true,
-     "references": 79,
-     "retracted": false,
-     "oa_status": "diamond",
-     "oa_url": "https://link.springer.com/content/pdf/10.1007/JHEP07(2024)192.pdf",
-     "institutions": [
-      "University of Pittsburgh"
-     ],
-     "authors": [
-      {
-       "name": "Tao Han",
-       "openalex": "A5100696345",
-       "orcid": "https://orcid.org/0000-0002-5543-0716",
-       "position": "first",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "University of Pittsburgh",
-         "openalex": "I170201317",
-         "ror": "https://ror.org/01an3r305",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Matthew Low",
-       "openalex": "A5046195729",
-       "orcid": "https://orcid.org/0000-0002-2809-477X",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "University of Pittsburgh",
-         "openalex": "I170201317",
-         "ror": "https://ror.org/01an3r305",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Tong Arthur Wu",
-       "openalex": "A5089384123",
-       "orcid": "https://orcid.org/0009-0002-9485-3938",
-       "position": "last",
-       "corresponding": true,
-       "institutions": [
-        {
-         "name": "University of Pittsburgh",
-         "openalex": "I170201317",
-         "ror": "https://ror.org/01an3r305",
-         "country": "US"
-        }
-       ]
-      }
-     ],
-     "countries": [
-      "US"
-     ],
-     "field": "Physics and Astronomy",
-     "topic_fields": [
-      {
-       "name": "Physics and Astronomy",
-       "id": "31"
-      }
-     ],
-     "subfield": "Nuclear and High Energy Physics",
-     "topic": "Particle physics theoretical and experimental studies",
-     "citations_by_year": [
-      [
-       2023,
-       1
-      ],
-      [
-       2024,
-       21
-      ],
-      [
-       2025,
-       33
-      ],
-      [
-       2026,
-       67
-      ]
-     ]
-    }
-   },
-   "_authors": [
-    "A5100696345",
-    "A5046195729",
-    "A5089384123"
-   ],
-   "topic": null,
-   "query": "Bell inequality violation heavy new particles collider",
-   "question": "q-37a8acb3",
-   "arm": null,
-   "pull": null,
-   "job": "oalex"
-  },
-  {
-   "url": "https://doi.org/10.1103/physrevd.110.045002",
-   "title": "Decoherence by warm horizons",
-   "text": "Recently Danielson, Satishchandran, and Wald (DSW) have shown that quantum superpositions held outside of Killing horizons will decohere at a steady rate. This occurs because of the inevitable radiation of soft photons (gravitons), which imprint a electromagnetic (gravitational) “which-path” memory onto the horizon. Rather than appealing to this global description, an experimenter ought to also have a local description for the cause of decoherence. One might intuitively guess that this is just the bombardment of Hawking/Unruh radiation on the system, however simple calculations challenge this idea—the same superposition held in a finite temperature inertial laboratory does not decohere at the DSW rate. In this work we provide a local description of the decoherence by mapping the DSW setup onto a worldline-localized model resembling an Unruh-DeWitt particle detector. We present an interpretation in terms of random local forces which do not sufficiently self-average over long times. Using the Rindler horizon as a concrete example we clarify the crucial role of temperature, and show that the Unruh effect is the only quantum mechanical effect underlying these random forces. A general lesson is that for an environment which induces Ohmic friction on the central system (as one gets from the classical Abraham-Lorentz-Dirac force, in an accelerating frame) the fluctuation-dissipation theorem implies that when this environment is at finite temperature it will cause steady decoherence on the central system. Our results agree with DSW and provide the complementary local perspective. Published by the American Physical Society 2024",
-   "source": "OpenAlex",
-   "published": "2024-08-05",
-   "meta": {
-    "authors": [
-     "Jordan Wilson-Gerow",
-     "Annika Dugad",
-     "Yanbei Chen"
-    ],
-    "doi": "10.1103/physrevd.110.045002",
-    "arxiv_id": "2405.00804",
-    "venue": "Physical Review D",
-    "year": 2024,
-    "cited_by": 40,
-    "openalex": "https://openalex.org/W4401331880",
-    "authority": {
-     "found": true,
-     "source": "OpenAlex",
-     "openalex": "https://openalex.org/W4401331880",
-     "matched_by": "search",
-     "checked": "2026-12-22",
-     "type": "article",
-     "year": 2024,
-     "status": "published",
-     "venue": "Physical Review D",
-     "venue_type": "journal",
-     "publisher": "American Physical Society",
-     "published_doi": "https://doi.org/10.1103/physrevd.110.045002",
-     "cited_by": 40,
-     "fwci": 4.0923,
-     "percentile": 0.95536819,
-     "top1": false,
-     "top10": true,
-     "references": 32,
-     "retracted": false,
-     "oa_status": "hybrid",
-     "oa_url": "https://doi.org/10.1103/physrevd.110.045002",
-     "institutions": [
-      "California Institute of Technology"
-     ],
-     "authors": [
-      {
-       "name": "Jordan Wilson-Gerow",
-       "openalex": "A5052798531",
-       "orcid": "https://orcid.org/0000-0002-1955-8018",
-       "position": "first",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "California Institute of Technology",
-         "openalex": "I122411786",
-         "ror": "https://ror.org/05dxps055",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Annika Dugad",
-       "openalex": "A5097398844",
-       "orcid": null,
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "California Institute of Technology",
-         "openalex": "I122411786",
-         "ror": "https://ror.org/05dxps055",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Yanbei Chen",
-       "openalex": "A5033035704",
-       "orcid": "https://orcid.org/0000-0002-9730-9463",
-       "position": "last",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "California Institute of Technology",
-         "openalex": "I122411786",
-         "ror": "https://ror.org/05dxps055",
-         "country": "US"
-        }
-       ]
-      }
-     ],
-     "countries": [
-      "US"
-     ],
-     "field": "Physics and Astronomy",
-     "topic_fields": [
-      {
-       "name": "Physics and Astronomy",
-       "id": "31"
-      }
-     ],
-     "subfield": "Nuclear and High Energy Physics",
-     "topic": "Black Holes and Theoretical Physics",
-     "citations_by_year": [
-      [
-       2024,
-       3
-      ],
-      [
-       2025,
-       14
-      ],
-      [
-       2026,
-       23
-      ]
-     ]
-    }
-   },
-   "_authors": [
-    "A5052798531",
-    "A5097398844",
-    "A5033035704"
-   ],
-   "topic": "reality",
-   "query": "decoherence limit experiment",
-   "question": "q-ed7df6a9",
-   "arm": null,
-   "pull": null,
-   "job": "oalex"
-  },
-  {
-   "url": "https://doi.org/10.1126/sciadv.aei2399",
-   "title": "Short tandem repeats facilitate local adaptation in bumblebee",
-   "text": "Understanding the mechanisms underlying how organisms rapidly adapt to diverse environments remains a central challenge in biology. Short tandem repeats (STRs; 1– to 6–base pair units repeated in tandem) are highly mutable and have been hypothesized to play a role in local adaptation, yet direct experimental evidence linking specific STR variants to adaptive phenotypes remains scarce. Here, we generated a telomere-to-telomere (T2T) genome assembly for the bumblebee Bombus pyrosoma and conducted population-scale whole-genome resequencing and RNA sequencing across its geographic range. We found that STRs exhibit ∼20-fold higher per-locus polymorphism than single-nucleotide polymorphisms and are major contributors to genomic divergence and gene expression variation among populations. We identified hundreds of expression-associated STRs (eSTRs), and through dual luciferase reporter assays, we validated cases where length variants modulate promoter activity. Notably, 96 of these eSTRs also correlate with environmental gradients, supporting their potential role in local adaptation. Functional validation using RNA interference demonstrated that length variation in an STR locus upstream of the ceramide synthase CERS6 gene could alter bumblebee cold tolerance by modulating CERS6 expression levels. Our findings establish STRs as an important evolutionary mechanism enabling rapid local adaptation in bumblebees.",
-   "source": "Semantic Scholar",
-   "published": "2026-12-02",
-   "meta": {
-    "authors": [
-     "Shu-Xin Tan",
-     "Sheng Zhao",
-     "Lai Jiang",
-     "Yu-Xiao Chang",
-     "Ying-Fei Xue",
-     "Jing-Ting Lv",
-     "Pu Gao",
-     "Ze-Ren Feng",
-     "Jia-Xing Tang",
-     "Hui-Ling Sang",
-     "Xuan Yu",
-     "Jin Ge",
-     "L. Su",
-     "Yi-Fan Zhai",
-     "Cai-Qing Yang",
-     "Bei Wang",
-     "R. Waterhouse",
-     "Zi-Zhang Zhou",
-     "Ai-Bing Zhang",
-     "S. Schaack",
-     "Cheng Sun"
-    ],
-    "doi": "10.1126/sciadv.aei2399",
-    "venue": "Science Advances",
-    "year": 2026,
-    "cited_by": 0
-   },
-   "topic": "life",
-   "query": "like the best of Life & evolution",
-   "question": null,
-   "job": "s2rec"
-  },
-  {
-   "url": "https://www.semanticscholar.org/paper/c2d772b4e028d0f198103c36c815e5e0a9b79c14",
-   "title": "Single-Photon Routhing in Multi-Level Chiral Waveguide Quantum Electrodynamics Ladders",
-   "text": "In this thesis, we study single-photon routing in a particular waveguide quantum electrodynamics (QED) setup consisting of two waveguides strongly coupled to a chain of dipole-dipole interacting (DDI) quantum emitters.We first show that under symmetric coupling conditions between a single emitter and the waveguides the desired routing of a photon is not achievable.Then we examine how chirality and quantum destructive interference can help us attain our goal.Next, we pay attention to the reduction in the routing efficiency with the inclusion of spontaneous emission.To resolve this central issue, we propose that the collective effects arising due to DDI among emitters strongly coupled to chiral waveguides can protect the routing efficiency from losses due to spontaneous emission.In particular, we show that a chain of 30 emitters with DDI can enhance routing efficiency from 58% to 95% in a typical experimental platform of quantum dots coupled with nanowires.With the recent experimental progress in chiral quantum optics, trapped quantum emitters evanescently coupled to tapered nanofibers can serve as a possible platform for the experimental realization of this work.",
-   "source": "Semantic Scholar",
-   "published": "",
-   "meta": {
-    "authors": [
-     "Bibandhan Poudyal"
-    ],
-    "venue": "OhioLink ETD Center (Ohio Library and Information Network)",
-    "year": 2020,
-    "cited_by": 1
-   },
-   "topic": "wonder",
-   "query": "like the best of Wildcard",
-   "question": null,
-   "job": "s2rec"
-  },
-  {
-   "url": "https://arxiv.org/abs/2612.33542",
-   "title": "Optimizing Entanglement Distillation and Swap Decisions in Homogeneous Quantum Repeater Chains",
-   "text": "Entanglement distribution is a fundamental function of quantum communication networks. We study the scheduling of entanglement swaps and distillations in a homogeneous quantum repeater chain in the high fidelity regime. We adopt a linearized distillation model that captures the key features of the underlying physical process. For a chain with a single repeater, we characterize the gain of a Distill-at-Expiry policy and establish its asymptotic optimality. For longer chains, we uncover a combinatorial structure underlying the Swap-ASAP rate: for a chain of length $n$, its leading-order coefficient is $C_n/(n-1)!,$ where $C_n$ is a Catalan number, reflecting the fact that each successful delivery corresponds to a binary tree of arrivals. This yields the counterintuitive finding that highly imbalanced swaps, which join a single elementary link to the remainder of the chain, account for a fraction that tends to $5/8$ of the delivery rate. We further show that the age of a delivered link has the same distribution regardless of where its final swap occurs. At highly imbalanced swaps, for the links involved, it is optimal to delay distillation on the long side while distilling immediately on the short side. Combining these insights, we design Span-Aware-Distillation, a local policy that improves on Swap-ASAP. Together, these results reveal structural principles for scheduling entanglement swaps and distillations in quantum repeater networks.",
-   "source": "arXiv",
-   "published": "2026-12-20",
-   "meta": {
-    "authors": [
-     "Atreya Vedantam",
-     "Krishna Jagannathan"
-    ],
-    "arxiv_id": "2612.33542",
-    "primary_category": "quant-ph",
-    "categories": [
-     "quant-ph",
-     "cs.NI"
-    ],
-    "pdf": "https://arxiv.org/pdf/2612.33542v1",
-    "updated": "2026-12-20"
-   },
-   "topic": "quantum",
-   "query": "quantum network entanglement distribution",
-   "question": null,
-   "arm": "quantum|quantum network entanglement distribution",
-   "pull": null,
-   "job": "arxiv"
-  },
-  {
-   "url": "https://arxiv.org/abs/2612.35499",
-   "title": "Why the Milky Way-M31 orbit is nearly radial",
-   "text": "We infer the tangential velocity $v_{\\mathrm{tan}}$ of M31 relative to the Milky Way (MW) from field-level $Λ$CDM reconstructions of the Local Group (LG), constrained by the masses, positions and velocities of the two galaxies and by the velocities of isolated galaxies at 1-4 Mpc. The reconstructions favour a nearly radial orbit, with $|v_{\\mathrm{tan}}| < 51\\,\\mathrm{km\\,s^{-1}}$ (68 per cent), also when including M33 or the Council of Giants. Physically, this arises because the quiet local Hubble flow implies a low-mass environment and a nearly axisymmetric surrounding sheet. The MW-M31 axis has lain within this sheet since the first few Gyr, and because of this alignment, only a small component of the tidal force torques the Local Group, suppressing the angular momentum growth. Typical LG-like pairs in a large unconstrained simulation are instead oriented almost randomly and end with about three times as much angular momentum. The MW and M31 are on their first approach in every sample and merge about 6 Gyr from now. When accounting for the velocity shift due to the LMC, the orbit of the MW+LMC barycentre with M31 remains nearly radial ($|v_{\\mathrm{tan}}| < 33\\,\\mathrm{km\\,s^{-1}}$ at 68 per cent), but the merger time is delayed to $\\sim\\!7$ Gyr. The reported Gaia DR4 proper motion of M31, which implies $v_{\\mathrm{tan}} \\approx 190\\,\\mathrm{km\\,s^{-1}}$, is offset by Milky Way foreground stars at the faint end of the sample. Accounting for this foreground in a joint fit (with an improved quasar zero point) gives $(v_α, v_δ) = (-22 \\pm 10, -26 \\pm 10)\\,\\mathrm{km\\,s^{-1}}$, consistent with our $Λ$CDM reconstructions.",
-   "source": "arXiv",
-   "published": "2026-12-21",
-   "meta": {
-    "authors": [
-     "Ewoud Wempe",
-     "Chervin F. P. Laporte"
-    ],
-    "arxiv_id": "2612.35499",
-    "primary_category": "astro-ph.GA",
-    "categories": [
-     "astro-ph.GA",
-     "astro-ph.CO"
-    ],
-    "comment": "15 pages, 11 figures, 3 tables, submitted to A&A. Comments welcome!",
-    "pdf": "https://arxiv.org/pdf/2612.35499v1",
-    "updated": "2026-12-21"
-   },
-   "topic": "cosmos",
-   "query": "arxiv:astro-ph.EP+astro-ph.GA+astro-ph.CO",
-   "question": null,
-   "job": "feed"
-  },
-  {
-   "url": "https://huggingface.co/boatbomber/NabuOCR",
-   "title": "boatbomber/NabuOCR: NabuOCR: Neural Cuneiform Transliteration",
-   "text": "DESCRIPTION\nNabuOCR: Neural Cuneiform Transliteration\n\nMODEL CARD (selected sections)\nNabuOCR: Neural Cuneiform Transliteration\n\n## NabuOCR\nNabuOCR is an OCR model for transcribing ancient cuneiform tablets directly from images to Unicode. Named after Nabu, the Mesopotamian god of writing and scribes, this model bridges a 5,000-year gap between humanity's earliest writing system and cutting-edge computer vision. Made for the ERNIE AI Developer Challenge, you can watch the submission video here: https://www.youtube.com/embed/hqmjepRLdfU?si=aJHpWdc12ThgWIxD\n\n## Overview\nNabuOCR processes images of cuneiform tablets and outputs Unicode transcriptions of cuneiform signs. While Assyriologists typically use ATF (ASCII Transliteration Format), ATF's complexity proved too challenging for the 0.9B model within training constraints. Unicode transcription is a meaningful intermediate step: a model that can reliably identify which signs appear on a tablet is doing real work, even if a human still needs to add the scholarly apparatus. Built by fine-tuning PaddleOCR-VL on cuneiform tablet images, NabuOCR can handle multi-view images of tablets and produce transcriptions of each face using markers like @obverse, @reverse, @left, @right, @top, and @bottom.\n\n## Features\nNabuOCR is based on the efficient 0.9B parameter PaddleOCR-VL model with an expanded tokenizer that includes all unique cuneiform signs from the dataset plus special face markers. The model was trained on diverse tablet conditions from multiple periods. It employs end-to-end transcription rather than a multi-stage pipeline, allowing it to leverage full tablet context when making predictions. It handles multi-view images containing obverse, reverse, and edge views all at once.\n\n## Base Model\nNabuOCR is built on PaddleOCR-VL with an expanded tokenizer vocabulary to include cuneiform Unicode codepoints and special face markers (@obverse, @reverse, @left, @right, @top, @bottom).\n\n## Dataset\nThe training data was built from the Cuneiform Digital Library Initiative (CDLI). Starting from 135,255 ATF transliterations, aggressive filtering removed damaged tablets, those outside Sumerian/Akkadian scope, entries without images, and low-quality black-and-white photos or with noisy backgrounds. The result was 33,257 high-quality examples split into 32,257 training samples and 1,000 held-out test samples. ATF was converted to Unicode for the final targets.\n\n## SFT\nThe model was trained using Unsloth's FastVisionModel…",
-   "source": "Hugging Face",
-   "published": "2025-12-06",
-   "meta": {
-    "hf": "boatbomber/NabuOCR",
-    "hf_kind": "model",
-    "owner": "boatbomber",
-    "likes": 6,
-    "downloads": 333,
-    "pipeline": "image-text-to-text",
-    "library": "PaddleOCR",
-    "license": "apache-2.0",
-    "created": "2025-12-06",
-    "pushed": "2025-12-22",
-    "topics": [
-     "PaddleOCR",
-     "paddleocr_vl",
-     "cuneiform",
-     "transliteration",
-     "ocr",
-     "image-to-text",
-     "Sumerian",
-     "Akkadian"
-    ],
-    "authors": [
-     "boatbomber"
-    ],
-    "makers": [
-     {
-      "login": "boatbomber",
-      "type": null,
-      "role": "owner",
-      "host": "huggingface"
-     }
-    ],
-    "description": "NabuOCR: Neural Cuneiform Transliteration"
-   },
-   "_reading": "DESCRIPTION\nNabuOCR: Neural Cuneiform Transliteration\n\nMODEL CARD (selected sections)\nNabuOCR: Neural Cuneiform Transliteration\n\n## NabuOCR\nNabuOCR is an OCR model for transcribing ancient cuneiform tablets directly from images to Unicode. Named after Nabu, the Mesopotamian god of writing and scribes, this model bridges a 5,000-year gap between humanity's earliest writing system and cutting-edge computer vision. Made for the ERNIE AI Developer Challenge, you can watch the submission video here: https://www.youtube.com/embed/hqmjepRLdfU?si=aJHpWdc12ThgWIxD\n\n## Overview\nNabuOCR processes images of cuneiform tablets and outputs Unicode transcriptions of cuneiform signs. While Assyriologists typically use ATF (ASCII Transliteration Format), ATF's complexity proved too challenging for the 0.9B model within training constraints. Unicode transcription is a meaningful intermediate step: a model that can reliably identify which signs appear on a tablet is doing real work, even if a human still needs to add the scholarly apparatus. Built by fine-tuning PaddleOCR-VL on cuneiform tablet images, NabuOCR can handle multi-view images of tablets and produce transcriptions of each face using markers like @obverse, @reverse, @left, @right, @top, and @bottom.\n\n## Features\nNabuOCR is based on the efficient 0.9B parameter PaddleOCR-VL model with an expanded tokenizer that includes all unique cuneiform signs from the dataset plus special face markers. The model was trained on diverse tablet conditions from multiple periods. It employs end-to-end transcription rather than a multi-stage pipeline, allowing it to leverage full tablet context when making predictions. It handles multi-view images containing obverse, reverse, and edge views all at once.\n\n## Base Model\nNabuOCR is built on PaddleOCR-VL with an expanded tokenizer vocabulary to include cuneiform Unicode codepoints and special face markers (@obverse, @reverse, @left, @right, @top, @bottom).\n\n## Dataset\nThe training data was built from the Cuneiform Digital Library Initiative (CDLI). Starting from 135,255 ATF transliterations, aggressive filtering removed damaged tablets, those outside Sumerian/Akkadian scope, entries without images, and low-quality black-and-white photos or with noisy backgrounds. The result was 33,257 high-quality examples split into 32,257 training samples and 1,000 held-out test samples. ATF was converted to Unicode for the final targets.\n\n## SFT\nThe model was trained using Unsloth's FastVisionModel wrapper for full fine-tuning with gradient checkpointing: - Epochs: 2 (~32,000 steps) - Batch size: 2 - Learning rate: 2e-5 with linear decay - Warmup: 5% of training steps - Optimizer: AdamW (8-bit) - Precision: BF16 - Max sequence length: 16,000 tokens\n\n## GRPO\nGroup Relative Policy Optimization (GRPO) was applied on top of the SFT checkpoint using DR-GRPO loss. Unlike SFT which learns from ground truth, GRPO generates multiple completions per image, scores them with reward functions, and updates the model to favor higher-scoring outputs. - LoRA rank: 256 (RSLoRA with α=16) - Trainable parameters: 239M of 1.2B (20%) - Generations per prompt: 4 - Batch size: 16 - Learning rate: 5e-6 with cosine decay - Warmup: 3% of training steps - Optimizer: AdamW (8-bit) The reward function combined five components: weighted Token Error Rate using glyph visual similarity and curriculum learning, length deviation penalty, repetition penalty, line structure accuracy, and cuneiform character ratio. The adapter was merged back into the base model at 16-bit precision.\n\n## Story\nFor the more detailed story of how this model was trained, see STORY.md. To read the code used for training, see training/.\n\n## Performance\nEvaluated on a held-out test set of 1,000 tablets using TER. Lower is better; 0% means perfect transcription.\n\n## Best Practices\nProvide high-resolution images when possible (minimum 800x800 recommended) and include all visible sides of the tablet in a single image. Ensure that the photographs are well-lit and have high contrast so that characters are readable, and remove excessive background from images. For more details on the best format for images, see the CDLI guidlines.\n\n## Limitations\nNabuOCR performs best on well-preserved tablets with clear impressions and may struggle with heavily damaged or eroded sections. Note that the model only supports the Sumerian and Akkadian languages, and limited support is available for complex literary texts with unusual sign variants.",
-   "hf_query": "full text",
-   "topic": "ancient",
-   "query": "Mesopotamian mathematics tablets",
-   "question": null,
-   "arm": "ancient|mesopotamian mathematics tablets",
-   "pull": null,
-   "job": "hf"
-  }
- ]
+ }
 }
