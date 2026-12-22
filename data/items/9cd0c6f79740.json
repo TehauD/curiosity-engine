@@ -1,0 +1,167 @@
+{
+ "id": "9cd0c6f79740",
+ "slug": "africa-papers-a-10-billion-token-corpus-of-844-807-9cd0c6",
+ "url": "https://huggingface.co/datasets/AfriSpeech/africa-papers",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2026-10-09",
+ "added": "2026-12-22T05:53:01+00:00",
+ "date": "2026-12-22",
+ "topic": "latent",
+ "found_via": {
+  "query": "African astronomy knowledge sovereignty",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "Africa Papers: a 10-billion-token corpus of 844,807 African academic papers",
+ "original_title": "AfriSpeech/africa-papers: Africa Papers is a massive, multi-domain pre-training corpus of peer-reviewed research papers, preprints, agricultural manuals, and scientific literature produced in and about Africa. Curated by AfriSpeech (Author: Mich-Seth Owusu, michseth@afrispeech.org), it provides…",
+ "biblio": {
+  "hf": "AfriSpeech/africa-papers",
+  "hf_kind": "dataset",
+  "owner": "AfriSpeech",
+  "likes": 1,
+  "downloads": 1437,
+  "license": "cc-by-4.0",
+  "created": "2026-10-09",
+  "pushed": "2026-10-20",
+  "topics": [
+   "academic",
+   "africa",
+   "afrispeech",
+   "open-access",
+   "agriculture",
+   "medicine",
+   "nlp",
+   "stem"
+  ],
+  "authors": [
+   "AfriSpeech"
+  ],
+  "makers": [
+   {
+    "login": "AfriSpeech",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "description": "Africa Papers is a massive, multi-domain pre-training corpus of peer-reviewed research papers, preprints, agricultural manuals, and scientific literature produced in and about Africa. Curated by AfriSpeech (Author: Mich-Seth Owusu, michseth@afrispeech.org), it provides high-signal African academic…"
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 8.0,
+ "currency": 0.0,
+ "triage_reason": "Large corpus of African academic literature",
+ "taste_p": null,
+ "arm": "ancient|african astronomy knowledge sovereignty",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "This is a dataset card, not a study: AfriSpeech's 'Africa Papers' collects peer-reviewed papers, preprints, agricultural manuals and open-access articles produced in or about Africa into 10.15 billion tokens of Markdown, held in 879 Parquet shards, for training and evaluating language models. The card reports the composition: social sciences and economics (about 205,772 papers, 24.4%) and medicine and public health (about 198,240, 23.5%) dominate, while law and governance is smallest (2,595, 0.3%) and humanities and literature — including history and African linguistics — is 48,471 papers (5.7%). It says the material is drawn from four collections (DOAJ, arXiv, CGSpace, OpenAlex) and spans all 54 African states, though its own country table is heavily weighted to Nigeria (184,891 papers, 21.89%), South Africa (155,133, 18.36%) and Egypt (83,837, 9.92%). The motivating claim — that African scholarship is under 0.5% of global pre-training corpora and that this causes specific model failures in tropical medicine, agriculture and law — is asserted without a measurement, citation or benchmark. No model was trained on the corpus in the material provided, so no performance result is reported.",
+ "why_it_matters": "Most large language models are trained on web and journal dumps assembled outside Africa, so African researchers' own output — including archaeology, history and linguistics — is thinly represented in what models learn from. If the corpus is what the card says it is, it gives model developers a ready-made, CC-BY-4.0 licensed source for testing whether training-data coverage changes what models know and get wrong. For scholars of the human past it is at best a potential search index over African-published literature; the card offers no evidence about that use.",
+ "research_question": "Whether African scientific and scholarly output is systematically missing from language-model pre-training data, and whether one consolidated corpus of African-published papers can supply it.",
+ "method": "Dataset construction rather than experiment: the curator harvested open-access items from four sources — DOAJ for African open-access journals, arXiv for African-authored or African-focused preprints in cs.CL, mathematics and physics, CGIAR's CGSpace for agricultural manuals, and OpenAlex for African scholars publishing internationally — and converted each into layout-aware Markdown with a metadata line, abstract and body. Records carry fields for article_id, title, text, source, domain, country, journal, authors, year, DOI, URL and a token count computed with tiktoken cl100k_base, stored as 879 Parquet shards. The card reports a 'live audit' of counts by domain and country, but describes no sampling design, deduplication procedure, country-attribution rule or quality check.",
+ "findings": [
+  "The corpus holds 844,807 papers and 10.15 billion tokens across 879 Parquet shards.",
+  "Social sciences and economics (about 205,772 papers, 24.4%) and medicine and public health (about 198,240, 23.5%) are the two largest domains, while law and governance is the smallest at 2,595 papers (0.3%).",
+  "Humanities and literature — the slice that would carry history, archaeology-adjacent and African linguistics work — is 48,471 papers, or 5.7% of the corpus.",
+  "Coverage is uneven despite the claim to span all 54 states: Nigeria contributes 184,891 papers (21.89%) and South Africa 155,133 (18.36%), while Comoros, Equatorial Guinea and Seychilles-class contributors sit at 10–14 papers each.",
+  "The card asserts that African scientific, medical, legal and agricultural scholarship makes up less than 0.5% of global pre-training corpora, but gives no source or measurement for that figure."
+ ],
+ "evidence": {
+  "type": "dataset",
+  "strength": "preliminary",
+  "rationale": "The card documents its own contents with counts and a field schema, but reports no benchmark, evaluation or comparison, and its coverage and impact claims are unsupported assertions by a single curator."
+ },
+ "limitations": [
+  "No evaluation of any kind: no model is trained or tested on the corpus, and the claimed failure modes of existing LLMs (tropical-disease reasoning, temperate-crop bias, missing customary-law knowledge) are stated without evidence.",
+  "Internal inconsistency in the card's own numbers: the country table sums to about 831,773 papers, roughly 13,000 (about 1.5%) short of the stated total of 844,807, and the domain counts are given as approximations ('~').",
+  "Completeness claims ('complete continental catalog', 'complete collection of African-authored preprints') are undocumented, and the attribution rule for 'African-authored or African-focused' and for country assignment is not described; preprints are mixed with peer-reviewed work with no stated quality control."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Consolidating nearly a million African-published open-access items into one licence-clear, token-counted training corpus is a useful infrastructure contribution, but it aggregates existing sources rather than introducing a new method or finding.",
+ "key_claims": [
+  "The corpus contains 844,807 papers and 10.15 billion tokens in 879 Parquet shards.",
+  "African scientific, medical, legal and agricultural scholarship makes up less than 0.5% of global pre-training corpora.",
+  "The corpus indexes scholarship from and about all 54 African sovereign nations.",
+  "The material comes from four collections: DOAJ, arXiv, CGSpace and OpenAlex."
+ ],
+ "concepts": [
+  "pre-training corpus",
+  "training data coverage",
+  "open access publishing",
+  "geographic bias",
+  "corpus curation",
+  "language model evaluation"
+ ],
+ "techniques": [
+  "tiktoken cl100k base tokenisation",
+  "parquet sharding",
+  "markdown conversion",
+  "open-access harvesting"
+ ],
+ "fields": [
+  "natural language processing",
+  "scientometrics",
+  "information science"
+ ],
+ "places": [
+  {
+   "name": "Nigeria",
+   "lat": 9.1,
+   "lon": 8.7
+  },
+  {
+   "name": "South Africa",
+   "lat": -29.0,
+   "lon": 25.0
+  },
+  {
+   "name": "Egypt",
+   "lat": 26.6,
+   "lon": 30.0
+  }
+ ],
+ "eli5": "Someone gathered almost 850,000 scientific papers and manuals written by or about African researchers into one big pile so that AI language models can read them. The idea is that AI has read very little African science, so it gets things wrong about African farming, health and laws.",
+ "questions": [
+  "Does adding this corpus actually change model behaviour on African health, agriculture and law questions, and how would that be measured?",
+  "How were papers attributed to a country and to 'African-authored', and how were duplicates, paywalled text and non-English full texts handled?",
+  "For work on the human past: does the 5.7% humanities slice contain enough archaeology, ancient DNA and African prehistory literature to be a useful index, and how would a user find it?"
+ ],
+ "kind": "dataset",
+ "claim_check": {
+  "checked": "2026-12-22T05:53:01+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 34,
+  "found": 34,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-22T05:53:01+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "| TOTAL (LIVE AUDIT) | 844,807 papers | 100% | 10.15 BILLION TOKENS across 879 Parquet shards |",
+    "found": true
+   },
+   {
+    "quote": "However, African scientific, medical, legal, and agricultural scholarship constitutes less than 0.5% of global pre-training corpora.",
+    "found": true
+   },
+   {
+    "quote": "The corpus comprehensively indexes scholarly research originating from and focused on all 54 African sovereign nations.",
+    "found": true
+   },
+   {
+    "quote": "| source | Collection: DOAJ, arXiv, CGSpace, or OpenAlex |",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-22T05:53:01+00:00"
+}
