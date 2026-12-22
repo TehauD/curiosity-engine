@@ -1,0 +1,151 @@
+{
+ "id": "1477522d8a2d",
+ "slug": "pulsar-timing-correlations-tested-as-a-fingerprint-147752",
+ "url": "https://arxiv.org/abs/2612.31329",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-18",
+ "added": "2026-12-22T01:55:04+00:00",
+ "date": "2026-12-22",
+ "topic": "cosmos",
+ "found_via": {
+  "query": "arxiv:astro-ph.EP+astro-ph.GA+astro-ph.CO",
+  "question": null
+ },
+ "title": "Pulsar timing correlations tested as a fingerprint of ultralight axion dark matter",
+ "original_title": "Searching for Ultralight Dark Matter with Pulsar Timing Correlations as a Smoking Gun",
+ "biblio": {
+  "authors": [
+   "Yonghao Liu",
+   "Boris Goncharov",
+   "Tao Liu",
+   "Jing Ren",
+   "Zu-Cheng Chen",
+   "Shi Dai",
+   "Qing-Guo Huang",
+   "Ximeng Li",
+   "Jun-Chen Wang",
+   "Yu-Mei Wu"
+  ],
+  "arxiv_id": "2612.31329",
+  "primary_category": "astro-ph.CO",
+  "categories": [
+   "astro-ph.CO",
+   "astro-ph.HE",
+   "hep-ph"
+  ],
+  "comment": "22 pages, 12 figures, 2 tables, including Supplemental Material",
+  "pdf": "https://arxiv.org/pdf/2612.31329v1",
+  "updated": "2026-12-18"
+ },
+ "abstract": "We present the first dedicated search for pulsar auto- and cross-correlations induced by ultralight axion-like dark matter (ALDM) in timing, using the third data release of the Parkes Pulsar Timing Array (PTA) program. Pulsar correlations capture the spatial and temporal coherence of the macroscopic ALDM wave field, offering a powerful diagnostic to separate genuine signals from noise. We validate our new methodology with mock analysis. For the Parkes data, we find no evidence of ALDM correlations and establish limits which begin to exclude ALDM as the entirety of the local dark matter at 95% credibility for the low mass regime.",
+ "read_depth": "abstract",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Direct search for ultralight dark matter via pulsar timing correlations",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "This work reports the first search for a specific signature of ultralight axion-like dark matter (ALDM) in pulsar timing data: correlated wobbles in the arrival times of pulses from different pulsars, caused by a single coherent, wave-like dark matter field passing through the Galaxy. The analysis used the third data release of the Parkes Pulsar Timing Array, and the method was first checked on simulated data. No such correlations were found in the real data. The team therefore set upper limits that, at 95% credibility, start to rule out ultralight axion-like particles as the whole of the local dark matter, but only in the low-mass part of the parameter space.",
+ "why_it_matters": "Most dark matter searches look for particles colliding or decaying, whereas this approach tests whether dark matter behaves as a coherent classical wave that shakes many pulsars in a correlated way. If the correlations were seen, they would identify the nature of dark matter rather than just its abundance. For now the result matters mainly as a new, independent constraint on light axion-like dark matter and as a demonstration that pulsar timing arrays can be used for dark matter searches, not only for gravitational waves.",
+ "research_question": "Can correlations between the timing residuals of different pulsars reveal the presence of ultralight axion-like dark matter, and do existing pulsar timing data already rule it out as the local dark matter?",
+ "method": "The authors built a search for auto- and cross-correlations in pulsar timing residuals that would be produced by the spatially and temporally coherent oscillation of a macroscopic axion-like dark matter field, and applied it to the third data release of the Parkes Pulsar Timing Array. The pipeline was validated on mock (simulated) data before being run on the real observations, and the outcome is reported as credible limits at 95% credibility rather than a detection.",
+ "findings": [
+  "The search found no evidence of ultralight axion-like dark matter correlations in the Parkes Pulsar Timing Array third data release.",
+  "The resulting limits begin to exclude ultralight axion-like dark matter as the entirety of the local dark matter at 95% credibility, but only in the low-mass regime.",
+  "The methodology was validated on mock data before application to the real pulsar timing set.",
+  "The abstract reports no numerical values: no mass range, no limit strengths and no correlation amplitudes are given in the text provided."
+ ],
+ "evidence": {
+  "type": "observational",
+  "strength": "preliminary",
+  "rationale": "It is a real-data null result with mock validation, but only the abstract is available, so the mass range covered, the limit values and the robustness of the method cannot be checked."
+ },
+ "limitations": [
+  "Only the abstract is available, so the excluded mass range, the numerical limits and the details of the mock validation cannot be assessed.",
+  "The exclusion applies to the case where ultralight axion-like dark matter makes up all of the local dark matter, so a subdominant component would not be ruled out.",
+  "The stated exclusion covers only the low-mass regime, leaving higher masses unconstrained by this result."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "The authors describe it as the first dedicated search for pulsar auto- and cross-correlations induced by ultralight axion-like dark matter, which is a new observable for pulsar timing arrays.",
+ "key_claims": [
+  "This is the first dedicated search for pulsar auto- and cross-correlations induced by ultralight axion-like dark matter in timing data.",
+  "The search used the third data release of the Parkes Pulsar Timing Array.",
+  "Correlations between pulsars exploit the coherence of the dark matter wave field and help separate a real signal from noise.",
+  "No ALDM correlations were detected, and the limits begin to exclude ALDM as all of the local dark matter at 95% credibility in the low-mass regime."
+ ],
+ "concepts": [
+  "ultralight dark matter",
+  "axion-like particles",
+  "pulsar timing array",
+  "local dark matter density",
+  "correlated timing residuals"
+ ],
+ "techniques": [
+  "pulsar timing",
+  "auto- and cross-correlation analysis",
+  "mock data validation",
+  "credible limits"
+ ],
+ "fields": [
+  "astronomy",
+  "astroparticle physics",
+  "cosmology"
+ ],
+ "places": [
+  {
+   "name": "Parkes Observatory, Australia",
+   "lat": -33.0,
+   "lon": 148.26
+  }
+ ],
+ "eli5": "If ultra-light dark matter is really a giant invisible wave, it should make the radio 'ticks' of many distant stars drift in step with each other. Astronomers looked for that shared wobble in decades of Parkes telescope data and found nothing, which rules out this kind of dark matter making up all of the dark matter around us, at least for the lightest versions.",
+ "questions": [
+  "Which range of axion masses do these limits actually exclude, and how do they compare with laboratory and astrophysical bounds?",
+  "Would longer datasets, more pulsars, or a combined international array be sensitive enough to detect the correlations rather than only limit them?",
+  "Can this correlation signature be distinguished from other sources of correlated noise in pulsar timing, such as a gravitational-wave background?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-22T01:55:04+00:00",
+  "v": 3,
+  "against": "abstract",
+  "numbers": 3,
+  "found": 3,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-22T01:55:04+00:00",
+  "v": 1,
+  "against": "abstract",
+  "items": [
+   {
+    "quote": "We present the first dedicated search for pulsar auto- and cross-correlations induced by ultralight axion-like dark matter (ALDM) in timing, using the third data release of the Parkes Pulsar Timing Array (PTA) program.",
+    "found": true
+   },
+   {
+    "quote": "We present the first dedicated search for pulsar auto- and cross-correlations induced by ultralight axion-like dark matter (ALDM) in timing, using the third data release of the Parkes Pulsar Timing Array (PTA) program.",
+    "found": true
+   },
+   {
+    "quote": "Pulsar correlations capture the spatial and temporal coherence of the macroscopic ALDM wave field, offering a powerful diagnostic to separate genuine signals from noise.",
+    "found": true
+   },
+   {
+    "quote": "For the Parkes data, we find no evidence of ALDM correlations and establish limits which begin to exclude ALDM as the entirety of the local dark matter at 95% credibility for the low mass regime.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-22T01:57:28+00:00",
+ "authority": {
+  "found": false,
+  "source": "OpenAlex",
+  "checked": "2026-12-22"
+ }
+}

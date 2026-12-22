@@ -1,0 +1,193 @@
+{
+ "id": "6fb44f7c52c4",
+ "slug": "gepa-open-source-tool-that-improves-ai-prompts-and-6fb44f",
+ "url": "https://github.com/gepa-ai/gepa",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2025-08-05",
+ "added": "2026-12-22T01:56:46+00:00",
+ "date": "2026-12-22",
+ "topic": "latent",
+ "found_via": {
+  "query": "negative reinforcement probability mass",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "GEPA: open-source tool that improves AI prompts and code by reading its own failure logs",
+ "original_title": "gepa-ai/gepa: Optimize prompts, code, and more with AI-powered Reflective Optimization",
+ "biblio": {
+  "github": "gepa-ai/gepa",
+  "owner": "gepa-ai",
+  "owner_type": "Organization",
+  "description": "Optimize prompts, code, and more with AI-powered Reflective Optimization",
+  "stars": 7924,
+  "forks": 675,
+  "language": "Jupyter Notebook",
+  "topics": [
+   "agent-skills",
+   "coding-agent",
+   "discovery",
+   "distributed-evolutionary-algorithms",
+   "evolutionary-algorithms",
+   "genetic-algorithm",
+   "harness",
+   "harness-ai"
+  ],
+  "license": "MIT",
+  "created": "2025-08-05",
+  "pushed": "2026-12-14",
+  "homepage": "https://gepa-ai.github.io/gepa",
+  "authors": [
+   "gepa-ai",
+   "LakshyAAAgrawal",
+   "gepa-bot",
+   "Shashikant86",
+   "mwildehahn"
+  ],
+  "papers": {
+   "arxiv": [
+    "2507.19457",
+    "2407.10930",
+    "2606.08867"
+   ]
+  },
+  "makers": [
+   {
+    "login": "gepa-ai",
+    "type": "Organization",
+    "role": "owner",
+    "host": "github"
+   },
+   {
+    "login": "LakshyAAAgrawal",
+    "type": "User",
+    "role": "contributor",
+    "commits": 522,
+    "host": "github"
+   },
+   {
+    "login": "gepa-bot",
+    "type": "User",
+    "role": "contributor",
+    "commits": 58,
+    "host": "github"
+   },
+   {
+    "login": "Shashikant86",
+    "type": "User",
+    "role": "contributor",
+    "commits": 29,
+    "host": "github"
+   },
+   {
+    "login": "mwildehahn",
+    "type": "User",
+    "role": "contributor",
+    "commits": 27,
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 8.0,
+ "currency": 0.0,
+ "triage_reason": "GEPA implements reflective optimization for prompts",
+ "taste_p": null,
+ "arm": "latent|negative reinforcement probability mass",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "GEPA is an MIT-licensed framework for optimising any text parameter — system prompts, code, agent architectures, configurations, even SVG files — against any evaluation metric you can write. Rather than collapsing a run into a single scalar reward, it has a language model read full execution traces (error messages, profiler output, reasoning logs), diagnose why a candidate failed, and propose a targeted rewrite, while keeping a Pareto front of candidates that each excel on different task subsets. The README reports large gains on math and agent benchmarks using only 100–500 evaluations, and says the method is integrated into DSPy, MLflow, Comet Opik, Pydantic AI, Google ADK and others. The headline numbers are self-reported summaries; the underlying experiments live in a separate paper (arXiv:2507.19457) and a linked reproduction artifact, not in the README itself.",
+ "why_it_matters": "Most prompt and agent tuning today is manual trial and error, and reinforcement-learning approaches need thousands of expensive rollouts. If reflective text optimisation really reaches comparable or better results with 100–500 evaluations and no model weights, teams working with API-only models and scarce data gain a practical tuning loop, and the human-readable trace of why each prompt changed offers a window into what the optimiser learned. It matters most to people building LLM pipelines and agents, and to researchers studying how systems can self-improve from feedback.",
+ "research_question": "Can an LLM that reads full execution traces and reflects on failures optimise text-based system components (prompts, code, agent designs) more cheaply and effectively than scalar-reward reinforcement learning?",
+ "method": "A software framework plus reported experiments: the README describes an algorithm loop — select from the Pareto frontier, run a minibatch capturing full traces, have an LLM reflect on failures, mutate the candidate, accept if improved — and quotes results from the associated paper, user reports and integrations. The paper and a reproduction artifact are linked but not part of the text provided, so no protocol, seeds or variance are visible here.",
+ "findings": [
+  "Optimising a system prompt took GPT-4.1 Mini from 46.6% to 56.6% on AIME 2025, a gain of 10 percentage points.",
+  "Optimising a whole DSPy program is reported to move MATH performance from 67% to 93%.",
+  "An ARC-AGI agent is reported to rise from 32% to 89% accuracy through architecture discovery rather than prompt tuning alone.",
+  "The paper is cited as needing 100–500 evaluations versus 5,000–25,000+ for GRPO, described in the README as 35x faster than RL.",
+  "Other reported outcomes include 40.2% cost savings on a discovered cloud scheduling policy that beat expert heuristics, and a coding-agent resolve rate on Jinja rising from 55% to 82% via auto-learned skills."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "preliminary",
+  "rationale": "The README is a code artifact that states specific benchmark numbers but shows no experimental protocol, baselines, seeds or variance, and the supporting experiments sit in a separate paper and third-party reports."
+ },
+ "limitations": [
+  "All headline numbers are self-reported summaries; the README gives no dataset splits, run counts, variance or baseline settings, and several (Databricks, Microsoft MAI-Thinking-1) are external reports rather than experiments shown here.",
+  "The whole method depends on the user supplying a measurable evaluator and informative traces; the 'text analogue of a gradient' framing assumes that feedback is diagnostic, which may fail when metrics are noisy, sparse or gameable.",
+  "The interpretability claim covers optimisation traces — why a prompt changed — not what the model represents internally, and promotional elements (a CEO quote, '50+ production uses') are not evidence."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Using an LLM to read full execution traces and diagnose failures, combined with Pareto-frontier candidate selection, is a distinct alternative to scalar-reward RL for text optimisation, though it builds on existing evolutionary and prompt-optimisation ideas.",
+ "key_claims": [
+  "GEPA lifted GPT-4.1 Mini from 46.6% to 56.6% on AIME 2025 by optimising a system prompt.",
+  "GEPA needs 100–500 evaluations where GRPO is reported to need 5,000–25,000+.",
+  "GEPA reported raising an ARC-AGI agent from 32% to 89% accuracy through architecture discovery.",
+  "The optimize_anything API optimises arbitrary text artifacts — code, agent architectures, configurations, SVGs — not just prompts."
+ ],
+ "concepts": [
+  "prompt optimization",
+  "reflective optimization",
+  "pareto frontier",
+  "execution traces",
+  "sample efficiency",
+  "actionable side information",
+  "self-improving agents"
+ ],
+ "techniques": [
+  "llm reflection",
+  "evolutionary search",
+  "pareto-efficient selection",
+  "system-aware merge"
+ ],
+ "fields": [
+  "machine learning",
+  "natural language processing",
+  "software engineering"
+ ],
+ "places": [],
+ "eli5": "Instead of just telling an AI 'that answer was wrong', this tool lets another AI read the whole record of what happened — the errors, the reasoning, the logs — figure out why it failed, and rewrite the instructions to fix it. It keeps the best versions that are good at different kinds of problems and mixes their strengths together.",
+ "questions": [
+  "How do these gains hold across models, tasks and random seeds, and how much do they overfit small evaluation sets (the README says as few as 3 examples)?",
+  "What happens when the evaluator metric is noisy, expensive to verify, or easy to game — does reflective diagnosis still help?",
+  "Under an equal compute budget, how does GEPA compare with reinforcement learning or fine-tuning on the same tasks, rather than on evaluation counts alone?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-22T01:56:46+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 27,
+  "found": 27,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-22T01:56:46+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "Result: GPT-4.1 Mini goes from 46.6% → 56.6% on AIME 2025 (+10 percentage points).",
+    "found": true
+   },
+   {
+    "quote": "100–500 evaluations vs. 5,000–25,000+ for GRPO (paper)",
+    "found": true
+   },
+   {
+    "quote": "32% → 89% | ARC-AGI agent accuracy via architecture discovery",
+    "found": true
+   },
+   {
+    "quote": "The optimize_anything API optimizes *any* text artifact — code, agent architectures, configurations, SVGs — not just prompts.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-22T01:57:28+00:00"
+}

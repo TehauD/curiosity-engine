@@ -1,0 +1,154 @@
+{
+ "id": "d34514a482ec",
+ "slug": "cellgemma-a-gene-token-language-model-predicting-c-d34514",
+ "url": "https://huggingface.co/google/cellgemma-e4b",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2026-09-27",
+ "added": "2026-12-22T01:57:28+00:00",
+ "date": "2026-12-22",
+ "topic": "life",
+ "found_via": {
+  "query": "cell biology discovery",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "CellGemma: a gene-token language model predicting cell responses to drugs and gene edits",
+ "original_title": "google/cellgemma-e4b: Hugging Face | GitHub | Launch Blog | Documentation License : Apache 2.0 | Authors : Google DeepMind",
+ "biblio": {
+  "hf": "google/cellgemma-e4b",
+  "hf_kind": "model",
+  "owner": "google",
+  "likes": 977,
+  "downloads": 33136,
+  "pipeline": "text-generation",
+  "library": "transformers",
+  "license": "apache-2.0",
+  "created": "2026-09-27",
+  "pushed": "2026-12-01",
+  "topics": [
+   "gemma4_text",
+   "text-generation",
+   "biology",
+   "single-cell",
+   "transcriptomics",
+   "perturbation-prediction",
+   "gene-expression",
+   "gemma4"
+  ],
+  "authors": [
+   "google"
+  ],
+  "makers": [
+   {
+    "login": "google",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "description": "Hugging Face | GitHub | Launch Blog | Documentation License : Apache 2.0 | Authors : Google DeepMind"
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 8.0,
+ "currency": 0.0,
+ "triage_reason": "Open model for cell biology, advances computational biology",
+ "taste_p": null,
+ "arm": "life|cell biology discovery",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "CellGemma is an open-weight model from Google DeepMind, built on the Gemma 4 E4B architecture and fine-tuned to predict how a cell's gene expression changes after a drug, cytokine or gene knockdown. It reads a text prompt containing the perturbation description and the cell's top 1,000 expressed genes, plus a dataset-wide 'mean shift' guess, and outputs a ranked list of the genes that change beyond that shared average. A second stage of small, dataset-specific MLP decoders converts that ranked list into continuous expression and log-fold-change values. The card reports Pearson Δ scores above the mean-shift baseline on all 32 held-out generalization splits across 10 public perturbation datasets, ranging from 0.15 (L1000, unseen cell line) to 0.76 (Tahoe, unseen perturbation/cell).",
+ "why_it_matters": "Predicting what a cell will do after a drug or a gene knockdown could narrow the search space in drug discovery and functional genomics without running every experiment. The design choice that matters most for other groups is architectural: giving 20,000 gene symbols their own single tokens, and asking the model to predict only the part of a response that is not shared across perturbations. Biologists who want to use it should note that the second-stage decoders are tied to specific assays and must be retrained for new ones.",
+ "research_question": "Can a single language model, given a cell's baseline gene expression and a description of a perturbation, predict which genes will change and in which direction for perturbations, drugs, cell lines and donors it has never seen?",
+ "method": "The Gemma 4 E4B base model was pre-trained on unperturbed single-cell RNA-seq from scBaseCount, the Human Cell Atlas and CZ CELLxGENE (plus WikiCrow gene summaries) on tasks such as cell type annotation, then fine-tuned on 10 public perturbation datasets covering small molecules, single and combinatorial CRISPR screens, cytokines and clinical cohorts. Evaluation is a held-out generalization benchmark: 32 splits testing unseen perturbations, drug mechanisms of action, donors, cell lines and combinations, scored with Pearson Δ against a mean-shift baseline that captures responses shared across perturbations. Counts are pseudobulked, subset to protein-coding genes, library-size normalised and log1p-transformed, and the baseline cell is supplied as its top 1,000 expressed genes.",
+ "findings": [
+  "Across 10 perturbation benchmarks and 32 held-out generalization splits, CellGemma scored above the mean-shift baseline on every split reported, with the largest score on Tahoe's unseen perturbation/cell split at Pearson Δ 0.76 ± 0.01 versus 0.56 ± 0.02 for the baseline.",
+  "The largest gaps over the baseline appear where the baseline is weakest: EmeraldBay unseen mechanism 0.34 ± 0.02 versus 0.08 ± 0.01, and TISCH cross-study 0.28 ± 0.02 versus 0.05 ± 0.01.",
+  "Absolute accuracy is low on some splits, for example VCC unseen perturbation at 0.16 ± 0.02 (baseline 0.11 ± 0.01) and Parse unseen perturbation at 0.16 ± 0.01 (baseline 0.06 ± 0.01).",
+  "Margins are narrow where the baseline is already strong: L1000 unseen cell line 0.15 ± 0.01 versus 0.13 ± 0.01, Dong unseen cell type 0.53 ± 0.06 versus 0.50 ± 0.06, and Norman 'one gene seen' 0.49 ± 0.02 versus 0.46 ± 0.02.",
+  "The system is two-stage: one CellGemma checkpoint covers all datasets and perturbation types and emits ranked residual up/down genes (+GENE / -GENE), while separate dataset-specific MLP ExpressionDecoders map that ranking plus baseline expression into continuous expression and log-fold-change vectors."
+ ],
+ "evidence": {
+  "type": "benchmark",
+  "strength": "moderate",
+  "rationale": "The card reports specific scores with error bars across 32 held-out splits and 10 datasets, but the results are self-reported by the model's maker and compared only to a simple mean-shift baseline, with no comparison to other published predictors and no independent reproduction."
+ },
+ "limitations": [
+  "The dataset-specific ExpressionDecoders do not transfer between assays with different normalisation or sequencing technology (for example bulk L1000 versus single-cell), so a new assay requires retraining a decoder on matched data.",
+  "Performance varies widely by split (0.15 to 0.76 Pearson Δ) and is weakest for unseen cell lines and bulk L1000, and the only comparator given is a mean-shift baseline rather than other methods.",
+  "The model is non-conversational, has no conversational safety tuning, and the card states that safety and reliability considerations shift downstream to how predictions are interpreted, leaving laboratory validation to users; the 'Usage and Limitations' section is truncated in the material provided."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "The combination of a gene-native tokenizer, a residual-over-mean-shift prediction target and one checkpoint spanning ten perturbation datasets is a distinctive design, though it builds on an existing Gemma architecture rather than a new modelling paradigm.",
+ "key_claims": [
+  "CellGemma predicts only the perturbation-specific residual, not the full transcriptional response.",
+  "It outperforms the mean-shift baseline on all 32 reported held-out generalization splits.",
+  "The tokenizer is extended with 20,000 human protein-coding gene symbols, each encoded as a single token.",
+  "The dataset-specific decoders do not transfer across assays with different normalisation or sequencing technology."
+ ],
+ "concepts": [
+  "perturbation response prediction",
+  "single-cell transcriptomics",
+  "differential expression",
+  "gene tokens",
+  "mean-shift baseline",
+  "held-out generalization splits",
+  "fine-tuning"
+ ],
+ "techniques": [
+  "perturb-seq",
+  "single-cell rna-seq",
+  "pseudobulk normalisation",
+  "mlp decoder"
+ ],
+ "fields": [
+  "computational biology",
+  "genomics",
+  "machine learning"
+ ],
+ "places": [],
+ "eli5": "Every cell carries a list of genes and switches some of them up or down when something new is added to it, like a medicine or a switched-off gene. This program reads a cell's starting gene list plus a description of the treatment and guesses which genes will change and by how much, beating a simple 'average response' guess in most tests it was given.",
+ "questions": [
+  "How does CellGemma compare with other published perturbation predictors, not just the mean-shift baseline?",
+  "Why does accuracy collapse for unseen cell lines on bulk L1000 (0.15) while staying high for single-cell Tahoe screens (0.73)?",
+  "Can the model be used prospectively to design new drug combinations or gene knockdowns, or only to score responses after the fact?"
+ ],
+ "kind": "model",
+ "claim_check": {
+  "checked": "2026-12-22T01:57:28+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 40,
+  "found": 40,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-22T01:57:28+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "Rather than predicting the full response, CellGemma predicts the residual from a mean-shift baseline.",
+    "found": true
+   },
+   {
+    "quote": "CellGemma's performance has been validated across 10 perturbation benchmarks spanning 32 held-out generalization splits (including unseen perturbations, unseen drug mechanisms of action, unseen donors, unseen cell lines, and unseen combinations).",
+    "found": true
+   },
+   {
+    "quote": "CellGemma is built on Gemma 4 E4B and extends the base tokenizer with 20K human protein-coding gene symbols.",
+    "found": true
+   },
+   {
+    "quote": "Decoders don't transfer across assays with different normalization or sequencing technology (for example, bulk L1000 vs. single-cell).",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-22T01:57:28+00:00"
+}

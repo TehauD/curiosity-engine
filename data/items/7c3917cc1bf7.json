@@ -1,0 +1,264 @@
+{
+ "id": "7c3917cc1bf7",
+ "slug": "chiral-edge-signals-of-quantum-spin-liquids-visibl-7c3917",
+ "url": "https://arxiv.org/abs/2611.37785",
+ "discussion": null,
+ "source": "Semantic Scholar",
+ "published": "2026-11-27",
+ "added": "2026-12-22T01:54:30+00:00",
+ "date": "2026-12-22",
+ "topic": "quantum",
+ "found_via": {
+  "query": "like the best of Wildcard",
+  "question": null,
+  "service": "Semantic Scholar recommendations"
+ },
+ "title": "Chiral edge signals of quantum spin liquids visible from simple product states",
+ "original_title": "Fractionalized chiral edge dynamics from initial product states",
+ "biblio": {
+  "authors": [
+   "Shi Feng",
+   "W. Natori",
+   "M. Knap",
+   "J. Knolle"
+  ],
+  "arxiv_id": "2611.37785",
+  "year": 2026,
+  "cited_by": 1
+ },
+ "abstract": "",
+ "read_depth": "summary",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Surprising method to simulate topological states from simple initial conditions",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "Watching the exotic 'fractionalized' edge modes of a Kitaev-type quantum spin liquid has usually been treated as requiring a carefully prepared, long-range-entangled topological state. This work argues that is not necessary: the dynamics of these edge modes can be sharply resolved starting from simple high-energy product states built with only single-qubit rotations. The trick is that such states fix only some of the magnetic fluxes (those on odd-site plaquettes), which picks out a global chirality, while leaving the many even-plaquette fluxes random. Those leftover flux defects bind Majorana zero modes that behave like Aharonov–Bohm cages, so they cannot mix with each other and the fractionalized band topology survives strong flux disorder; averaging over the unresolved flux sectors during a quench washes out non-universal wiggles and leaves clean chiral recurrences. The mechanism is demonstrated in the Yao–Kivelson model together with a digital protocol that tolerates finite Trotter errors.",
+ "why_it_matters": "If it holds, it removes a major state-preparation obstacle for probing fractionalized edge physics on quantum simulators, since single-qubit rotations replace an entangled topological preparation. That widens the range of platforms and materials where chiral, fractionalized edge dynamics could be observed, and it gives a concrete reason why disorder in fluxes need not destroy the signal.",
+ "research_question": "Can the fractionalized chiral edge dynamics of Kitaev-type spin liquids be observed without first preparing a long-range-entangled topological state?",
+ "method": "Theoretical analysis of quench dynamics in Kitaev-type models, combined with a concrete demonstration in the Yao–Kivelson model. The authors design product states from single-qubit rotations that fix a subset of plaquette fluxes, then examine how spin correlations after a quench average over the remaining, unresolved flux sectors, and construct a digital (gate-based) simulation protocol including finite Trotter errors.",
+ "findings": [
+  "Dynamics of fractionalized chiral edge modes in Kitaev-type spin liquids can be sharply resolved from simple high-energy product states prepared by only single-qubit rotations, rather than from long-range-entangled topological states.",
+  "The product states select a global chirality by fixing fluxes on plaquettes with an odd number of sites, which break time-reversal symmetry, while leaving the extensive set of even-plaquette fluxes unresolved.",
+  "The unresolved even-plaquette flux defects bind Majorana zero modes akin to Aharonov–Bohm cages, whose compact support prevents hybridization and preserves the fractionalized band topology despite strong flux disorder.",
+  "Spin correlations in the quench dynamics intrinsically average over the unresolved flux sectors, dynamically dephasing non-universal oscillations and revealing sharp chiral recurrences and direct signatures of chiral propagation.",
+  "The mechanism is demonstrated in the Yao–Kivelson model, with a digital protocol that preserves the Aharonov–Bohm-caged Majorana zero modes despite finite Trotter errors; the authors state it extends to other Kitaev variants."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "preliminary",
+  "rationale": "Only the abstract is available: it states a mechanism and a demonstration in one model, but gives no system sizes, error budgets, or quantitative comparisons that would let the strength of the evidence be judged."
+ },
+ "limitations": [
+  "The text provided contains no numbers at all — no error thresholds, Trotter step sizes, system sizes, or timescales — so claims such as 'sharply resolved' cannot be checked.",
+  "The explicit demonstration is limited to the Yao–Kivelson model; the extension to 'other variants of Kitaev models' is asserted rather than shown.",
+  "Only Trotter errors are addressed; the abstract does not say whether the protocol survives realistic hardware noise or whether such product states are preparable in an actual material or device."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It overturns a stated assumption about what state preparation is needed to see fractionalized chiral edge dynamics, and supplies a specific protective mechanism (Aharonov–Bohm-caged Majorana zero modes) rather than just an observation.",
+ "key_claims": [
+  "Fractionalized chiral edge dynamics can be resolved from product states made by single-qubit rotations alone.",
+  "Unresolved even-plaquette flux defects bind Majorana zero modes that cannot hybridize, protecting fractionalized band topology under strong flux disorder.",
+  "Quench spin correlations average over unresolved flux sectors, dephasing non-universal oscillations and exposing chiral recurrences.",
+  "A digital protocol preserves the caged Majorana zero modes despite finite Trotter errors, as shown in the Yao–Kivelson model."
+ ],
+ "concepts": [
+  "quantum spin liquids",
+  "chiral edge modes",
+  "majorana zero modes",
+  "flux disorder",
+  "quench dynamics",
+  "topological order"
+ ],
+ "techniques": [
+  "quantum simulation",
+  "quench protocol",
+  "digital gate protocol",
+  "trotter error analysis"
+ ],
+ "fields": [
+  "condensed matter physics",
+  "quantum information"
+ ],
+ "places": [],
+ "eli5": "Some exotic magnets are predicted to have edges that carry strange, half-shared pieces of matter, and people assumed you had to build a very complicated, globally linked quantum state before you could see them move. This work says you can start from a much simpler arrangement of spins and still watch the edge signals appear, because leftover 'twists' in the magnet trap the strange pieces in…",
+ "questions": [
+  "Does the protection survive realistic hardware noise, or only the idealized Trotter errors considered here?",
+  "How large can the system be, and do the chiral recurrences persist in the thermodynamic limit?",
+  "Is there a specific material candidate where these product states and the predicted chiral recurrences could actually be measured?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-22T01:54:30+00:00",
+  "v": 3,
+  "against": "summary",
+  "numbers": 0,
+  "found": 0,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-22T01:54:30+00:00",
+  "v": 1,
+  "against": "summary",
+  "items": [
+   {
+    "quote": "Here we show that the dynamics of fractionalized chiral edge modes in Kitaev-type spin liquids can instead be sharply resolved from simple high-energy product states prepared by only single-qubit rotations.",
+    "found": true
+   },
+   {
+    "quote": "The latter flux defects bind Majorana zero modes akin to Aharonov-Bohm-cages whose compact support prevents hybridization, preserving the fractionalized band topology despite strong flux disorder.",
+    "found": true
+   },
+   {
+    "quote": "We show that spin correlations of quench dynamics intrinsically average over these unresolved flux sectors, that dynamically dephase nonuniversal oscillations and reveal sharp chiral recurrences and direct signatures of chiral propagation.",
+    "found": true
+   },
+   {
+    "quote": "We demonstrate this mechanism in the Yao-Kivelson model and construct a digital protocol that preserves the Aharonov-Bohm-caged Majorana zero modes despite finite Trotter errors.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-22T01:57:28+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7241652945",
+  "matched_by": "arxiv",
+  "checked": "2026-12-22",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 1,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 53,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2611.37785",
+  "institutions": [
+   "Munich Center for Quantum Science and Technology",
+   "Technical University of Munich",
+   "Universidade Estadual de Campinas (UNICAMP)",
+   "Imperial College London"
+  ],
+  "authors": [
+   {
+    "name": "Shi Feng",
+    "openalex": "A5079558197",
+    "orcid": "https://orcid.org/0000-0002-0184-7049",
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Munich Center for Quantum Science and Technology",
+      "openalex": "I4210142743",
+      "ror": "https://ror.org/04xrcta15",
+      "country": "DE"
+     },
+     {
+      "name": "Technical University of Munich",
+      "openalex": "I62916508",
+      "ror": "https://ror.org/02kkvpp62",
+      "country": "DE"
+     }
+    ]
+   },
+   {
+    "name": "Willian M. H. Natori",
+    "openalex": "A5165208028",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Universidade Estadual de Campinas (UNICAMP)",
+      "openalex": "I181391015",
+      "ror": "https://ror.org/04wffgt70",
+      "country": "BR"
+     }
+    ]
+   },
+   {
+    "name": "Michael Knap",
+    "openalex": "A5020137286",
+    "orcid": "https://orcid.org/0000-0002-7093-9502",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Munich Center for Quantum Science and Technology",
+      "openalex": "I4210142743",
+      "ror": "https://ror.org/04xrcta15",
+      "country": "DE"
+     },
+     {
+      "name": "Technical University of Munich",
+      "openalex": "I62916508",
+      "ror": "https://ror.org/02kkvpp62",
+      "country": "DE"
+     }
+    ]
+   },
+   {
+    "name": "Johannes Knolle",
+    "openalex": "A5014783303",
+    "orcid": "https://orcid.org/0000-0002-0956-2419",
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Munich Center for Quantum Science and Technology",
+      "openalex": "I4210142743",
+      "ror": "https://ror.org/04xrcta15",
+      "country": "DE"
+     },
+     {
+      "name": "Imperial College London",
+      "openalex": "I47508984",
+      "ror": "https://ror.org/041kmwe10",
+      "country": "GB"
+     },
+     {
+      "name": "Technical University of Munich",
+      "openalex": "I62916508",
+      "ror": "https://ror.org/02kkvpp62",
+      "country": "DE"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "DE",
+   "BR",
+   "GB"
+  ],
+  "field": "Physics and Astronomy",
+  "topic_fields": [
+   {
+    "name": "Physics and Astronomy",
+    "id": "31"
+   }
+  ],
+  "subfield": "Condensed Matter Physics",
+  "topic": "Advanced Condensed Matter Physics",
+  "citations_by_year": [
+   [
+    2026,
+    1
+   ]
+  ]
+ }
+}

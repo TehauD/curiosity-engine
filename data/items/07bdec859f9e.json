@@ -1,0 +1,140 @@
+{
+ "id": "07bdec859f9e",
+ "slug": "copying-too-accurately-can-also-destroy-inherited-07bdec",
+ "url": "https://arxiv.org/abs/2612.30348",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-18",
+ "added": "2026-12-22T01:53:07+00:00",
+ "date": "2026-12-22",
+ "topic": "life",
+ "found_via": {
+  "query": "arxiv:q-bio.PE+q-bio.GN",
+  "question": null
+ },
+ "title": "Copying too accurately can also destroy inherited sequence information",
+ "original_title": "Error Catastrophe with Increasing Copying Fidelity",
+ "biblio": {
+  "authors": [
+   "Yoshiya J. Matsubara",
+   "Nobuto Takeuchi",
+   "Kunihiko Kaneko"
+  ],
+  "arxiv_id": "2612.30348",
+  "primary_category": "physics.bio-ph",
+  "categories": [
+   "physics.bio-ph",
+   "cond-mat.stat-mech",
+   "q-bio.PE"
+  ],
+  "comment": "16 pages, 8 figures",
+  "pdf": "https://arxiv.org/pdf/2612.30348v1",
+  "updated": "2026-12-18"
+ },
+ "abstract": "Eigen's error threshold limits information replication when the copying error rate is too high. Here we show that sequence information can also be lost when the error rate becomes too low, owing to product inhibition. Explicit polymerization kinetics can reopen this error-rate window through innate proofreading, allowing sequence information to be maintained for longer templates. Our results suggest that weak molecular recognition, despite its associated high copying error rates, may have been advantageous for early template replicators.",
+ "read_depth": "abstract",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Novel origin-of-life result: information loss at low error rates",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "The classic Eigen error threshold says that a self-replicating sequence loses its information when copying mistakes pile up faster than selection can remove them. This work argues there is a second, opposite failure mode: if copying becomes too accurate, the newly made copies stick to their templates and block further copying (product inhibition), so sequence information is again lost. Modelling explicit polymerization kinetics, the authors show that a built-in proofreading step can widen the range of error rates over which information survives, and lets longer templates be maintained. From this they suggest that early replicators may have benefited from weak, sloppy molecular recognition rather than tight, high-fidelity binding.",
+ "why_it_matters": "For origin-of-life research, it offers a kinetic reason why loose, error-prone binding between template and copy might have been favoured early on, when molecules could not afford to be picky. It also complicates the standard picture in which better fidelity is always better for preserving information, which is relevant to anyone modelling the evolution of replication fidelity. The claim currently rests on a model, so it is a hypothesis to test rather than an established result.",
+ "research_question": "Can sequence information in a self-replicating template also be lost when copying errors are too few, and can proofreading rescue it?",
+ "method": "A theoretical/kinetic study of template polymerization: the authors build explicit polymerization kinetics rather than relying only on the standard quasispecies-style error-threshold argument, and examine how error rate, product binding (inhibition) and an innate proofreading step affect the persistence of sequence information. The abstract does not state whether the analysis is analytic, numerical or simulation-based, nor which parameter values or template lengths were used.",
+ "findings": [
+  "Sequence information can be lost not only when the copying error rate is too high (Eigen's error threshold) but also when it becomes too low, because of product inhibition.",
+  "Including explicit polymerization kinetics allows the survivable error-rate window to be reopened, so information is not confined to a single narrow band of error rates.",
+  "An innate proofreading step in the model lets sequence information be maintained for longer templates than would otherwise be possible.",
+  "The authors conclude that weak molecular recognition, with its associated high copying error rates, may have been advantageous for early template replicators.",
+  "The abstract reports no numerical values for error rates, template lengths or rate constants, so the size of these effects cannot be assessed from the material provided."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "preliminary",
+  "rationale": "Only the abstract is available: it states a kinetic-model result and an evolutionary implication but gives no equations, parameter ranges, figures or quantitative comparisons that would let the strength of the support be judged."
+ },
+ "limitations": [
+  "No numbers, model details or parameter ranges are given in the abstract, so the width of the low-error window and the benefit of proofreading cannot be checked or reproduced.",
+  "The evolutionary conclusion about early replicators is an inference from a model, not an observation of prebiotic chemistry; whether product inhibition and innate proofreading operate as modelled in plausible prebiotic systems is untested here.",
+  "It is unclear from the abstract whether the result depends on specific assumptions such as well-mixed conditions, absence of spatial structure or compartments, or a particular binding scheme."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Adding a second, low-fidelity failure mode to the well-known error threshold, and linking it to weak molecular recognition in early replicators, is a genuinely new angle, though the claim is currently supported only by an abstract-level model result.",
+ "key_claims": [
+  "Eigen's error threshold limits replication when the copying error rate is too high.",
+  "Sequence information can also be lost when the error rate becomes too low, owing to product inhibition.",
+  "Explicit polymerization kinetics can reopen the error-rate window through innate proofreading, allowing longer templates to be maintained.",
+  "Weak molecular recognition with high copying error rates may have been advantageous for early template replicators."
+ ],
+ "concepts": [
+  "error threshold",
+  "product inhibition",
+  "template replication",
+  "proofreading",
+  "molecular recognition",
+  "origin of life",
+  "replication fidelity"
+ ],
+ "techniques": [
+  "polymerization kinetics",
+  "kinetic modelling",
+  "quasispecies theory"
+ ],
+ "fields": [
+  "biophysics",
+  "theoretical biology",
+  "origin-of-life research"
+ ],
+ "places": [],
+ "eli5": "Copying a long recipe has a sweet spot: make too many mistakes and the recipe turns to gibberish, but copy it too perfectly and the fresh copies cling to the original and stop it from making more copies. A simple built-in fix-up step widens that sweet spot, so early life may have done better with loose, sloppy copying than with tight, perfect copying.",
+ "questions": [
+  "What error rates, binding strengths and template lengths define the low-error 'too accurate' window, and how wide is it?",
+  "Does the modelled proofreading step correspond to any plausible prebiotic chemistry, or is it a placeholder for later enzymatic proofreading?",
+  "Does the result survive in spatially structured or compartmentalized populations, where products can be separated from templates?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-22T01:53:07+00:00",
+  "v": 3,
+  "against": "abstract",
+  "numbers": 0,
+  "found": 0,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-22T01:53:07+00:00",
+  "v": 1,
+  "against": "abstract",
+  "items": [
+   {
+    "quote": "Eigen's error threshold limits information replication when the copying error rate is too high.",
+    "found": true
+   },
+   {
+    "quote": "Here we show that sequence information can also be lost when the error rate becomes too low, owing to product inhibition.",
+    "found": true
+   },
+   {
+    "quote": "Explicit polymerization kinetics can reopen this error-rate window through innate proofreading, allowing sequence information to be maintained for longer templates.",
+    "found": true
+   },
+   {
+    "quote": "Our results suggest that weak molecular recognition, despite its associated high copying error rates, may have been advantageous for early template replicators.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-22T01:57:28+00:00",
+ "authority": {
+  "found": false,
+  "source": "OpenAlex",
+  "checked": "2026-12-22"
+ }
+}

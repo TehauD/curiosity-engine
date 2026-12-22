@@ -1,0 +1,248 @@
+{
+ "id": "820639f76900",
+ "slug": "a-nanoparticle-s-own-heat-glow-scrambles-its-quant-820639",
+ "url": "https://doi.org/10.1103/physrevresearch.6.043307",
+ "discussion": null,
+ "source": "OpenAlex",
+ "published": "2024-12-23",
+ "added": "2026-12-22T01:51:56+00:00",
+ "date": "2026-12-22",
+ "topic": "reality",
+ "found_via": {
+  "query": "phonon decoherence mass temperature",
+  "question": "q-f176fd10",
+  "service": "OpenAlex search"
+ },
+ "title": "A nanoparticle's own heat glow scrambles its quantum superpositions, even if it is symmetric",
+ "original_title": "Decoherence of dielectric particles by thermal emission",
+ "biblio": {
+  "authors": [
+   "Jonas Schäfer",
+   "Benjamin A. Stickler",
+   "Klaus Hornberger"
+  ],
+  "doi": "10.1103/physrevresearch.6.043307",
+  "arxiv_id": "2407.01215",
+  "venue": "Physical Review Research",
+  "year": 2024,
+  "cited_by": 10,
+  "openalex": "https://openalex.org/W4405722460"
+ },
+ "abstract": "",
+ "read_depth": "summary",
+ "triage_score": 9.0,
+ "currency": 0.0,
+ "triage_reason": "Directly quantifies internal thermal-emission decoherence in levitated dielectrics",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [
+  "q-f176fd10"
+ ],
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W4405722460",
+  "matched_by": "search",
+  "checked": "2026-12-22",
+  "type": "article",
+  "year": 2024,
+  "status": "published",
+  "venue": "Physical Review Research",
+  "venue_type": "journal",
+  "publisher": "American Physical Society",
+  "published_doi": "https://doi.org/10.1103/physrevresearch.6.043307",
+  "cited_by": 10,
+  "fwci": 0.9738,
+  "percentile": 0.71377963,
+  "top1": false,
+  "top10": false,
+  "references": 72,
+  "retracted": false,
+  "oa_status": "gold",
+  "oa_url": "https://doi.org/10.1103/physrevresearch.6.043307",
+  "institutions": [
+   "University of Duisburg-Essen",
+   "Universität Ulm"
+  ],
+  "authors": [
+   {
+    "name": "Jonas Schäfer",
+    "openalex": "A5049096789",
+    "orcid": "https://orcid.org/0009-0002-7340-9029",
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of Duisburg-Essen",
+      "openalex": "I62318514",
+      "ror": "https://ror.org/04mz5ra38",
+      "country": "DE"
+     }
+    ]
+   },
+   {
+    "name": "Benjamin A. Stickler",
+    "openalex": "A5078883350",
+    "orcid": "https://orcid.org/0000-0001-9075-1008",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Universität Ulm",
+      "openalex": "I196349391",
+      "ror": "https://ror.org/032000t02",
+      "country": "DE"
+     },
+     {
+      "name": "University of Duisburg-Essen",
+      "openalex": "I62318514",
+      "ror": "https://ror.org/04mz5ra38",
+      "country": "DE"
+     }
+    ]
+   },
+   {
+    "name": "Klaus Hornberger",
+    "openalex": "A5063902415",
+    "orcid": "https://orcid.org/0000-0002-3145-1117",
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of Duisburg-Essen",
+      "openalex": "I62318514",
+      "ror": "https://ror.org/04mz5ra38",
+      "country": "DE"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "DE"
+  ],
+  "field": "Physics and Astronomy",
+  "topic_fields": [
+   {
+    "name": "Physics and Astronomy",
+    "id": "31"
+   }
+  ],
+  "subfield": "Atomic and Molecular Physics, and Optics",
+  "topic": "Mechanical and Optical Resonators",
+  "citations_by_year": [
+   [
+    2025,
+    3
+   ],
+   [
+    2026,
+    7
+   ]
+  ]
+ },
+ "schema": 2,
+ "summary": "This theory paper asks what happens to the quantum motion of a tiny dielectric particle when the particle radiates heat because its internal parts are still warm, even though its motion has been cooled close to absolute zero. The authors derive a master equation — the standard way of describing how an open quantum system loses coherence — that covers dielectric rigid rotors of arbitrary size and shape, so both the particle's position and its orientation are included. The equation predicts that superpositions involving position and orientation get localised (i.e. decohere), and that the strength of this depends only on the material's bulk properties and the particle's geometry. A surprising consequence is that a body which is optically isotropic — one whose optical response looks the same in every direction — gets no protection for its orientational superpositions from that symmetry, even when the particle is small. The text gives no numerical decoherence rates, no experimental comparison, and no quantitative benchmarks.",
+ "why_it_matters": "Levitated nanoparticles are being developed both as very sensitive force and acceleration sensors and as test objects for whether quantum mechanics still works at large scales, and internal heat radiation is one of the obstacles to keeping such particles quantum-mechanically coherent. If the derived equation holds, engineers of these experiments know that symmetry of the particle's optical response is not a shield against decoherence, which removes a route that might otherwise have looked promising. It also gives a parameter-free prediction (bulk material properties plus geometry) that experiments could test.",
+ "research_question": "How does the heat radiation emitted by a warm internal degree of freedom of a levitated dielectric particle decohere and heat its motional quantum state, including the particle's orientation and for particles larger than a point-like approximation allows?",
+ "method": "Theoretical derivation rather than experiment or simulation: the authors construct an open-system master equation for the motion of dielectric rigid rotors of arbitrary size and shape, driven by their thermal emission. The resulting decoherence and heating is expressed in terms of bulk material properties and particle geometry, and the small-particle limit is treated as a special case for comparison with earlier point-particle results.",
+ "findings": [
+  "The paper presents a master equation for the effect of heat radiation on the motional quantum state of dielectric rigid rotors of arbitrarily sized and shaped bodies, extending beyond the previously treated case of centre-of-mass motion of point particles.",
+  "The equation predicts localisation (decoherence) of superpositions of position and orientation, determined only by the bulk material properties and the particle geometry.",
+  "Contrary to intuition, orientational superpositions of optically isotropic bodies are not protected by their symmetry, even in the small-particle limit.",
+  "The text reports no numerical decoherence rates, heating rates, or comparison with measured data."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "preliminary",
+  "rationale": "The work is a formal derivation reported here only through its abstract, with no experimental test, numerical check, or quantitative rates shown in the available text."
+ },
+ "limitations": [
+  "Only the abstract is available, so the derivation, its assumptions and its range of validity cannot be inspected or checked.",
+  "No quantitative predictions (decoherence rates, heating rates, parameter regimes) are given in the text, so the theory's experimental consequences cannot be assessed from what is provided.",
+  "The framework is stated for rigid dielectric bodies, leaving open how it extends to absorbing, conducting, non-rigid or internally structured particles, and to internal heating from absorbed light."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It generalises a known point-particle, centre-of-mass result to arbitrarily sized and shaped rigid rotors including orientation, and yields a counterintuitive prediction about optically isotropic bodies, though the abstract reports no validation.",
+ "key_claims": [
+  "A master equation is derived for how heat radiation affects the motional quantum state of arbitrarily sized and shaped dielectric rigid rotors.",
+  "Decoherence of position-orientation superpositions follows from bulk material properties and particle geometry alone.",
+  "Optical isotropy does not protect orientational superpositions from decoherence, even for small particles.",
+  "Before this work, the emission-induced decoherence and heating was poorly understood beyond centre-of-mass motion of point particles."
+ ],
+ "concepts": [
+  "decoherence",
+  "quantum superposition",
+  "thermal radiation",
+  "levitated nanoparticles",
+  "rigid rotors",
+  "motional heating",
+  "macroscopic quantum states"
+ ],
+ "techniques": [
+  "master equation",
+  "open quantum systems theory",
+  "small-particle limit"
+ ],
+ "fields": [
+  "quantum physics",
+  "quantum optomechanics",
+  "quantum foundations"
+ ],
+ "places": [],
+ "eli5": "A nanoparticle held in a trap can be cooled so its wobbling is almost frozen, but its inside is still warm and it glows with invisible heat light. That escaping light effectively 'measures' the particle, smearing out its fuzzy quantum states — and surprisingly, even a perfectly symmetric particle is not safe from this smearing.",
+ "questions": [
+  "Can the predicted emission-driven decoherence and heating rates be measured in current levitated-nanoparticle experiments, and at what particle sizes and temperatures?",
+  "How does the result change for particles that absorb light or conduct electricity, or for bodies that are not rigid?",
+  "Does the loss of orientational coherence for isotropic particles survive when other decoherence sources, such as gas collisions or laser scattering, dominate?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-22T01:51:56+00:00",
+  "v": 3,
+  "against": "summary",
+  "numbers": 0,
+  "found": 0,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-22T01:51:56+00:00",
+  "v": 1,
+  "against": "summary",
+  "items": [
+   {
+    "quote": "Here, we present the master equation describing the impact of heat radiation on the motional quantum state of arbitrarily sized and shaped dielectric rigid rotors.",
+    "found": true
+   },
+   {
+    "quote": "It predicts the localization of spatio-orientational superpositions only based on the bulk material properties and the particle geometry.",
+    "found": true
+   },
+   {
+    "quote": "A counterintuitive and experimentally relevant implication of the presented theory is that orientational superpositions of optically isotropic bodies are not protected by their symmetry, even in the small-particle limit.",
+    "found": true
+   },
+   {
+    "quote": "the decoherence and motional heating caused by this thermal emission process is still poorly understood beyond the case of the center-of-mass motion of point particles",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-22T01:57:28+00:00",
+ "notices": {
+  "checked": "2026-12-22",
+  "source": "Crossref",
+  "items": [
+   {
+    "type": "correction",
+    "label": "Correction",
+    "notice": "https://doi.org/10.1103/physrevresearch.6.043307",
+    "date": "2026-01-15",
+    "source": "publisher"
+   }
+  ]
+ }
+}
