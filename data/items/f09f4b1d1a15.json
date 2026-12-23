@@ -290,5 +290,30 @@
    "why": "quantum computing or information (its title and concepts, or OpenAlex topic and arXiv category)",
    "date": "2026-12-19"
   }
- ]
+ ],
+ "claim_support": {
+  "checked": "2026-12-23T06:17:38+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "As shown in Table 1, Q-REM achieves the lowest RMSE across all six dataset–protocol combinations and the highest unseen-city SSIM on both benchmarks.",
+    "found": false
+   },
+   {
+    "quote": "Under unseen-city evaluation, PQC conditioning reduces RMSE by 42.7% and 38.9% relative to the parameter-matched classical conditioner on RadioMapSeer and UrbanRadio3D, respectively.",
+    "found": false
+   },
+   {
+    "quote": "Under unseen-city evaluation, the PQC-conditioned model reduces RMSE by 42.7% and 38.9% over the parameter-matched classical counterpart, while Q-REM further reduces RMSE relative to Q-LDM by 62.4% and 59.8% and achieves SSIM values of 0.96 and 0.93.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "In contrast, removing either physics-aware objective degrades the corresponding propagation-consistency metric. The full Q-REM has the best reported values across these metrics.",
+    "found": true,
+    "section": "Ablation and Robustness Analysis"
+   }
+  ]
+ }
 }

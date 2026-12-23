@@ -1,0 +1,178 @@
+{
+ "id": "fda4ccde9e2f",
+ "slug": "lean-4-proof-repository-for-p-vs-np-statements-ope-fda4cc",
+ "url": "https://github.com/open-goat/pequalnp-proofs",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2026-11-22",
+ "added": "2026-12-23T06:12:22+00:00",
+ "date": "2026-12-23",
+ "topic": "math",
+ "found_via": {
+  "query": "formal proof theorem proving",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "Lean 4 proof repository for P vs NP statements, open for community contributions",
+ "original_title": "open-goat/pequalnp-proofs: Lean 4 proofs from the public AI attempt at P vs NP (pequalnp.com). Open gaps welcome pull requests.",
+ "biblio": {
+  "github": "open-goat/pequalnp-proofs",
+  "owner": "open-goat",
+  "owner_type": "Organization",
+  "description": "Lean 4 proofs from the public AI attempt at P vs NP (pequalnp.com). Open gaps welcome pull requests.",
+  "stars": 430,
+  "forks": 5297,
+  "language": "Lean",
+  "license": "Apache-2.0",
+  "created": "2026-11-22",
+  "pushed": "2026-12-06",
+  "authors": [
+   "open-goat",
+   "grayboywilliams",
+   "foudress",
+   "odinfree",
+   "koolkao"
+  ],
+  "makers": [
+   {
+    "login": "open-goat",
+    "type": "Organization",
+    "role": "owner",
+    "host": "github"
+   },
+   {
+    "login": "grayboywilliams",
+    "type": "User",
+    "role": "contributor",
+    "commits": 9490,
+    "host": "github"
+   },
+   {
+    "login": "foudress",
+    "type": "User",
+    "role": "contributor",
+    "commits": 7824,
+    "host": "github"
+   },
+   {
+    "login": "odinfree",
+    "type": "User",
+    "role": "contributor",
+    "commits": 4768,
+    "host": "github"
+   },
+   {
+    "login": "koolkao",
+    "type": "User",
+    "role": "contributor",
+    "commits": 4171,
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 9.0,
+ "currency": 0.5,
+ "triage_reason": "Machine-checked P vs NP attempt; historic computational project",
+ "taste_p": null,
+ "arm": "math|formal proof theorem proving",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "The repository hosts machine-checked Lean 4 proofs for statements related to P vs NP. Each proof is verified against a pinned Lean toolchain and Mathlib. A public desk mechanism assigns gaps to contributors, who must prove the exact statement using only three standard axioms. Accepted proofs are recorded as checked, but the project does not claim to have settled P vs NP.",
+ "why_it_matters": "It lowers the barrier for formal verification of complexity-theoretic claims, enabling mathematicians and computer scientists to contribute machine-checked proofs in a standardized framework. If successful proofs accumulate, it could provide a public, verifiable body of results around P vs NP–related statements, though it does not itself resolve the problem.",
+ "research_question": "The work addresses how to systematically collect and verify machine-checked proofs for P vs NP–related statements in a public, collaborative setting.",
+ "method": "The project provides a software framework with a Lean 4 checker, a public desk API for gap assignment, a lease-based collaboration model, and GitHub Actions for automated verification. Contributors prove exact statements using only Mathlib and the three allowed axioms. The checker enforces building with pinned toolchain/Mathlib, rejects 'sorry', and permits only propext, Classical.choice, Quot.sound.",
+ "findings": [
+  "The repository has received 430 stars as of its last update.",
+  "It was created on 2026-11-22 and last updated on 2026-12-06.",
+  "A contributor may hold up to five gaps at a time.",
+  "Each beat keeps a lease alive for up to 20 more minutes.",
+  "A beat more than six hours after taking the unit is refused."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "preliminary",
+  "rationale": "The text documents a new software framework for machine-checked proofs but reports no verified theorems or benchmark results beyond its procedural description."
+ },
+ "limitations": [
+  "The project provides a framework for checking proofs but does not report any verified theorems or resolve P vs NP.",
+  "The checker depends on pinned versions of Lean and Mathlib; future updates may affect compatibility.",
+  "Contributions are limited to the three allowed axioms and must avoid 'sorry', which may restrict the range of provable statements."
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "It introduces a novel public desk and lease mechanism for coordinating machine-checked proofs of complexity statements, but the underlying mathematical content is not new.",
+ "key_claims": [
+  "A lemma is 'checked', which means a program verified the proof against the pinned Lean toolchain and the pinned Mathlib.",
+  "No statement here says that P versus NP is settled.",
+  "The file builds with the pinned toolchain and the pinned Mathlib.",
+  "Only the three standard axioms: propext, Classical.choice, Quot.sound."
+ ],
+ "concepts": [
+  "lean",
+  "proof",
+  "complexity",
+  "gap",
+  "axiom"
+ ],
+ "techniques": [
+  "lean 4",
+  "mathlib",
+  "checker"
+ ],
+ "fields": [
+  "math"
+ ],
+ "places": [],
+ "eli5": "The project is like a shared notebook for very formal math proofs about a famous computer science problem called P vs NP. Anyone can try to fill in a missing proof, and a computer program checks if it's correct, using a fixed set of rules. The notebook doesn't claim to have solved the problem yet, but it helps people verify proofs carefully.",
+ "questions": [
+  "Can the community collectively verify enough proofs to make progress on P vs NP–related statements?",
+  "How will the framework handle new mathematical developments in Lean or Mathlib?",
+  "What kinds of statements about computational complexity are actually provable within the allowed axioms?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-23T06:12:22+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 4,
+  "found": 3,
+  "missing": [
+   {
+    "field": "findings",
+    "i": 0,
+    "numbers": [
+     "430"
+    ]
+   }
+  ]
+ },
+ "claim_support": {
+  "checked": "2026-12-23T06:12:22+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "Nothing in this repository claims more than that: a lemma is 'checked', which means a program verified the proof against the pinned Lean toolchain and the pinned Mathlib.",
+    "found": false
+   },
+   {
+    "quote": "No statement here says that P versus NP is settled.",
+    "found": true
+   },
+   {
+    "quote": "The file builds with the pinned toolchain and the pinned Mathlib.",
+    "found": true
+   },
+   {
+    "quote": "Only the three standard axioms: propext, Classical.choice, Quot.sound.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-23T06:12:22+00:00"
+}
