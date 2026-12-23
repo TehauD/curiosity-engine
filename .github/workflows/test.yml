@@ -30,6 +30,8 @@ jobs:
       - run: pip install -r requirements.txt pytest
       - name: Engine logic and an offline cycle
         run: python -m pytest -q tests
+      - name: Verify the publication data
+        run: python -m engine.verify
       - name: Build the site
         run: python web/build.py
       - name: Install a browser

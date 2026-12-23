@@ -141,7 +141,7 @@ def _meta(r):
     owner = r.get("owner") or {}
     m = {"github": r.get("full_name"), "owner": owner.get("login"), "owner_type": owner.get("type"),
          "description": clip(strip_html(r.get("description") or ""), 400), "stars": r.get("stargazers_count"),
-         "forks": r.get("forks_count"), "language": r.get("language"), "topics": (r.get("topics") or [])[:8],
+         "forks": r.get("forks_count"), "open_issues": r.get("open_issues_count"), "default_branch": r.get("default_branch"), "language": r.get("language"), "topics": (r.get("topics") or [])[:8],
          "license": lic if lic and lic != "NOASSERTION" else None, "created": (r.get("created_at") or "")[:10],
          "pushed": (r.get("pushed_at") or "")[:10], "homepage": home or None, "authors": [owner.get("login")] if owner.get("login") else []}
     return {k: v for k, v in m.items() if v not in (None, "", [])}
@@ -263,6 +263,19 @@ def new_projects(logins, n, is_seen=None, days=120, per=3, limit=14000):
             got += 1
         time.sleep(0.3)
     return out
+
+
+def observe_revision(meta):
+    full = meta.get("github")
+    if not FULL.fullmatch(full or ""):
+        return
+    try:
+        # HEAD is an observed default-branch commit, not a guarantee that earlier README bytes came from it.
+        sha = _get(f"/repos/{full}/commits/HEAD", timeout=8).json().get("sha")
+        if re.fullmatch(r"[0-9a-f]{40}", sha or ""):
+            meta.update(observed_revision=sha, revision_kind="observed default-branch head")
+    except Exception:
+        return  # optional metadata, never an obstacle to a research note
 
 
 def makers(meta, n=4):

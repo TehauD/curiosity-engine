@@ -109,6 +109,12 @@ class NIM:
                 if pick:
                     print(f"::warning::None of the preferred '{role}' models is offered; using {pick}. "
                           f"Add a preference in config/seeds.yaml → models.{role} to choose.")
+            if not pick and role == "embed":
+                # Keep the configured primary identity. The independent lexical index can
+                # still retrieve candidates while the provider offers no embedding model.
+                pick = next(iter(prefs or []), "unavailable/primary")
+                self._gave_up = getattr(self, "_gave_up", set()) | {"embed"}
+                print("::warning::No embedding model offered; primary vectors deferred")
             if not pick:
                 raise RuntimeError(f"No model for role '{role}' is available to this key. Tried: {prefs}. "
                                    f"Offered: {', '.join(available[:80])}")
@@ -470,7 +476,19 @@ class NIM:
                 return [None]
             h = len(batch) // 2
             return self._embed_batch(batch[:h], input_type) + self._embed_batch(batch[h:], input_type)
-        return [d["embedding"] for d in sorted(data["data"], key=lambda d: d["index"])]
+        try:
+            rows = sorted(data["data"], key=lambda d: d["index"])
+            if [d["index"] for d in rows] != list(range(len(batch))):
+                raise ValueError("missing or duplicate indexes")
+            vectors = [d["embedding"] for d in rows]
+            import numpy as np
+            v = np.asarray(vectors, dtype=np.float32)
+            if v.ndim != 2 or not v.shape[1] or not np.isfinite(v).all():
+                raise ValueError("invalid embedding shape or values")
+            return vectors
+        except (KeyError, TypeError, ValueError, OverflowError) as e:
+            self._gave_up = getattr(self, "_gave_up", set()) | {"embed"}
+            raise EmbeddingDown("NIM embed: malformed response; primary vectors deferred") from e
 
     def zero_fill(self, vecs):
         dim = next((len(v) for v in vecs if v is not None), 1)

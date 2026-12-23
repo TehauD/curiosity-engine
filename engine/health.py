@@ -38,7 +38,7 @@ def check(history, failed=None, site_failed=None, now=None):
     out = []
     if site_failed:
         out.append({"key": "site", "title": "The site did not build with the latest data",
-                    "detail": f"See {site_failed}. The run's data was saved; the live site keeps its last good build until this is fixed."})
+                    "detail": f"See {site_failed}. The candidate was not published; inspect the failed workflow's recovery artifact. The live site keeps its last good build."})
     if failed:
         out.append({"key": "failed", "title": "The last run failed or was stopped before it could save",
                     "detail": f"See {failed}. Its discoveries, if any, were lost; the next run starts from the last saved state."})
@@ -152,14 +152,17 @@ def stage_status(last):
         stages[name] = {"status": "deferred", "reason": reason,
                         "duration_seconds": (last.get("stages") or {}).get(name)}
     pending = int(last.get("vec_backlog", last.get("vec_waiting", 0)) or 0)
+    recovery = last.get("recovery") or {}
+    question_backlog = int(last.get("question_backlog", 0) or 0)
     if last.get("crashed"):
         state = "failed"
-    elif skipped or any(s.get("status") == "deferred" for s in stages.values()) or last.get("budget_hit") or pending or last.get("read_stopped") or last.get("read_waited"):
+    elif skipped or any(s.get("status") == "deferred" for s in stages.values()) or last.get("budget_hit") or pending or last.get("read_stopped") or last.get("read_waited") or recovery.get("pending") or recovery.get("needs_review") or question_backlog:
         state = "degraded"
     else:
         state = "healthy"
     return {"status": state, "stages": stages, "embedding_backlog": pending,
-            "skipped_count": len(skipped), "publication_safe": not bool(last.get("crashed"))}
+            "skipped_count": len(skipped), "recovery": recovery, "question_backlog": question_backlog,
+            "secondary_indexed": int(last.get("secondary_indexed", 0) or 0), "publication_safe": not bool(last.get("crashed"))}
 
 
 def report(problems, history, failed=None):

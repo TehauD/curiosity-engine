@@ -38,7 +38,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 60
     steps:
       # Check out the branch tip when the job starts, not the commit it was queued at: a run queued behind another
       # would otherwise start from stale data and conflict when it saves.
@@ -55,7 +55,7 @@ jobs:
 
       - name: Turn the loop once
         id: loop
-        timeout-minutes: 46   # under the job's 50, so the health step below can still report a stuck run
+        timeout-minutes: 46   # under the job's 60, so the health step below can still report a stuck run
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           SEMANTIC_SCHOLAR_API_KEY: ${{ secrets.SEMANTIC_SCHOLAR_API_KEY }}  # optional: higher Semantic Scholar rate limits
@@ -99,13 +99,14 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}  # opens, updates or closes the one engine-health issue
         run: python -m engine.health
 
-      # A build that fails on this run's data must not throw the run away: the data is still saved (Cloudflare keeps
-      # serving the last good build until the site builds again), and the job fails at the end so it is seen.
-      - name: Check the site still builds
+      # Do not push a snapshot that cannot be verified and built. Keep the failed
+      # snapshot as an Actions artifact instead, for repair/replay by the owner.
+      - name: Verify and build publication candidate
         id: build
         if: steps.loop.outputs.skipped != 'true'
-        continue-on-error: true
-        run: python web/build.py
+        run: |
+          python -m engine.verify
+          python web/build.py
 
       - name: Commit discoveries
         if: steps.loop.outputs.skipped != 'true'
@@ -116,12 +117,18 @@ jobs:
           git add data
           if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
           git commit -m "discover: run $(date -u +'%Y-%m-%d %H:%M') UTC"
-          # Shared files (state, digest, learner) can still collide if two runs overlap. Keep this run's version of a
-          # conflicting file rather than losing the whole run, check the merged data still reads, and fail loudly if
-          # it still can't be saved.
+          verified_parent=$(git rev-parse HEAD^)
+          # Shared files (state, recovery, digest, learner) can collide with owner edits. Never silently
+          # choose a side: retry a clean rebase, otherwise retain the snapshot artifact for review.
           for i in 1 2 3; do
-            if git pull --rebase -X theirs; then
+            if git pull --rebase; then
               if python -m engine.verify; then
+                # A rebase can change the publication candidate: build the merged data
+                # again before push instead of relying on the pre-rebase build.
+                if [ "$(git rev-parse HEAD^)" != "$verified_parent" ]; then
+                  python web/build.py || exit 1
+                  verified_parent=$(git rev-parse HEAD^)
+                fi
                 if git push; then exit 0; fi
               else
                 echo "::error::Merging with the newer data broke a data file; nothing was pushed."
@@ -134,11 +141,14 @@ jobs:
           echo "::error::Could not save this run's discoveries to the repository."
           exit 1
 
-      - name: Fail if the site did not build
-        if: steps.build.outcome == 'failure'
-        run: |
-          echo "::error::The site did not build with this run's data (the data was saved). See the build step's log."
-          exit 1
+      - name: Retain failed publication snapshot
+        if: failure() && steps.loop.outputs.skipped != 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: research-recovery-${{ github.run_id }}-${{ github.run_attempt }}
+          path: data/
+          retention-days: 14
+          if-no-files-found: warn
 
       # A day of runs that add nothing marks one run failed (then one more each day it lasts), so GitHub's failed-run
       # email says so: green runs that added nothing for two days went unnoticed in December 2026. The data is saved

@@ -754,9 +754,9 @@ def test_candidates_come_from_quantiles_and_include_another_domain(monkeypatch):
 
 
 def test_starved_discoveries_go_round_again():
-    items = {"old": {"id": "old", "vec": "v", "embed_model": "m", "added": "1", "linked": "2026-12-01"},
-             "kept": {"id": "kept", "vec": "v", "embed_model": "m", "added": "2", "linked": "2026-12-01", "links": [{"id": "x"}]},
-             "new": {"id": "new", "vec": "v", "embed_model": "m", "added": "3", "linked": "2026-12-20"}}
+    items = {"old": {"id": "old", "vec": "v", "summary": "A research note.", "embed_model": "m", "added": "1", "linked": "2026-12-01"},
+             "kept": {"id": "kept", "vec": "v", "summary": "A research note.", "embed_model": "m", "added": "2", "linked": "2026-12-01", "links": [{"id": "x"}]},
+             "new": {"id": "new", "vec": "v", "summary": "A research note.", "embed_model": "m", "added": "3", "linked": "2026-12-20"}}
     e = SimpleNamespace(c=SimpleNamespace(items=items, state={"relink_since": "2026-12-16"}), nim=SimpleNamespace(models={"embed": "m"}))
     assert [it["id"] for it in Engine.relink_queue(e)] == ["old"]
     assert Engine._parse_links({"links": [{"p": "1", "relation": "Extends", "note": "n"}, {"p": 1, "relation": "applies"},

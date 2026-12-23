@@ -132,6 +132,10 @@ def _meta(r, kind):
          "topics": [t for t in tags if not NOISE_TAG.search(t)][:8],
          "papers": {"arxiv": [t.split(":", 1)[1] for t in tags if t.startswith("arxiv:")][:3]},
          "authors": [owner], "makers": [{"login": owner, "type": None, "role": "owner", "host": "huggingface"}]}
+    if re.fullmatch(r"[0-9a-f]{40}", str(r.get("sha") or "")):
+        m.update(observed_revision=r["sha"], revision_kind="Hub listing revision")
+    if "gated" in r:
+        m["access"] = "gated" if r["gated"] else "not gated (Hub metadata)"
     return {k: v for k, v in m.items() if v not in (None, "", [], {"arxiv": []})}
 
 

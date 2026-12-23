@@ -23,6 +23,7 @@ class Corpus:
         self.thesis = read_json(self._p("thesis.json"), {})
         self.reviews = read_json(self._p("reviews.json"), {})  # the owner's blind reviews of link pairs: the yardstick for linking
         self.ingenuity = read_json(self._p("ingenuity.json"), {})  # discoveries sorted by capability (config/ingenuity.json)  # the working thesis and its history (engine/thesis.py)
+        self.recovery = read_json(self._p("recovery.json"), {}) or {}
         self._dirty_items = set()
 
     def _p(self, *parts):
@@ -72,7 +73,15 @@ class Corpus:
         return [q for q in self.questions if q["status"] == "open"]
 
     # ── persistence ────────────────────────────────────────────
+    def save_recovery(self):
+        write_json(self._p("recovery.json"), self.recovery)
+
+    def checkpoint_item(self, item):
+        self.add_item(item)
+        write_json(self._p("items", f"{item['id']}.json"), item)
+
     def save(self):
+        self.save_recovery()
         for iid in self._dirty_items:
             write_json(self._p("items", f"{iid}.json"), self.items[iid])
         self._dirty_items.clear()

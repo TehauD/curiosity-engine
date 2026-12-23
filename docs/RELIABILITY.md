@@ -73,3 +73,34 @@ The pull request workflow also runs the existing browser tests, axe-core accessi
 A **true** embedding failover needs a versioned provider registry, separate indexed embedding spaces, content-hash caches, a migration/backfill plan, and quality evaluation before atomic activation. A local CPU embedding model is a candidate to test; it is not a safe drop-in for stored NVIDIA vectors.
 
 Do not enable production deployment of this branch until CI and a preview deployment pass.
+
+## Research continuity and scientific follow-up
+
+- **Two vector spaces:** the primary provider's vectors remain the only vectors used by semantic similarity, atlas coordinates, novelty and taste. `data/retrieval.json` maintains a separate, versioned sparse feature-hashed word/bigram index (32,768 dimensions, normalized, deterministic, no model download or API key). It suggests question candidates and related reading for recent pending notes, never publishes links or evidence without the normal judge. This is a lexical baseline, not a semantic model; cross-language/paraphrase recall is not equivalent and the threshold is provisional. An independently hosted learned embedding model can later replace this secondary index under a new model identity; evaluate it before expanding its role.
+- **Recovery:** `data/recovery.json` retains selected reads and identified empty notes, including their attempt count, next eligible run, and reason. Two oldest due reads are attempted per cycle by default; failed attempts back off up to 16 runs, and after six unsuccessful attempts they require operator review. A content-screen rejection requires review immediately. Queue state and usable notes are checkpointed before further model calls. `vec_wait` and `question_wait` independently track subsequent work. Legacy `read_next` entries are imported. Unscored candidates are not marked seen. To inspect or retry a reviewed row, run:
+
+  ```sh
+  python -m engine.recovery list
+  python -m engine.recovery retry ITEM_ID
+  ```
+
+  A recovery attempt is not a guarantee that the source is still reachable. Sources with no usable text/notes are not embedded or offered to the scientific judging stages.
+
+- **Release gate:** the scheduled loop verifies data and builds the site before pushing a publication candidate; a changed parent after rebase triggers another build. On failure, the workflow retains the candidate `data/` as a 14-day recovery artifact instead of publishing it. Download that artifact, inspect the failure, and reconcile it on a review branch against current main (do not overwrite newer data wholesale). The PR's test and audit jobs should be required checks in repository branch rules; configuring those and checking the actual Cloudflare preview remains an operator/deployment task.
+- **Adversarial research:** one claim-specific question at a time searches for failed replications, null results, limitations and independent replications, on a four-cycle interval by default. Its original discovery cannot be its own evidence. The independent-family second judge is used when available; neither model agreement nor a search result is replication.
+- **Project intelligence:** project notes expose reported license, README/card reading, linked paper count, activity, revision identity if obtainable, and access metadata. GitHub observes a selected repository's default-branch HEAD separately from its earlier README read; Hugging Face uses the revision supplied by its Hub listing. Neither pins all source bytes used by the note. Missing metadata is shown as unknown rather than guessed. No third-party repository or model code is executed.
+- **Replication tracking:** register a specific claim, protocol, environment, revision, metric and success criterion *before* recording a result. Results require an observed value, an evidence artifact URL and notes. Every attempt (including null and failed attempts) is appended and shown on the discovery page as operator-reported. Editing these versioned records remains possible through Git; no execution or independent verification is claimed.
+
+  ```sh
+  python -m engine.experiments plan ITEM_ID \
+    --hypothesis "The result holds on the named benchmark" \
+    --metric "accuracy" --criterion "within 1 percentage point" \
+    --protocol "Specify dataset, split, baseline and steps" \
+    --environment "Specify hardware, OS and dependency lock" \
+    --revision "Specify immutable code/data revision"
+  python -m engine.experiments record EXPERIMENT_ID \
+    --outcome inconclusive --observed "Recorded measurement" \
+    --artifact https://example.org/result --notes "Describe limitations and deviations"
+  ```
+
+The Observatory exposes pending reads, review-needed reads, embedding/matching backlog, fallback index coverage, adversarial questions and experiment counts. Discovery pages show project signals, replication plans and outcomes, and explicitly labelled offline related-reading suggestions. The six changes are foundational: an independent neural embedding provider, measured retrieval/contradiction quality, sandboxed execution, dataset/code pinning, and automated result verification are follow-up work.
