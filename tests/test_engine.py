@@ -734,7 +734,7 @@ def test_candidates_come_from_quantiles_and_include_another_domain(monkeypatch):
     base = rng.normal(0, 1, (2, 32))
     unit = lambda v: v / np.linalg.norm(v)
     V = {f"s{i}": unit(base[0] + rng.normal(0, 0.5, 32)) for i in range(12)} | {f"t{i}": unit(base[1] + rng.normal(0, 0.5, 32)) for i in range(12)}
-    items = {k: {"id": k, "topic": "sound" if k[0] == "s" else "terrain", "links": [], "vec": v} for k, v in V.items()}
+    items = {k: {"id": k, "topic": "sound" if k[0] == "s" else "terrain", "summary": "Synthetic research summary for " + k, "links": [], "vec": v} for k, v in V.items()}
     ids, plan = list(V), []
     e = SimpleNamespace(cfg={"linking": {"pair_quantile": 0.9, "cross_quantile": 0.5, "max_links_per_item": 3}},
                         c=SimpleNamespace(items=items, state={}, vectors=lambda m: (ids, np.vstack([V[i] for i in ids]))),
