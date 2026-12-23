@@ -1635,9 +1635,12 @@ class Engine:
         u_left = int(lk.get("unasked_per_run", 6))
         done, plan = set(), []
         for it in new_items:
+            if not str(it.get("summary") or "").strip():
+                continue
             sims = M @ vec_decode(it["vec"])
             have = {l["id"] for l in it.get("links", [])}  # a pair once linked is not asked again: links do not flip
-            ranked = [j for j in np.argsort(-sims) if ids[j] != it["id"] and ids[j] not in have and (ids[j], it["id"]) not in done]
+            ranked = [j for j in np.argsort(-sims) if ids[j] != it["id"] and ids[j] not in have and (ids[j], it["id"]) not in done
+                      and str(self.c.items[ids[j]].get("summary") or "").strip()]
             near = [j for j in ranked if sims[j] >= floor][:k]
             far = next((j for j in ranked if topic[j] != it["topic"] and sims[j] >= cross and j not in near), None)
             # A third way in: the discovery that shares its rarest concepts or techniques, however its summary reads.
@@ -1719,6 +1722,10 @@ class Engine:
 
     def _link_plan(self, plan, mark=True):
         """Ask the linking model about each planned pair, a few discoveries per call. Returns the links written."""
+        # Retrieval-only records must not be presented to the scientific linking model.
+        plan = [(it, [n for n in neigh if str(self.c.items[n[0]].get("summary") or "").strip()])
+                for it, neigh in plan if str(it.get("summary") or "").strip()]
+        plan = [(it, neigh) for it, neigh in plan if neigh]
         made = []
         for b in range(0, len(plan), 3):
             if not self.reserve_ok(4):
@@ -1909,7 +1916,7 @@ class Engine:
 
     def judge_evidence(self):
         """Similarity only proposes evidence; the model decides whether a discovery really bears on a question."""
-        pairs = [(q, iid) for q in self.active_questions() for iid in q.get("candidates", []) if iid in self.c.items]
+        pairs = [(q, iid) for q in self.active_questions() for iid in q.get("candidates", []) if iid in self.c.items and str(self.c.items[iid].get("summary") or "").strip()]
         for b in range(0, min(len(pairs), int(self.b.get("judge_pairs_per_run", 36))), 12):
             if not self.reserve_ok(8):
                 break
