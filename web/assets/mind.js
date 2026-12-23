@@ -9,7 +9,13 @@
   const reduceNow = () => P().motion === "reduce" || (P().motion !== "full" && matchMedia("(prefers-reduced-motion: reduce)").matches);
   let reduce = reduceNow();
   let T = CE.tokens();
-  const webgl = () => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch { return false; } };
+  const webgl = () => { try {
+    const c = document.createElement("canvas");
+    const gl = c.getContext("webgl2") || c.getContext("webgl");
+    if (!gl || gl.isContextLost() || !gl.getParameter(gl.VERSION)) return false;
+    gl.getExtension("WEBGL_lose_context")?.loseContext(); // release probe
+    return true;
+  } catch { return false; } };
 
   // Wren's panel and the key fold to a tab at the edge and open as they were left, kept with the map's lens;
   // on a phone they start folded.
@@ -67,7 +73,7 @@
   function message(text) {
     const m = document.createElement("div");
     m.className = "mind-msg glass";
-    m.innerHTML = `<p>${text}</p><p><a href="/today/">Read today's discoveries →</a></p>`;
+    m.innerHTML = `<p>${esc(text)}</p><p><a href="/atlas/">Explore every discovery in the 2D Atlas →</a></p><p><a href="/library/">Browse the research library →</a> · <a href="/today/">Today\'s discoveries →</a></p>`;
     document.body.appendChild(m);
   }
 
@@ -359,8 +365,8 @@
     foldable($("#mapLegend"), $("#legendToggle"), "key");
     renderLegend(D, state.color, lensCtx);
     if (!items.length) return message("The mind is still forming. The engine publishes its first discoveries within a few hours.");
-    if (!webgl()) return message("Your browser can't draw the 3D map.");
-    if (!(await libReady())) return message("The 3D map could not load.");
+    if (!webgl()) return message("The immersive 3D view is unavailable on this device. The 2D Atlas and library still work.");
+    if (!(await libReady())) return message("The immersive 3D map could not load. Use the 2D Atlas to explore discoveries.");
     lensCtx.live = true; lensCtx.layers = state.layers;
 
     const { THREE, ForceGraph3D, SpriteText, UnrealBloomPass } = window.MindLib;
@@ -470,7 +476,18 @@
       return !(l.r in D.relations) || state.rel.has(l.r);
     };
 
-    const G = ForceGraph3D({ controlType: "orbit" })(el)
+    let G;
+    try {
+      G = ForceGraph3D({ controlType: "orbit" })(el);
+    } catch (err) {
+      console.warn("3D map renderer could not initialize:", err);
+      return message("The immersive map could not initialize. Continue in the 2D Atlas.");
+    }
+    el.querySelector("canvas")?.addEventListener("webglcontextlost", event => {
+      event.preventDefault();
+      message("The graphics context was lost. Explore the same discoveries in the 2D Atlas.");
+    }, { once: true });
+    G
       .backgroundColor(T.mapbg)
       .showNavInfo(false)
       .width(innerWidth).height(innerHeight)
