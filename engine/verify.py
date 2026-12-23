@@ -14,6 +14,7 @@ import os
 import sys
 
 from .store import DATA
+from .util import vec_decode
 
 # File → the JSON type it must hold (files not listed only have to parse).
 SHAPES = {"state.json": dict, "seen.json": dict, "questions.json": list, "people.json": dict, "runlog.json": list,
@@ -22,7 +23,10 @@ SHAPES = {"state.json": dict, "seen.json": dict, "questions.json": list, "people
 
 
 def problems(root=DATA):
+    import numpy as np
+
     out = []
+    dimensions = {}
     for path in sorted(glob.glob(os.path.join(root, "**", "*.json"), recursive=True)):
         rel = os.path.relpath(path, root)
         try:
@@ -42,6 +46,21 @@ def problems(root=DATA):
             base = os.path.splitext(os.path.basename(rel))[0]
             if not isinstance(data, dict) or data.get("id") != base or not data.get("title") or not data.get("url"):
                 out.append(f"{rel}: an item needs an id matching its file name, a title and a url")
+                continue
+            if data.get("vec"):
+                model = data.get("embed_model")
+                if not isinstance(model, str) or not model.strip():
+                    out.append(f"{rel}: embedding has no model identity")
+                    continue
+                try:
+                    vector = vec_decode(data["vec"])
+                    if not vector.size or not np.isfinite(vector).all() or not np.any(vector):
+                        raise ValueError("empty, zero or nonfinite vector")
+                    expected = dimensions.setdefault(model, vector.size)
+                    if vector.size != expected:
+                        raise ValueError(f"dimension {vector.size} differs from {expected} for {model}")
+                except (ValueError, TypeError, OverflowError) as e:
+                    out.append(f"{rel}: invalid embedding ({e})")
     return out
 
 
