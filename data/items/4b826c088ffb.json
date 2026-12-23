@@ -1,0 +1,81 @@
+{
+ "id": "4b826c088ffb",
+ "slug": "verifiable-sampling-for-large-language-models-4b826c",
+ "url": "https://arxiv.org/abs/2612.32467",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-17",
+ "added": "2026-12-23T13:14:33+00:00",
+ "date": "2026-12-23",
+ "topic": "sound",
+ "found_via": {
+  "query": "verifier noise reinforcement learning",
+  "question": "q-01d9ce5d"
+ },
+ "title": "Verifiable Sampling for Large Language Models",
+ "original_title": "Verifiable Sampling for Large Language Models",
+ "biblio": {
+  "authors": [
+   "Ziqing Guo",
+   "Anthony Lawrence",
+   "Ziwen Pan"
+  ],
+  "arxiv_id": "2612.32467",
+  "primary_category": "cs.CR",
+  "categories": [
+   "cs.CR"
+  ],
+  "comment": "16 pages, 6 figures, 5 tables",
+  "pdf": "https://arxiv.org/pdf/2612.32467v1",
+  "updated": "2026-12-17"
+ },
+ "abstract": "We study how a third party can verify that an output of a large language model (LLM) was sampled without bias from the model and decoding settings to which it is attributed. This claim underlies benchmark scores, reinforcement-learning rollouts, and synthetic data, but it cannot currently be checked because the sampling randomness is private. We propose VeriSample, a protocol in which the prover, the party that runs the model, commits to the model, prompts, and settings before a public randomness beacon, optionally a quantum-certified one, releases the value that determines the sampling noise. A verifier then recomputes every token choice with one forward pass, using a margin $δ$ that tolerates numerical differences between hardware and software stacks. We prove that this margin lets the prover bias its choice among outputs of $n$ tokens by at most a factor $e^{δn}$, independently of vocabulary size. We find that, on a small code model, VeriSample accepts every correctly sampled output and rejects every output produced with a self-chosen seed, a misreported temperature, a substituted model, or injected tokens.",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Directly addresses verifiable sampling for RL benchmarks",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "",
+ "why_it_matters": "",
+ "research_question": "",
+ "method": "",
+ "findings": [],
+ "evidence": {
+  "type": "unspecified",
+  "strength": "preliminary",
+  "rationale": ""
+ },
+ "limitations": [],
+ "novelty_level": "incremental",
+ "novelty_rationale": "",
+ "key_claims": [],
+ "concepts": [],
+ "techniques": [],
+ "fields": [],
+ "places": [],
+ "eli5": "",
+ "questions": [],
+ "kind": "article",
+ "claim_check": {
+  "checked": "2026-12-23T13:14:33+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 0,
+  "found": 0,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-23T13:14:33+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": []
+ },
+ "vec_wait": "2026-12-23T13:14:33+00:00"
+}
