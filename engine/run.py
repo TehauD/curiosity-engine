@@ -1543,20 +1543,22 @@ class Engine:
         """When the embedding model changes, re-embed older discoveries a batch per run (newest first) so that
         similarity, linking, the atlas and the taste model all compare vectors from one model."""
         model = self.nim.models.get("embed")
-        old = sorted((it for it in self.c.items.values() if it.get("embed_model") != model and it.get("summary")),
+        old = sorted((it for it in self.c.items.values() if (it.get("vec_wait") or it.get("embed_model") != model or not it.get("vec")) and it.get("summary")),
                      key=lambda it: it.get("added") or "", reverse=True)
         if not model or not old:
             return
         cap = int(self.b.get("migrate_per_run", 160))
         # Discoveries read while no embedding model answered come first. They are few and need a request or two, so a
         # light run, too small to move a batch of older ones, still gives them their vectors.
-        waiting = [it for it in old if it.get("vec_wait")][:32]
+        waiting = sorted((it for it in old if it.get("vec_wait")), key=lambda it: (it.get("vec_wait") or "", it["id"]))[:32]
         batch = waiting + [it for it in old if not it.get("vec_wait")][: max(0, cap - len(waiting))]
         if not self.reserve_ok(2 * (len(batch) // 16 + 1) + 40):
             batch = waiting
             if not batch or not self.reserve_ok(2 * (len(batch) // 16 + 1) + 12):
                 return
         cvecs = self.nim.embed([f"{it['title']}. {clip(it['summary'], 600)}" for it in batch], "passage")
+        if len(cvecs) != len(batch):
+            raise RuntimeError("Embedding response cardinality mismatch during migration")
         self.embed_items(batch)
         for it, cv in zip(batch, cvecs):
             it["cvec"] = vec_encode(cv)
@@ -1582,8 +1584,12 @@ class Engine:
 
     def embed_items(self, items):
         texts = [f"{it['title']}. {it['summary']} {it['why_it_matters']} Concepts: {', '.join(it['concepts'])}" for it in items]
-        for it, v in zip(items, self.nim.embed(texts, "passage")):
-            it["vec"] = vec_encode(v)
+        vectors = self.nim.embed(texts, "passage")
+        if len(vectors) != len(items):
+            raise RuntimeError("Embedding response cardinality mismatch")
+        encoded = [vec_encode(v) for v in vectors]
+        for it, v in zip(items, encoded):
+            it["vec"] = v
             it["embed_model"] = self.nim.models["embed"]
 
     def relink(self):
