@@ -78,3 +78,28 @@ def test_model_circuit_limits_repeated_transient_provider_failures(monkeypatch):
     with pytest.raises(RuntimeError, match="circuit open"):
         n._post("/chat/completions", {"model": "slow-model"})
     assert len(calls) == 2
+
+
+def test_short_embedding_response_does_not_mutate_discoveries():
+    items = [{"title": "A", "summary": "A", "why_it_matters": "", "concepts": []},
+             {"title": "B", "summary": "B", "why_it_matters": "", "concepts": []}]
+    n = SimpleNamespace(models={"embed": "m"}, embed=lambda *args: [[1.0, 0.0]])
+    e = SimpleNamespace(nim=n)
+    with pytest.raises(RuntimeError, match="cardinality"):
+        Engine.embed_items(e, items)
+    assert all("vec" not in it and "embed_model" not in it for it in items)
+
+
+def test_waiting_item_with_current_model_is_not_excluded_from_recovery():
+    from engine.util import vec_encode
+    item = {"id": "a", "title": "A", "summary": "A", "why_it_matters": "",
+            "concepts": [], "embed_model": "m", "vec": vec_encode([1.0, 0.0]),
+            "vec_wait": "2026-12-20"}
+    e = SimpleNamespace(nim=SimpleNamespace(models={"embed": "m"}),
+                        c=SimpleNamespace(items={"a": item}), b={},
+                        reserve_ok=lambda need: False)
+    calls = []
+    e.reserve_ok = lambda need: calls.append(need) or False
+    Engine.migrate_embeddings(e)
+    assert calls, "pending same-model item must be considered for recovery"
+    assert item.get("vec_wait"), "budget deferral must preserve the pending marker"
