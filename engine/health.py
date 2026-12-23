@@ -141,9 +141,35 @@ def _run_streak(h, stage):
     return n
 
 
+def stage_status(last):
+    """Explain research completeness independently of the CI process exit status."""
+    skipped = last.get("skipped") or {}
+    stages = dict(last.get("stage_status") or {})
+    for name, seconds in (last.get("stages") or {}).items():
+        stages.setdefault(name, {"status": "completed"})
+        stages[name].setdefault("duration_seconds", seconds)
+    for name, reason in skipped.items():
+        stages[name] = {"status": "deferred", "reason": reason,
+                        "duration_seconds": (last.get("stages") or {}).get(name)}
+    pending = int(last.get("vec_waiting") or 0)
+    if last.get("crashed"):
+        state = "failed"
+    elif skipped or last.get("budget_hit") or pending or last.get("read_stopped") or last.get("read_waited"):
+        state = "degraded"
+    else:
+        state = "healthy"
+    return {"status": state, "stages": stages, "embedding_backlog": pending,
+            "skipped_count": len(skipped), "publication_safe": not bool(last.get("crashed"))}
+
+
 def report(problems, history, failed=None):
     last = history[-1] if history else {}
-    return {"checked": iso(), "ok": not problems, "problems": problems, "runs_seen": len(history),
+    cycle = stage_status(last) if last else {"status": "unknown", "stages": {},
+                                           "embedding_backlog": 0, "skipped_count": 0,
+                                           "publication_safe": False}
+    return {"checked": iso(), "ok": not problems and cycle["status"] == "healthy",
+            "status": cycle["status"], "research": cycle,
+            "problems": problems, "runs_seen": len(history),
             "last_run": last.get("at"), "last_url": failed or last.get("gh_url")}
 
 
@@ -203,6 +229,11 @@ def main(argv=None):
         return 0
     probs = check(history, a.failed, a.site_failed)
     rep = report(probs, history, a.failed or a.site_failed)
+    if rep["status"] == "degraded" and not probs:
+        rep["problems"].append({"key": "degraded", "title": "The latest research cycle was incomplete",
+                                 "detail": f"{rep['research']['skipped_count']} stages deferred; "
+                                           f"{rep['research']['embedding_backlog']} embeddings waiting."})
+    rep["ok"] = not rep["problems"] and rep["status"] == "healthy"
     write_json(os.path.join(a.data, "health.json"), rep)
     print(f"health: {'all clear' if not probs else '; '.join(p['title'] for p in probs)}")
     if not a.no_issue:
