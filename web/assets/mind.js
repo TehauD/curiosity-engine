@@ -2361,9 +2361,29 @@
           }
           return front; } for (const root of [hubG, guides, nowG]) root.traverse(x => x.userData.pick && x.userData.pick.k === k && (x.userData.pick.i ?? x.userData.pick.g) === i && !x.isGroup && shown(x) && o.push(x));
         if (k === "topic") shown(tLabels[i]) && !tLabels[i].__culled && o.push(tLabels[i]);
-        const x = o.find(y => y.isSprite) || o.find(y => y.isMesh); if (!x) return null; x.getWorldPosition(_p); const dist = _p.distanceTo(G.camera().position), q = screenOf(_p); if (!q) return null; const r = el.getBoundingClientRect();
+        const x = o.find(y => y.isSprite && !y.__culled && y.material.opacity >= 0.3) || o.find(y => y.isMesh); if (!x) return null; x.getWorldPosition(_p); const dist = _p.distanceTo(G.camera().position), q = screenOf(_p); if (!q) return null; const r = el.getBoundingClientRect();
         const lift = x.isSprite && x.center && x.center.y !== 0.5 ? (0.5 - x.center.y) * x.scale.y * (el.clientHeight / (2 * Math.tan(G.camera().fov * Math.PI / 360))) / dist : 0;
-        return [q[0] + r.left, q[1] + r.top - lift]; },
+        const cx = q[0] + r.left, cy = q[1] + r.top - lift;
+        // The projected anchor can be outside the actual sprite after decluttering.
+        // Return only a point the production picker identifies as this target.
+        for (const dy of [0, -4, 4, -8, 8]) for (const dx of [0, -4, 4, -8, 8]) {
+          const px = cx + dx, py = cy + dy, hit = pickAt(px, py);
+          if (hit && hit.k === k && (hit.i ?? hit.g) === i &&
+              document.elementFromPoint(px, py)?.tagName === "CANVAS") return [px, py];
+        }
+        if (k === "day") {
+          for (const line of o.filter(y => y.isLine)) {
+            const pos = line.geometry.attributes.position;
+            for (let j = 0; j < pos.count; j += 2) {
+              line.localToWorld(_p.fromBufferAttribute(pos, j));
+              const pt = screenOf(_p); if (!pt) continue;
+              const px = pt[0] + r.left, py = pt[1] + r.top, hit = pickAt(px, py);
+              if (hit?.k === "day" && hit.i === i &&
+                  document.elementFromPoint(px, py)?.tagName === "CANVAS") return [px, py];
+            }
+          }
+        }
+        return [cx, cy]; },
     });
 
     document.addEventListener("click", e => {
