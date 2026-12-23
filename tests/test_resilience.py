@@ -103,3 +103,27 @@ def test_waiting_item_with_current_model_is_not_excluded_from_recovery():
     Engine.migrate_embeddings(e)
     assert calls, "pending same-model item must be considered for recovery"
     assert item.get("vec_wait"), "budget deferral must preserve the pending marker"
+
+
+@pytest.mark.parametrize("vector", [[], [0, 0], [float("nan"), 1], [float("inf"), 1], [[1, 2]]])
+def test_invalid_embedding_rejected(vector):
+    from engine.util import vec_encode
+    with pytest.raises(ValueError):
+        vec_encode(vector)
+
+
+def test_publication_rejects_mixed_dimensions_for_same_model(tmp_path):
+    from engine.verify import problems
+    from engine.util import vec_encode, write_json
+    for iid, vector in [("a", [1, 0]), ("b", [1, 0, 0])]:
+        write_json(str(tmp_path / "items" / (iid + ".json")),
+                   {"id": iid, "title": iid, "url": "https://example.org/" + iid,
+                    "embed_model": "same-model", "vec": vec_encode(vector)})
+    assert any("dimension" in p for p in problems(str(tmp_path)))
+
+
+def test_explicitly_deferred_stage_is_degraded_without_mutating_history():
+    run = {"stage_status": {"migrate": {"status": "deferred"}},
+           "stages": {"migrate": 2}}
+    assert health.stage_status(run)["status"] == "degraded"
+    assert run["stage_status"]["migrate"] == {"status": "deferred"}
