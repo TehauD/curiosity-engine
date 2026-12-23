@@ -1989,8 +1989,20 @@ def test_discoveries_are_read_while_embeddings_are_down_and_linked_once_they_are
     nim.resolve_models()
     R.Engine(c2, Corpus(str(data)), nim, mock=True, mode="light").run()
     last = json.loads((data / "state.json").read_text())["history"][-1]
-    assert last.get("vec_filled") == len(new | earlier), last
-    back = [json.loads((data / "items" / f"{i}.json").read_text()) for i in new | earlier]
+    pending = new | earlier
+    filled = 0
+    # Recovery is intentionally capped at 32 waiting items per run.
+    for _ in range((len(pending) + 31) // 32):
+        filled += last.get("vec_filled", 0)
+        if filled >= len(pending):
+            break
+        c2 = cfg()
+        nim = MockNIM(c2)
+        nim.resolve_models()
+        R.Engine(c2, Corpus(str(data)), nim, mock=True, mode="light").run()
+        last = json.loads((data / "state.json").read_text())["history"][-1]
+    assert filled == len(pending), last
+    back = [json.loads((data / "items" / f"{i}.json").read_text()) for i in pending]
     assert all(it.get("vec") and it.get("embed_model") == nim.models["embed"] and "vec_wait" not in it and it.get("novelty") is not None
                for it in back)
     assert any(it.get("linked") for it in back), "the waiting discoveries are put to the linking model once they have vectors"
