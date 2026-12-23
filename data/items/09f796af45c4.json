@@ -1,0 +1,198 @@
+{
+ "id": "09f796af45c4",
+ "slug": "aim-a-curated-list-of-844-open-math-problems-with-09f796",
+ "url": "https://github.com/MColbrook/AIM",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2026-09-05",
+ "added": "2026-12-23T02:01:00+00:00",
+ "date": "2026-12-23",
+ "topic": "math",
+ "found_via": {
+  "query": "renormalization group persistence diagrams",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "AIM: a curated list of 844 open math problems, with 222 recorded as solved",
+ "original_title": "MColbrook/AIM: AI for Mathematical Problems: An Invitation for Mathematicians",
+ "biblio": {
+  "github": "MColbrook/AIM",
+  "owner": "MColbrook",
+  "owner_type": "User",
+  "description": "AI for Mathematical Problems: An Invitation for Mathematicians",
+  "stars": 46,
+  "forks": 11,
+  "language": "TeX",
+  "created": "2026-09-05",
+  "pushed": "2026-11-07",
+  "authors": [
+   "MColbrook",
+   "yuiyuiui",
+   "siavashsadeghi",
+   "ajt60gaibb",
+   "sgstepaniants"
+  ],
+  "papers": {
+   "arxiv": [
+    "1506.08204",
+    "2609.21964",
+    "2609.38101"
+   ],
+   "doi": [
+    "10.1016/j.jco.2026.102074"
+   ]
+  },
+  "makers": [
+   {
+    "login": "MColbrook",
+    "type": "User",
+    "role": "owner",
+    "host": "github"
+   },
+   {
+    "login": "yuiyuiui",
+    "type": "User",
+    "role": "contributor",
+    "commits": 129,
+    "host": "github"
+   },
+   {
+    "login": "siavashsadeghi",
+    "type": "User",
+    "role": "contributor",
+    "commits": 32,
+    "host": "github"
+   },
+   {
+    "login": "ajt60gaibb",
+    "type": "User",
+    "role": "contributor",
+    "commits": 10,
+    "host": "github"
+   },
+   {
+    "login": "sgstepaniants",
+    "type": "User",
+    "role": "contributor",
+    "commits": 8,
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 8.0,
+ "currency": 0.0,
+ "triage_reason": "AI-assisted mathematical problem collection",
+ "taste_p": null,
+ "arm": "math|renormalization group persistence diagrams",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "AIM is a GitHub repository (written in TeX) that collects precisely stated research problems in spectral theory, operator theory, applied mathematics and related areas, each with a self-contained statement, a note on its significance, references and a dated literature-status review. The README reports 844 open targets (360 open, 484 partial), 222 entries marked solved, exactly one Lean-verified entry and zero solution claims, spread across 26 subject groups from spectral theory to percolation and inverse problems. The stated motivation is that AI tools are now used to search the literature and attack conjectures, and the author wants mathematicians — especially early-career researchers — to gain credit for understanding, explaining and extending proofs, with or without AI help. The solved list includes entries recorded as affirmative proofs and as counterexamples to conjectures, but the README itself presents no proofs and only one machine-checked result.",
+ "why_it_matters": "It is an attempt to organise a large slice of open applied mathematics into one browsable, status-tracked resource, so that partial results and explanations are easier to find, check and build on. If its status labels are trustworthy, it could shift recognition in mathematics towards explaining and extending proofs rather than only announcing new ones — a question that becomes sharper as AI tools take part in the work.",
+ "research_question": "How can a large, precisely stated collection of open mathematical problems be curated so that AI-assisted and human contributions, partial results and explanations are visible, checkable and creditable?",
+ "method": "A curated TeX repository assembled by the author after discussions with mathematicians from different areas, in which each entry carries a problem statement, a discussion of applications or significance, references and a dated literature-status review. Entries are tagged with a status (open, partial, solved) and grouped into 26 subject areas, with links to proofs and reviews; a companion site, 'AIM, explained', is intended for explanations, papers and videos. No experimental or computational procedure is described — the resource is a catalogue, not a study.",
+ "findings": [
+  "The collection reports 844 open targets (360 open, 484 partial), 222 solved entries, 1 Lean-verified entry and 0 solution claims, with counts reflecting only the statuses recorded in the collection itself.",
+  "Entries span 26 subject groups; geometry and topology is the largest with 167 open targets and 24 solved, while numerical analysis and scientific computing has 17 open and 12 solved.",
+  "Sixteen 'partial progress' problems are listed with linked proofs and reviews, including the regular-polygon Steklov conjecture (022), Bos's cubic and quartic simplex interpolation nodes (641) and the sharp logarithmic Sobolev constant of a flat torus (1019).",
+  "Among the 222 solved entries the README records counterexamples to stated conjectures, for example Yau's sharp upper bound for nodal volume (011), Calderón uniqueness for bounded measurable conductivities (046) and the Sard conjecture for smooth bracket-generating distributions (123).",
+  "The project states it is unaffiliated with the American Institute of Mathematics and asks users to cite the actual proof and its authors, and to cite AIM for its curation."
+ ],
+ "evidence": {
+  "type": "dataset",
+  "strength": "anecdotal",
+  "rationale": "The README documents what the collection holds and its self-recorded status counts, but presents no proofs, no review protocol and no independent verification, and only one entry is machine-checked in Lean."
+ },
+ "limitations": [
+  "Status labels are self-assessed: the text shows no proofs, no criteria for what counts as 'partial', and no review procedure behind the 222 'solved' entries.",
+  "Some solved entries are long-standing named problems (for example Kadison's similarity problem, Dixmier's unitarizability problem, Pansu's isoperimetric conjecture); if correct these would be major results, and the README offers only links, not evidence.",
+  "The subject taxonomy is uneven and overlapping — several groups have 3–5 open targets and none solved, while geometry and topology alone holds 167 — so the group counts describe the catalogue rather than the field."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Its contribution is scale and framing — a status-tracked catalogue of 844 targets that explicitly invites AI-assisted work and credits explanations — rather than any new theorem presented in the text.",
+ "key_claims": [
+  "The collection records 844 open targets, 222 solved entries and exactly one Lean-verified entry.",
+  "Geometry and topology is the largest subject group, with 167 open targets and 24 solved.",
+  "Each problem entry carries a statement, a significance discussion, references and a dated literature-status review.",
+  "The project is not affiliated with the American Institute of Mathematics."
+ ],
+ "concepts": [
+  "open problems",
+  "conjectures",
+  "mathematical curation",
+  "formal verification",
+  "spectral theory",
+  "inverse problems",
+  "literature review"
+ ],
+ "techniques": [
+  "lean proof assistant",
+  "tex",
+  "literature status review"
+ ],
+ "fields": [
+  "mathematics",
+  "applied mathematics",
+  "mathematical physics"
+ ],
+ "places": [],
+ "eli5": "Someone has written down a big list of hard unsolved maths puzzles — 844 of them — with notes on what is already known about each one, and says that people who use AI helpers to work on them are welcome to contribute.",
+ "questions": [
+  "How were the 222 'solved' entries checked, and what does the dated literature review actually involve?",
+  "Will the wider mathematical community agree with these status labels, particularly for famous named problems listed as solved?",
+  "Does crediting explanations and partial results, rather than only complete proofs, change how AI-assisted mathematics gets recognised?"
+ ],
+ "kind": "dataset",
+ "claim_check": {
+  "checked": "2026-12-23T02:01:01+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 17,
+  "found": 15,
+  "missing": [
+   {
+    "field": "findings",
+    "i": 1,
+    "numbers": [
+     "26"
+    ]
+   },
+   {
+    "field": "summary",
+    "i": 0,
+    "numbers": [
+     "26"
+    ]
+   }
+  ]
+ },
+ "claim_support": {
+  "checked": "2026-12-23T02:01:01+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "844 open targets (360 open, 484 partial) · 222 solved entries · 1 Lean verified · 0 solution claims. Counts reflect the statuses recorded in this collection.",
+    "found": true
+   },
+   {
+    "quote": "| Geometry and topology | 167 | 24 |",
+    "found": true
+   },
+   {
+    "quote": "Each entry has a self-contained statement, a discussion of applications or mathematical significance, references, and a dated literature-status review.",
+    "found": true
+   },
+   {
+    "quote": "This project is not affiliated with the American Institute of Mathematics (AIM).",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-23T02:01:51+00:00"
+}

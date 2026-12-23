@@ -1,0 +1,270 @@
+{
+ "id": "4c276cd64ea0",
+ "slug": "measuring-how-similarly-neural-networks-organize-f-4c276c",
+ "url": "https://doi.org/10.1109/ijcnn69854.2026.11728894",
+ "discussion": null,
+ "source": "OpenAlex",
+ "published": "2026-06-01",
+ "added": "2026-12-23T01:52:48+00:00",
+ "date": "2026-12-23",
+ "topic": "latent",
+ "found_via": {
+  "query": "neural convergence different datasets",
+  "question": "q-187a7c06",
+  "service": "OpenAlex search"
+ },
+ "title": "Measuring how similarly neural networks organize features, scale by scale",
+ "original_title": "Diagnosing Neural Convergence with Topological Alignment Spectra",
+ "biblio": {
+  "authors": [
+   "Tiago Fernandes Tavares",
+   "Fabio Jose Ayres",
+   "Paris Smaragdis"
+  ],
+  "doi": "10.1109/ijcnn69854.2026.11728894",
+  "arxiv_id": "2411.08687",
+  "venue": "International Joint Conference on Neural Networks (IJCNN)",
+  "year": 2026,
+  "cited_by": 5,
+  "openalex": "https://openalex.org/W4404407918"
+ },
+ "abstract": "",
+ "read_depth": "full text",
+ "triage_score": 7.0,
+ "currency": 0.0,
+ "triage_reason": "Topological methods for diagnosing convergence, directly relevant to the question",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [
+  "q-187a7c06"
+ ],
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W4404407918",
+  "matched_by": "search",
+  "checked": "2026-12-23",
+  "type": "conference-paper",
+  "year": 2026,
+  "status": "published",
+  "venue": "International Joint Conference on Neural Networks (IJCNN)",
+  "venue_type": "conference",
+  "publisher": "Institute of Electrical and Electronics Engineers",
+  "published_doi": "https://doi.org/10.1109/ijcnn69854.2026.11728894",
+  "cited_by": 5,
+  "fwci": 2.6291,
+  "percentile": 0.87696232,
+  "top1": false,
+  "top10": false,
+  "references": 29,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2411.08687",
+  "institutions": [
+   "Insper",
+   "Massachusetts Institute of Technology"
+  ],
+  "authors": [
+   {
+    "name": "Tiago Fernandes Tavares",
+    "openalex": "A5057729011",
+    "orcid": "https://orcid.org/0000-0002-9104-613X",
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Insper",
+      "openalex": "I52977244",
+      "ror": "https://ror.org/02nmavx05",
+      "country": "BR"
+     }
+    ]
+   },
+   {
+    "name": "Fabio Jose Ayres",
+    "openalex": "A5009630456",
+    "orcid": "https://orcid.org/0009-0000-6821-4687",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Insper",
+      "openalex": "I52977244",
+      "ror": "https://ror.org/02nmavx05",
+      "country": "BR"
+     }
+    ]
+   },
+   {
+    "name": "Paris Smaragdis",
+    "openalex": "A5038903729",
+    "orcid": null,
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Massachusetts Institute of Technology",
+      "openalex": "I63966007",
+      "ror": "https://ror.org/042nb2s44",
+      "country": "US"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "BR",
+   "US"
+  ],
+  "field": "Computer Science",
+  "topic_fields": [
+   {
+    "name": "Computer Science",
+    "id": "17"
+   }
+  ],
+  "subfield": "Computational Theory and Mathematics",
+  "topic": "Topological and Geometric Data Analysis",
+  "citations_by_year": [
+   [
+    2025,
+    2
+   ],
+   [
+    2026,
+    3
+   ]
+  ]
+ },
+ "schema": 2,
+ "summary": "This paper argues that standard measures of how alike two neural networks' internal representations are (CKA, Procrustes, CCA, Gromov-Wasserstein) collapse everything into one number, so they cannot tell small local wobbles apart from large-scale reshaping. The authors propose the Topological Alignment Spectrum (TAS): for each neighborhood size k, compute the mean Jaccard overlap of nearest-neighbour sets between two point clouds, then divide by the overlap you would expect by chance under a hypergeometric null, and plot the result across many k. The normalized value is dimension-invariant, with 1 meaning perfect structural alignment, 0 chance-level agreement, and negative values meaning active anti-alignment. On synthetic point clouds (500 points, dimensions 10 to 2000) the spectra separated local noise, shuffled cluster centers, and pure random noise, which scalar metrics conflate. Applied to two MultiBERTs BERT models trained from different seeds and fine-tuned on SST2, IMDB and AG-News, TAS showed fine-tuned models aligning mainly at cluster scale, while pre-trained models from different seeds diverged most at the smallest scales.",
+ "why_it_matters": "Anyone comparing model internals — checking whether independently trained models converge to the same structure, predicting transfer, or auditing models without labels — currently gets a single similarity score that hides at which scale two models disagree. A scale-resolved, chance-corrected curve would let researchers say whether two networks differ in fine detail or in overall organization, which matters for interpretability work and for claims about what fine-tuning actually changes.",
+ "research_question": "Can a normalized, multi-scale measure of nearest-neighbour overlap distinguish local geometric jitter from large-scale structural reorganization between neural network representations, where single-scalar similarity metrics cannot?",
+ "method": "The authors define mean Jaccard similarity over k-nearest-neighbour sets, derive a hypergeometric expected overlap under randomness as a null baseline, and normalize to produce a spectrum over neighborhood sizes. They test it on artificially generated point clouds (n=500, four equal well-separated clusters, dimensions 10/50/100/2000) under three perturbations — added local noise, shuffled cluster centers, and independent random draws — and then on a case study with two MultiBERTs BERT models (same architecture and task, different initialization seeds) fine-tuned on the train splits of SST2, IMDB and AG-News, comparing fine-tuned vs fine-tuned, pre-trained vs pre-trained, and pre-trained vs fine-tuned embeddings on the test splits against scalar metrics (CKA linear/RBF, GULP, Procrustes,…",
+ "findings": [
+  "On synthetic point clouds of 500 points in 10, 50, 100 and 2000 dimensions, the TAS spectra distinguished local jitter (hurting fine-grained neighborhoods while preserving cluster structure) from shuffled cluster centers (preserving local similarity while disrupting global alignment), cases the authors show scalar metrics leave invisible or conflated.",
+  "For large n the chance-level baseline reduces to H(k) = α/(2−α) with α = k/n, so the normalized score is invariant under proportional scaling of k and n, allowing TAS to be computed on downsampled data (stratified sampling recommended when classes are imbalanced or clusters are small).",
+  "In the SST2 case, two independently fine-tuned models scored high on scalar metrics — CKA linear 0.93, CKA RBF 0.92, GULP 0.98, Procrustes 0.73, Gromov-Wasserstein 0.99, PWCCA 0.85 — while their TAS curve started low and peaked around the cluster size, a pattern the authors match to their local-jitter simulation.",
+  "Comparing a pre-trained model with its own fine-tuned version on SST2 gave much lower scalar values (CKA linear 0.23, CKA RBF 0.22, GULP 0.88, Procrustes 0.31, Gromov-Wasserstein 0.78, PWCCA 0.84) and low TAS across the whole spectrum, which the authors read as fine-tuning reorganizing representations at all scales rather than only locally.",
+  "Pre-trained models from different seeds on SST2 scored CKA linear 0.64, CKA RBF 0.63, Procrustes 0.49 but GULP 0.99 and Gromov-Wasserstein 0.99, with TAS differences concentrated in the immediate neighborhood — different local geometry but similar predictive power and easy global mapping."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "preliminary",
+  "rationale": "The synthetic demonstrations are controlled and support the tool's intended behaviour, but the real-model evidence is a single case study of two BERT seeds across three datasets, with TAS results read off figures rather than reported as tested statistics or compared against any ground truth."
+ },
+ "limitations": [
+  "The authors state TAS is only informative when neighborhood structure is meaningful and stable; in very small datasets, highly sparse regimes, or noise-dominated representations the neighborhood statistics become unstable and values should be interpreted with caution.",
+  "The empirical case study is narrow: one architecture (BERT), two random seeds, three text classification datasets, and the TAS curves are shown graphically without numeric values, significance tests, or comparison to a known ground-truth transformation.",
+  "The strong conclusion that fine-tuning causes 'comprehensive topological reorganization' rests on that single case study, and TAS depends on a chosen distance measure and on interpreting k relative to structures such as cluster size."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "The ingredients (k-nearest-neighbour Jaccard overlap, hypergeometric chance baseline) are known, but the authors claim this is the first work to normalize mean Jaccard overlap against its hypergeometric expectation and sweep it as a diagnostic spectrum, turning a hyperparameter into a readable…",
+ "key_claims": [
+  "TAS is a dimension-invariant, normalized score where 1 means perfect structural alignment, 0 chance-level agreement, and negative values mean anti-alignment at specific scales.",
+  "The spectrum can separate local geometric jitter from global structural shuffling, which scalar metrics cannot distinguish.",
+  "Fine-tuned BERT models align mainly at the cluster scale, with low similarity at small neighborhood sizes.",
+  "Fine-tuning changes representations at all scales, not just locally, contradicting a 'localized adjustment' view of task adaptation."
+ ],
+ "concepts": [
+  "representational similarity",
+  "neighborhood overlap",
+  "multi-scale analysis",
+  "chance-level baseline",
+  "latent geometry",
+  "fine-tuning",
+  "model convergence"
+ ],
+ "techniques": [
+  "k-nearest-neighbor graphs",
+  "centered kernel alignment",
+  "gromov-wasserstein distance",
+  "hypergeometric null model"
+ ],
+ "fields": [
+  "machine learning",
+  "representation learning",
+  "deep learning interpretability"
+ ],
+ "places": [],
+ "eli5": "If you teach two computers the same job, they may sort ideas into different-shaped piles inside their heads. This tool checks, for each item, how many of its closest neighbours the other computer also lists — first for tiny groups, then for big ones — and compares that with what you'd expect from pure luck, so you can see whether two computers differ in small details or in the overall shape of…",
+ "questions": [
+  "Does the scale-resolved spectrum predict transferability or downstream accuracy better than single-scalar similarity measures?",
+  "Does the finding that fine-tuning reorganizes representations at all scales hold for other architectures, more random seeds, and larger or multi-task fine-tuning?",
+  "How sensitive are TAS curves to the choice of distance measure and to how k is matched to the underlying cluster structure?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-23T01:52:48+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 24,
+  "found": 22,
+  "missing": [
+   {
+    "field": "findings",
+    "i": 0,
+    "numbers": [
+     "2000"
+    ]
+   },
+   {
+    "field": "summary",
+    "i": 0,
+    "numbers": [
+     "2000"
+    ]
+   }
+  ]
+ },
+ "claim_support": {
+  "checked": "2026-12-23T01:52:48+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "TAS yields a dimension-invariant metric over a spectrum of scales, where one indicates perfect structural alignment, zero reflects chance-level agreement, and negative values signal active anti-alignment at specific scales.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "TAS allows the recognition of distinct types of alignment perturbation: local jitter harms fine-grained neighborhoods but preserves cluster-level structure, while cluster-center shuffling preserves local similarity but disrupts global alignment",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "The similarity between the fine-tuned models consistently starts low and peaks at around the cluster size, indicating a behavior similar to clusters with local jitter.",
+    "found": true,
+    "section": "Case study: MultiBERTs"
+   },
+   {
+    "quote": "Figure 3 show a consistent pattern in which the TA between the pre-trained model and its finetuned counterpart are low throughout the spectra.",
+    "found": true,
+    "section": "Fine-tuning changes neighborhoods in all scales"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-23T02:01:51+00:00",
+ "notices": {
+  "checked": "2026-12-23",
+  "source": "Crossref",
+  "items": []
+ },
+ "cited": {
+  "found": true,
+  "checked": "2026-12-23",
+  "source": "Semantic Scholar",
+  "n": 2,
+  "capped": false,
+  "influential": 0,
+  "intents": {
+   "background": 0,
+   "methodology": 0,
+   "result": 0
+  },
+  "notable": []
+ }
+}

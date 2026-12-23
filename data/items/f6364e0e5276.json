@@ -1,0 +1,208 @@
+{
+ "id": "f6364e0e5276",
+ "slug": "nf-core-eager-a-containerised-reproducible-pipelin-f6364e",
+ "url": "https://github.com/nf-core/eager",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2018-06-03",
+ "added": "2026-12-23T02:01:51+00:00",
+ "date": "2026-12-23",
+ "topic": "ancient",
+ "found_via": {
+  "query": "sedimentary dna ancient populations",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "nf-core/eager: a containerised, reproducible pipeline for analysing ancient DNA sequence data",
+ "original_title": "nf-core/eager: A fully reproducible and state-of-the-art ancient DNA analysis pipeline",
+ "biblio": {
+  "github": "nf-core/eager",
+  "owner": "nf-core",
+  "owner_type": "Organization",
+  "description": "A fully reproducible and state-of-the-art ancient DNA analysis pipeline",
+  "stars": 217,
+  "forks": 91,
+  "language": "Nextflow",
+  "topics": [
+   "adna",
+   "ancient-dna-analysis",
+   "ancientdna",
+   "bioinformatics",
+   "genome",
+   "metagenomics",
+   "nextflow",
+   "nf-core"
+  ],
+  "license": "MIT",
+  "created": "2018-06-03",
+  "pushed": "2026-12-16",
+  "homepage": "https://nf-co.re/eager",
+  "authors": [
+   "nf-core",
+   "jfy133",
+   "apeltzer",
+   "TCLamnidis",
+   "maxibor"
+  ],
+  "papers": {
+   "doi": [
+    "10.7717/peerj.10947",
+    "10.1038/s41587-020-0439-x",
+    "10.1186/s13059-016-0918-z"
+   ]
+  },
+  "makers": [
+   {
+    "login": "nf-core",
+    "type": "Organization",
+    "role": "owner",
+    "host": "github"
+   },
+   {
+    "login": "jfy133",
+    "type": "User",
+    "role": "contributor",
+    "commits": 1913,
+    "host": "github"
+   },
+   {
+    "login": "apeltzer",
+    "type": "User",
+    "role": "contributor",
+    "commits": 737,
+    "host": "github"
+   },
+   {
+    "login": "TCLamnidis",
+    "type": "User",
+    "role": "contributor",
+    "commits": 222,
+    "host": "github"
+   },
+   {
+    "login": "maxibor",
+    "type": "User",
+    "role": "contributor",
+    "commits": 118,
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 9.0,
+ "currency": -1.3,
+ "triage_reason": "Established aDNA pipeline, high impact",
+ "taste_p": null,
+ "arm": "ancient|sedimentary dna ancient populations",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "nf-core/eager is an open-source (MIT) bioinformatics pipeline, written in Nextflow, for processing high-throughput sequencing data with a focus on ancient DNA. It takes raw FASTQ files or already-processed BAM files, aligns reads to a reference genome, and runs both general sequencing quality control and ancient-DNA-specific checks such as C-to-T damage profiling, PCR duplicate removal, library complexity estimation and multi-tool summary reporting. Optional modules extend it to UDG damage clipping, damaged-read extraction, nuclear contamination estimation in human samples, VCF/EIGENSTRAT/genotype-likelihood genotyping, sex determination, and metagenomic screening with MALT or Kraken2. The README describes the software and its functionality but reports no benchmarks, accuracy figures or runtime comparisons, so its claims of being 'fully reproducible' and 'state-of-the-art' are self-descriptions rather than demonstrated results. Its test data are drawn from four published ancient DNA studies covering woolly mammoth, European prehistory, Viking Age cod and Eurasian steppe human genomes.",
+ "why_it_matters": "Ancient DNA data are unusually damaged and contaminated, so the exact sequence of cleaning, alignment and quality-control steps strongly shapes what conclusions a study can draw; a single documented, containerised pipeline lets different labs run the same steps and compare results. For archaeologists and archaeogeneticists who are not computational specialists, it lowers the barrier to standard analyses of human, animal, plant and microbial ancient genomes. For the wider human-past record, it is infrastructure rather than evidence: it standardises how data are processed, not what the past was like.",
+ "research_question": "How can ancient DNA sequencing data be processed through a single, documented and reproducible workflow that applies both standard and ancient-DNA-specific quality control?",
+ "method": "This is a software tool description, not an experiment: the README documents a Nextflow workflow that chains together existing published tools (bwa, samtools, AdapterRemoval, DamageProfiler/mapDamage, DeDup, Qualimap, preseq, MultiQC, and optional modules such as BamUtil, PMDTools, angsd, GATK, FreeBayes, pileupCaller, Sex.DetERRmine, MALT and Kraken2). Distribution is via Docker, Singularity or Conda containers, with documentation covering installation, configuration, reference genomes, running, and interpretation of output. No benchmark, validation dataset comparison or accuracy measurement is reported in the text provided.",
+ "findings": [
+  "The default pipeline comprises ten named steps: reference index building (bwa, samtools, picard), FastQC, AdapterRemoval adapter removal and paired-end merging, read mapping (bwa aln, bwa mem, CircularMapper or bowtie2), samtools post-mapping processing, C-to-T damage visualisation (DamageProfiler or mapDamage), duplicate removal (DeDup or MarkDuplicates), Qualimap, preseq library complexity…",
+  "Optional modules add UDG-treatment damage clipping (BamUtil), damaged-read extraction and assessment (PMDTools), and nuclear DNA contamination estimation for human samples (angsd).",
+  "Genotyping output can be produced as VCF files (GATK UnifiedGenotyper, GATK HaplotypeCaller, FreeBayes), EIGENSTRAT files (pileupCaller), genotype likelihood files (angsd), consensus FASTA (VCF2Genome) and SNP tables (MultiVCFAnalyzer).",
+  "Version 2.* of the pipeline is only compatible with Nextflow versions up to 22.10.6, an explicit compatibility ceiling stated in the README.",
+  "The repository's test data come from four published studies: Central European woolly mammoth mitochondrial genomes, a five-millennium European genome transect, Viking Age cod from Haithabu, and 137 ancient human genomes from the Eurasian steppes."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "anecdotal",
+  "rationale": "The README documents what the software does and which tools it wraps, but reports no benchmarks, accuracy comparisons or reproducibility measurements, so its 'state-of-the-art' and 'best-practise' claims are unsupported by the text itself."
+ },
+ "limitations": [
+  "No quantitative evaluation is presented: claims of reproducibility, quality and being state-of-the-art are asserted rather than demonstrated with data.",
+  "Version 2.* is pinned to Nextflow releases up to 22.10.6, so the tool cannot run on newer workflow-engine versions without an older environment.",
+  "The pipeline is a wrapper around many third-party tools whose own versions, parameters and defaults determine results, so 'reproducible' depends on container and configuration control that the README does not quantify."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It does not introduce a new analytical method but consolidates a scattered set of established ancient DNA tools into one documented, containerised and community-maintained workflow, which is a real practical contribution to the field.",
+ "key_claims": [
+  "nf-core/eager is a Nextflow-based pipeline for ancient DNA sequencing data that ships with Docker, Singularity or Conda containers.",
+  "Its default run includes ancient-DNA-specific C-to-T damage visualisation alongside standard sequencing quality control.",
+  "It can estimate nuclear DNA contamination in human ancient samples using angsd.",
+  "Versions 2.* only work with Nextflow up to 22.10.6."
+ ],
+ "concepts": [
+  "ancient dna",
+  "workflow reproducibility",
+  "sequence quality control",
+  "dna damage patterns",
+  "metagenomic screening",
+  "containerisation"
+ ],
+ "techniques": [
+  "nextflow",
+  "adapterremoval",
+  "damageprofiler",
+  "pmdtools"
+ ],
+ "fields": [
+  "archaeogenomics",
+  "bioinformatics",
+  "archaeology"
+ ],
+ "places": [
+  {
+   "name": "Haithabu, Germany",
+   "lat": 54.45,
+   "lon": 9.63
+  },
+  {
+   "name": "Central Europe",
+   "lat": 50.0,
+   "lon": 12.0
+  },
+  {
+   "name": "Eurasian steppes",
+   "lat": 50.0,
+   "lon": 65.0
+  }
+ ],
+ "eli5": "DNA that is thousands of years old comes out of a sequencer badly broken and chemically damaged, so ordinary analysis software can be fooled. This is a free, ready-made set of computer steps, packed into a portable box, that cleans up old bone DNA data, checks how damaged it is, and reports the results the same way for every lab that runs it.",
+ "questions": [
+  "Does running the same ancient DNA dataset through this pipeline versus other pipelines change published conclusions about ancestry or contamination?",
+  "How much compute time and storage does a typical whole-genome ancient human sample require?",
+  "What happens to the pipeline once Nextflow moves well past version 22.10.6, and is a maintained successor planned?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-23T02:01:51+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 3,
+  "found": 3,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-23T02:01:51+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "It comes with docker, singularity or conda containers making installation trivial and results highly reproducible.",
+    "found": true
+   },
+   {
+    "quote": "Ancient DNA C-to-T damage pattern visualisation (DamageProfiler or mapDamage)",
+    "found": true
+   },
+   {
+    "quote": "Nuclear DNA contamination estimation of human samples (angsd)",
+    "found": true
+   },
+   {
+    "quote": "nf-core/eager versions 2.* are only compatible with Nextflow versions up to 22.10.6!",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-23T02:01:51+00:00"
+}
