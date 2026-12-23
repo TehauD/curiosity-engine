@@ -208,3 +208,35 @@ def test_mixed_new_and_recovered_notes_report_distinct_embedding_backlogs(corpus
                and "vec_wait" not in it and it.get("novelty") is not None
                for it in restored.items.values())
     assert not restored.state["last_run"].get("crashed")
+
+
+def test_source_less_legacy_note_waits_for_read_even_when_embeddings_return(corpus):
+    """A title and legacy vec_wait marker do not constitute a research note."""
+    unread = note({**CANDIDATE, "url": "https://example.org/no-source",
+                   "title": "A previously unread paper"})
+    unread.update(summary="", abstract="", vec_wait="2025-12-31T00:00:00+00:00")
+    ready = note({**CANDIDATE, "url": "https://example.org/ready",
+                  "title": "A completed paper waiting for primary vectors"})
+    ready["vec_wait"] = "2025-12-31T00:00:00+00:00"
+    corpus.checkpoint_item(unread)
+    corpus.checkpoint_item(ready)
+
+    cfg = load_cfg()
+    cfg["budget"].update((cfg.get("modes") or {}).get("light") or {})
+    nim = MockNIM(cfg)
+    nim.resolve_models()
+    eng = Engine(cfg, Corpus(corpus.root), nim, mock=True, mode="light")
+    eng.gather = lambda queries: []
+    eng.triage = lambda candidates: []
+    eng.run()
+
+    persisted = Corpus(corpus.root)
+    assert not persisted.state["last_run"].get("crashed")
+    assert persisted.items[ready["id"]].get("vec")
+    assert not persisted.items[ready["id"]].get("vec_wait")
+    assert not persisted.items[unread["id"]].get("vec")
+    assert persisted.items[unread["id"]].get("vec_wait")
+    assert persisted.recovery[unread["id"]]["status"] == "pending"
+    assert persisted.recovery[unread["id"]]["attempts"] == 1
+    assert persisted.state["last_run"]["vec_backlog"] == 1
+    assert unread["id"] not in retrieval.Index(persisted).rows

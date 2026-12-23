@@ -1963,12 +1963,17 @@ def test_discoveries_are_read_while_embeddings_are_down_and_linked_once_they_are
     is read is saved without a vector, and the next run with embeddings gives it one, its novelty, its questions and links."""
     from engine import run as R
     from engine.nim import MockNIM
+    from engine.recovery import has_note
     from engine.store import Corpus
     data = tmp_path / "data"
     shutil.copytree(os.path.join(ROOT, "data"), data)
     before = {p.stem for p in (data / "items").glob("*.json")}
-    # The copied data may already hold discoveries waiting for a vector (read on a live run while embeddings were down).
-    earlier = {p.stem for p in (data / "items").glob("*.json") if json.loads(p.read_text()).get("vec_wait")}
+    # A live snapshot may hold both completed notes awaiting vectors and historical
+    # records awaiting an actual source read. Embedding a title-only record just
+    # to clear vec_wait would bypass research recovery.
+    earlier = {p.stem: json.loads(p.read_text()) for p in (data / "items").glob("*.json")}
+    earlier = {iid: it for iid, it in earlier.items() if it.get("vec_wait")}
+    incomplete = {iid for iid, it in earlier.items() if not has_note(it)}
     monkeypatch.chdir(ROOT)
 
     def cfg():
@@ -1984,12 +1989,22 @@ def test_discoveries_are_read_while_embeddings_are_down_and_linked_once_they_are
     waiting = [json.loads((data / "items" / f"{i}.json").read_text()) for i in new]
     assert all(it.get("vec_wait") and not it.get("vec") and it.get("summary") for it in waiting)
 
+    # A recovered historical note becomes eligible once the read succeeds;
+    # source-less records must remain queued and unembedded instead.
+    after_outage = Corpus(str(data))
+    eligible = {iid for iid in earlier if has_note(after_outage.items[iid])}
+    deferred = incomplete - eligible
+    for iid in deferred:
+        assert iid in after_outage.recovery
+        assert after_outage.items[iid].get("vec_wait")
+        if not earlier[iid].get("vec"):
+            assert not after_outage.items[iid].get("vec")
     c2 = cfg()
     nim = MockNIM(c2)
     nim.resolve_models()
     R.Engine(c2, Corpus(str(data)), nim, mock=True, mode="light").run()
     last = json.loads((data / "state.json").read_text())["history"][-1]
-    pending = new | earlier
+    pending = new | eligible
     # Assert persisted recovery, not the history counter (which can omit items
     # migrated by other stages). Each cycle must make progress within its budget.
     remaining = set(pending)
@@ -2010,6 +2025,15 @@ def test_discoveries_are_read_while_embeddings_are_down_and_linked_once_they_are
     assert all(it.get("vec") and it.get("embed_model") == nim.models["embed"] and "vec_wait" not in it and it.get("novelty") is not None
                for it in back)
     assert any(it.get("linked") for it in back), "the waiting discoveries are put to the linking model once they have vectors"
+    final = Corpus(str(data))
+    for iid in deferred:
+        it = final.items[iid]
+        if not has_note(it):
+            assert iid in final.recovery and it.get("vec_wait"), "unread records remain visible in recovery"
+            if not earlier[iid].get("vec"):
+                assert not it.get("vec"), "a title-only record must not receive a research embedding"
+        else:
+            assert it.get("vec_wait") or it.get("vec"), "a newly recovered note retains its embedding lifecycle"
 
 
 def test_analysis_is_kept_while_the_embedding_model_covers_fewer_discoveries(tmp_path):
