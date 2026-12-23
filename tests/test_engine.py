@@ -89,8 +89,8 @@ def test_slow_role_gives_up_without_blocking_other_roles():
 
     def post(url, json, timeout):
         seen.append((json["model"], timeout))
-        if timeout > 200:
-            raise requests.Timeout()
+        if len(seen) <= 2:
+            raise requests.Timeout()  # two failing reasoning models; reading must remain usable
         return Ok()
 
     n.s.post = post
