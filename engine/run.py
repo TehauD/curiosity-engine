@@ -3048,6 +3048,7 @@ class Engine:
             except Exception as e:  # noqa: BLE001 — self-management must never lose a run
                 print(f"::warning::self-management skipped: {type(e).__name__}: {e}")
             run["stages"] = self.timer.secs
+            run["vec_backlog"] = sum(bool(it.get("vec_wait")) for it in self.c.items.values())
             run["secs"] = round(time.time() - self.t0)
             st["last_run"] = run
             st["history"] = (st.get("history") or [])[-89:] + [run]
