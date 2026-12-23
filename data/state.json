@@ -1,218 +1,128 @@
 {
- "runs": 109,
+ "runs": 110,
  "models": {
   "triage": "poolside/laguna-xs-2.1",
-  "understand": "thinkingmachines/inkling-2-small",
-  "reflect": "stepfun-ai/step-5-preview",
+  "understand": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+  "reflect": "moonshotai/kimi-k3.1-pro",
   "embed": "nvidia/nemotron-3.5-embed-8b",
   "second": "poolside/laguna-xs-2.1"
  },
  "last_run": {
-  "at": "2026-12-23T14:24:38+00:00",
-  "mode": "full",
-  "cap": 90,
-  "added": 0,
-  "calls": 38,
+  "at": "2026-12-23T18:22:23+00:00",
+  "mode": "light",
+  "cap": 60,
+  "added": 2,
+  "calls": 39,
   "owner_replies": 0,
   "link_reviews": 0,
-  "evidence_judged_yes": 0,
-  "evidence_judged_no": 1,
-  "question_searches": 5,
+  "question_searches": 3,
   "questions_watched": 1,
-  "watch_people": 40,
-  "watch_candidates": 4,
-  "watch_makers": 19,
-  "watch_projects": 3,
-  "merged_versions": 1,
-  "candidates": 175,
+  "candidates": 80,
   "read_unembedded": 1,
   "dup_corpus": 0,
   "dup_batch": 0,
   "triage_unscored": 0,
-  "triage_rescored": 20,
-  "triage_flipped": 8,
-  "currency_mean": -0.13,
-  "currency_lowered": 48,
-  "gated_off": 18,
+  "currency_mean": -0.61,
+  "currency_lowered": 45,
+  "gated_off": 16,
   "gated_on": 23,
-  "question_reads": 2,
-  "build_slot": 2,
-  "passed_triage": 45,
+  "question_reads": 1,
+  "build_slot": 1,
+  "passed_triage": 23,
+  "read_full_text": 2,
+  "read_failed": 1,
+  "read_card": 1,
+  "vec_waiting": 2,
   "authority_checked": 1,
-  "authority_found": 1,
-  "people_checked": 3,
-  "people_found": 3,
-  "makers_checked": 0,
-  "makers_found": 0,
+  "authority_found": 0,
+  "people_checked": 0,
+  "people_found": 0,
+  "makers_checked": 1,
+  "makers_found": 1,
   "places_asked": 0,
   "places_found": 0,
-  "citations_checked": 3,
-  "rising_checked": 6,
+  "citations_checked": 0,
   "trace_evidence_first": 0,
-  "started": "2026-12-23T13:41:38+00:00",
+  "investigations_framed": 3,
+  "investigations_checked": 3,
+  "started": "2026-12-23T17:41:25+00:00",
   "retries": 3,
-  "budget_hit": true,
+  "budget_hit": false,
   "sources": {
-   "arXiv": 92,
-   "OpenAlex": 34,
-   "GitHub": 33,
-   "Hugging Face": 9,
-   "Semantic Scholar": 7
+   "OpenAlex": 29,
+   "GitHub": 27,
+   "Hugging Face": 11,
+   "arXiv": 13
   },
   "skipped": {
    "migrate": "EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b is unavailable this run",
    "policy": "EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b did not answer earlier this run",
-   "resolve": "RuntimeError: NIM timeout: stepfun-ai/step-5-preview did not answer within 360.0s",
+   "resolve": "RuntimeError: NIM timeout: moonshotai/kimi-k3.1-pro did not answer within 360.0s",
    "reflect": "RuntimeError: NIM timeout: no 'reflect' model answered earlier this run"
   },
   "models": {
    "triage": "poolside/laguna-xs-2.1",
-   "understand": "thinkingmachines/inkling-2-small",
-   "reflect": "stepfun-ai/step-5-preview",
+   "understand": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+   "reflect": "moonshotai/kimi-k3.1-pro",
    "embed": "nvidia/nemotron-3.5-embed-8b",
    "second": "poolside/laguna-xs-2.1"
   },
   "retired": {},
-  "corpus": 392,
+  "corpus": 394,
   "trigger": "schedule",
   "via": "timer",
-  "gh_run": 51346513093,
-  "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/51346513093",
+  "gh_run": 51397200259,
+  "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/51397200259",
   "attempt": 1,
+  "banked": 15,
   "bank_used": 0,
   "spent": {
-   "judge": 1
+   "read": 8
   },
   "value": {},
   "alloc": {
-   "read": 5,
+   "read": 2,
    "deepen": 6,
-   "relink": 30,
+   "relink": 17,
    "judge": 12
   },
   "tuning": [],
   "stages": {
    "domains": 0.0,
    "meaning": 0.0,
-   "migrate": 185.1,
+   "migrate": 0.0,
    "listen": 0.7,
-   "judge": 99.9,
    "challenge": 0.0,
    "claims": 0.0,
    "confirm_waiting": 0.0,
    "ingenuity": 0.0,
    "plan": 0.0,
-   "gather": 435.4,
-   "triage": 1245.5,
-   "read": 0.0,
+   "gather": 245.2,
+   "triage": 221.2,
+   "read": 1542.8,
+   "connect": 0.0,
+   "digest": 12.7,
    "relink": 0.1,
    "bridge": 0.0,
    "confirm": 0.0,
    "deepen": 0.0,
-   "authority": 0.4,
-   "people": 0.4,
+   "authority": 0.7,
+   "people": 0.5,
    "places": 0.0,
-   "scrutiny": 11.2,
+   "scrutiny": 0.0,
    "leaps": 0.0,
-   "rising": 3.1,
-   "resolve": 117.9,
+   "rising": 0.0,
+   "resolve": 75.9,
    "grade": 0.0,
    "reflect": 0.0,
    "thesis": 0.0,
-   "trace": 268.2,
-   "investigate": 211.8,
-   "learn": 8.4
+   "trace": 153.8,
+   "investigate": 203.7,
+   "learn": 8.6
   },
-  "secs": 2588
+  "secs": 2466
  },
  "history": [
-  {
-   "at": "2026-12-09T11:49:59+00:00",
-   "mode": "full",
-   "cap": 90,
-   "added": 6,
-   "calls": 49,
-   "owner_replies": 0,
-   "proposed": 3,
-   "question_searches": 5,
-   "candidates": 129,
-   "dup_corpus": 0,
-   "dup_batch": 0,
-   "triage_unscored": 0,
-   "triage_rescored": 24,
-   "triage_flipped": 4,
-   "gated_off": 9,
-   "gated_on": 3,
-   "passed_triage": 48,
-   "read_full_text": 4,
-   "read_summary": 2,
-   "link_pairs": 2,
-   "evidence_judged_no": 2,
-   "evidence_judged_yes": 2,
-   "authority_checked": 3,
-   "authority_found": 3,
-   "notices_checked": 4,
-   "notices_found": 0,
-   "citations_checked": 8,
-   "leaps_kept": 1,
-   "openalex_leap_requests": 8,
-   "rising_checked": 6,
-   "started": "2026-12-09T11:30:12+00:00",
-   "retries": 0,
-   "budget_hit": false,
-   "sources": {
-    "OpenAlex": 46,
-    "arXiv": 74,
-    "Wikipedia": 2,
-    "Semantic Scholar": 7
-   },
-   "skipped": {},
-   "models": {
-    "triage": "nvidia/nemotron-3.5-bolt-e4b",
-    "understand": "nvidia/nemotron-3-ultra-550b-a55b",
-    "reflect": "nvidia/nemotron-3-ultra-550b-a55b",
-    "embed": "nvidia/nemotron-3.5-embed-8b"
-   },
-   "corpus": 116,
-   "trigger": "manual",
-   "gh_run": 48291973700,
-   "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/48291973700",
-   "attempt": 1,
-   "policy_events": 118,
-   "bank_used": 0,
-   "spent": {
-    "read": 9
-   },
-   "value": {
-    "read": 2.77
-   },
-   "alloc": {
-    "read": 6,
-    "judge": 12
-   },
-   "tuning": [],
-   "stages": {
-    "meaning": 0.0,
-    "migrate": 0.0,
-    "listen": 0.3,
-    "plan": 3.0,
-    "gather": 185.0,
-    "triage": 305.6,
-    "read": 381.1,
-    "connect": 63.7,
-    "digest": 58.3,
-    "relink": 0.0,
-    "deepen": 0.0,
-    "authority": 0.5,
-    "scrutiny": 69.8,
-    "leaps": 117.4,
-    "rising": 2.1,
-    "resolve": 0.0,
-    "grade": 0.0,
-    "learn": 1.7
-   },
-   "secs": 1188
-  },
   {
    "at": "2026-12-09T12:28:48+00:00",
    "mode": "light",
@@ -9254,6 +9164,121 @@
     "learn": 8.4
    },
    "secs": 2588
+  },
+  {
+   "at": "2026-12-23T18:22:23+00:00",
+   "mode": "light",
+   "cap": 60,
+   "added": 2,
+   "calls": 39,
+   "owner_replies": 0,
+   "link_reviews": 0,
+   "question_searches": 3,
+   "questions_watched": 1,
+   "candidates": 80,
+   "read_unembedded": 1,
+   "dup_corpus": 0,
+   "dup_batch": 0,
+   "triage_unscored": 0,
+   "currency_mean": -0.61,
+   "currency_lowered": 45,
+   "gated_off": 16,
+   "gated_on": 23,
+   "question_reads": 1,
+   "build_slot": 1,
+   "passed_triage": 23,
+   "read_full_text": 2,
+   "read_failed": 1,
+   "read_card": 1,
+   "vec_waiting": 2,
+   "authority_checked": 1,
+   "authority_found": 0,
+   "people_checked": 0,
+   "people_found": 0,
+   "makers_checked": 1,
+   "makers_found": 1,
+   "places_asked": 0,
+   "places_found": 0,
+   "citations_checked": 0,
+   "trace_evidence_first": 0,
+   "investigations_framed": 3,
+   "investigations_checked": 3,
+   "started": "2026-12-23T17:41:25+00:00",
+   "retries": 3,
+   "budget_hit": false,
+   "sources": {
+    "OpenAlex": 29,
+    "GitHub": 27,
+    "Hugging Face": 11,
+    "arXiv": 13
+   },
+   "skipped": {
+    "migrate": "EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b is unavailable this run",
+    "policy": "EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b did not answer earlier this run",
+    "resolve": "RuntimeError: NIM timeout: moonshotai/kimi-k3.1-pro did not answer within 360.0s",
+    "reflect": "RuntimeError: NIM timeout: no 'reflect' model answered earlier this run"
+   },
+   "models": {
+    "triage": "poolside/laguna-xs-2.1",
+    "understand": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+    "reflect": "moonshotai/kimi-k3.1-pro",
+    "embed": "nvidia/nemotron-3.5-embed-8b",
+    "second": "poolside/laguna-xs-2.1"
+   },
+   "retired": {},
+   "corpus": 394,
+   "trigger": "schedule",
+   "via": "timer",
+   "gh_run": 51397200259,
+   "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/51397200259",
+   "attempt": 1,
+   "banked": 15,
+   "bank_used": 0,
+   "spent": {
+    "read": 8
+   },
+   "value": {},
+   "alloc": {
+    "read": 2,
+    "deepen": 6,
+    "relink": 17,
+    "judge": 12
+   },
+   "tuning": [],
+   "stages": {
+    "domains": 0.0,
+    "meaning": 0.0,
+    "migrate": 0.0,
+    "listen": 0.7,
+    "challenge": 0.0,
+    "claims": 0.0,
+    "confirm_waiting": 0.0,
+    "ingenuity": 0.0,
+    "plan": 0.0,
+    "gather": 245.2,
+    "triage": 221.2,
+    "read": 1542.8,
+    "connect": 0.0,
+    "digest": 12.7,
+    "relink": 0.1,
+    "bridge": 0.0,
+    "confirm": 0.0,
+    "deepen": 0.0,
+    "authority": 0.7,
+    "people": 0.5,
+    "places": 0.0,
+    "scrutiny": 0.0,
+    "leaps": 0.0,
+    "rising": 0.0,
+    "resolve": 75.9,
+    "grade": 0.0,
+    "reflect": 0.0,
+    "thesis": 0.0,
+    "trace": 153.8,
+    "investigate": 203.7,
+    "learn": 8.6
+   },
+   "secs": 2466
   }
  ],
  "last_reflection": "2026-12-19T01:29:11+00:00",
@@ -9322,11 +9347,11 @@
   ],
   "reality|hn": [
    0.0,
-   12.858
+   13.472
   ],
   "math|hn": [
    0.0,
-   9.49
+   10.205
   ],
   "math|wiki": [
    1.0,
@@ -9337,76 +9362,76 @@
    2.911
   ],
   "ancient|gh": [
-   8.758,
-   6.448
+   8.495,
+   7.255
   ],
   "cosmos|gh": [
-   6.604,
-   8.041
+   6.406,
+   8.8
   ],
   "earth|gh": [
    3.154,
    9.705
   ],
   "math|gh": [
-   7.352,
-   7.855
+   7.131,
+   8.619
   ],
   "sound|gh": [
-   4.79,
-   8.684
+   4.646,
+   9.423
   ],
   "terrain|gh": [
    1.772,
    3.797
   ],
   "emergence|gh": [
-   2.0,
-   11.474
+   1.94,
+   12.13
   ],
   "latent|gh": [
-   7.095,
-   7.553
+   7.882,
+   7.326
   ],
   "mind|gh": [
-   4.446,
-   9.623
+   4.313,
+   10.334
   ],
   "reality|gh": [
-   2.846,
-   10.625
+   3.761,
+   10.306
   ],
   "wonder|gh": [
-   9.408,
-   5.24
+   9.126,
+   6.083
   ],
   "ancient|hf": [
-   1.694,
-   8.512
+   1.643,
+   9.257
   ],
   "cosmos|hf": [
    0.913,
    5.488
   ],
   "emergence|hf": [
-   1.475,
-   9.423
+   1.431,
+   10.14
   ],
   "latent|hf": [
-   4.47,
-   6.43
+   5.336,
+   6.237
   ],
   "math|hf": [
    0.784,
    7.97
   ],
   "mind|hf": [
-   3.61,
-   5.88
+   3.502,
+   6.704
   ],
   "sound|hf": [
-   5.033,
-   7.192
+   4.882,
+   7.976
   ],
   "terrain|hf": [
    0.0,
@@ -9417,16 +9442,16 @@
    6.268
   ],
   "earth|hf": [
-   1.701,
-   7.052
+   2.65,
+   6.84
   ],
   "reality|hf": [
-   0.0,
-   7.209
+   1.0,
+   6.993
   ],
   "life|gh": [
-   3.306,
-   6.901
+   3.207,
+   7.694
   ],
   "life|hf": [
    0.808,
@@ -9434,19 +9459,19 @@
   ],
   "life|hn": [
    0.0,
-   6.401
+   7.209
   ],
   "quantum|gh": [
-   4.926,
-   5.974
+   4.778,
+   6.795
   ],
   "quantum|hf": [
-   4.317,
-   5.173
+   4.187,
+   6.018
   ],
   "quantum|hn": [
    0.0,
-   6.401
+   7.209
   ]
  },
  "tuning": {
@@ -10603,13 +10628,13 @@
  "planner": {
   "acts": {
    "read": {
-    "yield": 0.009,
-    "cost": 3.098,
-    "n": 83,
+    "yield": 0.0059,
+    "cost": 3.414,
+    "n": 84,
     "last": {
-     "calls": 3,
+     "calls": 8,
      "value": 0.0,
-     "units": 1
+     "units": 2
     }
    },
    "deepen": {
@@ -10643,8 +10668,8 @@
     }
    }
   },
-  "bank": 0,
-  "overhead": 32.3
+  "bank": 15,
+  "overhead": 31.8
  },
  "selfman": {
   "tuning": {
@@ -10829,16 +10854,16 @@
   "planner": {
    "acts": {
     "read": {
-     "yield": 0.009,
-     "cost": 3.098,
-     "n": 83,
+     "yield": 0.0059,
+     "cost": 3.414,
+     "n": 84,
      "last": {
-      "calls": 3,
+      "calls": 8,
       "value": 0.0,
-      "units": 1
+      "units": 2
      },
-     "yield_now": 0.0158,
-     "cost_now": 3.098
+     "yield_now": 0.0127,
+     "cost_now": 3.414
     },
     "deepen": {
      "yield": 0.1908,
@@ -10877,11 +10902,11 @@
      "cost_now": 1.029
     }
    },
-   "bank": 0,
-   "overhead": 32.3,
+   "bank": 15,
+   "overhead": 31.8,
    "enabled": true
   },
-  "at": "2026-12-23T14:24:38+00:00"
+  "at": "2026-12-23T18:22:23+00:00"
  },
  "owner_issues_read": [],
  "question_kinds_reviewed": true,
@@ -11110,9 +11135,9 @@
   },
   "nvidia/nemotron-3.5-embed-8b": {
    "down_since": "2026-12-19T17:57:47+00:00",
-   "last_down": "2026-12-23T13:44:43+00:00",
+   "last_down": "2026-12-23T17:41:25+00:00",
    "reason": "NIM 400: {\"status\":400,\"title\":\"Bad Request\",\"detail\":\"Function id '74e6ba8f-affb-4847-80e5-1d0a79d3b834': DEGRADED function cannot be invoked\"}",
-   "fails": 25
+   "fails": 26
   },
   "nvidia/nemotron-3.5-embed-1b": {
    "down_since": "2026-12-19T17:57:49+00:00",
@@ -11146,7 +11171,7 @@
   "cross_q": 0.85,
   "cross": 0.24,
   "pairs": 63190,
-  "at": "2026-12-23T14:14:25+00:00"
+  "at": "2026-12-23T18:15:08+00:00"
  },
  "link_log": [
   [
@@ -19623,6 +19648,36 @@
    "686a45b35928",
    "8385d1159e9c",
    0.242
+  ],
+  [
+   "264a7023ad88",
+   "f1ca9ab9ed0d",
+   0.294
+  ],
+  [
+   "5494a85d1100",
+   "f1bb3579dd29",
+   0.208
+  ],
+  [
+   "5faeef845f29",
+   "6ed7eef55e56",
+   0.269
+  ],
+  [
+   "11ce24ef4322",
+   "dd11afe5d37c",
+   0.251
+  ],
+  [
+   "bad23eb97533",
+   "e17fbc6728b0",
+   0.286
+  ],
+  [
+   "686a45b35928",
+   "8385d1159e9c",
+   0.242
   ]
  ],
  "second_negatives": [
@@ -20090,13 +20145,13 @@
  "source_gate_reset": 2,
  "role_health": {
   "second": {
-   "last_answer": "2026-12-23T02:21:42+00:00"
+   "last_answer": "2026-12-23T18:22:23+00:00"
   },
   "reflect": {
    "last_answer": "2026-12-22T10:24:22+00:00",
-   "silent": 6,
+   "silent": 7,
    "since": "2026-12-22T14:25:12+00:00",
-   "tried": "stepfun-ai/step-5-preview"
+   "tried": "moonshotai/kimi-k3.1-pro"
   }
  },
  "migrated_domains": "2026-12-21",
@@ -20112,1733 +20167,5 @@
   "2026-12-21": {
    "quantum→reality": 3
   }
- },
- "read_next": [
-  {
-   "url": "https://doi.org/10.1007/jhep12(2025)122",
-   "title": "Quantum entanglement is quantum: ZZ production at the LHC",
-   "text": "Polarization and spin correlations in diboson systems serve as powerful tools for precision tests and searches for new physics. Recently, interpreting these observables through the lens of quantum information, for instance by examining whether the diboson systems exhibit entanglement, has introduced a compelling new dimension to these studies. We analyze the angular coefficients in the processes pp → e + e − μ + μ − and h → e + e − μ + μ −, incorporating higher-order QCD and electroweak corrections. Guided by the fundamental properties of the spin density matrix, we assess the stability of the two-qutrit interpretation under radiative effects. For the pp → e + e − μ + μ − process, NLO QCD corrections preserve the two-qutrit structure but weaken entanglement indicators, an effect that can be partially mitigated by jet binning. In contrast, electroweak corrections introduce non-factorizable contributions that modify the quantum properties of the system. While these effects can be largely depleted by selecting events with a double-resonant ZZ structure, such a kinematic handle is not available for Higgs decays. In the h → e + e − μ + μ − channel, singly-resonant NLO electroweak corrections substantially distort the angular coefficients, challenging the description of these events as a two-qutrit system.",
-   "source": "OpenAlex",
-   "published": "2025-12-16",
-   "meta": {
-    "authors": [
-     "Dorival Gonçalves",
-     "Ajay Kaladharan",
-     "Frank Krauss",
-     "Alberto Navarro"
-    ],
-    "doi": "10.1007/jhep12(2025)122",
-    "arxiv_id": "2505.12125",
-    "venue": "Journal of High Energy Physics",
-    "year": 2025,
-    "cited_by": 39,
-    "openalex": "https://openalex.org/W4417300414",
-    "authority": {
-     "found": true,
-     "source": "OpenAlex",
-     "openalex": "https://openalex.org/W4417300414",
-     "matched_by": "search",
-     "checked": "2026-12-23",
-     "type": "article",
-     "year": 2025,
-     "status": "published",
-     "venue": "Journal of High Energy Physics",
-     "venue_type": "journal",
-     "publisher": "Springer Nature",
-     "published_doi": "https://doi.org/10.1007/jhep12(2025)122",
-     "cited_by": 39,
-     "fwci": 6.5283,
-     "percentile": 0.97920618,
-     "top1": false,
-     "top10": true,
-     "references": 122,
-     "retracted": false,
-     "oa_status": "diamond",
-     "oa_url": "https://link.springer.com/content/pdf/10.1007/JHEP12(2025)122.pdf",
-     "institutions": [
-      "Oklahoma State University",
-      "Durham University"
-     ],
-     "authors": [
-      {
-       "name": "Dorival Gonçalves",
-       "openalex": "A5020558981",
-       "orcid": "https://orcid.org/0000-0003-4223-4238",
-       "position": "first",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Oklahoma State University",
-         "openalex": "I115475287",
-         "ror": "https://ror.org/01g9vbr38",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Ajay Kaladharan",
-       "openalex": "A5047141379",
-       "orcid": "https://orcid.org/0000-0001-6509-6427",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Oklahoma State University",
-         "openalex": "I115475287",
-         "ror": "https://ror.org/01g9vbr38",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Frank Krauss",
-       "openalex": "A5030449620",
-       "orcid": "https://orcid.org/0000-0001-5043-3099",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Durham University",
-         "openalex": "I190082696",
-         "ror": "https://ror.org/01v29qb04",
-         "country": "GB"
-        }
-       ]
-      },
-      {
-       "name": "Alberto Navarro",
-       "openalex": "A5101965524",
-       "orcid": "https://orcid.org/0009-0008-4660-5378",
-       "position": "last",
-       "corresponding": true,
-       "institutions": [
-        {
-         "name": "Oklahoma State University",
-         "openalex": "I115475287",
-         "ror": "https://ror.org/01g9vbr38",
-         "country": "US"
-        }
-       ]
-      }
-     ],
-     "countries": [
-      "US",
-      "GB"
-     ],
-     "field": "Physics and Astronomy",
-     "topic_fields": [
-      {
-       "name": "Physics and Astronomy",
-       "id": "31"
-      }
-     ],
-     "subfield": "Nuclear and High Energy Physics",
-     "topic": "Particle physics theoretical and experimental studies",
-     "citations_by_year": [
-      [
-       2025,
-       6
-      ],
-      [
-       2026,
-       33
-      ]
-     ]
-    }
-   },
-   "_authors": [
-    "A5020558981",
-    "A5047141379",
-    "A5030449620",
-    "A5101965524"
-   ],
-   "topic": null,
-   "query": "entanglement Higgs boson pairs LHC predictions",
-   "question": "q-37a8acb3",
-   "arm": null,
-   "pull": null,
-   "job": "oalex"
-  },
-  {
-   "url": "https://doi.org/10.1038/s42003-024-06444-7",
-   "title": "Speech prosody enhances the neural processing of syntax",
-   "text": "Human language relies on the correct processing of syntactic information, as it is essential for successful communication between speakers. As an abstract level of language, syntax has often been studied separately from the physical form of the speech signal, thus often masking the interactions that can promote better syntactic processing in the human brain. However, behavioral and neural evidence from adults suggests the idea that prosody and syntax interact, and studies in infants support the notion that prosody assists language learning. Here we analyze a MEG dataset to investigate how acoustic cues, specifically prosody, interact with syntactic representations in the brains of native English speakers. More specifically, to examine whether prosody enhances the cortical encoding of syntactic representations, we decode syntactic phrase boundaries directly from brain activity, and evaluate possible modulations of this decoding by the prosodic boundaries. Our findings demonstrate that the presence of prosodic boundaries improves the neural representation of phrase boundaries, indicating the facilitative role of prosodic cues in processing abstract linguistic features. This work has implications for interactive models of how the brain processes different linguistic features. Future research is needed to establish the neural underpinnings of prosody-syntax interactions in languages with different typological characteristics.",
-   "source": "OpenAlex",
-   "published": "2024-06-20",
-   "meta": {
-    "authors": [
-     "Giulio Degano",
-     "Peter W. Donhauser",
-     "Laura Gwilliams",
-     "Paola Merlo",
-     "Narly Golestani"
-    ],
-    "doi": "10.1038/s42003-024-06444-7",
-    "venue": "Communications Biology",
-    "year": 2024,
-    "cited_by": 42,
-    "openalex": "https://openalex.org/W4399854084",
-    "authority": {
-     "found": true,
-     "source": "OpenAlex",
-     "openalex": "https://openalex.org/W4399854084",
-     "matched_by": "search",
-     "checked": "2026-12-23",
-     "type": "article",
-     "year": 2024,
-     "status": "published",
-     "venue": "Communications Biology",
-     "venue_type": "journal",
-     "publisher": "Nature Portfolio",
-     "published_doi": "https://doi.org/10.1038/s42003-024-06444-7",
-     "cited_by": 42,
-     "fwci": 5.6947,
-     "percentile": 0.97480073,
-     "top1": false,
-     "top10": true,
-     "references": 78,
-     "retracted": false,
-     "oa_status": "gold",
-     "oa_url": "https://doi.org/10.1038/s42003-024-06444-7",
-     "institutions": [
-      "University of Geneva",
-      "Ernst Strüngmann Institute for Neuroscience",
-      "Stanford University",
-      "University of Vienna"
-     ],
-     "authors": [
-      {
-       "name": "Giulio Degano",
-       "openalex": "A5062516445",
-       "orcid": "https://orcid.org/0000-0003-1540-780X",
-       "position": "first",
-       "corresponding": true,
-       "institutions": [
-        {
-         "name": "University of Geneva",
-         "openalex": "I114457229",
-         "ror": "https://ror.org/01swzsf04",
-         "country": "CH"
-        }
-       ]
-      },
-      {
-       "name": "Peter W. Donhauser",
-       "openalex": "A5071057789",
-       "orcid": "https://orcid.org/0000-0002-2690-1478",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Ernst Strüngmann Institute for Neuroscience",
-         "openalex": "I4210097113",
-         "ror": "https://ror.org/00ygt2y02",
-         "country": "DE"
-        }
-       ]
-      },
-      {
-       "name": "Laura Gwilliams",
-       "openalex": "A5044662209",
-       "orcid": "https://orcid.org/0000-0002-9213-588X",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Stanford University",
-         "openalex": "I97018004",
-         "ror": "https://ror.org/00f54p054",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Paola Merlo",
-       "openalex": "A5102715103",
-       "orcid": "https://orcid.org/0000-0001-6363-4498",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "University of Geneva",
-         "openalex": "I114457229",
-         "ror": "https://ror.org/01swzsf04",
-         "country": "CH"
-        }
-       ]
-      },
-      {
-       "name": "Narly Golestani",
-       "openalex": "A5076739997",
-       "orcid": "https://orcid.org/0000-0001-7388-4714",
-       "position": "last",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "University of Geneva",
-         "openalex": "I114457229",
-         "ror": "https://ror.org/01swzsf04",
-         "country": "CH"
-        },
-        {
-         "name": "University of Vienna",
-         "openalex": "I129774422",
-         "ror": "https://ror.org/03prydq77",
-         "country": "AT"
-        }
-       ]
-      }
-     ],
-     "countries": [
-      "CH",
-      "DE",
-      "US",
-      "AT"
-     ],
-     "field": "Neuroscience",
-     "topic_fields": [
-      {
-       "name": "Neuroscience",
-       "id": "28"
-      },
-      {
-       "name": "Psychology",
-       "id": "32"
-      }
-     ],
-     "subfield": "Cognitive Neuroscience",
-     "topic": "Neurobiology of Language and Bilingualism",
-     "citations_by_year": [
-      [
-       2024,
-       1
-      ],
-      [
-       2025,
-       13
-      ],
-      [
-       2026,
-       28
-      ]
-     ]
-    }
-   },
-   "_authors": [
-    "A5062516445",
-    "A5071057789",
-    "A5044662209",
-    "A5102715103",
-    "A5076739997"
-   ],
-   "topic": "mind",
-   "query": "neural alignment interaction vs passive exposure same representations",
-   "question": "q-8c590cad",
-   "arm": null,
-   "pull": null,
-   "job": "oalex"
-  },
-  {
-   "url": "https://doi.org/10.1038/s41586-024-08449-y",
-   "title": "Quantum error correction below the surface code threshold",
-   "text": "Quantum error correction1-4 provides a path to reach practical quantum computing by combining multiple physical qubits into a logical qubit, in which the logical error rate is suppressed exponentially as more qubits are added. However, this exponential suppression only occurs if the physical error rate is below a critical threshold. Here we present two below-threshold surface code memories on our newest generation of superconducting processors, Willow: a distance-7 code and a distance-5 code integrated with a real-time decoder. The logical error rate of our larger quantum memory is suppressed by a factor of Λ = 2.14 ± 0.02 when increasing the code distance by 2, culminating in a 101-qubit distance-7 code with 0.143% ± 0.003 per cent error per cycle of error correction. This logical memory is also beyond breakeven, exceeding the lifetime of its best physical qubit by a factor of 2.4 ± 0.3. Our system maintains below-threshold performance when decoding in real time, achieving an average decoder latency of 63 microseconds at distance 5 up to a million cycles, with a cycle time of 1.1 microseconds. We also run repetition codes up to distance 29 and find that logical performance is limited by rare correlated error events, occurring approximately once every hour or 3 × 109 cycles. Our results indicate device performance that, if scaled, could realize the operational requirements of large-scale fault-tolerant quantum algorithms.",
-   "source": "OpenAlex",
-   "published": "2024-12-09",
-   "meta": {
-    "authors": [
-     "Rajeev Acharya",
-     "Dmitry A. Abanin",
-     "Laleh Aghababaie Beni",
-     "Igor L. Aleiner",
-     "Trond I. Andersen",
-     "Markus Ansmann",
-     "Frank Arute",
-     "Kunal Arya",
-     "Abraham T. Asfaw",
-     "Nikita Astrakhantsev",
-     "Juan Atalaya",
-     "Ryan Babbush",
-     "Dave Bacon",
-     "Brian Ballard",
-     "Joseph C. Bardin",
-     "Johannes Bausch",
-     "Andreas Bengtsson",
-     "Alexander Bilmes",
-     "Sam Blackwell",
-     "Sergio Boixo",
-     "Gina Bortoli",
-     "Alexandre Bourassa",
-     "Jenna Bovaird",
-     "Leon Brill",
-     "Michael Broughton",
-     "Dana A. Browne",
-     "Brett Buchea",
-     "Bob B. Buckley",
-     "David A. Buell",
-     "Tim Burger",
-     "Brian Burkett",
-     "Nicholas Bushnell",
-     "Anthony Cabrera",
-     "Juan Campero",
-     "Hung-Shen Chang",
-     "Yu Chen",
-     "Zijun Chen",
-     "Ben Chiaro",
-     "Desmond Chik",
-     "Charina Chou"
-    ],
-    "doi": "10.1038/s41586-024-08449-y",
-    "arxiv_id": "2408.13687",
-    "venue": "Nature",
-    "year": 2024,
-    "cited_by": 2528,
-    "openalex": "https://openalex.org/W4405183524",
-    "authority": {
-     "found": true,
-     "source": "OpenAlex",
-     "openalex": "https://openalex.org/W4405183524",
-     "matched_by": "search",
-     "checked": "2026-12-23",
-     "type": "article",
-     "year": 2024,
-     "status": "published",
-     "venue": "Nature",
-     "venue_type": "journal",
-     "publisher": "Nature Portfolio",
-     "published_doi": "https://doi.org/10.1038/s41586-024-08449-y",
-     "cited_by": 2528,
-     "fwci": 244.0666,
-     "percentile": 0.99997574,
-     "top1": true,
-     "top10": true,
-     "references": 81,
-     "retracted": false,
-     "oa_status": "hybrid",
-     "oa_url": "https://www.nature.com/articles/s41586-024-08449-y.pdf",
-     "institutions": [
-      "Google (United States)",
-      "Princeton University",
-      "University of Massachusetts Amherst",
-      "Google DeepMind (United Kingdom)",
-      "University of California, Santa Barbara",
-      "University of Connecticut",
-      "Auburn University"
-     ],
-     "authors": [
-      {
-       "name": "Rajeev Acharya",
-       "openalex": "A5010640897",
-       "orcid": "https://orcid.org/0009-0004-0240-724X",
-       "position": "first",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Dmitry A. Abanin",
-       "openalex": "A5018660847",
-       "orcid": "https://orcid.org/0000-0002-2461-0271",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        },
-        {
-         "name": "Princeton University",
-         "openalex": "I20089843",
-         "ror": "https://ror.org/00hx57361",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Laleh Aghababaie Beni",
-       "openalex": "A5096432575",
-       "orcid": null,
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Igor L. Aleiner",
-       "openalex": "A5029037357",
-       "orcid": "https://orcid.org/0000-0002-9096-254X",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Trond I. Andersen",
-       "openalex": "A5091168648",
-       "orcid": "https://orcid.org/0000-0002-7806-1626",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Markus Ansmann",
-       "openalex": "A5055486364",
-       "orcid": "https://orcid.org/0000-0001-8765-5621",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Frank Arute",
-       "openalex": "A5014090748",
-       "orcid": "https://orcid.org/0000-0002-7179-0631",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Kunal Arya",
-       "openalex": "A5080222383",
-       "orcid": "https://orcid.org/0000-0002-6486-7100",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Abraham T. Asfaw",
-       "openalex": "A5057418972",
-       "orcid": "https://orcid.org/0000-0003-1981-9932",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Nikita Astrakhantsev",
-       "openalex": "A5058529306",
-       "orcid": "https://orcid.org/0000-0001-6059-1867",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Juan Atalaya",
-       "openalex": "A5078672240",
-       "orcid": "https://orcid.org/0000-0003-3055-2730",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Ryan Babbush",
-       "openalex": "A5059699271",
-       "orcid": "https://orcid.org/0000-0001-6979-9533",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Dave Bacon",
-       "openalex": "A5070300902",
-       "orcid": "https://orcid.org/0000-0001-6266-9269",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Brian Ballard",
-       "openalex": "A5113430824",
-       "orcid": null,
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Joseph C. Bardin",
-       "openalex": "A5078045247",
-       "orcid": "https://orcid.org/0000-0002-6523-6730",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        },
-        {
-         "name": "University of Massachusetts Amherst",
-         "openalex": "I24603500",
-         "ror": "https://ror.org/0072zz521",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Johannes Bausch",
-       "openalex": "A5000073123",
-       "orcid": "https://orcid.org/0000-0003-3189-9162",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google DeepMind (United Kingdom)",
-         "openalex": "I4210090411",
-         "ror": "https://ror.org/00971b260",
-         "country": "GB"
-        }
-       ]
-      },
-      {
-       "name": "Andreas Bengtsson",
-       "openalex": "A5046123254",
-       "orcid": "https://orcid.org/0000-0001-5264-4025",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Alexander Bilmes",
-       "openalex": "A5071558467",
-       "orcid": "https://orcid.org/0000-0001-5029-915X",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Sam Blackwell",
-       "openalex": "A5034581620",
-       "orcid": "https://orcid.org/0000-0001-8730-3036",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google DeepMind (United Kingdom)",
-         "openalex": "I4210090411",
-         "ror": "https://ror.org/00971b260",
-         "country": "GB"
-        }
-       ]
-      },
-      {
-       "name": "Sergio Boixo",
-       "openalex": "A5065681671",
-       "orcid": "https://orcid.org/0000-0002-1090-7584",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Gina Bortoli",
-       "openalex": "A5020941143",
-       "orcid": "https://orcid.org/0009-0008-4597-1691",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Alexandre Bourassa",
-       "openalex": "A5067644085",
-       "orcid": "https://orcid.org/0000-0002-8517-7475",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Jenna Bovaird",
-       "openalex": "A5061185576",
-       "orcid": "https://orcid.org/0000-0002-3331-2786",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Leon Brill",
-       "openalex": "A5031513008",
-       "orcid": null,
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Michael Broughton",
-       "openalex": "A5014321658",
-       "orcid": "https://orcid.org/0009-0008-1725-9488",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Dana A. Browne",
-       "openalex": "A5103501187",
-       "orcid": null,
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Brett Buchea",
-       "openalex": "A5098933002",
-       "orcid": null,
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Bob B. Buckley",
-       "openalex": "A5021629913",
-       "orcid": "https://orcid.org/0000-0001-5139-7931",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "David A. Buell",
-       "openalex": "A5047982487",
-       "orcid": null,
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Tim Burger",
-       "openalex": "A5038720609",
-       "orcid": "https://orcid.org/0000-0002-9173-8523",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Brian Burkett",
-       "openalex": "A5082137581",
-       "orcid": "https://orcid.org/0000-0001-8474-6317",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Nicholas Bushnell",
-       "openalex": "A5053250307",
-       "orcid": "https://orcid.org/0000-0001-7445-1654",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Anthony Cabrera",
-       "openalex": "A5016980457",
-       "orcid": null,
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Juan Campero",
-       "openalex": "A5011430698",
-       "orcid": null,
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Hung-Shen Chang",
-       "openalex": "A5083107633",
-       "orcid": "https://orcid.org/0000-0001-9681-6108",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Yu Chen",
-       "openalex": "A5100631442",
-       "orcid": "https://orcid.org/0000-0002-7473-6745",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Zijun Chen",
-       "openalex": "A5101609783",
-       "orcid": "https://orcid.org/0000-0002-8887-0443",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Ben Chiaro",
-       "openalex": "A5052857670",
-       "orcid": "https://orcid.org/0000-0002-2913-2790",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Desmond Chik",
-       "openalex": "A5037078793",
-       "orcid": null,
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Charina Chou",
-       "openalex": "A5052180369",
-       "orcid": null,
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Jahan Claes",
-       "openalex": "A5082282975",
-       "orcid": "https://orcid.org/0000-0002-6711-4585",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Agnetta Y. Cleland",
-       "openalex": "A5030535313",
-       "orcid": "https://orcid.org/0000-0002-3932-3881",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "J. G. Cogan",
-       "openalex": "A5105936289",
-       "orcid": "https://orcid.org/0000-0001-7194-7566",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Roberto Collins",
-       "openalex": "A5048515902",
-       "orcid": "https://orcid.org/0000-0002-6164-0007",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Paul W. Conner",
-       "openalex": "A5004055767",
-       "orcid": null,
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "William Courtney",
-       "openalex": "A5113443645",
-       "orcid": null,
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Alexander L. Crook",
-       "openalex": "A5070693516",
-       "orcid": "https://orcid.org/0000-0003-1582-9295",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Ben Curtin",
-       "openalex": "A5017608339",
-       "orcid": "https://orcid.org/0000-0002-3856-0615",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Sayan Das",
-       "openalex": "A5023433883",
-       "orcid": "https://orcid.org/0009-0004-4853-1051",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Alex Davies",
-       "openalex": "A5050821738",
-       "orcid": "https://orcid.org/0000-0003-4917-5234",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google DeepMind (United Kingdom)",
-         "openalex": "I4210090411",
-         "ror": "https://ror.org/00971b260",
-         "country": "GB"
-        }
-       ]
-      },
-      {
-       "name": "Laura De Lorenzo",
-       "openalex": null,
-       "orcid": null,
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Dripto M. Debroy",
-       "openalex": "A5114035508",
-       "orcid": null,
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Sean Demura",
-       "openalex": "A5017376512",
-       "orcid": "https://orcid.org/0000-0003-3727-7380",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Michel H. Devoret",
-       "openalex": "A5089631322",
-       "orcid": "https://orcid.org/0000-0002-2883-9575",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        },
-        {
-         "name": "University of California, Santa Barbara",
-         "openalex": "I154570441",
-         "ror": "https://ror.org/02t274463",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Agustín Di Paolo",
-       "openalex": "A5072833897",
-       "orcid": "https://orcid.org/0000-0002-5174-7310",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Paul Donohoe",
-       "openalex": "A5113394046",
-       "orcid": null,
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Ilya K. Drozdov",
-       "openalex": "A5049482374",
-       "orcid": "https://orcid.org/0000-0002-8185-1194",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        },
-        {
-         "name": "University of Connecticut",
-         "openalex": "I140172145",
-         "ror": "https://ror.org/02der9h97",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Andrew Dunsworth",
-       "openalex": "A5072846859",
-       "orcid": "https://orcid.org/0000-0002-9508-3069",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Clint Earle",
-       "openalex": "A5114245158",
-       "orcid": null,
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google (United States)",
-         "openalex": "I1291425158",
-         "ror": "https://ror.org/00njsd438",
-         "country": "US"
-        }
-       ]
-      },
-      {
-       "name": "Thomas Edlich",
-       "openalex": "A5011210846",
-       "orcid": "https://orcid.org/0009-0004-0473-3727",
-       "position": "middle",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "Google DeepMind (United Kingdom)",
-         "openalex": "I4210090411",
-         "ror": "https://ror.org/00971b260",
-         "country": "GB"
-        }
-       ]
-      }
-     ],
-     "countries": [
-      "US",
-      "GB"
-     ],
-     "field": "Physics and Astronomy",
-     "topic_fields": [
-      {
-       "name": "Physics and Astronomy",
-       "id": "31"
-      }
-     ],
-     "subfield": "Atomic and Molecular Physics, and Optics",
-     "topic": "Quantum Computing Algorithms and Architecture",
-     "citations_by_year": [
-      [
-       2019,
-       1
-      ],
-      [
-       2021,
-       3
-      ],
-      [
-       2023,
-       2
-      ],
-      [
-       2024,
-       38
-      ],
-      [
-       2025,
-       758
-      ],
-      [
-       2026,
-       1722
-      ]
-     ]
-    }
-   },
-   "_authors": [
-    "A5010640897",
-    "A5018660847",
-    "A5096432575",
-    "A5029037357",
-    "A5091168648",
-    "A5055486364",
-    "A5014090748",
-    "A5080222383",
-    "A5057418972",
-    "A5058529306",
-    "A5078672240",
-    "A5059699271",
-    "A5070300902",
-    "A5113430824",
-    "A5078045247",
-    "A5000073123",
-    "A5046123254",
-    "A5071558467",
-    "A5034581620",
-    "A5065681671",
-    "A5020941143",
-    "A5067644085",
-    "A5061185576",
-    "A5031513008",
-    "A5014321658",
-    "A5103501187",
-    "A5098933002",
-    "A5021629913",
-    "A5047982487",
-    "A5038720609",
-    "A5082137581",
-    "A5053250307",
-    "A5016980457",
-    "A5011430698",
-    "A5083107633",
-    "A5100631442",
-    "A5101609783",
-    "A5052857670",
-    "A5037078793",
-    "A5052180369",
-    "A5082282975",
-    "A5030535313",
-    "A5105936289",
-    "A5048515902",
-    "A5004055767",
-    "A5113443645",
-    "A5070693516",
-    "A5017608339",
-    "A5023433883",
-    "A5050821738",
-    "A5114035508",
-    "A5017376512",
-    "A5089631322",
-    "A5072833897",
-    "A5113394046",
-    "A5049482374",
-    "A5072846859",
-    "A5114245158",
-    "A5011210846",
-    "A5031116386",
-    "A5098933003",
-    "A5098933004",
-    "A5103248638",
-    "A5109609877",
-    "A5036253306",
-    "A5033269243",
-    "A5018573522",
-    "A5057726599",
-    "A5010185866",
-    "A5012506742",
-    "A5074733928",
-    "A5113688726",
-    "A5092050311",
-    "A5066240718",
-    "A5035447029",
-    "A5109590205",
-    "A5017296839",
-    "A5045230431",
-    "A5091247691",
-    "A5098933005",
-    "A5018037949",
-    "A5020576151",
-    "A5036477169",
-    "A5055343457",
-    "A5041599802",
-    "A5111990852",
-    "A5055936203",
-    "A5087127700",
-    "A5033849297",
-    "A5098933006",
-    "A5037722199",
-    "A5067802518",
-    "A5109168923",
-    "A5006515965",
-    "A5135708835",
-    "A5044081449",
-    "A5015222692",
-    "A5033665012",
-    "A5024111873"
-   ],
-   "topic": "quantum",
-   "query": "quantum error correction",
-   "question": null,
-   "arm": "quantum|quantum error correction",
-   "pull": null,
-   "job": "oalex",
-   "carried": 1
-  },
-  {
-   "url": "https://arxiv.org/abs/2612.37554",
-   "title": "Computing Each Sequence Context Once: Content-Addressed Convolution for Cohort-Scale Genomic Sequence Models",
-   "text": "Sequence-to-function models in genomics are now applied to whole cohorts, one haplotype at a time, although the haplotypes at a locus differ at only a few positions. We describe ContextOnce, an exact execution scheme for the convolutional layers of such models. A planning pass labels every activation with an integer that identifies the input sequence inside its receptive field; an execution pass then evaluates each label once per layer, no matter how many windows, haplotypes or offsets carry it. Each layer becomes a gather followed by a matrix product over distinct inputs, and a per-layer rule decides when to split the product by kernel tap. The plan is a function of sequence only, so one plan serves every model with the same layer geometry, and its size can be predicted from a VCF before any model is run (within 0.6% on SNV data). Attention layers and output heads are evaluated once per distinct window, which keeps hybrid models exact. For ChromBPNet on the 6,404 haplotypes of 1000 Genomes chromosome 6, the scheme runs 15.6x faster than compiled whole-window deduplication and 2.5-3.4x faster than an idealised form of per-window reuse against the reference, and agrees with the dense model to fp32 rounding. It needs no variant coordinates or alignment, and therefore applies unchanged to pangenome graph paths. The advantage persists at reduced precision and widens with cohort size. All 1.09 billion haplotype windows of the chromosome are scored in 6.4 minutes on two GPUs. Over 15 published convolutional and hybrid models, the gain against compiled baselines ranges from parity to 25x, with 1.7-7.9x for the hybrids Enformer, Borzoi and AlphaGenome.",
-   "source": "arXiv",
-   "published": "2026-12-22",
-   "meta": {
-    "authors": [
-     "Taolue Yang",
-     "Youyuan Liu",
-     "Bo Jiang",
-     "Qi Chen",
-     "Miao Yin",
-     "Xinghua Mindy Shi",
-     "Sian Jin"
-    ],
-    "arxiv_id": "2612.37554",
-    "primary_category": "cs.DC",
-    "categories": [
-     "cs.DC",
-     "q-bio.GN"
-    ],
-    "comment": "13 pages, 7 figures, 9 tables",
-    "pdf": "https://arxiv.org/pdf/2612.37554v1",
-    "updated": "2026-12-22"
-   },
-   "topic": "life",
-   "query": "arxiv:q-bio.PE+q-bio.GN",
-   "question": null,
-   "job": "feed"
-  },
-  {
-   "url": "https://doi.org/10.3847/1538-4357/ae2ffa",
-   "title": "Novel Physics of Escaping Secondary Atmospheres May Shape the Cosmic Shoreline",
-   "text": "Recent James Webb Space Telescope observations of cool, rocky exoplanets reveal a probable lack of thick atmospheres, suggesting the prevalent escape of the “secondary” atmospheres formed after losing primordial hydrogen. Yet, simulations indicate that the hydrodynamic escape of secondary atmospheres, composed of nitrogen and carbon dioxide, requires intense fluxes of ionizing radiation (X-ray and extreme ultraviolet (XUV)) to overcome the effects of high molecular weight and efficient line cooling. This transonic outflow of hot, ionized metals (not hydrogen) presents a novel astrophysical regime ripe for exploration. We introduce an analytic framework to determine which planets retain or lose their atmospheres, positioning them on either side of the cosmic shoreline. We model the radial structure of escaping atmospheres as polytropic expansions—power-law relationships between density and temperature driven by local XUV heating. Our approach diagnoses line cooling with a three-level atom model and incorporates how ion–electron interactions reduce the mean molecular weight. Crucially, hydrodynamic escape onsets for a threshold XUV flux depend upon the atmosphere’s gravitational binding. The ensuing escape rates either scale linearly with XUV flux when weakly ionized (energy limited) or are controlled by a collisional–radiative thermostat when strongly ionized. Thus, airlessness is determined by whether the XUV flux surpasses the critical threshold during the star’s active periods, accounting for expendable primordial hydrogen and revival by volcanism. We explore atmospheric escape from the young Sun Mars and Earth, LHS 1140 b and c, and TRAPPIST-1 b. Our modeling characterizes the bottleneck of atmospheric loss on the occurrence of observable Earth-like habitats and offers analytic tools for future studies.",
-   "source": "OpenAlex",
-   "published": "2026-02-12",
-   "meta": {
-    "authors": [
-     "Richard D. Chatterjee",
-     "Raymond T. Pierrehumbert"
-    ],
-    "doi": "10.3847/1538-4357/ae2ffa",
-    "arxiv_id": "2412.05188",
-    "venue": "The Astrophysical Journal",
-    "year": 2026,
-    "cited_by": 35,
-    "openalex": "https://openalex.org/W4405172795",
-    "authority": {
-     "found": true,
-     "source": "OpenAlex",
-     "openalex": "https://openalex.org/W4405172795",
-     "matched_by": "search",
-     "checked": "2026-12-23",
-     "type": "article",
-     "year": 2026,
-     "status": "published",
-     "venue": "The Astrophysical Journal",
-     "venue_type": "journal",
-     "publisher": "IOP Publishing",
-     "published_doi": "https://doi.org/10.3847/1538-4357/ae2ffa",
-     "cited_by": 35,
-     "fwci": 8.6682,
-     "percentile": 0.98225838,
-     "top1": false,
-     "top10": true,
-     "references": 82,
-     "retracted": false,
-     "oa_status": "gold",
-     "oa_url": "https://iopscience.iop.org/article/10.3847/1538-4357/ae2ffa/pdf",
-     "institutions": [
-      "University of Oxford"
-     ],
-     "authors": [
-      {
-       "name": "Richard D. Chatterjee",
-       "openalex": null,
-       "orcid": "https://orcid.org/0009-0008-8739-0932",
-       "position": "first",
-       "corresponding": true,
-       "institutions": [
-        {
-         "name": "University of Oxford",
-         "openalex": "I40120149",
-         "ror": "https://ror.org/052gg0110",
-         "country": "GB"
-        }
-       ]
-      },
-      {
-       "name": "Raymond T. Pierrehumbert",
-       "openalex": "A5004544597",
-       "orcid": "https://orcid.org/0000-0002-5887-1197",
-       "position": "last",
-       "corresponding": false,
-       "institutions": [
-        {
-         "name": "University of Oxford",
-         "openalex": "I40120149",
-         "ror": "https://ror.org/052gg0110",
-         "country": "GB"
-        }
-       ]
-      }
-     ],
-     "countries": [
-      "GB"
-     ],
-     "field": "Physics and Astronomy",
-     "topic_fields": [
-      {
-       "name": "Physics and Astronomy",
-       "id": "31"
-      },
-      {
-       "name": "Earth and Planetary Sciences",
-       "id": "19"
-      }
-     ],
-     "subfield": "Astronomy and Astrophysics",
-     "topic": "Stellar, planetary, and galactic studies",
-     "citations_by_year": [
-      [
-       2025,
-       15
-      ],
-      [
-       2026,
-       20
-      ]
-     ]
-    }
-   },
-   "_authors": [
-    "A5004544597"
-   ],
-   "topic": "cosmos",
-   "query": "cosmic shoreline M-dwarf",
-   "question": null,
-   "arm": "cosmos|cosmic shoreline m-dwarf",
-   "pull": null,
-   "job": "oalex"
-  },
-  {
-   "url": "https://huggingface.co/scairesearch/bertbm-100m",
-   "title": "scairesearch/bertbm-100m: Transformers only look at tokens. BertBM-100m looks at *structure*. BertBM-100m bolts a whole geometry lab onto ModernBERT: Fourier transforms for the rhythm of language, graph networks for who-talks-to-whom, an event-driven graph that skips the parts that didn't change,…",
-   "text": "DESCRIPTION\nTransformers only look at tokens. BertBM-100m looks at *structure*. BertBM-100m bolts a whole geometry lab onto ModernBERT: Fourier transforms for the rhythm of language, graph networks for who-talks-to-whom, an event-driven graph that skips the parts that didn't change, and a Poincaré manifold…\n\nMODEL CARD (selected sections)\n## BertBM-100m 🚀 fno+gnp+gnn+aegnn+riemann\nTransformers only look at tokens. BertBM-100m looks at *structure*. BertBM-100m bolts a whole geometry lab onto ModernBERT: Fourier transforms for the rhythm of language, graph networks for who-talks-to-whom, an event-driven graph that skips the parts that didn't change, and a Poincaré manifold where the latents actually live on a curved surface. FNO | GeoGNP | GNN | AEGNN | Riemannian\n\n## ⚡ Highlights\n| | BertBM-100m | ModernBERT-base | | Architecture | ModernBERT + 5 operators + GateFuse | attention only | | Parameters | 97.4M | 149M | | Operator params | 2.07M | 0 | | Layers | 6 | 22 | | Hidden size | 768 | 768 | | Heads | 12 | 12 | | Context | 8192 | 8192 | | Tokenizer | answerdotai/ModernBERT-base (BPE) | same | | Training step | 250 | — |\n\n## 🌊 FNO — Fourier Neural Operator\nSpectral mixing in the Fourier domain. Your text has rhythm, periodicity and repetition; FNO gives the model a Fourier lens instead of hoping attention figures it out on its own.\n\n## 🕸️ GeoGNP — Geometric Neural Process\nA variational graph operator over the token field. Think of it as a latent map of the sequence: who talks to whom, and how confident are we about that structure.\n\n## 🕸️ GNN — Learnable Message Passing\nDeterministic graph layers with learned gates and (optional) GAT-style edge attention. The graph *learns* how to propagate instead of trusting a fixed adjacency.\n\n## ⚡ AEGNN — Asynchronous Event-Driven GNN\nThe speedrun build. Nodes that didn't change don't get recomputed. Fire an event, update that neighbourhood, leave the rest of the graph alone. Less compute, same brain.\n\n## 🌀 Riemannian — Poincaré Tangent Mechanism\nLatent states live on a hyperbolic manifold. Mixing happens in the tangent space (fast, stable Euclidean updates) and gets mapped back geodesically. Curvature regularization keeps the embeddings from collapsing.\n\n## 🚦 GateFuse — the router\nEvery operator is a specialist; GateFuse is the editor. It learns, per sequence, how much of the language field, the spectral view, the geometric view, the learned graph and the event-driven graph to keep. It starts out almost fully on the…",
-   "source": "Hugging Face",
-   "published": "2026-10-14",
-   "meta": {
-    "hf": "scairesearch/bertbm-100m",
-    "hf_kind": "model",
-    "owner": "scairesearch",
-    "likes": 1,
-    "downloads": 40,
-    "pipeline": "fill-mask",
-    "library": "transformers",
-    "license": "apache-2.0",
-    "created": "2026-10-14",
-    "pushed": "2026-10-23",
-    "topics": [
-     "bertbm",
-     "fill-mask",
-     "modernbert",
-     "masked-lm",
-     "neural-operator",
-     "fourier-neural-operator",
-     "graph-neural-network",
-     "geometric-deep-learning"
-    ],
-    "authors": [
-     "scairesearch"
-    ],
-    "makers": [
-     {
-      "login": "scairesearch",
-      "type": null,
-      "role": "owner",
-      "host": "huggingface"
-     }
-    ],
-    "description": "Transformers only look at tokens. BertBM-100m looks at *structure*. BertBM-100m bolts a whole geometry lab onto ModernBERT: Fourier transforms for the rhythm of language, graph networks for who-talks-to-whom, an event-driven graph that skips the parts that didn't change, and a Poincaré manifold…"
-   },
-   "_reading": "DESCRIPTION\nTransformers only look at tokens. BertBM-100m looks at *structure*. BertBM-100m bolts a whole geometry lab onto ModernBERT: Fourier transforms for the rhythm of language, graph networks for who-talks-to-whom, an event-driven graph that skips the parts that didn't change, and a Poincaré manifold…\n\nMODEL CARD (selected sections)\n## BertBM-100m 🚀 fno+gnp+gnn+aegnn+riemann\nTransformers only look at tokens. BertBM-100m looks at *structure*. BertBM-100m bolts a whole geometry lab onto ModernBERT: Fourier transforms for the rhythm of language, graph networks for who-talks-to-whom, an event-driven graph that skips the parts that didn't change, and a Poincaré manifold where the latents actually live on a curved surface. FNO | GeoGNP | GNN | AEGNN | Riemannian\n\n## ⚡ Highlights\n| | BertBM-100m | ModernBERT-base | | Architecture | ModernBERT + 5 operators + GateFuse | attention only | | Parameters | 97.4M | 149M | | Operator params | 2.07M | 0 | | Layers | 6 | 22 | | Hidden size | 768 | 768 | | Heads | 12 | 12 | | Context | 8192 | 8192 | | Tokenizer | answerdotai/ModernBERT-base (BPE) | same | | Training step | 250 | — |\n\n## 🌊 FNO — Fourier Neural Operator\nSpectral mixing in the Fourier domain. Your text has rhythm, periodicity and repetition; FNO gives the model a Fourier lens instead of hoping attention figures it out on its own.\n\n## 🕸️ GeoGNP — Geometric Neural Process\nA variational graph operator over the token field. Think of it as a latent map of the sequence: who talks to whom, and how confident are we about that structure.\n\n## 🕸️ GNN — Learnable Message Passing\nDeterministic graph layers with learned gates and (optional) GAT-style edge attention. The graph *learns* how to propagate instead of trusting a fixed adjacency.\n\n## ⚡ AEGNN — Asynchronous Event-Driven GNN\nThe speedrun build. Nodes that didn't change don't get recomputed. Fire an event, update that neighbourhood, leave the rest of the graph alone. Less compute, same brain.\n\n## 🌀 Riemannian — Poincaré Tangent Mechanism\nLatent states live on a hyperbolic manifold. Mixing happens in the tangent space (fast, stable Euclidean updates) and gets mapped back geodesically. Curvature regularization keeps the embeddings from collapsing.\n\n## 🚦 GateFuse — the router\nEvery operator is a specialist; GateFuse is the editor. It learns, per sequence, how much of the language field, the spectral view, the geometric view, the learned graph and the event-driven graph to keep. It starts out almost fully on the plain language field (so the pretrained backbone is never stomped on) and the operators earn their way in during training.\n\n## 🏋️ Training\n| Dataset | n/a | | Steps | 250 | | Schedule | cosine + warmup, gradient clipping 1.0 | | Optimiser | AdamW | | Init | answerdotai/ModernBERT-base backbone | | Precision | bf16 / fp32 |\n\n## 📈 Results\n| Metric | Value | | Eval NLL | n/a | | Eval perplexity | n/a | Learning curve: | Step | Train loss | Eval NLL | Eval PPL | | 200 | 1.6953 | 0.7072 | 2.03 | 📌 Fair-play note: these numbers come from a *limited-budget* run (see the table above) — they're not directly comparable with production-scale numbers for ModernBERT, which see orders of magnitude more tokens. Use the curve above to compare operator configurations trained under the *same* protocol.\n\n## Just want the backbone?\nThe export also ships a plain ModernBERT-compatible checkpoint (model.safetensors.backbone) with the operators removed — drop it in as a modernbert model.\n\n## 🧪 Try the other configs\nThe same repo family ships the isolated operator ablations, so you can see what each piece is actually worth: | Repo | Operators | | scairesearch/bertbm-100m | fno + gnp + gnn + aegnn + riemann | | scairesearch/bertbm-300m | fno + gnp + gnn + aegnn + riemann | | scairesearch/bertbm-gnn_only | gnn | | scairesearch/bertbm-aegnn_only | aegnn | | scairesearch/bertbm-fno_gnn_aegnn | fno + gnp + gnn + aegnn |",
-   "hf_query": "full text",
-   "topic": "latent",
-   "query": "hyperbolic brain alignment video",
-   "question": null,
-   "arm": "latent|hyperbolic brain alignment video",
-   "pull": null,
-   "job": "hf"
-  },
-  {
-   "url": "https://huggingface.co/Dreamworldsmile/ntu-surface-code-decoder",
-   "title": "Dreamworldsmile/ntu-surface-code-decoder: Pre-trained model weights for the neural decoders introduced in Neural Transfer Unification (NTU), an architecture-agnostic transfer-learning framework for scalable quantum error correction. 📄 Paper: *Efficient Foundation Decoders for Fault-Tolerant…",
-   "text": "DESCRIPTION\nPre-trained model weights for the neural decoders introduced in Neural Transfer Unification (NTU), an architecture-agnostic transfer-learning framework for scalable quantum error correction. 📄 Paper: *Efficient Foundation Decoders for Fault-Tolerant Quantum Computing* 🌐 Project page:…\n\nMODEL CARD (selected sections)\n## NTU Neural Decoder Checkpoints\nPre-trained model weights for the neural decoders introduced in Neural Transfer Unification (NTU), an architecture-agnostic transfer-learning framework for scalable quantum error correction. 📄 Paper: *Efficient Foundation Decoders for Fault-Tolerant Quantum Computing* 🌐 Project page: https://grahamyan.github.io/ntu-decoder/ 💻 Source code: https://github.com/GrahamYan/ntu-decoder\n\n## Overview\nNTU exploits the algebraic scale invariance of structured QEC code families to transfer error knowledge from small codes to large-scale fault-tolerant regimes, eliminating the cold-start optimization barrier. The framework is instantiated with two backbone architectures: | Backbone | Description | Code families | | NTU-Transformer | Interleaved RNN-Transformer with 2D RoPE and cross-attention readout | Surface, BB | | NTU-Neural-BP | Graph-neural belief propagation on the code Tanner graph | BB | For planar surface codes under circuit-level depolarizing noise, NTU-Transformer surpasses standard PyMatching at *d* = 25 within a ~10³ GPU-hour training budget. For the [[72, 12, 6]] bivariate-bicycle (BB) code, it outperforms BP+OSD across all tested physical error rates and is competitive with multi-stage Relay BP. Transfer from [[72, 12, 6]] to [[144, 12, 12]] reaches 93.1% block accuracy within 2,500 steps (NTU-Transformer) and 95.3% within 500 steps (NTU-Neural-BP).\n\n## BB72 Transformer checkpoint selection\n| Checkpoint | Recommended use | | bb/bb72_transformer.pt | High physical error rates (high p) and transfer learning | | bb/bb72_transformer_lowp_finetuned.pt | Ultra-low physical error rates (ultra-low p) | The original bb72_transformer.pt checkpoint is retained unchanged. Use the low-p fine-tuned checkpoint only for evaluation or inference in the ultra-low-p regime. Each surface code checkpoint contains model_state (OrderedDict of weights), d (code distance), rounds (syndrome extraction rounds), and step (training step). BB Transformer checkpoints additionally include block_acc and output_convention metadata. NTU-Neural-BP checkpoints store the raw state_dict directly.\n\n## NTU-Transformer — BB code\nSelect…",
-   "source": "Hugging Face",
-   "published": "2026-06-22",
-   "meta": {
-    "hf": "Dreamworldsmile/ntu-surface-code-decoder",
-    "hf_kind": "model",
-    "owner": "Dreamworldsmile",
-    "likes": 2,
-    "downloads": 0,
-    "pipeline": "other",
-    "license": "mit",
-    "created": "2026-06-22",
-    "pushed": "2026-08-13",
-    "topics": [
-     "qec",
-     "surface-code",
-     "quantum",
-     "quantum-error-correction",
-     "neural-decoder",
-     "bivariate-bicycle",
-     "ldpc",
-     "transfer-learning"
-    ],
-    "authors": [
-     "Dreamworldsmile"
-    ],
-    "makers": [
-     {
-      "login": "Dreamworldsmile",
-      "type": null,
-      "role": "owner",
-      "host": "huggingface"
-     }
-    ],
-    "description": "Pre-trained model weights for the neural decoders introduced in Neural Transfer Unification (NTU), an architecture-agnostic transfer-learning framework for scalable quantum error correction. 📄 Paper: *Efficient Foundation Decoders for Fault-Tolerant Quantum Computing* 🌐 Project page:…"
-   },
-   "_reading": "DESCRIPTION\nPre-trained model weights for the neural decoders introduced in Neural Transfer Unification (NTU), an architecture-agnostic transfer-learning framework for scalable quantum error correction. 📄 Paper: *Efficient Foundation Decoders for Fault-Tolerant Quantum Computing* 🌐 Project page:…\n\nMODEL CARD (selected sections)\n## NTU Neural Decoder Checkpoints\nPre-trained model weights for the neural decoders introduced in Neural Transfer Unification (NTU), an architecture-agnostic transfer-learning framework for scalable quantum error correction. 📄 Paper: *Efficient Foundation Decoders for Fault-Tolerant Quantum Computing* 🌐 Project page: https://grahamyan.github.io/ntu-decoder/ 💻 Source code: https://github.com/GrahamYan/ntu-decoder\n\n## Overview\nNTU exploits the algebraic scale invariance of structured QEC code families to transfer error knowledge from small codes to large-scale fault-tolerant regimes, eliminating the cold-start optimization barrier. The framework is instantiated with two backbone architectures: | Backbone | Description | Code families | | NTU-Transformer | Interleaved RNN-Transformer with 2D RoPE and cross-attention readout | Surface, BB | | NTU-Neural-BP | Graph-neural belief propagation on the code Tanner graph | BB | For planar surface codes under circuit-level depolarizing noise, NTU-Transformer surpasses standard PyMatching at *d* = 25 within a ~10³ GPU-hour training budget. For the [[72, 12, 6]] bivariate-bicycle (BB) code, it outperforms BP+OSD across all tested physical error rates and is competitive with multi-stage Relay BP. Transfer from [[72, 12, 6]] to [[144, 12, 12]] reaches 93.1% block accuracy within 2,500 steps (NTU-Transformer) and 95.3% within 500 steps (NTU-Neural-BP).\n\n## BB72 Transformer checkpoint selection\n| Checkpoint | Recommended use | | bb/bb72_transformer.pt | High physical error rates (high p) and transfer learning | | bb/bb72_transformer_lowp_finetuned.pt | Ultra-low physical error rates (ultra-low p) | The original bb72_transformer.pt checkpoint is retained unchanged. Use the low-p fine-tuned checkpoint only for evaluation or inference in the ultra-low-p regime. Each surface code checkpoint contains model_state (OrderedDict of weights), d (code distance), rounds (syndrome extraction rounds), and step (training step). BB Transformer checkpoints additionally include block_acc and output_convention metadata. NTU-Neural-BP checkpoints store the raw state_dict directly.\n\n## NTU-Transformer — BB code\nSelect the checkpoint according to the target physical error-rate regime:\n\n## NTU-Transformer\nThe Transformer-based decoder combines standard multi-head self-attention blocks with two QEC-specific components: - Scalable STEM embedding — Encodes syndrome data from variable-size lattices into a shared latent representation, absorbing the distance dependence into the input encoding (Eq. 2 in the paper). - QEC-aware 2D RoPE — Applies rotary position embeddings to relative algebraic displacements defined by the code's shift set *M* (*x*, *y*, *t*; *d*), preserving detector geometry across code distances. - Interleaved RNN-Transformer backbone — 5 GRU-based recurrent blocks alternating with 6 spatial self-attention blocks. - Cross-attention logical readout — Learnable logical query tokens attend over the encoded detector representations.\n\n## NTU-Neural-BP\nA graph-neural-network decoder operating on the bipartite Tanner graph: - Message passing between variable and check nodes with gated recurrent units (GRU) for message updates. - Syndrome-aware encoding of check node states and prior LLRs. - Focal loss with syndrome consistency regularization. - Compact model (~300K parameters for the [[72, 12, 6]] code).\n\n## Authors\nGe Yan 1 , Shanchuan Li 1,2 , Shiyi Xiao 1,3 , Pengyue Ma 1 , Hanyan Cao 4 , Feng Pan 4,\\* , Yuxuan Du 1,\\* 1 College of Computing and Data Science, Nanyang Technological University, Singapore 2 Department of Electrical Engineering and Computer Science, Tokyo University of Agriculture and Technology, Japan 3 School of Artificial Intelligence, Shanghai Jiao Tong University, China 4 Science, Mathematics and Technology Cluster, Singapore University of Technology and Design, Singapore \\* Corresponding authors",
-   "hf_query": "full text",
-   "topic": "quantum",
-   "query": "quantum error correction",
-   "question": null,
-   "arm": "quantum|quantum error correction",
-   "pull": null,
-   "job": "hf"
-  }
- ]
+ }
 }

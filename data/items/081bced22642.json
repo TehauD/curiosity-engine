@@ -1,0 +1,164 @@
+{
+ "id": "081bced22642",
+ "slug": "bertbm-100m-structured-transformers-with-fourier-g-081bce",
+ "url": "https://huggingface.co/scairesearch/bertbm-100m",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2026-10-14",
+ "added": "2026-12-23T18:14:55+00:00",
+ "date": "2026-12-23",
+ "topic": "latent",
+ "found_via": {
+  "query": "hyperbolic brain alignment video",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "BertBM-100m: Structured Transformers with Fourier, Graph, and Riemannian Operators",
+ "original_title": "scairesearch/bertbm-100m: Transformers only look at tokens. BertBM-100m looks at *structure*. BertBM-100m bolts a whole geometry lab onto ModernBERT: Fourier transforms for the rhythm of language, graph networks for who-talks-to-whom, an event-driven graph that skips the parts that didn't change,…",
+ "biblio": {
+  "hf": "scairesearch/bertbm-100m",
+  "hf_kind": "model",
+  "owner": "scairesearch",
+  "likes": 1,
+  "downloads": 40,
+  "pipeline": "fill-mask",
+  "library": "transformers",
+  "license": "apache-2.0",
+  "created": "2026-10-14",
+  "pushed": "2026-10-23",
+  "topics": [
+   "bertbm",
+   "fill-mask",
+   "modernbert",
+   "masked-lm",
+   "neural-operator",
+   "fourier-neural-operator",
+   "graph-neural-network",
+   "geometric-deep-learning"
+  ],
+  "authors": [
+   "scairesearch"
+  ],
+  "makers": [
+   {
+    "login": "scairesearch",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "description": "Transformers only look at tokens. BertBM-100m looks at *structure*. BertBM-100m bolts a whole geometry lab onto ModernBERT: Fourier transforms for the rhythm of language, graph networks for who-talks-to-whom, an event-driven graph that skips the parts that didn't change, and a Poincaré manifold…"
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 9.0,
+ "currency": 0.0,
+ "triage_reason": "Geometry lab for BERT with Fourier transforms and graph networks",
+ "taste_p": null,
+ "arm": "latent|hyperbolic brain alignment video",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "BertBM-100m is a 100 million‑parameter language model that extends ModernBERT‑base by adding five structured operators: a Fourier Neural Operator, a Geometric Neural Process, a Graph Neural Network, an Asynchronous Event‑Driven GNN, and a Riemannian tangent mechanism. A GateFuse router learns how much of each operator to use for each input sequence. The model was trained for 250 steps with a cosine schedule and gradient clipping, achieving a training loss of 1.6953, an evaluation NLL of 0.7072 and perplexity of 2.03 at step 200. It also ships a backbone checkpoint that removes the operators for standard ModernBERT use.",
+ "why_it_matters": "If structural biases such as Fourier transforms and graph reasoning improve a model’s internal representation, they could lead to more efficient learning, better generalisation, and new pathways toward alignment and interpretability. This work shows a concrete way to augment a popular transformer architecture without discarding its pretrained knowledge.",
+ "research_question": "How does adding structured, graph‑based and manifold‑based components to a transformer affect its learning dynamics and representation compared to a vanilla token‑only transformer?",
+ "method": "The authors built a 100 M‑parameter model (BertBM‑100m) by attaching five learned operators to a ModernBERT‑base backbone, trained it for 250 steps on a limited dataset using AdamW, a cosine schedule with warmup and gradient clipping of 1.0, and reported training loss, evaluation NLL and perplexity.",
+ "findings": [
+  "The model has 97.4M total parameters, of which 2.07M are operator parameters, compared to 149M parameters in ModernBERT‑base.",
+  "It uses 6 layers versus 22 layers in ModernBERT‑base, while keeping the same hidden size of 768 and 12 heads.",
+  "Training loss at step 200 was 1.6953, evaluation NLL 0.7072 and evaluation perplexity 2.03, after 250 training steps with a cosine schedule and gradient clipping of 1.0.",
+  "Operator parameters are 2.07M, which is 1.4% of the total parameters, indicating a modest overhead for the added structural components."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "moderate",
+  "rationale": "the text reports training details and metrics but notes a limited‑budget run and that the numbers are not directly comparable to production‑scale models."
+ },
+ "limitations": [
+  "Only 250 training steps were used, so performance may not generalise to larger or longer‑trained models.",
+  "The evaluation is limited to a single metric (NLL/perplexity) and no downstream task results are provided.",
+  "The fair‑play note indicates the results are from a low‑resource run and may not reflect true capabilities of the architecture."
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "It extends existing transformer architectures with structured operators, which is a modest advancement rather than a breakthrough.",
+ "key_claims": [
+  "BertBM-100m looks at *structure* rather than only tokens.",
+  "BertBM-100m bolts a whole geometry lab onto ModernBERT: Fourier transforms for the rhythm of language, graph networks for who-talks-to-whom, an event-driven graph that skips the parts that didn't change, and a Poincaré manifold…",
+  "Parameters 97.4M | 149M",
+  "200 | 1.6953 | 0.7072 | 2.03"
+ ],
+ "concepts": [
+  "fourier operator",
+  "graph network",
+  "event-driven gnn",
+  "riemannian manifold",
+  "gatefuse",
+  "structured transformer"
+ ],
+ "techniques": [
+  "adamw",
+  "gradient clipping",
+  "cosine schedule"
+ ],
+ "fields": [
+  "latent"
+ ],
+ "places": [],
+ "eli5": "BertBM-100m is a language model that also looks at how words relate to each other and the rhythm of sentences, using math tricks and graph ideas to learn better.",
+ "questions": [
+  "How do these structural biases scale to larger models and more data?",
+  "What downstream tasks benefit most from the added Fourier and graph components?",
+  "Can the GateFuse router be adapted to dynamically select operators during inference?"
+ ],
+ "kind": "model",
+ "claim_check": {
+  "checked": "2026-12-23T18:14:55+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 18,
+  "found": 16,
+  "missing": [
+   {
+    "field": "findings",
+    "i": 3,
+    "numbers": [
+     "1.4"
+    ]
+   },
+   {
+    "field": "summary",
+    "i": 0,
+    "numbers": [
+     "100 million"
+    ]
+   }
+  ]
+ },
+ "claim_support": {
+  "checked": "2026-12-23T18:14:55+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "BertBM-100m looks at *structure*.",
+    "found": false
+   },
+   {
+    "quote": "BertBM-100m bolts a whole geometry lab onto ModernBERT: Fourier transforms for the rhythm of language, graph networks for who-talks-to-whom, an event-driven graph that skips the parts that didn't change, and a Poincaré manifold…",
+    "found": true
+   },
+   {
+    "quote": "Parameters 97.4M | 149M",
+    "found": false
+   },
+   {
+    "quote": "200 | 1.6953 | 0.7072 | 2.03",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-23T18:14:55+00:00"
+}

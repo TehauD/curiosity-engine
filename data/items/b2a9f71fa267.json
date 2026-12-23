@@ -1,0 +1,146 @@
+{
+ "id": "b2a9f71fa267",
+ "slug": "exact-shared-convolution-for-cohort-scale-genomic-b2a9f7",
+ "url": "https://arxiv.org/abs/2612.37554",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-22",
+ "added": "2026-12-23T18:12:56+00:00",
+ "date": "2026-12-23",
+ "topic": "life",
+ "found_via": {
+  "query": "arxiv:q-bio.PE+q-bio.GN",
+  "question": null
+ },
+ "title": "Exact shared convolution for cohort-scale genomic sequence models",
+ "original_title": "Computing Each Sequence Context Once: Content-Addressed Convolution for Cohort-Scale Genomic Sequence Models",
+ "biblio": {
+  "authors": [
+   "Taolue Yang",
+   "Youyuan Liu",
+   "Bo Jiang",
+   "Qi Chen",
+   "Miao Yin",
+   "Xinghua Mindy Shi",
+   "Sian Jin"
+  ],
+  "arxiv_id": "2612.37554",
+  "primary_category": "cs.DC",
+  "categories": [
+   "cs.DC",
+   "q-bio.GN"
+  ],
+  "comment": "13 pages, 7 figures, 9 tables",
+  "pdf": "https://arxiv.org/pdf/2612.37554v1",
+  "updated": "2026-12-22"
+ },
+ "abstract": "Sequence-to-function models in genomics are now applied to whole cohorts, one haplotype at a time, although the haplotypes at a locus differ at only a few positions. We describe ContextOnce, an exact execution scheme for the convolutional layers of such models. A planning pass labels every activation with an integer that identifies the input sequence inside its receptive field; an execution pass then evaluates each label once per layer, no matter how many windows, haplotypes or offsets carry it. Each layer becomes a gather followed by a matrix product over distinct inputs, and a per-layer rule decides when to split the product by kernel tap. The plan is a function of sequence only, so one plan serves every model with the same layer geometry, and its size can be predicted from a VCF before any model is run (within 0.6% on SNV data). Attention layers and output heads are evaluated once per distinct window, which keeps hybrid models exact. For ChromBPNet on the 6,404 haplotypes of 1000 Genomes chromosome 6, the scheme runs 15.6x faster than compiled whole-window deduplication and 2.5-3.4x faster than an idealised form of per-window reuse against the reference, and agrees with the dense model to fp32 rounding. It needs no variant coordinates or alignment, and therefore applies unchanged to pangenome graph paths. The advantage persists at reduced precision and widens with cohort size. All 1.09 billion haplotype windows of the chromosome are scored in 6.4 minutes on two GPUs. Over 15 published convolutional and hybrid models, the gain against compiled baselines ranges from parity to 25x, with 1.7-7.9x for the hybrids Enformer, Borzoi and AlphaGenome.",
+ "read_depth": "full text",
+ "triage_score": 9.0,
+ "currency": 0.5,
+ "triage_reason": "Novel genomic sequence modeling approach",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "ContextOnce is an exact two‑pass algorithm that assigns a unique content identifier to each activation in convolutional genomic models, then evaluates each identifier only once per layer. This eliminates the repeated processing of overlapping haplotype windows, allowing a cohort of 6,404 haplotypes to be scored 15.6× faster than compiled deduplication and 1.09 billion windows in 6.4 minutes on two GPUs. The method works without variant coordinates or alignment and scales to larger simulated cohorts, with speedups up to 25× across 15 published models. It therefore makes high‑resolution functional genomics feasible for large population studies.",
+ "why_it_matters": "It reduces compute and memory demands for large genomic cohorts, enabling researchers to apply many sequence‑to‑function models to many individuals without prohibitive cost. This accelerates variant‑effect prediction and population‑scale functional annotation, expanding the reach of precision genomics beyond small research groups. If widely adopted, it could democratize access to detailed molecular phenotype data.",
+ "research_question": "How can convolutional genomic sequence models be executed efficiently across many haplotypes without redundant computation?",
+ "method": "They develop ContextOnce, a two‑pass scheme that first plans content identifiers for all activation slots and then performs gather‑GEMM operations once per distinct context, using only sequence data and no floating‑point arithmetic in the plan. The approach is benchmarked on ChromBPNet and other published models on the 1000 Genomes chromosome 6 dataset and on simulated larger cohorts.",
+ "findings": [
+  "ContextOnce runs 15.6× faster than compiled whole‑window deduplication and 2.5–3.4× faster than ideal per‑window reuse on ChromBPNet for 6,404 haplotypes.",
+  "All 1.09 billion haplotype windows of chromosome 6 are scored in 6.4 minutes on two GPUs.",
+  "Across 15 published models, speedups range from parity to 25×, with 1.7–7.9× for the hybrids Enformer, Borzoi and AlphaGenome.",
+  "The plan size predicted from a VCF matches measured plans within 0.6%."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "strong",
+  "rationale": "empirical benchmarks on multiple models and cohorts show consistent speedups and exactness."
+ },
+ "limitations": [
+  "Exact sharing is limited to local convolutional operators; hybrids only share the stem and attention layers, restricting gains.",
+  "Plan size predictions rely on VCF‑based haplotype counts and may be less accurate for highly repetitive regions.",
+  "Indel handling requires alignment‑aware counting, which is not supported in the current scheme."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "introduces an exact shared convolution scheme that eliminates redundancy across haplotypes, achieving large speedups for cohort‑scale genomic inference.",
+ "key_claims": [
+  "ContextOnce provides exact execution of convolutional layers for genomic sequence models, eliminating redundant computation across haplotypes.",
+  "The method achieves up to 25× speedup over dense baselines and 15.6× faster than compiled deduplication on ChromBPNet for 6,404 haplotypes.",
+  "It can score 1.09 billion haplotype windows in 6.4 minutes on two GPUs.",
+  "The plan size can be predicted from a VCF within 0.6% accuracy, requiring no variant coordinates or alignment."
+ ],
+ "concepts": [
+  "content addressing",
+  "cohort scale",
+  "convolution sharing",
+  "plan size",
+  "exact execution",
+  "pangenome graph",
+  "hybrid models"
+ ],
+ "techniques": [
+  "content-addressed convolution",
+  "gather-gemm",
+  "two-pass planning",
+  "pangenome graph"
+ ],
+ "fields": [
+  "life",
+  "latent"
+ ],
+ "places": [],
+ "eli5": "ContextOnce lets a computer look at each piece of DNA only once instead of repeatedly scanning the same spots, making it much faster to read many genomes at the same time. This speeds up studying how DNA affects traits in large groups of people.",
+ "questions": [
+  "How well does the scheme work for genomes with many indels or structural variants?",
+  "Can the content‑addressing approach be extended to other types of genomic models beyond convolutional networks?",
+  "What is the impact of the memory savings on training large sequence models?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-23T18:12:56+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 23,
+  "found": 23,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-23T18:12:56+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "A planning pass labels every activation with an integer that identifies the input sequence inside its receptive field; an execution pass then evaluates each label once per layer, no matter how many windows, haplotypes or offsets carry it.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "For ChromBPNet on the 6,404 haplotypes of 1000 Genomes chromosome 6, the scheme runs 15.6x faster than compiled whole-window deduplication and 2.5-3.4x faster than an idealised form of per-window reuse against the reference, and agrees with the dense model to fp32 rounding.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "All 1.09 billion haplotype windows of the chromosome are scored in 6.4 minutes on two GPUs.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "The plan is a function of sequence only, so one plan serves every model with the same layer geometry, and its size can be predicted from a VCF before any model is run (within 0.6% on SNV data).",
+    "found": true,
+    "section": "abstract"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-23T18:14:55+00:00",
+ "authority": {
+  "found": false,
+  "source": "OpenAlex",
+  "checked": "2026-12-23"
+ }
+}
