@@ -144,7 +144,7 @@ def _run_streak(h, stage):
 def stage_status(last):
     """Explain research completeness independently of the CI process exit status."""
     skipped = last.get("skipped") or {}
-    stages = dict(last.get("stage_status") or {})
+    stages = {name: dict(value) for name, value in (last.get("stage_status") or {}).items()}
     for name, seconds in (last.get("stages") or {}).items():
         stages.setdefault(name, {"status": "completed"})
         stages[name].setdefault("duration_seconds", seconds)
@@ -154,7 +154,7 @@ def stage_status(last):
     pending = int(last.get("vec_backlog", last.get("vec_waiting", 0)) or 0)
     if last.get("crashed"):
         state = "failed"
-    elif skipped or last.get("budget_hit") or pending or last.get("read_stopped") or last.get("read_waited"):
+    elif skipped or any(s.get("status") == "deferred" for s in stages.values()) or last.get("budget_hit") or pending or last.get("read_stopped") or last.get("read_waited"):
         state = "degraded"
     else:
         state = "healthy"
