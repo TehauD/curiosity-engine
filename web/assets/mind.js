@@ -2348,7 +2348,7 @@
     el.addEventListener("pointerleave", () => (tip.hidden = true));
     // For the browser tests: where a hub, a day or a domain's label sits on screen, and what a click there picks.
     Object.assign(window.CEmap, {
-      pickAt, sel: () => state.sel && (state.sel.id || null), seq: () => state.seq && { n: state.seq.ids.length, label: state.seq.label },
+      pickAt, pauseOrbit, sel: () => state.sel && (state.sel.id || null), seq: () => state.seq && { n: state.seq.ids.length, label: state.seq.label },
       at: (k, i) => { const o = [];
         if (k === "now" && i === "edge") {  // a point of the present-moment ring that nothing is drawn over, for when labels cover its date
           if (!nowEdge || !shown(nowEdge)) return null; const r = el.getBoundingClientRect(), R = nowDisc.userData.R; let front = null;
@@ -2361,7 +2361,7 @@
           }
           return front; } for (const root of [hubG, guides, nowG]) root.traverse(x => x.userData.pick && x.userData.pick.k === k && (x.userData.pick.i ?? x.userData.pick.g) === i && !x.isGroup && shown(x) && o.push(x));
         if (k === "topic") shown(tLabels[i]) && !tLabels[i].__culled && o.push(tLabels[i]);
-        const x = o.find(y => y.isSprite && !y.__culled && y.material.opacity >= 0.3) || o.find(y => y.isMesh); if (!x) return null; x.getWorldPosition(_p); const dist = _p.distanceTo(G.camera().position), q = screenOf(_p); if (!q) return null; const r = el.getBoundingClientRect();
+        const x = o.find(y => y.isSprite && !y.__culled && y.material.opacity >= 0.3) || o.find(y => y.isMesh) || o.find(y => y.isLine); if (!x) return null; x.getWorldPosition(_p); const dist = _p.distanceTo(G.camera().position), q = screenOf(_p); if (!q) return null; const r = el.getBoundingClientRect();
         const lift = x.isSprite && x.center && x.center.y !== 0.5 ? (0.5 - x.center.y) * x.scale.y * (el.clientHeight / (2 * Math.tan(G.camera().fov * Math.PI / 360))) / dist : 0;
         const cx = q[0] + r.left, cy = q[1] + r.top - lift;
         // The projected anchor can be outside the actual sprite after decluttering.
