@@ -41,6 +41,8 @@ class NIM:
         self.interval = 60.0 / float(b.get("requests_per_minute", 30))
         self.calls = 0
         self.retries = 0      # network errors and 429/5xx back-offs, for the run log
+        self._provider_failures = Counter()
+        self._provider_open = set()
         self.models = {}
         # Model health across runs (kept in data/state.json → model_health by the engine): when each model was first
         # and last reported unavailable, when it last answered, when it was last re-checked. See retired().
@@ -186,11 +188,16 @@ class NIM:
             self._brief = old
 
     def _post(self, path, payload, timeout=180, once=False):
+        model = payload.get("model")
+        if model in self._provider_open:
+            raise RuntimeError(f"NIM timeout: circuit open for {model} this run")
         if self.calls >= self.max_calls:
             raise BudgetExhausted(f"used {self.calls} calls")
         self.calls += 1
         delay = 5.0
         stalls = 0
+        # An unresponsive embedding endpoint must not consume the research budget.
+        timeout = min(float(timeout), float(self.cfg["budget"].get("embedding_timeout", 30))) if path == "/embeddings" else float(timeout)
         for attempt in range(6):
             self._throttle()
             left = self.deadline - time.time()
@@ -202,15 +209,25 @@ class NIM:
                 # A model that hangs once usually hangs again: give up fast so failover can move on.
                 stalls += isinstance(e, requests.Timeout)
                 # A long call that times out once is not worth repeating on the same model: move on.
-                if stalls >= (1 if timeout > 200 or once else 2):
-                    raise RuntimeError(f"NIM timeout: {payload.get('model')} did not answer within {timeout}s")
+                if stalls >= (1 if timeout > 200 or once or path == "/embeddings" else 2):
+                    self._provider_failures[model] += 1
+                    if self._provider_failures[model] >= 2 or path == "/embeddings":
+                        self._provider_open.add(model)
+                    raise RuntimeError(f"NIM timeout: {model} did not answer within {timeout}s")
                 self.retries += 1
                 print(f"    ! network error ({e.__class__.__name__}), retrying")
                 time.sleep(max(0, min(delay, self.deadline - time.time() - 20)))
                 delay *= 2
                 continue
             if r.status_code == 429 or r.status_code >= 500:
-                retry_after = float(r.headers.get("Retry-After", 0) or 0)
+                self._provider_failures[model] += 1
+                if self._provider_failures[model] >= int(self.cfg["budget"].get("provider_failure_threshold", 3)):
+                    self._provider_open.add(model)
+                    raise RuntimeError(f"NIM timeout: provider circuit open for {model} after repeated {r.status_code} responses")
+                try:
+                    retry_after = float(r.headers.get("Retry-After", 0) or 0)
+                except (ValueError, TypeError):
+                    retry_after = 0.0
                 self.retries += 1
                 print(f"    ! {r.status_code} from NIM, backing off")
                 time.sleep(max(0, min(max(retry_after, delay) + random.random(), self.deadline - time.time() - 20)))
@@ -220,7 +237,8 @@ class NIM:
                 raise ContentRejected(f"NIM {r.status_code}: {scrub(r.text[:200])}")
             if r.status_code >= 400:  # scrubbed: NVIDIA's errors can name the account, and they reach the public logs
                 raise RuntimeError(f"NIM {r.status_code}: {scrub(r.text[:400])}")
-            self.mark_ok(payload.get("model"))
+            self._provider_failures.pop(model, None)
+            self.mark_ok(model)
             return r.json()
         raise RuntimeError(f"NIM {path} failed after retries")
 
@@ -249,7 +267,8 @@ class NIM:
                     "max_tokens": budget,
                     "temperature": temperature if attempt == 0 else 0.2,
                 },
-                timeout=brief or float((self.cfg["budget"].get("role_timeout") or {}).get(role, 180)),
+                timeout=brief or min(float((self.cfg["budget"].get("role_timeout") or {}).get(role, 180)),
+                                     float(self.cfg["budget"].get("max_chat_attempt_seconds", 180))),
                 once=bool(brief),
                 )
             except RuntimeError as e:
