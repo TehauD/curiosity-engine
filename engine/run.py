@@ -74,6 +74,7 @@ class Engine:
         self.t0, self.started = time.time(), iso()
         self.timer = runlog.Timer()
         self.skipped, self.sources, self.budget_hit = {}, Counter(), False
+        self.stage_status = {}
         self.mode = mode
         # Self-management (no model calls): tuned thresholds, and a call budget split by measured yield.
         self.tuner, self.planner = Tuner(cfg, corpus.state), Planner(cfg, corpus.state)
@@ -418,10 +419,16 @@ class Engine:
         want = int(self.b.get("build_slots", 1)) - sum(x.get("source") in self.BUILD for x in picked)
         pool = [x for x in good if x.get("source") in self.BUILD and x.get("triage", 0) >= thr and x not in picked]
         added = []
+        floors = {"GitHub": int(self.b.get("github_build_min", 0)),
+                  "Hugging Face": int(self.b.get("huggingface_build_min", 0))}
+        # Prefer a missing source while preserving the total build-slot cap and quality bar.
         while want > 0 and pool:
             had = [x for x in picked if x.get("source") in self.BUILD]
-            srcs, tops = {x["source"] for x in had}, {x.get("topic") for x in had}
-            x = min(pool, key=lambda x: (x["source"] in srcs, x.get("topic") in tops))  # stable: best first among equals
+            counts = Counter(x["source"] for x in had)
+            tops = {x.get("topic") for x in had}
+            x = min(pool, key=lambda x: (counts[x["source"]] >= floors[x["source"]],
+                                         counts[x["source"]], x.get("topic") in tops,
+                                         -float(x.get("triage") or 0)))
             pool.remove(x)
             picked.append(x)
             added.append(x)
@@ -476,7 +483,8 @@ class Engine:
             return self.gate_used[key]
         a, b = (self.c.state.get("source_gate") or {}).get(key, [0.0, 0.0])
         p = self.rng.betavariate(1 + a, 1 + b)
-        floor = float(self.b.get("source_gate_floor", 0.12))
+        floor = float(self.b.get("project_gate_floor", 0.65) if job in ("gh", "hf")
+                      else self.b.get("source_gate_floor", 0.12))
         ok = p >= float(self.b.get("source_gate_min", 0.2)) or self.rng.random() < floor
         self.gate_used[key] = ok
         return ok
@@ -2849,14 +2857,17 @@ class Engine:
             self.c.touch(it["id"])
 
     def _stage(self, name, fn, *args):
-        """Later stages are optional: one bad model reply must not lose the run's discoveries."""
+        """Record stage-level health without losing completed discoveries."""
         try:
             with self.timer(name):
                 fn(*args)
+            self.stage_status[name] = {"status": "completed"}
         except BudgetExhausted:
+            self.stage_status[name] = {"status": "deferred", "reason": "budget exhausted"}
             raise
         except Exception as e:  # noqa: BLE001 — logged and surfaced as a workflow warning
             self.skipped[name] = runlog.scrub(f"{type(e).__name__}: {e}")[:300]
+            self.stage_status[name] = {"status": "deferred", "reason": self.skipped[name]}
             print(f"::warning::{name} skipped this run: {type(e).__name__}: {e}")
 
     def run(self):
@@ -3011,7 +3022,7 @@ class Engine:
                 st["role_health"] = self.nim.role_report()
             run = {"at": iso(), "mode": self.mode, "cap": self.nim.max_calls, "added": len([i for i in new_items if i["id"] in self.c.items]), "calls": self.nim.calls, **self.stats,
                    "started": self.started, "retries": getattr(self.nim, "retries", 0), "budget_hit": self.budget_hit,
-                   "sources": dict(self.sources), "skipped": self.skipped, "models": dict(self.nim.models), "retired": self.nim.retired_now() if hasattr(self.nim, "retired_now") else {}, "corpus": len(self.c.items),
+                   "sources": dict(self.sources), "skipped": self.skipped, "stage_status": self.stage_status, "models": dict(self.nim.models), "retired": self.nim.retired_now() if hasattr(self.nim, "retired_now") else {}, "corpus": len(self.c.items),
                    **({"crashed": self.crashed} if getattr(self, "crashed", None) else {}),
                    **runlog.github()}
             with self.timer("learn"):
