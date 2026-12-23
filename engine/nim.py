@@ -209,7 +209,7 @@ class NIM:
                 # A model that hangs once usually hangs again: give up fast so failover can move on.
                 stalls += isinstance(e, requests.Timeout)
                 # A long call that times out once is not worth repeating on the same model: move on.
-                if stalls >= (1 if timeout > 200 or once or path == "/embeddings" else 2):
+                if stalls >= (1 if timeout > 200 or once or path == "/embeddings" or timeout >= float(self.cfg["budget"].get("max_chat_attempt_seconds", 180)) else 2):
                     self._provider_failures[model] += 1
                     if self._provider_failures[model] >= 2 or path == "/embeddings":
                         self._provider_open.add(model)
