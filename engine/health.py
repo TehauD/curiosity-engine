@@ -151,7 +151,7 @@ def stage_status(last):
     for name, reason in skipped.items():
         stages[name] = {"status": "deferred", "reason": reason,
                         "duration_seconds": (last.get("stages") or {}).get(name)}
-    pending = int(last.get("vec_waiting") or 0)
+    pending = int(last.get("vec_backlog", last.get("vec_waiting", 0)) or 0)
     if last.get("crashed"):
         state = "failed"
     elif skipped or last.get("budget_hit") or pending or last.get("read_stopped") or last.get("read_waited"):
