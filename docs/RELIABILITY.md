@@ -9,7 +9,7 @@ This release improves graceful degradation. It does **not** claim that the curre
 - The engine continues reading without embeddings when `read_without_embeddings: true` and marks unembedded discoveries with `vec_wait`. `migrate_embeddings` backfills them when the configured embedding model returns.
 - `data/health.json` records the latest research-cycle status, stage outcomes, and the persistent unembedded backlog. An Actions success should not be interpreted as a completely healthy research run.
 
-For recovery, first confirm the NVIDIA embedding endpoint is available to the configured key through the manual `check-key` workflow. Leave the configured embedding model unchanged unless you are deliberately running the corpus migration. Watch the `vec_backlog` count and check that the `migrate` and `policy` stages complete again. Do **not** delete `vec_wait` flags to make the dashboard green.
+For recovery, first confirm the NVIDIA embedding endpoint is available to the configured key through the manual `check-key` workflow. Leave the configured embedding model unchanged unless you are deliberately running the corpus migration. Watch the `vec_backlog` count (all pending notes) and check that the `migrate` and `policy` stages complete again. Run history distinguishes `vec_waiting` (new discoveries pending primary vectors) from `vec_waiting_recovered` (historical notes repaired this cycle and pending vectors). Both are derived from saved notes, including after a budget interruption. Prior pending notes are counted only in the total backlog. Do **not** delete `vec_wait` flags to make the dashboard green.
 
 ## Model latency
 

@@ -1085,7 +1085,7 @@ class Site:
             return None
         nim = lambda r: str(r.get("crashed") or "").startswith("RuntimeError: NIM")
         blocked = lambda r: not r.get("added") and (r.get("read_waited") or r.get("read_stopped") or nim(r))
-        partial = lambda r: r.get("read_unembedded") or r.get("vec_waiting")
+        partial = lambda r: r.get("read_unembedded") or r.get("vec_waiting") or r.get("vec_waiting_recovered")
         def since(test):
             n = 0
             for r in reversed(h):

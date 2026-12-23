@@ -3071,8 +3071,7 @@ class Engine:
                                 raise
                             for it in new_items:  # saved as read; the next run with embeddings links and places them
                                 it["vec_wait"] = iso()
-                            self.stats["vec_waiting"] = len(new_items)
-                            print(f"  no embeddings this run: {len(new_items)} new discoveries are saved and wait to be linked")
+                            print(f"  no embeddings this run: {len(new_items)} read or recovered notes are saved and wait to be linked")
                         done = [it for it in new_items if it.get("vec") and it.get("embed_model") == self.nim.models["embed"]]
                         ids, M = self.c.vectors(self.nim.models["embed"])
                         new_ids = {it["id"] for it in new_items}
@@ -3150,7 +3149,14 @@ class Engine:
             st["model_health"] = {m: h for m, h in getattr(self.nim, "health", {}).items() if h}
             if hasattr(self.nim, "role_report"):
                 st["role_health"] = self.nim.role_report()
-            run = {"at": iso(), "mode": self.mode, "cap": self.nim.max_calls, "added": len(set(self.c.items) - initial_ids), "calls": self.nim.calls, **self.stats,
+            # A batch can include historical notes repaired by recovery as well as
+            # newly discovered items. Count the persisted work by identity, even
+            # when budget exhaustion stopped the run before the embed stage.
+            added_ids = set(self.c.items) - initial_ids
+            recovered_ids = {it["id"] for it in new_items} & initial_ids
+            self.stats["vec_waiting"] = sum(bool(self.c.items[iid].get("vec_wait")) for iid in added_ids)
+            self.stats["vec_waiting_recovered"] = sum(bool(self.c.items[iid].get("vec_wait")) for iid in recovered_ids)
+            run = {"at": iso(), "mode": self.mode, "cap": self.nim.max_calls, "added": len(added_ids), "calls": self.nim.calls, **self.stats,
                    "started": self.started, "retries": getattr(self.nim, "retries", 0), "budget_hit": self.budget_hit,
                    "sources": dict(self.sources), "skipped": self.skipped, "stage_status": self.stage_status, "models": dict(self.nim.models), "retired": self.nim.retired_now() if hasattr(self.nim, "retired_now") else {}, "corpus": len(self.c.items),
                    **({"crashed": self.crashed} if getattr(self, "crashed", None) else {}),

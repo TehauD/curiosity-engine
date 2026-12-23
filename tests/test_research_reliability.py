@@ -140,3 +140,71 @@ def test_claim_challenge_excludes_original_and_records_replication_results(corpu
 def test_degraded_health_counts_recovery_and_index():
     r = health.stage_status({"recovery": {"pending": 2, "needs_review": 1}, "secondary_indexed": 8})
     assert r["status"] == "degraded" and r["secondary_indexed"] == 8
+
+
+@pytest.mark.parametrize("interruption", ["provider", "budget"])
+def test_mixed_new_and_recovered_notes_report_distinct_embedding_backlogs(corpus, interruption):
+    """Regression: a live corpus may contain an empty historical note AND older
+    waiting notes. The new-discovery counter must not count either as new."""
+    legacy = note({**CANDIDATE, "url": "https://example.org/legacy",
+                   "title": "Previously incomplete tidal mixing note"})
+    old_id = legacy["id"]
+    legacy["abstract"], legacy["summary"] = legacy["summary"], ""
+    corpus.checkpoint_item(legacy)
+    prior = note({**CANDIDATE, "url": "https://example.org/already-waiting",
+                  "title": "Previously read tidal mixing note"})
+    prior["vec_wait"] = "2025-12-31T00:00:00+00:00"
+    corpus.checkpoint_item(prior)
+
+    cfg = load_cfg()
+    cfg["budget"].update((cfg.get("modes") or {}).get("light") or {})
+    nim = MockNIM(cfg)
+    nim.resolve_models()
+
+    def unavailable(texts, *args):
+        if not texts:
+            return []
+        nim._gave_up = {"embed"}
+        raise EmbeddingDown("NIM embed: simulated outage")
+
+    nim.embed = unavailable
+    eng = Engine(cfg, Corpus(corpus.root), nim, mock=True, mode="light")
+    eng.gather = lambda queries: [dict(CANDIDATE)]
+    eng.triage = lambda candidates: candidates
+    eng.understand = lambda candidate: note(candidate)
+    if interruption == "budget":
+        eng.embed_items = lambda items: (_ for _ in ()).throw(BudgetExhausted("simulated batch interruption"))
+
+    eng.run()
+    persisted = Corpus(corpus.root)
+    last = persisted.state["last_run"]
+    new_id = Corpus.item_id(CANDIDATE["url"])
+    assert not last.get("crashed"), last
+    assert last["added"] == 1
+    assert last["notes_recovered"] == 1
+    assert last["vec_waiting"] == 1
+    assert last["vec_waiting_recovered"] == 1
+    assert last["vec_backlog"] == 3
+    assert set(persisted.items) == {old_id, prior["id"], new_id}
+    assert all(it.get("vec_wait") and not it.get("vec") and it.get("summary")
+               for it in persisted.items.values())
+    assert not persisted.recovery
+
+    # When the provider recovers, all three categories must get primary vectors;
+    # counters are not a substitute for inspecting persisted work.
+    healthy_cfg = load_cfg()
+    healthy_cfg["budget"].update((healthy_cfg.get("modes") or {}).get("light") or {})
+    healthy_nim = MockNIM(healthy_cfg)
+    healthy_nim.resolve_models()
+    healthy = Engine(healthy_cfg, Corpus(corpus.root), healthy_nim, mock=True, mode="light")
+    healthy.gather = lambda queries: []
+    healthy.triage = lambda candidates: []
+    healthy.run()
+    restored = Corpus(corpus.root)
+    assert restored.state["last_run"]["vec_backlog"] == 0
+    assert restored.state["last_run"]["vec_waiting"] == 0
+    assert restored.state["last_run"]["vec_waiting_recovered"] == 0
+    assert all(it.get("vec") and it["embed_model"] == healthy_nim.models["embed"]
+               and "vec_wait" not in it and it.get("novelty") is not None
+               for it in restored.items.values())
+    assert not restored.state["last_run"].get("crashed")
