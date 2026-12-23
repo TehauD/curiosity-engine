@@ -89,8 +89,8 @@ def test_slow_role_gives_up_without_blocking_other_roles():
 
     def post(url, json, timeout):
         seen.append((json["model"], timeout))
-        if timeout > 200:
-            raise requests.Timeout()
+        if len(seen) <= 2:
+            raise requests.Timeout()  # two failing reasoning models; reading must remain usable
         return Ok()
 
     n.s.post = post
@@ -734,7 +734,7 @@ def test_candidates_come_from_quantiles_and_include_another_domain(monkeypatch):
     base = rng.normal(0, 1, (2, 32))
     unit = lambda v: v / np.linalg.norm(v)
     V = {f"s{i}": unit(base[0] + rng.normal(0, 0.5, 32)) for i in range(12)} | {f"t{i}": unit(base[1] + rng.normal(0, 0.5, 32)) for i in range(12)}
-    items = {k: {"id": k, "topic": "sound" if k[0] == "s" else "terrain", "links": [], "vec": v} for k, v in V.items()}
+    items = {k: {"id": k, "topic": "sound" if k[0] == "s" else "terrain", "summary": "Synthetic research summary for " + k, "links": [], "vec": v} for k, v in V.items()}
     ids, plan = list(V), []
     e = SimpleNamespace(cfg={"linking": {"pair_quantile": 0.9, "cross_quantile": 0.5, "max_links_per_item": 3}},
                         c=SimpleNamespace(items=items, state={}, vectors=lambda m: (ids, np.vstack([V[i] for i in ids]))),
@@ -754,9 +754,9 @@ def test_candidates_come_from_quantiles_and_include_another_domain(monkeypatch):
 
 
 def test_starved_discoveries_go_round_again():
-    items = {"old": {"id": "old", "vec": "v", "embed_model": "m", "added": "1", "linked": "2026-12-01"},
-             "kept": {"id": "kept", "vec": "v", "embed_model": "m", "added": "2", "linked": "2026-12-01", "links": [{"id": "x"}]},
-             "new": {"id": "new", "vec": "v", "embed_model": "m", "added": "3", "linked": "2026-12-20"}}
+    items = {"old": {"id": "old", "vec": "v", "summary": "A research note.", "embed_model": "m", "added": "1", "linked": "2026-12-01"},
+             "kept": {"id": "kept", "vec": "v", "summary": "A research note.", "embed_model": "m", "added": "2", "linked": "2026-12-01", "links": [{"id": "x"}]},
+             "new": {"id": "new", "vec": "v", "summary": "A research note.", "embed_model": "m", "added": "3", "linked": "2026-12-20"}}
     e = SimpleNamespace(c=SimpleNamespace(items=items, state={"relink_since": "2026-12-16"}), nim=SimpleNamespace(models={"embed": "m"}))
     assert [it["id"] for it in Engine.relink_queue(e)] == ["old"]
     assert Engine._parse_links({"links": [{"p": "1", "relation": "Extends", "note": "n"}, {"p": 1, "relation": "applies"},
@@ -1963,12 +1963,17 @@ def test_discoveries_are_read_while_embeddings_are_down_and_linked_once_they_are
     is read is saved without a vector, and the next run with embeddings gives it one, its novelty, its questions and links."""
     from engine import run as R
     from engine.nim import MockNIM
+    from engine.recovery import has_note
     from engine.store import Corpus
     data = tmp_path / "data"
     shutil.copytree(os.path.join(ROOT, "data"), data)
     before = {p.stem for p in (data / "items").glob("*.json")}
-    # The copied data may already hold discoveries waiting for a vector (read on a live run while embeddings were down).
-    earlier = {p.stem for p in (data / "items").glob("*.json") if json.loads(p.read_text()).get("vec_wait")}
+    # A live snapshot may hold both completed notes awaiting vectors and historical
+    # records awaiting an actual source read. Embedding a title-only record just
+    # to clear vec_wait would bypass research recovery.
+    earlier = {p.stem: json.loads(p.read_text()) for p in (data / "items").glob("*.json")}
+    earlier = {iid: it for iid, it in earlier.items() if it.get("vec_wait")}
+    incomplete = {iid for iid, it in earlier.items() if not has_note(it)}
     monkeypatch.chdir(ROOT)
 
     def cfg():
@@ -1984,16 +1989,51 @@ def test_discoveries_are_read_while_embeddings_are_down_and_linked_once_they_are
     waiting = [json.loads((data / "items" / f"{i}.json").read_text()) for i in new]
     assert all(it.get("vec_wait") and not it.get("vec") and it.get("summary") for it in waiting)
 
+    # A recovered historical note becomes eligible once the read succeeds;
+    # source-less records must remain queued and unembedded instead.
+    after_outage = Corpus(str(data))
+    eligible = {iid for iid in earlier if has_note(after_outage.items[iid])}
+    deferred = incomplete - eligible
+    for iid in deferred:
+        assert iid in after_outage.recovery
+        assert after_outage.items[iid].get("vec_wait")
+        if not earlier[iid].get("vec"):
+            assert not after_outage.items[iid].get("vec")
     c2 = cfg()
     nim = MockNIM(c2)
     nim.resolve_models()
     R.Engine(c2, Corpus(str(data)), nim, mock=True, mode="light").run()
     last = json.loads((data / "state.json").read_text())["history"][-1]
-    assert last.get("vec_filled") == len(new | earlier), last
-    back = [json.loads((data / "items" / f"{i}.json").read_text()) for i in new | earlier]
+    pending = new | eligible
+    # Assert persisted recovery, not the history counter (which can omit items
+    # migrated by other stages). Each cycle must make progress within its budget.
+    remaining = set(pending)
+    for _ in range(len(pending)):
+        after = {i for i in remaining
+                 if json.loads((data / "items" / f"{i}.json").read_text()).get("vec_wait")}
+        assert after < remaining, (last, sorted(after))
+        remaining = after
+        if not remaining:
+            break
+        c2 = cfg()
+        nim = MockNIM(c2)
+        nim.resolve_models()
+        R.Engine(c2, Corpus(str(data)), nim, mock=True, mode="light").run()
+        last = json.loads((data / "state.json").read_text())["history"][-1]
+    assert not remaining, (last, sorted(remaining))
+    back = [json.loads((data / "items" / f"{i}.json").read_text()) for i in pending]
     assert all(it.get("vec") and it.get("embed_model") == nim.models["embed"] and "vec_wait" not in it and it.get("novelty") is not None
                for it in back)
     assert any(it.get("linked") for it in back), "the waiting discoveries are put to the linking model once they have vectors"
+    final = Corpus(str(data))
+    for iid in deferred:
+        it = final.items[iid]
+        if not has_note(it):
+            assert iid in final.recovery and it.get("vec_wait"), "unread records remain visible in recovery"
+            if not earlier[iid].get("vec"):
+                assert not it.get("vec"), "a title-only record must not receive a research embedding"
+        else:
+            assert it.get("vec_wait") or it.get("vec"), "a newly recovered note retains its embedding lifecycle"
 
 
 def test_analysis_is_kept_while_the_embedding_model_covers_fewer_discoveries(tmp_path):

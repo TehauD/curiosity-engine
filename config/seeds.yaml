@@ -244,14 +244,14 @@ sources:
   # Public software projects, read from their README. Searched per topic like Hacker News (gated by how often it pays
   # off), topic searches only, over names, descriptions, topics and READMEs: a phrase's topic words together, then
   # adjacent pairs of them. watch: new projects by the makers of the most valued ones (full runs, one request each).
-  github:     { enabled: true, per_query: 3, min_stars: 10, active_days: 365, contributors: 4, watch: 4, watch_people: 20,
+  github:     { enabled: true, per_query: 5, min_stars: 5, active_days: 540, contributors: 4, watch: 6, watch_people: 30,
                 watch_days: 120, profiles_per_run: 60 }   # profiles_per_run covers GitHub and Hugging Face makers
   # Public models and datasets on the Hugging Face Hub, read from their cards; gated per topic like GitHub. Quantised
   # and re-uploaded copies of other models are left out. watch: new work by the makers of the most valued ones.
   # The Hub's name search is tried first (a phrase falls back to word pairs and distinctive words); then its full-text
   # search over cards finds the less known ones (min_likes_text). A hit found either way must mention at least two of
   # the query's topic words. Datasets may be older (dataset_days) than models (active_days).
-  huggingface: { enabled: true, per_query: 2, min_likes: 5, min_likes_text: 1, active_days: 365, dataset_days: 1095, kinds: [model, dataset], watch: 3,
+  huggingface: { enabled: true, per_query: 4, min_likes: 3, min_likes_text: 1, active_days: 540, dataset_days: 1095, kinds: [model, dataset], watch: 5,
                  watch_people: 12, watch_days: 120 }
 
 # Your NVIDIA key's expiry date. From 14 days before, every run shows a
@@ -265,7 +265,10 @@ budget:
   max_llm_calls_per_run: 90      # hard stop per run
   max_new_items_per_run: 10      # how many discoveries a run may add
   triage_threshold: 7            # 0-10; keep candidates scoring at least this
-  build_slots: 1                 # projects, models and datasets that passed triage read in slots of their own, after the papers (modes set their own)
+  build_slots: 2                 # extra reserved places for quality-passing projects
+  github_build_min: 1            # prefer at least one GitHub project if qualified
+  huggingface_build_min: 1       # prefer at least one Hub model or dataset if qualified
+  project_gate_floor: 0.65       # keep exploring project sources even after weak historical yield
   carry_over: 8                  # picks a run had no time left to read wait for the next run's triage (twice at most)
   build_taste_until: 20          # until the library holds this many of them, the learned taste (trained on papers) ranks them as average
   underfilled_slots: 1           # domains furthest behind their share of the search may read one candidate just under the bar
@@ -278,7 +281,10 @@ budget:
   question_share: 0.34           # at most this share of a run's reads (rounded up) goes to candidates found by question searches; the rest is general reading in every domain
   judge_pairs_per_run: 36        # question/discovery pairs the model checks per run (similarity only proposes them)
   max_minutes: 40               # stop starting new model work after this long, so a run always saves before the job limit
-  role_timeout: {triage: 120, reflect: 360, second: 240}  # seconds per attempt; long reasoning calls get more patience but only one attempt per model
+  embedding_timeout: 30          # fail fast without mixing vector spaces
+  provider_failure_threshold: 3  # run-local model circuit breaker
+  max_chat_attempt_seconds: 180  # bound single-model stalls
+  role_timeout: {triage: 90, reflect: 180, second: 150}  # seconds per attempt; long reasoning calls get more patience but only one attempt per model
   role_failovers: {reflect: 2, second: 3}  # reasoning models tried per run before giving up until the next run; 'second' gets a third family, as links count only once it answers
   probe_after_silent_run: [second, reflect]  # a role no model answered for last run tries one model this run, the next one on its list each time
   hard_stop_minutes: 43         # no model call may run past this, whatever it is waiting for (the job is killed at 50)
@@ -363,8 +369,8 @@ currency:
   question_factor: 0.5  # evidence for an open question carries only this share of the age penalty
 
 modes:
-  full:  { max_new_items_per_run: 6, questions_per_run: 5, max_llm_calls_per_run: 90, build_slots: 2 }
-  light: { max_new_items_per_run: 5, questions_per_run: 3, max_llm_calls_per_run: 60, build_slots: 1 }
+  full:  { max_new_items_per_run: 6, questions_per_run: 5, max_llm_calls_per_run: 90, build_slots: 3 }
+  light: { max_new_items_per_run: 5, questions_per_run: 3, max_llm_calls_per_run: 60, build_slots: 2 }
 
 linking:
   # Similarity only chooses which pairs are asked about; the linking model decides, and a link counts only when a model

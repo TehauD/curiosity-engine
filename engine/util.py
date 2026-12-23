@@ -122,7 +122,12 @@ def vec_encode(vec):
     import numpy as np
 
     v = np.asarray(vec, dtype=np.float32)
-    v = v / (np.linalg.norm(v) or 1.0)
+    if v.ndim != 1 or not v.size or not np.isfinite(v).all():
+        raise ValueError("Embedding must be a nonempty finite vector")
+    norm = np.linalg.norm(v.astype(np.float64))
+    if not np.isfinite(norm) or norm <= 0:
+        raise ValueError("Embedding must have a finite positive norm")
+    v = v / norm
     return base64.b64encode(v.astype(np.float16).tobytes()).decode()
 
 

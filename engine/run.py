@@ -25,6 +25,8 @@ import yaml
 
 from . import authority, claims, currency as CUR, forecast as FC, geo, github, hf, inquiry as IQ, leaps as LP, linkcheck as LC, owner, people, prompts as P, runlog, scholarly, thesis as TH
 from .learn import Learner
+from .recovery import Recovery, has_note
+from .retrieval import Index, MODEL as SECONDARY_MODEL
 from .policy import Policy
 from .nim import NIM, BudgetExhausted, ContentRejected, EmbeddingDown, MockNIM
 from .autotune import Planner, Tuner
@@ -74,6 +76,7 @@ class Engine:
         self.t0, self.started = time.time(), iso()
         self.timer = runlog.Timer()
         self.skipped, self.sources, self.budget_hit = {}, Counter(), False
+        self.stage_status = {}
         self.mode = mode
         # Self-management (no model calls): tuned thresholds, and a call budget split by measured yield.
         self.tuner, self.planner = Tuner(cfg, corpus.state), Planner(cfg, corpus.state)
@@ -88,6 +91,7 @@ class Engine:
         self.rng = random.Random()
         self.gate_used = {}
         self.gate_failed = set()  # "topic|job" searches that failed this run: neither a hit nor a miss
+        self.recovery = Recovery(corpus)
 
     def reserve_ok(self, need=6):
         held = (getattr(self, "hold", None) or (0, 0))[0]
@@ -248,7 +252,7 @@ class Engine:
         # The pillar under test (a challenge question) is searched every run; the others take turns. An owner's
         # answered question still watching for news takes one turn a run, when there are more open ones than turns.
         slots = int(self.b.get("questions_per_run", 2))
-        pending = sorted((q for q in self.c.open_questions() if q["id"] not in waiting), key=lambda q: (not q.get("challenge"), q.get("last_searched") or ""))
+        pending = sorted((q for q in self.c.open_questions() if q["id"] not in waiting), key=lambda q: (not q.get("challenge"), q.get("last_searched") or "", not q.get("adversarial")))
         watch = sorted((q for q in self.c.questions if self.watching(q)), key=lambda q: q.get("last_searched") or "")[: int(self.b.get("questions_watched_per_run", 1))]
         chosen = pending[: slots - len(watch[:1]) if len(pending) >= slots else slots]
         chosen += watch[: max(0, slots - len(chosen))]
@@ -418,10 +422,16 @@ class Engine:
         want = int(self.b.get("build_slots", 1)) - sum(x.get("source") in self.BUILD for x in picked)
         pool = [x for x in good if x.get("source") in self.BUILD and x.get("triage", 0) >= thr and x not in picked]
         added = []
+        floors = {"GitHub": int(self.b.get("github_build_min", 0)),
+                  "Hugging Face": int(self.b.get("huggingface_build_min", 0))}
+        # Prefer a missing source while preserving the total build-slot cap and quality bar.
         while want > 0 and pool:
             had = [x for x in picked if x.get("source") in self.BUILD]
-            srcs, tops = {x["source"] for x in had}, {x.get("topic") for x in had}
-            x = min(pool, key=lambda x: (x["source"] in srcs, x.get("topic") in tops))  # stable: best first among equals
+            counts = Counter(x["source"] for x in had)
+            tops = {x.get("topic") for x in had}
+            x = min(pool, key=lambda x: (counts[x["source"]] >= floors[x["source"]],
+                                         counts[x["source"]], x.get("topic") in tops,
+                                         -float(x.get("triage") or 0)))
             pool.remove(x)
             picked.append(x)
             added.append(x)
@@ -476,7 +486,8 @@ class Engine:
             return self.gate_used[key]
         a, b = (self.c.state.get("source_gate") or {}).get(key, [0.0, 0.0])
         p = self.rng.betavariate(1 + a, 1 + b)
-        floor = float(self.b.get("source_gate_floor", 0.12))
+        floor = float(self.b.get("project_gate_floor", 0.65) if job in ("gh", "hf")
+                      else self.b.get("source_gate_floor", 0.12))
         ok = p >= float(self.b.get("source_gate_min", 0.2)) or self.rng.random() < floor
         self.gate_used[key] = ok
         return ok
@@ -875,9 +886,6 @@ class Engine:
                 if not self.reserve_ok(25):
                     break
                 self._score_chunk(missed[i : i + 6], t, qline)
-            if mark_seen:
-                for x in group:
-                    self.c.mark_seen(x["url"])
         unscored = [x for x in cands if x.get("triage") is None]
         # Rescue: when the triage models fail on most of a run (all down, or all thinking past their room), the strongest
         # model scores a shortlist (each group's best search matches, round-robin), so the run still reads its best.
@@ -902,6 +910,10 @@ class Engine:
                         break
                     self._score_chunk(group[i : i + 10], t, qline, role="understand")
             self.stats["triage_rescued"] = sum(x.get("triage") is not None for x in short)
+        if mark_seen:
+            for x in cands:
+                if x.get("triage") is not None:
+                    self.c.mark_seen(x["url"])
         self.stats["triage_unscored"] = sum(x.get("triage") is None for x in cands)
         return ctx
 
@@ -954,7 +966,7 @@ class Engine:
                   "once embeddings are back")
             self.stats["read_unembedded"] = 1
             cands = self.prefilter_plain(cands)
-        ctx = self.score_candidates(cands)
+        ctx = self.score_candidates(cands, mark_seen=False)
         # The model judged content; how current and active the work is adjusts the score (engine/currency.py).
         CUR.apply(cands, self.cfg.get("currency"))
         self.rescore_shortlist(cands, ctx)
@@ -989,6 +1001,9 @@ class Engine:
         picked = self.pick_reads(good, deficit)
         extra = self.build_slot(picked, good, thr)
         self.stats["passed_triage"] = len(good)
+        for x in cands:
+            if x.get("triage") is not None:
+                self.c.mark_seen(x["url"])
         print(f"triage: {len(good)}/{len(cands)} passed, keeping {len(picked)}"
               + (f" ({len(extra)} in project, model and dataset slots)" if extra else ""))
         return picked
@@ -1090,6 +1105,8 @@ class Engine:
             page = fetch_page_text(cand["url"])
             if page:
                 text, depth = (text + "\n\n" + page).strip(), "page"
+        if not str(text or "").strip():
+            raise ValueError("no source text available for reading")
         cand["read_depth"] = depth
         self.stats[f"read_{depth.replace(' ', '_')}"] += 1
         t = self.topics.get(topic_hint)
@@ -1155,7 +1172,7 @@ class Engine:
         pick = lambda v, allowed, d: next((a for a in allowed if a in str(v or "").lower()), d)
         return {
             "schema": 2,
-            "summary": str(res.get("summary", "")).strip(),
+            "summary": res["summary"].strip() if isinstance(res.get("summary"), str) else "",
             "why_it_matters": str(res.get("why_it_matters", "")).strip(),
             "research_question": clip(str(res.get("research_question") or "").strip(), 400),
             "method": clip(str(res.get("method") or "").strip(), 800),
@@ -1221,6 +1238,8 @@ class Engine:
                                           "gh": "GitHub search", "ghwatch": "Maker watch (GitHub)", "hf": "Hugging Face search",
                                           "hfwatch": "Maker watch (Hugging Face)"}[cand["job"]]
         if it["biblio"].get("github"):
+            if not self.mock and self.reserve_ok(16):
+                github.observe_revision(it["biblio"])
             n = int((self.cfg["sources"].get("github") or {}).get("contributors", 4))
             mk = self._mock_makers(it["biblio"]) if self.mock else github.makers(it["biblio"], n)
             if mk:
@@ -1229,6 +1248,8 @@ class Engine:
         if cand.get("watched"):
             it["found_via"]["person"] = cand["watched"]
         it.update(self._research_fields(res))
+        if not has_note(it):
+            raise ValueError("reading produced no usable research note")
         it["claim_check"] = claims.check(it, text, cand.get("read_depth"))
         it["claim_support"] = claims.support(it["key_claims"], res.get("support"), text, cand.get("read_depth"))
         return it
@@ -1241,7 +1262,7 @@ class Engine:
         shallow = lambda it: ((it.get("source") == "arXiv" and it.get("read_depth") != "full text" and not it.get("fulltext_tried"))
                               or (it.get("understand_model") in weak and not it.get("reread_strong")))
         vals = self.known_values()
-        return sorted((it for it in self.c.items.values() if it.get("schema", 1) < 2 or shallow(it)),
+        return sorted((it for it in self.c.items.values() if has_note(it) and (it.get("schema", 1) < 2 or shallow(it))),
                       key=lambda it: (it.get("schema", 1) >= 2, -vals.get(it["id"], 0), it["added"]))
 
     def relink_queue(self):
@@ -1249,7 +1270,7 @@ class Engine:
         # self-tuned up to 0.58, most had no neighbour close enough to be put to the model at all.
         since = self.c.state.setdefault("relink_since", iso())
         return sorted((it for it in self.c.items.values() if it.get("vec") and it.get("embed_model") == self.nim.models["embed"]
-                       and (not it.get("linked") or (it["linked"] < since and not it.get("links")))),
+                       and has_note(it) and (not it.get("linked") or (it["linked"] < since and not it.get("links")))),
                       key=lambda it: it["added"], reverse=True)
 
     def deepen(self):
@@ -1280,6 +1301,8 @@ class Engine:
                 print(f"  deepen failed: {e}")
                 continue
             fields = self._research_fields(res)
+            if not has_note(fields):
+                continue
             if not rec:  # no fresh source text: keep the original summary rather than a summary of a summary
                 fields.pop("summary", None)
                 fields["evidence"]["rationale"] = (fields["evidence"]["rationale"] + " (Graded from the engine's earlier notes.)").strip()
@@ -1535,20 +1558,22 @@ class Engine:
         """When the embedding model changes, re-embed older discoveries a batch per run (newest first) so that
         similarity, linking, the atlas and the taste model all compare vectors from one model."""
         model = self.nim.models.get("embed")
-        old = sorted((it for it in self.c.items.values() if it.get("embed_model") != model and it.get("summary")),
+        old = sorted((it for it in self.c.items.values() if (it.get("vec_wait") or it.get("embed_model") != model or not it.get("vec")) and has_note(it)),
                      key=lambda it: it.get("added") or "", reverse=True)
         if not model or not old:
             return
         cap = int(self.b.get("migrate_per_run", 160))
         # Discoveries read while no embedding model answered come first. They are few and need a request or two, so a
         # light run, too small to move a batch of older ones, still gives them their vectors.
-        waiting = [it for it in old if it.get("vec_wait")][:32]
+        waiting = sorted((it for it in old if it.get("vec_wait")), key=lambda it: (it.get("vec_wait") or "", it["id"]))[:32]
         batch = waiting + [it for it in old if not it.get("vec_wait")][: max(0, cap - len(waiting))]
         if not self.reserve_ok(2 * (len(batch) // 16 + 1) + 40):
             batch = waiting
             if not batch or not self.reserve_ok(2 * (len(batch) // 16 + 1) + 12):
                 return
-        cvecs = self.nim.embed([f"{it['title']}. {clip(it['summary'], 600)}" for it in batch], "passage")
+        cvecs = self.nim.embed([f"{it['title']}. {clip(it.get('summary') or it.get('abstract') or '', 600)}" for it in batch], "passage")
+        if len(cvecs) != len(batch):
+            raise RuntimeError("Embedding response cardinality mismatch during migration")
         self.embed_items(batch)
         for it, cv in zip(batch, cvecs):
             it["cvec"] = vec_encode(cv)
@@ -1570,12 +1595,19 @@ class Engine:
             self.stats["vec_filled"] = len(waited)
             self.filled = waited  # linked after this run's reading, with it (run)
             print(f"embeddings: {len(waited)} discoveries read while embeddings were down now have vectors")
+            for it in waited:
+                it["question_wait"] = iso()
+                self.c.touch(it["id"])
             self.match_questions(waited)
 
     def embed_items(self, items):
-        texts = [f"{it['title']}. {it['summary']} {it['why_it_matters']} Concepts: {', '.join(it['concepts'])}" for it in items]
-        for it, v in zip(items, self.nim.embed(texts, "passage")):
-            it["vec"] = vec_encode(v)
+        texts = [f"{it['title']}. {it.get('summary') or it.get('abstract') or ''} {it.get('why_it_matters') or ''} Concepts: {', '.join(it.get('concepts') or [])}" for it in items]
+        vectors = self.nim.embed(texts, "passage")
+        if len(vectors) != len(items):
+            raise RuntimeError("Embedding response cardinality mismatch")
+        encoded = [vec_encode(v) for v in vectors]
+        for it, v in zip(items, encoded):
+            it["vec"] = v
             it["embed_model"] = self.nim.models["embed"]
 
     def relink(self):
@@ -1621,9 +1653,12 @@ class Engine:
         u_left = int(lk.get("unasked_per_run", 6))
         done, plan = set(), []
         for it in new_items:
+            if not str(it.get("summary") or "").strip():
+                continue
             sims = M @ vec_decode(it["vec"])
             have = {l["id"] for l in it.get("links", [])}  # a pair once linked is not asked again: links do not flip
-            ranked = [j for j in np.argsort(-sims) if ids[j] != it["id"] and ids[j] not in have and (ids[j], it["id"]) not in done]
+            ranked = [j for j in np.argsort(-sims) if ids[j] != it["id"] and ids[j] not in have and (ids[j], it["id"]) not in done
+                      and str(self.c.items[ids[j]].get("summary") or "").strip()]
             near = [j for j in ranked if sims[j] >= floor][:k]
             far = next((j for j in ranked if topic[j] != it["topic"] and sims[j] >= cross and j not in near), None)
             # A third way in: the discovery that shares its rarest concepts or techniques, however its summary reads.
@@ -1645,6 +1680,7 @@ class Engine:
                 plan.append((it, neigh))
             else:
                 it["linked"] = iso()  # nothing close enough to check
+                self.c.touch(it["id"])
         del unasked[:-600]
         return self._link_plan(plan)
 
@@ -1705,6 +1741,10 @@ class Engine:
 
     def _link_plan(self, plan, mark=True):
         """Ask the linking model about each planned pair, a few discoveries per call. Returns the links written."""
+        # Retrieval-only records must not be presented to the scientific linking model.
+        plan = [(it, [n for n in neigh if str(self.c.items[n[0]].get("summary") or "").strip()])
+                for it, neigh in plan if str(it.get("summary") or "").strip()]
+        plan = [(it, neigh) for it, neigh in plan if neigh]
         made = []
         for b in range(0, len(plan), 3):
             if not self.reserve_ok(4):
@@ -1780,7 +1820,7 @@ class Engine:
         lk = self.cfg.get("linking") or {}
         I = self.c.items
         pend = [(it, l) for it in sorted(I.values(), key=lambda it: it["added"]) for l in it.get("links", [])
-                if not l.get("back") and "second" not in l and l["id"] in I]
+                if not l.get("back") and "second" not in l and l["id"] in I and has_note(it) and has_note(I[l["id"]])]
         if only is not None:
             want = set(only)
             pend = [(it, l) for it, l in pend if (it["id"], l["id"]) in want]
@@ -1791,7 +1831,7 @@ class Engine:
             seen = {(a, b) for a, b, _ in st.get("second_negatives") or []}
             linked = {(it["id"], l["id"]) for it in I.values() for l in it.get("links", [])}
             pool = {(e[2], e[3]) for e in st.get("link_log") or [] if len(e) >= 4 and not e[1]}
-            pool = sorted((p for p in pool if p not in seen and p not in linked and p[0] in I and p[1] in I), key=lambda p: LC.order(*p, salt="neg"))
+            pool = sorted((p for p in pool if p not in seen and p not in linked and p[0] in I and p[1] in I and has_note(I[p[0]]) and has_note(I[p[1]])), key=lambda p: LC.order(*p, salt="neg"))
             negs = pool[: int(lk.get("confirm_negatives", 6))]
         if not (pend or negs):
             return 0
@@ -1860,27 +1900,80 @@ class Engine:
         return conf
 
     # ── 7. match items to open questions ───────────────────────
+    def adversarial(self):
+        """One bounded, claim-specific counter-evidence search outside the working thesis."""
+        past = [q for q in self.c.questions if q.get("adversarial")]
+        if any(q.get("status") == "open" for q in past):
+            return
+        interval = max(1, int(self.b.get("adversarial_every_runs", 4)))
+        if self.c.state.get("runs", 0) % interval:
+            return
+        tested = {q["adversarial"] for q in past}
+        items = sorted((it for it in self.c.items.values() if has_note(it) and it.get("key_claims")
+                        and it["id"] not in tested and not it.get("retracted")),
+                       key=lambda it: (-len(it.get("answers") or []), it.get("added", ""), it["id"]))
+        if not items:
+            return
+        it = items[0]
+        claim = clip(it["key_claims"][0], 220)
+        terms = " ".join((it.get("concepts") or [])[:3]) or clip(it["title"], 100)
+        q = self.c.add_question(f"Does this reported finding hold in independent tests: {claim}?",
+                                "Seek null results, failed replications, limitations and alternative explanations.",
+                                [f"{terms} failed replication", f"{terms} null results limitations",
+                                 f"{terms} independent replication"], origin={"adversarial": it["id"]})
+        if q:
+            q.update(adversarial=it["id"], topic=it.get("topic"), kind="challenge")
+            self.stats["adversarial_opened"] += 1
+
+    def secondary_index(self):
+        if not hasattr(self, "secondary"):
+            self.secondary = Index(self.c)
+        else:
+            self.secondary.update(self.c.items)
+        self.secondary.save()
+        self.stats["secondary_indexed"] = len(self.secondary.rows)
+        return self.secondary
+
     def match_questions(self, new_items):
         model = self.nim.models["embed"]
         open_q = self.active_questions()
-        need = [q for q in open_q if q.get("embed_model") != model]
+        need = [q for q in open_q if q.get("embed_model") != model or not q.get("vec")]
         if need and self.reserve_ok(3) and not self.nim.gave_up("embed"):
             try:
                 for q, v in zip(need, self.nim.embed([q["text"] for q in need], "query")):
-                    q["vec"], q["embed_model"] = vec_encode(v), model
+                    if any(v):
+                        q["vec"], q["embed_model"] = vec_encode(v), model
             except RuntimeError as e:
                 if not NIM.model_failed(e):
                     raise
         thr = self.cfg["linking"]["question_match"]
+        new_items = [it for it in new_items if has_note(it)]
+        fallback = {it["id"] for it in new_items if not it.get("vec") or it.get("embed_model") != model}
+        index = self.secondary_index() if fallback or any(not q.get("vec") or q.get("embed_model") != model for q in open_q) or self.nim.gave_up("embed") else None
         for q in open_q:
             qv = vec_decode(q["vec"]) if q.get("embed_model") == model and q.get("vec") else None
+            eligible = fallback if qv is not None else {it["id"] for it in new_items}
+            excluded = set(q.get("evidence", [])) | set(q.get("rejected", [])) | set(q.get("candidates", []))
+            origin = q.get("adversarial")
+            if origin:
+                excluded.add(origin)
+            local = index.nearest(q["text"], exclude=excluded, eligible=eligible) if index and eligible else []
+            local_ids = {iid for iid, _ in local}
             for it in new_items:
-                direct = it["found_via"].get("question") == q["id"]
-                close = qv is not None and it.get("vec") and it.get("embed_model") == model and float(vec_decode(it["vec"]) @ qv) >= thr
-                if direct or close:
-                    cands = q.setdefault("candidates", [])
-                    if it["id"] not in q["evidence"] and it["id"] not in cands and it["id"] not in q.get("rejected", []):
-                        cands.append(it["id"])
+                if it["id"] in excluded:
+                    continue
+                direct = (it.get("found_via") or {}).get("question") == q["id"]
+                close = (qv is not None and it.get("vec") and it.get("embed_model") == model
+                         and float(vec_decode(it["vec"]) @ qv) >= thr)
+                if direct or close or it["id"] in local_ids:
+                    q.setdefault("candidates", []).append(it["id"])
+                    if it["id"] in local_ids and not (direct or close):
+                        q.setdefault("candidate_retrieval", {})[it["id"]] = {"model": SECONDARY_MODEL, "score": dict(local)[it["id"]]}
+                        self.stats["secondary_candidates"] += 1
+        # Candidate list is durable; judging itself is retried by the existing judge stage.
+        for it in new_items:
+            if it.pop("question_wait", None):
+                self.c.touch(it["id"])
         self.judge_evidence()
 
     @staticmethod
@@ -1895,7 +1988,7 @@ class Engine:
 
     def judge_evidence(self):
         """Similarity only proposes evidence; the model decides whether a discovery really bears on a question."""
-        pairs = [(q, iid) for q in self.active_questions() for iid in q.get("candidates", []) if iid in self.c.items]
+        pairs = [(q, iid) for q in self.active_questions() for iid in q.get("candidates", []) if iid in self.c.items and has_note(self.c.items[iid]) and iid != q.get("adversarial")]
         for b in range(0, min(len(pairs), int(self.b.get("judge_pairs_per_run", 36))), 12):
             if not self.reserve_ok(8):
                 break
@@ -1954,7 +2047,7 @@ class Engine:
         verdict. The thesis is written by one family; letting the same family alone decide what counts against it
         invites it to wave away awkward results. A pair either judge accepts counts as evidence; where they differ,
         both verdicts are kept and shown, and the revision sees the disagreement."""
-        idx = [j for j, (q, _) in enumerate(batch) if q.get("challenge")]
+        idx = [j for j, (q, _) in enumerate(batch) if q.get("challenge") or q.get("adversarial")]
         if not idx:
             return
         second = self.nim.models.get("second")
@@ -2849,18 +2942,64 @@ class Engine:
             self.c.touch(it["id"])
 
     def _stage(self, name, fn, *args):
-        """Later stages are optional: one bad model reply must not lose the run's discoveries."""
+        """Record stage-level health without losing completed discoveries."""
         try:
             with self.timer(name):
                 fn(*args)
+            self.stage_status[name] = {"status": "completed"}
         except BudgetExhausted:
+            self.stage_status[name] = {"status": "deferred", "reason": "budget exhausted"}
             raise
         except Exception as e:  # noqa: BLE001 — logged and surfaced as a workflow warning
             self.skipped[name] = runlog.scrub(f"{type(e).__name__}: {e}")[:300]
+            self.stage_status[name] = {"status": "deferred", "reason": self.skipped[name]}
             print(f"::warning::{name} skipped this run: {type(e).__name__}: {e}")
+
+    def read_checkpoint(self, iid, cand):
+        """A completed note is stored before any embedding or scientific linking call."""
+        old = self.c.items.get(iid)
+        try:
+            it = self.understand(cand)
+            if not has_note(it):
+                raise ValueError("missing research note")
+        except ContentRejected:
+            self.recovery.failed(iid, "content screen refused source", terminal=True)
+            self.stats["content_refused"] += 1
+            return None
+        except (ValueError, RuntimeError) as e:
+            if isinstance(e, RuntimeError) and not NIM.model_failed(e):
+                raise
+            self.recovery.failed(iid, "model unavailable" if NIM.model_failed(e) else "unusable research note or source")
+            self.stats["read_failed"] += 1
+            return None
+        if old:
+            # Preserve identity, first discovery time and existing evidence history.
+            it = {**old, **it, **{k: old[k] for k in ("id", "slug", "added", "date", "links", "answers", "found_via") if k in old}}
+            for k in ("vec", "cvec", "embed_model", "novelty", "linked"):
+                it.pop(k, None)
+            self.stats["notes_recovered"] += 1
+        it["vec_wait"] = iso()
+        it["question_wait"] = iso()
+        self.c.checkpoint_item(it)
+        self.recovery.complete(iid)
+        print(f"  + [{it['topic']}] {it['title']}")
+        return it
+
+    def recover_notes(self, new_items):
+        self.recovery.reconcile()
+        for iid, cand in self.recovery.due(int(self.b.get("recovery_reads_per_run", 2))):
+            if not self.reserve_ok(20) or self.nim.gave_up("understand"):
+                break
+            # Legacy notes without stored source text must fetch the original, not summarize the title.
+            if not cand.get("text") and not self.mock:
+                cand["text"] = fetch_page_text(cand["url"])
+            it = self.read_checkpoint(iid, cand)
+            if it:
+                new_items.append(it)
 
     def run(self):
         new_items = []
+        initial_ids = set(self.c.items)
         st = self.c.state
         for k in ("history", "last_run"):  # records saved before a scrub pattern was added are cleaned on the next run
             if k in st:
@@ -2874,6 +3013,13 @@ class Engine:
                 self.mode_max_items = int(self.b.get("max_new_items_per_run", 6))
                 self._stage("listen", self.listen)
                 self.allocate()
+                with self.spend("read"):
+                    self._stage("recover_notes", self.recover_notes, new_items)
+                self._stage("secondary_index", self.secondary_index)
+                recovered_ids = {it["id"] for it in new_items}
+                pending_q = [it for it in self.c.items.values() if it.get("question_wait") and has_note(it) and it["id"] not in recovered_ids]
+                if pending_q:
+                    self._stage("recover_question_matches", self.match_questions, pending_q[:32])
                 if any(q.get("candidates") for q in self.active_questions()):
                     y0 = self.stats["evidence_judged_yes"] + self.stats["evidence_judged_no"]
                     with self.spend("judge"):
@@ -2882,6 +3028,7 @@ class Engine:
                     self.units["judge"] += self.stats["evidence_judged_yes"] + self.stats["evidence_judged_no"] - y0
                 # Before planning, so the pillar under test is searched this run; one quick call.
                 self._stage("challenge", self.challenge)
+                self._stage("adversarial", self.adversarial)
                 self._stage("claims", self.verify_claims)
                 # Links already waiting from earlier runs are checked before reading can use up the run's time: on a slow
                 # day reading alone takes all of it, and the check at the end never came (17 links waited three runs).
@@ -2894,54 +3041,45 @@ class Engine:
                 with self.timer("gather"):
                     cands = self.gather(queries)
                 print(f"gather: {len(cands)} new candidates")
-                cands += self.carried_picks({c["url"] for c in cands})
+                # Recovery owns selected work; do not triage a pending read a second time.
+                cands = [c for c in cands if Corpus.item_id(c["url"]) not in self.c.recovery]
                 with self.timer("triage"):
                     picked = self.triage(cands)
                 quiet = len(cands) < int(self.b.get("quiet_candidates", 4))
                 if quiet:
                     print(f"quiet run: only {len(cands)} new candidates")
                 with self.timer("read"), self.spend("read"):
-                    for n, cand in enumerate(picked):
+                    queued = [(self.recovery.enqueue(cand), cand) for cand in picked]
+                    self.c.save_recovery()
+                    for iid, cand in queued:
+                        if iid is None:
+                            continue
                         if not self.reserve_ok(12):
-                            self.carry_over(picked[n:])
                             break
-                        try:
-                            it = self.understand(cand)
-                        except ContentRejected:
-                            print(f"  content screen refused {cand['title'][:70]!r}, skipped")
-                            self.stats["content_refused"] += 1
-                            continue
-                        except (ValueError, RuntimeError) as e:
-                            if isinstance(e, RuntimeError) and not NIM.model_failed(e):
-                                raise
-                            print(f"  understand failed: {e}")
-                            self.stats["read_failed"] += 1
-                            self.c.seen.pop(Corpus.item_id(cand["url"]), None)  # retry next run
-                            if self.nim.gave_up("understand"):
-                                self.stats["read_stopped"] = 1
-                                print("  reading stops: no reading model answers this run; the rest wait for the next")
-                                self.carry_over([cand] + picked[n + 1 :])
-                                break
-                            continue
-                        new_items.append(it)
-                        print(f"  + [{it['topic']}] {it['title']}")
+                        it = self.read_checkpoint(iid, cand)
+                        if it:
+                            new_items.append(it)
+                        if self.nim.gave_up("understand"):
+                            self.stats["read_stopped"] = 1
+                            break
                 if new_items:
                     with self.timer("connect"), self.spend("read"):
                         try:
                             self.embed_items(new_items)
-                        except RuntimeError as e:
-                            if not NIM.model_failed(e):
+                        except (RuntimeError, ValueError) as e:
+                            if isinstance(e, RuntimeError) and not NIM.model_failed(e):
                                 raise
                             for it in new_items:  # saved as read; the next run with embeddings links and places them
                                 it["vec_wait"] = iso()
-                            self.stats["vec_waiting"] = len(new_items)
-                            print(f"  no embeddings this run: {len(new_items)} new discoveries are saved and wait to be linked")
+                            print(f"  no embeddings this run: {len(new_items)} read or recovered notes are saved and wait to be linked")
                         done = [it for it in new_items if it.get("vec") and it.get("embed_model") == self.nim.models["embed"]]
                         ids, M = self.c.vectors(self.nim.models["embed"])
+                        new_ids = {it["id"] for it in new_items}
+                        prior = [j for j, iid in enumerate(ids) if iid not in new_ids]
                         for it in done:
-                            it["novelty"] = round(1 - float((M @ vec_decode(it["vec"])).max()), 3) if len(ids) else 1.0
-                        for it in new_items:
-                            self.c.add_item(it)
+                            it["novelty"] = round(1 - float((M[prior] @ vec_decode(it["vec"])).max()), 3) if prior else 1.0
+                            it.pop("vec_wait", None)
+                            self.c.touch(it["id"])
                         if done:
                             self.confirm_links(self.connect(done))  # counted below only once a second family agrees
                         self.match_questions(new_items)
@@ -2949,7 +3087,9 @@ class Engine:
                         self.gain["read"] += (self.L.link_score(it) + 0.5 * bool(it.get("answers"))
                                               + 0.3 * min(1.0, (it.get("novelty") or 0) / 0.5))
                     self.units["read"] += len(new_items)
-                    self._stage("digest", self.digest, new_items)
+                    fresh = [it for it in new_items if it["id"] not in initial_ids]
+                    if fresh:
+                        self._stage("digest", self.digest, fresh)
                 filled = [it for it in getattr(self, "filled", []) if not it.get("linked")]
                 if filled:  # read while embeddings were down; their vectors came this run (migrate_embeddings)
                     with self.timer("connect"), self.spend("read"):
@@ -3009,13 +3149,19 @@ class Engine:
             st["model_health"] = {m: h for m, h in getattr(self.nim, "health", {}).items() if h}
             if hasattr(self.nim, "role_report"):
                 st["role_health"] = self.nim.role_report()
-            run = {"at": iso(), "mode": self.mode, "cap": self.nim.max_calls, "added": len([i for i in new_items if i["id"] in self.c.items]), "calls": self.nim.calls, **self.stats,
+            # A batch can include historical notes repaired by recovery as well as
+            # newly discovered items. Count the persisted work by identity, even
+            # when budget exhaustion stopped the run before the embed stage.
+            added_ids = set(self.c.items) - initial_ids
+            recovered_ids = {it["id"] for it in new_items} & initial_ids
+            self.stats["vec_waiting"] = sum(bool(self.c.items[iid].get("vec_wait")) for iid in added_ids)
+            self.stats["vec_waiting_recovered"] = sum(bool(self.c.items[iid].get("vec_wait")) for iid in recovered_ids)
+            run = {"at": iso(), "mode": self.mode, "cap": self.nim.max_calls, "added": len(added_ids), "calls": self.nim.calls, **self.stats,
                    "started": self.started, "retries": getattr(self.nim, "retries", 0), "budget_hit": self.budget_hit,
-                   "sources": dict(self.sources), "skipped": self.skipped, "models": dict(self.nim.models), "retired": self.nim.retired_now() if hasattr(self.nim, "retired_now") else {}, "corpus": len(self.c.items),
+                   "sources": dict(self.sources), "skipped": self.skipped, "stage_status": self.stage_status, "models": dict(self.nim.models), "retired": self.nim.retired_now() if hasattr(self.nim, "retired_now") else {}, "corpus": len(self.c.items),
                    **({"crashed": self.crashed} if getattr(self, "crashed", None) else {}),
                    **runlog.github()}
-            with self.timer("learn"):
-                self.learn(run)
+            self._stage("learn", self.learn, run)
             try:
                 for a in self.planner.ACTS:
                     self.planner.record(a, self.spent[a], self.gain[a], self.units[a])
@@ -3036,7 +3182,13 @@ class Engine:
                 print(f"budget: spent {dict(run['spent'])}, banked {run.get('banked', 0)}, bank now {self.planner.s.get('bank', 0)}")
             except Exception as e:  # noqa: BLE001 — self-management must never lose a run
                 print(f"::warning::self-management skipped: {type(e).__name__}: {e}")
+            run["vec_backlog"] = sum(bool(it.get("vec_wait")) for it in self.c.items.values())
+            run["recovery"] = self.recovery.report()
+            run["question_backlog"] = sum(bool(it.get("question_wait")) for it in self.c.items.values())
+            # Keep the independent index current even when the run exhausted its model budget.
+            self._stage("secondary_index_save", self.secondary_index)
             run["stages"] = self.timer.secs
+            run["secondary_indexed"] = self.stats["secondary_indexed"]
             run["secs"] = round(time.time() - self.t0)
             st["last_run"] = run
             st["history"] = (st.get("history") or [])[-89:] + [run]

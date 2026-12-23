@@ -30,6 +30,8 @@ jobs:
       - run: pip install -r requirements.txt pytest
       - name: Engine logic and an offline cycle
         run: python -m pytest -q tests
+      - name: Verify the publication data
+        run: python -m engine.verify
       - name: Build the site
         run: python web/build.py
       - name: Install a browser
@@ -38,6 +40,10 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Every main page in a browser
         run: node tests/pages.js public
+      - name: WebGL outage and Canvas Atlas recovery
+        run: node tests/resilience.js public
+      - name: Strict CSP build verification
+        run: node tests/security.js public
 
   audit:
     # Accessibility (axe-core, every main page in both themes) and Lighthouse (mobile) on the built site.

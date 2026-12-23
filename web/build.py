@@ -28,6 +28,7 @@ import share as SHARE  # noqa: E402
 import world as WORLD  # noqa: E402
 from engine import inquiry as IQ  # noqa: E402
 from engine import linkcheck as LC  # noqa: E402
+from engine.project import project_signals  # noqa: E402
 E = html.escape
 
 # Relation vocabulary: label, colour family (theme token), line style, meaning.
@@ -410,6 +411,11 @@ class Site:
         self.ingen_d = rj(os.path.join(data, "ingenuity.json"), {}) or {}
         self.ingen_cfg = rj(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config", "ingenuity.json"), {}) or {}
         self.state = rj(os.path.join(data, "state.json"), {}) or {}
+        self.experiments = defaultdict(list)
+        for exp in (rj(os.path.join(data, "experiments.json"), {}) or {}).values():
+            if exp.get("item") in self.items:
+                self.experiments[exp["item"]].append(exp)
+        self.retrieval_suggestions = (rj(os.path.join(data, "retrieval.json"), {}) or {}).get("suggestions") or {}
         # The owner's blind reviews of link pairs, and the strata every considered pair falls in: how far each kind of
         # verdict can be trusted is measured against a person, not against the models themselves (engine/linkcheck.py).
         self.reviews = [r for r in ((rj(os.path.join(data, "reviews.json"), {}) or {}).get("links") or []) if isinstance(r, dict)]
@@ -1079,7 +1085,7 @@ class Site:
             return None
         nim = lambda r: str(r.get("crashed") or "").startswith("RuntimeError: NIM")
         blocked = lambda r: not r.get("added") and (r.get("read_waited") or r.get("read_stopped") or nim(r))
-        partial = lambda r: r.get("read_unembedded") or r.get("vec_waiting")
+        partial = lambda r: r.get("read_unembedded") or r.get("vec_waiting") or r.get("vec_waiting_recovered")
         def since(test):
             n = 0
             for r in reversed(h):
@@ -2443,6 +2449,41 @@ class Site:
                 + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows)
                 + '</dl><p class="note">Machine-written from public sources — check the originals.</p></div>')
 
+    def replication_panel(self, it):
+        project = project_signals(it)
+        experiments = self.experiments.get(it["id"], [])
+        challenges = [q for q in self.questions if q.get("adversarial") == it["id"]]
+        if not (project or experiments or challenges or it.get("key_claims")):
+            return ""
+        out = '<p class="note">Availability and study plans are not independent replication. Results below, if any, are operator-reported, not verified by Discover.</p>'
+        if project:
+            facts = [("Source", project["host"]), ("License reported", project["license"] or "unknown"),
+                     ("Readme/card read", "yes" if project["documentation"] else "not confirmed"),
+                     ("Paper references", str(project["paper_references"])),
+                     ("Revision", project["revision"] or "not recorded"),
+                     ("Revision provenance", project["revision_kind"] or "unknown"),
+                     ("Last update reported", project["last_updated"] or "unknown")]
+            if project["access"]:
+                facts.append(("Access", project["access"]))
+            if project["open_issues"] is not None:
+                facts.append(("Open issues / pull requests (host count)", str(project["open_issues"])))
+            out += '<dl class="facts">' + "".join(f'<dt>{E(k)}</dt><dd>{E(str(v))}</dd>' for k, v in facts) + '</dl>'
+        for exp in sorted(experiments, key=lambda x: (x.get("created", ""), x["id"])):
+            spec = exp.get("plan") or {}
+            out += f'<h3>{E(exp["id"])} · {E(exp.get("status", "planned").replace("_", " "))}</h3><dl class="facts">'
+            out += "".join(f'<dt>{E(k.title())}</dt><dd>{E(str(v))}</dd>' for k, v in spec.items())
+            out += '</dl>'
+            for result in exp.get("results") or []:
+                url = safe_url(result.get("artifact"))
+                artifact = f'<a href="{E(url)}" rel="external nofollow noopener">Evidence artifact ↗</a>' if url else ""
+                out += f'<p><b>{E(result["outcome"].replace("_", " "))}</b> · {E(result["at"])}<br>{E(result["observed"])}<br>{E(result["notes"])} {artifact}</p>'
+        if not experiments:
+            out += '<p>No replication experiment has been registered for this discovery.</p>'
+        if challenges:
+            out += '<h3>Adversarial search</h3><ul>' + "".join(
+                f'<li><a href="/questions/#{E(q["id"])}">{E(q["text"])}</a> · {E(q["status"])}</li>' for q in challenges) + '</ul>'
+        return out
+
     def item_page(self, it):
         b = it.get("biblio") or {}
         ev = it.get("evidence") or {}
@@ -2480,7 +2521,7 @@ class Site:
                        f'whose earlier {"projects" if who.get("handle") else "work"} here proved valuable')
         elif via.get("question") in self.qmap:
             via_txt = f'chasing the question <a href="/questions/#{via["question"]}">{E(self.qmap[via["question"]]["text"])}</a>'
-        elif via.get("query", "").startswith("http"):
+        elif (via.get("query") or "").startswith("http"):
             via_txt = f'watching the feed <code>{E(via["query"])}</code>'
         elif via.get("query"):
             via_txt = f'searching “{E(via["query"])}”'
@@ -2551,6 +2592,14 @@ class Site:
             sec.append(("cited", "How later work cites it", cited))
         if it.get("key_claims"):
             sec.append(("claims", "Evidence trail", self.evidence_trail(it) + f'<p class="note">Numbers checked: {self.claim_line(it)}.</p>'))
+        replication = self.replication_panel(it)
+        if replication:
+            sec.append(("replication", "Replication & project readiness", replication))
+        suggestions = [(self.items[oid], _) for oid, _ in self.retrieval_suggestions.get(it["id"], []) if oid in self.items]
+        if it.get("vec_wait") and suggestions:
+            sec.append(("fallback-retrieval", "Related reading (offline retrieval)",
+                        '<p class="note">Lexical matches from a separate local index while semantic embeddings are pending. These are places to look, not research connections.</p><ul>' +
+                        "".join(f'<li><a href="{self.url(o)}">{E(o["title"])}</a></li>' for o, _ in suggestions) + '</ul>'))
         if it.get("abstract"):
             sec.append(("abstract", "Source abstract", f'<details><summary class="small muted">Show the original abstract (arXiv metadata)</summary><p class="abstract">{E(it["abstract"])}</p></details>'))
         cons = self.constellation(it)
@@ -3673,6 +3722,23 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
         return (f'<div class="health warn" role="status"><span class="hmark" aria-hidden="true">!</span><div><b>Engine health: needs attention</b>'
                 f'<span class="muted small"> · checked {when}</span><ul>{items}</ul></div></div>')
 
+    def recovery_panel(self):
+        run = self.state.get("last_run") or {}
+        recovery = run.get("recovery")
+        if recovery is None:
+            return ""
+        adversarial = [q for q in self.questions if q.get("adversarial")]
+        projects = sum(bool(project_signals(it)) for it in self.items.values())
+        reports = sum(len(exp.get("results") or []) for exps in self.experiments.values() for exp in exps)
+        return (f'<section class="obs"><h2>Research recovery & replication</h2><p>'
+                f'<b>{recovery.get("pending", 0)}</b> reads pending · <b>{recovery.get("needs_review", 0)}</b> need review · '
+                f'<b>{run.get("vec_backlog", 0)}</b> primary embeddings pending · <b>{run.get("question_backlog", 0)}</b> question matches pending.</p>'
+                f'<p><b>{run.get("secondary_indexed", 0)}</b> notes indexed for independent lexical retrieval. '
+                'This index does not supply semantic links, map coordinates or novelty.</p>'
+                f'<p><b>{projects}</b> projects · <b>{len(adversarial)}</b> claim-specific adversarial searches · '
+                f'<b>{sum(len(v) for v in self.experiments.values())}</b> registered replication plans · '
+                f'<b>{reports}</b> operator-reported results. <a href="/questions/">Review research questions</a>.</p></section>')
+
     def observatory(self):
         d = self.observatory_data()
         self.write("observatory.json", jdump(d))
@@ -3694,6 +3760,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <p class="lede">The language models are frozen; what learns is the engine's judgment: where it looks, what it keeps, and what it expects. These charts show whether that judgment is improving.</p>
 <p class="small"><a href="/runs/">Run history, logs and the next scheduled run →</a></p></div>
 {self.health_panel()}
+{self.recovery_panel()}
 <div class="tiles">{tiles}</div>
 
 <section class="obs" id="timelapse-sec"><h2>Time-lapse</h2>
@@ -3830,7 +3897,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <li><b>Topic maturity.</b> Frontier: under five discoveries, first one under three weeks ago. Sparse: under five after that. Growing: under fifteen, or no links to other topics. Established: the rest. Ties between topics on the Topics page count shared concepts plus three per written cross-topic link.</li>
 <li><b>Human ingenuity.</b> The <a href="/ingenuity/">Ingenuity</a> page sorts discoveries into ten capabilities (config/ingenuity.json). Each capability's description is embedded once; every discovery in the ancient-cultures domain goes to its nearest capability by cosine similarity, and a discovery from another domain only if its similarity reaches the median of the ancient ones. The landmarks on that page are a hand-checked list, each with a primary study (DOI checked against Crossref) where one exists; no model writes them.</li>
 <li><b>Balance.</b> Domains whose share of the library trails their share of the search read first, and the one furthest behind may read its best candidate even when it falls one point short of the triage bar.</li>
-<li><b>Health and tests.</b> After every run a health check looks for patterns one run would not show (a stage skipped three runs running, four runs adding nothing and why, runs hitting the time limit, GitHub dropping most scheduled runs, a run stopped early by an unexpected error) and reports them at the top of the <a href="/observatory/">Observatory</a> and in one GitHub issue that closes itself when they clear; after about a day of runs that add nothing, one run a day is marked failed so the owner hears of it. When the embedding model does not answer, reading goes on: duplicates are checked by arXiv id, DOI and title, and what is read is linked and placed once embeddings are back. A run that stops early still saves what it did, and every data file is checked before it is saved to the repository. Every code change is tested before it reaches a live run: the engine's logic, a full offline cycle, the whole build with hostile text in it, every internal link, and every main page in a browser.</li>
+<li><b>Health and tests.</b> After every run a health check looks for patterns one run would not show (a stage skipped three runs running, four runs adding nothing and why, runs hitting the time limit, GitHub dropping most scheduled runs, a run stopped early by an unexpected error) and reports them at the top of the <a href="/observatory/">Observatory</a> and in one GitHub issue that closes itself when they clear; after about a day of runs that add nothing, one run a day is marked failed so the owner hears of it. When the embedding model does not answer, reading goes on: duplicates are checked by arXiv id, DOI and title, and what is read is linked and placed once embeddings are back. Completed notes are checkpointed before embedding; selected reads have a persistent retry queue with backoff and a needs-review state. A separate offline lexical index suggests related reading and evidence candidates without changing semantic scores. Claim-specific searches deliberately query failed replications and null results; registered experiments and operator-reported outcomes are shown on discovery pages without claiming independent verification. Every data file is checked before publication. Every code change is tested before it reaches a live run: the engine's logic, a full offline cycle, the whole build with hostile text in it, every internal link, and every main page in a browser.</li>
 <li><b>Fitness versus truth.</b> The <a href="/simulate/">Simulate</a> page runs a small evolutionary game in the browser: two perceptual strategies with the same number of categories, one binning the resource quantity and one binning its payoff, compete under replicator dynamics.</li>
 <li><b>Themes.</b> Spherical k-means on normalised embeddings, k = √(n/2) clamped to 2–24, warm-started from the previous run's most central members. Named with class-based TF-IDF over concepts.</li>
 <li><b>Network.</b> Undirected graph of named relationships. PageRank (damping 0.85), betweenness (Brandes; sampled from 400 sources above 400 nodes), local clustering coefficient, connected components.</li>
