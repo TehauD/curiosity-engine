@@ -269,7 +269,7 @@ class NIM:
                 },
                 timeout=brief or min(float((self.cfg["budget"].get("role_timeout") or {}).get(role, 180)),
                                      float(self.cfg["budget"].get("max_chat_attempt_seconds", 180))),
-                once=bool(brief),
+                once=bool(brief) or role in ("reflect", "second"),
                 )
             except RuntimeError as e:
                 if brief and "NIM timeout" in str(e):
