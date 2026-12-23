@@ -38,6 +38,10 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Every main page in a browser
         run: node tests/pages.js public
+      - name: WebGL outage and Canvas Atlas recovery
+        run: node tests/resilience.js public
+      - name: Strict CSP build verification
+        run: node tests/security.js public
 
   audit:
     # Accessibility (axe-core, every main page in both themes) and Lighthouse (mobile) on the built site.
