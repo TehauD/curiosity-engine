@@ -1543,7 +1543,7 @@ class Engine:
         """When the embedding model changes, re-embed older discoveries a batch per run (newest first) so that
         similarity, linking, the atlas and the taste model all compare vectors from one model."""
         model = self.nim.models.get("embed")
-        old = sorted((it for it in self.c.items.values() if (it.get("vec_wait") or it.get("embed_model") != model or not it.get("vec")) and it.get("summary")),
+        old = sorted((it for it in self.c.items.values() if (it.get("vec_wait") or it.get("embed_model") != model or not it.get("vec")) and (it.get("summary") or (it.get("vec_wait") and it.get("title")))),
                      key=lambda it: it.get("added") or "", reverse=True)
         if not model or not old:
             return
@@ -1556,7 +1556,7 @@ class Engine:
             batch = waiting
             if not batch or not self.reserve_ok(2 * (len(batch) // 16 + 1) + 12):
                 return
-        cvecs = self.nim.embed([f"{it['title']}. {clip(it['summary'], 600)}" for it in batch], "passage")
+        cvecs = self.nim.embed([f"{it['title']}. {clip(it.get('summary') or it.get('abstract') or '', 600)}" for it in batch], "passage")
         if len(cvecs) != len(batch):
             raise RuntimeError("Embedding response cardinality mismatch during migration")
         self.embed_items(batch)
@@ -1583,7 +1583,7 @@ class Engine:
             self.match_questions(waited)
 
     def embed_items(self, items):
-        texts = [f"{it['title']}. {it['summary']} {it['why_it_matters']} Concepts: {', '.join(it['concepts'])}" for it in items]
+        texts = [f"{it['title']}. {it.get('summary') or it.get('abstract') or ''} {it.get('why_it_matters') or ''} Concepts: {', '.join(it.get('concepts') or [])}" for it in items]
         vectors = self.nim.embed(texts, "passage")
         if len(vectors) != len(items):
             raise RuntimeError("Embedding response cardinality mismatch")
