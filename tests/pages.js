@@ -115,6 +115,8 @@ for (const dir of ["d", "people", "topics"]) {
     // their card when clicked where they are drawn; the key, the counts and Sample open theirs too.
     const pick = async (k, i, quiet) => {
       await p.goto(base + "/"); await p.waitForFunction(() => window.CEmap && CEmap.at, null, { timeout: 20000 }); await p.waitForTimeout(1500);
+      await p.evaluate(() => CEmap.pauseOrbit());
+      await p.waitForTimeout(700); // let camera damping settle before projecting a click
       let at = await p.evaluate(([k, i]) => CEmap.at(k, i), [k, i]);
       // A domain's name is shown in turn with the other labels, so it may not be on screen just now.
       if (!at) return quiet || k === "topic" ? null : fail(`map: no ${k} drawn on screen to click`);
@@ -126,7 +128,9 @@ for (const dir of ["d", "people", "topics"]) {
         if (!at) return null;
       }
       if (!(await p.evaluate(([x, y]) => document.elementFromPoint(x, y)?.tagName === "CANVAS", at))) return null;
+      const hit = await p.evaluate(([x, y]) => { const h = CEmap.pickAt(x, y); return h ? { k: h.k, i: h.i, g: h.g } : null; }, at);
       await p.mouse.click(at[0], at[1]); await p.waitForTimeout(500);
+      if (k === "day") console.log("day pointer diagnostic:", JSON.stringify({ i, at, hit, selected: await p.evaluate(() => CEmap.sel()) }));
       return p.evaluate(() => [CEmap.sel(), !document.getElementById("inspector").hidden]);
     };
     let clicked = 0;
