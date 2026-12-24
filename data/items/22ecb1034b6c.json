@@ -1,0 +1,259 @@
+{
+ "id": "22ecb1034b6c",
+ "slug": "teaching-ai-to-see-like-a-developing-human-improve-22ecb1",
+ "url": "https://doi.org/10.1038/s42256-026-01228-6",
+ "discussion": null,
+ "source": "OpenAlex",
+ "published": "2026-04-24",
+ "added": "2026-12-24T05:53:58+00:00",
+ "date": "2026-12-24",
+ "topic": "mind",
+ "found_via": {
+  "query": "brain predictivity visual training diet inductive biases failed replication",
+  "question": "q-2ae0cb4d",
+  "service": "OpenAlex search"
+ },
+ "title": "Teaching AI to see like a developing human improves shape recognition and robustness",
+ "original_title": "Adopting a human developmental visual diet yields robust and shape-based AI vision",
+ "biblio": {
+  "authors": [
+   "Zejin Lu",
+   "Sushrut Thorat",
+   "Radoslaw Martin Cichy",
+   "Tim Christian Kietzmann"
+  ],
+  "doi": "10.1038/s42256-026-01228-6",
+  "arxiv_id": "2507.03168",
+  "venue": "Nature Machine Intelligence",
+  "year": 2026,
+  "cited_by": 28,
+  "openalex": "https://openalex.org/W7155554458"
+ },
+ "abstract": "",
+ "read_depth": "summary",
+ "triage_score": 9.0,
+ "currency": 0.0,
+ "triage_reason": "Core brain-AI vision alignment, highly relevant",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7155554458",
+  "matched_by": "search",
+  "checked": "2026-12-24",
+  "type": "article",
+  "year": 2026,
+  "status": "published",
+  "venue": "Nature Machine Intelligence",
+  "venue_type": "journal",
+  "publisher": "Nature Portfolio",
+  "published_doi": "https://doi.org/10.1038/s42256-026-01228-6",
+  "cited_by": 28,
+  "fwci": 21.0276,
+  "percentile": 0.99442314,
+  "top1": true,
+  "top10": true,
+  "references": 84,
+  "retracted": false,
+  "oa_status": "hybrid",
+  "oa_url": "https://www.nature.com/articles/s42256-026-01228-6.pdf",
+  "institutions": [
+   "Osnabrück University",
+   "Freie Universität Berlin"
+  ],
+  "authors": [
+   {
+    "name": "Zejin Lu",
+    "openalex": "A5028553774",
+    "orcid": "https://orcid.org/0009-0005-1942-9223",
+    "position": "first",
+    "corresponding": true,
+    "institutions": [
+     {
+      "name": "Osnabrück University",
+      "openalex": "I170658231",
+      "ror": "https://ror.org/04qmmjx98",
+      "country": "DE"
+     },
+     {
+      "name": "Freie Universität Berlin",
+      "openalex": "I75951250",
+      "ror": "https://ror.org/046ak2485",
+      "country": "DE"
+     }
+    ]
+   },
+   {
+    "name": "Sushrut Thorat",
+    "openalex": "A5034511642",
+    "orcid": "https://orcid.org/0000-0003-2276-5621",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Osnabrück University",
+      "openalex": "I170658231",
+      "ror": "https://ror.org/04qmmjx98",
+      "country": "DE"
+     }
+    ]
+   },
+   {
+    "name": "Radoslaw Martin Cichy",
+    "openalex": "A5089543782",
+    "orcid": "https://orcid.org/0000-0003-4190-6071",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Freie Universität Berlin",
+      "openalex": "I75951250",
+      "ror": "https://ror.org/046ak2485",
+      "country": "DE"
+     }
+    ]
+   },
+   {
+    "name": "Tim Christian Kietzmann",
+    "openalex": "A5021717958",
+    "orcid": "https://orcid.org/0000-0001-8076-6062",
+    "position": "last",
+    "corresponding": true,
+    "institutions": [
+     {
+      "name": "Osnabrück University",
+      "openalex": "I170658231",
+      "ror": "https://ror.org/04qmmjx98",
+      "country": "DE"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "DE"
+  ],
+  "field": "Computer Science",
+  "topic_fields": [
+   {
+    "name": "Computer Science",
+    "id": "17"
+   },
+   {
+    "name": "Neuroscience",
+    "id": "28"
+   }
+  ],
+  "subfield": "Computer Vision and Pattern Recognition",
+  "topic": "Advanced Neural Network Applications",
+  "citations_by_year": [
+   [
+    2025,
+    3
+   ],
+   [
+    2026,
+    24
+   ]
+  ]
+ },
+ "schema": 2,
+ "summary": "The authors argue that current AI vision systems differ from human vision in specific, well-documented ways: they lean on texture rather than shape, break under image distortions, fall to adversarial attacks, and fail at recognising simple abstract shapes in cluttered scenes. To close this gap they built a 'developmental visual diet' — a training curriculum synthesised from decades of research on how human vision matures from infancy to adulthood, covering visual acuity, contrast sensitivity and colour. Models trained under this human-inspired curriculum reportedly align better with human behaviour on every robustness hallmark they tested, rely more on shape, recognise abstract shapes better than prior systems, and resist image corruptions and adversarial attacks better. The headline claim is that robustness comes from controlling the order and content of what a model learns, not from scaling how much it learns. The available text is a summary only: it reports no numbers, model names, datasets or benchmark scores.",
+ "why_it_matters": "If a curriculum alone can make vision models more shape-based and more robust, safer AI perception may be reachable without the compute and data costs of scaling, which matters for anyone deploying vision systems in safety-relevant settings. For cognitive science it also cuts the other way: a computational model that only sees like a mature adult may be missing the developmental stage that produces human-like robustness. It matters to AI researchers, and to psychologists studying how infancy shapes adult vision.",
+ "research_question": "Can guiding an artificial vision system through a training curriculum modelled on how human vision develops from infancy to adulthood produce more human-like, shape-based and robust visual recognition?",
+ "method": "The authors first 'quantified visual maturation' by synthesising decades of developmental research into a staged curriculum — a 'developmental visual diet' — that sequences training according to the maturation of visual acuity, contrast sensitivity and colour. AI systems were then trained under this curriculum and evaluated against a set of 'hallmarks of robust vision', including shape versus texture reliance, abstract shape recognition in complex backgrounds, resistance to image corruptions, and resilience to adversarial attacks. The summary does not name the architectures, datasets, baselines or evaluation metrics used.",
+ "findings": [
+  "The text states that AI vision relies heavily on texture rather than shape, lacks robustness to image distortions, is highly vulnerable to adversarial attacks, and struggles to recognise simple abstract shapes in complex backgrounds — but gives no measurements for these baseline failures.",
+  "Models trained with the human-inspired curriculum are reported to align better with human behaviour on 'every hallmark of robust vision tested', with no effect sizes, scores or number of hallmarks given.",
+  "The curriculum-trained models are reported to show strong reliance on shape information and abstract shape recognition 'beyond the state of the art', again without figures or named comparisons.",
+  "Higher resilience to image corruptions and adversarial attacks is reported, but no corruption sets, attack types or success rates are specified.",
+  "No quantitative results, sample sizes, model scales or compute costs appear anywhere in the provided text, so the 'resource-efficient' claim is unsupported here."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "preliminary",
+  "rationale": "The work is described as empirical model training and evaluation, but only an abstract-level summary is available: no numbers, no methods detail, no named benchmarks, so nothing here can be graded beyond preliminary."
+ },
+ "limitations": [
+  "The provided text is a summary only; it contains no effect sizes, benchmark names, model architectures or statistical comparisons, so every reported gain is unverifiable from what is given.",
+  "'Better on every hallmark tested' is bounded by the hallmarks the authors chose to test, and the developmental diet is an idealised synthesis of decades of research rather than a literal reproduction of any individual infant's visual experience.",
+  "The 'resource-efficient' and 'safer' claims are asserted rather than demonstrated in the text, and nothing is said about whether the gains transfer to other tasks, other sensory modalities, or real-world deployment."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Curriculum learning is an established idea, but deriving a staged vision curriculum from human developmental research on acuity, contrast sensitivity and colour, and using it to close a specific human–AI vision gap, is a fresh and testable combination.",
+ "key_claims": [
+  "Current AI vision systems depend on texture more than shape and are fragile to distortions, adversarial attacks and cluttered backgrounds.",
+  "A training curriculum based on human visual development improves alignment with human behaviour across all robustness hallmarks tested.",
+  "Curriculum-trained models show stronger shape reliance and abstract shape recognition than prior state of the art.",
+  "Robustness in AI vision can be produced by how a model learns rather than by how much it learns."
+ ],
+ "concepts": [
+  "developmental curriculum",
+  "shape bias",
+  "adversarial robustness",
+  "visual acuity",
+  "contrast sensitivity",
+  "human-ai alignment"
+ ],
+ "techniques": [
+  "curriculum learning",
+  "adversarial attack evaluation",
+  "image corruption benchmarks",
+  "shape versus texture analysis"
+ ],
+ "fields": [
+  "computer vision",
+  "cognitive science",
+  "machine learning"
+ ],
+ "places": [],
+ "eli5": "Computer programs that identify pictures often grab onto surface patterns like grain or stripes instead of the actual shape of an object, so a small change can fool them. The researchers copied the way human eyes and brains gradually learn to see as babies grow up, and trained AI in that same order — and the resulting systems spotted shapes better and were harder to trick.",
+ "questions": [
+  "How much of the gain comes from the ordering of training stages, and how much from the particular degraded image statistics used at each stage?",
+  "Does the advantage survive when models are scaled up with far more data and compute, or does scaling close the human–AI gap on its own?",
+  "Can the same developmental logic be applied to hearing, language or other senses, where maturation curves are also well documented?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-24T05:53:58+00:00",
+  "v": 3,
+  "against": "summary",
+  "numbers": 0,
+  "found": 0,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-24T05:53:58+00:00",
+  "v": 1,
+  "against": "summary",
+  "items": [
+   {
+    "quote": "Contrary to humans, AI relies heavily on texture features rather than shape information, lacks robustness to image distortions, remains highly vulnerable to adversarial attacks, and struggles to recognize simple abstract shapes within complex backgrounds.",
+    "found": true
+   },
+   {
+    "quote": "Guiding AI systems through this human-inspired curriculum, which considers the development of visual acuity, contrast sensitivity and colour, produces models that better align with human behaviour on every hallmark of robust vision tested",
+    "found": true
+   },
+   {
+    "quote": "yielding strong reliance on shape information, abstract shape recognition beyond the state of the art, and higher resilience to image corruptions and adversarial attacks",
+    "found": true
+   },
+   {
+    "quote": "Our results thus demonstrate that robust AI vision can be achieved by guiding how a model learns, not merely how much it learns, offering a resource-efficient route towards safer and more human-like artificial visual systems.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-24T05:59:27+00:00",
+ "notices": {
+  "checked": "2026-12-24",
+  "source": "Crossref",
+  "items": []
+ }
+}

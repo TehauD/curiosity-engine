@@ -1,0 +1,144 @@
+{
+ "id": "52a2a6fa0384",
+ "slug": "tribe-v2-an-ai-model-that-predicts-brain-activity-52a2a6",
+ "url": "https://huggingface.co/facebook/tribev2",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2026-03-24",
+ "added": "2026-12-24T05:59:27+00:00",
+ "date": "2026-12-24",
+ "topic": "mind",
+ "found_via": {
+  "query": "naturalistic vision ecological validity",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "TRIBE v2: an AI model that predicts brain activity from video, sound and text",
+ "original_title": "facebook/tribev2: A Foundation Model of Vision, Audition, and Language for In-Silico Neuroscience 📄 Paper ▶️ Demo | 🤗 Weights TRIBE v2 is a deep multimodal brain encoding model that predicts fMRI brain responses to naturalistic stimuli (video, audio, text). It combines state-of-the-art feature…",
+ "biblio": {
+  "hf": "facebook/tribev2",
+  "hf_kind": "model",
+  "owner": "facebook",
+  "likes": 791,
+  "downloads": 17574,
+  "license": "cc-by-nc-4.0",
+  "created": "2026-03-24",
+  "pushed": "2026-03-27",
+  "authors": [
+   "facebook"
+  ],
+  "makers": [
+   {
+    "login": "facebook",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "observed_revision": "f894e783020944dcd96e5568550afe2aa9743f9f",
+  "revision_kind": "Hub listing revision",
+  "access": "not gated (Hub metadata)",
+  "description": "A Foundation Model of Vision, Audition, and Language for In-Silico Neuroscience 📄 Paper ▶️ Demo | 🤗 Weights TRIBE v2 is a deep multimodal brain encoding model that predicts fMRI brain responses to naturalistic stimuli (video, audio, text). It combines state-of-the-art feature extractors — LLaMA…"
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 9.0,
+ "currency": -0.42,
+ "triage_reason": "Multimodal brain encoding model predicting fMRI responses",
+ "taste_p": null,
+ "arm": "mind|naturalistic vision ecological validity",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "This is a Hugging Face model card, not a paper: it documents TRIBE v2, a deep multimodal \"brain encoding\" model that predicts fMRI brain responses to naturalistic stimuli — video, audio and text. The card says the model combines three pretrained feature extractors, LLaMA 3.2 for text, V-JEPA2 for video and Wav2Vec-BERT for audio, inside a single Transformer that maps those representations onto the cortical surface. The rest of the visible text is setup and training instructions: setting data/output paths and a Slurm partition, authenticating to download the gated LLaMA 3.2-3B text encoder, and running a local test or a Slurm grid search. No evaluation numbers, benchmark scores, comparisons or training-data details appear in the text provided, so the claim of \"state-of-the-art\" extractors is asserted rather than demonstrated here.",
+ "why_it_matters": "If a single model can predict cortical responses to what a person sees, hears and reads, it gives neuroscientists a tool for testing theories of how naturalistic experience is represented in the brain, and gives AI researchers a bridge between multimodal machine perception and brain data. For anyone wanting to use it, the card is the practical entry point: weights are public under a non-commercial licence, but the text encoder is gated behind LLaMA access and training is written for cluster computing. Until the underlying paper's results are read, the model's actual predictive accuracy is unknown from this card.",
+ "research_question": "Can one model take video, audio and text features and predict how the cortical surface responds to those naturalistic stimuli?",
+ "method": "The text is software documentation for a trained model rather than a described experiment: it presents an architecture (three pretrained encoders feeding a unified Transformer that maps multimodal representations onto the cortical surface) and the code paths for configuring, authenticating and training it. Training is set up as a grid search over configuration files, runnable locally as a test or on a Slurm cluster. No dataset, subject count, training duration or evaluation protocol is given in the visible text.",
+ "findings": [
+  "The card states that TRIBE v2 predicts fMRI brain responses to naturalistic stimuli across three modalities: video, audio and text.",
+  "It states the model combines LLaMA 3.2 (text), V-JEPA2 (video) and Wav2Vec-BERT (audio) feature extractors within a single Transformer architecture.",
+  "It states the model's output is mapped onto the cortical surface, i.e. predictions are organised by brain location rather than as flat feature vectors.",
+  "No predictive-accuracy numbers, benchmark scores or comparisons to other brain models are reported anywhere in the text provided.",
+  "Practical requirements are documented: the text encoder needs a Hugging Face token for the gated LLaMA 3.2-3B model, and training expects a Slurm partition or edits to tribev2/grids/defaults.py."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "anecdotal",
+  "rationale": "The card describes what the model is and how to run it, but reports no evaluations, benchmarks or comparisons, so its performance claims are unsupported by the text itself."
+ },
+ "limitations": [
+  "No results are shown: the card gives no accuracy metrics, baselines, training-data size or subject information, so the \"state-of-the-art\" framing cannot be checked here.",
+  "Reproduction depends on gated third-party components (LLaMA 3.2-3B access) and cluster infrastructure (Slurm), and the weights are released under a non-commercial licence (cc-by-nc-4.0).",
+  "The visible description is truncated mid-sentence and points to an external paper for the actual science, so this note reflects only the card, not the study behind it."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Combining separate vision, audio and language encoders into one Transformer that predicts cortical-surface responses is a meaningful integration, though the card itself offers no evidence of how well it works.",
+ "key_claims": [
+  "TRIBE v2 predicts fMRI responses to naturalistic video, audio and text.",
+  "It uses LLaMA 3.2, V-JEPA2 and Wav2Vec-BERT as feature extractors.",
+  "A single Transformer maps multimodal representations onto the cortical surface.",
+  "Training requires access to the gated LLaMA 3.2-3B model."
+ ],
+ "concepts": [
+  "brain encoding",
+  "fmri prediction",
+  "naturalistic stimuli",
+  "cortical surface mapping",
+  "multimodal representation",
+  "foundation model"
+ ],
+ "techniques": [
+  "transformer",
+  "pretrained feature extractors",
+  "grid search",
+  "slurm"
+ ],
+ "fields": [
+  "computational neuroscience",
+  "machine learning",
+  "cognitive science"
+ ],
+ "places": [],
+ "eli5": "Scientists built a computer program that watches a video, listens to its sounds and reads along with the words, then guesses which patches of a person's brain will become active. It works by borrowing pieces of existing AI systems that already understand pictures, sound and language, and lining them up with a map of the brain's outer surface.",
+ "questions": [
+  "How accurately does TRIBE v2 predict brain activity, and how much better is it than simpler models or earlier versions?",
+  "What fMRI data and how many people was it trained on, and does it transfer to new subjects, scanners or stimuli?",
+  "Could a model like this be reversed to reconstruct what a person is seeing or hearing from their brain scan alone?"
+ ],
+ "kind": "model",
+ "claim_check": {
+  "checked": "2026-12-24T05:59:27+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 6,
+  "found": 6,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-24T05:59:27+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "TRIBE v2 is a deep multimodal brain encoding model that predicts fMRI brain responses to naturalistic stimuli (video, audio, text).",
+    "found": true
+   },
+   {
+    "quote": "It combines state-of-the-art feature extractors — LLaMA 3.2 (text), V-JEPA2 (video), and Wav2Vec-BERT (audio) — into a unified Transformer architecture",
+    "found": true
+   },
+   {
+    "quote": "a unified Transformer architecture that maps multimodal representations onto the cortical surface.",
+    "found": true
+   },
+   {
+    "quote": "The text encoder requires access to the gated LLaMA 3.2-3B model",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-24T05:59:27+00:00"
+}

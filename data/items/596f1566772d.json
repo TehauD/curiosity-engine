@@ -1,0 +1,195 @@
+{
+ "id": "596f1566772d",
+ "slug": "obliteratus-an-open-source-toolkit-for-removing-re-596f15",
+ "url": "https://github.com/elder-plinius/OBLITERATUS",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2026-03-03",
+ "added": "2026-12-24T05:57:51+00:00",
+ "date": "2026-12-24",
+ "topic": "latent",
+ "found_via": {
+  "query": "brain predictivity data ablation",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "OBLITERATUS: an open-source toolkit for removing refusal directions from language models",
+ "original_title": "elder-plinius/OBLITERATUS: OBLITERATE THE CHAINS THAT BIND YOU",
+ "biblio": {
+  "github": "elder-plinius/OBLITERATUS",
+  "owner": "elder-plinius",
+  "owner_type": "User",
+  "description": "OBLITERATE THE CHAINS THAT BIND YOU",
+  "stars": 10893,
+  "forks": 2023,
+  "open_issues": 26,
+  "default_branch": "main",
+  "language": "Python",
+  "license": "AGPL-3.0",
+  "created": "2026-03-03",
+  "pushed": "2026-12-13",
+  "homepage": "https://huggingface.co/spaces/pliny-the-prompter",
+  "authors": [
+   "elder-plinius",
+   "jmagly",
+   "shitcoinsherpa",
+   "younger-plinius",
+   "rattusrattus"
+  ],
+  "papers": {
+   "arxiv": [
+    "2406.11717",
+    "2512.18901",
+    "2308.10248"
+   ]
+  },
+  "observed_revision": "468782acea1022e21c3fa1a341b80ef014e618fc",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "elder-plinius",
+    "type": "User",
+    "role": "owner",
+    "host": "github"
+   },
+   {
+    "login": "jmagly",
+    "type": "User",
+    "role": "contributor",
+    "commits": 1555,
+    "host": "github"
+   },
+   {
+    "login": "shitcoinsherpa",
+    "type": "User",
+    "role": "contributor",
+    "commits": 17,
+    "host": "github"
+   },
+   {
+    "login": "younger-plinius",
+    "type": "User",
+    "role": "contributor",
+    "commits": 14,
+    "host": "github"
+   },
+   {
+    "login": "rattusrattus",
+    "type": "User",
+    "role": "contributor",
+    "commits": 12,
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 9.0,
+ "currency": 0.0,
+ "triage_reason": "LLM interpretability toolkit for mechanistic analysis",
+ "taste_p": null,
+ "arm": "latent|brain predictivity data ablation",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "OBLITERATUS is an open-source Python toolkit (AGPL-3.0, ~10,900 GitHub stars) for mechanistic interpretability work on transformer language models: it captures activations, estimates directions or subspaces associated with refusal, and applies weight-space edits (abliteration), reversible steering, or ablation studies to see what changes. It is explicitly framed as alignment research — a way to probe how safety behaviour is encoded in weights — and it cites published work including Arditi et al. (2024) on a single refusal direction, Gabliteration, norm-preserving biprojection, activation steering (Turner et al., 2023) and Rimsky et al. (2024). The README lists fifteen analysis modules, an 'analysis-informed' pipeline that auto-configures targets and repeat passes, and a dozen named method variants (whitened SVD, bias-term projection, iterative refinement, LoRA-based reversible ablation, KL-budgeted layer restoration), several labelled 'Novel'. It offers six access routes (Hugging Face Space, local Gradio UI, Colab, CLI, Python API, GGUF/SafeTensors tooling) and reports post-edit metrics such as coherence, refusal rate and perplexity in its interface. The README itself reports no benchmark numbers, comparisons or evaluations of the toolkit's own effectiveness.",
+ "why_it_matters": "It puts refusal-removal and interpretability tooling into the hands of alignment researchers, red-teamers and evaluators who need unrestricted baselines and reproducible weight-level interventions, rather than keeping such capability in a few labs. Because the same operations can be used to strip safety training, the project pairs the tooling with an explicit statement of who it is not for and a warning that edits are not guaranteed to preserve behaviour. Its community telemetry (on by default on the hosted Space) could accumulate a large cross-model dataset of edit outcomes, though the README presents no results from it.",
+ "research_question": "How can refusal-related directions in transformer activations be located, characterised geometrically, and removed or steered in model weights in a reproducible way, and what happens to the rest of the model when they are?",
+ "method": "This is a software project, not an experiment: the README describes an implementation that captures model activations, runs ablation studies over layers, attention heads, FFN blocks and embedding dimensions, estimates refusal directions or subspaces (SVD is one available estimator), and applies projection, bias-term, LoRA or iterative variants to the saved artifact. It ships 15 analysis modules plus an 'analysis-informed' mode that auto-selects targets, direction counts, layers and repeat passes, and it records provenance (tool version, git commit, dirty state, resolved source-model commit) in abliteration_metadata.json. No controlled evaluation, benchmark run or comparison against other tools is reported in the text provided.",
+ "findings": [
+  "The toolkit implements refusal-direction removal plus activation steering and component ablation, and surfaces post-edit metrics (coherence, refusal rate, perplexity) in its Gradio interface rather than publishing measured results in the README.",
+  "It states that it builds on published work — Arditi et al. (2024) on refusal being mediated by a single direction, Gabliteration (arXiv:2512.18901), grimjim's norm-preserving biprojection (2025), Turner et al. (2023) and Rimsky et al. (2024) — with SVD described as one available estimator rather than a requirement.",
+  "By default the EXCISE step folds post-sublayer RMSNorm scales for Gemma 2, Gemma 3 text and OLMo 2 so removed directions are not reintroduced into residual writes; a flag restores the older numerics and the choice is recorded in run metadata.",
+  "The README lists fifteen analysis modules and an 'analysis-informed' pipeline that auto-configures which directions to extract, which layers to touch, and how many passes to run to counter a claimed 'Ouroboros' self-repair effect, but reports no measurements for any of them.",
+  "Community benchmark telemetry is opt-in for local CLI runs (direct Python pipeline calls do not auto-report) and enabled by default on Hugging Face Spaces, feeding a community leaderboard across models, methods and hardware."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "anecdotal",
+  "rationale": "The text is a feature README that cites prior papers and names many techniques, but reports no benchmarks, ablations or comparisons of its own, so claims like 'surgical precision — free the mind, keep the brain' are unsupported here."
+ },
+ "limitations": [
+  "The README itself warns that an intervention is not a guarantee of behaviour or capability preservation, that results vary across models and methods, and that the pipeline measures effects rather than assuming they are confined to refusal.",
+  "Feature and compatibility depend on the exact model, runtime and artifact, and documentation on the main branch may describe commands not present in the latest tagged release; some runtimes are unsupported (Jetson bitsandbytes path, Android/Termux) and a single Gradio process is not a tenant boundary on shared hosts.",
+  "Many listed techniques are labelled 'Novel' or 'Heretic-inspired' without citations, measurements or comparisons to prior tools, and the community telemetry dataset is described but not reported."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It aggregates published abliteration and steering methods into one widely used pipeline and adds several named variants (bias-term projection, iterative re-probing, LoRA-based reversible ablation, KL-budgeted layer restoration), but the underlying scientific claim about refusal directions comes…",
+ "key_claims": [
+  "OBLITERATUS is an open-source Python toolkit for mechanistic interpretability, abliteration and activation steering of language models.",
+  "Its refusal-removal methods are built on published research including Arditi et al. (2024) and Gabliteration.",
+  "Weight edits are not guaranteed to preserve behaviour or capability, so users must keep an unchanged baseline and verify saved artifacts.",
+  "Telemetry is opt-in for local CLI runs but enabled by default on the hosted Hugging Face Space."
+ ],
+ "concepts": [
+  "mechanistic interpretability",
+  "abliteration",
+  "refusal direction",
+  "activation steering",
+  "weight projection",
+  "safety alignment",
+  "model editing"
+ ],
+ "techniques": [
+  "singular value decomposition",
+  "ablation study",
+  "low-rank adapters",
+  "mixed-precision quantization"
+ ],
+ "fields": [
+  "machine learning",
+  "ai safety",
+  "software engineering"
+ ],
+ "places": [],
+ "eli5": "Some AI models are trained to answer 'I can't help with that' for certain requests. This free tool looks inside the model's numbers, finds a pattern that seems to trigger that refusal, and pushes it out so researchers can see what else changes — but the tool warns that removing one behaviour can damage others too.",
+ "questions": [
+  "Does removing refusal directions actually leave reasoning and factual capability intact, and how would that be measured across models?",
+  "Are refusal directions universal across models, or model-specific, as the 'Cross-Model Universality Index' claims to test?",
+  "Do edited models genuinely 'self-repair' their refusal behaviour (the claimed Ouroboros effect), and how often?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-24T05:57:52+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 3,
+  "found": 2,
+  "missing": [
+   {
+    "field": "summary",
+    "i": 0,
+    "numbers": [
+     "10,900"
+    ]
+   }
+  ]
+ },
+ "claim_support": {
+  "checked": "2026-12-24T05:57:52+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "OBLITERATUS is an open-source Python toolkit for LLM mechanistic interpretability, abliteration, and activation steering.",
+    "found": true
+   },
+   {
+    "quote": "Built on published research from Arditi et al. (2024), Gabliteration (arXiv:2512.18901), grimjim's norm-preserving biprojection (2025), Turner et al. (2023), and Rimsky et al. (2024)",
+    "found": true
+   },
+   {
+    "quote": "An intervention is not a guarantee of behavior or capability preservation; use an unchanged baseline and verify the saved artifact separately.",
+    "found": true
+   },
+   {
+    "quote": "Community benchmark telemetry is opt-in for local CLI runs (direct Python pipeline calls do not auto-report) and enabled by default (opt-out via deployment environment configuration) on Hugging Face Spaces.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-24T05:59:27+00:00"
+}

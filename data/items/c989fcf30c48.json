@@ -7,13 +7,13 @@
  "published": "2025-10-29",
  "added": "2026-12-23T05:59:59+00:00",
  "date": "2026-12-23",
- "topic": "math",
+ "topic": "reality",
  "found_via": {
   "query": "quantum theory mathematical structure derivation",
   "question": "q-4714c1ac",
   "service": "OpenAlex search"
  },
- "title": "Partial Independence Suffices to Rule Out Real Quantum Theory Experimentally",
+ "title": "Real-number quantum theory needs one entangled rebit per source to match experiments",
  "original_title": "Partial Independence Suffices to Rule Out Real Quantum Theory Experimentally",
  "biblio": {
   "authors": [
@@ -30,14 +30,13 @@
  },
  "abstract": "",
  "read_depth": "full text",
- "triage_score": 9.0,
- "currency": 0.0,
- "triage_reason": "Directly addresses Hilbert space necessity",
+ "triage_score": null,
+ "currency": null,
+ "triage_reason": "",
  "taste_p": null,
  "arm": null,
  "pull": null,
- "cvec": null,
- "understand_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+ "understand_model": "qwen/qwen4-35b-a3b",
  "links": [],
  "answers": [],
  "authority": {
@@ -167,42 +166,97 @@
   ]
  },
  "schema": 2,
- "summary": "",
- "why_it_matters": "",
- "research_question": "",
- "method": "",
- "findings": [],
+ "summary": "Quantum theory is normally written with complex numbers, and a version built only on real numbers makes different predictions in certain network experiments — but previous arguments assumed the two particle sources were strictly independent. This paper asks what happens when that independence is only partial. Using self-testing arguments plus a hierarchy of semidefinite programs, it derives a trade-off between how correlated the two sources are allowed to be and the Bell score real quantum theory can reach, and shows that one 'rebit' (a two-dimensional real quantum system) of entanglement per source is exactly the resource needed to mimic complex quantum theory. Applied to two recent experiments reporting Bell values 8.09(1) and 7.83(3), the trade-off implies the sources would have had to share states with separability distance above 0.2 and 0.05 respectively for a real-numbered theory to explain the data.",
+ "why_it_matters": "It turns experiments that claim to rule out real-numbered quantum theory into a quantitative statement about how much hidden correlation between the sources would have to exist — which is the assumption that actually has to be controlled. That matters for quantum foundations (is the complex number in quantum theory a physical fact or a bookkeeping choice?) and for anyone building multi-source quantum networks, where perfect independence is hard to guarantee, especially in chip-based setups.",
+ "research_question": "How much correlation between two quantum sources can a real-numbered version of quantum theory tolerate before the observed Bell-test correlations rule it out?",
+ "method": "Purely theoretical analysis of a three-party network (Alice, Bob, Charlie) fed by two sources, using a Bell expression assembled from CHSH-type terms. The authors combine self-testing of the ideal 6√2 point with a hierarchy of semidefinite programs that bounds the real-quantum-theory Bell value given a bound ε on the separability distance of the Alice–Charlie state, and add a constructive proof extending an existing real-number simulation strategy to m independent sources.",
+ "findings": [
+  "If Alice, Bob and Charlie may share an arbitrary tripartite state, the Bell expression reaches 6√2 ≈ 8.49 in both real and complex quantum theory, because Bob's fixed measurement splits the test into three CHSH games each scoring at most 2√2.",
+  "With genuinely independent sources, complex quantum theory still attains ≈ 8.49 while the real-quantum-theory maximum is strictly smaller (the exact bound is cut off in the excerpt provided).",
+  "In the ideal case, observing 6√2 self-tests the Alice–Charlie state to (1/2)(Φ⁻ + Ψ⁺), which can then be extracted from the state the two sources initially shared using only real local operations, with fidelity approaching one at large statistics.",
+  "One rebit of entanglement per source is both necessary and sufficient: the state (1/2)(|y+⟩⊗m⟨y+|⊗m + |y−⟩⊗m⟨y−|⊗m), with |y±⟩ = (|0⟩ ± i|1⟩)/√2, lets a real quantum model simulate any experiment with m independent sources.",
+  "For the two recent experiments reporting Bell values 8.09(1) and 7.83(3), the trade-off implies the sources would have needed separability distance D_Sep above 0.2 and 0.05 respectively for real quantum theory to reproduce them."
+ ],
  "evidence": {
-  "type": "unspecified",
-  "strength": "preliminary",
-  "rationale": ""
+  "type": "theory",
+  "strength": "moderate",
+  "rationale": "The claims are mathematical results (self-testing arguments, an SDP hierarchy, a constructive proof) rather than new data, but the excerpt is partial — the abstract, some bounds and the proofs are truncated — so the derivations cannot be checked from the text alone."
  },
- "limitations": [],
- "novelty_level": "incremental",
- "novelty_rationale": "",
- "key_claims": [],
- "concepts": [],
- "techniques": [],
- "fields": [],
+ "limitations": [
+  "None of the experiments cited rules out real quantum theory in a loophole-free way, so the quantitative bounds are reinterpretations of imperfect data.",
+  "A third experiment used a different Bell expression tailored to its setup, so the required separability distance for it needs a separate analysis and is not covered by these results.",
+  "No new experiment is reported, and the closing suggestion that the delocalised 'real-quantum reference frame' could be carried by the structure of empty space is explicitly speculative."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It sharpens an existing real-versus-complex quantum theory test by relaxing the source-independence assumption and giving a tight, necessary-and-sufficient characterisation of the required resource, rather than settling the underlying question.",
+ "key_claims": [
+  "One rebit of entanglement per source is necessary and sufficient for real quantum theory to reproduce the complex quantum correlations in the two-source setup.",
+  "The tripartite Bell expression reaches 6√2 in both real and complex quantum theory when the parties share an arbitrary tripartite state.",
+  "Two experiments with Bell values 8.09(1) and 7.83(3) would require source separability distances above 0.2 and 0.05 to be explained by real quantum theory.",
+  "The sufficiency result extends to any complex quantum correlations arising in experiments with m independent sources."
+ ],
+ "concepts": [
+  "real quantum theory",
+  "bell nonlocality",
+  "source independence",
+  "self-testing",
+  "entanglement",
+  "semidefinite hierarchy"
+ ],
+ "techniques": [
+  "semidefinite programming",
+  "self-testing",
+  "bell inequalities",
+  "constructive simulation"
+ ],
+ "fields": [
+  "quantum foundations",
+  "quantum information",
+  "mathematical physics"
+ ],
  "places": [],
- "eli5": "",
- "questions": [],
- "kind": "article",
+ "eli5": "Physicists write quantum theory with complex numbers, and some wonder whether a version using only ordinary real numbers could give the same answers. This paper works out exactly how much 'extra' hidden sharing between two particle sources such a real-number version would need — about one tiny real quantum bit per source — and shows that recent experiments already go beyond that, so the…",
+ "questions": [
+  "Can a loophole-free experiment with genuinely independent sources close the remaining gap?",
+  "How do the bounds change for Bell expressions tailored to other network geometries, such as on-chip implementations?",
+  "Does the idea of a delocalised real-quantum reference frame carried by empty space have any physical content, or is it only a formal device?"
+ ],
+ "kind": "paper",
  "claim_check": {
-  "checked": "2026-12-23T05:59:59+00:00",
+  "checked": "2026-12-24T05:45:10+00:00",
   "v": 3,
   "against": "full text",
-  "numbers": 0,
-  "found": 0,
+  "numbers": 14,
+  "found": 14,
   "missing": []
  },
  "claim_support": {
-  "checked": "2026-12-23T05:59:59+00:00",
+  "checked": "2026-12-24T05:45:10+00:00",
   "v": 1,
   "against": "full text",
-  "items": []
+  "items": [
+   {
+    "quote": "Our results show that in the setup of Fig. 1 a global state $\\bar{\\varrho}_{S_{1}S_{2}}$ with one rebit per source is necessary and sufficient for reproducing the predicted complex quantum correlations of in Real Quantum Theory.",
+    "found": true,
+    "section": "Conclusion"
+   },
+   {
+    "quote": "If Alice, Bob and Charlie share an arbitrary tripartite state, the maximal quantum (real or complex) value of $\\mathcal{B}(P)$ is given by $\\mathcal{B}_{{\\mathbb{C}}}^{\\rm sup}:=6\\sqrt{2}$.",
+    "found": true,
+    "section": "Thought experiment of [ 12 ]"
+   },
+   {
+    "quote": "Our results give these findings a quantitative meaning, in the sense that they imply that to implement this in Real Quantum Theory one would need $D_{\\tt Sep}({\\varrho}_{S_{1}S_{2}})$ above $0.2$ and $0.05$, respectively.",
+    "found": false
+   },
+   {
+    "quote": "Building on , we demonstrate that the sufficiency extends to any complex quantum correlations arising in experiments with $m$ independent sources.",
+    "found": true,
+    "section": "Conclusion"
+   }
+  ]
  },
- "vec_wait": "2026-12-23T06:12:22+00:00",
+ "vec_wait": "2026-12-24T05:59:27+00:00",
  "notices": {
   "checked": "2026-12-23",
   "source": "Crossref",
