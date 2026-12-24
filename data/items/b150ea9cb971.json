@@ -1,0 +1,279 @@
+{
+ "id": "b150ea9cb971",
+ "slug": "blind-variation-and-selective-retention-boost-ai-s-b150ea",
+ "url": "https://arxiv.org/abs/2611.12184",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-11-09",
+ "added": "2026-12-24T17:54:14+00:00",
+ "date": "2026-12-24",
+ "topic": "latent",
+ "found_via": {
+  "query": "anomaly detection scientific discovery",
+  "question": null
+ },
+ "title": "Blind Variation and Selective Retention Boost AI Scientist Creativity",
+ "original_title": "Blind Variation, Selective Retention: Improving Creative Idea Generation in AI Scientists",
+ "biblio": {
+  "authors": [
+   "Guowei Xu",
+   "Jiaru Zou",
+   "Mete Erdogan",
+   "Haotian Ye",
+   "Pan Lu",
+   "James Zou"
+  ],
+  "arxiv_id": "2611.12184",
+  "primary_category": "cs.CL",
+  "categories": [
+   "cs.CL"
+  ],
+  "comment": "Project Website: https://zou-group.github.io/BVSR/",
+  "pdf": "https://arxiv.org/pdf/2611.12184v1",
+  "updated": "2026-11-09"
+ },
+ "abstract": "Scientific discovery requires ideas that are original, useful, and non-obvious. Yet AI scientists are typically given as much task information as possible during idea generation, which can anchor generation toward familiar approaches. Inspired by the cognitive framework of Blind Variation and Selective Retention (BVSR), we propose a discovery framework that separates these two roles of information: it generates proposals under deliberately limited task information to broaden exploration, then learns from proposals previously verified on the same task and their outcomes to retain promising candidates for costly empirical evaluation. We evaluate BVSR across five proposer models and 12 scientific tasks. Limiting task information substantially increases proposal originality and non-obviousness, and produces a larger share of highly creative and high-utility proposals than existing state-of-the-art prompting-based baselines. Learning from prior proposal outcomes on the task further improves candidate selection, discarding half of the candidates while retaining most top-performing proposals. When incorporated into existing AI-scientist workflows, BVSR achieves stronger discoveries across gene expression analysis, drug response prediction, anomaly detection, scaling law discovery, and brain activity prediction. These results suggest that effective AI scientists should use information differently across stages of discovery: constrain task-specific information during exploration while exploiting accumulated empirical experience on the task.",
+ "read_depth": "full text",
+ "triage_score": 9.0,
+ "currency": 0.5,
+ "triage_reason": "BVSR framework for AI scientific discovery",
+ "taste_p": null,
+ "arm": "wonder|anomaly detection scientific discovery",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "The study shows that giving AI scientists limited task information during idea generation makes their proposals more original and less obvious, leading to more creative and useful suggestions. Learning from past successful proposals lets the system keep the best candidates and discard half of the rest. When combined, these steps improve discovery performance on five scientific tasks, including gene expression analysis and drug response prediction.",
+ "why_it_matters": "It matters because AI tools for science often rely on too much information, limiting novelty. By using limited information and learning from experience, AI can generate more creative and useful ideas, benefiting researchers and accelerating scientific progress.",
+ "research_question": "How can AI scientists be guided to generate more creative and useful ideas by controlling the amount of task information and learning from past outcomes?",
+ "method": "The authors evaluated a framework called BVSR using five AI proposer models on 12 scientific tasks, generating 112 proposals per model‑task‑information level and measuring creativity, utility, originality and non‑obviousness. They compared limited‑information generation with baselines and added a selective retention component trained on prior proposal outcomes.",
+ "findings": [
+  "Limited‑information BV produced a mean top‑creativity score of 0.530 ± 0.043 and top‑utility of 0.571 ± 0.041, higher than baseline methods.",
+  "Learning from prior proposal outcomes allowed selective retention to discard about 50 % of candidates while preserving the majority of top‑performing proposals.",
+  "Combining blind variation and selective retention (BVSR) outperformed each component alone on both gene expression analysis and scaling‑law discovery.",
+  "BVSR outperformed SimpleTES and the strongest existing baselines on all five tasks, achieving a gene‑expression score of 0.918 versus 0.906 for SimpleTES and 0.853 for SPARK‑X."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "strong",
+  "rationale": "because they conducted systematic experiments across many tasks and models with quantitative metrics."
+ },
+ "limitations": [
+  "The study relied on proxy metrics for creativity and utility rather than direct experimental validation.",
+  "Only five proposer models and 12 tasks were evaluated, limiting generalizability.",
+  "Human validation involved a small number of PhD researchers, which may not capture broader judgments."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "because it introduces a novel two‑stage information strategy that has not been previously combined.",
+ "key_claims": [
+  "Limiting task information during proposal generation increases originality and non‑obviousness of AI‑generated ideas.",
+  "Learning from prior proposal outcomes improves candidate selection, discarding about half of candidates while retaining most top‑performing proposals.",
+  "Combining blind variation and selective retention (BVSR) yields stronger scientific discoveries across multiple domains compared to existing prompting‑based baselines.",
+  "BVSR outperforms the SimpleTES workflow on five scientific tasks, achieving higher final scores with fewer empirically verified proposals."
+ ],
+ "concepts": [
+  "blind variation",
+  "selective retention",
+  "information–exploration tradeoff",
+  "proposal originality",
+  "non-obviousness",
+  "empirical outcome"
+ ],
+ "techniques": [
+  "pairwise logistic loss",
+  "language model scoring head",
+  "prompting-based baselines",
+  "human validation"
+ ],
+ "fields": [
+  "latent",
+  "emergence",
+  "mind"
+ ],
+ "places": [],
+ "eli5": "The researchers taught a computer to think of new scientific ideas by first ignoring most of the problem details, then learning which ideas worked best from past experiments, so it could create better and more surprising discoveries. By limiting the information they see while generating ideas and then using what they have learned from real experiments, the system becomes more creative.",
+ "questions": [
+  "How does the optimal amount of limited task information vary across different scientific domains?",
+  "Can the selective retention method be adapted to tasks where empirical verification is extremely costly or impossible?",
+  "Does the framework scale to larger numbers of tasks and more complex models beyond those tested?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-24T17:54:14+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 8,
+  "found": 8,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-24T17:54:14+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "Providing a model with too much task information during proposal generation steers it toward common, less novel approaches.",
+    "found": true,
+    "section": "Blind Variation: Limited Information Induces More Creativity"
+   },
+   {
+    "quote": "Learning from prior proposal outcomes on the task further improves candidate selection, discarding half of the candidates while retaining most top-performing proposals.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "When incorporated into existing AI-scientist workflows, BVSR achieves stronger discoveries across gene expression analysis, drug response prediction, anomaly detection, scaling law discovery, and brain activity prediction.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "BVSR achieves higher final scores on all five tasks and exceeds the original workflow’s final score with fewer verification steps.",
+    "found": true,
+    "section": "Cross-field Discovery"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-24T18:13:33+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7225751752",
+  "matched_by": "arxiv",
+  "checked": "2026-12-24",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 2,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 50,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2611.12184",
+  "institutions": [
+   "Stanford University"
+  ],
+  "authors": [
+   {
+    "name": "Guowei Xu",
+    "openalex": "A5161372681",
+    "orcid": null,
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Stanford University",
+      "openalex": "I97018004",
+      "ror": "https://ror.org/00f54p054",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Jiaru Zou",
+    "openalex": "A5051330767",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Stanford University",
+      "openalex": "I97018004",
+      "ror": "https://ror.org/00f54p054",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Mete Erdogan",
+    "openalex": "A5123164793",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Stanford University",
+      "openalex": "I97018004",
+      "ror": "https://ror.org/00f54p054",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Haotian Ye",
+    "openalex": "A5077279992",
+    "orcid": "https://orcid.org/0009-0005-8486-0626",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Stanford University",
+      "openalex": "I97018004",
+      "ror": "https://ror.org/00f54p054",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Pan Lu",
+    "openalex": "A5100567599",
+    "orcid": "https://orcid.org/0000-0002-2193-8415",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Stanford University",
+      "openalex": "I97018004",
+      "ror": "https://ror.org/00f54p054",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "James Y. Zou",
+    "openalex": "A5005779176",
+    "orcid": "https://orcid.org/0000-0001-8880-4764",
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Stanford University",
+      "openalex": "I97018004",
+      "ror": "https://ror.org/00f54p054",
+      "country": "US"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "US"
+  ],
+  "field": "Computer Science",
+  "topic_fields": [
+   {
+    "name": "Computer Science",
+    "id": "17"
+   },
+   {
+    "name": "Materials Science",
+    "id": "25"
+   }
+  ],
+  "subfield": "Artificial Intelligence",
+  "topic": "Artificial Intelligence Applications",
+  "citations_by_year": [
+   [
+    2026,
+    2
+   ]
+  ]
+ }
+}

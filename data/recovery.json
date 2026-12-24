@@ -1,92 +1,4 @@
 {
- "b150ea9cb971": {
-  "candidate": {
-   "url": "https://arxiv.org/abs/2611.12184",
-   "title": "Blind Variation, Selective Retention: Improving Creative Idea Generation in AI Scientists",
-   "source": "arXiv",
-   "published": "2026-11-09",
-   "topic": "wonder",
-   "query": "anomaly detection scientific discovery",
-   "question": null,
-   "job": "arxiv",
-   "meta": {
-    "authors": [
-     "Guowei Xu",
-     "Jiaru Zou",
-     "Mete Erdogan",
-     "Haotian Ye",
-     "Pan Lu",
-     "James Zou"
-    ],
-    "arxiv_id": "2611.12184",
-    "primary_category": "cs.CL",
-    "categories": [
-     "cs.CL"
-    ],
-    "comment": "Project Website: https://zou-group.github.io/BVSR/",
-    "pdf": "https://arxiv.org/pdf/2611.12184v1",
-    "updated": "2026-11-09"
-   },
-   "triage": 9.5,
-   "triage_model": 9.0,
-   "triage_reason": "BVSR framework for AI scientific discovery",
-   "currency": 0.5,
-   "arm": "wonder|anomaly detection scientific discovery",
-   "pull": null,
-   "text": "Scientific discovery requires ideas that are original, useful, and non-obvious. Yet AI scientists are typically given as much task information as possible during idea generation, which can anchor generation toward familiar approaches. Inspired by the cognitive framework of Blind Variation and Selective Retention (BVSR), we propose a discovery framework that separates these two roles of information: it generates proposals under deliberately limited task information to broaden exploration, then learns from proposals previously verified on the same task and their outcomes to retain promising candidates for costly empirical evaluation. We evaluate BVSR across five proposer models and 12 scientific tasks. Limiting task information substantially increases proposal originality and non-obviousness, and produces a larger share of highly creative and high-utility proposals than existing state-of-the-art prompting-based baselines. Learning from prior proposal outcomes on the task further improves candidate selection, discarding half of the candidates while retaining most top-performing proposals. When incorporated into existing AI-scientist workflows, BVSR achieves stronger discoveries across gene expression analysis, drug response prediction, anomaly detection, scaling law discovery, and brain activity prediction. These results suggest that effective AI scientists should use information differently across stages of discovery: constrain task-specific information during exploration while exploiting accumulated empirical experience on the task."
-  },
-  "status": "pending",
-  "attempts": 0,
-  "next_run": 111,
-  "created": "2026-12-24T02:13:46+00:00",
-  "reason": "selected for reading"
- },
- "be621d64d519": {
-  "candidate": {
-   "url": "https://github.com/DenisSergeevitch/desktop-fly",
-   "title": "DenisSergeevitch/desktop-fly: A 3D fruit fly living on your macOS desktop, driven by a live spiking simulation of the real FlyWire connectome",
-   "source": "GitHub",
-   "published": "2026-08-18",
-   "topic": "mind",
-   "query": "ephaptic coupling CNS axons",
-   "question": null,
-   "job": "gh",
-   "meta": {
-    "github": "DenisSergeevitch/desktop-fly",
-    "owner": "DenisSergeevitch",
-    "owner_type": "User",
-    "description": "A 3D fruit fly living on your macOS desktop, driven by a live spiking simulation of the real FlyWire connectome",
-    "stars": 1101,
-    "forks": 101,
-    "open_issues": 10,
-    "default_branch": "master",
-    "language": "Swift",
-    "created": "2026-08-18",
-    "pushed": "2026-09-05",
-    "authors": [
-     "DenisSergeevitch"
-    ],
-    "papers": {
-     "doi": [
-      "10.1038/s41586-024-07558-y",
-      "10.1038/s41586-024-07686-5"
-     ]
-    }
-   },
-   "triage": 9.0,
-   "triage_model": 9.0,
-   "triage_reason": "Live connectome simulation, novel implementation",
-   "currency": 0.0,
-   "arm": "mind|ephaptic coupling cns axons",
-   "pull": null,
-   "text": "DESCRIPTION\nA 3D fruit fly living on your macOS desktop, driven by a live spiking simulation of the real FlyWire connectome\n\nREADME (selected sections)\n## DesktopFly 🪰\nA 3D fruit fly that lives on your macOS desktop, with spiking simulations built from FlyWire brain wiring and the MaleCNS brain-to-leg network. It combines identified neural circuits with modeled senses, joints and behavior. The fly's brain window: 23,210 real neuron soma positions from FlyWire v783, with live spikes flashing at real neuron locations. The two glowing yellow markers are the Giant Fibers — the escape command neurons. Click any region to stimulate it.\n\n## 1.1.0 — 2026-09-05\n- Motor-driven legs: added a MaleCNS v1.0 extract with 1,045 neurons and 17,224 measured connections. Simulated motor activity drives articulated joints, forward/backward stepping and steering, with joint and foot-contact feedback. The existing FlyWire brain connects through a modeled interface. - Smooth behavior changes: walking, grooming, sleep and flight preserve the current joint pose. Returning to walking carries that pose and its velocity into the mechanics. Body turns, landing pitch and wing folding now ease between states instead of snapping. - Wing and ledge fixes: raised and reshaped wing hinges prevent body clipping. Moving a window out from under the fly triggers takeoff instead of teleporting it to the window's new edge; threat turns stop overriding later steering once the dart ends. - Consistent timing and Windows support: the full neural/body feedback loop runs at 120 Hz independently of display refresh. The Electron port shares the motor mechanics and transition fixes; the beetle body remains macOS-only. - Validation and provenance: added reproducible extraction, source hashes, separate MaleCNS data licensing and 18 locomotor checks on each platform. All native and JavaScript suites pass. Native motion sequences were visually reviewed; Windows-native sensing still needs verification on Windows. The new circuit adds measured anatomy; neural physiology, sensory tuning and muscle mechanics remain modeled. See evaluation and limitations and data provenance.\n\n## What's real\n- 23,210 neuron soma positions (of 139,255 in FlyWire v783) render the rotating brain window, colored by super-class (FlyWire's coarse cell-type grouping). - A 668-neuron female FlyWire circuit with 18,968 real connection rows (synapse counts, signed by neurotransmitter prediction) runs as a 1 kHz leaky-integrate-and-fire…"
-  },
-  "status": "pending",
-  "attempts": 0,
-  "next_run": 111,
-  "created": "2026-12-24T02:13:46+00:00",
-  "reason": "selected for reading"
- },
  "79f443b39535": {
   "candidate": {
    "url": "https://arxiv.org/abs/2612.39437",
@@ -789,6 +701,120 @@
   "attempts": 0,
   "next_run": 114,
   "created": "2026-12-24T13:13:41+00:00",
+  "reason": "selected for reading"
+ },
+ "e8aefd98aa0c": {
+  "candidate": {
+   "url": "https://github.com/botcs/reason-to-play-src",
+   "title": "botcs/reason-to-play-src: Source code for Reason to Play [NeurIPS '26]",
+   "source": "GitHub",
+   "published": "2026-05-09",
+   "topic": "mind",
+   "query": "brain model representational alignment",
+   "question": null,
+   "job": "gh",
+   "meta": {
+    "github": "botcs/reason-to-play-src",
+    "owner": "botcs",
+    "owner_type": "User",
+    "description": "Source code for Reason to Play [NeurIPS '26]",
+    "stars": 10,
+    "forks": 5,
+    "open_issues": 2,
+    "default_branch": "main",
+    "language": "Python",
+    "topics": [
+     "agentic-ai",
+     "arc-agi",
+     "fmri",
+     "gridworld",
+     "in-context-learning",
+     "reinforcement-learning",
+     "representation-learning",
+     "vgdl"
+    ],
+    "created": "2026-05-09",
+    "pushed": "2026-10-09",
+    "homepage": "https://botcs.github.io/reason-to-play",
+    "authors": [
+     "botcs"
+    ],
+    "papers": {
+     "arxiv": [
+      "2605.08019"
+     ]
+    }
+   },
+   "triage": 9.0,
+   "triage_model": 9.0,
+   "triage_reason": "NeurIPS '26 code for behavioral and brain alignment between frontier LRMs and human game learners; squarely on-topic.",
+   "currency": 0.0,
+   "arm": "mind|brain model representational alignment",
+   "pull": null,
+   "text": "DESCRIPTION\nSource code for Reason to Play [NeurIPS '26]\n\nREADME (selected sections)\n## Reason to Play\nSource code for Reason to Play: Behavioral and Brain Alignment Between Frontier LRMs and Human Game Learners. _Botos Csaba, Sreejan Kumar, Austin Tudor David Andrews, Laurence Hunt, Chris Summerfield, Joshua B. Tenenbaum, Rui Ponte Costa, Marcelo G. Mattar, Momchil Tomov_ Landing Page · NeurIPS 2026 paper · Behavioral & Representational Dataset The study compares 32 human participants, scanned with fMRI, with models learning grid-world games written in VGDL. Participants and models infer the game rules through play. The analyses compare their behavior and internal representations.\n\n## TL;DR\n- Analyze the data: compare human and agent behavior or fit neural encoding models using the released dataset. Raw OpenNeuro downloads are not needed for these analyses. - Run new experiments: start with Setup and Quickstart for model gameplay and human replay. The workflow guides cover activation extraction and analysis. For agent-assisted contributions, start with AGENTS.md. Acknowledgement: This project would not have been possible without the invaluable contributions of the community. For projects that we heavily relied on are listed in THIRD_PARTY.md.\n\n## Workflows\n| Task | Guide | | Run model gameplay or replay human actions | Gameplay and replay | | Extract model activations from replay traces | Latent activation extraction | | Preprocess fMRI and align behavior and features to scanner time | Raw reconstruction and dataset analysis | | Compare behavioral performance | Behavioral analysis | | Fit neural encoding models and aggregate their results | Neural analysis | | Run DDQN, EfficientZero and EMPA integrations | Baselines | | Align EfficientZero traces to processed BOLD samples | EfficientZero features | | Train EfficientZero with the optional pinned upstream submodule | EfficientZero training | Use the documented Python modules and scripts directly. Workflow details live in these guides; AGENTS.md maps tasks to their implementations and tests. Keep the paper's study settings explicit when adapting an experiment. EfficientZero analysis and feature extraction use included code; only training requires initializing agents/efficientzero/training/.\n\n## Code layout\nDownloaded datasets live outside these source directories. Each agent's gameplay, training or feature extraction code lives with that agent; comparisons between humans and agents live in analysis/.\n\n##…"
+  },
+  "status": "pending",
+  "attempts": 0,
+  "next_run": 116,
+  "created": "2026-12-24T18:10:21+00:00",
+  "reason": "selected for reading"
+ },
+ "f2bb85444eb5": {
+  "candidate": {
+   "url": "https://huggingface.co/datasets/valueai-org/slwm-v4-speech-audio-latents",
+   "title": "valueai-org/slwm-v4-speech-audio-latents: Part of the SLWM-v4 (Signal-Latent World Model v4) open multimodal streaming latent corpus published by ValueAI (valueai-org).",
+   "source": "Hugging Face",
+   "published": "2026-11-25",
+   "topic": "sound",
+   "query": "audio latent geometry archaeology",
+   "question": null,
+   "job": "hf",
+   "meta": {
+    "hf": "valueai-org/slwm-v4-speech-audio-latents",
+    "hf_kind": "dataset",
+    "owner": "valueai-org",
+    "likes": 1,
+    "downloads": 385,
+    "license": "cc-by-nc-4.0",
+    "created": "2026-11-25",
+    "pushed": "2026-11-27",
+    "topics": [
+     "slwm-v4",
+     "world-model",
+     "multimodal-latents",
+     "wan2.1-vae",
+     "kyutai-mimi",
+     "humanoid-robotics",
+     "streaming-160ms"
+    ],
+    "authors": [
+     "valueai-org"
+    ],
+    "makers": [
+     {
+      "login": "valueai-org",
+      "type": null,
+      "role": "owner",
+      "host": "huggingface"
+     }
+    ],
+    "observed_revision": "7d3e59d720f6b96f7c21a9345d279a2e41f84bd5",
+    "revision_kind": "Hub listing revision",
+    "access": "not gated (Hub metadata)",
+    "description": "Part of the SLWM-v4 (Signal-Latent World Model v4) open multimodal streaming latent corpus published by ValueAI (valueai-org)."
+   },
+   "triage": 7.5,
+   "triage_model": 7.0,
+   "triage_reason": "Open speech/environmental audio latent dataset; opens data for audio research.",
+   "currency": 0.5,
+   "arm": "sound|audio latent geometry archaeology",
+   "pull": null,
+   "text": "DESCRIPTION\nPart of the SLWM-v4 (Signal-Latent World Model v4) open multimodal streaming latent corpus published by ValueAI (valueai-org).\n\nDATASET CARD (selected sections)\n## SLWM-v4 AudioCaps + LibriHeavy Speech & Environmental Audio Mimi 16-RVQ Latents\nPart of the SLWM-v4 (Signal-Latent World Model v4) open multimodal streaming latent corpus published by ValueAI (valueai-org).\n\n## Technical Specification (SLWM-v4 Strictly Causal 160 ms Heartbeat)\n- Modalities: - audio (Kyutai Mimi 16-RVQ @ 12.5 Hz) - text (causal aligned transcripts / audio captions UTF-8) - Disjoint Split Contract (train / dev / test): Canonical YouTube ID disjoint (yt::{youtube_id}, synced with VGGSound) for AudioCaps; strictly speaker-disjoint (libriheavy::spk_{id}) for LibriHeavy. - Frozen Visual Codec: Wan-AI/Wan2.1-T2V-1.3B-Diffusers Causal 3D VAE (192x320 @ 25 fps, 1 + 4H strictly causal framing, 15 x 1024 patches per 160 ms heartbeat), stored with Gate-2-certified per-patch affine int8 quantization (61.44 dB latent PSNR, 54.03 dB decoded RGB PSNR, 0.99957 11x11 SSIM). - Frozen Audio Codec: kyutai/mimi Causal Streaming 16-RVQ (24 kHz -> 12.5 Hz, 2 audio ticks per 160 ms heartbeat, 4.92% Whisper WER ceiling on LibriSpeech dev-clean). - Embodiment Layout: Lossless, zero-aliasing unified 52-DoF action + 68-dim proprioception/force-torque/IMU representation with explicit per-episode active-channel masks (episode_action_masks, episode_proprio_masks) and zero channel fabrication. - Per-Shard Provenance: Every *.npz shard is accompanied by a paired *_meta.json checkpoint recording per-episode episode_id, cluster_key, split assignment, duration, and per-modality payload SHA-256 digests for non-vacuous zero-train-eval-overlap verification."
+  },
+  "status": "pending",
+  "attempts": 0,
+  "next_run": 116,
+  "created": "2026-12-24T18:10:21+00:00",
   "reason": "selected for reading"
  }
 }
