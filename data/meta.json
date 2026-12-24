@@ -261,53 +261,59 @@
    },
    "github": {
     "enabled": true,
-    "per_query": 3,
-    "min_stars": 10,
-    "active_days": 365,
+    "per_query": 5,
+    "min_stars": 5,
+    "active_days": 540,
     "contributors": 4,
-    "watch": 4,
-    "watch_people": 20,
+    "watch": 6,
+    "watch_people": 30,
     "watch_days": 120,
     "profiles_per_run": 60
    },
    "huggingface": {
     "enabled": true,
-    "per_query": 2,
-    "min_likes": 5,
+    "per_query": 4,
+    "min_likes": 3,
     "min_likes_text": 1,
-    "active_days": 365,
+    "active_days": 540,
     "dataset_days": 1095,
     "kinds": [
      "model",
      "dataset"
     ],
-    "watch": 3,
+    "watch": 5,
     "watch_people": 12,
     "watch_days": 120
    }
   },
   "budget": {
    "requests_per_minute": 30,
-   "max_llm_calls_per_run": 60,
-   "max_new_items_per_run": 5,
+   "max_llm_calls_per_run": 90,
+   "max_new_items_per_run": 6,
    "triage_threshold": 7,
-   "build_slots": 1,
+   "build_slots": 3,
+   "github_build_min": 1,
+   "huggingface_build_min": 1,
+   "project_gate_floor": 0.65,
    "carry_over": 8,
    "build_taste_until": 20,
    "underfilled_slots": 1,
    "underfilled_margin": 1,
    "triage_rescore": true,
-   "questions_per_run": 3,
+   "questions_per_run": 5,
    "question_dormant_after": 8,
    "question_reshapes_per_run": 2,
    "questions_watched_per_run": 1,
    "question_share": 0.34,
    "judge_pairs_per_run": 36,
    "max_minutes": 40,
+   "embedding_timeout": 30,
+   "provider_failure_threshold": 3,
+   "max_chat_attempt_seconds": 180,
    "role_timeout": {
-    "triage": 120,
-    "reflect": 360,
-    "second": 240
+    "triage": 90,
+    "reflect": 180,
+    "second": 150
    },
    "role_failovers": {
     "reflect": 2,
@@ -461,13 +467,13 @@
     "max_new_items_per_run": 6,
     "questions_per_run": 5,
     "max_llm_calls_per_run": 90,
-    "build_slots": 2
+    "build_slots": 3
    },
    "light": {
     "max_new_items_per_run": 5,
     "questions_per_run": 3,
     "max_llm_calls_per_run": 60,
-    "build_slots": 1
+    "build_slots": 2
    }
   },
   "autotune": {

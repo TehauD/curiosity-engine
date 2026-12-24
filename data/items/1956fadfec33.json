@@ -13,7 +13,7 @@
   "question": null,
   "service": "Hugging Face search"
  },
- "title": "phanerozoic/qiskit-calibration-drift: Calibration parameters from IBM Quantum Heron processors joined to ambient and…",
+ "title": "IBM Quantum Heron calibration drift data with environmental conditions",
  "original_title": "phanerozoic/qiskit-calibration-drift: Calibration parameters from IBM Quantum Heron processors joined to ambient and space-weather conditions at the time of each measurement. Designed for time-series forecasting of qubit drift and for studying environmental coupling to superconducting…",
  "biblio": {
   "hf": "phanerozoic/qiskit-calibration-drift",
@@ -48,51 +48,107 @@
  },
  "abstract": "",
  "read_depth": "card",
- "triage_score": 9.0,
- "currency": 0.0,
- "triage_reason": "Unique dataset linking qubit calibration to environmental conditions",
+ "triage_score": null,
+ "currency": null,
+ "triage_reason": "",
  "taste_p": null,
- "arm": "quantum|qubit hardware",
+ "arm": null,
  "pull": null,
- "cvec": null,
- "understand_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+ "understand_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
  "links": [],
  "answers": [],
  "schema": 2,
- "summary": "",
- "why_it_matters": "",
- "research_question": "",
- "method": "",
- "findings": [],
+ "summary": "The dataset contains IBM Quantum Heron processor calibration parameters linked to ambient and space‑weather measurements taken at the time of each reading. It records every half‑hour and 30‑minute poll event for three active Heron r2 devices (156 qubits each) and one retired Heron r1 device (133 qubits) since January 31 2026. The data include timestamps, calibration age, weather variables, and solar‑weather indices, making it suitable for time‑series forecasting of qubit drift and study of environmental coupling.",
+ "why_it_matters": "Researchers need reliable, time‑aligned data to understand how weather and space conditions affect quantum hardware performance, which is essential for improving error mitigation and hardware uptime. This public dataset enables scientists and engineers to develop and test models that predict qubit drift, supporting more robust quantum computing systems.",
+ "research_question": "What is the relationship between ambient and space‑weather conditions and qubit calibration drift over time?",
+ "method": "The dataset was assembled by a GitHub Action that repeatedly calls IBM’s backend.properties() API every 30 minutes, reads historical property snapshots every half hour, and logs calibration values together with associated environmental covariates. This process creates a time‑series record of calibration parameters aligned with observed weather and space‑weather conditions.",
+ "findings": [
+  "The dataset has 5 likes and 9930 downloads in the last month.",
+  "It contains calibration records for three active Heron r2 processors (ibm_fez, ibm_kingston, ibm_marrakesh) each with 156 qubits and one retired Heron r1 processor (ibm_torino) with 133 qubits.",
+  "Rows are flagged as is_failure_ceiling when the calibration value reaches the 0.999 ceiling, indicating unreliable measurements."
+ ],
  "evidence": {
-  "type": "unspecified",
-  "strength": "preliminary",
-  "rationale": ""
+  "type": "dataset",
+  "strength": "moderate",
+  "rationale": "The dataset aggregates many measurements but does not provide independent validation or statistical analysis beyond description."
  },
- "limitations": [],
+ "limitations": [
+  "Space‑weather variables such as Bz, Kp, and neutron flux have missing values when the required data were not available within the specified time windows.",
+  "The retired Heron r1 device (ibm_torino) has incomplete snapshot_update_time entries for observations before May 8 2026.",
+  "Rows observed in the last 35 days may have empty cells filled later, indicating potential delays in data availability."
+ ],
  "novelty_level": "incremental",
- "novelty_rationale": "",
- "key_claims": [],
- "concepts": [],
- "techniques": [],
- "fields": [],
- "places": [],
- "eli5": "",
- "questions": [],
- "kind": "article",
+ "novelty_rationale": "It provides the first publicly available, time‑aligned collection of IBM Heron calibration parameters with environmental covariates, enabling new time‑series analyses.",
+ "key_claims": [
+  "The dataset includes calibration parameters from IBM Quantum Heron processors joined to ambient and space‑weather conditions at the time of each measurement.",
+  "All calibration events are timestamped with observed_time, calibrated_time, and calibration_age_seconds, covering every half‑hour and poll time since 2026‑01‑31.",
+  "Rows where is_failure_ceiling is true indicate saturated calibration values at the 0.999 ceiling, making the underlying measurement unreliable."
+ ],
+ "concepts": [
+  "qubit drift",
+  "environmental coupling",
+  "calibration event",
+  "space weather",
+  "ambient weather"
+ ],
+ "techniques": [
+  "github action",
+  "backend polling",
+  "qiskit runtime"
+ ],
+ "fields": [
+  "quantum computing",
+  "earth climate",
+  "fundamental physics"
+ ],
+ "places": [
+  {
+   "name": "Yorktown Heights, NY, USA",
+   "lat": 41.27,
+   "lon": -73.78
+  }
+ ],
+ "eli5": "This dataset stores IBM’s quantum computer calibration numbers together with the weather and space conditions at the time they were taken, so scientists can see how the weather might affect the computer’s performance.",
+ "questions": [
+  "How do specific environmental factors such as Bz, Kp, or solar flux specifically influence qubit drift beyond the observed correlations?",
+  "Can models trained on this dataset accurately forecast future calibration errors for ongoing hardware operation?",
+  "Are the gaps in space‑weather measurements likely to bias analyses of environmental coupling to quantum hardware?"
+ ],
+ "kind": "dataset",
  "claim_check": {
-  "checked": "2026-12-22T21:27:32+00:00",
+  "checked": "2026-12-24T01:55:22+00:00",
   "v": 3,
   "against": "card",
-  "numbers": 0,
-  "found": 0,
-  "missing": []
+  "numbers": 10,
+  "found": 9,
+  "missing": [
+   {
+    "field": "findings",
+    "i": 0,
+    "numbers": [
+     "9930"
+    ]
+   }
+  ]
  },
  "claim_support": {
-  "checked": "2026-12-22T21:27:32+00:00",
+  "checked": "2026-12-24T01:55:22+00:00",
   "v": 1,
   "against": "card",
-  "items": []
+  "items": [
+   {
+    "quote": "Calibration parameters from IBM Quantum Heron processors joined to ambient and space-weather conditions at the time of each measurement.",
+    "found": true
+   },
+   {
+    "quote": "From 2026-01-31 on, the dataset holds every calibration event visible in IBM's historical properties at each half hour and at each poll time.",
+    "found": true
+   },
+   {
+    "quote": "is_failure_ceiling: true when value ≥ 0.999 for an error or probability property — the calibration saturated at the ceiling and the underlying measurement is unreliable.",
+    "found": false
+   }
+  ]
  },
- "vec_wait": "2026-12-22T21:27:32+00:00"
+ "vec_wait": "2026-12-24T02:13:46+00:00"
 }

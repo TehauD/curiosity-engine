@@ -7,12 +7,12 @@
  "published": "2026-12-17",
  "added": "2026-12-23T13:14:33+00:00",
  "date": "2026-12-23",
- "topic": "sound",
+ "topic": "latent",
  "found_via": {
   "query": "verifier noise reinforcement learning",
   "question": "q-01d9ce5d"
  },
- "title": "Verifiable Sampling for Large Language Models",
+ "title": "Verifiable Sampling for Large Language Model Outputs",
  "original_title": "Verifiable Sampling for Large Language Models",
  "biblio": {
   "authors": [
@@ -31,53 +31,107 @@
  },
  "abstract": "We study how a third party can verify that an output of a large language model (LLM) was sampled without bias from the model and decoding settings to which it is attributed. This claim underlies benchmark scores, reinforcement-learning rollouts, and synthetic data, but it cannot currently be checked because the sampling randomness is private. We propose VeriSample, a protocol in which the prover, the party that runs the model, commits to the model, prompts, and settings before a public randomness beacon, optionally a quantum-certified one, releases the value that determines the sampling noise. A verifier then recomputes every token choice with one forward pass, using a margin $δ$ that tolerates numerical differences between hardware and software stacks. We prove that this margin lets the prover bias its choice among outputs of $n$ tokens by at most a factor $e^{δn}$, independently of vocabulary size. We find that, on a small code model, VeriSample accepts every correctly sampled output and rejects every output produced with a self-chosen seed, a misreported temperature, a substituted model, or injected tokens.",
  "read_depth": "full text",
- "triage_score": 8.0,
- "currency": 0.5,
- "triage_reason": "Directly addresses verifiable sampling for RL benchmarks",
+ "triage_score": null,
+ "currency": null,
+ "triage_reason": "",
  "taste_p": null,
  "arm": null,
  "pull": null,
- "cvec": null,
- "understand_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+ "understand_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
  "links": [],
  "answers": [],
  "schema": 2,
- "summary": "",
- "why_it_matters": "",
- "research_question": "",
- "method": "",
- "findings": [],
+ "summary": "The paper introduces VeriSample, a protocol that lets a third party verify that an LLM’s output was sampled without bias, using a public randomness beacon and a margin test. Empirical tests on a small code model show zero false rejections for same‑precision verifiers and detection of four manipulation types in every transcript. The method limits a prover’s selection power to a factor e^{δn} independent of vocabulary size.",
+ "why_it_matters": "More trustworthy benchmark scores, reinforcement‑learning rollouts, and synthetic data can be verified without exposing private seeds. This enables auditable decentralized training and safer use of untrusted compute, improving confidence in LLM results for researchers and practitioners.",
+ "research_question": "Can a third party verify that an LLM’s reported output is an unbiased random sample given only the output and a public randomness value?",
+ "method": "The authors design a verification protocol (VeriSample) that commits to model, prompt, and settings before a public beacon releases the randomness, then require the verifier to recompute token choices with a margin δ. They prove completeness and ambiguity bounds theoretically and evaluate the protocol on a trained code model across multiple precision environments.",
+ "findings": [
+  "VeriSample accepts every correctly sampled output and rejects every output produced with a self‑chosen seed, a misreported temperature, a substituted model, or injected tokens, with zero false rejections for fp64, fp32, and fp32‑splitk verifiers (Table 1).",
+  "The calibrated margin \\(\\hat{\\delta}=2\\hat{\\eta}/\\tau\\) yields no false rejections and exceeds the worst observed slack by a factor of 3.8 to 9.0 across all 24 configurations (Figure 3a).",
+  "When the prover explores all continuations within margin \\(\\delta\\), compile rates increase from 29.2 % (one private seed) to 100 % (16 seeds) under VeriSample, demonstrating the bound on selection power (Table 2).",
+  "The Gumbel margin test admits orders of magnitude fewer alternative tokens than inverse‑CDF verification, remaining below \\(e^{δ}\\) (Figure 3b)."
+ ],
  "evidence": {
-  "type": "unspecified",
-  "strength": "preliminary",
-  "rationale": ""
+  "type": "experiment",
+  "strength": "strong",
+  "rationale": "The paper provides a formal proof of completeness and ambiguity bounds and validates them on a trained code model with quantified error rates and false‑rejection statistics."
  },
- "limitations": [],
- "novelty_level": "incremental",
- "novelty_rationale": "",
- "key_claims": [],
- "concepts": [],
- "techniques": [],
- "fields": [],
+ "limitations": [
+  "Verification requires publishing the full transcript and the beacon randomness, which may be impractical for some users.",
+  "The security proof assumes independent standard Gumbel noise and a random‑oracle key derivation, assumptions that may not hold in real implementations.",
+  "The adversarial search is limited to 1,500 nodes per prompt, so the reported success rates are lower bounds rather than exact measures."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It introduces a verifiable sampling protocol that makes LLM outputs auditable without changing model or decoding code.",
+ "key_claims": [
+  "We study how a third party can verify that an output of a large language model (LLM) was sampled without bias from the model and decoding settings to which it is attributed.",
+  "We prove that this margin lets the prover bias its choice among outputs of $n$ tokens by at most a factor $e^{δn}$, independently of vocabulary size.",
+  "We find that, on a small code model, VeriSample accepts every correctly sampled output and rejects every output produced with a self-chosen seed, a misreported temperature, a substituted model, or injected tokens.",
+  "Within a precision class, compliant transcripts verify exactly."
+ ],
+ "concepts": [
+  "verifiable sampling",
+  "public beacon",
+  "gumbel noise",
+  "margin test",
+  "compliant transcript",
+  "selection power",
+  "logit error"
+ ],
+ "techniques": [
+  "public beacon",
+  "gumbel noise",
+  "margin test",
+  "depth-first search"
+ ],
+ "fields": [
+  "latent",
+  "math"
+ ],
  "places": [],
- "eli5": "",
- "questions": [],
- "kind": "article",
+ "eli5": "The paper shows a way to check that a language model’s answer was generated fairly, using a public random number, so anyone can see if the answer was truly random or tampered with.",
+ "questions": [
+  "How can a public beacon be made widely available and trustworthy for all users?",
+  "What happens when the model’s randomness is not independent of the beacon?",
+  "Can the protocol scale to larger models and longer outputs without excessive computation?"
+ ],
+ "kind": "paper",
  "claim_check": {
-  "checked": "2026-12-23T13:14:33+00:00",
+  "checked": "2026-12-24T01:56:31+00:00",
   "v": 3,
   "against": "full text",
-  "numbers": 0,
-  "found": 0,
+  "numbers": 5,
+  "found": 5,
   "missing": []
  },
  "claim_support": {
-  "checked": "2026-12-23T13:14:33+00:00",
+  "checked": "2026-12-24T01:56:31+00:00",
   "v": 1,
   "against": "full text",
-  "items": []
+  "items": [
+   {
+    "quote": "We study how a third party can verify that an output of a large language model (LLM) was sampled without bias from the model and decoding settings to which it is attributed.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "We prove that this margin lets the prover bias its choice among outputs of $n$ tokens by at most a factor $e^{δn}$, independently of vocabulary size.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "We find that, on a small code model, VeriSample accepts every correctly sampled output and rejects every output produced with a self-chosen seed, a misreported temperature, a substituted model, or injected tokens.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Within a precision class, compliant transcripts verify exactly.",
+    "found": true,
+    "section": "Results and Discussion"
+   }
+  ]
  },
- "vec_wait": "2026-12-23T13:14:33+00:00",
+ "vec_wait": "2026-12-24T02:13:46+00:00",
  "authority": {
   "found": true,
   "source": "OpenAlex",
