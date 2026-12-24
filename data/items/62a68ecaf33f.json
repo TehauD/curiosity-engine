@@ -1,0 +1,154 @@
+{
+ "id": "62a68ecaf33f",
+ "slug": "crowd-listening-test-how-well-people-spot-ai-gener-62a68e",
+ "url": "https://huggingface.co/datasets/mueller91/human-perception-audio-deepfake-2026",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2026-05-21",
+ "added": "2026-12-24T21:43:12+00:00",
+ "date": "2026-12-24",
+ "topic": "sound",
+ "found_via": {
+  "query": "speech perception",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "Crowd listening test: how well people spot AI-generated speech (35,532 judgments)",
+ "original_title": "mueller91/human-perception-audio-deepfake-2026: A large-scale listening study evaluating how well humans detect modern audio deepfakes. The dataset contains 35,532 deepfake-detection judgments from 1,768 anonymous participants across 138 TTS and voice-conversion systems, collected via a publicly…",
+ "biblio": {
+  "hf": "mueller91/human-perception-audio-deepfake-2026",
+  "hf_kind": "dataset",
+  "owner": "mueller91",
+  "likes": 3,
+  "downloads": 219,
+  "license": "cc-by-nc-4.0",
+  "created": "2026-05-21",
+  "pushed": "2026-05-21",
+  "topics": [
+   "audio",
+   "deepfake",
+   "deepfake-detection",
+   "text-to-speech",
+   "voice-conversion",
+   "human-perception",
+   "listening-study"
+  ],
+  "authors": [
+   "mueller91"
+  ],
+  "makers": [
+   {
+    "login": "mueller91",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "observed_revision": "5b8c87d214b883ccd6df98e7516bcae6d5b2e539",
+  "revision_kind": "Hub listing revision",
+  "access": "not gated (Hub metadata)",
+  "description": "A large-scale listening study evaluating how well humans detect modern audio deepfakes. The dataset contains 35,532 deepfake-detection judgments from 1,768 anonymous participants across 138 TTS and voice-conversion systems, collected via a publicly accessible online listening game in 2025–2026.…"
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 9.0,
+ "currency": -0.17,
+ "triage_reason": "Large-scale human deepfake detection dataset, valuable",
+ "taste_p": null,
+ "arm": "sound|speech perception",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "This is a public dataset of 35,532 real/fake judgments about speech clips, made by 1,768 anonymous volunteers playing an online listening game during 2025–2026, covering 138 text-to-speech and voice-conversion systems. The card's headline results say people were about as good at spotting fakes as in a comparable 2021 study (72.9% → 71.2% accuracy on fake samples) but noticeably worse at recognising genuine speech as genuine (72.7% → 64.1%), so listeners increasingly call real audio fake. Commercial APIs (61.3% accuracy) and autoregressive language-model TTS systems (66.0%) were the hardest to detect, while classical seq2seq (75.4%) and flow-matching systems (76.8%) were easier. A reference machine detector (Wav2Vec 2.0 + AASIST) is reported at 94.5% overall accuracy, well above the human figures. The card is a data release, not a paper: it points to an accompanying paper for full methods and discussion, and the numbers here are headline summaries only.",
+ "why_it_matters": "If untrained listeners correctly identify synthetic speech only around seven times in ten, and get real speech wrong more often, then hearing a recording is not a reliable way to judge whether it is authentic. That matters for journalists, fraud and scam screening, platform moderation and legal evidence, and it pushes verification towards automated detectors and recorded provenance (watermarking, signed capture) instead of ears. The dataset also lets other researchers reanalyse the same judgments, since each row carries the human decision, the true label and a machine detector's prediction.",
+ "research_question": "How well can ordinary listeners tell modern AI-generated speech from genuine speech, and which kinds of synthesis systems are hardest for them to detect?",
+ "method": "A crowdsourced dataset built from a publicly accessible online listening game run in 2025–2026, where each row is one (participant, audio sample) judgment with the true label, the participant's decision and a reference ML detector's decision. Audio is not in the release: rows reference filenames that must be joined to four public corpora (the MLAAD English subset for most fakes, ASVspoof 5, In-The-Wild and LJSpeech for real samples). The 138 systems are grouped into 10 architecture families (seq2seq, VITS, XTTS, flow-matching, diffusion, AR-LM, voice conversion, commercial APIs, ASVspoof 5 attacks, other), participant IDs are salted SHA-256 hashes and demographic fields were withheld.",
+ "findings": [
+  "Human accuracy on fake samples was essentially unchanged from the 2021 study, 72.9% to 71.2%.",
+  "Accuracy on real audio fell sharply, from 72.7% in 2021 to 64.1%, meaning listeners increasingly labelled authentic speech as fake.",
+  "Commercial APIs (61.3%) and autoregressive LM-based systems (66.0%) produced the hardest-to-detect samples, while classical seq2seq (75.4%) and flow-matching models (76.8%) were easier.",
+  "A reference Wav2Vec 2.0 + AASIST detector is reported at 94.5% overall accuracy across all categories, above the human accuracy figures.",
+  "The release holds 35,532 judgments from 1,768 participants across 138 TTS and voice-conversion systems, with attacks receiving fewer than 10 judgments excluded."
+ ],
+ "evidence": {
+  "type": "dataset",
+  "strength": "preliminary",
+  "rationale": "The dataset itself is large and its structure is documented, but the card reports only headline percentages from an accompanying paper it does not include, with no per-attack sample sizes, confidence intervals or analysis of response bias, so the comparisons are suggestive rather than established."
+ },
+ "limitations": [
+  "English-only, and the self-selected web sample skews younger than a population sample.",
+  "Active-learning sampling gives uneven numbers of judgments per attack, and attacks with fewer than 10 judgments are dropped, so per-system accuracy figures rest on unequal evidence.",
+  "Playback quality varies with participants' equipment and browser compression, and because participation is open and anonymous the authors cannot rule out people taking part in both the 2021 and 2026 studies."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It reuses the design of the 2021 ASVspoof-2019 perception study but scales it to 138 modern systems including commercial APIs and codec-token TTS, and releases the judgments publicly for reanalysis.",
+ "key_claims": [
+  "The dataset contains 35,532 deepfake-detection judgments from 1,768 participants across 138 TTS and voice-conversion systems.",
+  "Human accuracy on fake samples was essentially unchanged from 2021 (72.9% → 71.2%).",
+  "Human accuracy on real audio dropped from 72.7% to 64.1%.",
+  "A Wav2Vec 2.0 + AASIST detector reached 94.5% overall accuracy across all categories."
+ ],
+ "concepts": [
+  "audio deepfakes",
+  "speech synthesis",
+  "voice conversion",
+  "listener perception",
+  "spoof detection",
+  "crowdsourced listening test",
+  "human-machine gap"
+ ],
+ "techniques": [
+  "wav2vec 2.0",
+  "aasist detector",
+  "active learning sampling",
+  "online listening game"
+ ],
+ "fields": [
+  "acoustics",
+  "speech and audio synthesis",
+  "audio forensics"
+ ],
+ "places": [],
+ "eli5": "Lots of people played a web game where they guessed whether a voice recording was a real person or made by a computer. They caught the fake voices about seven times out of ten, but they also wrongly called real voices fake more often than in an earlier version of the game, and a computer program spotted fakes far more reliably than the humans did.",
+ "questions": [
+  "Is the drop in 'real audio' accuracy a genuine change in perception, or a shift in response bias as people expect most clips to be synthetic?",
+  "Does brief training or feedback during listening raise human accuracy, and by how much?",
+  "As detector accuracy is already reported near 94.5%, how much headroom is left for humans, and does the human–machine gap still matter once provenance signals are available?"
+ ],
+ "kind": "dataset",
+ "claim_check": {
+  "checked": "2026-12-24T21:43:12+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 31,
+  "found": 31,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-24T21:43:12+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "The dataset contains 35,532 deepfake-detection judgments from 1,768 anonymous participants across 138 TTS and voice-conversion systems, collected via a publicly accessible online listening game in 2025–2026.",
+    "found": true
+   },
+   {
+    "quote": "Human accuracy on *fake* samples is essentially unchanged from 2021 (72.9% → 71.2%), but accuracy on *real* audio dropped sharply (72.7% → 64.1%).",
+    "found": true
+   },
+   {
+    "quote": "Human accuracy on *fake* samples is essentially unchanged from 2021 (72.9% → 71.2%), but accuracy on *real* audio dropped sharply (72.7% → 64.1%).",
+    "found": true
+   },
+   {
+    "quote": "A Wav2Vec 2.0 + AASIST detector maintains 94.5% overall accuracy across all categories.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-24T22:01:29+00:00"
+}

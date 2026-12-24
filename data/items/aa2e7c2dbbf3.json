@@ -1,0 +1,286 @@
+{
+ "id": "aa2e7c2dbbf3",
+ "slug": "primatebench-a-labelled-video-benchmark-of-behavio-aa2e7c",
+ "url": "https://arxiv.org/abs/2612.16410",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-10",
+ "added": "2026-12-24T21:58:55+00:00",
+ "date": "2026-12-24",
+ "topic": "life",
+ "found_via": {
+  "query": "animal behavior evolution",
+  "question": null
+ },
+ "title": "PrimateBench: a labelled video benchmark of behaviour across seven primate species",
+ "original_title": "PrimateBench: A Multi-Species Video Benchmark for Fine-Grained Primate Behavior Understanding",
+ "biblio": {
+  "authors": [
+   "Risa Shinoda",
+   "Yumi Yamanashi",
+   "Nakamasa Inoue",
+   "Nobuaki Yoshida",
+   "Satoshi Hirata",
+   "Yoichi Sato"
+  ],
+  "arxiv_id": "2612.16410",
+  "primary_category": "cs.CV",
+  "categories": [
+   "cs.CV"
+  ],
+  "comment": "Project page: https://dahlian00.github.io/PrimateBenchPage/",
+  "pdf": "https://arxiv.org/pdf/2612.16410v1",
+  "updated": "2026-12-10"
+ },
+ "abstract": "Primate studies are important for understanding cognitive evolution. Studying their complex behavior is time-consuming; therefore, automating their behavior understanding is an emerging need. Yet existing primate behavior benchmarks often focus on a single species, making it difficult to evaluate whether visual models learn behavior representations that generalize across species. Here, we introduce PrimateBench, a large-scale video benchmark for fine-grained behavior understanding across seven primate species: rhesus macaques, slow lorises, capuchins, gorillas, mandrills, ring-tailed lemurs, and chimpanzees. PrimateBench contains dense individual-level spatial and temporal annotations with bounding boxes, tracking, and 39 action categories annotated by primate researchers. The dataset contains over 10 hours of video, 1.16 million bounding boxes, and 7,803 behavior segments. The benchmark captures a long-tailed behavioral vocabulary, including locomotion, feeding, social interaction, self-directed behavior, and species-specific behaviors, while preserving naturally co-occurring behaviors through multi-label annotations. We establish benchmarks for primate detection, multi-animal tracking, multi-label behavior classification, and spatiotemporal behavior detection, and further study cross-species generalization on shared behaviors. Transfer from a single source species is asymmetric and behavior-dependent. In contrast, a model trained on six species matches, on average, species-specific training on the held-out species, and joint training on all seven species improves fine-grained mAP by 5.6 points, demonstrating the benefits of multi-species training. PrimateBench supports fine-grained, generalizable primate behavior understanding across diverse species and environments. Project page: https://dahlian00.github.io/PrimateBenchPage/",
+ "read_depth": "full text",
+ "triage_score": 6.0,
+ "currency": 0.5,
+ "triage_reason": "Multi-species primate behavior benchmark, new instrument",
+ "taste_p": null,
+ "arm": "life|animal behavior evolution",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "PrimateBench is a video dataset and evaluation suite for fine-grained primate behaviour, covering seven species (rhesus macaques, slow lorises, capuchins, gorillas, mandrills, ring-tailed lemurs, chimpanzees) with over 10 hours of footage, 1.16 million bounding boxes, 7,803 behaviour segments and 39 action categories annotated with bounding boxes, tracking and multi-label behaviour tags. The authors benchmark standard detectors, trackers, video models and spatiotemporal detectors, and find large headroom: the best spatiotemporal method (AlphaChimp) reaches only 21.1% average fine-grained mAP@0.5, and behaviour classification averages 34.4% fine-grained versus 46.7% coarse-grained mAP. On cross-species generalisation, training on six species and testing on the seventh gives essentially no average gain (41.8% single-species vs 41.2% leave-one-species-out on 13 shared behaviours), with big swings in both directions (chimpanzee +9.1, slow loris -9.5). Training one model on all seven species does help, raising average fine-grained mAP from 38.5% to 44.1%, with the largest gains for slow loris (+10.6), chimpanzee (+10.1) and rhesus macaque (+8.2).",
+ "why_it_matters": "Watching and coding primate behaviour by hand is slow and expensive, so automated video analysis could let researchers cover more individuals and longer recordings. More interestingly, the benchmark lets computer-vision models be tested on whether they learn behaviour concepts that transfer between species rather than species-specific shortcuts, which is the kind of representation question comparative psychologists care about. If multi-species training really is the reliable route, future animal-behaviour datasets should be built and pooled across species from the start.",
+ "research_question": "Can current video models detect, track and recognise fine-grained primate behaviours across multiple species, and do behaviour representations learned from one or several species generalise to unseen species?",
+ "method": "The authors assembled videos from four zoos and one sanctuary (32 recording sites, GoPro plus existing surveillance cameras, standardised to 15 fps), with professional annotators working under primate researchers to produce individual-level bounding boxes, tracking IDs and 39 multi-label behaviour categories. They then benchmarked five detectors (Faster R-CNN, YOLO26s, RT-DETR, Deformable DETR, YOLOX-S), four trackers (SORT, ByteTrack, OC-SORT, DeepSORT, all fed identical Deformable DETR detections), video classifiers (MViTv2, VideoMAE, InternVideo2) and spatiotemporal detectors (AlphaChimp, EVAD, two-stage YOLO26s pipelines), using video-level train/validation/test splits to prevent temporal leakage. Cross-species transfer was tested two ways: directly evaluating species-specific models…",
+ "findings": [
+  "The dataset spans seven species from 32 recording sites with over 10 hours of video, 1.16 million bounding boxes, 7,803 behaviour segments and 39 action categories, and its behaviour distribution is strongly long-tailed.",
+  "Primate detection is comparatively easy but uneven: Deformable DETR reaches 91.2 average mAP@0.5 while YOLOX-S manages 80.3, and slow lorises are the hardest species (63.2–72.6 AP depending on detector).",
+  "Tracking is weaker and species-dependent: ByteTrack gets the best average HOTA (60.66), AssA and IDF1 while SORT gets the best average MOTA (58.80), with lemurs and chimpanzees scoring far below rhesus macaques.",
+  "In the hardest setting, where the model must find individuals and label their behaviour at once, AlphaChimp achieves the best average of 21.1% fine-grained and 26.6% coarse-grained mAP@0.5, versus 15.9/21.0 for a YOLO26s + SlowFast pipeline.",
+  "Leave-one-species-out training on 13 shared behaviours averages 41.2% versus 41.8% for single-species models (-0.6), but individual species swing widely (chimpanzee +9.1, capuchin +3.0, rhesus +2.6, lemur +1.8, gorilla -3.3, mandrill -7.9, slow loris -9.5); pooling all seven species instead lifts average fine-grained mAP from 38.5% to 44.1% (+5.6)."
+ ],
+ "evidence": {
+  "type": "benchmark",
+  "strength": "moderate",
+  "rationale": "The paper reports concrete per-species numbers from multiple independent baselines with leakage-controlled video-level splits, but all results are self-reported on the authors' own dataset, no human-observer baseline or inter-annotator agreement is given, and the cross-species conclusions rest on…"
+ },
+ "limitations": [
+  "All footage comes from five captive facilities (four zoos and one sanctuary), so the benchmark measures behaviour in enclosures rather than in the wild, and the text does not report where these sites are.",
+  "Cross-species transfer is evaluated only on 13 behaviours shared by all seven species, and recognition performance is closely tied to how often a behaviour appears in training data, so rare behaviours remain largely unmeasured.",
+  "The abstract's framing that multi-species training 'matches' species-specific training is an average that hides large per-species losses (slow loris -9.5, mandrill -7.9), and no comparison against trained human observers is provided to say how far the models are from expert coding."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "The methods are off-the-shelf, but a multi-species, individual-level, fine-grained primate behaviour benchmark with researcher-supervised multi-label annotations is a new evaluation resource that enables cross-species generalisation tests previous single-species datasets could not support.",
+ "key_claims": [
+  "PrimateBench covers seven primate species with over 10 hours of video, 1.16 million bounding boxes and 7,803 behaviour segments.",
+  "Training a single model on all seven species raises average fine-grained mAP from 38.5% to 44.1%.",
+  "Transfer from one species to another is unreliable, while multi-species training generalises to unseen species.",
+  "Recent video models still leave substantial room for improvement on fine-grained primate behaviour."
+ ],
+ "concepts": [
+  "primate behavior",
+  "cross-species generalization",
+  "long-tailed action vocabulary",
+  "multi-label annotation",
+  "spatiotemporal action detection",
+  "multi-animal tracking",
+  "leave-one-species-out evaluation"
+ ],
+ "techniques": [
+  "object detection",
+  "video transformer",
+  "multi-animal tracking",
+  "leave-one-species-out evaluation"
+ ],
+ "fields": [
+  "computer vision",
+  "animal behavior",
+  "primatology"
+ ],
+ "places": [],
+ "eli5": "Researchers filmed seven kinds of primates in zoos and had experts label exactly what each animal was doing — walking, eating, grooming, playing — down to 39 different behaviours. When they trained a computer on all seven species at once, it got noticeably better at spotting rare behaviours than when it was trained on just one species, but it still misses a lot compared with a trained human…",
+ "questions": [
+  "Does the benefit of pooling species hold for wild populations, where animals are smaller, faster and more occluded?",
+  "Can models learn rare, long-tailed behaviours from a few examples, or does performance stay locked to training frequency?",
+  "How consistent are the behaviour labels themselves, and how do the models compare against expert human behavioural coding?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-24T21:58:55+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 44,
+  "found": 44,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-24T21:58:55+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "The dataset contains over 10 hours of video, 1.16 million bounding boxes, and 7,803 behavior segments.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Joint training improves performance on six of the seven species, increasing average mAP from 38.5% to 44.1%.",
+    "found": true,
+    "section": "Multi-Species Joint Training"
+   },
+   {
+    "quote": "Transfer from a single species is unreliable, whereas training across species generalizes to unseen species and…",
+    "found": true,
+    "section": "Conclusion"
+   },
+   {
+    "quote": "Our experiments show that substantial room for improvement remains even with recent video models.",
+    "found": true,
+    "section": "Conclusion"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-24T22:01:29+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7250277390",
+  "matched_by": "arxiv",
+  "checked": "2026-12-24",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 0,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 29,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2612.16410",
+  "institutions": [
+   "The University of Tokyo",
+   "Kyoto City Zoo",
+   "Institute of Science Tokyo",
+   "Kyoto University",
+   "Advanced Science, Technology & Management Research Institute of Kyoto"
+  ],
+  "authors": [
+   {
+    "name": "Risa Shinoda",
+    "openalex": "A5081677717",
+    "orcid": "https://orcid.org/0009-0006-3965-7933",
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "The University of Tokyo",
+      "openalex": "I74801974",
+      "ror": "https://ror.org/057zh3y96",
+      "country": "JP"
+     }
+    ]
+   },
+   {
+    "name": "Yumi Yamanashi",
+    "openalex": "A5049805246",
+    "orcid": "https://orcid.org/0000-0002-7572-7592",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Kyoto City Zoo",
+      "openalex": "I4210106556",
+      "ror": "https://ror.org/01prd6q96",
+      "country": "JP"
+     }
+    ]
+   },
+   {
+    "name": "Nakamasa Inoue",
+    "openalex": "A5132075801",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Institute of Science Tokyo",
+      "openalex": "I4400009020",
+      "ror": "https://ror.org/05dqf9946",
+      "country": "JP"
+     }
+    ]
+   },
+   {
+    "name": "Nobuaki Yoshida",
+    "openalex": "A5049979270",
+    "orcid": "https://orcid.org/0009-0004-5335-6550",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Kyoto University",
+      "openalex": "I22299242",
+      "ror": "https://ror.org/02kpeqv85",
+      "country": "JP"
+     },
+     {
+      "name": "Advanced Science, Technology & Management Research Institute of Kyoto",
+      "openalex": "I4210094023",
+      "ror": "https://ror.org/00ryrev47",
+      "country": "JP"
+     }
+    ]
+   },
+   {
+    "name": "Satoshi Hirata",
+    "openalex": "A5027640522",
+    "orcid": "https://orcid.org/0000-0002-1026-6270",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Kyoto University",
+      "openalex": "I22299242",
+      "ror": "https://ror.org/02kpeqv85",
+      "country": "JP"
+     }
+    ]
+   },
+   {
+    "name": "Yoichi Sato",
+    "openalex": "A5168028250",
+    "orcid": null,
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "The University of Tokyo",
+      "openalex": "I74801974",
+      "ror": "https://ror.org/057zh3y96",
+      "country": "JP"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "JP"
+  ],
+  "field": "Computer Science",
+  "topic_fields": [
+   {
+    "name": "Computer Science",
+    "id": "17"
+   },
+   {
+    "name": "Agricultural and Biological Sciences",
+    "id": "11"
+   }
+  ],
+  "subfield": "Computer Vision and Pattern Recognition",
+  "topic": "Human Pose and Action Recognition",
+  "citations_by_year": []
+ }
+}

@@ -1,0 +1,160 @@
+{
+ "id": "d994bdaeb1c3",
+ "slug": "dataset-1-553-simulated-2-d-radiation-transport-ru-d994bd",
+ "url": "https://huggingface.co/datasets/nvidia/Linear-Radiation-Transport",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2026-05-06",
+ "added": "2026-12-24T22:00:23+00:00",
+ "date": "2026-12-24",
+ "topic": "latent",
+ "found_via": {
+  "query": "linear algebra neural networks",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "Dataset: 1,553 simulated 2-D radiation-transport runs for testing neural surrogates",
+ "original_title": "nvidia/Linear-Radiation-Transport: A surrogate-modeling dataset for the 2-D linear Radiation Transport Equation (RTE), covering two canonical benchmarks that vary along complementary axes: - Lattice (707 samples, 494 train / 106 val / 107 test) — fixed 7 × 7 block geometry; per-sample variation in…",
+ "biblio": {
+  "hf": "nvidia/Linear-Radiation-Transport",
+  "hf_kind": "dataset",
+  "owner": "nvidia",
+  "likes": 6,
+  "downloads": 459,
+  "license": "cc-by-4.0",
+  "created": "2026-05-06",
+  "pushed": "2026-12-03",
+  "topics": [
+   "physics",
+   "radiation-transport",
+   "scientific-machine-learning",
+   "surrogate-modeling",
+   "nuclear engineering",
+   "physicsnemo",
+   "kit-rt"
+  ],
+  "papers": {
+   "arxiv": [
+    "2610.04665",
+    "2505.17284"
+   ]
+  },
+  "authors": [
+   "nvidia"
+  ],
+  "makers": [
+   {
+    "login": "nvidia",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "observed_revision": "c19fdfd33025a1dac541445aee0afa8ce717e92b",
+  "revision_kind": "Hub listing revision",
+  "access": "not gated (Hub metadata)",
+  "description": "A surrogate-modeling dataset for the 2-D linear Radiation Transport Equation (RTE), covering two canonical benchmarks that vary along complementary axes: - Lattice (707 samples, 494 train / 106 val / 107 test) — fixed 7 × 7 block geometry; per-sample variation in the white-background scattering…"
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 7.0,
+ "currency": 0.0,
+ "triage_reason": "Physics simulation dataset for ML modeling",
+ "taste_p": null,
+ "arm": "latent|linear algebra neural networks",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "NVIDIA has released a simulation dataset for training and testing neural 'surrogate' models that predict solutions of the 2-D linear Radiation Transport Equation. It contains 1,553 KiT-RT simulations in two fixed splits: a Lattice benchmark (707 samples, 494/106/107 train/val/test) where geometry is fixed and two material cross-sections vary, and a Hohlraum benchmark (846 samples, 592/126/128) where material properties are fixed and eight geometry parameters vary. Each sample is an unstructured triangular mesh of roughly 70,000–81,000 cells with per-cell fields (cross-sections, source term, scalar flux at initial and final times) plus a scalar quantity of interest: the final-time absorption integral over specified regions. Parameters come from discrete design grids rather than continuous sampling — 707 of 800 Lattice grid points and 846 of 1,000 randomly drawn Hohlraum points produced complete, valid runs. The card shows example Transolver predictions and error maps on one held-out sample per benchmark, but reports no numeric accuracy figures.",
+ "why_it_matters": "Radiation transport simulations are expensive, so machine-learning surrogates are attractive, but comparing them requires shared reference data with agreed splits. This release supplies that for two published benchmarks and, importantly, separates two kinds of generalisation — across material parameters at fixed geometry, and across geometry at fixed material — which is a cleaner way to test whether a neural operator has actually learned the physics. It is aimed at researchers building graph neural networks, neural operators and point-cloud regressors for PDEs, and at those doing mixed-fidelity or uncertainty-quantification work on top of reference solutions.",
+ "research_question": "Can mesh-based neural surrogates learn to predict final-time radiation-transport quantities of interest, and do they generalise across material parameters or across geometry?",
+ "method": "This is a dataset release, not a new model or evaluation: reference solutions were generated with the KiT-RT solver using a discrete-ordinate (S_N) angular discretisation, a finite-volume scheme on unstructured triangular meshes, and an explicit SSP Runge–Kutta time integrator. Per-sample parameters were swept over discrete design grids (a full Cartesian product for Lattice; 1,000 of 3^8 = 6,561 grid points drawn uniformly at random without replacement for Hohlraum), then curated into PhysicsNeMo Mesh memmap stores with fixed train/val/test split files and per-field normalisation statistics. Labels are the solver's own per-cell scalar flux and derived per-region absorption integrals; no human labelling is involved.",
+ "findings": [
+  "The release contains 1,553 simulations covered by the splits: 707 Lattice (494 train / 106 val / 107 test) and 846 Hohlraum (592 / 126 / 128).",
+  "For Lattice, the full Cartesian product of the two cross-section grids gives 800 unique parameter configurations, of which 707 yielded complete and valid simulations.",
+  "For Hohlraum, the design grid has 3^8 = 6,561 configurations; 1,000 were sampled uniformly at random without replacement and 846 came back complete and valid, with incomplete runs attributed mainly to scheduling, timeouts or infrastructure failures rather than known simulation-code failures.",
+  "Each sample is a 2-D unstructured mesh with about 79.9k cells (constant) for Lattice and roughly 70k–81k for Hohlraum, carrying 7 per-cell fields plus cell-centre coordinates and per-simulation metadata.",
+  "The whole collection is about 7.2 GB extracted and about 1.6 GB as the two gzip-compressed tarballs shipped on the Hub; the only model results shown are qualitative figures of ground-truth flux, Transolver prediction and absolute error on one held-out test sample per benchmark."
+ ],
+ "evidence": {
+  "type": "dataset",
+  "strength": "preliminary",
+  "rationale": "The card documents provenance, counts, splits and file format in detail, but reports no numeric accuracy or benchmark results — the example surrogate outputs are figures on a single test sample per benchmark, with metrics deferred to a separate example README."
+ },
+ "limitations": [
+  "Parameters are drawn from discrete design grids rather than continuous ranges, so a surrogate trained on these splits is tested only at grid points and nothing here shows behaviour between them.",
+  "Hohlraum covers only 1,000 of 6,561 grid configurations, and the retained 846 depend on which runs failed for infrastructure reasons, so coverage of the eight-dimensional geometry space is sparse and possibly not a clean random sample.",
+  "Everything is 2-D and comes from a single solver (KiT-RT) with one discretisation; the dataset is not datasets-loadable Parquet and needs PhysicsNeMo tooling to read."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "The simulations and the two benchmarks themselves come from prior work (KiT-RT; Schotthöfer & Hauck 2025), but packaging them as a fixed-split, mesh-format benchmark that isolates material-parameter generalisation from geometry generalisation is a useful, non-trivial contribution to…",
+ "key_claims": [
+  "The dataset holds 1,553 simulations split into 707 Lattice and 846 Hohlraum samples.",
+  "The two benchmarks test complementary forms of generalisation: material parameters at fixed geometry, and geometry at fixed material parameters.",
+  "Per-sample parameters are swept over discrete design grids rather than continuous uniform random sampling.",
+  "Reference solutions were produced with KiT-RT using a discrete-ordinate angular discretisation, a finite-volume scheme on unstructured meshes and an explicit SSP Runge–Kutta integrator."
+ ],
+ "concepts": [
+  "surrogate models",
+  "neural operators",
+  "generalisation",
+  "benchmark datasets",
+  "radiation transport",
+  "quantity of interest",
+  "unstructured meshes"
+ ],
+ "techniques": [
+  "discrete ordinates (sn)",
+  "finite volume",
+  "ssp runge-kutta",
+  "transolver"
+ ],
+ "fields": [
+  "scientific machine learning",
+  "radiation transport physics",
+  "numerical methods"
+ ],
+ "places": [],
+ "eli5": "Scientists ran computer simulations of radiation moving through flat shapes made of different materials, and saved the answers. This collection of 1,553 saved answers lets researchers check whether fast AI shortcuts can reproduce the results without running the slow, expensive simulation.",
+ "questions": [
+  "How close do neural surrogates actually get to these reference solutions — what are the QoI and per-region error numbers, and how do they differ between the material-shift and geometry-shift tests?",
+  "Would conclusions about generalisation change if parameters were sampled continuously instead of from discrete grids?",
+  "Does anything about this benchmark carry over to 3-D geometries or to solvers with different discretisations?"
+ ],
+ "kind": "dataset",
+ "claim_check": {
+  "checked": "2026-12-24T22:00:23+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 29,
+  "found": 29,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-24T22:00:23+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "Record count: 1,553 simulations covered by the train/val/test splits (707 Lattice + 846 Hohlraum).",
+    "found": true
+   },
+   {
+    "quote": "The two benchmarks are complementary stress tests: Lattice probes the surrogate's ability to generalise across material parameters at fixed geometry, while Hohlraum probes generalisation across geometry at fixed material parameters.",
+    "found": true
+   },
+   {
+    "quote": "Both benchmarks sweep their per-sample parameters over a discrete design grid rather than continuous uniform random sampling.",
+    "found": true
+   },
+   {
+    "quote": "Simulations were produced with KiT-RT using a discrete-ordinate (S_N) angular discretization, a finite-volume scheme on an unstructured mesh, and an explicit SSP Runge-Kutta time integrator, then curated into the PhysicsNeMo Mesh memmap format.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-24T22:01:29+00:00"
+}

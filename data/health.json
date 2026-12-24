@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-24T18:24:30+00:00",
+ "checked": "2026-12-24T22:20:51+00:00",
  "ok": false,
  "status": "degraded",
  "research": {
@@ -20,19 +20,15 @@
    },
    "listen": {
     "status": "completed",
-    "duration_seconds": 0.7
+    "duration_seconds": 0.6
    },
    "recover_notes": {
     "status": "completed",
-    "duration_seconds": 927.7
+    "duration_seconds": 106.7
    },
    "secondary_index": {
     "status": "completed",
-    "duration_seconds": 0.3
-   },
-   "recover_question_matches": {
-    "status": "completed",
-    "duration_seconds": 0.3
+    "duration_seconds": 0.4
    },
    "challenge": {
     "status": "completed",
@@ -56,19 +52,19 @@
    },
    "digest": {
     "status": "completed",
-    "duration_seconds": 36.9
+    "duration_seconds": 160.3
    },
    "relink": {
     "status": "completed",
-    "duration_seconds": 0.0
+    "duration_seconds": 185.5
    },
    "bridge": {
     "status": "completed",
-    "duration_seconds": 0.0
+    "duration_seconds": 6.3
    },
    "confirm": {
     "status": "completed",
-    "duration_seconds": 0.0
+    "duration_seconds": 135.0
    },
    "deepen": {
     "status": "completed",
@@ -76,19 +72,19 @@
    },
    "authority": {
     "status": "completed",
-    "duration_seconds": 0.5
+    "duration_seconds": 0.4
    },
    "people": {
     "status": "completed",
-    "duration_seconds": 3.0
+    "duration_seconds": 1.8
    },
    "places": {
     "status": "completed",
-    "duration_seconds": 1.4
+    "duration_seconds": 0.2
    },
    "scrutiny": {
     "status": "completed",
-    "duration_seconds": 107.3
+    "duration_seconds": 155.5
    },
    "leaps": {
     "status": "completed",
@@ -100,20 +96,37 @@
    },
    "resolve": {
     "status": "deferred",
-    "reason": "budget exhausted",
+    "reason": "RuntimeError: NIM timeout: thinkingmachines/inkling-2-small did not answer within 180.0s",
+    "duration_seconds": 180.1
+   },
+   "grade": {
+    "status": "completed",
+    "duration_seconds": 0.0
+   },
+   "reflect": {
+    "status": "deferred",
+    "reason": "RuntimeError: NIM timeout: no 'reflect' model answered earlier this run",
+    "duration_seconds": 0.0
+   },
+   "thesis": {
+    "status": "completed",
     "duration_seconds": 0.0
    },
    "trace": {
     "status": "completed",
-    "duration_seconds": 499.6
+    "duration_seconds": 170.3
+   },
+   "investigate": {
+    "status": "completed",
+    "duration_seconds": 150.1
    },
    "learn": {
     "status": "completed",
-    "duration_seconds": 6.7
+    "duration_seconds": 4.9
    },
    "secondary_index_save": {
     "status": "completed",
-    "duration_seconds": 0.3
+    "duration_seconds": 0.4
    },
    "plan": {
     "status": "completed",
@@ -121,19 +134,19 @@
    },
    "gather": {
     "status": "completed",
-    "duration_seconds": 267.3
+    "duration_seconds": 228.5
    },
    "triage": {
     "status": "completed",
-    "duration_seconds": 542.6
+    "duration_seconds": 545.9
    },
    "read": {
     "status": "completed",
-    "duration_seconds": 191.6
+    "duration_seconds": 322.1
    },
    "connect": {
     "status": "completed",
-    "duration_seconds": 0.3
+    "duration_seconds": 11.2
    },
    "policy": {
     "status": "deferred",
@@ -141,35 +154,30 @@
     "duration_seconds": null
    }
   },
-  "embedding_backlog": 56,
-  "skipped_count": 2,
+  "embedding_backlog": 62,
+  "skipped_count": 4,
   "recovery": {
-   "pending": 6,
+   "pending": 4,
    "needs_review": 0,
-   "due": 6
+   "due": 4
   },
   "question_backlog": 0,
-  "secondary_indexed": 412,
+  "secondary_indexed": 418,
   "publication_safe": true
  },
  "problems": [
   {
    "key": "skip:migrate",
-   "title": "The 'migrate' stage has been skipped in the last 20 runs",
+   "title": "The 'migrate' stage has been skipped in the last 21 runs",
    "detail": "Latest reason: EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b is unavailable this run"
   },
   {
    "key": "skip:policy",
-   "title": "The 'policy' stage has been skipped in the last 36 runs",
+   "title": "The 'policy' stage has been skipped in the last 37 runs",
    "detail": "Latest reason: EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b did not answer earlier this run"
-  },
-  {
-   "key": "slow",
-   "title": "2 of the last 3 runs hit the time limit for model calls",
-   "detail": "Usually a slow or unavailable model service. Runs still save, but later stages may be cut short."
   }
  ],
  "runs_seen": 90,
- "last_run": "2026-12-24T18:24:22+00:00",
- "last_url": "https://github.com/TehauD/curiosity-engine/actions/runs/51636546400"
+ "last_run": "2026-12-24T22:20:46+00:00",
+ "last_url": "https://github.com/TehauD/curiosity-engine/actions/runs/51671881898"
 }

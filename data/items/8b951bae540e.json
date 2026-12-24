@@ -1,0 +1,161 @@
+{
+ "id": "8b951bae540e",
+ "slug": "orchard-open-source-software-for-simulating-how-pl-8b951b",
+ "url": "https://github.com/robtejada/orchard-public",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2026-08-05",
+ "added": "2026-12-24T22:01:29+00:00",
+ "date": "2026-12-24",
+ "topic": "cosmos",
+ "found_via": {
+  "query": "hot rocky exoplanet surface geoscience JWST",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "ORCHARD: open-source software for simulating how planets cool and evolve",
+ "original_title": "robtejada/orchard-public: ORCHARD: a general planetary evolution code (public release)",
+ "biblio": {
+  "github": "robtejada/orchard-public",
+  "owner": "robtejada",
+  "owner_type": "User",
+  "description": "ORCHARD: a general planetary evolution code (public release)",
+  "stars": 8,
+  "forks": 1,
+  "open_issues": 0,
+  "default_branch": "main",
+  "language": "Jupyter Notebook",
+  "license": "Apache-2.0",
+  "created": "2026-08-05",
+  "pushed": "2026-12-04",
+  "authors": [
+   "robtejada"
+  ],
+  "papers": {
+   "doi": [
+    "10.3847/1538-4357/ad57c3",
+    "10.3847/1538-4357/ac8e65"
+   ]
+  },
+  "observed_revision": "c8e195aa21ad7afb76c23c5a1b75f37ce5c0b96b",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "robtejada",
+    "type": "User",
+    "role": "owner",
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 7.0,
+ "currency": 0.0,
+ "triage_reason": "Public planetary evolution code tied to paper, reproducible",
+ "taste_p": null,
+ "arm": "cosmos|hot rocky exoplanet surface geoscience jwst",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "ORCHARD is a publicly released computer code, from Princeton's astrophysics department, that computes the internal structure and long-term thermal and chemical evolution of planets over billion-year timescales. It is built on the earlier APPLE code for gas giants, with the rocky-planet side inspired by the CMAPPER evolution code, and it solves for hydrostatic structure by Henyey relaxation while treating coupled heat and composition transport, including helium rain as a diffusion-advection process. The repository documents configuration options (equation-of-state tables, boundary conditions, miscibility and conductivity models), eight tutorial notebooks, example runs for Jupiter, Saturn, super-Jupiters, sub-Neptunes and super-Earths, and a regression test suite. The README reports no scientific results, benchmarks or comparisons with observations; it describes what the software does, how it is installed, and what changed between versions.",
+ "why_it_matters": "Planetary evolution models are usually tied to the group that wrote them, and this release makes a general-purpose one openly available under an Apache-2.0 licence, covering both gas giants and rocky planets in a single framework. For researchers studying exoplanet interiors, solar system planets, or the radius valley, that means a shared, testable tool rather than private code. The practical value depends on validation results published elsewhere, which this README does not itself provide.",
+ "research_question": "The README does not pose a scientific question; it addresses the practical problem of providing a general, openly available code that can compute the interior structure and multi-billion-year evolution of both gas-giant and rocky planets.",
+ "method": "This is a software release, not an experiment or a study: the code builds an initial planetary model (mass mesh, equation-of-state initialisation, entropy/composition profiles), relaxes it to hydrostatic equilibrium with a Henyey solver, then steps forward in time with an adaptive timestepper while solving coupled thermal and compositional transport with a Newton-Raphson scheme. Quality control is described as a regression suite that pins reference numbers in tests/reference_values.json and compares them with relative tolerances, plus invariant checks (mass conservation, monotonic pressure and density, hydrostatic balance, repeatability). No observational or benchmark comparison is reported in the README.",
+ "findings": [
+  "The code is derived from APPLE for gas-giant evolution, while the rocky-planet evolution part is inspired by the CMAPPER code of Zhang et al. (2022).",
+  "The regression suite builds seven static structures (gas giants, a sub-Neptune, a bare super-Earth, and a fuzzy core with rotation and gravity harmonics) and runs two short evolution tracks.",
+  "Version 0.2.1 fixed a reporting bug in which thin-envelope gray models showed a mantle-top temperature of about 4600 K at t = 0 even though the first step radiated nothing; later timesteps were unchanged.",
+  "The Fortney-2007 metallicity lookup is limited to 1–100× solar, so envelopes above Z ≈ 0.61 are silently treated as 100× solar.",
+  "The equation-of-state data unpacks to roughly 30 GB, and loading the rock-mixture tables (~15 GB) can take several minutes at the start of a run."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "anecdotal",
+  "rationale": "The README documents functionality, installation and a self-consistency regression suite, but reports no accuracy, benchmark or observational validation results, so any claim about the code's scientific quality is unsupported here."
+ },
+ "limitations": [
+  "The rock-fraction-aware equation of state (EOS v2.0) is only available through a separate Zenodo module because it is too large for the GitHub repository, so the public code is not fully self-contained.",
+  "The regression tests require the EOS tables and therefore run locally rather than in continuous integration, so reference values are not automatically checked for every change.",
+  "Documented physical limits constrain some runs: the f07 metallicity range is capped at 1–100× solar, and the gray boundary condition cannot cool a planet whose 1-bar temperature is below its equilibrium temperature."
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "The README presents ORCHARD as an extension and open release of existing codes (APPLE, with rocky-planet elements inspired by CMAPPER) rather than a new method, though combining gas-giant and rocky-planet evolution in one open tool is a useful step.",
+ "key_claims": [
+  "ORCHARD is a public, general-purpose planetary interior structure and evolution code derived from APPLE.",
+  "It evolves planets over Gyr timescales using Henyey relaxation for hydrostatic structure and diffusion-advection for helium rain.",
+  "Gas-giant evolution is inherited from APPLE, while the rocky-planet evolution code is inspired by CMAPPER.",
+  "The shipped test suite builds seven static structures and runs two short evolution tracks against stored reference values."
+ ],
+ "concepts": [
+  "planetary evolution",
+  "interior structure",
+  "equation of state",
+  "helium rain",
+  "sub-neptunes",
+  "boundary conditions",
+  "regression testing"
+ ],
+ "techniques": [
+  "henyey relaxation",
+  "newton-raphson solver",
+  "runge-kutta initial model builder",
+  "adaptive timestepping"
+ ],
+ "fields": [
+  "astrophysics",
+  "planetary science",
+  "computational physics"
+ ],
+ "places": [],
+ "eli5": "ORCHARD is a free computer program that plays a slow-motion movie of a planet's inside: it works out how hot the interior is, how heavy elements sink or separate, and how big and bright the planet is after billions of years. It can do this for giant planets like Jupiter and for small rocky worlds alike.",
+ "questions": [
+  "How well do ORCHARD's models match observed planet radii, luminosities and ages, and where are those validation results published?",
+  "How much do predictions change when different equation-of-state tables or atmosphere boundary conditions are chosen?",
+  "Does the rocky-planet module reproduce published CMAPPER results, and how does it behave for compositions outside the documented metallicity range?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-24T22:01:29+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 7,
+  "found": 6,
+  "missing": [
+   {
+    "field": "findings",
+    "i": 2,
+    "numbers": [
+     "0.2"
+    ]
+   }
+  ]
+ },
+ "claim_support": {
+  "checked": "2026-12-24T22:01:29+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "ORCHARD (Tejada Arevalo et al. 2026b) is a public, general-purpose planetary interior structure and evolution code derived from APPLE (Sur et al. 2024).",
+    "found": true
+   },
+   {
+    "quote": "It models the thermal and compositional evolution of planets over Gyr timescales, solving for hydrostatic structure via Henyey relaxation and for coupled thermal/compositional transport with helium rain modeled with diffusion-advection.",
+    "found": true
+   },
+   {
+    "quote": "While the gas-giant evolution part of the code is inherited from APPLE, the rocky-planet evolution code is inspired by the CMAPPER evolution code (Zhang et al. 2022).",
+    "found": true
+   },
+   {
+    "quote": "The suite builds seven static structures (gas giants, a sub-Neptune, a bare super-Earth, and a fuzzy core with rotation and gravity harmonics)",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-24T22:01:29+00:00"
+}
