@@ -1,0 +1,155 @@
+{
+ "id": "9565b9836310",
+ "slug": "noise-adaptive-neural-pre-decoding-for-surface-cod-9565b9",
+ "url": "https://huggingface.co/Qhub-AI/QAdapt",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2026-07-30",
+ "added": "2026-12-24T13:55:17+00:00",
+ "date": "2026-12-24",
+ "topic": "quantum",
+ "found_via": {
+  "query": "quantum error correction",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "Noise-Adaptive Neural Pre-Decoding for Surface-Code Quantum Error Correction",
+ "original_title": "Qhub-AI/QAdapt: Noise-Adaptive Neural Pre-Decoding for Surface-Code Quantum Error Correction QAdapt is a noise-adaptive neural pre-decoding framework for surface-code quantum error correction. Its HTNet pre-decoder learns local spatiotemporal correlations and predicts corrections, while a matching…",
+ "biblio": {
+  "hf": "Qhub-AI/QAdapt",
+  "hf_kind": "model",
+  "owner": "Qhub-AI",
+  "likes": 15,
+  "downloads": 81,
+  "library": "pytorch",
+  "license": "apache-2.0",
+  "created": "2026-07-30",
+  "pushed": "2026-11-18",
+  "topics": [
+   "onnx",
+   "qadapt_htnet",
+   "quantum-error-correction",
+   "surface-code",
+   "neural-predecoder",
+   "continual-learning"
+  ],
+  "papers": {
+   "arxiv": [
+    "2607.28422"
+   ]
+  },
+  "authors": [
+   "Qhub-AI"
+  ],
+  "makers": [
+   {
+    "login": "Qhub-AI",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "observed_revision": "63e54b21c6d88fd13c18789059017801244b86f2",
+  "revision_kind": "Hub listing revision",
+  "access": "not gated (Hub metadata)",
+  "description": "Noise-Adaptive Neural Pre-Decoding for Surface-Code Quantum Error Correction QAdapt is a noise-adaptive neural pre-decoding framework for surface-code quantum error correction. Its HTNet pre-decoder learns local spatiotemporal correlations and predicts corrections, while a matching decoder…"
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 9.0,
+ "currency": 0.0,
+ "triage_reason": "Neural pre-decoding for quantum error correction",
+ "taste_p": null,
+ "arm": "quantum|quantum error correction",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "QAdapt is a neural pre-decoder that adapts to changing noise in surface-code quantum error correction, reducing logical errors and memory use. It uses online elastic weight consolidation to keep performance stable across different noise regimes. The framework cuts the equivalent per-round logical error by up to 19.44% on a real quantum device without fine-tuning. These results show that adaptive neural decoding can make fault-tolerant quantum computing more efficient.",
+ "why_it_matters": "Improving error correction efficiency is crucial for building scalable, fault-tolerant quantum computers. By reducing logical errors and resource overhead, QAdapt helps move quantum hardware closer to practical use.",
+ "research_question": "How can a neural pre-decoder adapt to varying noise and improve surface-code error correction performance?",
+ "method": "The study evaluates a PyTorch HTNet model on simulated surface-code syndrome data across many noise conditions and on native Willow device records, comparing adaptive pre-decoding with fixed decoders and measuring logical error rates and resource usage.",
+ "findings": [
+  "At distance nine, the HTNet pre-decoder reduces equivalent per-round logical error by 15.64% relative to Ising-Fast, with 28.75% fewer parameters and 9.07% less matching-backend time.",
+  "Online elastic weight consolidation reduces average forgetting by 76.52% relative to sequential fine-tuning.",
+  "Freezing the adapted weights lowers equivalent per-round logical error by 5.66% on 331 unseen compound-noise conditions and reduces whole-sequence failure probability by 2.54% across 396 conditions.",
+  "On native Willow records, per-round logical error reductions are 19.44% (10 rounds), 17.47% (30 rounds) and 17.95% (50 rounds) without target-domain fine-tuning."
+ ],
+ "evidence": {
+  "type": "benchmark",
+  "strength": "strong",
+  "rationale": "The work reports precise quantitative reductions with paired confidence intervals, indicating robust empirical evidence."
+ },
+ "limitations": [
+  "Evaluation is limited to distance nine and nine rounds, so performance on other distances or noise regimes is unknown.",
+  "Results are based on a single training run; variability across random seeds is not measured.",
+  "Adaptation and testing rely on simulated noise conditions and a single native device (Willow), limiting generalizability."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It introduces a noise-adaptive neural pre-decoder that reduces logical error and forgetting while using fewer parameters, a new approach in surface-code decoding.",
+ "key_claims": [
+  "QAdapt achieves a 15.64% relative reduction in equivalent per-round logical error at distance nine compared to Ising-Fast.",
+  "Online elastic weight consolidation reduces average forgetting by 76.52% relative to sequential fine-tuning.",
+  "Freezing adapted weights lowers logical error by 5.66% on unseen compound-noise conditions and cuts whole-sequence failure probability by 2.54%.",
+  "On native Willow records, per-round logical error reductions reach up to 19.44% without fine-tuning."
+ ],
+ "concepts": [
+  "noise-adaptive",
+  "neural pre-decoding",
+  "surface-code",
+  "elastic weight consolidation",
+  "logical error",
+  "parameter efficiency"
+ ],
+ "techniques": [
+  "elastic weight consolidation",
+  "htnet",
+  "pytorch"
+ ],
+ "fields": [
+  "quantum"
+ ],
+ "places": [],
+ "eli5": "QAdapt is a computer program that learns how to fix errors in a quantum computer’s qubits by looking at how the error patterns change over time, making the quantum computer more reliable without needing a lot of extra memory or time.",
+ "questions": [
+  "How well does QAdapt generalize to other quantum hardware beyond the Willow device?",
+  "Can the adaptive pre-decoder keep up with faster error rates in real-time quantum operations?",
+  "What is the impact of training on even larger distance codes or longer sequences?"
+ ],
+ "kind": "model",
+ "claim_check": {
+  "checked": "2026-12-24T13:55:17+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 17,
+  "found": 17,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-24T13:55:17+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "At distance nine, the HTNet pre-decoder reduces equivalent per-round logical error by 15.64% relative to Ising-Fast, with 28.75% fewer parameters and 9.07% less matching-backend time.",
+    "found": true
+   },
+   {
+    "quote": "Online EWC reduces average forgetting by 76.52% relative to sequential fine-tuning.",
+    "found": true
+   },
+   {
+    "quote": "With weights frozen, it reduces equivalent per-round logical error by 5.66% relative to continued base-environment training on a fixed valid domain of 331 unseen compound-noise conditions; whole-sequence failure probability falls by 2.54% over all 396 conditions.",
+    "found": true
+   },
+   {
+    "quote": "On native Willow records, the corresponding per-round reductions are 19.44%, 17.47%, and 17.95% at 10, 30, and 50 rounds, without target-domain fine-tuning.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-24T13:55:17+00:00",
+ "question_wait": "2026-12-24T13:55:17+00:00"
+}
