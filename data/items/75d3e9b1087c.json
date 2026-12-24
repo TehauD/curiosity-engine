@@ -1,0 +1,135 @@
+{
+ "id": "75d3e9b1087c",
+ "slug": "reading-the-ear-s-own-faint-sounds-to-map-how-hear-75d3e9",
+ "url": "https://arxiv.org/abs/2612.36298",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-22",
+ "added": "2026-12-24T12:49:28+00:00",
+ "date": "2026-12-24",
+ "topic": "emergence",
+ "found_via": {
+  "query": "arxiv:nlin.AO+physics.soc-ph",
+  "question": null
+ },
+ "title": "Reading the ear's own faint sounds to map how hearing's active machinery switches on",
+ "original_title": "Emergent Bifurcation Dynamics in Coupled Auditory Oscillators",
+ "biblio": {
+  "authors": [
+   "Dzmitry Vaido",
+   "Yuttana Roongthumskul",
+   "Pim van Dijk",
+   "Dolores Bozovic"
+  ],
+  "arxiv_id": "2612.36298",
+  "primary_category": "physics.bio-ph",
+  "categories": [
+   "physics.bio-ph",
+   "nlin.AO"
+  ],
+  "comment": "8 pages, 4 figures",
+  "pdf": "https://arxiv.org/pdf/2612.36298v1",
+  "updated": "2026-12-22"
+ },
+ "abstract": "Active nonlinear processes underlie the remarkable sensitivity of hearing. We develop a noninvasive framework to probe their dynamics through the entrainment of spontaneous otoacoustic emissions by external tones. Tracking the emission's own spectral peak reveals the bifurcation structure of the active system without isolating the response at the stimulus frequency. We validate the framework in two theoretical models and apply it to recordings from a Tokay gecko and a human ear, identifying signatures consistent with saddle-node on invariant circle and supercritical Andronov--Hopf bifurcations.",
+ "read_depth": "abstract",
+ "triage_score": 9.0,
+ "currency": 0.5,
+ "triage_reason": "Bifurcation dynamics in auditory oscillators, novel neuroscience",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "Hearing relies on active, nonlinear processes inside the inner ear that boost sensitivity, and these are hard to probe directly. This work proposes a noninvasive way to study them: play an external tone, watch how it entrains the ear's own spontaneous sound emission (spontaneous otoacoustic emissions), and follow the emission's own spectral peak rather than the response at the tone frequency. The authors argue that this peak's behaviour exposes the underlying bifurcation structure — the ways the active system switches between states — of the ear's active mechanics. They check the approach on two theoretical models, then apply it to recordings from a Tokay gecko and a human ear, reporting signatures consistent with saddle-node on invariant circle and supercritical Andronov–Hopf bifurcations. The abstract reports no quantitative results, sample sizes or error measures.",
+ "why_it_matters": "If the method works as described, researchers could infer the dynamical regime of the ear's active amplification from outside the ear, without separating out the stimulus-frequency response — a long-standing technical difficulty in auditory biophysics. That matters for anyone studying how cochlear amplification works, for comparing ears across species, and potentially for using emitted sounds as a window on hearing health. It also gives a concrete biological example of nonlinear-dynamics concepts (bifurcations, entrainment) being read off real measurements.",
+ "research_question": "Can the dynamics of the ear's active, nonlinear amplification — specifically its bifurcation structure — be identified noninvasively by tracking the spectral peak of spontaneous otoacoustic emissions as they are entrained by external tones?",
+ "method": "A combined theory-and-measurement study: the authors first construct and validate their measurement framework on two theoretical models of active oscillators, then apply it to acoustic recordings from a Tokay gecko ear and a human ear. The key design choice is to follow the emission's own spectral peak under external tone stimulation instead of isolating the response at the stimulus frequency. The abstract does not state sample sizes, stimulus parameters, or how bifurcation types were classified.",
+ "findings": [
+  "Tracking the emission's own spectral peak under external tone drive reveals the bifurcation structure of the active system without needing to isolate the response at the stimulus frequency.",
+  "The framework was validated against two theoretical models, though the abstract gives no quantitative measures of that validation.",
+  "Recordings from a Tokay gecko and a human ear showed signatures the authors describe as 'consistent with' saddle-node on invariant circle and supercritical Andronov–Hopf bifurcations.",
+  "No numbers are reported in the abstract: no effect sizes, frequencies, sample sizes, or goodness-of-fit values are given."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "preliminary",
+  "rationale": "Only an abstract is available, with two model validations and two biological recordings (one non-human, one human), no reported sample sizes or quantitative fits, and hedged language ('signatures consistent with') rather than demonstrated discrimination between bifurcation types."
+ },
+ "limitations": [
+  "The abstract reports no quantitative results, so the accuracy, resolution and reliability of the bifurcation classification cannot be assessed from what is provided.",
+  "Biological evidence rests on two ears (a Tokay gecko and a human), which is far too few to establish that these bifurcation types are typical rather than occasional.",
+  "Identifying bifurcation type from spectral-peak behaviour is inferential: 'consistent with' does not rule out other mechanisms producing similar signatures, and the abstract does not describe controls or model-selection criteria."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "The specific move — reading bifurcation structure off the emission's own spectral peak rather than the stimulus-frequency response — is a new measurement angle on a well-studied system, though the abstract does not claim a conceptual breakthrough.",
+ "key_claims": [
+  "Active nonlinear processes underlie the remarkable sensitivity of hearing.",
+  "Entrainment of spontaneous otoacoustic emissions by external tones gives a noninvasive probe of the active system's dynamics.",
+  "Following the emission's own spectral peak reveals bifurcation structure without isolating the stimulus-frequency response.",
+  "Gecko and human recordings show signatures consistent with saddle-node on invariant circle and supercritical Andronov–Hopf bifurcations."
+ ],
+ "concepts": [
+  "bifurcation",
+  "self-organisation",
+  "synchronisation",
+  "nonlinear dynamics",
+  "spontaneous otoacoustic emissions",
+  "active matter"
+ ],
+ "techniques": [
+  "spontaneous otoacoustic emissions",
+  "entrainment",
+  "spectral peak tracking",
+  "nonlinear oscillator models"
+ ],
+ "fields": [
+  "biophysics",
+  "auditory neuroscience",
+  "nonlinear dynamics"
+ ],
+ "places": [],
+ "eli5": "Your inner ear makes its very faint sounds all by itself, like a tiny hum produced by an active pump inside. If you play a tone near that hum, the ear's own sound gets pulled into step with it — and by watching how the hum shifts and jumps, scientists can work out what kind of 'switch' the ear's pump uses, without having to cut anything open.",
+ "questions": [
+  "Can the method reliably distinguish saddle-node on invariant circle from Andronov–Hopf behaviour, and how would it be validated against a known ground truth?",
+  "Do different species, or the same ear under different conditions, sit near different bifurcation points — and does that relate to hearing sensitivity or range?",
+  "Could changes in these bifurcation signatures serve as an early indicator of hearing loss before thresholds shift?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-24T12:49:28+00:00",
+  "v": 3,
+  "against": "abstract",
+  "numbers": 0,
+  "found": 0,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-24T12:49:28+00:00",
+  "v": 1,
+  "against": "abstract",
+  "items": [
+   {
+    "quote": "Active nonlinear processes underlie the remarkable sensitivity of hearing.",
+    "found": true
+   },
+   {
+    "quote": "We develop a noninvasive framework to probe their dynamics through the entrainment of spontaneous otoacoustic emissions by external tones.",
+    "found": true
+   },
+   {
+    "quote": "Tracking the emission's own spectral peak reveals the bifurcation structure of the active system without isolating the response at the stimulus frequency.",
+    "found": true
+   },
+   {
+    "quote": "We validate the framework in two theoretical models and apply it to recordings from a Tokay gecko and a human ear, identifying signatures consistent with saddle-node on invariant circle and supercritical Andronov--Hopf bifurcations.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-24T12:49:28+00:00",
+ "question_wait": "2026-12-24T12:49:28+00:00"
+}

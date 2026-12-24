@@ -1,0 +1,160 @@
+{
+ "id": "797c00acc5c5",
+ "slug": "samudra-2-released-weights-for-a-neural-emulator-o-797c00",
+ "url": "https://huggingface.co/M2LInES/Samudra2",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2026-06-21",
+ "added": "2026-12-24T12:51:17+00:00",
+ "date": "2026-12-24",
+ "topic": "earth",
+ "found_via": {
+  "query": "climate dynamics",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "Samudra 2: released weights for a neural emulator of the global ocean at 1/4° resolution",
+ "original_title": "M2LInES/Samudra2: - 📃 Paper - 💻 Code - 💬 Docs This repository contains the optimized (EMA) weights for Samudra 2, an autoregressive neural ocean emulator. Samudra 2 scales the original Samudra emulator from 1° to finer resolutions, producing stable multi-year global rollouts at 1°, 1/2°, and 1/4°.…",
+ "biblio": {
+  "hf": "M2LInES/Samudra2",
+  "hf_kind": "model",
+  "owner": "M2LInES",
+  "likes": 4,
+  "downloads": 0,
+  "license": "cc-by-4.0",
+  "created": "2026-06-21",
+  "pushed": "2026-11-15",
+  "topics": [
+   "ocean",
+   "emulation",
+   "climate",
+   "weather"
+  ],
+  "papers": {
+   "arxiv": [
+    "2606.02610"
+   ]
+  },
+  "authors": [
+   "M2LInES"
+  ],
+  "makers": [
+   {
+    "login": "M2LInES",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "observed_revision": "3479a761b6d55377b797787c6524b729a72f49c1",
+  "revision_kind": "Hub listing revision",
+  "access": "not gated (Hub metadata)",
+  "description": "- 📃 Paper - 💻 Code - 💬 Docs This repository contains the optimized (EMA) weights for Samudra 2, an autoregressive neural ocean emulator. Samudra 2 scales the original Samudra emulator from 1° to finer resolutions, producing stable multi-year global rollouts at 1°, 1/2°, and 1/4°. The model is…"
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 9.0,
+ "currency": 0.0,
+ "triage_reason": "Neural ocean emulator scaling to higher resolution",
+ "taste_p": null,
+ "arm": "earth|climate dynamics",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "This is a Hugging Face model repository, not a paper: it distributes the trained weights of Samudra 2, an autoregressive neural network that emulates the ocean component of a climate model. The card says Samudra 2 extends the earlier Samudra emulator from 1° to finer grids, giving stable multi-year global rollouts at 1°, 1/2° and 1/4°, and that it was trained on simulated output from the Geophysical Fluid Dynamics Laboratory's OM4 ocean model. It predicts temperature, salinity, ocean velocities and sea surface height at multiple depth levels. Two changes from the predecessor are named: a wider ConvNeXt U-Net backbone and a dynamic variance-weighted loss that reweights output channels by prediction error, which the card says improves deep-ocean fields and enables stable higher-resolution rollouts. The repository itself contains three exponential-moving-average checkpoints, one per resolution; no accuracy scores, error metrics or run-time comparisons are reported in the card text provided.",
+ "why_it_matters": "Neural emulators can stand in for expensive ocean simulations, which matters for anyone running large climate ensembles or long integrations. For ocean modellers and climate-services groups, a released 1/4° global ocean emulator is a usable starting point rather than a training job to reproduce. Whether it is actually accurate enough to replace or accelerate OM4 runs cannot be judged from this card, which reports no evaluation numbers.",
+ "research_question": "Can an autoregressive neural network trained on OM4 ocean-simulation output be scaled to finer grids (1/2° and 1/4°) while producing stable multi-year global ocean rollouts?",
+ "method": "The work is a software/model release: the card describes training a neural emulator on simulated data from the GFDL OM4 ocean model configuration, with a wider ConvNeXt U-Net backbone and a dynamic variance-weighted loss that reweights output channels by prediction error. The repository distributes one exponential-moving-average checkpoint per resolution (onedeg/, halfdeg/, quarterdeg/), and usage requires cloning a separate GitHub repository and setting up its environment. No experiments, benchmarks or comparisons are described in the card text supplied.",
+ "findings": [
+  "The card states that Samudra 2 produces stable multi-year global rollouts at three resolutions: 1°, 1/2° and 1/4°, scaled up from the original Samudra emulator's 1° grid.",
+  "The model was trained on simulated data from the GFDL ocean model configuration OM4 and predicts temperature, salinity, velocities and sea surface height across depth levels.",
+  "Two changes from the predecessor are claimed: a wider ConvNeXt U-Net backbone and a dynamic variance-weighted loss that reweights output channels by prediction error.",
+  "Those changes are said to improve deep-ocean fields and to enable stable rollouts at higher resolution, but no error metrics, skill scores or comparison numbers are given in the card.",
+  "The repository holds exactly three files of weights, one exponential-moving-average checkpoint per resolution, released under a CC-BY-4.0 licence."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "anecdotal",
+  "rationale": "This is a model card for released weights; it asserts stability and improved deep-ocean skill but reports no benchmarks, error statistics or comparisons, so its performance claims are unsupported by the text shown."
+ },
+ "limitations": [
+  "No quantitative evaluation appears in the card: claims of stability and improved deep-ocean fields are asserted without error metrics, baselines or rollout-length statistics.",
+  "Training data is output from another simulation (GFDL OM4), so the emulator can at best reproduce that model's behaviour; nothing here shows agreement with real ocean observations.",
+  "The card text is truncated and gives no details on training length, compute cost, forcing, or how the finer-resolution models were trained, and use requires setting up a separate external code repository."
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "It is described explicitly as a scaling of an existing emulator (Samudra) to finer grids with a larger backbone and a reweighted loss, rather than a new capability or paradigm.",
+ "key_claims": [
+  "Samudra 2 produces stable multi-year global ocean rollouts at 1°, 1/2° and 1/4° resolution.",
+  "It was trained on simulated output from the GFDL OM4 ocean model configuration.",
+  "It predicts temperature, salinity, velocities and sea surface height across depth levels.",
+  "A wider ConvNeXt U-Net backbone and a variance-weighted loss improve deep-ocean fields relative to the original Samudra."
+ ],
+ "concepts": [
+  "ocean circulation",
+  "neural emulator",
+  "autoregressive rollout",
+  "climate model",
+  "deep ocean",
+  "model resolution"
+ ],
+ "techniques": [
+  "convnext u-net",
+  "variance-weighted loss",
+  "exponential moving average checkpoint",
+  "ocean general circulation model"
+ ],
+ "fields": [
+  "physical oceanography",
+  "climate modelling",
+  "geophysical machine learning"
+ ],
+ "places": [
+  {
+   "name": "Global Ocean"
+  }
+ ],
+ "eli5": "Scientists built a computer program that learned what the ocean looks like — its temperature, saltiness, currents and sea level — by studying years of output from a big ocean simulation. Once trained, this program can play the ocean forward year after year much faster than the original simulation, and new versions of it work on finer maps of the world's oceans.",
+ "questions": [
+  "How much do Samudra 2's rollouts drift from the real OM4 simulation over multi-year runs, and how does that compare with the original Samudra?",
+  "Does the emulator stay stable when driven by forcing or boundary conditions it was not trained on, such as a different climate scenario?",
+  "How much compute does a multi-year rollout cost relative to running OM4 directly, and does the 1/4° version actually pay for its extra detail?"
+ ],
+ "kind": "model",
+ "claim_check": {
+  "checked": "2026-12-24T12:51:17+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 0,
+  "found": 0,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-24T12:51:17+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "Samudra 2 scales the original Samudra emulator from 1° to finer resolutions, producing stable multi-year global rollouts at 1°, 1/2°, and 1/4°.",
+    "found": true
+   },
+   {
+    "quote": "The model is trained on simulated data from the Geophysical Fluid Dynamics Laboratory (GFDL) ocean model configuration OM4",
+    "found": true
+   },
+   {
+    "quote": "and predicts temperature, salinity, velocities, and sea surface height across depth levels.",
+    "found": true
+   },
+   {
+    "quote": "Compared to its predecessor, Samudra 2 uses a wider ConvNeXt U-Net backbone and a dynamic variance-weighted loss that reweights output channels by prediction error, improving deep-ocean fields and enabling stable rollouts at higher resolution.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-24T12:51:17+00:00",
+ "question_wait": "2026-12-24T12:51:17+00:00"
+}
