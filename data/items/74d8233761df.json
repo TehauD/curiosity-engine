@@ -1,0 +1,259 @@
+{
+ "id": "74d8233761df",
+ "slug": "autoencoder-learns-the-timing-phase-of-rhythmic-os-74d823",
+ "url": "https://doi.org/10.1063/5.0205718",
+ "discussion": null,
+ "source": "OpenAlex",
+ "published": "2024-06-01",
+ "added": "2026-12-24T09:43:11+00:00",
+ "date": "2026-12-24",
+ "topic": "emergence",
+ "found_via": {
+  "query": "stable limit cycles recurrent",
+  "question": "q-86ec128e",
+  "service": "OpenAlex search"
+ },
+ "title": "Autoencoder learns the timing phase of rhythmic oscillators from data alone",
+ "original_title": "Phase autoencoder for limit-cycle oscillators",
+ "biblio": {
+  "authors": [
+   "Koichiro Yawata",
+   "Kai Fukami",
+   "Kunihiko Taira",
+   "Hiroya Nakao"
+  ],
+  "doi": "10.1063/5.0205718",
+  "arxiv_id": "2403.06992",
+  "venue": "Chaos: An Interdisciplinary Journal of Nonlinear Science",
+  "year": 2024,
+  "cited_by": 33,
+  "openalex": "https://openalex.org/W4399284439"
+ },
+ "abstract": "",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.0,
+ "triage_reason": "Directly addresses limit cycles in oscillators with autoencoder",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W4399284439",
+  "matched_by": "search",
+  "checked": "2026-12-24",
+  "type": "article",
+  "year": 2024,
+  "status": "published",
+  "venue": "Chaos: An Interdisciplinary Journal of Nonlinear Science",
+  "venue_type": "journal",
+  "publisher": "American Institute of Physics",
+  "published_doi": "https://doi.org/10.1063/5.0205718",
+  "cited_by": 33,
+  "fwci": 2.9476,
+  "percentile": 0.92944268,
+  "top1": false,
+  "top10": true,
+  "references": 69,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2403.06992",
+  "institutions": [
+   "Tokyo Institute of Technology",
+   "University of California, Los Angeles"
+  ],
+  "authors": [
+   {
+    "name": "Koichiro Yawata",
+    "openalex": "A5058250716",
+    "orcid": "https://orcid.org/0009-0002-3049-7970",
+    "position": "first",
+    "corresponding": true,
+    "institutions": [
+     {
+      "name": "Tokyo Institute of Technology",
+      "openalex": "I114531698",
+      "ror": "https://ror.org/0112mx960",
+      "country": "JP"
+     }
+    ]
+   },
+   {
+    "name": "Kai Fukami",
+    "openalex": "A5080747422",
+    "orcid": "https://orcid.org/0000-0002-1381-7322",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of California, Los Angeles",
+      "openalex": "I161318765",
+      "ror": "https://ror.org/046rm7j60",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Kunihiko Taira",
+    "openalex": "A5035955909",
+    "orcid": "https://orcid.org/0000-0002-3762-8075",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of California, Los Angeles",
+      "openalex": "I161318765",
+      "ror": "https://ror.org/046rm7j60",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Hiroya Nakao",
+    "openalex": "A5059087659",
+    "orcid": "https://orcid.org/0000-0003-3394-0392",
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Tokyo Institute of Technology",
+      "openalex": "I114531698",
+      "ror": "https://ror.org/0112mx960",
+      "country": "JP"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "JP",
+   "US"
+  ],
+  "field": "Physics and Astronomy",
+  "topic_fields": [
+   {
+    "name": "Physics and Astronomy",
+    "id": "31"
+   }
+  ],
+  "subfield": "Statistical and Nonlinear Physics",
+  "topic": "Nonlinear Dynamics and Pattern Formation",
+  "citations_by_year": [
+   [
+    2024,
+    2
+   ],
+   [
+    2025,
+    8
+   ],
+   [
+    2026,
+    23
+   ]
+  ]
+ },
+ "schema": 2,
+ "summary": "The authors build a neural autoencoder whose internal (latent) variables are forced to encode the 'asymptotic phase' of a limit-cycle oscillator — the single number that says where a rhythmic system is in its cycle. The network uses a three-variable latent space: two normalised variables that map one-to-one onto the phase (rotating on a unit circle at the natural frequency) and a third that measures how far the state is from the limit cycle and decays to zero. Trained only on simulated time series, the network recovers both the phase and the phase sensitivity function (how a small nudge at a given phase shifts the rhythm) without needing the oscillator's equations, and can also rebuild the limit cycle from a phase value. It works well on low-dimensional models (Stuart-Landau, FitzHugh-Nagumo, Hodgkin-Huxley) but on a 10-node ring network the phase is only roughly assigned and the sensitivity function is captured only qualitatively. As an application, the trained network is used to design a coupling that globally synchronises two identical oscillators.",
+ "why_it_matters": "Phase reduction is a standard shortcut for analysing coupled rhythm generators — heartbeats, brain waves, power grids — but it normally requires the system's equations to compute the phase and its sensitivity function. A method that extracts both from time-series data would let researchers analyse rhythmic systems they can only measure, not model. The caveat is that the approach is demonstrated here only on simulated data from known models, and it degrades for larger networks.",
+ "research_question": "Can a neural autoencoder be trained so that its latent variables directly represent the asymptotic phase of a limit-cycle oscillator, allowing the phase and phase sensitivity function to be estimated from time-series data without the system's mathematical model?",
+ "method": "Numerical study: four model oscillators were simulated (Stuart-Landau with α=2π, β=1; FitzHugh-Nagumo with ε=0.08, a=0.7, b=0.8, I=0.8, period T≈36.56; the 4-dimensional Hodgkin-Huxley model with T≈10.12; and a ring network of N=10 excitable FitzHugh-Nagumo units with I=0.32). Training data were generated by computing each limit cycle and period, then sampling states near the cycle with random offsets scaled by the per-component standard deviation over one period; the autoencoder (latent dimension fixed at 3) was trained with a reconstruction loss plus dynamics losses for phase and deviation and an auxiliary loss, with hyperparameters such as n=1000 initial points, K=20 evolution steps and sampling intervals Δt=1.8 (FHN) or 0.5 (HH). Learned phase maps were compared against the…",
+ "findings": [
+  "The autoencoder compresses each oscillator state into three latent variables, the first two normalised and corresponding one-to-one with the asymptotic phase, the third representing the deviation from the limit cycle.",
+  "For the FitzHugh-Nagumo model the phase on the limit cycle was accurately learned and the limit cycle reconstructed reasonably well, but it shifted slightly inward near the nullclines, which the authors attribute to training data biased inside the true cycle.",
+  "For FitzHugh-Nagumo the estimated phase matched the numerically computed phase well near the limit cycle but showed discrepancies around the unstable fixed point inside it.",
+  "For the high-dimensional case (a ring of N=10 coupled FitzHugh-Nagumo units) phase values were assigned reasonably well, but the phase sensitivity function could not be estimated accurately and was only qualitatively captured.",
+  "In the discussion the authors show the latent variables correspond to Koopman eigenfunctions: Y1+iY2 approximates the eigenfunction with exponent iω (eigenvalue e^{iωτ}), and for two-dimensional oscillators Y3 approximates one with a negative exponent λ."
+ ],
+ "evidence": {
+  "type": "simulation",
+  "strength": "moderate",
+  "rationale": "The method is tested consistently across four simulated systems and checked against known or numerically computed phase functions, but the reported accuracy is qualitative (figure comparisons) with no error metrics in the text, and the largest system fails on one of the two target quantities."
+ },
+ "limitations": [
+  "Phase sensitivity function estimation fails for the high-dimensional network; the authors attribute this to insufficient data, learning accuracy, and a limitation of the learning model.",
+  "Training data are produced by direct numerical simulation of the known models, so the 'no mathematical model' claim applies to the analysis stage, not to data generation; the sampling scheme also appears to bias data slightly inside the true limit cycle.",
+  "Accuracy degrades away from the limit cycle (discrepancies near the unstable fixed point in FitzHugh-Nagumo), and no quantitative error measures are reported in the text provided."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It adapts autoencoders so that the latent space is constrained to be the asymptotic phase plus a decay coordinate, giving a data-driven route to phase reduction quantities that are usually derived analytically, and links them explicitly to Koopman eigenfunctions.",
+ "key_claims": [
+  "The trained autoencoder estimates both the asymptotic phase and the phase sensitivity function from time-series data alone, without the oscillator's model.",
+  "Phase and phase sensitivity function are estimated accurately for several low-dimensional limit-cycle oscillators.",
+  "For a high-dimensional network the phase sensitivity function is not estimated accurately, only qualitatively captured.",
+  "The latent variables approximately represent Koopman eigenfunctions of the oscillator dynamics."
+ ],
+ "concepts": [
+  "limit-cycle oscillators",
+  "asymptotic phase",
+  "phase reduction",
+  "phase sensitivity function",
+  "synchronization",
+  "latent variables",
+  "koopman operator"
+ ],
+ "techniques": [
+  "autoencoder",
+  "phase reduction",
+  "direct numerical simulation",
+  "koopman operator analysis"
+ ],
+ "fields": [
+  "nonlinear dynamics",
+  "network science",
+  "computational neuroscience"
+ ],
+ "places": [],
+ "eli5": "Lots of things keep time — hearts, brain cells, blinking circuits. This is a small AI that watches a repeating signal and learns to say exactly where in its cycle each moment falls, and how much a tiny push at that moment would speed the rhythm up or slow it down. It works well for simple systems, but gets fuzzier when there are many parts interacting.",
+ "questions": [
+  "Does the method still recover the phase accurately from noisy, real measurements rather than clean simulations of known models?",
+  "How would its accuracy compare, quantitatively, with existing data-driven phase estimation methods such as Koopman or dynamic-mode-decomposition approaches?",
+  "What extra data or architectural changes would be needed for the phase sensitivity function to be recovered accurately in large networks?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-24T09:43:11+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 2,
+  "found": 2,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-24T09:43:11+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "Using several examples of limit-cycle oscillators, we demonstrate that the asymptotic phase and the phase sensitivity function can be estimated only from time-series data by the trained autoencoder.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "We have shown that the asymptotic phases and the phase sensitivity functions can be accurately estimated by the trained autoencoder for several types of low-dimensional limit-cycle oscillators.",
+    "found": true,
+    "section": "Conclusions"
+   },
+   {
+    "quote": "However, the phase sensitivity function could not be estimated accurately, though its characteristics were qualitatively captured.",
+    "found": true,
+    "section": "Conclusions"
+   },
+   {
+    "quote": "the latent variables $Y_{1}$ and $Y_{2}$ approximately represent the Koopman eigenfunction with a pure imaginary exponent $i\\omega$ (eigenvalue $e^{i\\omega\\tau}$ )",
+    "found": true,
+    "section": "Discussion"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-24T10:06:13+00:00",
+ "notices": {
+  "checked": "2026-12-24",
+  "source": "Crossref",
+  "items": []
+ }
+}

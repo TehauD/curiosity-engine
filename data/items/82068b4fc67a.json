@@ -1,0 +1,163 @@
+{
+ "id": "82068b4fc67a",
+ "slug": "67-public-fnirs-brain-datasets-in-one-format-1-955-82068b",
+ "url": "https://github.com/sposso/fnirs-datasets",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2026-10-23",
+ "added": "2026-12-24T10:05:00+00:00",
+ "date": "2026-12-24",
+ "topic": "mind",
+ "found_via": {
+  "query": "interbrain synchrony music performance delta",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "67 public fNIRS brain datasets in one format: 1,955 hours, 2,798 participants",
+ "original_title": "sposso/fnirs-datasets: Loaders for 67 public fNIRS datasets in one common format with channel positions in MNI space. Together, these datasets comprises 1,955 hours of recordings from 2,798 participants",
+ "biblio": {
+  "github": "sposso/fnirs-datasets",
+  "owner": "sposso",
+  "owner_type": "User",
+  "description": "Loaders for 67 public fNIRS datasets in one common format with channel positions in MNI space. Together, these datasets comprises 1,955 hours of recordings from 2,798 participants",
+  "stars": 9,
+  "forks": 3,
+  "open_issues": 0,
+  "default_branch": "main",
+  "language": "Python",
+  "topics": [
+   "brain-computer-interfaces",
+   "datasets",
+   "fnirs",
+   "foundation-models",
+   "noninvasive-neural-activity"
+  ],
+  "license": "MIT",
+  "created": "2026-10-23",
+  "pushed": "2026-11-12",
+  "authors": [
+   "sposso"
+  ],
+  "papers": {
+   "arxiv": [
+    "2610.40277"
+   ],
+   "doi": [
+    "10.1186/s40001-025-02597-1",
+    "10.17632/7tcrj59w2p.1",
+    "10.57760/sciencedb.28380"
+   ]
+  },
+  "observed_revision": "80e9891b42513507e327c975bb972de252cbef9d",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "sposso",
+    "type": "User",
+    "role": "owner",
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 9.0,
+ "currency": 0.0,
+ "triage_reason": "Unified loaders for 67 fNIRS datasets, major resource",
+ "taste_p": null,
+ "arm": "mind|interbrain synchrony music performance delta",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "This is a Python repository of loaders that read 67 publicly available fNIRS recordings — a wearable imaging method that tracks oxygenated and deoxygenated haemoglobin through the scalp — into a single common data format. Every recording is reduced to HbO and HbR concentration changes at 7.5 Hz, and each channel's source and detector positions are placed in MNI standard brain space. The datasets together amount to 1,955 hours from 2,798 participants; 61 of them (2,577 participants, 1,835.88 hours) are set aside as a pretraining corpus and 6 (221 participants, 119 hours) are held out as labelled downstream classification tasks. The README documents the shared processing chain (optical density, modified Beer–Lambert conversion, 0.01 Hz high-pass filter, resampling) and gives a download link for every dataset, but it reports no model training, benchmark or validation results.",
+ "why_it_matters": "fNIRS is a low-cost, wearable way to record cortical activity, but its data are scattered across many small studies in different file formats, and many studies do not publish head-model coordinates, which makes pooling hard. A common format with sensor positions in standard brain space would let researchers and model builders train across studies rather than within one lab, which is the stated route towards fNIRS foundation models. Nothing in the README yet demonstrates that such a model works, so the value is currently in the curation rather than in a result.",
+ "research_question": "Can recordings from many separate public fNIRS studies be brought into one consistent data format, with sensor positions mapped into standard brain space, so they can be pooled for analysis and model training?",
+ "method": "Dataset curation and software: the authors reviewed public fNIRS datasets, wrote Python loaders for 67 of them, and applied one minimal processing pipeline to all (raw signal to optical density to HbO/HbR via the modified Beer–Lambert law, 0.01 Hz high-pass filter, resampling to 7.5 Hz). Channel, source and detector positions are converted to MNI coordinates in metres, with NaN where a study reports only channel positions; processed recordings are hosted on Hugging Face. A further 15 datasets were reviewed and rejected, mainly for lacking 3D optode positions, with reasons documented.",
+ "findings": [
+  "The corpus holds 67 public fNIRS datasets totalling 1,955 hours from 2,798 participants, all delivered as HbO and HbR concentration changes at 7.5 Hz.",
+  "61 datasets (2,577 participants, 1,835.88 hours) form the pretraining corpus, while 6 datasets (221 participants, 119 hours) are held out as downstream tasks with labelled epochs.",
+  "Within the pretraining corpus, social interaction datasets are the largest by recording time (7 datasets, 514 participants, 486.55 hours) and speech datasets have the most participants (11 datasets, 644 participants, 310.62 hours), while visual datasets are the smallest (5 datasets, 92 participants, 67.03 hours).",
+  "The six downstream tasks are binary classification problems with epoch lengths ranging from 4-second action trials (observation vs execution) to 14.3-second trials (animal vs tool semantic category).",
+  "A further 15 datasets were reviewed and excluded from the corpus, mainly because they lack 3D optode positions."
+ ],
+ "evidence": {
+  "type": "dataset",
+  "strength": "preliminary",
+  "rationale": "The README documents corpus composition, processing steps and download links in a checkable way, but it reports no baseline model, benchmark or validation of the MNI mapping, so no claim about data quality or usefulness for training is yet demonstrated."
+ },
+ "limitations": [
+  "No evaluation is reported: the text shows no trained model, no comparison against single-dataset training, and no check of how accurately optode positions were registered into MNI space across studies with differing head models.",
+  "Processing is deliberately minimal — no channel is rejected for signal quality and no motion correction is applied — so artefacts remain in the pooled data and may vary widely between studies.",
+  "The 'Corpus overview' table totals 61 datasets (the pretraining subset) rather than all 67, and the held-out downstream tasks include clinical groups (intracerebral haemorrhage, cochlear implant, tinnitus, stroke recovery), so the headline counts mix healthy and patient samples."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Unifying 67 public fNIRS datasets under one format with MNI-mapped optodes and an explicit pretraining/downstream split is a substantial curation effort, but it reorganises existing recordings rather than producing new data or results.",
+ "key_claims": [
+  "The repository provides loaders for 67 public fNIRS datasets in one common format, totalling 1,955 hours from 2,798 participants.",
+  "61 datasets are designated for pretraining and 6 are held out as labelled downstream tasks.",
+  "All datasets go through the same minimal processing chain and are resampled to 7.5 Hz.",
+  "No channels are rejected for signal quality and no motion correction is applied."
+ ],
+ "concepts": [
+  "fnirs",
+  "haemoglobin dynamics",
+  "optode positions",
+  "pretraining corpus",
+  "hyperscanning",
+  "brain-computer interface"
+ ],
+ "techniques": [
+  "modified beer-lambert law",
+  "high-pass filtering",
+  "resampling",
+  "mni registration"
+ ],
+ "fields": [
+  "cognitive neuroscience",
+  "neuroimaging",
+  "neuroinformatics"
+ ],
+ "places": [],
+ "eli5": "Some brain scanners are small caps that shine light through the scalp and measure how blood oxygen changes while you think, move or listen. This project took recordings from 67 separate studies — about 1,955 hours from 2,798 people — and rewrote them all into one standard shape, with the light sensors' positions mapped onto a standard brain map, so a computer program can learn from all of them…",
+ "questions": [
+  "Does training on this pooled corpus actually beat training on any single dataset, and by how much?",
+  "How accurately were optode positions mapped into MNI space across studies that used different head models and reported different amounts of anatomical information?",
+  "With no motion correction and no channel rejection, will a few artefact-heavy studies dominate what a model learns from 1,836 hours?"
+ ],
+ "kind": "dataset",
+ "claim_check": {
+  "checked": "2026-12-24T10:05:00+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 28,
+  "found": 28,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-24T10:05:00+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "Loaders for 67 public fNIRS datasets in one common format with channel positions in MNI space. Together, these datasets comprises 1,955 hours of recordings from 2,798 participants.",
+    "found": true
+   },
+   {
+    "quote": "Of the 67, 61 datasets form a pretraining corpus and 6 are held out as downstream tasks with labeled epochs.",
+    "found": true
+   },
+   {
+    "quote": "The same minimal pipeline for every dataset: raw signal → optical density → HbO/HbR (modified Beer–Lambert law), high-pass filter at 0.01 Hz, resampling to 7.5 Hz.",
+    "found": true
+   },
+   {
+    "quote": "No channel is rejected for signal quality under our own criteria and no motion correction is applied.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-24T10:06:13+00:00"
+}

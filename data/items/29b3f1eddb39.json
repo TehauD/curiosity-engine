@@ -1,0 +1,137 @@
+{
+ "id": "29b3f1eddb39",
+ "slug": "proof-that-the-price-equation-s-total-evolutionary-29b3f1",
+ "url": "https://arxiv.org/abs/2612.38182",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-23",
+ "added": "2026-12-24T09:42:16+00:00",
+ "date": "2026-12-24",
+ "topic": "life",
+ "found_via": {
+  "query": "arxiv:q-bio.PE+q-bio.GN",
+  "question": null
+ },
+ "title": "Proof that the Price equation's total evolutionary change cannot be measured",
+ "original_title": "Proofs and refutations: Notes on the selectional Price equation",
+ "biblio": {
+  "authors": [
+   "Pradeep Pillai"
+  ],
+  "arxiv_id": "2612.38182",
+  "primary_category": "q-bio.PE",
+  "categories": [
+   "q-bio.PE",
+   "q-bio.QM"
+  ],
+  "pdf": "https://arxiv.org/pdf/2612.38182v1",
+  "updated": "2026-12-23"
+ },
+ "abstract": "The Price equation has been used for over half a century as an identity to partition and classify evolutionary and ecological changes into broad descriptive categories. At the most fundamental level is the variational form of the Price equation, which partitions total property change, $Δφ$, into variational change, $V$ (change due to the variable growth of different parts of the system) and transformational change, $T$ (direct changes in the properties themselves): $Δφ=V+T$. The original classic or selectional form of the Price equation partitions changes in the average property or trait value due to evolution, $P$, into selection, $S$ (covariance of the per capita property and fitness of the different elements), and the average transformation effect, $\\overline{T}$: $P=S+\\overline{T}$. It was previously demonstrated (Pillai, 2026) that all the partitioned changes represented by $V$, $S$, and $T$ are non-identifiable and thus non-measurable without knowing the full path of change for every entity in the system. Here we prove that for the selectional Price equation the total evolutionary change $P$ is also non-identifiable, which means that all the terms on both sides of the expression $P=S+\\overline{T}$ are non-measurable. Since none of the terms in the selectional Price equation can be quantified a priori, we claim that the standard form of the Price equation used in the current literature is not, properly speaking, an identity, and cannot be used to measure or partition total evolutionary change. We show that the use of causal models or the introduction of biological realism into Price equation studies will not solve or bypass this non-identifiability and non-measurability issue.",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Refined Price equation theory, advances evolutionary theory",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "This theoretical paper argues that the selectional form of the Price equation, P = S + T̄ (total evolutionary change equals selection plus average transformation), is not a usable identity because every term in it — including the total on the left-hand side — is path-dependent and therefore non-identifiable. The author derives general path-integral expressions for the terms, showing that they depend on the full trajectory of abundance and trait change for every entity, not just the initial and final states. A consequence drawn out is that the classic left-hand side expression P* = w̄(w̄_rel φ′ − φ̄_0) does not measure total evolutionary change at all, but a mixture of evolutionary and non-evolutionary effects, and coincides with the intended quantity only in the special case where all change happens in strict order (variational change first, then transformational change, V→T). The paper also derives a 'maximum selection effect' — the largest amount of change attributable to selection at a given level of entity resolution, equal to the covariance component of variational change plus the covariance component of transformational change, independent of the path. It concludes that causal models and biologically realistic extensions of the Price equation cannot rescue the partition, because they presuppose the very quantities the partition cannot deliver.",
+ "why_it_matters": "The Price equation has been used for over half a century to split observed evolutionary and ecological change into 'selection' and other causes, and many studies, causal models and level-of-selection debates are built on treating those terms as real magnitudes. If the author is right, those numbers are not measurements of anything that happened, and the equation is neither a trivial tautology nor a useful partitioning framework. Evolutionary biologists, philosophers of biology, and anyone using Price-equation decompositions of altruism, group selection or adaptation would need to reinterpret or abandon that body of quantification.",
+ "research_question": "Is the total evolutionary change term in the selectional Price equation measurable from initial and final states, or is it — like the selection and transformation terms — non-identifiable?",
+ "method": "A purely analytical, deductive study: the author parameterises entity abundance x_i(t) and per-capita property φ_i(t) as functions of time, writes the variational partition Δφ = V + T as path integrals, and derives the general path-dependent forms of S and T̄. From these general expressions the paper argues (with a proof referred to as 'Box 2') that the total P is itself path-dependent, and then examines what the classic expression P* actually equals. No data, simulations or case studies are used.",
+ "findings": [
+  "The total evolutionary change P in the selectional Price equation is shown to be path-dependent and hence non-identifiable, so every term on both sides of P = S + T̄ is unknowable without knowing the full trajectory of change for each entity.",
+  "This contrasts with the variational partition Δφ = V + T, where the total Δφ is path-independent and measurable from initial and final states even though V and T are not.",
+  "The classic left-hand side P* = w̄(w̄_rel φ′ − φ̄_0) is a change of state that holds regardless of path, but it is not a measure of total evolutionary change; it is a combination of evolutionary and non-evolutionary effects.",
+  "The classic partition gives the intended quantities only in special cases, most notably when all system change occurs in strict sequential order — variational change first, then transformational change (V→T).",
+  "A 'maximum selection effect' can be defined at a given level of entity resolution as the sum of the covariance component of variational change (S) and the covariance component of transformational change (T̄), and this bound holds regardless of the system's path."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "moderate",
+  "rationale": "The claims are deductive and would be strong if the derivations were verifiable, but the material provided shows only the setup and conclusions — the proof of P's non-measurability is referred to as 'Box 2' and the derivations to a note, and the argument also rests on a companion paper by the same…"
+ },
+ "limitations": [
+  "The key proof and the general derivations are referenced but not reproduced in the material available, so the central step cannot be checked from this text alone.",
+  "The analysis is entirely a priori: no empirical trajectories, simulations or published datasets are used to test whether the claimed non-measurability actually distorts real Price-equation analyses.",
+  "The result depends on the paper's own definitions (fitness as abundance ratio w = x(t)/x_0, entity resolution levels) and on the earlier result that V, S and T are non-identifiable; it is a single-author preprint that has not been through independent review here."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It extends the author's earlier non-identifiability result from the partitioned terms to the total change term, which is what would convert a critique of the Price equation's components into a critique of the equation as a whole.",
+ "key_claims": [
+  "The total evolutionary change P in the selectional Price equation is non-identifiable and non-measurable, just like the partitioned terms S and T̄.",
+  "The classic left-hand side P* does not measure total evolutionary change but a mixture of evolutionary and non-evolutionary effects.",
+  "The classic Price partition recovers the intended quantities only in the special case where change occurs strictly in the order V→T.",
+  "Causal models and biologically realistic extensions cannot bypass the problem, because they presuppose that S* and T̄* quantify real change."
+ ],
+ "concepts": [
+  "price equation",
+  "non-identifiability",
+  "path dependence",
+  "selection",
+  "evolutionary partitioning",
+  "level of selection",
+  "causal inference"
+ ],
+ "techniques": [
+  "mathematical proof",
+  "analytical derivation",
+  "path integral formulation"
+ ],
+ "fields": [
+  "theoretical evolutionary biology",
+  "philosophy of biology",
+  "mathematical biology"
+ ],
+ "places": [],
+ "eli5": "Biologists often use a famous formula to split evolutionary change into a 'selection' part and an 'everything else' part. This paper argues that you cannot actually work out those numbers unless you watched every organism the whole time, so the split the formula gives you is not a real measurement.",
+ "questions": [
+  "Can the 'maximum selection effect' bound be used in practice as a measurable substitute for the unmeasurable selection term?",
+  "How much of the published literature that reports Price-equation decompositions would need reinterpretation if the total change term is also non-measurable?",
+  "Does the result survive alternative definitions of fitness (for example, not as an abundance ratio) or different choices of entity resolution?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-24T09:42:16+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 0,
+  "found": 0,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-24T09:42:16+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "The quantification of total evolutionary change, $P$, represented by the LHS of the selectional Price equation, $P=S+\\overline{T}$, is itself non-identifiable and thus non-measurable (similar to the partitioned terms $S$ and $\\overline{T}$).",
+    "found": false
+   },
+   {
+    "quote": "It turns out the total property change quantified by the LHS term $P^{*}$ is not a measure of the effect of total evolutionary change, but a combination of both evolutionary and non-evolutionary effects.",
+    "found": false
+   },
+   {
+    "quote": "This assumption only holds in special cases, most notably when all system change occurs in a strict sequential order: first variational change, then transformational change, $V\\rightarrow T$.",
+    "found": true,
+    "section": "Since it has now been proven that the total evolutionary change, $P$ , on the LHS of the general price equation is non-identifiable, and is thus a priori non-measurable, the question then arises as to what exactly is being measured by the LHS expression of the classic Price equation, $P^{*}=\\overline{w}\\,(\\overline{w_{{}_{\\mathrm{rel}}}\\,\\varphi^{\\prime}}-\\overline{\\varphi_{0}})$ . It turns out the total property change quantified by the LHS term $P^{*}$ is not a measure of the effect of total evolutionary change, but a combination of both evolutionary and non-evolutionary effects."
+   },
+   {
+    "quote": "Causal modelling or inference can help further breakdown and assign biological factors to the changes defined by $S^{*}$ and $\\overline{T^{*}}$, but they still presuppose that $S^{*}$ and $\\overline{T^{*}}$ represent real quantified changes, which can then be meaningfully divided",
+    "found": false
+   }
+  ]
+ },
+ "vec_wait": "2026-12-24T10:06:13+00:00",
+ "authority": {
+  "found": false,
+  "source": "OpenAlex",
+  "checked": "2026-12-24"
+ }
+}

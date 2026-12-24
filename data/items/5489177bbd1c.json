@@ -1,0 +1,154 @@
+{
+ "id": "5489177bbd1c",
+ "slug": "foa-acoustics-bench-2-595-ambisonics-clips-for-bli-548917",
+ "url": "https://huggingface.co/datasets/mandipgoswami/foa-acoustics-bench",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2026-10-04",
+ "added": "2026-12-24T10:06:13+00:00",
+ "date": "2026-12-24",
+ "topic": "sound",
+ "found_via": {
+  "query": "room acoustics",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "FOA-Acoustics-Bench: 2,595 Ambisonics clips for blind reverb and direction tests",
+ "original_title": "mandipgoswami/foa-acoustics-bench: Blind room-acoustic parameter estimation and source direction-of-arrival (DOA) from 4-channel First-Order Ambisonics (FOA). FOA-Acoustics-Bench promotes single-channel blind acoustic analysis to the spatial / multi-channel setting that drives most current…",
+ "biblio": {
+  "hf": "mandipgoswami/foa-acoustics-bench",
+  "hf_kind": "dataset",
+  "owner": "mandipgoswami",
+  "likes": 1,
+  "downloads": 2004,
+  "license": "cc-by-4.0",
+  "created": "2026-10-04",
+  "pushed": "2026-10-04",
+  "topics": [
+   "audio",
+   "acoustics",
+   "ambisonics",
+   "first-order-ambisonics",
+   "foa",
+   "spatial-audio",
+   "room-acoustics",
+   "reverberation"
+  ],
+  "authors": [
+   "mandipgoswami"
+  ],
+  "makers": [
+   {
+    "login": "mandipgoswami",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "observed_revision": "10a14753fa008302ed7caecabfa44211b26c41e9",
+  "revision_kind": "Hub listing revision",
+  "access": "not gated (Hub metadata)",
+  "description": "Blind room-acoustic parameter estimation and source direction-of-arrival (DOA) from 4-channel First-Order Ambisonics (FOA). FOA-Acoustics-Bench promotes single-channel blind acoustic analysis to the spatial / multi-channel setting that drives most current structured-audio research (DCASE SELD, FOA…"
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 8.0,
+ "currency": 0.0,
+ "triage_reason": "New benchmark dataset extending blind acoustic estimation to 4-channel FOA spatial audio; genuinely new instrument.",
+ "taste_p": null,
+ "arm": "sound|room acoustics",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "This is a dataset card for FOA-Acoustics-Bench, a benchmark of 2,595 three-second, 16 kHz, 4-channel First-Order Ambisonics clips built by convolving seeded synthetic speech-like excitation signals with room impulse responses drawn from the RIR-Bench-Hard bank. Each clip carries ground-truth room-acoustic values (T60, DRR, C50, EDT) plus source azimuth and elevation, and the set is deliberately weighted toward difficult rooms across five regimes (long reverberation, low direct-to-reverberant ratio, near-field, non-shoebox geometry, coupled rooms). The card defines two tasks: regressing the four acoustic descriptors (scored by mean per-descriptor MAE on a 389-clip hard test split) and estimating source direction (scored by mean great-circle angular error). It reports no accuracy numbers for the regression task, and states plainly that the included direction-of-arrival baseline scores near 0° error only because each clip contains a single clean direct path, making that task a correctness check rather than a challenge. The excitation audio is synthetic, not natural speech, which the card flags explicitly as a limitation.",
+ "why_it_matters": "Blind estimation of room acoustics is usually done on mono recordings, while most spatial-audio pipelines (for example sound event localisation and ambisonics work) consume multi-channel input, so this set offers a labelled, regenerable test bed for the spatial case. It matters to researchers building audio front-ends for hearing aids, smart speakers, robotics and immersive audio, provided they accept that the source material is synthetic. Its honest framing of the direction task also models a useful practice: saying when a benchmark number is trivially easy.",
+ "research_question": "Can room-acoustic parameters and source direction be estimated blind from 4-channel First-Order Ambisonics audio captured in deliberately hard acoustic conditions?",
+ "method": "A dataset construction and benchmark definition rather than an experiment: seeded synthetic speech-like probe signals (harmonic and formant voiced segments with fricative-like unvoiced bursts) were convolved with room impulse responses from the RIR-Bench-Hard bank and encoded along the geometric direct-path direction into ACN-ordered, SN3D-normalised 4-channel FOA (W, Y, Z, X). Each clip is labelled with measured acoustic parameters and source azimuth/elevation, and split 1,946 train / 260 dev / 389 test_hard, with one active-intensity DOA baseline supplied in an eval/ folder.",
+ "findings": [
+  "The set holds 2,595 clips (one per valid room impulse response), each 3.0 s, 16 kHz, 4-channel FOA, totalling about 997 MB.",
+  "Splits are train 1,946, dev 260, test_hard 389, and the five regimes are long_t60 520, low_drr 520, near_field 520, non_shoebox 519 and coupled_rooms 516.",
+  "Label ranges are wide by design: T60 spans 0.09–0.42 s in non_shoebox up to 1.94–8.39 s in low_drr, DRR spans −16.7 to 10.2 dB in long_t60 and 5.6 to 24.8 dB in near_field, and C50 reaches −3.9 to 56.7 dB in coupled_rooms.",
+  "The included active-intensity DOA baseline recovers azimuth and elevation near-exactly, with mean angular error ≈ 0° on test_hard, which the card attributes to the single clean direct path in each clip.",
+  "No accuracy or error numbers are reported for the primary regression task (T60, DRR, C50, EDT); the card only specifies the metric, mean per-descriptor MAE on test_hard."
+ ],
+ "evidence": {
+  "type": "dataset",
+  "strength": "preliminary",
+  "rationale": "The card documents composition, label ranges and task definitions in detail and reports one self-described sanity-check baseline (≈0° DOA error), but presents no model results, no regression baseline numbers and no independent validation."
+ },
+ "limitations": [
+  "The excitation audio is synthetic speech-like signal, not natural speech, so results may not transfer to real-world speech evaluation.",
+  "Only first-order ambisonics with a single direct-path source per clip is covered; diffuse fields and multi-source scenes are left as future work, which is also why the DOA task is near-trivial as constructed.",
+  "EDT labels are numerically unstable for near-impulsive near-field impulse responses and are retained with a caution; the card also describes the impulse responses as both 'real' and 'physics-simulated', leaving their provenance ambiguous."
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "It extends an existing single-channel adversarial impulse-response benchmark to the 4-channel ambisonic setting and adds direction labels, rather than introducing a new method or measurement.",
+ "key_claims": [
+  "The dataset contains 2,595 three-second, 16 kHz, 4-channel FOA clips with ground-truth acoustic parameters and source direction.",
+  "The set inherits five hard acoustic regimes from RIR-Bench-Hard so that reported numbers reflect difficult, not easy, rooms.",
+  "The included DOA baseline achieves mean angular error ≈ 0° on the hard test split because each clip has one clean direct path.",
+  "The source audio is synthetic speech-like probe signal, not real speech."
+ ],
+ "concepts": [
+  "room acoustics",
+  "first-order ambisonics",
+  "direction of arrival",
+  "reverberation time",
+  "blind estimation",
+  "benchmark dataset"
+ ],
+ "techniques": [
+  "first-order ambisonics",
+  "room impulse response convolution",
+  "active intensity vector",
+  "mean absolute error"
+ ],
+ "fields": [
+  "acoustics",
+  "audio signal processing",
+  "music technology"
+ ],
+ "places": [],
+ "eli5": "Someone made about 2,600 short computer-generated sound clips played back as if they were recorded in tricky rooms — very echoey ones, ones with lots of background bounce, and oddly shaped ones — and wrote down the true answers. Programs can then be tested on how well they guess how echoey a room sounds and where the sound came from, just by listening.",
+ "questions": [
+  "Do models evaluated on synthetic speech-like excitation perform comparably on natural speech and music?",
+  "How does the regression task behave once diffuse sound or multiple simultaneous sources are added, which would also make the direction task non-trivial?",
+  "Can early decay time be estimated reliably for near-impulsive impulse responses, or should it be excluded from the near-field regime?"
+ ],
+ "kind": "dataset",
+ "claim_check": {
+  "checked": "2026-12-24T10:06:13+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 27,
+  "found": 27,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-24T10:06:13+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "Each item is a 3-second, 16 kHz, 4-channel FOA (ACN channel order, SN3D normalization) recording produced by convolving a seeded, license-clean synthetic excitation with a real room impulse response from the RIR-Bench-Hard bank and encoding it along the geometric direct-path direction.",
+    "found": true
+   },
+   {
+    "quote": "Inherits RIR-Bench-Hard's five hard regimes (long T60, coupled rooms, near-field, low-DRR, non-shoebox), so reported numbers reflect deployment-hard conditions, not easy rooms.",
+    "found": true
+   },
+   {
+    "quote": "because each clip encodes a single direct-path direction into an otherwise clean mix, the intensity estimator recovers azimuth/elevation near-exactly (mean angular error ≈ 0° on test_hard)",
+    "found": true
+   },
+   {
+    "quote": "The source audio is synthetic speech-like probe signal (seeded harmonic+formant voiced segments with fricative-like unvoiced bursts), not real speech.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-24T10:06:13+00:00"
+}
