@@ -1,0 +1,139 @@
+{
+ "id": "29e196c867d8",
+ "slug": "classical-obfuscation-of-quantum-channels-29e196",
+ "url": "https://arxiv.org/abs/2612.41419",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-24",
+ "added": "2026-12-25T06:09:43+00:00",
+ "date": "2026-12-25",
+ "topic": "quantum",
+ "found_via": {
+  "query": "quantum simulation",
+  "question": null
+ },
+ "title": "Classical Obfuscation of Quantum Channels",
+ "original_title": "Classical Obfuscation of Quantum Channels",
+ "biblio": {
+  "authors": [
+   "Atul Mantri"
+  ],
+  "arxiv_id": "2612.41419",
+  "primary_category": "quant-ph",
+  "categories": [
+   "quant-ph",
+   "cs.CR"
+  ],
+  "pdf": "https://arxiv.org/pdf/2612.41419v1",
+  "updated": "2026-12-24"
+ },
+ "abstract": "We construct a reusable, non-interactive classical obfuscator for all polynomial-size quantum circuits in the classical oracle model, assuming post-quantum one-way functions. An obfuscated program consists of a public string and hidden classical functions queried in superposition. Evaluation applies the circuit's channel with exponentially small error, even on entangled inputs, and needs no quantum memory between uses. Prior obfuscators for general quantum circuits output a quantum state holding authenticated magic states. Our evaluator instead prepares a circuit-independent state by querying the classical functions and teleports every gate, including non-Clifford gates, through Bell pairs, with the measurements performed by further queries. We prove simulation-based security relative to an ideal functionality that answers forward, inverse, and complex-conjugate queries to a random Stinespring dilation of the channel. This implies indistinguishability obfuscation (iO) for circuits with negligibly close channels. Such queries are inherent to classical programs, whose evaluation can be repeated, inverted, and complex-conjugated. Indeed, we prove unconditionally that the programs of any correct classical obfuscator, with or without classical oracles, can be used to implement this functionality efficiently. Under our assumption, our obfuscator thus satisfies an oracle-model analogue of best-possible obfuscation among classical programs. In the classical oracle model, a reusable quantum state of superlogarithmic size is necessary and sufficient to achieve security without conjugate queries, assuming post-quantum one-way functions. In the plain model, even with conjugate queries, no correct classical obfuscator achieves simulation-based security for an explicit family of one-qubit phase gates. For this family, correct plain-model iO implies post-quantum one-way functions.",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Novel classical obfuscation for quantum circuits with post-quantum assumptions",
+ "taste_p": null,
+ "arm": "quantum|quantum simulation",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "The paper shows how to hide the details of any quantum circuit using only classical information, assuming post‑quantum one‑way functions. The obfuscated program consists of a public string and hidden classical functions that can be queried many times without quantum memory. It works even when the input is entangled, and its security reduces to the ability to distinguish the channel from a random one. The construction also yields a reusable quantum state of superlogarithmic size needed for security without conjugate queries.",
+ "why_it_matters": "If true, it would allow classical software to securely implement quantum algorithms without exposing proprietary quantum logic, opening a path for commercial quantum services. It also clarifies the minimal quantum resources needed for secure obfuscation, influencing future cryptographic protocols and quantum hardware design.",
+ "research_question": "What is the minimal classical information needed to securely obfuscate arbitrary quantum circuits, and how does this affect the feasibility of simulation‑based security in different models?",
+ "method": "The work is a theoretical proof: it defines models (classical oracle, QPrO, plain), constructs a classical obfuscator using hidden classical functions and a reusable quantum state, and proves simulation‑based security via a series of hybrid arguments and reductions to post‑quantum one‑way functions.",
+ "findings": [
+  "In the classical oracle model under post‑quantum one‑way functions, a reusable quantum state of superlogarithmic size is necessary and sufficient to achieve security without conjugate queries.",
+  "In the plain model, even with conjugate queries, no correct classical obfuscator achieves simulation‑based security for an explicit family of one‑qubit phase gates with angles π 2^{-j} together with the identity.",
+  "Simulation‑based security holds relative to an ideal functionality that answers forward, inverse, and complex‑conjugate queries to a random Stinespring dilation of the channel, implying indistinguishability obfuscation for circuits with negligibly close channels.",
+  "Under the assumption of post‑quantum one‑way functions, the obfuscator is reusable, non‑interactive, and works for all polynomial‑size quantum circuits."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "strong",
+  "rationale": "The paper provides formal proofs, defines security notions, and reduces security to post‑quantum one‑way functions, indicating strong theoretical evidence."
+ },
+ "limitations": [
+  "Security relies on the unproven assumption of post‑quantum one‑way functions, so the results may not hold if that assumption is false.",
+  "The construction requires a reusable quantum state of superlogarithmic size, which may be impractical to implement in real hardware.",
+  "The security proof is given in the classical oracle model; it is unclear how the guarantees extend to the plain model or to actual quantum devices."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It introduces the first reusable, non‑interactive classical obfuscator for all quantum circuits with provable simulation‑based security, a previously open direction.",
+ "key_claims": [
+  "We construct a reusable, non-interactive classical obfuscator for all polynomial-size quantum circuits in the classical oracle model, assuming post-quantum one-way functions.",
+  "An obfuscated program consists of a public string and hidden classical functions queried in superposition. Evaluation applies the circuit's channel with exponentially small error, even on entangled inputs, and needs no quantum memory between uses.",
+  "We prove simulation-based security relative to an ideal functionality that answers forward, inverse, and complex-conjugate queries to a random Stinespring dilation of the channel.",
+  "In the classical oracle model, a reusable quantum state of superlogarithmic size is necessary and sufficient to achieve security without conjugate queries, assuming post-quantum one-way functions."
+ ],
+ "concepts": [
+  "classical obfuscation",
+  "quantum channel",
+  "post-quantum one-way",
+  "reusable quantum state",
+  "simulation-based security",
+  "ideal functionality"
+ ],
+ "techniques": [
+  "proof",
+  "hybrid argument",
+  "reduction",
+  "coset-state authentication"
+ ],
+ "fields": [
+  "quantum",
+  "math",
+  "reality"
+ ],
+ "places": [],
+ "eli5": "The paper shows how to hide the secret steps of a quantum computer program using only regular computer code, so anyone can verify that the program works without seeing its quantum tricks.",
+ "questions": [
+  "Can the same security guarantees be achieved without requiring a superlogarithmic quantum state?",
+  "How does the construction scale to larger quantum circuits and real hardware?",
+  "What are the practical implications of assuming post‑quantum one‑way functions for real-world quantum cryptography?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-25T06:09:43+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 0,
+  "found": 0,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-25T06:09:43+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "We construct a reusable, non-interactive classical obfuscator for all polynomial-size quantum circuits in the classical oracle model, assuming post-quantum one-way functions.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "An obfuscated program consists of a public string and hidden classical functions queried in superposition. Evaluation applies the circuit's channel with exponentially small error, even on entangled inputs, and needs no quantum memory between uses.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "We prove simulation-based security relative to an ideal functionality that answers forward, inverse, and complex-conjugate queries to a random Stinespring dilation of the channel.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "In the classical oracle model, a reusable quantum state of superlogarithmic size is necessary and sufficient to achieve security without conjugate queries, assuming post-quantum one-way functions.",
+    "found": true,
+    "section": "abstract"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-25T06:10:56+00:00",
+ "authority": {
+  "found": false,
+  "source": "OpenAlex",
+  "checked": "2026-12-25"
+ }
+}

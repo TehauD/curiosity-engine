@@ -1,0 +1,160 @@
+{
+ "id": "e8aefd98aa0c",
+ "slug": "reason-to-play-code-and-data-for-comparing-human-a-e8aefd",
+ "url": "https://github.com/botcs/reason-to-play-src",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2026-05-09",
+ "added": "2026-12-25T05:43:50+00:00",
+ "date": "2026-12-25",
+ "topic": "mind",
+ "found_via": {
+  "query": "brain model representational alignment",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "Reason to Play: code and data for comparing human and AI learning in simple games",
+ "original_title": "botcs/reason-to-play-src: Source code for Reason to Play [NeurIPS '26]",
+ "biblio": {
+  "github": "botcs/reason-to-play-src",
+  "owner": "botcs",
+  "owner_type": "User",
+  "description": "Source code for Reason to Play [NeurIPS '26]",
+  "stars": 10,
+  "forks": 5,
+  "open_issues": 2,
+  "default_branch": "main",
+  "language": "Python",
+  "topics": [
+   "agentic-ai",
+   "arc-agi",
+   "fmri",
+   "gridworld",
+   "in-context-learning",
+   "reinforcement-learning",
+   "representation-learning",
+   "vgdl"
+  ],
+  "created": "2026-05-09",
+  "pushed": "2026-10-09",
+  "homepage": "https://botcs.github.io/reason-to-play",
+  "authors": [
+   "botcs"
+  ],
+  "papers": {
+   "arxiv": [
+    "2605.08019"
+   ]
+  },
+  "observed_revision": "d94b686666c34743356fef2b13b4b9c57f3ab994",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "botcs",
+    "type": "User",
+    "role": "owner",
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 9.0,
+ "currency": 0.0,
+ "triage_reason": "NeurIPS '26 code for behavioral and brain alignment between frontier LRMs and human game learners; squarely on-topic.",
+ "taste_p": null,
+ "arm": "mind|brain model representational alignment",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "This is the Python source repository accompanying a NeurIPS 2026 paper, \"Reason to Play: Behavioral and Brain Alignment Between Frontier LRMs and Human Game Learners\". The study it supports puts 32 human participants, scanned with fMRI, alongside models learning grid-world games written in the Video Game Description Language (VGDL); both humans and models have to work out the game's rules by playing, and the analyses compare their behaviour and internal representations. The README is a practical guide rather than a report of results: it documents workflows for running model gameplay and replaying human actions, extracting model activations from replay traces, preprocessing fMRI and aligning behaviour and features to scanner time, comparing behavioural performance, fitting and aggregating neural encoding models, and running DDQN, EfficientZero and EMPA baselines. It points to a companion Hugging Face dataset holding human gameplay, model prompts and activations, processed fMRI and analysis results, with the original raw human data at OpenNeuro ds004323 v1.0.0. No behavioural or neural results, effect sizes or model scores appear anywhere in the README; those are deferred to the linked paper (arXiv:2605.08019).",
+ "why_it_matters": "Direct side-by-side comparison of human and machine learning is hard to reproduce, because it usually means rebuilding both an fMRI pipeline and an agent-training pipeline from scratch. This repository packages both halves, plus a processed dataset that lets researchers rerun the human-versus-model analyses without touching the raw OpenNeuro download. For computational neuroscientists and AI researchers it is infrastructure for asking whether frontier models learn the way people do, not new evidence that they do.",
+ "research_question": "When frontier LRMs and human learners both have to infer the rules of a game purely through play, how similar are their behaviour and their internal representations?",
+ "method": "A software release: Python code plus documented workflows for a study in which 32 participants played VGDL grid-world games inside an fMRI scanner while models played the same games, with classic reinforcement-learning baselines (DDQN, EfficientZero, EMPA) also run. The pipeline covers model gameplay and human-action replay, extraction of model activations from replay traces, fMRI preprocessing and alignment of behaviour and features to scanner time, behavioural comparison, and neural encoding models. Findings themselves live in the linked paper and dataset, not in this material.",
+ "findings": [
+  "The study the code supports compares 32 human participants, scanned with fMRI, against models learning grid-world games written in VGDL, with both groups inferring the game rules through play.",
+  "The repository documents seven workflows: model gameplay and human replay, latent activation extraction from replay traces, raw fMRI reconstruction and dataset analysis, behavioural comparison, neural encoding model fitting, DDQN/EfficientZero/EMPA baselines, and EfficientZero trace alignment and training.",
+  "A companion Hugging Face dataset holds human gameplay, model prompts and activations, processed fMRI and analysis results, so the analyses can be run without downloading the raw OpenNeuro data (ds004323 v1.0.0).",
+  "The README reports no results at all: no behavioural accuracy, no brain-model alignment scores, no effect sizes, and no comparison of model performance against human performance."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "anecdotal",
+  "rationale": "The material is a README describing code, workflows and data availability; it reports no benchmarks, evaluations or results of its own, so nothing here demonstrates that the models match human behaviour or brains."
+ },
+ "limitations": [
+  "Only the README is available here — the paper, dataset card and analysis guides are not — so no claim about the strength of human-model alignment can be checked or graded.",
+  "Reproducibility depends on artefacts outside the checkout: the Hugging Face snapshot, the OpenNeuro raw data, LRM model weights, and an optional pinned upstream submodule needed only for EfficientZero training.",
+  "The human comparison rests on 32 participants, and the README does not describe the games, the tasks, or the analysis choices in enough detail to judge them."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Packaging frontier-model agents, classic RL baselines, an fMRI preprocessing pipeline and a processed human dataset in one public repository is an unusual and reusable combination, though the material here shows no results to judge its impact.",
+ "key_claims": [
+  "The study compares 32 fMRI-scanned human participants with models learning VGDL grid-world games.",
+  "Humans and models both infer game rules through play, and their behaviour and internal representations are compared.",
+  "The released dataset makes the analyses possible without downloading raw OpenNeuro data.",
+  "Only EfficientZero training needs an external submodule; analysis and feature extraction use the included code."
+ ],
+ "concepts": [
+  "brain alignment",
+  "behavioural alignment",
+  "rule inference",
+  "grid-world games",
+  "internal representations",
+  "neural encoding models"
+ ],
+ "techniques": [
+  "fmri",
+  "video game description language",
+  "efficientzero",
+  "ddqn"
+ ],
+ "fields": [
+  "computational neuroscience",
+  "cognitive science",
+  "machine learning"
+ ],
+ "places": [],
+ "eli5": "Scientists scanned people's brains while they tried to work out the hidden rules of simple video games, and had computer programs play the same games. This package is the code and data that let other researchers repeat the comparison between how people learned and how the programs learned.",
+ "questions": [
+  "How closely do frontier LRMs actually match human behaviour and brain activity when both learn game rules only by playing?",
+  "Do the models' internal representations resemble human ones, or is the match limited to outward behaviour?",
+  "How much of any human-model gap survives when models get the same limited, noisy play experience that people do?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-25T05:43:51+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 5,
+  "found": 5,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-25T05:43:51+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "The study compares 32 human participants, scanned with fMRI, with models learning grid-world games written in VGDL.",
+    "found": true
+   },
+   {
+    "quote": "Participants and models infer the game rules through play. The analyses compare their behavior and internal representations.",
+    "found": true
+   },
+   {
+    "quote": "Analyze the data: compare human and agent behavior or fit neural encoding models using the released dataset. Raw OpenNeuro downloads are not needed for these analyses.",
+    "found": true
+   },
+   {
+    "quote": "EfficientZero analysis and feature extraction use included code; only training requires initializing agents/efficientzero/training/.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-25T06:10:56+00:00"
+}

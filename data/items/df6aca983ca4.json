@@ -1,0 +1,194 @@
+{
+ "id": "df6aca983ca4",
+ "slug": "simulation-free-gpu-first-generative-modeling-in-p-df6aca",
+ "url": "https://github.com/soran-ghaderi/torchebm",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2024-10-05",
+ "added": "2026-12-25T06:10:55+00:00",
+ "date": "2026-12-25",
+ "topic": "latent",
+ "found_via": {
+  "query": "Riemannian latent diffusion",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "Simulation-free GPU-first generative modeling in PyTorch",
+ "original_title": "soran-ghaderi/torchebm: 🍓 Simulation-free, GPU-first generative modeling in PyTorch ⚡ Composable primitives for scalable, stable training of modern EBMs, diffusion, flow matching, and Schrödinger bridges.",
+ "biblio": {
+  "github": "soran-ghaderi/torchebm",
+  "owner": "soran-ghaderi",
+  "owner_type": "User",
+  "description": "🍓 Simulation-free, GPU-first generative modeling in PyTorch ⚡ Composable primitives for scalable, stable training of modern EBMs, diffusion, flow matching, and Schrödinger bridges.",
+  "stars": 121,
+  "forks": 24,
+  "open_issues": 80,
+  "default_branch": "master",
+  "language": "Python",
+  "topics": [
+   "contrastive-divergence",
+   "cuda",
+   "deep-learning",
+   "diffusion-models",
+   "energy-based-models",
+   "equilibrium-matching",
+   "flow-matching",
+   "generative-models"
+  ],
+  "license": "MIT",
+  "created": "2024-10-05",
+  "pushed": "2026-12-23",
+  "homepage": "https://soran-ghaderi.github.io/torchebm",
+  "authors": [
+   "soran-ghaderi",
+   "ryux1",
+   "phrugsa-limbunlom",
+   "K-Divyasri",
+   "be-student"
+  ],
+  "papers": {
+   "arxiv": [
+    "2510.02300",
+    "2504.10612",
+    "2210.02747"
+   ],
+   "doi": [
+    "10.1111/j.1467-9868.2010.00765.x"
+   ]
+  },
+  "observed_revision": "b65244622325e01cd94b55dab3dced466fb34b20",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "soran-ghaderi",
+    "type": "User",
+    "role": "owner",
+    "host": "github"
+   },
+   {
+    "login": "ryux1",
+    "type": "User",
+    "role": "contributor",
+    "commits": 12,
+    "host": "github"
+   },
+   {
+    "login": "phrugsa-limbunlom",
+    "type": "User",
+    "role": "contributor",
+    "commits": 5,
+    "host": "github"
+   },
+   {
+    "login": "K-Divyasri",
+    "type": "User",
+    "role": "contributor",
+    "commits": 3,
+    "host": "github"
+   },
+   {
+    "login": "be-student",
+    "type": "User",
+    "role": "contributor",
+    "commits": 3,
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 9.0,
+ "currency": -0.68,
+ "triage_reason": "GPU-first generative modeling primitives, novel implementation",
+ "taste_p": null,
+ "arm": "latent|riemannian latent diffusion",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "TorchEBM is a PyTorch library that provides composable primitives for training energy‑based models, diffusion, flow‑matching, and Schrödinger bridge generative models without simulation. It includes a wide range of loss functions, samplers, and integrators, and has been used to train 256×256 ImageNet samples with the MFM‑XL/2 architecture. The code also demonstrates equilibrium matching on eight Gaussian distributions and passes CI smoke‑tests for the first three training tiers. Documentation, examples, and a public list of papers using the library are provided.",
+ "why_it_matters": "It enables researchers to train modern generative AI models efficiently on GPUs, reducing the need for custom code and facilitating reproducible experiments. By unifying several recent training approaches, it accelerates exploration of new model families and improves the accessibility of advanced generative techniques for the broader machine‑learning community.",
+ "research_question": "What question does this work address: how can generative models such as energy‑based, diffusion, flow‑matching, and Schrödinger bridges be trained in a simulation‑free, GPU‑first manner using reusable PyTorch components?",
+ "method": "The study presents a software implementation (TorchEBM) with defined components for losses, samplers, and integrators, and reports experiments that train models on ImageNet 256×256 and perform equilibrium matching on eight Gaussians, with CI verification of the training pipeline.",
+ "findings": [
+  "The library was used to train models on ImageNet 256×256 resolution, generating samples with the MFM‑XL/2 architecture.",
+  "Equilibrium matching was performed on eight Gaussian distributions, demonstrating a time‑invariant field that vanishes on the data.",
+  "CI smoke‑tests confirmed successful execution of the 20‑tier training configuration, covering contrastive divergence, score matching, equilibrium, mixed‑field, energy and flow matching."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "moderate",
+  "rationale": "The repository provides a functional library with documented experiments and CI tests, but lacks extensive quantitative evaluation beyond qualitative sample results."
+ },
+ "limitations": [
+  "No quantitative performance metrics (e.g., FID, inception score) are reported, so the actual quality and speed gains are unclear.",
+  "The library is relatively new (2024) and may contain undiscovered bugs or incomplete implementations of some algorithms.",
+  "It focuses on GPU‑first training but does not compare against CPU‑based or alternative frameworks, limiting assessment of its scalability."
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "It offers a practical, unified implementation of several state‑of‑the‑art generative modeling frameworks rather than a theoretical breakthrough.",
+ "key_claims": [
+  "Simulation-free, GPU-first generative modeling in PyTorch",
+  "Composable primitives for scalable, stable training of modern EBMs, diffusion, flow matching, and Schrödinger bridges.",
+  "The same components work across model families.",
+  "Runnable versions are in the examples."
+ ],
+ "concepts": [
+  "energy-based models",
+  "diffusion",
+  "flow matching",
+  "equilibrium matching",
+  "contrastive divergence"
+ ],
+ "techniques": [
+  "pytorch",
+  "euler maruyama",
+  "leapfrog integrator",
+  "optimal transport"
+ ],
+ "fields": [
+  "latent"
+ ],
+ "places": [],
+ "eli5": "This is a computer program that lets you teach AI how to make new pictures by learning from noise, using fast GPU computers, without needing to simulate the picture‑making process step by step.",
+ "questions": [
+  "How can the library be benchmarked against existing generative model frameworks to measure speed and sample quality?",
+  "What are the scalability limits when training on higher resolution data or larger datasets?",
+  "How does the composable design affect ease of research integration compared to separate implementations?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-25T06:10:56+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 5,
+  "found": 5,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-25T06:10:56+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "🍓 Simulation-free, GPU-first generative modeling in PyTorch ⚡",
+    "found": true
+   },
+   {
+    "quote": "Composable primitives for scalable, stable training of modern EBMs, diffusion, flow matching, and Schrödinger bridges.",
+    "found": true
+   },
+   {
+    "quote": "The same components work across model families.",
+    "found": true
+   },
+   {
+    "quote": "Runnable versions are in the examples.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-25T06:10:56+00:00"
+}

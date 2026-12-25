@@ -1,0 +1,154 @@
+{
+ "id": "f2bb85444eb5",
+ "slug": "slwm-v4-audio-latents-mimi-tokenised-speech-and-en-f2bb85",
+ "url": "https://huggingface.co/datasets/valueai-org/slwm-v4-speech-audio-latents",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2026-11-25",
+ "added": "2026-12-25T05:46:04+00:00",
+ "date": "2026-12-25",
+ "topic": "sound",
+ "found_via": {
+  "query": "audio latent geometry archaeology",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "SLWM-v4 audio latents: Mimi-tokenised speech and environmental sound corpus",
+ "original_title": "valueai-org/slwm-v4-speech-audio-latents: Part of the SLWM-v4 (Signal-Latent World Model v4) open multimodal streaming latent corpus published by ValueAI (valueai-org).",
+ "biblio": {
+  "hf": "valueai-org/slwm-v4-speech-audio-latents",
+  "hf_kind": "dataset",
+  "owner": "valueai-org",
+  "likes": 1,
+  "downloads": 385,
+  "license": "cc-by-nc-4.0",
+  "created": "2026-11-25",
+  "pushed": "2026-11-27",
+  "topics": [
+   "slwm-v4",
+   "world-model",
+   "multimodal-latents",
+   "wan2.1-vae",
+   "kyutai-mimi",
+   "humanoid-robotics",
+   "streaming-160ms"
+  ],
+  "authors": [
+   "valueai-org"
+  ],
+  "makers": [
+   {
+    "login": "valueai-org",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "observed_revision": "7d3e59d720f6b96f7c21a9345d279a2e41f84bd5",
+  "revision_kind": "Hub listing revision",
+  "access": "not gated (Hub metadata)",
+  "description": "Part of the SLWM-v4 (Signal-Latent World Model v4) open multimodal streaming latent corpus published by ValueAI (valueai-org)."
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 7.0,
+ "currency": 0.5,
+ "triage_reason": "Open speech/environmental audio latent dataset; opens data for audio research.",
+ "taste_p": null,
+ "arm": "sound|audio latent geometry archaeology",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "This is a dataset card, not a research paper: it specifies one shard of SLWM-v4, an open 'multimodal streaming latent corpus' of pre-compressed audio, text, video and embodiment data. The audio part holds Kyutai Mimi 16-RVQ neural-codec tokens for speech (LibriHeavy) and environmental sound (AudioCaps), resampled from 24 kHz to a 12.5 Hz token rate, with two audio ticks per 160 ms 'heartbeat' so that everything is strictly causal and streaming-friendly. Text is stored as causal-aligned transcripts or audio captions, and train/dev/test splits are made disjoint by canonical YouTube ID for AudioCaps and by speaker for LibriHeavy. Each data shard is paired with a JSON metadata file listing episode IDs, split assignment, duration and per-modality SHA-256 digests, which the authors say allows overlap between training and evaluation data to be checked rather than assumed. The card reports no experiment, no model trained on the corpus, and no evaluation of the latents themselves; the quality figures it quotes (a 4.92% Whisper WER ceiling for Mimi, and PSNR/SSIM numbers for the video codec) are properties of the frozen codecs it reuses.",
+ "why_it_matters": "Researchers building streaming speech or audio-language models often have to build their own tokenised audio corpora and then guess whether training and test data overlap; this release packages that work with an explicit split contract and checksum-based provenance. For anyone in audio signal processing or multimodal machine learning it is a reusable starting point rather than a new scientific result. Its practical value depends on details the card does not give, such as corpus size in hours or episodes.",
+ "research_question": "Can a shared, strictly causal corpus of speech and environmental-audio latents be published with verifiable separation between training and evaluation data?",
+ "method": "Dataset curation and re-encoding, not experimentation: existing public sources (AudioCaps for environmental audio with captions, LibriHeavy for read speech) are passed through frozen pretrained codecs — kyutai/mimi causal streaming 16-RVQ for audio and the Wan2.1-T2V-1.3B causal 3D VAE for video, the latter stored as int8 per-patch affine quantisation. Splits are enforced by canonical YouTube ID (synced with VGGSound) for AudioCaps and by speaker ID for LibriHeavy, and every .npz shard is accompanied by a *_meta.json file with SHA-256 digests per modality. The card also describes a 52-DoF action plus 68-dim proprioception/force-torque/IMU embodiment layout with per-episode active-channel masks.",
+ "findings": [
+  "Audio is stored as kyutai/mimi causal streaming 16-RVQ tokens at 24 kHz input and 12.5 Hz token rate, with 2 audio ticks per 160 ms heartbeat, and the card states a 4.92% Whisper WER ceiling on LibriSpeech dev-clean for that codec.",
+  "Video latents come from a frozen Wan2.1-T2V-1.3B causal 3D VAE at 192x320 and 25 fps with 15 x 1024 patches per 160 ms heartbeat, stored with int8 per-patch affine quantisation reported at 61.44 dB latent PSNR, 54.03 dB decoded RGB PSNR and 0.99957 11x11 SSIM.",
+  "Train/dev/test separation is enforced structurally: canonical YouTube IDs (yt::{youtube_id}, synced with VGGSound) are disjoint for AudioCaps and speaker IDs (libriheavy::spk_{id}) are strictly disjoint for LibriHeavy.",
+  "Each *.npz shard has a paired *_meta.json recording episode_id, cluster_key, split assignment, duration and per-modality payload SHA-256 digests, which the card says enables 'non-vacuous zero-train-eval-overlap verification'.",
+  "The corpus also carries a lossless 52-DoF action and 68-dim proprioception/force-torque/IMU representation with explicit per-episode active-channel masks and 'zero channel fabrication'."
+ ],
+ "evidence": {
+  "type": "dataset",
+  "strength": "preliminary",
+  "rationale": "The card documents how the corpus was built and how provenance is recorded, but reports no evaluation of the latents on any task, and the quoted WER and PSNR/SSIM figures are inherited from the frozen codecs rather than measured on this release."
+ },
+ "limitations": [
+  "No downstream benchmark, model training or listening test is reported, so nothing here shows the latents are useful for speech or audio modelling; the 4.92% WER figure is a property of Mimi on LibriSpeech dev-clean, not of this corpus.",
+  "Key assurances are asserted without method: 'Gate-2-certified' quantisation, 'zero-aliasing' and 'lossless' embodiment storage are named but not defined or verified in the text, and no corpus size (hours, episodes, shards) is given.",
+  "Coverage is limited to two source datasets (AudioCaps environmental audio, LibriHeavy read speech) and the licence is CC-BY-NC-4.0, which rules out commercial reuse; the release is also very new and shows only modest adoption (1 like, 385 downloads in the last month)."
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "It repackages existing public speech and audio corpora through existing open codecs; the contribution is the causal 160 ms framing, the disjoint-split contract and checksum-based provenance, not a new model, codec or data source.",
+ "key_claims": [
+  "Audio is stored as Mimi 16-RVQ tokens at 12.5 Hz, with two audio ticks per 160 ms heartbeat.",
+  "The Mimi codec is stated to have a 4.92% Whisper WER ceiling on LibriSpeech dev-clean.",
+  "Training, dev and test sets are disjoint by YouTube ID for AudioCaps and by speaker for LibriHeavy.",
+  "Every shard ships with a metadata file containing per-modality SHA-256 digests for checking train/eval overlap."
+ ],
+ "concepts": [
+  "neural audio codecs",
+  "discrete audio tokens",
+  "streaming latent representation",
+  "train-test leakage",
+  "dataset provenance",
+  "speech recognition",
+  "multimodal corpora"
+ ],
+ "techniques": [
+  "residual vector quantisation",
+  "neural audio codec",
+  "int8 quantisation",
+  "sha-256 checksums"
+ ],
+ "fields": [
+  "audio signal processing",
+  "speech technology",
+  "machine learning"
+ ],
+ "places": [],
+ "eli5": "Instead of saving raw sound files, this collection saves a short list of numbers that an AI compressor uses to describe tiny slices of speech and everyday noise. It also keeps a signed checklist with each file so people can prove that the 'test' sounds were never part of the 'study' sounds.",
+ "questions": [
+  "How large is the corpus in hours and episodes, and does Mimi's 4.92% WER ceiling hold on noisy AudioCaps-style environmental audio rather than clean LibriSpeech?",
+  "Does the strictly causal 160 ms framing actually improve streaming model performance compared with processing audio offline in longer windows?",
+  "How was the 'Gate-2-certified' int8 quantisation verified, and can third parties reproduce that certification from the published metadata?"
+ ],
+ "kind": "dataset",
+ "claim_check": {
+  "checked": "2026-12-25T05:46:04+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 23,
+  "found": 23,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-25T05:46:04+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "- Frozen Audio Codec: kyutai/mimi Causal Streaming 16-RVQ (24 kHz -> 12.5 Hz, 2 audio ticks per 160 ms heartbeat, 4.92% Whisper WER ceiling on LibriSpeech dev-clean).",
+    "found": true
+   },
+   {
+    "quote": "- Frozen Audio Codec: kyutai/mimi Causal Streaming 16-RVQ (24 kHz -> 12.5 Hz, 2 audio ticks per 160 ms heartbeat, 4.92% Whisper WER ceiling on LibriSpeech dev-clean).",
+    "found": true
+   },
+   {
+    "quote": "Disjoint Split Contract (train / dev / test): Canonical YouTube ID disjoint (yt::{youtube_id}, synced with VGGSound) for AudioCaps; strictly speaker-disjoint (libriheavy::spk_{id}) for LibriHeavy.",
+    "found": true
+   },
+   {
+    "quote": "Per-Shard Provenance: Every *.npz shard is accompanied by a paired *_meta.json checkpoint recording per-episode episode_id, cluster_key, split assignment, duration, and per-modality payload SHA-256 digests for non-vacuous zero-train-eval-overlap verification.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-25T06:10:56+00:00"
+}

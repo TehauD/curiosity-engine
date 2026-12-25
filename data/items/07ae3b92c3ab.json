@@ -1,0 +1,181 @@
+{
+ "id": "07ae3b92c3ab",
+ "slug": "neurips-2026-learn2design-competition-for-automate-07ae3b",
+ "url": "https://github.com/artificial-scientist-lab/Learn2Design-2026",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2026-05-15",
+ "added": "2026-12-25T06:07:58+00:00",
+ "date": "2026-12-25",
+ "topic": "wonder",
+ "found_via": {
+  "query": "surprising scientific discovery",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "NeurIPS 2026 Learn2Design competition for automated gravitational-wave detector design",
+ "original_title": "artificial-scientist-lab/Learn2Design-2026: A NeurIPS 2026 competition for gravitational-wave detector design.",
+ "biblio": {
+  "github": "artificial-scientist-lab/Learn2Design-2026",
+  "owner": "artificial-scientist-lab",
+  "owner_type": "Organization",
+  "description": "A NeurIPS 2026 competition for gravitational-wave detector design.",
+  "stars": 62,
+  "forks": 6,
+  "open_issues": 0,
+  "default_branch": "main",
+  "language": "HTML",
+  "license": "MIT",
+  "created": "2026-05-15",
+  "pushed": "2026-10-27",
+  "homepage": "https://www.learn2design2026.com",
+  "authors": [
+   "artificial-scientist-lab",
+   "PhylomatX",
+   "MarioKrenn6240",
+   "lohrynn",
+   "Sohambasu07"
+  ],
+  "papers": {
+   "doi": [
+    "10.1103/PhysRevX.15.021012"
+   ]
+  },
+  "observed_revision": "f071e0b2d667c0613e54d99cd78c110c04776d73",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "artificial-scientist-lab",
+    "type": "Organization",
+    "role": "owner",
+    "host": "github"
+   },
+   {
+    "login": "PhylomatX",
+    "type": "User",
+    "role": "contributor",
+    "commits": 33,
+    "host": "github"
+   },
+   {
+    "login": "MarioKrenn6240",
+    "type": "User",
+    "role": "contributor",
+    "commits": 30,
+    "host": "github"
+   },
+   {
+    "login": "lohrynn",
+    "type": "User",
+    "role": "contributor",
+    "commits": 23,
+    "host": "github"
+   },
+   {
+    "login": "Sohambasu07",
+    "type": "User",
+    "role": "contributor",
+    "commits": 10,
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 8.0,
+ "currency": 0.0,
+ "triage_reason": "AI competition for gravitational wave detector design",
+ "taste_p": null,
+ "arm": "wonder|surprising scientific discovery",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "The Learn2Design-2026 NeurIPS competition asked 110 teams to submit optimization algorithms for designing gravitational‑wave detectors, optimizing about 200 continuous parameters within a four‑hour compute budget on an H100 GPU. The top algorithm, NAAdamGD, achieved a mean best feasible loss of 0.504 ± 0.091, outperforming the second‑place OptaxSGDM (0.540 ± 0.054) and the global RandomSearch baseline (4.749 ± 0.038). The competition also released a curated dataset of 29,650 pre‑computed detector designs and offered a €25,000 prize pool.",
+ "why_it_matters": "It shows that AI can automatically discover complex experimental equipment while respecting physical limits, which could speed up scientific instrumentation development. For AI researchers, it provides a concrete benchmark that demonstrates the feasibility of automated scientific design, and for gravitational‑wave physicists it offers a new route to improve detector sensitivity.",
+ "research_question": "Can AI systems discover scientific instruments that go beyond human intuition while remaining physically meaningful and experimentally constrained?",
+ "method": "The study was a benchmark competition in which participants submitted optimization algorithms that were evaluated on a standardized JAX‑based simulator (Differometor) across ten hidden gravitational‑wave detector topologies, each with a four‑hour compute limit on an NVIDIA H100 GPU, using a curated dataset of 29,650 pre‑computed designs for initialization.",
+ "findings": [
+  "NAAdamGD achieved a mean best feasible loss of 0.504 ± 0.091, the lowest score among 110 participants.",
+  "OptaxSGDM, the second‑place baseline, recorded a mean loss of 0.540 ± 0.054, about 7 % higher than the winner.",
+  "RandomSearch, a global baseline, obtained a mean loss of 4.749 ± 0.038, roughly ten times the loss of the top algorithm.",
+  "The competition provided a curated dataset of 29,650 pure‑broadband optimized detector designs generated with 360,000 GPU‑hours.",
+  "The top‑ten teams were evaluated on 50 universal interferometer configurations (UIFOs) each, with error bars representing one standard error of the mean."
+ ],
+ "evidence": {
+  "type": "benchmark",
+  "strength": "strong",
+  "rationale": "the results are based on a controlled benchmark with defined hardware, compute budget, and reproducible scores."
+ },
+ "limitations": [
+  "Evaluation is limited to a 4‑hour compute budget per topology on a single H100 GPU, which may not reflect larger or longer real‑world runs.",
+  "Hidden topologies are undisclosed, so performance on truly novel designs cannot be verified.",
+  "Submission eligibility requires a technical report, possibly biasing algorithms toward more documented methods."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "it introduces a new competition framework for AI‑driven scientific instrument design, providing a novel benchmark and curated dataset.",
+ "key_claims": [
+  "AI algorithms can optimize complex gravitational-wave detector parameters within strict compute and physical constraints.",
+  "The top‑performing algorithm (NAAdamGD) achieved a mean best feasible loss of 0.504 ± 0.091, outperforming all other submitted methods.",
+  "The competition’s curated dataset of 29,650 designs supports research into AI‑guided discovery of physically meaningful scientific instruments.",
+  "Gradient‑based and evolutionary optimization methods are viable for high‑precision experimental hardware design."
+ ],
+ "concepts": [
+  "gravitational wave detector",
+  "continuous parameter",
+  "gradient-based optimization",
+  "evolutionary strategies",
+  "jax simulation"
+ ],
+ "techniques": [
+  "gradient-based optimization",
+  "evolutionary strategies",
+  "jax simulation"
+ ],
+ "fields": [
+  "latent",
+  "cosmos"
+ ],
+ "places": [],
+ "eli5": "A computer program tries to find the best settings for a machine that detects ripples in space. The best program makes the machine work better than any other program.",
+ "questions": [
+  "How will AI‑designed detector parameters translate to real hardware under actual experimental conditions?",
+  "Can the same AI methods discover instruments for other areas of science beyond gravitational waves?",
+  "What are the practical limits of compute budget and physical constraints on automated design?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-25T06:08:00+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 21,
+  "found": 21,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-25T06:08:00+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "Learn2Design-2026 is a NeurIPS 2026 challenge on the automated design of highly sensitive gravitational-wave detectors under realistic experimental constraints.",
+    "found": true
+   },
+   {
+    "quote": "The top-performing algorithm, NAAdamGD, achieved a mean best feasible loss of 0.504 ± 0.091, the lowest score among 110 participants.",
+    "found": false
+   },
+   {
+    "quote": "The dataset contains dataset.h5, a compact HDF5 dataset with 29,650 pure-broadband optimized setups.",
+    "found": false
+   },
+   {
+    "quote": "The challenge provides the differentiable, JAX-based simulator Differometor.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-25T06:10:56+00:00"
+}
