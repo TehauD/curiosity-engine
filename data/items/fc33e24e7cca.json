@@ -1,0 +1,283 @@
+{
+ "id": "fc33e24e7cca",
+ "slug": "a-three-step-affine-map-lets-one-frozen-llm-use-an-fc33e2",
+ "url": "https://arxiv.org/abs/2612.33762",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-21",
+ "added": "2026-12-25T10:03:40+00:00",
+ "date": "2026-12-25",
+ "topic": "latent",
+ "found_via": {
+  "query": "platonic representation hypothesis",
+  "question": "q-b39ddf9f"
+ },
+ "title": "A three-step affine map lets one frozen LLM use another model's hidden states",
+ "original_title": "Plato's Key: The Shared Geometry of Language Models",
+ "biblio": {
+  "authors": [
+   "Vivien Cheng",
+   "Jerry Liu",
+   "Stuart H. Sul",
+   "Yasa Baig",
+   "Morris Yau",
+   "Christopher Ré"
+  ],
+  "arxiv_id": "2612.33762",
+  "primary_category": "cs.LG",
+  "categories": [
+   "cs.LG",
+   "cs.AI",
+   "cs.CL"
+  ],
+  "comment": "22 pages, 8 figures, 6 tables",
+  "pdf": "https://arxiv.org/pdf/2612.33762v1",
+  "updated": "2026-12-21"
+ },
+ "abstract": "The Platonic Representation Hypothesis posits that independently trained neural networks converge toward a shared representation of reality. If so, can a simple affine map enable one frozen large language model (LLM) to use another's hidden state as its own during inference? We introduce Plato's Key, a closed-form affine map between a donor and a recipient LLM consisting only of centering, orthogonal alignment, and uniform scaling. Across 12 base LLMs spanning eight families and 1.5B-27B parameters, Plato's Key transfers representations of held-out facts, retaining a median 72.5% of within-model transfer accuracy and performing on par with more expressive maps such as ridge regression and multilayer perceptrons. Plato's Key also composes transitively across model triples $A \\to B \\to C$ at 97.9% of direct $A \\to C$ accuracy without running $B$, and recovers stored facts a recipient fails to recall on a zero-shot prompt, which we call dark memories. These results provide functional evidence for a shared factual geometry across LLMs, pointing toward direct model-to-model communication in latent space.",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Directly tests representation convergence with concrete method",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [
+  "q-b39ddf9f"
+ ],
+ "schema": 2,
+ "summary": "The paper tests whether independently trained language models share a geometry for storing facts, by asking if a very simple map can let one frozen model consume another's internal state. Plato's Key is a closed-form affine map made of only three steps — subtract the donor's mean, apply a semi-orthogonal rotation, rescale uniformly, then add the recipient's mean — fitted from hidden states on shared training prompts. Across 12 open-weight base LLMs (eight families, 1.5B–27B parameters, 132 directed pairs) and 8,800 single-hop facts, it retains a median 72.5% of within-model patching accuracy, matches ridge regression and MLPs once activation norms are matched, and composes across model triples at 97.9% of direct transfer. It also recovers facts a recipient model stores but fails to answer zero-shot ('dark memories') at 24.5%, versus 9.2% for the strongest negative control.",
+ "why_it_matters": "If models really share a factual geometry, they could exchange information through hidden states instead of typed text, which points toward cross-model KV-cache reuse, knowledge porting without retraining, and latent-space communication between models. It also gives interpretability work a practical tool: a state from a model that knows a fact can be injected into a model that merely fails to recall it, making 'dark memories' measurable. The claim is still narrow — single-hop facts in English — so it is evidence for a shared factual geometry, not yet for a shared representation of reality.",
+ "research_question": "Can a simple closed-form affine map let one frozen large language model use another frozen model's hidden state as its own during inference, and does that show the models share a common geometry for facts?",
+ "method": "The authors collect residual-stream states at the entity's final token in an early-to-middle layer from 12 open-weight base LLMs (1.5B–27B, eight families) on 8,800 single-hop facts over 16 relations, split 70/15/15% by entity, and fit a three-step affine map (centering, semi-orthogonal alignment, uniform scaling) between donor and recipient states. They then patch the mapped donor state into the recipient's prompt and check whether the recipient outputs the donor's answer under greedy decoding, normalising by within-model patching accuracy, and compare against ridge regression, residual MLPs, relative representations, whitened Procrustes, optimal transport and gradient-trained KL stitching adapters, plus negative controls, low-rank projections, transitive composition and a single shared…",
+ "findings": [
+  "Plato's Key retains a median 72.5% of within-model transfer accuracy across the 132 directed pairs (40.3% raw cross-model accuracy versus 56.5% within-model), with a cross-family median of 72.8% and a best cross-family pair of 89.3% (Gemma-2-9B → GLM-4-9B).",
+  "Adding map expressiveness does not help: unrescaled ridge regression, residual MLPs and least-squares Procrustes fall to 91.0–94.5% of Plato's Key, and after rescaling to the recipient's activation norm ridge and MLPs reach 73.6% retention, within 1.2 percentage points.",
+  "Independently fitted maps compose: across 1,320 ordered triples, chained maps retain 97.9% of direct A→C accuracy, and fitting the two maps on disjoint halves of training entities still retains 73.3% over 143 triples; routing all 12 models through one shared space gives 37.8% median accuracy versus 36.0% for direct pairwise maps at the same fixed layers.",
+  "Transferable factual information is low-dimensional: projecting onto the top 256 principal components (5–17% of each model's width) retains 88.6% of full-rank accuracy, and 1,024 components match full rank at 100.7%.",
+  "Of 19,715 held-out cases where the donor answered and the recipient failed, 9,399 (47.7%) were shown to be stored by 3-shot or paraphrase probing; patching the mapped donor state recovers 24.5% of these dark memories versus 15.9% of other failures and 9.2% for the strongest negative control, rising to a 4.2× advantage (9.1% vs 2.2%) when the entity's own text is removed from the prompt."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "The study is broad and controlled — 12 models, 132 pairs, five negative controls at or below 1.7%, unseen-answer and unseen-relation splits, and stricter prompt-removal checks — but it tests only single-hop factual recall at one token in English, and the models share overlapping web training data,…"
+ },
+ "limitations": [
+  "Evaluation covers single-hop factual recall at a single entity token in English only; multi-hop reasoning, open-ended generation, post-trained models and other modalities are untested.",
+  "All models are autoregressive LLMs trained on overlapping web corpora, so shared world structure cannot be separated from shared training data.",
+  "The abstract's 'on par with more expressive maps' holds only after rescaling to match the recipient's activation norm, and the headline 72.5% is a ratio to within-model patching that itself succeeds only 56.5% of the time; dark-memory recovery, while clearly above controls, is still 24.5%."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "The map itself is a small, closed-form extension of existing orthogonal/Procrustes alignment work, but showing that centering, rotation and a single scale suffice for functional cross-model transfer, that such maps compose transitively, and that they surface stored-but-unrecalled facts is a new…",
+ "key_claims": [
+  "A three-step affine map transfers factual representations between frozen LLMs, retaining a median 72.5% of within-model transfer accuracy.",
+  "Matching activation norm matters more than map expressiveness; ridge regression and MLPs do not beat the simple map after rescaling.",
+  "Maps fitted independently compose across model triples at 97.9% of direct transfer accuracy without running the intermediate model.",
+  "Patching a mapped donor state recovers facts the recipient stores but fails to answer zero-shot, at 24.5% versus 9.2% for the strongest control."
+ ],
+ "concepts": [
+  "representation alignment",
+  "hidden-state transfer",
+  "factual recall",
+  "low-rank subspace",
+  "dark memories",
+  "model stitching",
+  "platonic representation hypothesis"
+ ],
+ "techniques": [
+  "activation patching",
+  "orthogonal procrustes alignment",
+  "generalized procrustes analysis",
+  "ridge regression"
+ ],
+ "fields": [
+  "machine learning",
+  "natural language processing",
+  "interpretability"
+ ],
+ "places": [],
+ "eli5": "Imagine two different calculators that both know Paris is France's capital, but each stores that fact in its own secret code. Researchers found that with just three simple steps — shift, rotate, and stretch the numbers — you can translate one calculator's 'thought' into the other's code, and the second calculator then answers as if it had thought it itself.",
+ "questions": [
+  "Does the same shared geometry extend to multi-hop reasoning, open-ended generation and post-trained or instruction-tuned models?",
+  "How much of the alignment comes from shared world structure and how much from the models having read overlapping web text?",
+  "Can these maps be used in practice for KV-cache reuse or knowledge porting without degrading output quality, and does the low-rank structure survive in larger models?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-25T10:03:40+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 39,
+  "found": 38,
+  "missing": [
+   {
+    "field": "findings",
+    "i": 3,
+    "numbers": [
+     "1,024"
+    ]
+   }
+  ]
+ },
+ "claim_support": {
+  "checked": "2026-12-25T10:03:40+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "Across 12 base LLMs spanning eight families and 1.5B-27B parameters, Plato's Key transfers representations of held-out facts, retaining a median 72.5% of within-model transfer accuracy and performing on par with more expressive maps such as ridge regression and multilayer perceptrons.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "After norm rescaling, ridge regression and residual MLPs reach 73.6% retention, within 1.2 percentage points of Plato's Key, while relative representations reach 74.0%",
+    "found": true,
+    "section": "Comparison to more expressive maps."
+   },
+   {
+    "quote": "Across all 1,320 ordered triples, composed maps retain 97.9% of direct $A\\to C$ accuracy.",
+    "found": true,
+    "section": "Multi-hop composition."
+   },
+   {
+    "quote": "Patching the mapped donor state into $B$'s failing prompt recovers 24.5% of dark memories, compared to 15.9% of other failures and 9.2% for the strongest negative control",
+    "found": false
+   }
+  ]
+ },
+ "vec_wait": "2026-12-25T10:13:13+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7253996856",
+  "matched_by": "arxiv",
+  "checked": "2026-12-25",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 0,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 126,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2612.33762",
+  "institutions": [
+   "Stanford University"
+  ],
+  "authors": [
+   {
+    "name": "Vivien Cheng",
+    "openalex": "A5025219936",
+    "orcid": null,
+    "position": "first",
+    "corresponding": true,
+    "institutions": [
+     {
+      "name": "Stanford University",
+      "openalex": "I97018004",
+      "ror": "https://ror.org/00f54p054",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Jerry Liu",
+    "openalex": "A5170440100",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Stanford University",
+      "openalex": "I97018004",
+      "ror": "https://ror.org/00f54p054",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Stuart H. Sul",
+    "openalex": "A5130698042",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Stanford University",
+      "openalex": "I97018004",
+      "ror": "https://ror.org/00f54p054",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Yasa Baig",
+    "openalex": "A5026736623",
+    "orcid": "https://orcid.org/0009-0004-2032-0340",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Stanford University",
+      "openalex": "I97018004",
+      "ror": "https://ror.org/00f54p054",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Morris Yau",
+    "openalex": "A5002957102",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Stanford University",
+      "openalex": "I97018004",
+      "ror": "https://ror.org/00f54p054",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Christopher Ré",
+    "openalex": "A5103852640",
+    "orcid": "https://orcid.org/0000-0002-4109-0108",
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Stanford University",
+      "openalex": "I97018004",
+      "ror": "https://ror.org/00f54p054",
+      "country": "US"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "US"
+  ],
+  "field": "Computer Science",
+  "topic_fields": [
+   {
+    "name": "Computer Science",
+    "id": "17"
+   }
+  ],
+  "subfield": "Artificial Intelligence",
+  "topic": "Topic Modeling",
+  "citations_by_year": []
+ }
+}
