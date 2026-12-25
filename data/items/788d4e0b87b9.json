@@ -1,0 +1,188 @@
+{
+ "id": "788d4e0b87b9",
+ "slug": "dia-an-open-1-6b-parameter-model-that-speaks-two-p-788d4e",
+ "url": "https://github.com/nari-labs/dia",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2025-04-19",
+ "added": "2026-12-25T18:06:05+00:00",
+ "date": "2026-12-25",
+ "topic": "sound",
+ "found_via": {
+  "query": "unexpected research results",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "Dia: an open 1.6B-parameter model that speaks two-person dialogue in one pass",
+ "original_title": "nari-labs/dia: A TTS model capable of generating ultra-realistic dialogue in one pass.",
+ "biblio": {
+  "github": "nari-labs/dia",
+  "owner": "nari-labs",
+  "owner_type": "Organization",
+  "description": "A TTS model capable of generating ultra-realistic dialogue in one pass.",
+  "stars": 19448,
+  "forks": 1697,
+  "open_issues": 95,
+  "default_branch": "main",
+  "language": "Python",
+  "topics": [
+   "ai",
+   "open-weight",
+   "text-to-speech"
+  ],
+  "license": "Apache-2.0",
+  "created": "2025-04-19",
+  "pushed": "2025-11-19",
+  "authors": [
+   "nari-labs",
+   "buttercrab",
+   "changjonathanc",
+   "jaehong21",
+   "shamuiscoding"
+  ],
+  "papers": {
+   "arxiv": [
+    "2305.09636"
+   ]
+  },
+  "observed_revision": "876125e461a03b157ec905b0fe8b57a0f8b9e7a0",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "nari-labs",
+    "type": "Organization",
+    "role": "owner",
+    "host": "github"
+   },
+   {
+    "login": "buttercrab",
+    "type": "User",
+    "role": "contributor",
+    "commits": 29,
+    "host": "github"
+   },
+   {
+    "login": "changjonathanc",
+    "type": "User",
+    "role": "contributor",
+    "commits": 9,
+    "host": "github"
+   },
+   {
+    "login": "jaehong21",
+    "type": "User",
+    "role": "contributor",
+    "commits": 7,
+    "host": "github"
+   },
+   {
+    "login": "shamuiscoding",
+    "type": "User",
+    "role": "contributor",
+    "commits": 7,
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 9.0,
+ "currency": -1.46,
+ "triage_reason": "Novel TTS model generating ultra-realistic dialogue in one pass",
+ "taste_p": null,
+ "arm": "wonder|unexpected research results",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "Dia is a 1.6-billion-parameter text-to-speech model released by Nari Labs as open code and pretrained weights, which turns a transcript into a spoken two-person conversation in a single generation pass rather than stitching together one speaker at a time. Output can be steered by an audio prompt (5–10 seconds of sample speech) for tone and emotion, and the script can carry non-verbal markers such as (laughs), (coughs) or (sighs) that the model renders as sound. The README gives concrete usage constraints: scripts shorter than about 5 seconds of audio sound unnatural, longer than about 20 seconds make the speech unnaturally fast, and speaker tags [S1]/[S2] must alternate. The only measured numbers reported are inference speed and memory on a single RTX 4090, where the model runs faster than realtime (up to x2.2 in float16 with compilation, using about 4.4GB of VRAM); no quality evaluation, listening test or objective metric is presented, so the headline claim of \"ultra-realistic dialogue\" is not backed by data in the text.",
+ "why_it_matters": "It puts a small, openly downloadable model on the table that produces multi-speaker conversational audio, including laughs and coughs, on a single consumer graphics card in less time than the audio's own length. That lowers the hardware and cost barrier for prototyping dialogue-style speech, which matters for accessibility tools, audiobook and game prototyping, and researchers who cannot access commercial speech APIs. Whether the output actually matches commercial systems is left untested here, so the practical gain is currently a matter of demonstration rather than measurement.",
+ "research_question": "Can a single small model generate natural-sounding, multi-speaker spoken dialogue directly from a text script, including non-verbal vocalisations, without per-speaker synthesis or fine-tuning?",
+ "method": "This is a software and model release, not an evaluation study: the README documents a 1.6B-parameter model with public checkpoints, Python inference code, a Gradio interface, a CLI, and a Hugging Face Transformers implementation. The only empirical content is a self-reported hardware benchmark of realtime factor and VRAM use across bfloat16, float16 and float32, with and without compilation, on one RTX 4090. A demo page is said to compare the model with ElevenLabs Studio and Sesame CSM-1B, but no comparison data, protocol or metric is given in the text.",
+ "findings": [
+  "Dia is a 1.6B-parameter text-to-speech model, released with pretrained checkpoints and inference code under Apache-2.0, and available through Hugging Face Transformers as of June 2025.",
+  "On an RTX 4090 the model runs faster than realtime: realtime factor x2.1 (bfloat16) and x2.2 (float16) with compilation, x1.5 and x1.3 without, at roughly 4.4GB VRAM; float32 gives x1.0 and x0.9 at about 7.9GB.",
+  "Speech quality is sensitive to input length: scripts under about 5 seconds of audio sound unnatural and scripts over about 20 seconds produce unnaturally fast speech, with roughly 86 tokens per second of audio.",
+  "The model was not fine-tuned on any specific voice, so the voice changes between runs unless the seed is fixed or an audio prompt is supplied; 5–10 second prompts are recommended for cloning.",
+  "Generation is English-only and GPU-only (PyTorch 2.0+, CUDA 12.6), with CPU support listed as forthcoming."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "anecdotal",
+  "rationale": "The artifact is a released model and codebase whose only quantitative content is a self-reported speed and memory table on a single GPU, with no listening test, metric or comparison data supporting the realism claim."
+ },
+ "limitations": [
+  "No quality evaluation is reported: 'ultra-realistic dialogue' and the comparison to ElevenLabs Studio and Sesame CSM-1B are asserted with a demo page rather than measured results, so accuracy and naturalness claims are anecdotal.",
+  "Coverage is narrow — English only, two speaker tags, GPU-only — and the README warns that overusing or inventing non-verbal tags causes artefacts, so output quality depends heavily on careful prompt formatting.",
+  "The speed figures come from one GPU model with no repeats, variance or batch-size details, and the README gives no architecture, training-data or licensing details for the underlying audio data."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "A single-pass, openly released 1.6B model that handles two-speaker dialogue, non-verbal cues and audio-prompt conditioning on consumer hardware is a useful capability demonstration, but the README provides no evidence that it outperforms existing systems.",
+ "key_claims": [
+  "Dia is a 1.6B-parameter text-to-speech model with publicly released weights and inference code.",
+  "It generates multi-speaker dialogue directly from a transcript, conditioned optionally on audio for emotion and tone.",
+  "It runs faster than realtime on an RTX 4090, using about 4.4GB of VRAM in 16-bit precision.",
+  "It supports English only and requires a GPU."
+ ],
+ "concepts": [
+  "text-to-speech",
+  "dialogue synthesis",
+  "voice cloning",
+  "nonverbal vocalisation",
+  "speaker conditioning",
+  "realtime factor"
+ ],
+ "techniques": [
+  "descript audio codec",
+  "torch compile",
+  "audio prompting",
+  "gradio interface"
+ ],
+ "fields": [
+  "speech and audio synthesis",
+  "machine learning"
+ ],
+ "places": [],
+ "eli5": "Dia is a small program you give a two-person script to, and it reads the whole conversation out loud in one go, even doing laughs and coughs where you write them in. On a good gaming graphics card it can speak faster than it takes to listen, and you can hand it a few seconds of someone's voice so it copies the tone.",
+ "questions": [
+  "How does its naturalness compare with commercial speech systems under a blind listening test, rather than a demo page?",
+  "What happens with more than two speakers, longer scripts, or languages other than English?",
+  "How can voice-cloning capability be restricted or audited, given that the licence forbids impersonation but the technique is built in?"
+ ],
+ "kind": "model",
+ "claim_check": {
+  "checked": "2026-12-25T18:06:06+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 13,
+  "found": 13,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-25T18:06:06+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "Dia is a 1.6B parameter text to speech model created by Nari Labs.",
+    "found": true
+   },
+   {
+    "quote": "Dia directly generates highly realistic dialogue from a transcript. You can condition the output on audio, enabling emotion and tone control.",
+    "found": true
+   },
+   {
+    "quote": "Here are the speed we benchmarked in RTX 4090.",
+    "found": false
+   },
+   {
+    "quote": "The model only supports English generation at the moment.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-25T18:06:06+00:00",
+ "question_wait": "2026-12-25T18:06:06+00:00"
+}
