@@ -1,0 +1,143 @@
+{
+ "id": "122b9858a372",
+ "slug": "voxfigura-allinone-vocaltract-workbench-source-cod-122b98",
+ "url": "https://github.com/Nephelium/VoxFigura",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2026-11-26",
+ "added": "2026-12-25T22:08:33+00:00",
+ "date": "2026-12-25",
+ "topic": "sound",
+ "found_via": {
+  "query": "acoustic edge modes periodic",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "VoxFigura: all‑in‑one vocal‑tract workbench source code",
+ "original_title": "Nephelium/VoxFigura: VoxFigura source code backup",
+ "biblio": {
+  "github": "Nephelium/VoxFigura",
+  "owner": "Nephelium",
+  "owner_type": "User",
+  "description": "VoxFigura source code backup",
+  "stars": 92,
+  "forks": 6,
+  "open_issues": 6,
+  "default_branch": "master",
+  "language": "TypeScript",
+  "created": "2026-11-26",
+  "pushed": "2026-12-25",
+  "authors": [
+   "Nephelium"
+  ],
+  "observed_revision": "39e1aee15ea6a3a808d06dec52acdf38bdbfd2fd",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "Nephelium",
+    "type": "User",
+    "role": "owner",
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 9.0,
+ "currency": 0.5,
+ "triage_reason": "Vocal tract simulation for phonetics and music",
+ "taste_p": null,
+ "arm": "sound|acoustic edge modes periodic",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "VoxFigura is a single software package that combines articulatory synthesis, Praat annotation, neural vocoder models and video editing into one project format. It runs entirely on‑device using a 48,000 Hz integer timeline and a set of self‑trained neural models stored in ONNX. The README lists nine core modules covering literature, speech synthesis, IPA chart, vocal‑tract reconstruction, control experiments, arrangement and export, and a pronunciation explorer. It also describes real‑time 3D head tracking and multi‑view displays.",
+ "why_it_matters": "It provides researchers and educators in phonetics, linguistics and speech science with an integrated, on‑device tool that unifies multiple previously separate workflows. If true, it could streamline experimental phonetics research and make high‑fidelity vocal‑tract modeling more accessible.",
+ "research_question": "How can experimental phonetics research be consolidated into a single, on‑device workbench that unifies articulatory synthesis, annotation, and vocal arrangement?",
+ "method": "The project was built by integrating existing tools into a unified .vcproj file, employing on‑device inference with ONNX models and local MediaPipe face tracking, and reporting performance metrics from the README.",
+ "findings": [
+  "Tract2Vox-Lite V5.1-Hybrid-TD-FIR eliminates ASP_G harmonic crosstalk (9.79 dB → 0.000 dB) and cuts singing 50 Hz ripple by 2.55 dB (RTF 0.038 on CPU);",
+  "Vox2Tract-Lite v23 improves blind IPA‑213 palatal accuracy from 14.3 % to 50.0 % and raises human EMA from 0.385 to 0.416.",
+  "IPA2Tract-Lite v4.2 eliminates 645 Hz modal breathiness (ASP_G 0.373 → 0.028) and achieves 90.6 % male / 91.1 % female Mandarin 21‑initial recall on a 66‑sentence blind benchmark.",
+  "Vox2Spk-Lite v3.4 reduces 4‑stress mean EER from 13.23 % to 5.62 % for 11,317 cleaned speakers and cuts inter‑speaker cosine by 64 %."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "moderate",
+  "rationale": "The results are self‑reported by the developers in the README and not validated by independent external benchmarks."
+ },
+ "limitations": [
+  "The reported improvements rely on the authors' own benchmarks and have not been independently verified.",
+  "Performance is tied to a fixed 48 kHz timeline and on‑device ONNX inference, which may limit scalability to other sampling rates or hardware.",
+  "Training data details and diversity are not disclosed, so the generalizability of the models across languages and speaker populations is unclear."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It provides the first all‑in‑one on‑device vocal‑tract workbench that integrates articulatory synthesis, neural vocoders and real‑time 3D visualization.",
+ "key_claims": [
+  "VoxFigura unifies multiple phonetics tools into a single .vcproj project format.",
+  "It runs entirely on‑device using a 48,000 Hz integer timeline and ONNX Runtime with a 9‑slot pure ONNX stack.",
+  "The software improves articulatory and singing accuracy across several self‑trained neural models as reported in the README.",
+  "Real‑time 3D head and glottis visualization is performed locally without uploading camera video."
+ ],
+ "concepts": [
+  "vocal tract",
+  "neural model",
+  "on-device",
+  "articulatory",
+  "prosody"
+ ],
+ "techniques": [
+  "onnx runtime",
+  "mediapipe",
+  "three.js",
+  "pdf.js"
+ ],
+ "fields": [
+  "sound",
+  "linguistics",
+  "acoustics"
+ ],
+ "places": [],
+ "eli5": "VoxFigura is a computer program that lets you see and hear how your mouth makes sounds, all on your own computer, so you can study speech without needing big equipment.",
+ "questions": [
+  "How will future versions support new languages or larger speaker datasets?",
+  "Can the on‑device models be updated with new data without retraining?",
+  "Is the real‑time 3D visualization accurate enough for clinical or educational use?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-25T22:08:34+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 22,
+  "found": 22,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-25T22:08:34+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "VoxFigura is an all-in-one, physical vocal-tract-driven workbench built for linguistics and experimental phonetics research, vocal pedagogy, and phonetic science communication.",
+    "found": true
+   },
+   {
+    "quote": "VoxFigura upgrades six of its seven self-trained neural models while keeping all ONNX I/O contracts unchanged across an on-device 9-slot pure ONNX Runtime stack.",
+    "found": true
+   },
+   {
+    "quote": "Tract2Vox-Lite V5.1-Hybrid-TD-FIR eliminates ASP_G harmonic crosstalk (9.79 dB → 0.000 dB) and cuts singing 50 Hz ripple by 2.55 dB (RTF 0.038 on CPU);",
+    "found": true
+   },
+   {
+    "quote": "Vox2Spk-Lite v3.4 (11,317 cleaned speakers) cuts 4-stress mean EER (13.23% → 5.62%) and inter-speaker cosine by 64%;",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-25T22:10:12+00:00"
+}

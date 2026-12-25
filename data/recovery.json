@@ -142,70 +142,10 @@
    "text": "Modeling the interior of a rocky or water-rich exoplanet is fundamentally a thermodynamic closure problem. Every layer’s density, temperature gradient, and phase state must follow from an equation of state (EoS) that stays self-consistent across the many orders of magnitude in pressure and temperature spanned between the surface and the core, but existing EoSs are scattered across disciplines, employ different formalisms, and rarely provide the full set of thermodynamic quantities needed for such a model. This presents fundamental hurdles for evolutionary models that rely on a self-consistent thermodynamic treatment of interior phase transitions. We present PALEOS (Planetary Assemblage Layers: Equations of State), an open-source and extensible Python toolkit that consolidates published EoSs for iron and magnesium silicate (MgSiO 3) with the composite AQUA EoS for water (H 2 O), which we further correct at high pressure and temperature, into a unified phase-aware and thermally responsive framework covering 17 thermodynamic phases. Vapor and supercritical silicate phases lie outside the current scope of the toolkit. For each material, PALEOS analytically derives the density, specific internal energy, entropy, heat capacities, thermal expansion, and adiabatic gradient from the underlying pressure–volume–temperature relations via Maxwell relations. The resulting EoSs are validated for thermodynamic consistency and compiled into lookup tables on regular pressure–temperature grids, which are publicly released. We validate the framework against the preliminary reference Earth model, recovering Earth’s radius to 0.3% and lower-mantle densities to 3%. Using PALEOS, we computed a grid of 17 900 mass–radius relations spanning 0.1–100 M ⊕ for rocky (Fe + MgSiO 3) and water-rich (Earth-like core plus H 2 O envelope) compositions at surface temperatures from 300 to 4000 K. Because these EoSs treat solid and molten states continuously, thermal expansion remains active from fully solid interiors into the magma-ocean regime. For low-mass silicate planets, thermal expansion inflates the radius by more than 1% above 1500 K and by up to 16% at 4000 K, a change as large as both the radius spread from bulk composition (the iron–rock–water degeneracy) and the typical transit radius measurement uncertainty. We demonstrate the resulting degeneracy on two ultrashort-period super-Earths, WASP-47 e and TOI-1807 b, showing that each admits two purely rocky interior solutions…"
   },
   "status": "pending",
-  "attempts": 0,
-  "next_run": 122,
+  "attempts": 1,
+  "next_run": 124,
   "created": "2026-12-25T18:03:18+00:00",
-  "reason": "selected for reading"
- },
- "9fdae4dea79b": {
-  "candidate": {
-   "url": "https://huggingface.co/Neuralace-AI/eeg-encoder-41ch-120hz",
-   "title": "Neuralace-AI/eeg-encoder-41ch-120hz: A 114M-parameter EEG foundation model that beats models 3× its size. It reads EEG through the frozen EEG Codec 41ch-120Hz (compress first, then learn) and was pretrained HuBERT-style on 5,996 hours from 172 public datasets, with no labels. It works on any…",
-   "source": "Hugging Face",
-   "published": "2026-11-25",
-   "topic": "latent",
-   "query": "Riemannian latent space",
-   "question": null,
-   "job": "hf",
-   "meta": {
-    "hf": "Neuralace-AI/eeg-encoder-41ch-120hz",
-    "hf_kind": "model",
-    "owner": "Neuralace-AI",
-    "likes": 1,
-    "downloads": 341,
-    "pipeline": "feature-extraction",
-    "library": "transformers",
-    "license": "cc-by-nc-4.0",
-    "created": "2026-11-25",
-    "pushed": "2026-11-25",
-    "topics": [
-     "eeg_encoder",
-     "feature-extraction",
-     "eeg",
-     "self-supervised",
-     "foundation-model",
-     "hubert",
-     "brain-computer-interface",
-     "biosignals"
-    ],
-    "authors": [
-     "Neuralace-AI"
-    ],
-    "makers": [
-     {
-      "login": "Neuralace-AI",
-      "type": null,
-      "role": "owner",
-      "host": "huggingface"
-     }
-    ],
-    "observed_revision": "7f0706179162fbc52903c46e464a212a648bfde6",
-    "revision_kind": "Hub listing revision",
-    "access": "not gated (Hub metadata)",
-    "description": "A 114M-parameter EEG foundation model that beats models 3× its size. It reads EEG through the frozen EEG Codec 41ch-120Hz (compress first, then learn) and was pretrained HuBERT-style on 5,996 hours from 172 public datasets, with no labels. It works on any montage, keeps working when sites are…"
-   },
-   "triage": 9.5,
-   "triage_model": 9.0,
-   "triage_reason": "EEG foundation model beating larger models",
-   "currency": 0.5,
-   "arm": "latent|riemannian latent space",
-   "pull": null,
-   "text": "DESCRIPTION\nA 114M-parameter EEG foundation model that beats models 3× its size. It reads EEG through the frozen EEG Codec 41ch-120Hz (compress first, then learn) and was pretrained HuBERT-style on 5,996 hours from 172 public datasets, with no labels. It works on any montage, keeps working when sites are…\n\nMODEL CARD (selected sections)\n## EEG Encoder 41ch-120Hz\nA 114M-parameter EEG foundation model that beats models 3× its size. It reads EEG through the frozen EEG Codec 41ch-120Hz (compress first, then learn) and was pretrained HuBERT-style on 5,996 hours from 172 public datasets, with no labels. It works on any montage, keeps working when sites are missing, and runs at a fraction of the compute of other EEG foundation models.\n\n## Highlights\n| Best frozen features | .722 mean over 8 tasks, against .677 for REVE-large (390M), .629 EEGPT, .618 CBraMod, .617 LaBraM | | Best fine-tuned | .755 against .724 for REVE-base and .720 for REVE-large, with one recipe for every model | | Video decoding from EEG | 13.3% single-trial 40-way video-concept accuracy on SEED-DV (5× chance) against 10.8% for EEGPT, better on all 7 held-out blocks, reading only 41 central sites | | BCI decoding | .694 on 3-class PROTEUS mental commands for 10 unseen people (PROTEUS was not used in pretraining), against .614 for FBCNet and .569 for Riemannian tangent space | | Robust to missing sites | .652 with 40% of a scalp region missing, against .509 for REVE-large | | Efficient | 78 GFLOPs per 10 s window against 374 for REVE-large; about 2,300 windows/s on one H100 | | Input | [B, 41, T] µV at 120 Hz (EEGFeatureExtractor makes it from any recording) | | Output | [B, T/4, 768] per frame (30 frames/s); hidden_states: embeddings + 16 layers | | Parameters | 114.0M transformer + 9.4M codec (frozen, included) | | Window | trained on 4–12 s crops; longer inputs are encoded in ~10 s chunks and joined in time |\n\n## Classification head\nAutoModelForSequenceClassification adds a learned softmax mix of the 16 layers, mean pooling over frames, LayerNorm, dropout and a linear layer. Use num_labels=1 for regression (MSE). The codec inside is always frozen; freeze_encoder() also freezes the transformer. For end-to-end fine-tuning we used a small encoder learning rate (5e-5 at the top layer, decaying to 0.1× at the bottom) and 3e-4 for the head. The feature extractor is the codec's: notch 50/60 Hz, band-pass 0.1–75 Hz, resample to 120 Hz, map channel names onto 41 sites (see the EEG Codec 41ch-120Hz…"
-  },
-  "status": "pending",
-  "attempts": 0,
-  "next_run": 122,
-  "created": "2026-12-25T18:03:18+00:00",
-  "reason": "selected for reading"
+  "reason": "unusable research note or source",
+  "last_attempt": "2026-12-25T21:56:09+00:00"
  }
 }

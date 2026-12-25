@@ -1,0 +1,156 @@
+{
+ "id": "9fdae4dea79b",
+ "slug": "a-114m-parameter-self-supervised-eeg-model-that-co-9fdae4",
+ "url": "https://huggingface.co/Neuralace-AI/eeg-encoder-41ch-120hz",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2026-11-25",
+ "added": "2026-12-25T21:47:03+00:00",
+ "date": "2026-12-25",
+ "topic": "latent",
+ "found_via": {
+  "query": "Riemannian latent space",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "A 114M-parameter self-supervised EEG model that compresses the signal before learning",
+ "original_title": "Neuralace-AI/eeg-encoder-41ch-120hz: A 114M-parameter EEG foundation model that beats models 3× its size. It reads EEG through the frozen EEG Codec 41ch-120Hz (compress first, then learn) and was pretrained HuBERT-style on 5,996 hours from 172 public datasets, with no labels. It works on any…",
+ "biblio": {
+  "hf": "Neuralace-AI/eeg-encoder-41ch-120hz",
+  "hf_kind": "model",
+  "owner": "Neuralace-AI",
+  "likes": 1,
+  "downloads": 341,
+  "pipeline": "feature-extraction",
+  "library": "transformers",
+  "license": "cc-by-nc-4.0",
+  "created": "2026-11-25",
+  "pushed": "2026-11-25",
+  "topics": [
+   "eeg_encoder",
+   "feature-extraction",
+   "eeg",
+   "self-supervised",
+   "foundation-model",
+   "hubert",
+   "brain-computer-interface",
+   "biosignals"
+  ],
+  "authors": [
+   "Neuralace-AI"
+  ],
+  "makers": [
+   {
+    "login": "Neuralace-AI",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "observed_revision": "7f0706179162fbc52903c46e464a212a648bfde6",
+  "revision_kind": "Hub listing revision",
+  "access": "not gated (Hub metadata)",
+  "description": "A 114M-parameter EEG foundation model that beats models 3× its size. It reads EEG through the frozen EEG Codec 41ch-120Hz (compress first, then learn) and was pretrained HuBERT-style on 5,996 hours from 172 public datasets, with no labels. It works on any montage, keeps working when sites are…"
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 9.0,
+ "currency": 0.5,
+ "triage_reason": "EEG foundation model beating larger models",
+ "taste_p": null,
+ "arm": "latent|riemannian latent space",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "This is a model card for a 114-million-parameter encoder for scalp EEG that was trained without any labels, using HuBERT-style masked prediction over 5,996 hours drawn from 172 public datasets. Instead of feeding raw electrode samples to the transformer, it first passes the signal through a small frozen 'codec' that compresses 41 channels at 120 Hz into 30 frames per second, and the transformer then works on those frames. The card reports that the resulting frozen features average .722 across eight EEG tasks, above .677 for the 390M-parameter REVE-large, and that fine-tuned it reaches .755, while using 78 GFLOPs per 10-second window against 374 for REVE-large. It also reports gains on two held-out tasks never seen in pretraining — 40-way video-concept decoding from EEG (13.3% single-trial top-1 on SEED-DV) and 3-class mental-command decoding for unseen people on PROTEUS (.694) — and unusual robustness when 40% of a scalp region is removed at test time. The card is explicit that the features identify individuals well and that the model is research-only, not a medical device.",
+ "why_it_matters": "EEG foundation models are usually large and hungry for compute, and this card argues that compressing the signal first lets a much smaller model do better while also tolerating missing electrodes — a practical concern for real recordings. If the numbers hold up under independent replication, it changes the cost calculus for brain-computer interfaces and EEG benchmarking, and it sharpens a design question about whether the compression stage or the transformer is doing the work. The card also flags a privacy issue that anyone deploying EEG models will face: the features are identifying data.",
+ "research_question": "Can a compact, label-free EEG encoder that compresses the signal before learning match or beat much larger EEG foundation models across tasks, at lower compute cost and with tolerance for missing electrodes?",
+ "method": "The encoder (768-d, 16 layers, 12 heads) was pretrained with HuBERT-style masked prediction — 50% of frames hidden in 15-frame spans, predicting 500 k-means cluster IDs taken from the layer-6 features of an unreleased first-iteration model — on 5,996 hours from 172 public datasets resampled to 41 sites at 120 Hz, for 200k steps on 8 GPUs. Evaluation used one head recipe for every model across eight tasks (motor execution, oddball, reward, SSVEP, 13-way task paradigm, eyes open/closed, age, sex), plus SEED-DV video decoding with 7-fold leave-one-block-out, PROTEUS mental commands with 10 people held out in turn, test-time removal of electrode sites, and GFLOP/throughput measurements on one H100. Baselines were given microvolts at their own input rates, and for frozen features the card…",
+ "findings": [
+  "Frozen features average .722 over eight tasks against .677 for REVE-large (390M), .629 for EEGPT, .618 for CBraMod and .617 for LaBraM-Base, and fine-tuned it reaches .755 against .724 for REVE-base and .720 for REVE-large.",
+  "On SEED-DV, single-trial 40-way video-concept decoding reaches 13.3% top-1 (chance 2.5%) versus 10.8% for EEGPT on all 62 channels and 9.5% for EEGPT restricted to the same 41 sites, with the card reporting a win on all 7 held-out blocks (+2.6 points, SE 0.3).",
+  "On 3-class PROTEUS mental commands for 10 people unseen in pretraining, fine-tuned accuracy is .694 against .614 for FBCNet and .569 for Riemannian tangent space, better than the tangent-space baseline for 10 of 10 people (+.125, SE .020) and FBCNet for 9 of 10 (+.079, SE .024).",
+  "With 40% of a scalp region removed at test time it scores .652 (losing .077 from .729 clean) against .509 for REVE-large, and its own raw-signal variant drops from .722 to .482.",
+  "Compute per 10-second window on one H100 is 78 GFLOPs at roughly 2,300 windows/s, against 374 GFLOPs and 105–338 windows/s for REVE-large; an ablation row shows the 3.6M codec latent alone reaches only .539 mean over the eight tasks."
+ ],
+ "evidence": {
+  "type": "benchmark",
+  "strength": "preliminary",
+  "rationale": "The card reports detailed per-task numbers, standard errors and held-out-people splits, but everything is self-reported in a model card with one pretraining seed, no hyperparameter search, and no released code or paper to check."
+ },
+ "limitations": [
+  "One pretraining seed and no hyperparameter search; the SEED-DV comparison is a single fine-tuning seed, and the pretraining code is only available on request with the paper still unreleased.",
+  "Pretraining saw unlabelled recordings of some people who appear in the eight-task benchmark (the card provides an unseen-people column to address this), and the montage is fixed at 41 central sites with no occipital channels and 0.1–75 Hz, so SSVEP above ~15 Hz is its weakest task where BIOT, REVE and CBraMod score higher.",
+  "The features identify individuals well, which the card treats as a deployment restriction rather than a solved problem, and the model is explicitly not clinically validated."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Masked prediction and EEG foundation models both exist, but combining a frozen compression codec with HuBERT-style pretraining at this scale, and reporting electrode-dropout robustness and compute alongside accuracy, is a distinctive design with reported evidence.",
+ "key_claims": [
+  "Frozen features from the 114M model beat larger EEG foundation models on an eight-task benchmark.",
+  "It decodes 40-way video concepts from EEG better than EEGPT on every held-out block.",
+  "Fine-tuned, it beats FBCNet and a Riemannian tangent-space baseline for unseen people on PROTEUS.",
+  "It degrades far less than a raw-signal encoder when 40% of a scalp region is missing."
+ ],
+ "concepts": [
+  "self-supervised pretraining",
+  "foundation model",
+  "representation learning",
+  "electrode robustness",
+  "compute efficiency",
+  "biometric identifiability"
+ ],
+ "techniques": [
+  "hubert-style masked prediction",
+  "frozen neural codec",
+  "k-means pseudo-label targets",
+  "leave-one-block-out evaluation"
+ ],
+ "fields": [
+  "machine learning",
+  "neuroengineering",
+  "computational neuroscience"
+ ],
+ "places": [],
+ "eli5": "Scientists record the brain's tiny electrical signals through a cap with 41 sensors, and this model was taught by blanking out chunks of the signal and making it guess what was missing — no one had to label anything. The trick is that it first squeezes the signal into a short summary before thinking about it, which turns out to be cheaper and, according to the makers, more accurate than feeding…",
+ "questions": [
+  "How much of the gain comes from the frozen codec's compression versus the transformer, given the codec alone scores .539 on the eight tasks?",
+  "Would the lead survive if the baselines were tuned per task rather than given one shared recipe, and if their feature variants were not selected on the test set?",
+  "Does the advantage hold outside the fixed 41-site, 0.1–75 Hz montage, and how should the strong person-identifiability of the features be handled in practice?"
+ ],
+ "kind": "model",
+ "claim_check": {
+  "checked": "2026-12-25T21:47:03+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 33,
+  "found": 33,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-25T21:47:03+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "| Best frozen features | .722 mean over 8 tasks, against .677 for REVE-large (390M), .629 EEGPT, .618 CBraMod, .617 LaBraM |",
+    "found": true
+   },
+   {
+    "quote": "Better than EEGPT on every held-out block: +2.6 points (SE 0.3), 7/7.",
+    "found": true
+   },
+   {
+    "quote": "Against the tangent-space baseline it is better for 10 of 10 people (+.125, SE .020); against FBCNet for 9/10 (+.079, SE .024).",
+    "found": true
+   },
+   {
+    "quote": "With 40% of a region removed it loses .077, against .240 for the raw-signal encoder.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-25T22:10:12+00:00"
+}

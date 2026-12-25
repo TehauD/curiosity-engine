@@ -1,0 +1,153 @@
+{
+ "id": "8047dc7457ad",
+ "slug": "neural-lyric-to-note-aligner-for-mandarin-and-engl-8047dc",
+ "url": "https://huggingface.co/wellCh4n/lyric-aligner",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2026-11-25",
+ "added": "2026-12-25T22:10:12+00:00",
+ "date": "2026-12-25",
+ "topic": "sound",
+ "found_via": {
+  "query": "acoustic edge modes periodic",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "Neural Lyric-to-Note Aligner for Mandarin and English Singing",
+ "original_title": "wellCh4n/lyric-aligner: Self-contained neural lyric-to-note aligner that aligns singing lyric tokens (Mandarin Chinese characters and English words) onto transcribed vocal melody notes, handling same-pitch re-articulation splits, breathy/unpitched syllable recovery, melisma continuations, and…",
+ "biblio": {
+  "hf": "wellCh4n/lyric-aligner",
+  "hf_kind": "model",
+  "owner": "wellCh4n",
+  "likes": 1,
+  "downloads": 191,
+  "pipeline": "feature-extraction",
+  "library": "transformers",
+  "license": "apache-2.0",
+  "created": "2026-11-25",
+  "pushed": "2026-11-26",
+  "topics": [
+   "lyric_aligner",
+   "feature-extraction",
+   "audio",
+   "singing-voice",
+   "lyric-alignment",
+   "music-information-retrieval"
+  ],
+  "authors": [
+   "wellCh4n"
+  ],
+  "makers": [
+   {
+    "login": "wellCh4n",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "observed_revision": "f0dfb659e65d6f320bd7e080fd1401fdd5f2163a",
+  "revision_kind": "Hub listing revision",
+  "access": "not gated (Hub metadata)",
+  "description": "Self-contained neural lyric-to-note aligner that aligns singing lyric tokens (Mandarin Chinese characters and English words) onto transcribed vocal melody notes, handling same-pitch re-articulation splits, breathy/unpitched syllable recovery, melisma continuations, and unrecognized singing spans…"
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Neural lyric-to-note alignment model",
+ "taste_p": null,
+ "arm": "sound|acoustic edge modes periodic",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "The wellCh4n/lyric-aligner model aligns Mandarin Chinese characters and English words onto transcribed vocal melody notes. It uses exact monotonic Viterbi decoding together with a VocalNoteRefiner and a Dual‑Stream Pre‑LN Transformer to handle same‑pitch splits, breathy syllables and melisma. Benchmark tests on three held‑out singing datasets show Note‑Char accuracy ranging from 96.24% to 99.32% under clean and degraded conditions.",
+ "why_it_matters": "It provides a self‑contained tool that can automatically map song lyrics to musical notes, which could simplify music information retrieval and educational applications. By handling re‑articulation, breathy sounds and long melodic phrases, the model improves alignment robustness for real‑world vocal performances.",
+ "research_question": "The research question is how to reliably align sung lyric tokens to melody notes in the presence of re‑articulation, breathy or unpitched syllables and melisma.",
+ "method": "The work evaluates the model on three unseen singing benchmarks (GTSinger‑CN, Opencpop, M4Singer) under clean and accompaniment‑bleed degraded conditions, using transcribed melody notes and optional phoneme log‑posteriors as input. It reports quantitative metrics such as Note‑Char accuracy, Char F1 at different time tolerances, Slur F1, Same‑Pitch Split F1 and Breathy Recovery F1. That constitutes an experimental benchmark study of a neural lyric‑to‑note alignment system.",
+ "findings": [
+  "On GTSinger‑CN clean vocals the aligner achieved 98.00% Note‑Char accuracy and 93.12% Char F1 (±50 ms).",
+  "When vocals were degraded, Note‑Char accuracy dropped only to 97.75% and Char F1 (±50 ms) to 92.73%, showing modest performance loss.",
+  "Across Opencpop, the highest Note‑Char accuracy of 99.32% was reached under Vowel‑Onset + Degraded conditions.",
+  "In pure‑model tests without a time prior, the aligner maintained 96.83% Note‑Char accuracy on Trailing Ad‑lib + Degraded data with Char F1 (±80 ms) of 96.26% and NULL F1 of 92.99%."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "moderate",
+  "rationale": "the model reports benchmark results on held‑out singing datasets, but no independent replication or statistical analysis is described."
+ },
+ "limitations": [
+  "Evaluation limited to three singing benchmarks, which may not represent all languages or vocal styles",
+  "Performance depends on accurate transcribed melody notes and phoneme log‑posteriors, so noisy inputs can reduce accuracy",
+  "Fixed decoding thresholds (e.g., split_cand_thr, breathy_cand_thr) may not be optimal for all vocal timbres or song structures"
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "it extends an existing lyric‑to‑note alignment framework with specific handling of re‑articulation, breathy recovery and melisma, but does not introduce a fundamentally new paradigm.",
+ "key_claims": [
+  "The model aligns Mandarin Chinese characters and English words onto transcribed vocal melody notes",
+  "It recovers breathy/unpitched syllables and handles melisma continuations",
+  "It aligns via exact monotonic Viterbi decoding",
+  "It was evaluated on three held‑out singing benchmarks under clean and degraded conditions"
+ ],
+ "concepts": [
+  "lyric alignment",
+  "viterbi decoding",
+  "breathy recovery",
+  "melisma",
+  "monotonic alignment",
+  "phoneme log-posteriors",
+  "time prior"
+ ],
+ "techniques": [
+  "viterbi decoding",
+  "1d-resconv",
+  "bigru",
+  "dual-stream transformer"
+ ],
+ "fields": [
+  "sound",
+  "latent"
+ ],
+ "places": [],
+ "eli5": "The program listens to a sung melody and automatically matches each sung word or character to the correct musical note, even when the singer holds a note for a long time or sings quietly. It works like a smart translator that turns lyrics into the notes you hear.",
+ "questions": [
+  "How well does the aligner generalize to singing styles or languages not seen in the benchmark datasets?",
+  "Can the model handle very noisy or low‑quality vocal recordings without losing accuracy?",
+  "What impact do different decoding threshold settings have on alignment robustness?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-25T22:10:12+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 13,
+  "found": 13,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-25T22:10:12+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "Self-contained neural lyric-to-note aligner that aligns singing lyric tokens (Mandarin Chinese characters and English words) onto transcribed vocal melody notes",
+    "found": true
+   },
+   {
+    "quote": "handling same-pitch re-articulation splits, breathy/unpitched syllable recovery, melisma continuations, and unrecognized singing spans via exact monotonic Viterbi decoding",
+    "found": true
+   },
+   {
+    "quote": "via exact monotonic Viterbi decoding",
+    "found": true
+   },
+   {
+    "quote": "Evaluated across three held-out singing benchmarks (GTSinger-CN, Opencpop, and M4Singer, unseen song splits) under both clean vocals and accompaniment-bleed degraded conditions",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-25T22:10:12+00:00"
+}

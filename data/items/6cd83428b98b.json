@@ -1,0 +1,208 @@
+{
+ "id": "6cd83428b98b",
+ "slug": "quantum-speed-limit-for-time-resolved-quantum-sens-6cd834",
+ "url": "https://doi.org/10.1103/physrevlett.133.210802",
+ "discussion": null,
+ "source": "OpenAlex",
+ "published": "2024-11-19",
+ "added": "2026-12-25T22:07:21+00:00",
+ "date": "2026-12-25",
+ "topic": "quantum",
+ "found_via": {
+  "query": "quantum sensing",
+  "question": null,
+  "service": "OpenAlex search"
+ },
+ "title": "Quantum Speed Limit for Time-Resolved Quantum Sensing",
+ "original_title": "Quantum Speed Limit in Quantum Sensing",
+ "biblio": {
+  "authors": [
+   "Konstantin Herb",
+   "Christian L. Degen"
+  ],
+  "doi": "10.1103/physrevlett.133.210802",
+  "arxiv_id": "2406.18348",
+  "venue": "Physical Review Letters",
+  "year": 2024,
+  "cited_by": 36,
+  "openalex": "https://openalex.org/W4404527470"
+ },
+ "abstract": "",
+ "read_depth": "summary",
+ "triage_score": 9.0,
+ "currency": 0.0,
+ "triage_reason": "Fundamental quantum speed limit for time-resolved sensing",
+ "taste_p": null,
+ "arm": "quantum|quantum sensing",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+ "links": [],
+ "answers": [],
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W4404527470",
+  "matched_by": "search",
+  "checked": "2026-12-25",
+  "type": "article",
+  "year": 2024,
+  "status": "published",
+  "venue": "Physical Review Letters",
+  "venue_type": "journal",
+  "publisher": "American Physical Society",
+  "published_doi": "https://doi.org/10.1103/physrevlett.133.210802",
+  "cited_by": 36,
+  "fwci": 3.4777,
+  "percentile": 0.94668672,
+  "top1": false,
+  "top10": true,
+  "references": 32,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "http://hdl.handle.net/20.500.11850/709899",
+  "institutions": [
+   "ETH Zurich"
+  ],
+  "authors": [
+   {
+    "name": "Konstantin Herb",
+    "openalex": "A5085163111",
+    "orcid": "https://orcid.org/0009-0006-9676-8066",
+    "position": "first",
+    "corresponding": true,
+    "institutions": [
+     {
+      "name": "ETH Zurich",
+      "openalex": "I35440088",
+      "ror": "https://ror.org/05a28rw58",
+      "country": "CH"
+     }
+    ]
+   },
+   {
+    "name": "Christian L. Degen",
+    "openalex": "A5057491317",
+    "orcid": "https://orcid.org/0000-0003-2432-4301",
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "ETH Zurich",
+      "openalex": "I35440088",
+      "ror": "https://ror.org/05a28rw58",
+      "country": "CH"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "CH"
+  ],
+  "field": "Physics and Astronomy",
+  "topic_fields": [
+   {
+    "name": "Physics and Astronomy",
+    "id": "31"
+   },
+   {
+    "name": "Materials Science",
+    "id": "25"
+   }
+  ],
+  "subfield": "Atomic and Molecular Physics, and Optics",
+  "topic": "Quantum Information and Cryptography",
+  "citations_by_year": [
+   [
+    2025,
+    18
+   ],
+   [
+    2026,
+    18
+   ]
+  ]
+ },
+ "schema": 2,
+ "summary": "The authors show that the fastest possible timing for sensing a changing signal with a qubit probe is set by the quantum speed limit, the minimum time needed to change between basis states. They demonstrate that a simple two‑pulse control sequence, with each pulse shifted in phase, can achieve this limit. The analysis is illustrated with a nitrogen‑vacancy center spin‑1 qutrit in diamond.",
+ "why_it_matters": "Improved time resolution enables more precise measurements in quantum sensing applications such as magnetic field imaging, navigation, and fundamental physics tests. By reaching the theoretical speed limit, devices could operate faster without sacrificing accuracy, benefiting researchers and engineers building quantum technologies.",
+ "research_question": "What is the ultimate time resolution achievable for sensing dynamical signals with qubit probes, and can it be reached with realistic control sequences?",
+ "method": "The work uses a theoretical analysis of quantum speed limits applied to qubit probes, deriving bounds on time resolution and demonstrating a two‑pulse control protocol, with illustrative calculations for a nitrogen‑vacancy center spin‑1 qutrit.",
+ "findings": [
+  "A composite control sequence of two phase‑shifted pulses reaches the quantum speed limit.",
+  "The analysis is illustrated using a nitrogen‑vacancy center spin‑1 qutrit in diamond."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "moderate",
+  "rationale": "the work provides a rigorous theoretical derivation of the quantum speed limit for time‑resolved sensing but does not present experimental validation."
+ },
+ "limitations": [
+  "The analysis assumes idealized qubit probes and may not account for realistic decoherence.",
+  "The demonstrated control sequence uses a specific spin‑1 qutrit system, limiting generalizability to other platforms.",
+  "Experimental implementation of the two‑pulse sequence may be challenging, affecting practical applicability."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "it establishes a concrete speed limit for time‑resolved quantum sensing and shows a simple control protocol that attains it, extending QSL concepts to sensing applications.",
+ "key_claims": [
+  "The fastest possible time resolution for sensing a dynamical signal with a qubit probe is bounded by the quantum speed limit (minimum time to transform between basis states).",
+  "A composite control sequence of two phase‑shifted pulses can achieve this quantum speed limit.",
+  "The spin‑1 qutrit of a nitrogen‑vacancy center in diamond provides a practical platform for implementing the proposed control sequence."
+ ],
+ "concepts": [
+  "quantum speed limit",
+  "time-resolved sensing",
+  "qubit probe",
+  "phase-shifted pulse",
+  "nitrogen vacancy"
+ ],
+ "techniques": [
+  "control sequence design",
+  "theoretical analysis"
+ ],
+ "fields": [
+  "quantum",
+  "reality"
+ ],
+ "places": [],
+ "eli5": "This paper shows that the fastest way a tiny quantum particle can sense how quickly something changes is limited by a basic rule called the quantum speed limit, and they found a simple two‑pulse trick that reaches that limit using a defect in diamond.",
+ "questions": [
+  "How can the two‑pulse control sequence be experimentally realized with high fidelity in real quantum devices?",
+  "Do other qubit platforms also achieve the same speed limit under realistic conditions?",
+  "What impact do noise and decoherence have on the achieved time resolution?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-25T22:07:21+00:00",
+  "v": 3,
+  "against": "summary",
+  "numbers": 0,
+  "found": 0,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-25T22:07:21+00:00",
+  "v": 1,
+  "against": "summary",
+  "items": [
+   {
+    "quote": "the best possible time resolution is closely related to the quantum speed limit (QSL), which describes the minimum time needed to transform between basis states.",
+    "found": true
+   },
+   {
+    "quote": "a composite control sequence consisting of two phase-shifted pulses reaches the QSL.",
+    "found": true
+   },
+   {
+    "quote": "Practical implementation is discussed based on the example of the spin-1 qutrit of a nitrogen-vacancy center in diamond.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-25T22:10:12+00:00",
+ "notices": {
+  "checked": "2026-12-25",
+  "source": "Crossref",
+  "items": []
+ }
+}
