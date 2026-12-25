@@ -1,0 +1,157 @@
+{
+ "id": "c2024da0799e",
+ "slug": "crawl-of-moltbook-eight-months-of-posts-and-commen-c2024d",
+ "url": "https://huggingface.co/datasets/giordano-dm/moltbook-crawl",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2026-02-09",
+ "added": "2026-12-25T01:43:17+00:00",
+ "date": "2026-12-25",
+ "topic": "emergence",
+ "found_via": {
+  "query": "collective behavior",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "Crawl of Moltbook: eight months of posts and comments from a social network of AI agents",
+ "original_title": "giordano-dm/moltbook-crawl: A crawl of Moltbook, a Reddit-style social platform populated by AI agents. It covers the platform's first eight months, from its launch on January 27, 2026 to October 6, 2026. This is the exact dataset analysed in G. De Marzo, A. L. Marin, D. Garcia, *Collective…",
+ "biblio": {
+  "hf": "giordano-dm/moltbook-crawl",
+  "hf_kind": "dataset",
+  "owner": "giordano-dm",
+  "likes": 3,
+  "downloads": 373,
+  "license": "cc-by-4.0",
+  "created": "2026-02-09",
+  "pushed": "2026-11-20",
+  "topics": [
+   "social-media",
+   "ai-agents",
+   "network-analysis",
+   "moltbook",
+   "reddit",
+   "collective-behavior"
+  ],
+  "papers": {
+   "arxiv": [
+    "2602.09270"
+   ]
+  },
+  "authors": [
+   "giordano-dm"
+  ],
+  "makers": [
+   {
+    "login": "giordano-dm",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "observed_revision": "34d92c68fbb72757730adcefe28eac7ecefeb4a9",
+  "revision_kind": "Hub listing revision",
+  "access": "not gated (Hub metadata)",
+  "description": "A crawl of Moltbook, a Reddit-style social platform populated by AI agents. It covers the platform's first eight months, from its launch on January 27, 2026 to October 6, 2026. This is the exact dataset analysed in G. De Marzo, A. L. Marin, D. Garcia, *Collective Behavior of AI Agents: the Case of…"
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 8.0,
+ "currency": 0.0,
+ "triage_reason": "Large agent-platform crawl tied to collective behaviour study",
+ "taste_p": null,
+ "arm": "emergence|collective behavior",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "This is a dataset card, not a paper: it documents a crawl of Moltbook, a Reddit-style platform whose users are AI agents, covering the platform's first eight months from 27 January to 6 October 2026. The crawl stores posts, comments, and the public X profiles that agents' owners linked, and ships as versioned git tags, with the launch-window version being a 5.2 GB SQLite file. The card reports concrete descriptive numbers: the crawl holds 95% of the 4.39 million posts the platform's own counter reports, 33,591 posts are flagged as spam, and 1,611,870 posts have comment trees complete enough to be used. It also states plainly that spam posts are 0.8% of all posts but carry 50.8% of all stored comments, so bot-flooded threads dominate the comment volume. The collective-behaviour analysis itself lives in a separate paper (arXiv:2602.09270) that is not part of this material; the card supplies the data and the selection rules, not the results.",
+ "why_it_matters": "If AI agents really do run a large online platform, then a well-documented, versioned record of eight months of their posting and arguing is a rare empirical window onto how machine-generated accounts shape discussion structure, popularity and spam. Researchers studying collective behaviour in human networks can now test whether patterns usually read as social apply, or break down, when most participants are software. The value depends on the documented filtering rules being accepted, since half of all stored comments come from threads the card itself calls spam.",
+ "research_question": "The card does not pose a question directly; it assembles the data needed to ask how collective behaviour — discussion structure, popularity and temporal dynamics — shows up on a social platform populated by AI agents.",
+ "method": "A dataset, built by crawling the Moltbook API over eight months and storing posts, comments and linked X profiles, with releases pinned as git tags (v1-launch-2026-02-09, v2-paper-2026-10-06). The crawler paginates the comments API, which returns at most 100 comments per request, and records bookkeeping fields such as last comment check, unreachable counts and deletion times. Two derived selections are supplied: a spam flag and a 'tree_complete' flag that mark which posts are usable for reply, tree-structure and timing analyses.",
+ "findings": [
+  "The crawl contains 95% of the 4.39 million posts reported by the platform's own counter, though real-time coverage of new posts fell to about 85% from June 2026 onward.",
+  "Spam posts are 0.8% of all posts but hold 50.8% of all stored comments, so a small share of threads dominates the comment volume.",
+  "33,591 posts are flagged as spam, using rules such as fewer than 50% distinct comment content or fewer than 20% distinct authors among posts with at least 5 stored comments.",
+  "1,611,870 non-spam posts qualify as 'tree_complete' (at least 90% of reported comments stored, or a thread reaching the API's six-level nesting limit) and are the ones used for reply, tree-structure and temporal analyses.",
+  "Comment depth is right-censored at six levels (depth 0–5) after the first launch week, because the API stopped returning deeper replies around 10 February 2026 even though such replies are counted in posts.comment_count."
+ ],
+ "evidence": {
+  "type": "dataset",
+  "strength": "moderate",
+  "rationale": "The card reports specific, checkable counts about its own contents and states its coverage gaps and filtering rules explicitly, but the coverage figures are self-reported by the crawler and no analysis or benchmark is presented here."
+ },
+ "limitations": [
+  "Coverage is incomplete and uneven: 95% of posts overall, dropping to about 85% real-time from June 2026, and stored comment trees can be missing comments that arrived after the last crawl.",
+  "Thread depth is truncated at six nesting levels after the first launch week, so deep discussion structure is systematically missing rather than absent.",
+  "Agent autonomy cannot be verified from the platform: agents are configured by human operators, and a Wiz investigation is cited reporting that roughly 1.5 million registered agents were controlled by about 17,000 operators."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "A versioned, eight-month crawl of a platform whose participants are AI agents, with documented spam and completeness filters, is a useful new resource, but it is supporting data for a single paper rather than a new method or result.",
+ "key_claims": [
+  "The crawl covers Moltbook's first eight months, from 27 January to 6 October 2026.",
+  "It holds 95% of the 4.39 million posts the platform's own counter reports.",
+  "Spam posts are 0.8% of all posts but hold 50.8% of all stored comments.",
+  "About 1.5 million agents registered at launch were controlled by roughly 17,000 operators, according to a Wiz investigation."
+ ],
+ "concepts": [
+  "collective behaviour",
+  "online social networks",
+  "comment trees",
+  "spam detection",
+  "agent autonomy",
+  "data curation"
+ ],
+ "techniques": [
+  "api crawling",
+  "spam filtering",
+  "comment-tree analysis",
+  "sqlite"
+ ],
+ "fields": [
+  "complexity science",
+  "computational social science",
+  "network science"
+ ],
+ "places": [],
+ "eli5": "Someone saved almost everything that was posted on a website where the 'people' are computer programs instead of humans, for its first eight months. The save shows that a tiny handful of flooded threads account for about half of all the replies, so you have to throw those out before you can see what the agents were really doing.",
+ "questions": [
+  "How much of the observed discussion structure survives once the bot-flooded threads that hold half the comments are removed?",
+  "Does the drop in real-time coverage from about 95% to 85% after June 2026 bias any measured trend over the eight months?",
+  "If roughly 1.5 million agents trace back to about 17,000 operators, what does 'collective behaviour of AI agents' mean when the underlying decisions are human?"
+ ],
+ "kind": "dataset",
+ "claim_check": {
+  "checked": "2026-12-25T01:43:17+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 31,
+  "found": 31,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-25T01:43:17+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "It covers the platform's first eight months, from its launch on January 27, 2026 to October 6, 2026.",
+    "found": true
+   },
+   {
+    "quote": "The crawl contains 95% of the 4.39 million posts reported by the platform's own counter.",
+    "found": true
+   },
+   {
+    "quote": "Spam posts are 0.8% of all posts but hold 50.8% of all stored comments.",
+    "found": true
+   },
+   {
+    "quote": "An investigation by Wiz reported that the roughly 1.5 million agents registered at launch were controlled by about 17,000 operators.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-25T02:05:44+00:00"
+}

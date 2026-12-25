@@ -1668,37 +1668,38 @@
   },
   "answered_at": "2026-12-11T06:55:40+00:00",
   "investigation": {
-   "v": 1,
-   "framed": "2026-12-17T10:10:59+00:00",
-   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "v": 2,
+   "framed": "2026-12-25T02:21:21+00:00",
+   "model": "qwen/qwen4-35b-a3b",
    "evidence_seen": [
     "47d7e850acf6",
     "686a45b35928",
+    "c8de7914cfbb",
     "ee10a67d1488"
    ],
    "hypotheses": [
     {
      "id": "h1",
-     "text": "Evolution always favors perception tuned to fitness payoffs; truth-tuned (veridical) perception is never selected for directly and coincides with fitness only by accident when the two happen to align.",
-     "predicts": "In evolutionary simulations across all environmental structures, perceptual strategies that maximize fitness will outcompete strategies that maximize representational accuracy, and accuracy will only appear when it is a side-effect of fitness maximization.",
+     "text": "Selection tunes perception only to fitness payoffs; veridical perception is never itself selected and coincides with fitness only when the two happen to align.",
+     "predicts": "Across any range of environments, the highest-fitness perceptual policies are systematically non-veridical, and no measurable environmental variable (structure stability, noise level, dimensionality, cue validity) identifies a regime in which veridical policies win.",
      "since": "2026-12-17T10:10:59+00:00"
     },
     {
      "id": "h2",
-     "text": "Evolution favors truth-tuned perception when the environment contains stable, detectable structure that directly affords fitness-relevant actions (ecological/direct perception), because accurate pickup of affordances is the fitness-maximizing strategy in such niches.",
-     "predicts": "Organisms in stable, structured niches will evolve perceptual systems that veridically represent action-relevant properties (affordances), and this veridicality will be causally responsible for fitness gains, not a by-product.",
+     "text": "Selection favours veridical perception in niches where stable, detectable structure directly affords fitness-relevant action, so accuracy and fitness coincide there.",
+     "predicts": "Veridical policies win specifically where the cue-to-action mapping is stable and reliable, and the size of their fitness advantage tracks the validity of the action-relevant cues rather than the total amount of information in the environment.",
      "since": "2026-12-17T10:10:59+00:00"
     },
     {
      "id": "h3",
-     "text": "Evolution favors fitness-tuned (heuristic/biased) perception in complex, uncertain, or high-dimensional environments where accurate representation is computationally intractable, but favors truth-tuned perception in simple, stable, low-dimensional environments where accuracy is cheap and reliable.",
-     "predicts": "The fitness advantage of truth-tuned over fitness-tuned perception will increase as environmental complexity and uncertainty decrease, producing a crossover point where the two strategies exchange dominance.",
+     "text": "Selection favours biased, payoff-tuned perception where accurate representation is computationally intractable or too costly, and veridical perception where accuracy is cheap and reliable, so the switch point is set by the cost and benefit of computation.",
+     "predicts": "There is an interior boundary in parameter space: veridical policies win below a threshold of dimensionality, noise, or computational cost and lose above it, and moving that cost independently moves the boundary.",
      "since": "2026-12-17T10:10:59+00:00"
     },
     {
      "id": "h4",
-     "text": "Neither: the fitness-vs-truth dichotomy is ill-posed because 'truth' in perception is not a fixed target but a pragmatic achievement; perception is always tuned to organism-environment coupling, making the question of coincidence a category error.",
-     "predicts": "No clean experimental dissociation between 'fitness-tuned' and 'truth-tuned' perception is possible, because any operational measure of perceptual success already presupposes a fitness-relevant task context.",
+     "text": "Neither: 'truth' is not a single fixed target for perception, so whether a system counts as veridical or biased depends on the descriptive framework adopted, and the fitness-versus-truth question is a category error.",
+     "predicts": "For one and the same evolved system and one and the same observable data, one description calls it veridical and another calls it biased, and no measurement separates the two descriptions; reported disagreements track definitional choices rather than empirical findings.",
      "since": "2026-12-17T10:10:59+00:00"
     }
    ],
@@ -1707,121 +1708,146 @@
      "e": "ee10a67d1488",
      "h": "h1",
      "bears": "for",
-     "why": "The paper explicitly argues perception evolves as fitness-tuned icons (Umwelt), not veridical representations, and that truth-tuned perception is not the evolutionary target.",
+     "why": "It argues directly that perception evolved as fitness-tuned icons rather than veridical representations, which is h1's claim, though it is preliminary theory with no boundary conditions.",
      "second": "for"
     },
     {
      "e": "ee10a67d1488",
      "h": "h2",
      "bears": "against",
-     "why": "The Interface Theory of Perception framework denies that veridical representation of affordances or any world structure is ever the target of selection.",
+     "why": "It denies that truth-tuned perception is an evolutionary target at all, leaving no selected role for accurate pickup of affordances.",
      "second": "against"
     },
     {
      "e": "ee10a67d1488",
      "h": "h3",
-     "bears": "neutral",
-     "why": "The paper does not address environmental complexity or stability as moderators; it makes a universal claim about all perception.",
-     "second": "against"
+     "bears": "against",
+     "why": "It states a universal claim about perception rather than a conditional one that would allow accuracy to win in cheap, simple settings.",
+     "second": "neutral"
     },
     {
      "e": "ee10a67d1488",
      "h": "h4",
-     "bears": "neutral",
-     "why": "The paper operates within the fitness-vs-truth framework rather than challenging its coherence.",
+     "bears": "against",
+     "why": "It treats veridicality as a determinate target and answers it negatively, which presupposes the fitness-versus-truth distinction h4 calls ill-posed.",
      "second": "neutral"
     },
     {
      "e": "686a45b35928",
      "h": "h1",
      "bears": "against",
-     "why": "The paper argues Interface Theory's simulations only apply to representational theories, leaving open that non-representational (ecological) perception could be veridical in a fitness-relevant sense.",
-     "second": "against"
+     "why": "It argues that the simulations generating the anti-veridical result apply only to representational theories of perception, so h1's main evidence is framework-bound rather than general.",
+     "second": "neutral"
     },
     {
      "e": "686a45b35928",
      "h": "h2",
      "bears": "for",
-     "why": "The paper defends Gibson's ecological approach as ontologically distinct, where perception directly picks up affordances without representational mediation, implying truth-tuned perception can be the fitness-maximizing strategy.",
-     "second": "for"
+     "why": "Indirectly: it argues affordance pickup is a distinct, non-representational form of perception, which is the kind of case h2 says selection favours, but it supplies no selection evidence.",
+     "second": "neutral"
     },
     {
      "e": "686a45b35928",
      "h": "h3",
      "bears": "neutral",
-     "why": "The paper does not discuss environmental complexity gradients or computational tractability.",
+     "why": "It says nothing about when accurate representation is cheap, intractable, or favoured.",
      "second": "neutral"
     },
     {
      "e": "686a45b35928",
      "h": "h4",
-     "bears": "neutral",
-     "why": "The paper accepts the fitness-vs-truth framing to argue one side escapes it, rather than rejecting the framing itself.",
+     "bears": "for",
+     "why": "It makes the veridical-versus-biased verdict depend on which theory of perception is adopted, which is h4's central claim.",
      "second": "neutral"
     },
     {
      "e": "47d7e850acf6",
      "h": "h1",
      "bears": "neutral",
-     "why": "The simulation shows fitness-tuned perception (loss aversion) alters evolutionary outcomes in a game-theoretic setting, but does not test whether truth-tuned perception could ever win.",
+     "why": "It shows a fitness-relevant subjective mapping determining population outcomes but never includes a veridical perceptual system as a comparator, so it cannot establish that truth is never selected.",
      "second": "neutral"
     },
     {
      "e": "47d7e850acf6",
      "h": "h2",
      "bears": "neutral",
-     "why": "The model does not involve perceptual representation of environmental structure or affordances.",
+     "why": "Its setting is strategic interaction over payoffs, not the pickup of stable affordances, so it neither supports nor undermines the affordance claim.",
      "second": "neutral"
     },
     {
      "e": "47d7e850acf6",
      "h": "h3",
      "bears": "for",
-     "why": "The simulation demonstrates that cognitive biases (fitness-tuned subjective utility) produce different evolutionary equilibria than unbiased perception, supporting context-dependence of which perceptual strategy wins.",
-     "second": "for"
+     "why": "It shows a fitness-tuned bias (loss aversion) determining which norm prevails and that greater precision does not monotonically improve outcomes, consistent with bias being favoured where accurate evaluation does not pay.",
+     "second": "neutral"
     },
     {
      "e": "47d7e850acf6",
      "h": "h4",
      "bears": "neutral",
-     "why": "The model uses a standard game-theoretic framework that presupposes the fitness-vs-truth distinction.",
+     "why": "It does not address whether 'truth' is a well-defined target for perception; it simply varies the subjective mapping as a parameter.",
+     "second": "neutral"
+    },
+    {
+     "e": "c8de7914cfbb",
+     "h": "h1",
+     "bears": "for",
+     "why": "It restates simulations and theorems claiming there is zero probability that selection shaped perception to track true structure, while also recording an unresolved self-defeat objection to that position.",
+     "second": "for"
+    },
+    {
+     "e": "c8de7914cfbb",
+     "h": "h2",
+     "bears": "against",
+     "why": "A universal denial of truth-tracking leaves no room for selected accuracy in affordance-rich niches.",
+     "second": "against"
+    },
+    {
+     "e": "c8de7914cfbb",
+     "h": "h3",
+     "bears": "against",
+     "why": "It denies truth-tracking at every parameter setting rather than only where computation is intractable.",
+     "second": "neutral"
+    },
+    {
+     "e": "c8de7914cfbb",
+     "h": "h4",
+     "bears": "neutral",
+     "why": "It takes the fitness-versus-truth dichotomy for granted and neither supports nor tests the claim that the dichotomy is ill-posed.",
      "second": "neutral"
     }
    ],
    "experiments": [
     {
-     "text": "Evolutionary simulation varying environmental structure (stability, dimensionality, noise) and computational cost of accurate representation, pitting fitness-tuned heuristic perceptual strategies against truth-tuned Bayesian inference strategies.",
-     "measure": "Long-run population fitness, perceptual accuracy (correlation between internal state and world state), and strategy fixation rates across environmental parameter space.",
+     "text": "Run an evolutionary simulation (genetic algorithm or adaptive dynamics) in a parameterised world with known real structure, where four knobs are varied independently: number of state dimensions, sensory noise, computational cost per unit of representational accuracy, and how strongly fitness depends on the world's real structure versus on surface cues. Evolve perceptual policies and score each population on both fitness and a framework-independent accuracy measure (for example mutual information",
+     "measure": "Population fitness and accuracy across the full parameter grid, plus the location and slope of any boundary between regions where accurate and inaccurate policies win.",
      "expect": {
-      "h1": "Fitness-tuned heuristics fixate in all conditions; truth-tuned strategies never win unless accuracy is a free by-product of fitness maximization.",
-      "h2": "Truth-tuned strategies fixate in high-stability, low-dimensionality conditions where affordances are reliably detectable; fitness-tuned heuristics win only when affordances are obscured.",
-      "h3": "A clear crossover: truth-tuned strategies dominate in simple/stable/low-cost conditions; fitness-tuned heuristics dominate in complex/unstable/high-cost conditions.",
-      "h4": "No clean crossover exists; the classification of strategies as 'fitness-tuned' vs 'truth-tuned' depends on arbitrary modeling choices about what counts as the 'world state'."
+      "h1": "Inaccurate policies win everywhere on the grid and accuracy is uncorrelated with fitness; no knob produces a region where veridical policies take the top spot.",
+      "h2": "Veridical policies win in the low-noise, low-dimensionality corner where cue-to-action mapping is stable, and the size of their advantage tracks cue validity rather than total information.",
+      "h3": "An interior boundary appears: veridical policies win below a threshold of dimensionality, noise, or cost and lose above it, and raising the computational cost moves that boundary toward more veridical settings being replaced by bias."
      }
     },
     {
-     "text": "Comparative phylogenetic analysis across species with quantified niche complexity (diet breadth, habitat variability, social complexity) measuring perceptual accuracy in controlled lab tasks versus ecological relevance of the perceived properties.",
-     "measure": "Perceptual bias/accuracy in standardized assays (e.g., size/distance estimation, color discrimination) correlated with niche complexity metrics and fitness proxies (survival, reproductive output).",
+     "text": "Test animals foraging on resource distributions with known statistics, separating perceptual sensitivity from decision criterion: measure discrimination thresholds (d-prime) and response bias (c) while independently manipulating payoff ratios and base rates, and repeat in a degraded version of the same distribution where the action-relevant cue is made unreliable.",
+     "measure": "How sensitivity tracks real environmental discriminability, how criterion shifts with payoffs, and whether apparent 'untruthfulness' survives payoff control and cue-validity manipulation.",
      "expect": {
-      "h1": "No systematic relationship between niche complexity and perceptual accuracy; all species show fitness-tuned biases regardless of niche.",
-      "h2": "Species in stable, specialized niches (e.g., obligate pollinators, territorial predators) show higher veridicality for niche-relevant affordances than generalists in variable niches.",
-      "h3": "Perceptual accuracy decreases monotonically with niche complexity/dimensionality; specialists in simple niches are more accurate, generalists in complex niches show more heuristic biases.",
-      "h4": "Measures of 'accuracy' are task-dependent in ways that track the assay's fitness relevance to each species, not a niche-independent truth metric."
+      "h1": "Distortions of sensitivity persist after payoffs are controlled and sensitivity does not track real discriminability, indicating representation shaped by payoff rather than structure.",
+      "h2": "Sensitivity tracks specifically the action-relevant regularity and drops when that cue is degraded, even when total information is unchanged.",
+      "h3": "Sensitivity tracks real discriminability while criterion shifts with payoffs, so apparent bias is a decision-level effect whose size depends on the cost of accurate discrimination."
      }
     },
     {
-     "text": "Human psychophysics experiment manipulating the statistical structure of a virtual environment (stable vs. volatile contingencies, low vs. high dimensionality) and the payoff function (aligned vs. misaligned with veridical estimation), measuring perceptual bias and decision accuracy.",
-     "measure": "Perceptual estimation bias (deviation from physical ground truth) and decision payoff across environment-payoff conditions.",
+     "text": "Take an existing published perceptual-evolution simulation and re-describe the same evolved systems under both a representational description and an affordance-based description, then look for any observable that distinguishes them (for example transfer performance into a novel environment, or response to a perturbation of the distal structure).",
+     "measure": "Whether the veridical-versus-biased verdict reverses between descriptions while all observable data stay fixed, and whether any measurement separates the two descriptions.",
      "expect": {
-      "h1": "Perception always tracks the payoff function; veridical estimation occurs only when payoffs reward it, never when payoffs reward bias.",
-      "h2": "In stable, low-dimensional conditions, perception remains veridical even when payoffs mildly favor bias, because the perceptual system is tuned to affordance structure.",
-      "h3": "In stable/low-dimensional conditions, perception is veridical regardless of payoff; in volatile/high-dimensional conditions, perception shifts to match payoff structure.",
-      "h4": "The distinction between 'veridical' and 'biased' perception dissolves when the task is framed as action control; subjects minimize action error, not estimation error."
+      "h4": "The verdict reverses with the description and no observation distinguishes the two, showing the disagreement is definitional.",
+      "h1": "The descriptions can be tied to distinct measurable quantities such as information with distal states, and under matched observations the inaccurate description still predicts higher fitness.",
+      "h2": "The affordance description makes different out-of-sample predictions (for example about transfer to novel cue combinations) that the representational description does not."
      }
     }
    ],
-   "summary": "The evidence splits between a universal fitness-tuned claim (Interface Theory), a niche-specific truth-tuned claim (ecological psychology), and a context-dependent trade-off (simulation evidence). No current evidence directly tests the environmental conditions that would make truth-tuned perception selectively advantageous versus a by-product. The critical missing piece is a systematic manipulation of environmental structure and computational cost across perceptual strategies.",
-   "checked": "2026-12-17T10:15:21+00:00",
+   "summary": "The current material is argument plus one indirect simulation: it establishes that a fitness-tuned bias can determine evolutionary outcomes where accuracy does not pay, and that the veridical-versus-biased verdict shifts with whether perception is described representationally or as affordance pickup, but nothing yet varies how closely fitness depends on real structure while measuring fitness and accuracy on the same axis. What is missing is a single parameterised study that maps the region where veridical perception wins, a framework-independent accuracy measure that would let h1, h2 and h3 be",
+   "checked": "2026-12-25T02:21:46+00:00",
    "history": [
     {
      "at": "2026-12-17T10:15:21+00:00",
@@ -1845,9 +1871,32 @@
        0
       ]
      }
+    },
+    {
+     "at": "2026-12-25T02:21:46+00:00",
+     "v": 2,
+     "n": 4,
+     "s": {
+      "h1": [
+       2,
+       0
+      ],
+      "h2": [
+       0,
+       2
+      ],
+      "h3": [
+       0,
+       0
+      ],
+      "h4": [
+       0,
+       0
+      ]
+     }
     }
    ],
-   "second_model": "minimaxai/minimax-m3.1-flash"
+   "second_model": "poolside/laguna-xs-2.1"
   },
   "evidence_search": 7
  },
@@ -2097,84 +2146,84 @@
      "h": "h1",
      "bears": "for",
      "why": "shows many HARs have compensatory chromatin effects and some alter enhancer activity in neural progenitor cells.",
-     "second": null
+     "second": "against"
     },
     {
      "e": "2a5d044ebe97",
      "h": "h2",
      "bears": "neutral",
      "why": "reports general enhancer activity changes without linking them to particular genes.",
-     "second": null
+     "second": "neutral"
     },
     {
      "e": "2a5d044ebe97",
      "h": "h3",
      "bears": "against",
      "why": "demonstrates functional impact of HARs, contradicting the claim that they are inert.",
-     "second": null
+     "second": "for"
     },
     {
      "e": "92723a0f28cc",
      "h": "h1",
      "bears": "for",
      "why": "directly shows HARs alter enhancer activity in neural stem cells, linking them to brain development.",
-     "second": null
+     "second": "for"
     },
     {
      "e": "92723a0f28cc",
      "h": "h2",
      "bears": "neutral",
      "why": "does not specify which genes are affected, only general enhancer activity.",
-     "second": null
+     "second": "neutral"
     },
     {
      "e": "92723a0f28cc",
      "h": "h3",
      "bears": "against",
      "why": "provides evidence that HARs have functional consequences, opposing the inertness claim.",
-     "second": null
+     "second": "against"
     },
     {
      "e": "6fd16ce30ae7",
      "h": "h1",
      "bears": "neutral",
      "why": "identifies genes but does not test enhancer activity per se.",
-     "second": null
+     "second": "neutral"
     },
     {
      "e": "6fd16ce30ae7",
      "h": "h2",
      "bears": "for",
      "why": "shows two human‑specific genes drive neocortex expansion via progenitor behavior.",
-     "second": null
+     "second": "for"
     },
     {
      "e": "6fd16ce30ae7",
      "h": "h3",
      "bears": "against",
      "why": "demonstrates a concrete genetic mechanism linking HARs to brain development.",
-     "second": null
+     "second": "against"
     },
     {
      "e": "a83da7135db0",
      "h": "h1",
      "bears": "for",
      "why": "human‑chimp enhancer differences at RBFOX1 and functional loss of HARs alter gene expression.",
-     "second": null
+     "second": "for"
     },
     {
      "e": "a83da7135db0",
      "h": "h2",
      "bears": "for",
      "why": "deletions affect expression of a specific gene (RBFOX1) that influences brain development.",
-     "second": null
+     "second": "neutral"
     },
     {
      "e": "a83da7135db0",
      "h": "h3",
      "bears": "against",
      "why": "shows HAR deletions change gene activity, contradicting inertness.",
-     "second": null
+     "second": "against"
     }
    ],
    "experiments": [
@@ -2207,8 +2256,29 @@
     }
    ],
    "summary": "Current evidence shows that many human accelerated regions alter enhancer activity in neural progenitors and affect specific genes that drive progenitor behavior, supporting direct regulatory roles. What remains missing is a systematic swap of human and chimpanzee HAR sequences in relevant cellular or animal models to demonstrate causality.",
-   "checked": false,
-   "history": []
+   "checked": "2026-12-25T02:19:27+00:00",
+   "history": [
+    {
+     "at": "2026-12-25T02:19:27+00:00",
+     "v": 1,
+     "n": 4,
+     "s": {
+      "h1": [
+       2,
+       0
+      ],
+      "h2": [
+       1,
+       0
+      ],
+      "h3": [
+       0,
+       3
+      ]
+     }
+    }
+   ],
+   "second_model": "poolside/laguna-xs-2.1"
   }
  },
  {
@@ -3241,9 +3311,10 @@
   },
   "evidence": [
    "f7229a0e0f16",
-   "439c77daa7af"
+   "439c77daa7af",
+   "b6407c98f760"
   ],
-  "last_searched": "2026-12-23T05:41:22+00:00",
+  "last_searched": "2026-12-25T01:43:18+00:00",
   "answer": {
    "text": "The material I was given covers only one ancient technique, so I can answer narrowly and flag the gap. What it supports is Roman concrete — and specifically two different aspects of it, examined by two independent groups. In one line of work, millennial survival is traced to a slow chemical process rather than to the original mix alone: 2nd-century concrete from Hadrian's Villa, made from volcanic lava fragments and lime at an unusually low water-to-binder ratio of roughly 0.4–0.45, kept absorbing atmospheric CO₂ and moisture for centuries. Unhydrated calcium oxide reacted to form radiaxial fibrous calcite cements that now dominate the volume of the material, filling pores and fractures, occluding porosity and reinforcing strength, with a minor calcium-aluminum-silicate-hydrate phase alongside [f7229a0e0f16]. The finding that carbonation of leftover lime, not the pozzolanic reaction alone, is the primary driver of durability is the part I find most interesting: the material keeps improving because it was made with unreacted lime still in it, and with little water, which left room for that reaction to happen over time.\n\nThe second line of work looks at Roman marine concrete from harbors in Italy and Israel and finds a different kind of advantage — mechanical rather than chemical. Using time-lapse 4-D tomography while the samples were under stress, plus microscopy and spectroscopy, the researchers found the material creeps and deforms ductilely instead of failing brittlely, and that the Italian samples show low permeability tied to strong bonding between cement matrix and aggregate [439c77daa7af]. They also describe sulfur-rich fibrous minerals woven through a matrix with chemical traits of both calcium-aluminum-silicate-hydrate and geopolymer, which they attribute to ultra-alkaline volcanic raw materials. I want to be precise about the status of that last claim: the team hypothesizes that the fibrous interweave is what strengthens aggregate bonding. It is a plausible mechanism, not a demonstrated one.\n\nWhat the evidence does not give me is a head-to-head comparison. Neither study reports testing a modern concrete against a Roman recipe under matched conditions, on matched metrics. The claim that Roman concrete 'outperforms' modern concrete rests on inference: these materials are still standing after roughly two thousand years, in seawater in one case, and the described mechanisms — ongoing carbonation, ductile creep, low permeability — are ones that would plausibly help. That is a reasonable inference, but it is not a controlled result, and the suggestion that this offers a route to self-healing, lower-carbon modern concrete is a design proposal drawn from the mechanism, not a demonstrated outcome [f7229a0e0f16].\n\nSo, to the question as asked: I can name one technique with reasonable support, and I cannot survey the field. Whether other recovered ancient techniques — in metallurgy, glass, textiles, or anything else — beat their modern counterparts in some respect, I simply don't know from this material. I'd want evidence of actual replication experiments, or of matched testing, before saying more.",
    "confidence": "medium",
@@ -3267,7 +3338,7 @@
   "topic": "ancient",
   "vec": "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BaQ/JKIgZqGsGZ4lgA0hlMwj4SPMoYwgOxqAIeikhaS4oJ2lE55allclpaNjlIIjvaDMpbUjCaIkIVApjyMNosAeWKQvpbWDQahvmfCguSSCqFGkeSgzHwKk1CINp2oi2KQopEwQOSX3JD0nNKThnY4gFKNPpGYgFA52nX8gzhwfoI0kiCE1mm6iXKHNGOMm7KG2oiIc4CHtpJckfZnaJU2lt5d0IIce9pnmn8iY/iFZmIuYcaEnlNMgeZuMojwoICWQo0oolh5doqahRSdsGJEeyiixGV+kRqR7oDUh5Z5aI9cgdSFnpcGlmaDCppwna6BaINOkH6HTJHSQSxc8pckVVZ0IpoYkwaF0nY2Vt6N4ogMfAqQyIKIZIKWuJFWc/hi6FgsltiFwmS8Ypqc9JYYiLCSUoH2kMCGyHb+bih1znKkZoxYFKOQWSBVhoVEkaqQBKFyivJxxIeCYu6ZEJqWRtZ70pEQdMqiNJtYjDpwzpN6glJkLo5alEiBSpS4lLiBIHQ4iEyUjkfulWJt3IZAizKg0pIKZ6R+VHnKbGaD4J8qcCiByJiYakCOSHMakK6ESIGOlnqPgpBqWH6mgppomX6VYpgUmaKLBJTClv6EXJPogGiemqFWj4SP3pfSkTyM5p36cISa1JgsaLxyunEqmRimLGdseVR0KHEmftaK9GPumFKY5pXSlSabXpcwYuh1tKQgoOKTZp/EmOBljJJ0ajxvSp6MgHqTVoL2ikySLp+QkFZykJHqjqqCYJD6fw6elogMnkhOYpZGjvyFkmJkktST4mx+ldCY4owMiS57Tn28l4x0gHZsj0iAAnsQjwA41It+dZ6AjpF6cSCn0n8+iUyP5JD4dSiWxEVcPSh/1n5WkBZlynbwkKBAWppEY4CBAnL6hGZi5ofajr6COmBUdfqT1INQmLhsLFN0g7KMhng0fUCElEWml2SE/IFIkk6PHIREiTJpZoP0hl6TbKEoYw52ZJdmnip+TGoIedR+MGN6YpCcRIOQgCaa5qCiYCaJEGLOfZyW6psmQhCXHo2OlsCU5ld2dOCTLmb8lDZnYJX6fJaUfl5QjC56joZ8kQqbgH5odBiQ2KGekxqHZISylEZVUJNceLyIqHAuhuZlooUMWhRRKo58eDyd2Jdub1qYfHuAj+iMGpSmlSKKunoElWBrrmMgZBiJvIcEp+BwhJQcjNqamolEmy5vMnQOI/iFtqlohK6WWHbCNtRCEoBeoAByIIo6l+6HSHmwjZybwJfUhHJyaJIAjFZ3CmboW6iU3nkIlbaDuHTUlGaXmJDIglxtUomGe6qJQFj8WmQqfmdwmDiY8pisiSCKbIZaTPCS2nWyfBxvkIsSjpZ8up7Ok+RngJFcdKaSGn8QWYqKXCvslbyMpKF+Rkx6+IdafcxwdpaqiMqg5owiSr56lDXOdOSfEqYOcuKXnnred4RXZnqsZXyTdJ2KgCSKsqGWgVRLklUyX/qMMqIAjXSj1lVihiZ4XJFUcWSALm0smJJqPHwIbs6Jop4Egsyg8J1yjdyCOHEqhshwHoqWoHySGm4gldaQPJCuddadiIx+lux/7pHmhZiXEFg2lmRzUlgqZlpgLJXacmaQUoF6mUqRvl3qkIaMyHReg4iajIvEkBSYwHOwYxJ5gn5kivR4LoHsVDBK8peEhdB9YIqWkQKKwogEl+JyRHLAl9Zywm3KiNKT/oj6kcB1BoKEji5jvo1gYSZvsHgYpRhsSprMlmSZsJKcmypwbINkhFybcpOKlLiFpoSQf3p+3pqEcU6MCEVofACBSoY0buqd0IYwiqJoNGOmi2B8rpjAlcx1FJNUYv6aNIy6kFyVnGUcdr6bZogIiRagZJMWeRxt5HY4jAihyJO+KAZ2BpYyeo5zkH6cd4aCxGqokQKNTnmggFKMzIDCkp6B6pgGjmiKGmjiVXqeIqDyqfKEvJFqelCZ8pcCmPaM2G+ogfR4nmhOi3KAMIxMfTpSsoludlxp2IEAjJKHPHWIkAxTKotkf6SX1oHmgKqQJn78kTqYzJL8gS6AXJDsdGZnfpVukjadblQ+oQaWpIW8h+6NwnIQgQqXppXua8KReJC4eJCPvGgWbXgfsI86hAhFbFR+k/KiUIFghZp5EIAcmSBr0nkuk3aTXIbUmI6XlnjAkEhVLpEWd0yA4JI0jXR26og0koKA0JNcUvCFiHrckPaHfIT2leKGpITCkKpEtH+MiCYzaH6mhnyOIoV2RQZ7gJ2ihqhXwobqhO5ygJJiezpKPn4EjwpZQnDWgRiEJIXIF/aSdoSElMaBkpe2iZSB7IXmZK5zbGokfeaXNF/gfrp6kInYgWKRrBd+mmKjwpNclv6SfHNqlsyWNlKygVR1DpA8j1JaGmdabV6dBJWefjqaEnuYO/aIAEbqYRSJ3ILAcDKVVKCcg3p69IGcWaqFFJcGlO6U9oCqglaMGmbYgoSieIyQlqpzhovsiuB+bnisYZyWRIGol05kTndAQw59FpKiT+hg/FNWdRIujJHWezx0WICYl3R5gmx6jC6IPINMhHpz8DowVRBFPJQ0URpxdppYhCKQmHlSgZxF5pugWHqWPIQShPx0Mn4MgaSYAoIMkkZflGJqXFyA3pFAa4ZoNGe2jIRohoTgmrJhJJCWg+B5WJB0OBqSYIJgiwCDIjJUlxKaGIrmZJxTwop2bIyESJUCmDCJenvkhRaF9HaemTJmEIZyWMaUDJA2nfKfupNYXb6QskB6iN6S1pwikAqRrEEAffZ8PFBIiEJbfnHwnYRjoHLYgU5NBmH+jp6M4KFUXoCjEJAASYqT4pAYl1iWnkgiiYyR2oFGhfahgmOwhkyTcJVqZMJ1iGDQeVCD1JB2ic6HEmTwdjJmEIG+TXBpFJFQa/xNxJUcgHKRXonMaKZ13JYmV3p4mJr8l1p5vJCSkRiaToFSj+KR3JFce1iKom0+SFCLbjK6f3CMDJQ2bdx1WpCWZfqSqJOsVbSUoHxOjMyOUGCkgV593HasbgqCioBamH6FFFZso2iFIKf4lw6UPol6kWB5xJP8koiNlJkWeaqhFDRUjLijTJQIkX6HepaKmQxtfKX4fbKWwIc4bIiJBHigmOJ46Kfid4iVoHZGnIidKphklPCQ+H/ehsBrHpZ6mtB39pOgh9qR9pcClE6W3FGUilaSkHAgkfJ5wofak+iARn92PS6LNHiqnxqaPIQgZ+xlComamkyZrpcObfZEVnNGcI5yWDLeiFShlpNwiMygAJIYFGaQ5HkgkKhocJqilsiX5kDEasCOyipWixaZTImwdVKABnLMe+587kf0jcQ2opZioBB1pJTueAyK0nbGiRoznnHYkm5zRgF0ZSyRRlKqcRSEbppEZ7qDLIa2fCKXXHSKdzyCnoG2kOCXrIyMlo6ddnYohtaBinJYdfiLTowugMCCBHpmjmKapobgdYpzRFsSXC6TYpOiZ5pgGJVqlRR0NKQOaxKd2oJqe3JaVoNQkjaTwJM2hciRMGpynLp42FxwcdCU3IEckU6FdpTYWUqArpKGnhqABIbEecSEWGl6YWp2aGmIoLBBqENwhVqESJkYUAqTDIo8dUBe2G/6lKBhQH/SZ1J/snhSkHxpCJDeYAyeVobWlM6LUGNcdBiUsm8SkOqTXJL6kyyNQpnuatKQIpKYloyL4HWymm5P7nP8i5KDjEC4NiJgnJuCoZ6Iopg0ZrRDYGp+fpyA4mQsekpiYGt0a1KMKmlIb+6QhJS4ZJh+/IPSiwCbwoAwhj6EcoowhQKQ2qKakUqSKpvsdRx41os4fWKPUpZmgASAIpKkhKp1JpLUmtiLZJXklgaAKoUOm0aC8k3kXnKgHpEuj5iARIFwj2qIHIo6eLqYjIAYkGKKAIj6h4KPqIcScLyK/piSiJ6GIHkMgwp7skdegbKG/JBYgKZICni8aaSZMoOecqB+eG0EYJ6RHJRCdEJ6+pbqejSQ1otMkuR9gGbokrx/OIZukrSBpntuagyVLJQqhh6ACFomeYyfzowqipSPJqMeifyKrFzykyaIvpv4cVJ0npEKcDZ9AJZcnsKC6mbkkySAWIXYi+CMap6cenhYKntUUryQUJD4b1piEpN+kEKFuDSskTBSTol+Zjhxond2akCVbJCclwJ3TmG8iFRvSIA4QbaO1nrIlOiB5H3wky6ACJ/KcFqaQI/wg8xs5HnGh3Id3n96o6Bg6nWGqfqbgJ4YgIyTuoWIkJpXyIcUk6w21ICgc8xqAI4obxiJUHrCftKGwocweaaS3Jjyhah83Ia6lsp0ypJMReSFUo2KbFShuH6CUmB6Xp/8bpyXSm+kjVSLapKwaQSFenk8fFCF3EH+mgR2BoRMjpyXrqTGlhJXHpLYhlSWAnIelPqAEJtkUWCCMJIImWJoBJH+kcCfYGKgfz4f7JBkiCaDHmlIg6yT6JOcjCiSPofIdUZXYGSEmTRtsoOsgpqWHH7ocqCMyHG8gO6VMIpilKponJcylZCQMJBclOaHaoXKg2JdUmUehyqCHob4fPiQUpiKnIaHxlRymi5hKED2hP6HNIY8nyiOiJMGatSc3Iegf46QkJMmkuiOsJIIjXhw+lf6ekKDXomGifSjloHIj2qI1HTsZqpYkFj6cjRzHmWCdCiLWJPQY4JTsGSehlxJ6odWm8iCXpAmf+523m3wlQqfKqCWHRKVMJOOjQhjjFyYkRBy9G7cltaGRn+YceKF5GdIiBSVvnOaksiKlHc8SLqR5H6WjgB0qINGcJp6uFYumqJtLpX+mGyayoNaiap4/DH6XaJ/oo0yb+aQWojyfFopQKG+ccqBRnkUglaPXHIcgO5WaIlmjhYHDFQ2ltqJLm+AcUp0WFEkV1h9aFvQgGyWgpZUdkSQ3IgocUB5novmjFZwTn9ClZh5cnBIa6qU9ohSRFJr3iocP4SENkBSnNqNpAAskqprZpBiZuB+HIBYbYyEvpG4jfiIjosOh+KPTF5uRKBovHDSmRKZGpBKiYJueHeMSXSY3pu6g36SLIEqfFJ/8GMIi5SLkn3SixZAYobShECBJJBql4xkBm20keBuSF7MC1J4yELCV8xxxITyd+yJ4In2nIiINJWYlzZQXmJMlzZ33kHmkEqZFowOhUhsbGt6gn6KzIwOPOyUFoLsIT564lisZTaJgHHsiuaMXo8uWYZ39oMggbCTqmMwifqTlnSudP6N7pEIjOaFqneWh/qR1HWGZMKFhJaKglhBmIKeNaxqfEnWfpSXppWkgmiJRnMOa/JDzJrSZRiZzoGseNCJvJFEg455RnyMcDyQyk4ggFSFZJEml2p0Mo/kg/pTIn7SgqiZclbUeP6TlFOQh7hhenD4IMaPYoH0abSLeqagQ6KM7Hw6iJ6S3IjykEJ59IOGnpiJknW+k2xwPHPYYMiORl4qgqxwwGfQguw2fHgqm1aKxJgAch55hKGWeuCEknMecaijRHKch26KZnrKdHB9bmxMjCyK6lLekApwypJGo0Bs8n3Qfp6J3lRcW5SLUlCIgtRgunWoYXKROJkSk2RrtmlwhoqiyoKWepaSLImaR2RajJZqfwp44HXMn26P5F3ihISbxm9GdlqK7pyak/CB2nfufP6asImWl7Z2GFKMgDRxjJvokq5dLJY6cyRrkkuSeA6VBqFwZgQl0oDEkOyaLIbqg6JkqGxco3ySyJQGLlJ6vGIud8aX5oNkj7Bs/nuwjwpYHjjwhCaLNI0QkpiBiozGlhKTqJfcqtKEQoIkeEZ3wnnueIaisImQIUhsHJ4gXupiapeelZaIJHp6Sxxk0HNUkkaLUpEukjSVVpycYHiPfIvachSStIkkbAiOVDt+ja5xrGGIm9ZUuIYwkqqOHJN4i/BkjooabzZq9H7wfrSHJo/IZH6X/oHshjpkMmd+fJZowJJYh/iECpCmkySAhoTakShd7i/4mHiZWKBwh/SACE/wZqRqgmiSl9RLlG6gkWJiwIVymUx7XpKskpR4ECO0kQZxAmjEoXBIBGsubnJsPm6IgZaVAoQagkBieJ2On+aS6m/6eWyZgn3mhhaf/I+IkZZ70nH4mtpncIC+gsCRfnK0Y5KRinbqWCpVtpMceyxw4IkCmBaGNoZwTyZ2rpdUd86PUGXIar5sWIdsiCSBaIiodXJNMIwygbJ6nnqCniaapoNKQByO5H7unmh9MI7mSPQo1G4AjcqHZpGkgoyJPnEejVaWBI3KhoZFbnBUlCY+IIs0mGSNZJrCTUiM+IIgXSRpeJJSbXBl3GYma7p9voOeksh/hHruYe5gyo7mZRiSWohkiFiNfn/shL6SSoICo3SYZpCEhG6TKo4+a3iBYn6IgIaDSH5gY6qIwor+YmR4QnzGZUaKEosui35wbInkjXiefH26koiXBpCAhmSgAFD2YlxtqKdaMcKLopbwPr59RpFkcw50JJQwdISfFHN2kryNyIGUhQJb9pauYSSMnGu4hVKW0JREKVSPAIQIjZxz6HkmcsSB0HsKfvKFvokkhOqV8nICblKTsqHqadJYvJDymAKQ2gVOh+5ESHbujhqR2pQakO58vInYlHKAyIV6inKRFJG0gJiA3FkAigCQSHA2mxKFDnTwkVCAipVSNRhxdnXegbxo7ot6o6x42o9EHlCB7JBkgJScLHeal6CXOJWUnFaF+nfah05qSHkgWWZ78HeqnZSFsoUYfx6SMpS+WSSQ7nJsbR5+EGQUh/iSYIUCn251QH4Yl0iNvHdKb5qX5IqOclKjxmPkeIJwppcQkKJdBGlQVHh9emEYopaKuHd4TACWwHvyNkZ5KoBOdc5SPJV0ck6U/oLEChyZOGPaj/6VOHcsiF5/gHMigdSHbHJqk5STxoCSbfaV5jayn8Rj/Hm2lLCL/kO4eHJ28mNygMSB9Iy8ka6cTGU+itKEmpEwgwiS+GJyK7Bx0GJIjxSAzHDYj45iXKM+iH6TtoDAnsx5GHj6Z5iYkHXmmnyIgpBEozKHkJBOjbpkBIKqjYh1SIdminqPmIsEmvyK5IuwhgiELIlOjZx1LJSgk4Q8ymckbkSW9IrKkuApNoZMU7B0npTYfDSXUHuSd5KaLk5shaZy+o2KoDpiZoAaf7aGsGbWh0pqnIooWDRc+IDiiHSB9IrohnSHzIHCPEqNvIE+fFSVvpMyUoqQmHVElK6CamtcKhiJkJH6lm4ycEjGoESGcoBwl05a7pyMkAKSsHqsl2RldlHwiUqBiHvUj1ZRFII+ZbxtCHC6kPBsbooKc3RwdoLaZjp1hJCwbXpe8opegp6GBFJomt6IWo78m3ZwEoLkkOxmqo3SYzZ9hoBAmWKQ+Im4d9J0soKoSISXVH8uicaS1of4c2JjQmMIgMSNMnGQRBaImJMycRI1WIkMh5pd+o10gGKRKpRYY/RtBIMUoYp8PHwMZjyCom6ujsSBko6cboR5mISyeNhU+ElKfSZRRp6QcWx80KFagXg/Sn9yj65znIE8iLyGSofIk8CHVHL+YLxqEGnyknB2/pmEehZuQGvUiDqSYn98XJiM4HuKkxidQHCClypOMFh0QpaVxHrimC6EHmuoLxh6BpCSgXSh5jPigIKBppHYY0hZtH5eZJ58CnSIkYiOwl8ui3yCaIP0ZGRoema6fBiUtnX4olRVmJN+kYyZEHv2jdqQclRKY9CAuHA4fhaXYmKQeiiV7H/IdqR4QIQEki5vcox6lDyLrFyQeBqlxIbOfXR2LI0MagyZvm5Gh1JizpfUYDCObGqsk66FgIBumziLGIBIeQSBkH1Ce9By6I+akXyHkJC6frKABnUMfuyGkJv4hp55AIcyhTBjDEu+XmCTAIhYlLyCKFnST2QUtoXWnzSCRnbgiWhsHEkuhJKUtoTsfn6LTm4wiUCQPntei9iConpOiYiScF6amJJoYJOycXKQtIeqhyyXNleYeVZWpoDScTpulo7kjjhnLIMklfBatpd6h9KAvo0SjhhyOHJek8xuppZkkXR4yoGOjhp9DpAamZST3INsiax6yItElUaQaJgOkqaCGk0QnZqLhJfKdEqXBgaAjoaIKpQ2kbB1LIxOga6KaodEgcRwWovWWdKVdHoif5pYumFGbByb1m3YhJSSIJNSiapkrnjuhrCKin+QhkqUeoi8Xh6ESoGUhMBzbnWElChMOHysffBwXHMqYC5/xmh2cRqXSGLYYshVmHJuj5SNEoIaeLKhHkQCcH6KXpgsnk6d7nWGkFCQ5mmiaQB4fn32cYx3xIX4f0KEipAwYkibPGTAgs50ypVCec5IloyGkmqIrnroguqe6oE+fEKBsn/8SA6gFG4CZqyR7G1Od4CYLHiqVDJe7Cxkg+RxynBCb0JFxlM0YB6Wzo4IkvZ02F4ck36GHnVgqhJ75plygUZktls8mYaBHHAOlsx71pMAaAqLoGOcg6qCqJBEk1BdcHSsiuibEIOoetKC1n88JUR9MoeOTvSF3IakZeR2gI96ovh2eIRkhMyUBG+AcVKM0mMWTLCSHo+IhfiHJmTGiJZrQEDQW9qTloRIYg556kb0nxxk=",
   "embed_model": "nvidia/nemotron-3.5-embed-8b",
-  "searches": 8,
+  "searches": 9,
   "candidates": [],
   "rejected": [
    "16bf96acd525",
@@ -3284,6 +3355,11 @@
     "stance": "for",
     "note": "Roman marine concrete exhibits ductile creep and low permeability via unique mineral structures, suggesting superior durability over modern concrete in marine settings.",
     "judge": "nvidia/nemotron-3-ultra-550b-a55b"
+   },
+   "b6407c98f760": {
+    "stance": "partial",
+    "note": "Compositional analysis documents a durable, functionally layered Ming mortar, but with no modern comparison it cannot show ancient methods outperform present ones.",
+    "judge": "qwen/qwen4-35b-a3b"
    }
   },
   "investigation": {
@@ -3429,7 +3505,8 @@
    ],
    "second_model": "stepfun-ai/step-5-preview"
   },
-  "answered_at": "2026-12-22T05:57:57+00:00"
+  "answered_at": "2026-12-22T05:57:57+00:00",
+  "evidence_search": 9
  },
  {
   "id": "q-17fe2547",
@@ -7114,10 +7191,10 @@
    "68563fb4e767",
    "d7cd34da5cdd"
   ],
-  "last_searched": "2026-12-23T17:41:26+00:00",
+  "last_searched": "2026-12-25T01:43:18+00:00",
   "answer": null,
   "topic": "mind",
-  "searches": 6,
+  "searches": 7,
   "vec": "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OagXkpoaUh+HIBAlVBwIFEMjDRsiIBgiMiPmJROlPpoQKBEetqC8HYGH3aWuJq2QDiAUossdDR0pInQogSPHpASbDhDsIm+mbp/NA3waNp7WGCanNyJRJPGhhaasGbWlhyQEH4eYRZyfIQcoKSSopU0SpCK1IGsRuZmpoYElh51vpSuk+KbvmWilqZq0HJsjb46PJumh6KbAIdwngJYrnkmgMZ1MIVQYCZ3lHoyjoiawpmAkXp6slWii2pZApocQmJ6wpGsfSSSgnjYhhSitGiCoKQxbqXUaIqYeoEciHSEnIAigmiFpJEGkAiQepNWckRyKo9CarqXuoBCfz6O8JTST/J9ooA2RhxQFHaojgKNaIk4kiiEmqICkkqlqJXKkFiNkKQWW5RtAIX8oWyNxILOfA59howOmbBBfoBuluqbuI2+cViN6Gt4mDKIcJHUf0iYfmfIe3xZSJBekvx0tnxGhLJimm84khae7o1GliJkootsnnpLUnCoj0x6xJ7Wcsho1I3+Z7qbjpiCg5CVgICmjjqYEHE8ib5z0G5wheyTRn9YZMB5eJUYSTh4RJBSd5SVspWsZgw6pkLqeKZtonSgkYJzvIhchJKnxIsal3yDopM6huKKGodigzyWiG8gjBhzZppGlGR69HZ4n2aPrG8gi0yF0pdKXlCMaJ2wfRqfLIDAj1iMootgMOaMGouclrZe4m8qVoie/og0iy5spjOocZSH8mtMoJpjenDaiW6HTJGqaO6RtJWOYbhTpHF0e5B34JhwjkZQ0GlWkt50FpC8kmpmkIR+eJKAMpbeb/hoboKaaBShmKMkYIKQSG6uhiiDjJ5keQ6BRmUykBiCvJywNb6BmpIYiFKbsodCg5yEYh02hxqMflieiASWiJ44fRaSyn36UqCBjnYekK5ieEmWktqMGoVma4iB4pcgfgyeCpPudxhjzoAofSSdhGLkMyh1ooRmc6SOBIGmfWx9MpLSkAZ7eI3OjPyg7II0qfRz1ntokEyS7nr8j5yPsIfqiCSNDHYCeAaKPpP8bJySAJLkoTRzUnIwlNSZUKLMjcKcfnTkgWx0fHDaZpqM8nqekMqCmIbukGCNuJ/WhtCQFIQ8b/R71KDKm4SRep7agfxappFIWKZEMKOogESeTISMbmaBCpb8bXKRVIUALWKbtJdmcdqNuJAakqqYnJVegU5l6JXOlZKRqoKYX6R5TIv6i6xhcpGCcNpawomqhj6EVJAMgjaWUJGmZdyEQo0wme5i1qCqjlB2Opr+cdSjgIscevBm8qQ+aPqj9odWkNqRvHSgdtyaCEX6em6CGjSgZIxwoowkgvx5IJKEjJ6YLE9eg4qQIoGoa1SZSqEeXo6VUH+mkFJi2JOihL4+tGaOWIaESIWGltSVxonyfKxO2mYsbs5sHDG+maiSFpNWjKp/OJIeoByAvpNQjE6EQoFWfeqUXKFyUWBXpIOKUQBIIp9wiZqP/IHqiYaBjonaosguVH+wQ4qLmpSwmBSbZpfAmVp3SHhkehyMwoIuhjSBRocikjyWIkIOT/B8/qJukAyEilVCguiYHIcQbcJ7boDaj9pztJo+lWqT+DSYlfaTrG9Km/p2VI/2fn6SWHHCjhSTipGAjCCgQEPgixSHslyeVFSFmHO0ePqJEJTYcwRzjpheYPqixpNckfSGLoTqcNCJOKe8lxCP5I2ulliDNo48hzZsxKBwibCAQp2uh9yNaIAgf/ZVXH06QbahSIAwdQKLzpBmijh57FdeM9J/6nd0mu6DSo+CclRzZodcjEp1YpZ2icqUeohsZr5rJpDUgC6REBnAeGqKzpGui2yScIfyfuSBoDNWmI6TlmUqigZ6TphyhaKCyJMiVg6L0JuCW6p5sn9mjlZt4n0mdyRiCHaQX3aWKn1ckrqf2JE+g2qVSIkSkUBpnnwekvKC9ovyMQqViHxMoUqJmpx2jByCcpUUku5PxIwem4yEvnr8kZKAuJR+g4J6mIdmlk6A8JA+iz5zZowYgviORJekgUaJUJQ0jhKWyJPAaDiR3oUSktBLUF2ygIyTiCokkvCGQoBknaZrlmOCkniCopLIn0aBCJ3AiEqWaoLWkXB4RJ96gJpntIaCdU5uTFnoePKRMnCMZVaNepmchYiGHpfac0yKFGnKeZiLnIuAiMKJ8lYokNiS3qUgkPaeUnr6lJZiSn36ZF5FBoyglJqipogmlRhufnEmhLRl2o+8hIKCrkqgkax1oociYyJwqpY+fgRyfCDEl4oJuHEujmxGeIt8YIQHlmz6etaFxIM+cuB8MpIogu6B6IPAk8CRkIfGkYBu4Fa+bmJ8MmDAj2x8UDmAjwSByEu4Z4hgtJQClyR8VIM+mKyCNJ9GgE5Q5JHOdZqVGGdOQrRwnIDwcJx7lH0YVtqRKoA2k3qROm4uSSyfMpBwdkZ87olwRQZ2to28p4R7MHeIiCSBOnHYlFyA/n4El0ht4lM6d1g3XmskgXyKBpPmkiSLEJaUPZadJJDIeJRvRlgcSpiO6JRqmMiRQpB+g5SE9lw4kqSYpJU2cR54KIgeaRSYxoMqlVKAJoVsNd5w9me+lZ6feniemnqBNm/eibJTdo5sia51aJWghL57FIIgRW5XEnOwi8Jv0pcUkyiXLnPyoliaPpLKSpqdyIKcM4CRVniwbFaE2pR0loKJhh/ihSZmOogKd5J7jJU+kySHOoKwfeJW1ICwn+6QYoCkgqJi1DRKT6hwana4hr50MpQek5CB9mlWlKSEDpMqk9xiSorIgZpzXoqAj4JK5mg8mM5/Rkt8hnRZYJE0ZdKHXpiwbLCG8mr6k3Z9RIBwk1yATknWoHKTLIBCgi57YoNcjKqaRIFQfL6TnHSio8R6JmY+mfCHPpUiilJ2PGGMhMyWOJl8gd6eNodygOKjiHBYOCSb/oYGmT6ITEnMl9SX0oLMkT5CVmOyVgiV/m6SoKCSWCR+iaSfvEL+jiJ22nkYfCyY7JMGW6yByIBQhIRZ5IvYgQ6RonMSlUaTeH3ocDx2UmZYdTqMXHBWju6RBmXWhlB7vnaGkXKEooQ+gxJpEqGmYuZZVm+YgzpMNnMOmTJhQHmYiQaK3oyMoXKH0nEsiRw7IIlgiDRx9pUuWU6W2I+cY55stIZMZ4SNTp5EgWSSCpCOggKDjIHWhHBk7HGUmjyVkHeikcqLnIDgikp1aJGCSNiJSJPoZ2aKPpVQl46FaleQeBCUCHYKhhyWjHSuaA4NPoJ0cVSAFoHeXbhoqIe+mLqIyHoKe6CUioDUoLBxMJVUoKSGYKP8izR6En+EfghWFnR4maJ4xJiYUKJ4cp7Wg7iABFeQdUJtTn0QgT6Y/H2YVu6PQIEEkACJuoMGjlZF7ICeeWKQTmqqfH6KzGZ8E4SNpktoRnZiSHpAjHaUXmOGfAqHXHIQVUx+rFWCi6B2xIIqVxxDVoBoi+iNZIMqgtiLOInSfRR2WofSmD6TCpeGeRqUqIRkjiKCRJj+jgx0PJFomP5NZIF8g2iGWHmwlvRl2H16lbo4fmXWf36A1oIGd7BXangYX76EMHAuZu5qxEPijL6B5JdKgxopCKTmX2qKgHqIOCqSuoQceNKbTHcolqaZwpjkevh6DogimgCQboskRNRSIJfmZBR/upFsir6EYnLMk7KDHHwEfKps8GRUnXqVbF86lOiBNnAyiTZ0YIHOXsp6LoNmihZ2SJZohap+DJXiklybvIuqdt6jBIo+gbSH8nDOl26c9qpMeC4uNouYhdyVgqOkZs5zCo6SXbSJAobalHKjbph8mNySqIBqlMBo/JHik3iS/pk4jCafwINqWT5sCIwQomCAsH50oxh7MHZSfxR2dpvkYqRppnm0eiaTfoe2Z3CWAoMqkLCO4KAAgiSVEmekVyqRIEk8ifabEnmqezCCkHeGhgpl9G1Cjth1BoGUhPqAdJ2YpYJsSG7AebqedHA6ixB0xIL8GdBHVnF6OTJvmI90ZO6LSoXgiNxSOpMikERkpJnoh+pyTI+al+ppoqWMcPKjcosWhuiDLoFwgNaMyHckocSOiJVwdVig4mzuiPyCFmXYeqx16nzufJSGoICclWKEIpXKZfJ1yK0abrJXpIU4i1agMnnqlgJ5IJHmgyBjOlNgkN6T0pJyh0ZzgFEAeRyaNJGYkJyTklX0jUiQfDY4ZvqQeoA2gmCcopQaoNpprGkwobqIXmS8boKYeojQliKKqpB2ofaLDJNsk66IXHcgdKKO7plghlJnxpN6hRRwGI+WcERXZHzmi06FipRYl5RsJppebqaGnJBueJBsdqC+eoiBVHciXaR+vpPIXDifEi+Sk+SULosyhNRrsItij9R9LHhOc76ZIoEMjg6TXIL6k0BBynGghfCVYpSyeuZnXpUqhnyNZpq8fFKF6GsInNaK3JamhbqBWpAshvCPJmyMk0JWbIBem2BRaIiUklSXUopsgj51BIH4pKRqYntoZXiF9I+uZAgWEJeGfbiT4JRShDSlDJD0f0x/LpIAklSWBoPqY+CRtJsIjp6JIKCAb4Zngn/8efaDCoZOiFJmiGcwlc6a9nkOg+54KHqQgV6jtnpEdXB+OHIoVzJlHldici6R+Kt+Ye6PgEmYkb6VwoKqlaiKvo7AcpBifItKl8iQQHqiWjJ7poYukPpz5HRUVYx2ZFbio1JpymOUkmSQ/IpchXJ+Dob+Iuphek8ue0yE5JRUcIaUBp6cj36SxqLGnFBi+n0smKBaoILWb4J59Jy2MEx9yn5ATJJzCpZ6iKiUmnuqhrihRJHMiiiUkqAsduqhVId6lSxlmHjWdLiisqV2htCUkpR+kriibkiCffiP0G7gdfySkjt4c8iZhIXWo+paJHiWliyBFH7MjeSTXJd6fQKCRmYAf+xmAg0uiUqD2oRIdIaS2Jleh8Rw8HUwiICNhIlimsCNEINkcTqYDpPEMCqckpV0kTyTGEYwiJZvbIrSkNxztHqMePKEho/YUf570HCYdMSQ/oiQgcycooHckR5qlGOycOii7oO6kTSE/mp4Zh6KuHYCkCaSWn5ImbKUopSuXcaMWpTAhDB8Up3giUqQTnyOhv6BNlf8e5abUHtsfJSikIAUl/KO3nFykqJ+UEjsmPSVRDEUjuR7+ncMigRwmpLAe/JlBm5SjhqADIeidEyEVnsKeQRl9I+ohgxzEGj0cWSbxn28lSZ0DpVGh6yV0JSghi6UdpNYnBJ6qHtKgnaIoorAey6GYJQglXJ/zocmm46GVkW4dnp7fnkWkcCAapXSj4RmKHEkfTKQ+oUMYRKY0pCuSrZ5TpE2lwiFJpvqgPqdSkMMi3aGOkH8ejaRLp12cc5zqoBqh3JmupL6g66YfIeyesCZ9ICKhu6PkqHMogabMo0ceu6J2HMujAA7iHh2gnqP0Hf+jKySDIjqdliA5oEAgNZjZnI0XYKFAFg6oOJ02kEEgkainnEKjbBokKIwFraU5ohSfU51RINcj8yNooZikjqG/pPAX26DklIkgkqFzpPSll506I48hK55OosEf7CQdna6i9iMoJQYm9KEQIqSh7R/Io/shXqUsHfehRibTF8KayBT9IHGlnKE5pPOX1qO/msEkryRuohaczAQapIiZtpmKpIEYCxARpnakQZ08JQoh1BbrHvyEzKRPpq+YBB7fDFmnJx4hII4lwRiCHIyhs5u8ID4nXilynD2o052ImgwhbBTFoCEe1x2RJnCi96J4nv4hpCAeFjsWBZ3PIaSj4hRVIlcg+CI9IAsooJzUn9MaSiIJoWEibZIcEZYeFJWEJGOgRRJfnq0jUZyboDmZ9aOjqCaikZn2GUMbx6TToHuhAaRimQikJY5NoggfUCSSlwygVaVhngmYFxhGpUMpppzGJHCjdaRAG2sdPSYrmX0jDRzGJV8kHyTMmkEgr5fNoR+cOx/ZIeif7hh/o3qc6SEMnZ6giZ4MnuWVyR5qpAGiwhLunHSh76CnIjknn6LEokMg242OI3gQCJ8KKcQekaHtoXKhxRV1DeoeCCVokGAkkSDzoVShTR43oCaX0RzWA76SDBihogUkqyQnpL2i5iHbGLwVJidonvqiwqS6HWUmUCIxKAeYxiQ5IVamoZ5+JnIaVCGrpKWjfaIFIB0iXCEMoLQmw5vhGc+kraGtJMSQKCALo7cXHR5ioBigTydBpwihsh8zpYcf86RPpCubWB5qoGoYuB9oHFGf6KTOmtAYo5rpHxyip6MNnLaZH6FWJL4iRqVxIQggTqGnHCAlwSQ8HrGXVKEangSeqJzsnGAkABdxHEwVwRiFHTUhkZ/JGyecLpu/GokNJqRspBaifJkzIDkmpaUloBMke575oBge7yPpHQ+ezaMmnTqjIqGdox8jrh9CJT2QWSSpmviVbo6yIDmhtJsZnb0VAaXYnWeh9gUanF2gb6OHGOIWkiCAoxChwqCyCIidqZxHoSMos5lAoQWgcZ6ojUKUFqQroA6UWJKqIUObFiFtnemKzAxGoeoi/htaFYWkciWnppeiPSUPn6EaJSWYGyGVjCOPoKCXxZ0ukmOhqhj1qLklJCPDJwGlGqkLIWYf96CeIKUXL5wvoHCgGyOQIighfBq2HH2ctqjsoLsbfxWPmUilOqDCkWMTkpRjIh2lDBXkJDaXX6R1IN8bcCJdoWwYDqaeHukf6aOrJQOgLJ7eIigl1yKeHrwkaqXRoIQXfKH9Ivkgk6K4HgmmSx/PoH0k35DZHTKK7B6tnlMfvqIKmFIngBqAJzyZehtTFSgfMKUnoEig4yWuHcgh1p3OIlecgx9GIe0agxr4FYIfMqjEnSAaOZ+MIsSXeKDlHSykxp3dJSibYqXPEJ0naBg2H3em+hqqpQUjrSElmOaf4x3JGeoSVwl4n9mhySMPKVyk6ZxaGVwk35lHmBahJSQ7n9OiCCY9nlelhyRfJgym8SH4np+cwKHsIEAkeaRXGkMgiaUbIMWZ9J8vIwYnOo9DE5ieryFjHiQnmSLHHMgj9J26JQ+i7qRWIg4mzSPonuyTupY7CwAkThrMoL0j0gkqI50bzigCoQqTBB6dJUQlI5xtnemh/BicH9sdG6HJmmSnSiBBoIegWaDlHn6kLqnzGk4Zl6M8HlUN0KKSIMcZABn/oGsSDRVnJn+TUBz7HW4gZhkdpo2fVqWxoJMjt5TfIdid4I8YqSMlkKKoD4GazqXnnHih5hgDoL0nWhlGorAh6aJTkpIb26U0o+IgcJwEFrodiyiFIp6Wmx2HGlefPJyBp1yksCMrI8aNIqX4IDckcaZ0I1UdxaR1ntAjMSVsJhYYNBqIl1whwJwAIKihtKC0qHKjBxZrJSMfxCWeGSWiu6LGInqkmifVn3MlGCiXpBwfxCBjJW2gTiLFnXuiM6FplzUbgZ2AItEeWSQZoEybF5yepOCbAZ0dmVQQ+pzSIkWYzZ4tobmiTB++nqOdjSROEY2lZKBNmr4b/B/qpfInmo7fJN8Y8yDdly8jAR/6JXumByY3IeAlpB4nIBCjbqDHIAkjDR/PpgIbkiHiJtgdX6NiIDugUpVmo6iQ/CSdKIKZK5xUGUCmHROxpLwfUyHInZgfOqIZJN6e+h3bpM6kuiR4JM+gXKVAoTikJKSXGN+fG585oSSgbqjZngoduB3rJCIfqqQHoF2hD5GEKJymcgnbn5um46RxJBEdGxYjIdAXIaW7FHIinqNRJFCo2R9yGrAkkiPkFL6j6iKJFl2gcaB4ohsOXRSmpK6i56B9IN6gdpYqGoOcrg1FJiubi6QBJ78l4Z6Xpc4WOaAko9ejD5tEIO8lpifBHBOhOBqJmIMXbSPgJBoen6ISmQ2hf5hhnDglpydnof+ioB45oLAh86QLmDymYBhEJn4g1JlgoQkoKBy0E84lGRUaIhKdBh0upZcexhr9kp2dCyNIIluVZSRuHH6lIyQOI2EYDaPTHLEcYSDWG3CnfiAbpZQm9SOuJOwHk6Xzpqio56CfHzwcaiB9I1AjyCAconEhgaA7Ig2mXx9PpCAWFyQdHnUeyyB4ohadbSUII3iUfinvoemlcyb+mR2dq6C3nVOjAIomoUsPhRV/IXajbqTdmwucWqZWJIikhRP6IMgkWp7ZIfojipq/HE2gSh/kph4e0xxJJJwlxqZhqNwYBh4Kok6jug2so1UcCyPGJCcaGCT6p4ScYaC8JAucHKTGIHsgH54/FEikAKTBGCkkjh7Rj4iVkZw8oXCfTyYNoyqkOxXEGbUjhiOZFW+dEyHaIGAdBaI7JtCh8iZsoi+eJBv6FBqlYh+XJBgjAJhkHVIltJeJor6atBq1IPYgwKUNJBGNGyXOoRgcLxa/IaUTkptQIJ+abaJaorOapB0AIXelkppmpICmdqfWI2mkNSNpIKAlQQLJHLUcWaWKluMhEqHYn04hXZ02nPUgrB9aobSkVZcjJDcgxJcAqUKdS6JJIZ2iO5yAJMYQMZdVpr6eGaLLmvmiZxbXo4IcmSjnhRsVwyDUIeUmPaAZpy8nfiUSnNKb1CYYpHAouiAaoAGiSSikIECcT54=",
   "embed_model": "nvidia/nemotron-3.5-embed-8b",
   "candidates": [],
@@ -8370,12 +8447,12 @@
   "evidence": [
    "8385d1159e9c"
   ],
-  "last_searched": "2026-12-24T21:43:13+00:00",
+  "last_searched": "2026-12-25T01:43:18+00:00",
   "answer": null,
   "challenge": "p2",
   "kind": "challenge",
   "topic": "latent",
-  "searches": 45,
+  "searches": 46,
   "vec": "epEbp1Se+CdupUupDKN+qCEjXqYYpNacjiWNpKqcSKWpJf0lOKT1JJIpt6JImXiqWpcVocOjqI24JucSZxripOUZo6tYnO8kHCakIQ4pICZvGokc1B96ntMm0CAmpYMe7Zp7JAcUj6UHqaQkSSEyJ/2g3iAvJ7ScQia5EQSVLqYUJrQoLCOJoBakax2dpRUgtKJSoXUqySLzpHAhsaebIiUlmoApHCATmqIsItAiMiEBJnKgJpwUJCiY+Ba9EREnMKI9KOom66XWoMimWKZGpH+iJiG+J14mOSYBLJ+i+CLGnZ+g1yI0oEKkL5zfIN8mbyXMJBAhJan9Gl6m1yRcEGmieaV1HVgpKyGmpkOp6iBenjQl6iJNFpumxKf/G0ems6aQow+o1ic0IIugKx0IpOCkLiAuGwKZHaLUpVqg0aApoQWhPB3pGAKbDZonpLal1ZxhHyAhn6GBlF2g/yERJo8fUaCpnVkfUCNXlfIkTyVIIxOeJR06KBmNoKaiqKwjxpmloRijwiK0naai+CGeJaMlY6OMITkhnqUql8Go1qWBnCmdYqYlIC4OaZnZnYak1aNuoMMa96HZJM8hjCruIisokRoOIR6ouKRRhKCmxJ+/HdMliKd9nCWkdRRHmM0ePp1amGcm4Jg1Kbcm+aS1pn+NdiYAIDghOCFIE3ghVZjIFcmlJ5ljDMSaIyBlqY4WuCM0poijaCEgJQOkWCIAJ3EmWKWco/Uk5BwblcchQKI2EyyhmyZLFnAg2x+sI8sfGR3RJhUhg6JhpCahMR8DJicj1SKJJR6oaR7YnQEkpiC3otulhyScJEkU+iKZGWmiLiNEnBufTiOoo+aYx6aunsypHZkwI+8lwKUVI2MWGKeGKVAoOpsao2kjTyizJQkiyhmkHWinrKKUqCQQa6YaJjKhCCaaHWglAyS6JvQkQaCcIE6lAieuHduhYibRJ4QlmKSmlkIoZaVxncUceyfbpRIdJCFPJkAlxybEKLAZypHAlhapVBrmpdiijZ8VnUIeM5hppYCmeSeuJncnT6xjJVAZq6RGHPaipCX1IlCd9Zu3n60l2SYHn/EgqiGWHGmiC5+IHUqmHiGSGdibCBlrFPgd5iB0JG2lgqe6pkenKqdHHW+kKaDfJBCgPCUdH6elBCnvDz2jFBhlFDamBaJhIEUjJCgOoqGdF6DAKEIlNSPLJD6eahp7nrcShodOnYehuKSUotQoqxwIny2dTxitoZkhOCfHJiWibKEdJgah8Z9aHC8eNKR3HWsk9qQfnf+Y4ZS7IPGeyqK/oKooyJ5eJRWbbiV7mxojlBEsorIi9RwLolkdCaOYpa0nHSRGHA2fcCQwIl2c8aR2HG8gDRw4DjidiqWyIQ2h8iOuo9+MiyH2IyGjnKSUGhckpJvLndmewCQ/ITklPaNIn2sjMKTloWIkOJxUEZgn4pNDnFQdcSXFom8YtKQ+IoCaGSEznemjkKV2oOifiKmFGDmXS6SSIDuihKRZG1+owRf1lPaZyhlEpAQd1KUuFBKb8ZQrpCchB6Cro9kdTKHvGi6l6h7No7EkOiVSIYwj3BOsIZsVkx9UGV6SZA8KFUSHNII/pMkbvqYemIkbHSPUIaaePSPoIVSZRKehJIgj6aHqlsefAhFClw4kfCGcJ6WfFqgBGQOiDCTGnIQW9B9yBdkd057QoLIYfiSUoWGd6aOtpkglUaRWIbilqR2GKS2klZ4kJJgktyJFJjokEpmPoAol5p7voJAfHBXAJF8olqVdJZ+gaRzjIP8hrSalICgkbSa4pCsntiC2ndQWURNlmCIlt6CaIy8opKPHJlAhoiLGptGh75wUpJUcQ6VMG3GilRj3oFKkk6FaJ2MV7pzvn6OcsiboIEoiTaM/GE0fJR4ek9ghOaB8HImkYyDqo9mnshhbngQcwBzmHzqiWJMCIsMeTZSYn5IYq6BMmhsWmqH4opwkMyHVJMShj6AlowGekZ4+mboQgZyYHRiYDyGAocMJCKY3mAamE5t4je2iR6Dap6Uc8ByJorQdqB1iIMWhF5gvHhycfZlCJLql1ZlEIcemVJlCJdij0SMilFyg9JkNFFcfiZvAIxirNKIWoxEapyTxGQikziBcKVYhlxLgpaulZQSxpeeepKOqH+2ljCj3JJwkCSQlJfwcLpWboD4dNqHfpKKdqqViJpMjAaKilEul9iilpC2keJnSlEkbGqKRm9QkzxtQoZ2dJKHroZwcf6TonS8g7Z1lHP2h9h9HpPekUZaNoGOmT5g6Jn2nKqASix+lLZULJ3AVcRblFswfqxF5KNYhiaTIJEehTp9to9Mg0h3HHD6c1JHgl7QifRvMo5IhrB6Co1SbDSexn7SeqCQIKKuhkyEPHEcmgygfKHYm7SCApr2mvp74opelBZNgIf0jCJmAqPad+JjlmBMetB/Kn2iZehwAJSyl4J3Bok0gYiXlG6OhtZ1iKCoh1ai6oACgHaGmpHgkxJsjp6cmXqCoIkylUamWIIyi/KXnIIWYmJltnrWcfpaLJXAk9yK1FSKoNCILDQ0iRCHLpreSMx7pHekgupnFpRYb+Z5oJgAhbJxcnTGh4aRZpGEQyqVepW2bIyHZp38lCRTukw+ojRacnQYiT6auHL2d+aESpRGk2iaDKMIeahmNo7MZQaQhI2Ag+KQeIWenGCCSlX2hBKQEIX6o1CDgmsIcFCI9oPAc3ifEHvOXf5spjzglvR9EnFukmqUXnYQjHCO0jpmkhJtRnjkaBRZPKDwgyZ6GpLKiyCKhKWeOFCRRJ56iQpyZJFeg5gEnIVgghCCZHdkjgRoGEBYmOSgbmrqkpCK1nDChSpg0IYOg6CMVKIqg6SQNH8mjvSGZIQefRiDFJbKi4aEQqAQg84tMHwGhlx4NEwAZpR++G56hdKVmoo+cMaBnoRchKSTTniImiKAzodAepJwWoaukDp0FG5oR5RdhII2kloAsHhGdNigqJ4MliZsjp4ofLSkAoJaic6MyJd+cU5uTol0l+RkElmynlhcwKCSlUozmHv0MWigHoyud4J7nJPAd/Bw7lxwe76R5HU0evaEvotCnXCjMHTYRFqRhJpia1SZgkt8pi6a0oIkc8iQWIzCcmpz8pWsfj6Gopy0aEyhdHcagTJgXKcegZ5/LmCITL6XhH/ugvSLjH48pTZbfI0OYoaTTJP4fPZunGbyiEAoDnxqg7SSIImAiFqhfIV8b/xl8IBSZHaTbGD8ZDyHSpu0OVpkKKZik5iSepQCl5KJppuIV2yWAp14kyJQwpvmhSqGtIJwcxqZgEmEl16gtmuUdoCZvoMkO5ZzoFUybliabp+2f3qOQHLen1CFNITwm/xvXHKWPGyOtITCm7pwDlWekGxxCIK4kFZ0qFWqnk6RlJjWk4aSsnJcUuBQTJlcdyBsCIM8lrJzqplAkGxp4JYMUYZQkJaOeuaU5o5WdRJ09pIueeBkrI02gSCMspMGjEJ2NJKaayCFbIp2mF5gunDCoT55+JZ2mCKHiHtQhmqc0HU+gpKY/GIQbvIjWpWoMACSDHEUZZiLFHcEmcSELJMQmlR1MqPSnOKTwnO6h5qiHnNQhKR8aohcXB6HuHkGf/KVBowspLCNjpmUYPyOWnhWXZp0EpwilkaIfk0ig8abYIkEknaHmoJ+kF6WpoyMd4h8dJDOgkJ9mnfIkqRm6JeokYqHmJvMjz5j/FdcinyciIUOc1aA5oPoiwaG3GcmjHyOHpbsmLKZumQQh+R4sHCigPB9PozqaDaU8HzOkMSGZJo+jG5kllaOS0qUWnTMZ2B0IEdgYJ56BGrwl/J+dJQeZqyCQmrei0alqpcQmPKWsGMkkXKXwIUKlVSAnoRKhEyPzI+ii56WtoVAgWKLvInKeaZginSKX2iBio1akxRomolOluCMJosCl5KJ9pGihqSGbIQ2kFqU8kj4liZkSIOajZaEQpyMkvZFtoR2Ia6CHHCEk5aMrpYwfpycdowSiSZ8oJIYeQaiTCrOkm5g6JcYlXRXZpKcivKWboiSfqScsmpyhJ6PTKFghxiCxoJ0UDAoMHywjP5tsoZecrB1JpyujUCiBoFqm6KSXJUagR6APIfan8p5pplaiHqPkGBge9BliIYYozSN3IW6kMx/gpbenbaQpmUOchCfQpNukq6FYBf4jy5uJlsUnbxdQmkcnsaYBHQAcABtTpRCi0aClqAWcKqIVJCccuyM1JDQW2qDHnwkfX50iHhQhG5zhJFagOaSSHZUgqAq0H5+ghaFPHEInkqCnpGAlDZ9AoGygE5+bmXgeloVvpI6j+hsZmSOeRBuSlUwk56QsoLWWyKT2IGOcwB1xIwcbE5Ido70ieaEwKOWQOiV2o2mhX6fKoeKlFiA9iKoiuxhpH04jkafcm5KZByHanACjKaFoIF2cBilxJd8jVSBCkxYfWKq2IiaWO6BdGgGcAaFaGfeZ/xw8plSZRyDMJCykm5puJK4d7iPGouudDp2iISQh0SXbpAQmTyQ7nZUjSJtqpSohQZhSpP+aYyKMmlCdXSEVphMdbCSfmlAi6SPzJNqczKikH9Gbsw2cG4WhuhVfohMlPKH2ip4mh6FcIB+Y8ab2HC6ehKkvnGyggxSpplCghqdmJnCaCiWrIyYo5pd2ocecQCU9l56lgZ5qnmgiTKIhFaUgwR84o0+ep5xAqWoaoRQupJOZaZiKnjwgiZyfI8sneyKlID0lHZ65JJWXVqEPFg+cwxGAma2NHKRKktqn5J23HIceNSADHRycQiFKplyh96VnKAYgA5S4pGEihaVoIYEjGKA/BpGj9qbgoB4jHSPUpFIbhqJpnY8jWAYzJEugxqFZnaIjwiBZHHwhdx+ZpO6T2aEwJa4c6pyNnN4ioiRmIEKmOqMXpMUj1x3QJFwdTij5JZ4o2qBLpSag7aHTIoOktiCEJD+i75+BHtMj+Z9dJBmlrx/Ll+2fWaWOoe2gGqJonyQlByMQpNimk5zzDR2j0qTCnMkk2ySlmLShPCMTEdag4RyFJKqg2KJykz0cRZvJGQybIxzTodqoHB7slJ8gxZ+loLuhTCpSno8hdJ4mG+ITZBeoJPwlR6JPG6WlTibNH2gi2BXmEnYjfRqkokopYSFHHLej+p+jow+khaReoocfJKTZqImd0hqTp6+mJKNKmyOZcJh4oBEeEBr4nfYjxxSaINegJqZmIfchVKUxokOQAh9BJ7ehAiS9nZSYGpq8pQIW/x8jo8uhUBQxINsgBSAVGn4iBKQGoKScICWqodamYYT9qBchWSKqpkwgt6UIopslbBolKLKn2KYPp/YUSCBTIQMOxxx+mbmd26Aqp2WhFR1DI/wemiUCJRKmYii4GcagXCaKmVecYiDhIZwjJ6aUIkag4R+2Kr+gLSHHlWwciaLpG7Mlt6LHHpSVdiR2HxqQfqBwoeqlYaPHFyamxaedo0eXxCXblwwiYxpzm7wk+xzuiGQbGyitJs8YGxwxH1khk6TMolIf2SSsDSMkU53cn/kj0B47IB+g/xwWoYuhAqdImsekdyJZIMshWBxomcgeKh4GpB+cx55aJa8jTSR3GeAYQqe4oXgU+Bv+pTCJKiS5oYWZy4f7mMejSqAlpWca6RotpRCkYhxClwym0JVaoTooZZ68n3ehgYnWI4okiSNiIXUbJRXMoB6mMJ9CHKukRoGjJJ0cFSiLIDUl3KLeI6wgABwZpKml1CNjFwAjOpqWqBCejaFJqHWWzyDSI/MdxKDTJUKi459poKoooyj/HnGWvxyVoxYVop61oHaTahUWImUk8aJ0pWYcEiKqElQmt6KaoIakFCiQm0GoG6Tkn5QeUChTJOokeCOGloueVaeVIZQUPKGeJvMiOSRAoS6hHiSlm8UdPJ1nJpsYbBIzJASVzCf0GkUhAISdm9qmJp2Xnj0lbRxvnA6kaqUepFigp6CyozGAYh6bonAiYRYLJ7qYrSPiH8IiS6EplCulOCGZKNSWo6L/nL8kDB4fm82XSJoCHBKoQp8jkDkmfqewpSuj4SR4DA+fFAwQqCmfYiEDHeummJx1HXIRpiPWFOKmFJlMIYWa0ibkI92kMSebJZSgDCgzmjYiwxkWg/Yf1ZaUFwOpWiHtIYgadxxMIeOjQBwzlGae0B9XG5yepaBgJoIjMZuAILAkMSKAqH4kzaYLnUwgbCceqHIjsaGVlnmli6BnHLGn7JhUJj+YgyDBoseeY6FFnbigECSnJR+hviYJKpAclCJSJMCnwx8toSQlcKDRpkGZXSQAJ1ckaR24pAUfKx2rnJYdvSL7JLUi958lHbGCDZ4uo3QeJZs1oJicrqSTlcCfKSKHnNkhj6G/KPIeEKiaoVmnPJ9OJJecGB5iF3EdbKDzlvwoziH7ID+hJKERpQOfBB5xqtalpRVQI36lJhB3mH+jSiB6ppIhBB5spvCjaiSqIseUX54kpuEZ/4/xoi6hsSHSIW4jfaWPEjOhSputn6KctCHUHZ4oLaTQGROl+CRoo1KixaTtInWgA51PIQKnw5sfpF+kMqDDnZwkrqioHI0eQ5QlJj0f8pFynHigDZmPpKUWsh/3IzolPZo+pEMaw4/iItye16BcpJmmShTynHiJCIx0JBGn0piaqEAjDZ4+JYUZm6FFH4EiOCEtpe0hhqB4AU6gGaGGJHobJJyHo/AmnaD5GHmhmiAAKDMIdSdDJNof9B5apNginxgrp+slYKFFoAIl25iFIEUkbh9CqJCfOJ9gI3slZ6LmoAmj9ho1pTYhcRyzJVCfdCA5oRyaIKWeotGl/qd3Iw0luaCrIfUm2Ja0HDUbSKEnJYWjLyQSoh+ajRz1l1IUVyHlpFae/SHKIe+afql5pFUcRaTlJgAanpy4JCCjhyCYj9SdTKhBJBelo6GoJG+fZp7gHx8lR6RNIScktiXVoxsk36FaHcMceSZ8mf6gnqChqRYcFpivDgKjEhiip4sjHx4NoOiUMiYGoDQkBR3Al/ukBJyKJmaoq6VPkPmgFKaAma4bL6T/nwODYZsKJB8fuiTYJ0OfLiBqpXOnYCNeHIUkIaLapZmc3SBwpoal5yLjGn2lNiJJpqUeZibVJYqgRKQlliKmcaJkn0IYBideGNMkhCMPpmgdb6gvGYkgWajkIrOfq6E4E62h8iPoIGiob6IIIEke4ZQ9JGufzx8cH1GbwJ4qpMCgAiiLlBAdEArmndCgbiekmsKjZSFbof0iP6fkpPWeaSJqCo8d+R7opDmcXiUyGmIh7Zs5JNmlDKh+pTYkzBgXJcGjS53SJEudHCPbFmofgpsEKayiRaZPojUiwKF+Ft6mEqBfpEgk5aPGI0ShTB3iHVai5qLCJkElzyhaHogUvyjSHkioo5+xmb2jmJwrFyAl9KM4KLqmkCN5nOol/yBaIT4lgCRlpgMoFKMVoVkgHCgkJf2FBSIRoXGdFBQFJCofyp0moaIdeSV9HpUhdZkgpZadwxszofGkJKK9l64UtJl2pf8dZaE1pS6fSiE3JD0mBiVSJ6Uh95zBG3IkB57fGaOlaJpupXmf1aI4ofuQ/JnyogAkMaIZnPkgKZ6pJrWeQRBPojQa8Jx6IMghcJ9lptcbwaO8Ik8Yhh28JcwdxaGqJDgkmiCfG3UeX6WaiWMiSqUqG5Wnmpwjmm2juqUjIoaDBKDgDt6ZvJkqp28ZWiWno9MiQqVBHwQKHCH3oGkaPiNiH2qhfSQnJioihKSRJh0kUhe2HO2cXqhTGxyl36IjnVoigaG7GJIZPiaJpMSdDhBOkl8ltpoyo8+SH6nqJfoeC6UammccPKAFJASem6PDm9yjQSbWI54lhaP+mWeUU6VSHjihfSGsIyygjqXBGCslzKT/o4WoTif4GZMZdZ4xpOeitiKfkX6ZjhvDKFcoHicgJTqfbZpeoLuipCEmowwc8iROHr2m1KIilqydm4eqISWgFSMmoHmfaafBHhwjiiM7IBKkHyVdoJulNKSnHwkYD6VgG4ucrSR8ps6o1R6GJNucWyZ+pKUZaCRnnEghFKF5oWcfGhXCqF+gx5wrpcEb7yZ5msco/qRgolCeS6BHo3uqUJzhpAmbph9eJTahDJIkHhokvKZCo1yleqXgmcScG4VqHBIlRqQ9Ii+kyBI+ptGYS6anjWAgC6d4pUuXCyTRFRuan5pQHTUjUZoDqIGh5iM7mpUjfZ0mJHQmtCIXFbycGpWzoBkkbKLwpI2kxqFxHNKj3aSqqAMXb5xFoLEo6ZmQokymGRhmH+qj4Rj5JK+agKD0pFMqmh1apPklMyelJA4kuRxblEGirKUfm6OYUCBOpJgjaJ1VpF0ZtxW0pTGZX6JNJIegtx3ypoIb9KNbHy4gphlko52kVxxCjwel06Z1HdoieqHkEW0kpJ0coESghpz9In+gg5ldn4mS6KGcHSWkXiLTFU8j/KHhIh4ZlCbIn0uVE521pBklwiYAJJMki6E0HEQkNqI7JY8ZBCUGFtQY4SXpnYeeB51BI6IoBx4AlJSbCqQ1H0ClYSJyGPMn3qTRpc8gfpsTGWOY+gAAGOgj+SV8oLMgw6CfnECm/iIHo5gcvCM0I6slEiNJmRCibiOIIhqhkhkYnzylbSFPKHIeLKP5I2qabxrrJ1qjJRA2lzGV5KTypAIm+ad6F4kkqKSxm7Wh6Z+JprEkhJ+9nI2gD5B9pq0jRCLcIzmkESVmqBolvSaTpA4OYaQ4IvWkJZ5PoH+k9KUvJsWc5aFXmNcj35MlIBoko6S7ohIdwqcbJEKkkBh0hY8kXSfdlEqfARjyJrSLsSj3nXqkCB7IHCkhP5QakIWjCpQhFXigpKbMpFGgNCRJIVyYcSVAoPiiqifKjDif4hvMoLomGyJIqv2kjBxomlicxqU5pUkkOJ5coNWe4CJ4IqYg6CbKoMUf4xxyo1AjHhvlj22fYyYinTwp25zTCNCjUSMvHH2kUSPAJ0Cj4aPEGzSlpKDVH9Ki4JylkIckFyRJJAGjb6KtpdAcrBIiqBcj7SQnpoua3qgwoWKg2CLCk36fzR/JoZSbPxlHJTCh4ChHKSWh3h6LGvCjFCS1pHUfH5x1oIcQOaFLnJAfM6IJnkqg6hxvpB0nPyUTlD8jMR3jI9aaZptjmNWOjaWyH7EkA5nWHGml8J53oJEeRY69l94lUqAJou2hECAjJPGZp6IbmOEjsiLQJp0hDp9MFOAghRzElw0e1B6inpSluKIFJP+b/KBwoVecVB5/J70cOCDvnr+M3hsMlk+jaB6wJFucf6cxoWue1SDAHwAJYhuMnMoh0ZZ1IhcnZaBPJQCmMqHAJV8cMCAgJQgasZ4WjRQcvJQuEpain535JpacMaVCpx4Z2B0soh2m7x1jmmenNSFmHjWAmCV7qNGhRZ78IyWkdB0+nXqUSCPxGPYkQKLGIPMd45xBJ3IgpB4PpPyfRKTSo66emCE6o64gPSGHoSMfWyLfnfOn4BtnJhsfKZUVKCUcIhGJnXwdbh29ImYljyN5opSnmqjknrubpZuJIp+esiHoHnydD5q2owykZxVdHbIgVh6XpXEfe6FIHoyl85o1npoVkKBTo1Yl/p5TorOhy5XTo5qUByS1nPOTXBylguacwygSos0iu58cJOme5SO4GUqlyqBOGySpLaP0JpWgYyJNIZ4d9hq1oa2kHJPIl40dBKGEjwgeFqN9JsSnnZ2rIaIpJKSsIOkjJSRslBYV2YMTh5efVKe7laUifKMFmgamEJPDIRmdgaF2HbqnrZhtoZkg4ZpCIASiPChnoGceeKT3oe6muB6tI/YhRB7pHNOhpp95nOMOkB7NonaicqVFJLadi6kBFQyoGxy6Fx8ZFhrWHTwigCDfJV8iiY70JgunGSH2pPWfmSOop2IdnqRmA5AhhKFbpMyj0xZxJTCVTZtSJOIgkKeIJcYkPhphnv0bHpnSJNSR7h4dIgUh6SDqn+iPMoqwkckhGKL4JWMUB6ERlrWfyiSnIiammiW4oPoiABS6I5eYPafvIV+m4R7bp9MmGqEDJ2mk+Jc6pbekmR3tICwc5SMfGJggHqMnonsgkCHUJUUfSiXKnNojW5xAoficNaP9Fa6gOJhipGom0qaepkqV9x+kJCIdHhuInyWmOaVJJ1ge46D6mb4aBSRqoBIklyZWnIyc6SYPId4VxJzwk/UNeh1VJAKkfiILHVWgh584ImmlxqS5HGok5CE6IdYgEiSpIPqm5BrnJlmg3ySTJzik9aMdJpyZEyQhoxUORRmcGxgamySjHQCa5Z5RIQ2luBxSJRykJKW9pNUlFh7/Jm4ijyP2KFwYgR8uGLMohRGGJYml3JlaJASjfpgloyMSDptTIlCnRZ/wJP8hrqNUEhyhBiEEn7smmCA3oHyjuKFEh3aZMCRIFjGjXyGEJWGZWSQ2GOKiF6CNpTsXmKHBmvmOox9eIOSj3qHtC9ikb6FDoeEdxCPzoQgb5yKdnNIheJ58IXKhJJ5ynNQk/Bk2JlSa4qZCCOGkqKECkeqieCg+IVKkARNnFZKZDKRdJAsYGKYPgk6nG6LUGAMhhKK0Jmikfhm7pbodeJvsGFynHiTJpCClS6Sbof2kuRQ6o5CaeIOLF2skf6AjGj8b96NOJIQeRR1SIdqVGyEyooaVySRkF/mTtiHPJvQluCJKIICjyKQEKCAdipgOKewkwSGdmZchGqDVIRmRFKcbFB8eVRt6ptkiyqRfJKkeeKdRJCekDqj4oZuVvSABpDcgDhv6nlIeE6BSoZKd651tpV6poiDaIDggYxwCo/CmM6aeJucl/o4fHLcjwpq6oTuk66ESo/KdtpkGIHGX3qJXHYSkyCRIqJ4ieqBlpRsg2R0AlJcd9CSHIeajYRRUmwKoRSPHoAGjYSUApH2iiSeVpAeiiCOBojoLrpYLF5YhRJEvoZUkniSxpLigp5q5IlghQBj3pOqUoxr9oJgjyKI=",
   "embed_model": "nvidia/nemotron-3.5-embed-8b",
   "candidates": [],
@@ -8495,8 +8572,10 @@
   "origin": {
    "reflection": "2026-12-19"
   },
-  "evidence": [],
-  "last_searched": "2026-12-24T01:56:39+00:00",
+  "evidence": [
+   "3f38f9b892d3"
+  ],
+  "last_searched": "2026-12-25T01:43:18+00:00",
   "answer": null,
   "horizon": "near-term",
   "kind": "mechanism",
@@ -8505,7 +8584,7 @@
    "7e6e50f0152a",
    "cd596e275885"
   ],
-  "searches": 1,
+  "searches": 2,
   "candidates": [],
   "rejected": [
    "c8ea190ad0b0",
@@ -8521,6 +8600,15 @@
    "date": "2026-12-24",
    "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
    "why": "The original question is too vague and philosophical, while framing it around concrete dynamical mechanisms makes it testable with existing network analyses."
+  },
+  "first_evidence_search": 2,
+  "evidence_search": 2,
+  "evidence_notes": {
+   "3f38f9b892d3": {
+    "stance": "partial",
+    "note": "Eigenvalue analysis of a stacked network-environment system shows oscillations arise from complex-conjugate pairs and vanish inside the unit disk, but no rule or architecture is shown to yield limit-cycle attractors.",
+    "judge": "qwen/qwen4-35b-a3b"
+   }
   }
  },
  {
@@ -8539,7 +8627,7 @@
   "evidence": [
    "4c276cd64ea0"
   ],
-  "last_searched": "2026-12-24T01:56:39+00:00",
+  "last_searched": "2026-12-25T01:43:18+00:00",
   "answer": null,
   "horizon": "near-term",
   "kind": "conflict",
@@ -8550,7 +8638,7 @@
    "f1ca9ab9ed0d",
    "0afd0b65c758"
   ],
-  "searches": 5,
+  "searches": 6,
   "vec": "55sOpxObfiZ7lwCsp6NMqGejmKRcpI8dhhiNp6+ec6bPoZAi6ajlIAgoOyTsGbaggRbFHvybgSfFI7ugdh8ipRAbKquJpHKi/iQDKdIoS5t9nuckNCeCpuooDZ4eoG4ikKLplRijx6P7qQomsCe3KGKmXZ6ZHWyfCSSGIxmorRxqI+AftR+lJM+fziF9oLCc05/0HVYjLpQtm4EVF6AUJbGTDCC1qPUauBnJIyuZc51xKOEgbqdvoXIgIKFLpl0nHqLImzYkG6XHEZyoRavWotGdDpucJAsc2yauKewfthlzJC4ciRywnyicfaV+oqQm7SAEnc4krKIPJRQjcCW6nKio+phcGvkkBQ06pCeojCRLpJ0k6KU8HG6dKJzEngwddKhTlYKpVxhaoCmUcaVTJC2ZXwzHHr6jnJ2OHjufdiNKo8wg5B0tJaynaxGcnpmnfZxkqIyjD5+Pnw4gS6IKHKgacyU1Hekkfyg2IKElhCSBIKIb1KB0CXInV5ZupNajQ6QcnVKbNKCJIsOmcyiwGIAlk6IGJe8k1R3GHiughKLLlWkf6RtyGMUluiCzoaWgdp66GrSVX6RRKRMjsClSJswl3RvzIlcg2J/cJAWg76TRnRcnHKfGI8GgHiFNHe8lDCWxpHsis5kRJB+oY6IyqaMhPymkIPUn9aR9Jb4ivaLYnFeom6WdqGik25t5qAUhiR0Gp6ekhSftnuAhMiAcIDUf86JSEmCgWpntpMkjOxfLnMIikiFuJhEdjCK+oxiZLI4/lNyaS6oBDcGnGpTEJ68ppiKQJv+kAxr8ItEk7KJzp7OnxJxuHRuguiGsJX4aSQ/5oheguKNfp6gc/qbhpJ6Z4KAFqOQoXiMIHakjTKgwKSoo9qAnJAMkiSTmGMgk+6M9IuqliBWGGIAjZiEFKOahYyVmGsclNCWwG8cg6ySDo6Oj7h19qa+fvg0YJNYmIKK0lp0kp6WwIOOagqGzmYEVPgZSmyoak6K+JI6mLRYNneeh/SA3G4UfIKBupT0oLpaPHuyjIBgyJkQneKacJIGetpUYI/clBxz3owkp5yIgJ4WiBx+Zngekb5+Qo+MbFaFwoNaleCSzqKGhpiXgoOYgKB08GmAfTaMkmM4V4KgrmpERqiXuIQmc2p2ip74YbCgXoAkcUCgEJnuk3BqMHU+kHyF7oi+cxSQIIv+VBiUkn1SkehrnI7kTZyVComgh2Z3Anbck4qGHpmSohSDbou+i6iacGbKloKCKJXaaHKdVosckE5w1lGCkQqQToUaPvyCRITYiuiETIpQjhJmcJKemPB10KLefnpafHOAfsR/rkd0hwJt6kgshliWciNCnVCTcm84YZRrQJjshsKUYJJghOSB2HiOjX6VHnKYiKBg3n3uaTKAVJH4mep2mJdGcZpxpoLAnXaZFI+8lT6QFqYYo055FHe2jlCYqH8We7xvmpU6nGKVYGT+j4x7qI4IeDSKkH2+ZOKnrJ3KjVqefHBChi5wUIXimjqOWlQ0kPyAZoQck5qXKJw0eSiMIqLYnrisVp26m1JoOIgGhGihRJIqdnCQBptoo1qEQjJWUupyEI+kmMCVWJNoZH6WDohgeXJ3vI1eOVqGOoxCeqJd7nOOh3htbJBwfU6YEHaijwKbzk8QhkyEYIAeZQ6Y0nKofa6LrpPknwCS+HiMlfh8TIlIfSiBSnCYkRxJvpMUhgyNGnHaWbJe1J7YenaHfIXWMQCZgJIEgsaiSoq4mCx5So1Ef86EiJFkOAqirIfmhTSYOCjIk85Y5II0jZiO4l1ifTZnLJRwjuCPzkfsY1yQ4GN0ms52jJkGlv6Jnp6yhD5FwIygjKKTlnv6hIqPXoKWiF6W6ICkNS5/SIwKqRCRHln6bbqWRFVgfIyIUpQEVVp5fISWlHqHUoxmpsKAMmPGixyRuovkbI6PLpowaQh8cpbadbpqepEwkFR31oXMb3R/qnIqf+6UyqKcbExiLo6aEl6eAo+KgxaYxn18jqaFuhlwjsxyNoegjux8pqGiazaHdphIcviI1JW6ny6GBoUukIKXSH9Cj4KRzmSOmKSCUIzkjQSQ5IHKc4J/1ocGiECGhnXae1iRDoMcioCI+IVWociRUExElYyRKpAqZnJPOo+ScC6KIpRmqSp7zIDyj5yPcIeohkB11IVIjjCJRnDOiAqWqFRUdY6UZo9OityS/oO0jSyAEmCsdux19nX6gnSGhIuyl+CT/JGWY9Rv+olMiE6UVJQegU6MhpKGlkSCzpvemSCQVJ2WlFZsKpR0dxh0wlkImmpoyoysh+iHdJmYmYqWdJPimDhoyqHqY+ZjMIGuVRKV9IIAQp5rjIRWWQyc2Eiog2SN7nZIheaOFIBMk0ZTTGxwaTibWnk4j4Z/npNGdj58HoiUeTCWfHeYgtAkSqpOkIw4cpj4iDySTJr4dyh0DmsCniqRSoEahep4jHWKgTKCDKWEiXKVzpTaNrCNvIy4kMSHKoXAZwokDoJWfyKe+ofihe6SSpD2mgiX2pC+a85wApLcdJyoMpDqlT6KynncdFSmEnQeReKKwJDMhPqGroJ0hZJxNIcmUeZS9puyjlp9wnyogKp1XmmKdPJ0lEk0mb5wKJfWeHx29n60QNhitnooa+qRGIMCWrCTWk38ivxmRo70c+qOZJQChLSZJJeukKSG1AMIeoKKAGTmeoJKeJ9GiJh1TodIhhphIDFuFZaYjkpohnSNYIcgjHx66ICYiTh/eJ3sb6iMfICOOLqSRIKid8RxKGTkDPh3XJnelBSX5Iy+jOiHQFo4gk52KJUQm3xu8G2wfC5BhIk8m0ChtI/acZaY3CWUgrJ3PIEOYgSNcJR+pdBQVH1qimiSfKMMR8aBdJXooL6R+n6CcrqFQpxKkbCG8lscjSSMco2CgvBxHpcGhp6aNnvWiRiWGoSMcPaUZIo8eJ59QnGWm5KQlF/QexSIXoOchZCRaIgqmWyHoJkoqL6GBGysgCp6gps6muSRxoGil7iEnEMcQnyG5o5WmsSR7JhKibqRhpSwhuh8RqMATZyV4naUfAKiOI4wlSaGhHqMmraO9nvSl2yFsI0Un5qUKnQsfliVmICInwqMpHccdfB8gGpOeyR8ioNwg9ZzhpjMhRiQbJYkif6BNIZkj453GoR4lnqJII2MhsRaFoy4dXaQQpPOeJqUloSYjOxy7oeohW55jHe6kwpV9IoycL6f4KKAMWyEmJT+jhyXaIGCaFSX2oNgaS6NrIn2fwg4zH2+mViYHnJ6UJaBNp1cmvaBjpxYi76RknAOjDSJtJT0QxKUUGK+gn5+IoccgXJ7PId2m1xugn9ChgJqTIS2OXyA5G3qhLx1ep/KnFyIrIfWith7rJIIcER+5HHUdCpiuGlkY5aT2IxqdPQ5zGY6iraSbpluYMCSvHB2oGyMooa8d6Z6qIFMjyiTiI38lLKVIJ4Mj4xEcpcWVy6UHIL6k8iSnIrCloBfvKTKiXA6QnWaYVxq9qO+WKx8vJSmdd5EKJTqcyBXdn0wlRpRkJO6WLyfZoS4gjKCPIjcbDh7MIVQbbZ8xDS8jOR5EpLqh/CBsqTmcBqbIGgciiBpOlJWYPhRxI5uesBd6pC4kA6awIMYlUCW3o5MXgqLmoEEP06XpKcQhLZ9EIQ+Q4qWvJN2jpqY8GN+nPiPRnWOiwyQSpSKkoJVbmDqkCRVCKfIiN6FKIIokQiM5FF+gH6jEpYYlJSWxnS8j0yFGJdaW5KJOoFOgfh7FHxcfXB2Ip0yluprbpROif4fVJiyp2hwNo44lrKGzILkjYQxKoTCgqJ0rEx0l1qhyIvuYLyP2n8qk5KPpoGMmqqZYpeQiJCFyJA2kjinIosinHSLKIJukHZB4prOeHqbYJhKpbh2xJLYYIY2eHNmnayNnpIcg1yItllufrpxPoeeoGx6bJXqkQR8eniol9RtAJPMWdiH6INSgFyM5JDGjp6WqI+CbT6SjGFIZcyiYnJWgXxy9KPAkIp3GocqpnYMpIVuhjCSJlFkk6B26Ec6a4CW9JpCd7Kb8FJMgQRsUJecQCaF/nbgckiUnF24Z4CQGkZWQsSKPnJqgD6Q8JK+cPiexISyliyBRoaidyBGkJFMpCyWxIucnLyAPlmylPSgjnDekJqZ5naEfyx1XpK4kK6Uqn6Cj8g3BKEoimCLxopIdvKRgJ9ah3yT9HYuiLBuDo0IaoJ8YIYge3iLgHJ8hMZ4lIq0kQCZ3H2cofCK+I32dWJ+TpayicZw1G0CesySRoNgg4Z+Lp3kk4qU4qKcc3hwDJG6piqKbIUSXRKLnlFYkdqAbhzOda6TBpJ4g6qAzo5SkFiG8HieLpiQuouSjQqJSKaadRSbLnDilb6FGpU8ghSQKJNGieiIJpRQdNKiZnz2dSJ+4JdmgnR0OGvakFyrTIwAg3ZejpCmgOqb0Ieufh5tcpYYfNqTeFzwaPZZ0o3YkSiYSIE2dq6euDCmi9pWBo8Am4qTkJdYf3Rl9o8wlbplDoMeemh2botMjyKS0FaClQSDGIxiggBz4pJGnCSdeodujbpmIG1em/qPJpb4gZKINmh2kOyUFoBYpQx6LHMCgzhowHIwjfqAhJP0fRB7ypOikc6QUpYqjraQ9J22guKIAIpEmV6YvIJYkcZ1EHYyjWqj9mMSbpSQoGqYflSUJoSGiDKUzouojrKOKGFUjrZ1Vn7GNViF3nhojRB22IX+On6XSnfkYnIFZoiufOR6rodohf6JvFVcdEZ8gIo4dWyJHpdkknKJUpLchE59fIVej56SxoayapZ8RJPSiZKELJdQbJp8pn1eWepavm28gWySTIjoWgaXrIMMdYJbeni8aGiGuIX8i2aQAobQiVpp7I0iTe6ieGSYcICT3HxWguaFEnG8gZ6HIIoMmHKSUnC6eX6CtosMiEJxqnpWp1JXyJFSTh5S+JMSZ4RMvo9mkApmSHtui8abCG4ekbJPmmiWapJAGpoyiupjZHYWmGqYcGc6czx0eGOqhAqspJEwemJnDIUamtSX2Ia8cnaapHRQayCHBpqqlZyGMKPIkxZnJH0youiVWEuIg1qCqlJIjgZxQmsYf2SM5pXqScpjcn1YnNSY+ougjG6AQoFQkrx+8GsmhjSNboHadYaXTi6ek4w6MpZSn5Z+Tm0+mNiFKJKWjRp7FJMEgaqBfGt6iqyYHJE8l95p0nd+h2JWRo4ohygxwmqmh3ZrdoEeeZCHkIsMjSSEvphulGZ3cogEiV59LJkmhISETJ1GksyCTHJylCqWqo/+WlKK/mvYmeJd9oWaWRiPwHIekSaImokIjNI0fKHQhOqW0Hf2bAx0Poi6i16B/HOIgnyQRJskm1CZyoCEb7iQAJbmh+yf9GWAnp6DfJ0Ue0CFzJW+oKp12kPedUaOJlUAcBh5TEp8kMyROohGhQqMaowSVZ518IkAcD6g3noacoiUGJwQiXyQvJkQdZJwApZei+SV2Hd2U45fDIncbQiComiGepSXOmPMl+oJNJO0kURtLoXUhlpbMoRAeTqDMom2YEJnknhOcNip8HZegzKP9n4okBhvqIaogpaJCIlog6iBNo9GcYiDRndgcziViIhaiyJqlocierqatJFsc+Z06FleiP6N7pJkgZCWUmqAklCRAI7IkDB/RIa8hVCcSIWgYviFqooGk/6BKJUggC6H6HMCcNSNKpc4j7KDCEkMnrhZ7oNKoIyh8otIgHp8CpFYobKEJIB4hHaIWJJMkZBo7INIdQRS0HPgYcCCcIOGld5+ioKSc6hsiJLKhASOfoR4lkqLVp/qgnCMyqOYiKKUWp6ahN5ssHUKgtZOrEaQaTyQMpEuhg6XWoeeRfJ6FoTmVU6CqIQ0m46YpI5ydPKATJmGejp7moDydnB2lISifHRy2IXslnSWWJDcnTp3LnPEhECQ5HJsGJKSMJB4NHKW4p48deyDqoC0hNqHbIRAXuRyhHFGh6CIxnRUj6piHGtEek6nUpIgirKKflViZP6MbnnIDQR/En66gPqQnn/slXaBmJLMbjKI5mBSZXSGoG6ujZBi1JQ0jvyPKIwifQyXeIlGdvqTDn3ihPiW1oQ2keCGNl10kYKRTEqglvCjFirqYnqhOnRaofSJBJBqomB34oF2mvZxZA7OjFSE8Jeag9yAjHaohjiE9phQhDJC4nl6iGCNgp+wnlphipGmoWqIDJfKngKVfKMKZCCbXohyauKXmoaaicxEHJNshMCPlItsi2CEGJRSnXR5KnS8hBKF5FeMhPJ0xHYQlTim7pZqgh6YSHXgh9SSvocUcN6CZojukXhfDpiWYPiNXID2EfaIppaiVDCESJeOcSaPzHkonaqDjnJSgACPiIosX8ZE0ERMN4hUnHMwmqBI1oK6dg6lIo/klOSQ+puqkDaWYpMKj5SCGkckQYyIQpQQhqQGvHOmiwaHqIh+gYJZdp2Qew50wJRmcaCQ1mW8dlqRLJ28mMCVwohyZuhs9oV4n3RX5Gcoe+iTBJaOfbpy7ItEh9aFJoGKeiJxDppqcb6FDqJwkQZ+dohKkUaPKIEikkJZTKEKkIx/Em34cEKaeoecmTKQREsggNSGImvgeihgQo4ibGhJfpZ8j3CJKoDegqhEKoZcjGp2GGEok5aIEGk2ewRYdnaWhnyAOJG2kyaG2pSaXbKqRoC4c/Z2IGdYgHJoUoREjiSNHj8CgbyW6oqgnMaJipJ0jgZ8cIoifqCFsJCIgeiEsprchFSG4ntwkhCPvoSqVe5Bqk1ucUyGiIQofwCbaGPcdNB7UnsAdn6jynTYm6prTGk8oAZ2xoZCajaZfHjimTBrap4ghGCAuny6c/CADGssOTyBxJEKam6UrGZmlo6AgJ9ajhR+9JG0jlCbEJeQePqIpIo8GZ6cnI66fU5yaJYIhKag2JGUgJKiDpg4bVyBNm8wVGySyIIkhLZW0pAIhsCVDoDemDiBAmAGkeJ0AGqGgXhYgIR4gW6RaHDefSRfTJrUXHaWFpzCm2JnYJsMhA6UNkYqfUqT5mnkQVqW9nxGh3p9UIYCYI6BGIaGUl6HUn1wblB9hohWk3hWICwikvBHgoyqh552AIAGd0KMYpWWlBx9nH9al7yjZHSIlKZlSmsslc6laonAoSJ6lJKgPh6QpH9MVqCcbJP4gnKPopXuVn6O3IPgZtKFalXSZbh8tqAShbaDWonWZMxp1ISCktCUMFv+g/iGNpi4YI5hWoOaKGZ6pny2oKhXso5miRZZ9IrGj4Z0xlQKqpqcuo1eVaBl0JQAiZKFOpFwfNZkDp9MgiIsoJOWlXiUCFV8fVqQKoTalPqZoJvmaRJ+uJGSVtwhWJeWRbaTzJhSadJflIsakwKL0IoIWLyU4Hf8aHJ3TI5wjmaAlKGgkuh4rGS0k/ww3nVcl6iGFFgklNiHdIYuiIRmpo+gUIh2toaOogiI/IeolwxsKmy8jiCKUI8kcKRz0AQ2a46SipEiQRBz9pBUUFJigI7If9Zo9nKyhrKeIj4gl36RYJzemzZ14nzUhVpjWnZ+bVJteomgaXJcFpI4cs6NtpbKVpaXTIWicdBaHGwkkFiEZJW4mMZ3UFE6iCiG/oFKW3xu2Je4crCRFIekeyqBAo8QmmCduox2kP5ziKH8p6hEyIqukaZO0JfqirJ35G7Con6NNlh+PfB38lBMZ/CeHnZUc/JFCnAqZIqNyGvshApQooSGXzZpvJAckOSBKGVqlVSaWIz6cjprXJGekrCKBmEIjVKC4H+2Q4BPxpoOeXadZHrOcLqU+pfKYiiFWJj6jepf+oEmnvqWRIUKiv5C1layj5SikH68fchvbHp2DBZmMHO+jKCWuE72fRiN2pqUgACKkoKyhPCbyoVGkVZv3opCZxiiUm9oaMh0/n58d05xnIwAS9iHqopuguw24IZuiXCenoPCg+B1NEyWixaIQGbKYOCBRmiKlISX5kkqfIZ6aIbUgGaTsnFchWKHLo06gDqQSptIfIB/zntGpaiFQHW4dniWEHIoikqHlowsfjKc3pamSpSNtpbGZ6yFCJlwcFBwGpJQnD6CzmK+M5ZlsJqClgRNopomfjqErJSmcPSXVmRwke6nIJEOpiqQgITMjIBSKpaodPB6YHpeczqVMJdGiaaRVmbghHJ9YlPmg4CLII5idQZs7JFEc0ZnFlVyiryRTIz8j1h5rIxQgnZMbkfioIhzAoEiRfh7co02fsadjFIakHKGcGe2gBCAZG+ok8x0hE5gfXZ/FIAmphaDgHFyhuqEHIyEk2ByPnDQgKSmuJZOh8aSiIKmmcB4jJhAbT51wm1UgTZ9JqAQgR5FNIyejSyEqIH2iciBfIq2h8h1kpK6a/B96pNubDiZYoiCoihggHTmfuSVwoUqkU6EJp88g3CQWJqgePSZLFVYmQqRvprSo/BVkINsimCXuFkijAp7BFGqiGyPrJJ8lSRzUozOhkZ4npDKhvxrnJyQaL51koMAkUR3gnwGgnqFBKMYb6ZaSozEjp6SAHYylHChnHWyUkKVoDBylFpPokTKe6yM8mKIiZB3WGWUffqPrIzMkayARnIAYg6WTHxMqxiT2od2gWij3ko6mFSRQJKalKyGVHW4eeCE5JE+hlxpuHeMgfSEhopgkoZxqHimeVqb5nXgdUKUonHemFqacnbkdLpH9GL4Y5qWBpkSmGaDVJEOYSRoaqJadSyVgJaofESD+ovujgBVeJpCeQqmVIJWiY6M4JPucIKSNpD0kAKZVn/odRamqGa2e4Z9qILWglSAiJMObAJ7nIDsg6idXodigPiMlIrqVoyFXlmCfhBmoqEYci54ZFe6IoqCAIEOeDCUhqJqbW5h/HAii3pvYpDAmsh2jqqca/qJ1Hh2iz6Kiod6c2SBxDH4kvyIjnoWkQiQ2ogeibp7mHUKbKSj5JNagIRGnIhAkZaRBIg+lM5rRoJcUuqDZl4yl3R60HLeYd6mOINCaK6QLotOh6SFfIHufiR2lo1MeKyW/pF0b9Ccfnhalmqg8mwihYJqWIkYizxxVHiwhVSUhnyuglia6I0if6iDZHeQcbaEaodOZdKSmohGkFiP2JWcaxqWjo2ofjabeoCScpiNLIf8OCCVkH+Kaq5yEIWEKpqA+mPklaKTQmhWle5+toCKhx5KsIW4mfCDpnicPDqMIGwoUsqSnqfUVqRVhHeQkoKNRqEMWGZ10GsUTo5kLl2qg1iK6GDOmgBBjmhYgHSFonQEfCieQn/YigBAno66eRhm/HGMZtaOuIPGk65XapHoXs6GGJXoleJ3vGAaZMxxapmqiKqSWH/CMRBnppdoTt6h4mMQMRx4TqMqhiaQZnbYgwCgkobgczyB8JeglciQqIAscWSKiJO6lTZglJJYhCyNjJ34kJSaAnBiiLSBjnVaaFqItoMWhnaf6pMolHKYzIo2hEqf6nsCeKRHUB7GaD5xzIEWGayGtpIOm4pj7E0Uephn0ITwiWKAFoFem1aVdIFWi+JyAHD6oBqUsI10XAqFvJPgU3x7NpJOUnqVEiQOkDxz7oDAkGBreI2sayZ0rFt2lMpvPlZSoXKG+olOijyDznd6i9YgJpbUMi6ZAoL+hqJ08nJMkUKKZnEWdXxx9pnemK6GFlnWckKXMntKn56hHIboaQiMNoSKYp6DjpeORoYwvI/EieR1PoNMFYqU7HwukcCGGpbUgMKhloF+fWiURJoSYmp3Spz2hPaWhn5KhUaWqobeeWSI9JUWlehwPp46p/KTCpWwVQyI8JtwcyBb+ngge56hKIT+hXCjRIN6ccp/6JK2RoB6mngelARWFIcChJaacIhcSUqTTHI+oSqUknNwebyJYKVAjPim2IUCipR+IJq2XuCcMIR2caJ4KmmEkfZ6KEwubXZ5PnGunxZbZI5CjQaSHJiMdzKFhob+SIaUhICIgPKPUIScar5xcGYSlJCbcpEQkxKCcIFQhQKc4Hq4l5x0tBAudvyQumCWdriXLoH4jvCIInocgI5i5JR6pgCK0pCSA06HIIN2hCxzcnuijeyRJHK6gLaUpHu0jOB85lTMeDKDTGsElcyY8o2QckKa6Jdsim54+H2MjqiTupPMlYqbIoPWluyL+oyYmAaRzodKlyyHnnKajNppRns4c6SBCovocOx8SmR2hVSSSIlihESdEo+ygQyOzHuOl458jlnKgRSFlJPOkYpSqmUYn1qHEjICgfqPvJE+hpR46IQeiEJcKJ/wdGR75J8QNYJwdEl2gFp5lH0EjE6B+HEghp6RgnOSd2iRLJLMdFiXDpPgmpSE5I2ucZJkLH6IkJZyJpoEbUKWlJEugG6WDJ2ai6RsMo/uk7SQqn0ugUCT6mKweKaY5GNIXwiFaBLoEUx1OIfoYHqVzo4khyR38FyMZPiUvnLwfoCK9mHIj9qA/jnqkRSLXHrqaoKDGJUCfM52rGJ0SuqQ1pVEY9CVdqFGjrw4RpFCWP6AoIA+fDqMWoBQpo5IgJkGlC6dyGPygsKKOHpmlfSD5HdgiyqEcmXwDwaJAJ66iBKEspfKn/CMtJsYidqiTIcsaZSVopA0iERzVIJKh6CLtEw6mpxu7ogkliiHTlGCfxqLgnAWfcaF5ohocmR3SJDAoPCeFHosOxRoEoUSNdJgVpKwk8aSYoriaZRxqoDIkBBbuJ7AkvBVaJBomfJyRoVice5Y+IjOgPp7Lnhamyp5KogAl4aSgDxCjIZ5soioZEBnaHJMigqAho2seaphDIXkiKaUOJM0kL6TPoFqfoqWSIL8QSqa3nVWemaFtJ72KhRXfBJWbU5QhHKenihzIHlah1h+GJ8oamKdyH2qauKGKqVafphgJpc0ZSyFYG3UgTJAoIfSZY5x3l2WZ1CWZHGWcbSHumO2YwCfzIo0gwSFgpG8alKCfIMGWsCQUpUEgwaB0niAb56X8H+Eg3CYppl8e+R/SoZyf6KY=",
   "embed_model": "nvidia/nemotron-3.5-embed-8b",
   "candidates": [],

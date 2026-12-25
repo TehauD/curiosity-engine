@@ -1,0 +1,221 @@
+{
+ "id": "3f38f9b892d3",
+ "slug": "recurrent-networks-learn-in-stages-when-their-own-3f38f9",
+ "url": "https://doi.org/10.52202/085713-3221",
+ "discussion": null,
+ "source": "OpenAlex",
+ "published": "2025-01-01",
+ "added": "2026-12-25T01:59:26+00:00",
+ "date": "2026-12-25",
+ "topic": "latent",
+ "found_via": {
+  "query": "self-sustained oscillations RNN",
+  "question": "q-86ec128e",
+  "service": "OpenAlex search"
+ },
+ "title": "Recurrent networks learn in stages when their own actions shape what they see",
+ "original_title": "Learning Dynamics of RNNs in Closed-Loop Environments",
+ "biblio": {
+  "authors": [
+   "Yoav Ger",
+   "Omri Barak"
+  ],
+  "doi": "10.52202/085713-3221",
+  "arxiv_id": "2505.13567",
+  "venue": "neural information processing systems",
+  "year": 2025,
+  "cited_by": 6,
+  "openalex": "https://openalex.org/W4415017787"
+ },
+ "abstract": "",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.0,
+ "triage_reason": "Theoretical RNN learning in closed-loop, relevant",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [
+  "q-86ec128e"
+ ],
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W4415017787",
+  "matched_by": "search",
+  "checked": "2026-12-25",
+  "type": "conference-paper",
+  "year": 2025,
+  "status": "published",
+  "venue": "neural information processing systems",
+  "venue_type": "conference",
+  "publisher": "Neural Information Processing Systems Foundation",
+  "published_doi": "https://doi.org/10.52202/085713-3221",
+  "cited_by": 6,
+  "fwci": 0.7422,
+  "percentile": 0.76976025,
+  "top1": false,
+  "top10": false,
+  "references": 51,
+  "retracted": false,
+  "oa_status": "diamond",
+  "oa_url": "https://proceedings.neurips.cc/paper_files/paper/2025/file/8acd02d0c55edc3b47a7f9aa42b9cfae-Paper-Conference.pdf",
+  "institutions": [
+   "Technion – Israel Institute of Technology"
+  ],
+  "authors": [
+   {
+    "name": "Yoav Ger",
+    "openalex": "A5024913044",
+    "orcid": "https://orcid.org/0000-0002-4847-0146",
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Technion – Israel Institute of Technology",
+      "openalex": "I174306211",
+      "ror": "https://ror.org/03qryx823",
+      "country": "IL"
+     }
+    ]
+   },
+   {
+    "name": "Omri Barak",
+    "openalex": "A5031724343",
+    "orcid": "https://orcid.org/0000-0002-7894-6344",
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Technion – Israel Institute of Technology",
+      "openalex": "I174306211",
+      "ror": "https://ror.org/03qryx823",
+      "country": "IL"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "IL"
+  ],
+  "field": "Computer Science",
+  "topic_fields": [
+   {
+    "name": "Computer Science",
+    "id": "17"
+   },
+   {
+    "name": "Neuroscience",
+    "id": "28"
+   }
+  ],
+  "subfield": "Artificial Intelligence",
+  "topic": "Neural Networks and Applications",
+  "citations_by_year": [
+   [
+    2026,
+    6
+   ]
+  ]
+ },
+ "schema": 2,
+ "summary": "The paper asks what happens to recurrent neural network (RNN) learning when the network acts on an environment that then feeds back new inputs, rather than being trained on fixed input-output examples. Simulations show that two otherwise identical RNNs (N=100 neurons, episode length T=50, same initialization) follow clearly different learning paths: the closed-loop one hits an early plateau, while the open-loop one, when later tested in the environment, shows a sharp spike in loss. The authors then build an analytic theory for linear RNNs in closed loop by stacking the network and the environment into a single linear system, and show that learning proceeds in three stages driven by the dominant eigenvalues of that combined system: a simple proportional ('negative position') policy that destabilises the loop, a plateau that ends only when the network infers a hidden variable (velocity) and the loop stabilises, and a final refinement phase. A multi-frequency tracking task shows the same stepwise pattern, with higher frequencies acquired later.",
+ "why_it_matters": "Most RNN models of brain-like computation are trained open-loop, on teacher-generated inputs, so what they learn may not reflect how agents that act and observe actually learn. If closed-loop training genuinely produces staged learning driven by a trade-off between immediate control gains and long-term stability, then training choices and the interpretations drawn from open-loop models need revisiting, for both machine-learning practitioners and computational neuroscientists.",
+ "research_question": "How does the learning dynamics of recurrent neural networks differ when they are trained by acting inside an environment (closed loop) rather than by supervised imitation of fixed inputs (open loop)?",
+ "method": "Simulations of a discrete-time RNN agent (N=100, tanh activation, recurrent weights initialised from N(0, g²/N) with g=0.1) controlling a linear double integrator with position-only observation, trained either by policy gradients in closed loop or by supervised teacher-student imitation in open loop, with identical architecture and initialisation. Alongside this, the authors derive an analytic theory by linearising the activation, assuming low-rank (often rank-1) recurrent connectivity, and studying the eigenvalues of the stacked agent-environment matrix P, using perturbation theory and order-parameter approximations; a multi-frequency tracking task is used as a further test.",
+ "findings": [
+  "With identical architecture and initialisation (N=100 neurons, T=50, g=0.1), the closed-loop RNN quickly entered a plateau while the open-loop RNN showed a sharp peak in closed-loop test loss, indicating a breakdown when it was placed in the environment.",
+  "The analytic treatment stacks environment and network into one linear system of dimension (2+N); in the first stage a dominant complex-conjugate eigenvalue pair appears with spectral radius ρ(P)>1, which the authors link to oscillatory divergence of the mass trajectories.",
+  "Learning splits into three stages: an initial 'negative-position' (proportional-controller-like) policy, a loss plateau that ends only when the dominant eigenvalues enter the unit disk after the network infers the unobserved velocity, and a refinement phase in which a third real eigenvalue λ3 grows and trajectories become fast and non-oscillatory.",
+  "In a multi-frequency tracking task the closed-loop loss falls in steps aligned with acquisition of components ω1<ω2<ω3<ω4, with a trade-off between controlling already-learned frequencies and acquiring new ones; the text states that both the RNN and humans acquire higher frequencies more slowly, but gives no numbers for this comparison.",
+  "The authors attribute the difference between the two training regimes to the output weights z: open-loop training allows unchecked early growth of z, whereas in closed loop this scaling is delayed until an internal representation of the hidden variable has formed."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "moderate",
+  "rationale": "The core contribution is an analytic derivation, checked against simulations, but it rests on simplifying assumptions (linear activation, rank-1 connectivity) and is demonstrated on a small set of linear control tasks, with no error bars, seed counts or effect sizes reported in the provided text."
+ },
+ "limitations": [
+  "The theory only applies after replacing the nonlinear tanh activation with a linear one and assuming low-rank (often rank-1) recurrent connectivity, so it approximates rather than describes the nonlinear networks actually simulated.",
+  "The abstract's 'realistic motor control task' corresponds in the text to a linear double integrator with position-only observation plus a multi-frequency tracking task, so the empirical base is narrower than the framing suggests.",
+  "The comparison between RNN and human acquisition times is presented qualitatively in the text, with no quantitative measures or statistics given, and the human data are not described in the provided sections."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Analytical work on RNN learning has largely targeted open-loop supervised settings; giving a closed-form account of how loss plateaus arise from agent-environment stability is a genuine extension, though built on a restricted linear, low-rank setting.",
+ "key_claims": [
+  "Identical RNNs trained open-loop and closed-loop follow markedly different learning trajectories.",
+  "Closed-loop learning is governed by a trade-off between short-term policy improvement and long-term stability of the agent-environment loop.",
+  "Loss plateaus mark stages in which the network acquires an internal representation of hidden variables.",
+  "In a multi-frequency task, learning proceeds stepwise from lower to higher frequencies."
+ ],
+ "concepts": [
+  "closed-loop learning",
+  "recurrent neural networks",
+  "internal models",
+  "learning dynamics",
+  "loss plateaus",
+  "eigenvalue stability",
+  "simplicity bias"
+ ],
+ "techniques": [
+  "policy gradient",
+  "teacher-student training",
+  "eigenvalue analysis",
+  "perturbation theory"
+ ],
+ "fields": [
+  "machine learning",
+  "computational neuroscience",
+  "control theory"
+ ],
+ "places": [],
+ "eli5": "If a computer learns by doing something and watching what happens next, it learns differently from a computer that just copies answers to practice questions. These researchers found the acting-and-watching learner grabs a simple shortcut first, then gets stuck until it works out a hidden part of the world it can't see directly, and only then improves again.",
+ "questions": [
+  "Does the three-stage picture survive in nonlinear networks trained on richer, nonlinear control tasks?",
+  "Can the predicted plateaus be detected in biological learning data, for example in motor adaptation experiments?",
+  "How sensitive is the theory to the rank-1 connectivity assumption, and what changes when connectivity stays full rank?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-25T01:59:26+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 5,
+  "found": 5,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-25T01:59:26+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "While both RNNs show similar initial improvement, the closed-loop RNN quickly enters a plateau phase. In contrast, its open-loop counterpart exhibits a sharp peak in closed-loop test loss, indicating a breakdown in performance.",
+    "found": true,
+    "section": "Closed-loop and open-loop RNNs exhibit different learning dynamics"
+   },
+   {
+    "quote": "Using our analytical framework, we show that closed-loop RNNs must balance competing short- and long-term objectives.",
+    "found": true,
+    "section": "Discussion"
+   },
+   {
+    "quote": "This trade-off temporarily stalls progress, producing a training loss plateau that resolves only when changes in W support an internal representation of hidden variables, such as velocity or frequency.",
+    "found": false
+   },
+   {
+    "quote": "Closed-loop RNN exhibits stepwise drops aligned with acquisition of higher-frequency components ( ω1<ω2<ω3<ω4 ); open-loop shows a loss peak followed by convergence.",
+    "found": false
+   }
+  ]
+ },
+ "vec_wait": "2026-12-25T02:05:44+00:00",
+ "notices": {
+  "checked": "2026-12-25",
+  "source": "Crossref",
+  "items": []
+ }
+}

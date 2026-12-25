@@ -1,0 +1,141 @@
+{
+ "id": "72837a748fbf",
+ "slug": "shorter-quantum-circuits-for-clifford-gates-and-st-72837a",
+ "url": "https://arxiv.org/abs/2612.39560",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-23",
+ "added": "2026-12-25T02:02:09+00:00",
+ "date": "2026-12-25",
+ "topic": "quantum",
+ "found_via": {
+  "query": "quantum advantage experiment",
+  "question": null
+ },
+ "title": "Shorter quantum circuits for Clifford gates and stabilizer states on a line of qubits",
+ "original_title": "Shallow Cliffords and stabilizer states on the line",
+ "biblio": {
+  "authors": [
+   "Timothée Goubault de Brugière",
+   "Ali Javadi-Abhari",
+   "Tristan Cam",
+   "Simon Martiel"
+  ],
+  "arxiv_id": "2612.39560",
+  "primary_category": "quant-ph",
+  "categories": [
+   "quant-ph"
+  ],
+  "pdf": "https://arxiv.org/pdf/2612.39560v1",
+  "updated": "2026-12-23"
+ },
+ "abstract": "We propose new constructions for Clifford circuit synthesis and stabilizer state preparation when the qubits are connected in a line. Our constructions aim at reducing the two-qubit gate depth of circuits which is one of the main sources of error in near-term quantum advantage experiments. For $n$-qubit Clifford operators our construction achieves a depth of $6n$ ($5n$ up to qubit permutation), improving on the previous state-of-the-art result of $7n-4$ by Maslov and Yang. For stabilizer state preparation, our construction achieves a depth of $n+\\lceil n/2 \\rceil+3$ ($n+3$ up to qubit permutation), improving on the previous best result of $2n-2$ by Maslov and Roetteler. We show numerically that, on random instances, the depth approaches $5n$ and $n+3$, respectively. Our constructions rely on novel circuit rewritings of CNOT+CZ circuits.",
+ "read_depth": "full text",
+ "triage_score": 7.0,
+ "currency": 0.5,
+ "triage_reason": "Technical Clifford synthesis advance for linear qubit arrays",
+ "taste_p": null,
+ "arm": "quantum|quantum advantage experiment",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "This paper gives new ways to compile Clifford circuits and to prepare stabilizer states on quantum processors whose qubits sit in a line, so that only neighbouring qubits can interact. For any n-qubit Clifford operator the construction reaches two-qubit (CNOT) depth 6n, or 5n if qubits may be reordered, against a previous best of 7n−4; for stabilizer state preparation it reaches n+⌈n/2⌉+3 (about 1.5n), or n+3 with reordering, against a previous best of 2n−2. The method rests on new rewriting rules that turn CNOT+CZ circuits into CNOT+S circuits, plus a Bruhat decomposition of reversible linear operators over the field with two elements. Both constructions are explicit and run in classical polynomial time, and the authors report that on random instances the depth is close to the reordered bounds of 5n and n+3.",
+ "why_it_matters": "Circuit depth counts how many sequential two-qubit operations a computation needs, and each one adds opportunity for error, so shorter compilations matter for near-term hardware where connectivity is restricted. Clifford circuits and stabilizer states are not exotic: they are the encoding/decoding, benchmarking and resource states used in quantum error correction and measurement-based computing. Lowering the depth bound from 7n−4 to 6n and from 2n−2 to roughly 1.5n gives compiler writers a cheaper target for linear-qubit architectures.",
+ "research_question": "How few two-qubit gates, in sequence, are needed to implement an arbitrary n-qubit Clifford operator or to prepare an arbitrary n-qubit stabilizer state when qubits can only interact with their neighbours on a line?",
+ "method": "A theoretical construction paper: the authors build on normal-form decompositions of Clifford operators and on Kutin et al.'s depth-5n CNOT construction, and prove new depth bounds using graphical circuit-rewriting rules for CZ and CNOT circuits together with a Bruhat decomposition of invertible binary matrices. The proofs are constructive and polynomial-time. As a complement they run numerical checks, sampling 100 uniformly random Clifford operators (3 to 50 qubits, via the Bravyi–Maslov algorithm in Qiskit) and 100 uniformly random graph states (each edge present with probability 1/2), and measuring the resulting circuit depths.",
+ "findings": [
+  "Any n-qubit Clifford operator can be implemented in CNOT-depth at most 6n, or 5n up to a permutation of the qubits, improving the previous best of 7n−4 by Maslov and Yang.",
+  "Any n-qubit stabilizer state can be prepared in CNOT-depth at most n+⌈n/2⌉+3 (about 1.5n), or n+3 up to qubit permutation, improving the previous best of 2n−2 by Maslov and Roetteler.",
+  "Over 100 uniformly random Clifford operators on 3 to 50 qubits, sampled with the Bravyi–Maslov algorithm as implemented in Qiskit, the observed depth is close to 5n and n+3, so the reordered bounds are essentially attained without permuting qubits.",
+  "For 100 uniformly random graph states the residual circuit's depth is significantly below the theoretical ⌈n/2⌉ upper bound and grows very slowly with n.",
+  "Both constructions are constructive and run in classical polynomial time; the depth-6n CNOT structure is designed so that the CZ layers are absorbed without adding depth."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "moderate",
+  "rationale": "The depth bounds are proven theorems with explicit rewriting proofs, but the headline 'practical' figures of 5n and n+3 come from 100 random instances per size with no hardware or error-rate validation."
+ },
+ "limitations": [
+  "Only linear nearest-neighbour connectivity is treated; other hardware topologies such as grids are mentioned as context but not addressed.",
+  "The 5n and n+3 numbers are numerical observations on random instances, not proven bounds; the proven worst cases are 6n and n+⌈n/2⌉+3, and the authors note operators exist that reach the worst case.",
+  "No implementation on real hardware or error-rate measurement is reported, so the assumed link between lower depth and fewer errors in near-term experiments is not tested here."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It improves established worst-case bounds on a well-studied problem (from 7n−4 to 6n and from 2n−2 to about 1.5n) using new tools — Bruhat decomposition over F_2 and CZ/CNOT rewriting rules — rather than opening a new line of work.",
+ "key_claims": [
+  "Clifford operators compile to CNOT-depth 6n (5n up to qubit permutation), beating the prior 7n−4.",
+  "Stabilizer states prepare in CNOT-depth n+⌈n/2⌉+3 (n+3 up to permutation), beating the prior 2n−2.",
+  "On random instances the achieved depth is close to the reordered bounds 5n and n+3.",
+  "Both constructions are constructive and run in classical polynomial time."
+ ],
+ "concepts": [
+  "clifford circuits",
+  "stabilizer states",
+  "circuit depth",
+  "linear nearest-neighbour connectivity",
+  "circuit synthesis",
+  "graph states",
+  "two-qubit gates"
+ ],
+ "techniques": [
+  "circuit rewriting rules",
+  "bruhat decomposition",
+  "normal forms",
+  "random instance sampling"
+ ],
+ "fields": [
+  "quantum information",
+  "quantum computing",
+  "theoretical computer science"
+ ],
+ "places": [],
+ "eli5": "A line of quantum bits can only pass messages to its immediate neighbours, so a calculation has to hop along the line and every hop is a chance for a mistake. This paper finds shorter hop-by-hop recipes for two standard quantum tasks, cutting the number of steps needed.",
+ "questions": [
+  "Can every Clifford operator be implemented in depth 5n, the reordered bound the numerics suggest is typical?",
+  "Do the same rewriting techniques extend to other connectivity graphs, such as grids or trapped-ion all-to-all layouts?",
+  "Does the reduced depth translate into measurably lower error rates on existing hardware?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-25T02:02:09+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 3,
+  "found": 3,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-25T02:02:09+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "We give a construction that implements any $n$-qubit Clifford operator in CNOT-depth at most $6n$ ( $5n$ up to a permutation of the qubits), improving on the previous best of $7n-4$.",
+    "found": false
+   },
+   {
+    "quote": "We give a construction that prepares any $n$-qubit stabilizer state in CNOT-depth at most $n+\\lceil n/2\\rceil+3\\approx\\tfrac{3}{2}n$ ( $n+3$ up to a permutation of the qubits), improving on the previous best of $2n-2$.",
+    "found": false
+   },
+   {
+    "quote": "We show numerically that, on random instances, the depth of our constructions is close to $5n$ and $n+3$ respectively, so that the up-to-permutation bounds are essentially attained in practice, even without permuting the qubits.",
+    "found": true,
+    "section": "Our results."
+   },
+   {
+    "quote": "Both constructions are constructive and run in classical polynomial time.",
+    "found": true,
+    "section": "Our results."
+   }
+  ]
+ },
+ "vec_wait": "2026-12-25T02:05:44+00:00",
+ "authority": {
+  "found": false,
+  "source": "OpenAlex",
+  "checked": "2026-12-25"
+ }
+}

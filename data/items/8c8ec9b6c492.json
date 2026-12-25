@@ -1,0 +1,157 @@
+{
+ "id": "8c8ec9b6c492",
+ "slug": "95-895-galaxies-with-ready-made-image-and-spectrum-8c8ec9",
+ "url": "https://huggingface.co/datasets/EiffL/desi_x_ls_aion",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2026-07-24",
+ "added": "2026-12-25T02:01:27+00:00",
+ "date": "2026-12-25",
+ "topic": "cosmos",
+ "found_via": {
+  "query": "anomaly detection astronomy",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "95,895 galaxies with ready-made image and spectrum embeddings plus physical properties",
+ "original_title": "EiffL/desi_x_ls_aion: 95,895 galaxies, each carrying token-level AION-1 embeddings of its Legacy Survey image and DESI spectrum (embedded *separately*), together with its PROVABGS physical properties (redshift, stellar mass, metallicity, age, star-formation rate, …). The embeddings are ready-made…",
+ "biblio": {
+  "hf": "EiffL/desi_x_ls_aion",
+  "hf_kind": "dataset",
+  "owner": "EiffL",
+  "likes": 1,
+  "downloads": 721,
+  "license": "cc-by-4.0",
+  "created": "2026-07-24",
+  "pushed": "2026-07-24",
+  "topics": [
+   "astronomy",
+   "galaxies",
+   "embeddings",
+   "foundation-models"
+  ],
+  "papers": {
+   "arxiv": [
+    "2510.17960",
+    "2208.08512",
+    "2412.02527"
+   ]
+  },
+  "authors": [
+   "EiffL"
+  ],
+  "makers": [
+   {
+    "login": "EiffL",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "observed_revision": "57f7c7575260811ea076163bc743787d75b9aa49",
+  "revision_kind": "Hub listing revision",
+  "access": "not gated (Hub metadata)",
+  "description": "95,895 galaxies, each carrying token-level AION-1 embeddings of its Legacy Survey image and DESI spectrum (embedded *separately*), together with its PROVABGS physical properties (redshift, stellar mass, metallicity, age, star-formation rate, …). The embeddings are ready-made features for…"
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 8.0,
+ "currency": 0.0,
+ "triage_reason": "Galaxy embeddings with physical properties, valuable resource",
+ "taste_p": null,
+ "arm": "wonder|anomaly detection astronomy",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "This is a dataset release, not a study: it packages 95,895 galaxies that appear in three separate Multimodal Universe (HATS) catalogs — DESI spectra, Legacy Survey DR10 south cutouts, and the PROVABGS physical-properties table — into one table of pre-computed machine-learning features. The three catalogs were cross-matched at 1 arcsecond with LSDB using PROVABGS as the anchor, and each galaxy's 4-band 160×160 image cutout and its DESI spectrum were pushed separately through the AION-1 base multimodal astronomy model, producing a 576×768 matrix of image tokens and a 273×768 matrix of spectrum tokens. The full token sequences are stored unpooled in float16 (inference was float32), alongside redshift, stellar mass, metallicity, age, star-formation rate and 11 further PROVABGS columns, spread over 477 parquet shards totalling about 117 GB. The stated point is convenience: researchers can do similarity search, property regression or anomaly detection without a GPU or raw pixel/spectrum processing. The card reports no benchmark, accuracy figure or comparison, so the value of the embeddings is asserted rather than demonstrated.",
+ "why_it_matters": "For astronomers and machine-learning researchers who want to test galaxy-property prediction or anomaly finding, it removes the expensive first step of running a foundation model over raw survey data, and it hands them image and spectrum representations already aligned to published physical labels. If the embeddings are genuinely useful, small groups without large compute can work on multimodal galaxy data. At present that usefulness is a design claim: the card documents what is in the box, not how well it works.",
+ "research_question": "Can a large sample of galaxies be released as ready-made, paired image-and-spectrum embeddings with published physical properties, so that downstream astronomy machine learning needs no GPU or raw-data processing?",
+ "method": "A data-curation exercise rather than an experiment: three catalogs from the Multimodal Universe HATS release (UniverseTBD/mmu_desi_provabgs as anchor, UniverseTBD/mmu_desi_edr_sv3 for spectra, hugging-science/mmu_legacysurvey_dr10_south_21 for imaging) were joined at 1″ using LSDB. Each modality was tokenised and encoded with AION-1 base (Parker et al. 2025) — the g,r,i,z 160×160 cutout via a LegacySurveyImage codec, the spectrum (flux, ivar, mask, λ) via a DESISpectrum codec — and the resulting per-token sequences were stored without pooling, in float16 after float32 inference, as 477 parquet shards.",
+ "findings": [
+  "The release contains 95,895 galaxies, each with a separately computed image embedding and spectrum embedding plus PROVABGS physical properties.",
+  "The three source catalogs were cross-matched at 1 arcsecond using LSDB, with the PROVABGS spectroscopic-properties catalog as the anchor.",
+  "Each galaxy's 4-band (g,r,i,z) 160×160 cutout becomes a 576 × 768 token embedding matrix, and its DESI spectrum becomes a 273 × 768 matrix, stored unpooled so users can mean-pool, attend or select tokens.",
+  "Inference ran in float32 and embeddings are stored as float16, with the card stating values stay at or below about 75 in magnitude, well within float16 range.",
+  "The dataset is about 117 GB across 477 parquet shards, and the card recommends streaming it rather than downloading it whole."
+ ],
+ "evidence": {
+  "type": "dataset",
+  "strength": "preliminary",
+  "rationale": "The card documents provenance, file structure and sizes in detail, but reports no benchmark, validation or comparison, so its claim that the embeddings are ready for downstream tasks is untested."
+ },
+ "limitations": [
+  "No evaluation is reported: similarity search, property regression and anomaly detection are named as intended uses, with no accuracy, retrieval or comparison numbers anywhere in the card.",
+  "Coverage is limited to the southern Legacy Surveys DR10 (DECaLS) footprint matched against DESI EDR SV3 spectra at 1″, and the card gives no match rate, quality cuts or description of what happens to objects that fail to cross-match.",
+  "The 'labels' are themselves model-derived PROVABGS estimates from spectral energy distribution fitting, and the embeddings are stored in float16 after float32 inference, so downstream results inherit both the catalog's systematics and the rounding."
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "It combines existing catalogs and an existing foundation model into a convenient feature table rather than reporting new scientific results.",
+ "key_claims": [
+  "The dataset holds 95,895 galaxies with paired image and spectrum embeddings plus physical properties.",
+  "Cross-matching of the three source catalogs used a 1 arcsecond tolerance with LSDB, anchored on PROVABGS.",
+  "Full unpooled token embeddings are stored: 576 × 768 for images and 273 × 768 for spectra.",
+  "The whole release is about 117 GB and is intended to be streamed."
+ ],
+ "concepts": [
+  "multimodal embeddings",
+  "astronomical foundation model",
+  "token-level features",
+  "catalog cross-matching",
+  "galaxy physical properties",
+  "feature reuse"
+ ],
+ "techniques": [
+  "catalog cross-matching",
+  "transformer token embeddings",
+  "float16 storage",
+  "parquet sharding"
+ ],
+ "fields": [
+  "astronomy",
+  "astrophysics",
+  "machine learning"
+ ],
+ "places": [],
+ "eli5": "Astronomers took almost 100,000 galaxies and turned each one's picture and its rainbow of light into long lists of numbers that computers can compare. Those lists are published for free, so anyone can hunt for similar galaxies or guess their masses and ages without needing a supercomputer.",
+ "questions": [
+  "Do these pre-computed embeddings actually predict stellar mass, metallicity or star-formation rate better than simple photometry, and by how much?",
+  "Does having image and spectrum representations side by side reveal anything — for example odd or mis-classified galaxies — that either modality alone would miss?",
+  "How many objects survived the 1 arcsecond cross-match, and does the float16 storage or the PROVABGS labels' own uncertainties limit what can be learned from them?"
+ ],
+ "kind": "dataset",
+ "claim_check": {
+  "checked": "2026-12-25T02:01:27+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 26,
+  "found": 26,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-25T02:01:27+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "95,895 galaxies, each carrying token-level AION-1 embeddings of its Legacy Survey image and DESI spectrum (embedded *separately*), together with its PROVABGS physical properties",
+    "found": true
+   },
+   {
+    "quote": "three catalogs from the Multimodal Universe HATS release were joined at 1″ using LSDB, with PROVABGS as the anchor",
+    "found": true
+   },
+   {
+    "quote": "The full per-token embedding sequences are stored (no pooling), so you can mean-pool, attend, or select tokens as needed.",
+    "found": true
+   },
+   {
+    "quote": "The full dataset is ~117 GB — stream it:",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-25T02:05:44+00:00"
+}
