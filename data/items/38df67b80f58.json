@@ -1,0 +1,159 @@
+{
+ "id": "38df67b80f58",
+ "slug": "skala-1-0-deep-learning-exchange-correlation-funct-38df67",
+ "url": "https://huggingface.co/microsoft/skala-1.0",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2026-04-13",
+ "added": "2026-12-25T13:54:46+00:00",
+ "date": "2026-12-25",
+ "topic": "latent",
+ "found_via": {
+  "query": "generalization deep learning theory",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "Skala-1.0: Deep Learning Exchange-Correlation Functional for DFT",
+ "original_title": "microsoft/skala-1.0: In pursuit of the universal functional for density functional theory (DFT), the OneDFT team from Microsoft Research AI for Science has developed the Skala-1.0 exchange-correlation functional, as introduced in Accurate and scalable exchange-correlation with deep learning (arXiv…",
+ "biblio": {
+  "hf": "microsoft/skala-1.0",
+  "hf_kind": "model",
+  "owner": "microsoft",
+  "likes": 7,
+  "downloads": 5437,
+  "library": "skala",
+  "license": "mit",
+  "created": "2026-04-13",
+  "pushed": "2026-04-23",
+  "topics": [
+   "skala",
+   "chemistry",
+   "density-functional-theory",
+   "exchange-correlation-functional",
+   "computational-chemistry",
+   "quantum-chemistry"
+  ],
+  "papers": {
+   "arxiv": [
+    "2506.14665",
+    "2506.14492",
+    "2406.11185"
+   ]
+  },
+  "authors": [
+   "microsoft"
+  ],
+  "makers": [
+   {
+    "login": "microsoft",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "observed_revision": "6a002991259cf046831ed379f75a837ffd1eef82",
+  "revision_kind": "Hub listing revision",
+  "access": "not gated (Hub metadata)",
+  "description": "In pursuit of the universal functional for density functional theory (DFT), the OneDFT team from Microsoft Research AI for Science has developed the Skala-1.0 exchange-correlation functional, as introduced in Accurate and scalable exchange-correlation with deep learning (arXiv v5), Luise et al.…"
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 8.0,
+ "currency": -0.34,
+ "triage_reason": "Novel DFT functional learned via deep learning",
+ "taste_p": null,
+ "arm": "latent|generalization deep learning theory",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "Skala-1.0 is a deep learning exchange-correlation functional for density functional theory that predicts atomization energies with about 1 kcal/mol MAE on the W4-17 benchmark and attains a WTMAD-2 of 3.89 kcal/mol on GMTKN55, matching state‑of‑the‑art hybrid functionals while using computational costs similar to semi‑local DFT. It scales like a meta‑GGA functional and shows comparable errors in geometry optimization and dipole‑moment predictions. The approach demonstrates that a neural network can learn non‑local DFT features from inexpensive input grids.",
+ "why_it_matters": "It provides a scalable DFT functional that reaches chemical accuracy with low computational cost, enabling broader quantum chemistry applications without expensive wavefunction methods. Researchers can use it to obtain reliable reaction energies and molecular properties, potentially accelerating materials and drug discovery.",
+ "research_question": "Can a deep learning model learn a universal exchange‑correlation functional for DFT that achieves chemical accuracy across diverse chemistry while remaining computationally affordable?",
+ "method": "The model was trained on a large dataset of high‑accuracy coupled‑cluster energies (MSR‑ACC) for atomization energies, conformers, ionization potentials, and non‑covalent interactions, using input density and meta‑GGA features on a 3D grid. It was evaluated via SCF calculations on benchmark sets W4-17 and GMTKN55, measuring MAE and WTMAD-2.",
+ "findings": [
+  "Skala-1.0 predicts atomization energies on W4-17 with a mean absolute error of about 1 kcal/mol, i.e., chemical accuracy.",
+  "On the GMTKN55 benchmark it attains a weighted total mean absolute deviation (WTMAD-2) of 3.89 kcal/mol, competitive with state‑of‑the‑art range‑separated hybrid functionals.",
+  "Its computational cost is comparable to semi‑local DFT, allowing SCF calculations on systems of up to ~180 atoms with ~5000 orbitals.",
+  "Geometry optimization errors are comparable to those of a GGA functional, and dipole‑moment predictions match state‑of‑the‑art hybrid functionals."
+ ],
+ "evidence": {
+  "type": "benchmark",
+  "strength": "strong",
+  "rationale": "The results are directly reported from benchmark evaluations with specific metrics and numbers."
+ },
+ "limitations": [
+  "Interpretation of results requires expertise in quantum chemistry.",
+  "The functional was trained on elements H–Ar, Br, Kr, I, Xe and tested on heavier elements, limiting transferability.",
+  "It is not a production model; it must be used within an SCF procedure and no training pipeline is provided."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It is the first deep learning exchange‑correlation functional that achieves chemical accuracy across diverse chemistry with semi‑local computational cost.",
+ "key_claims": [
+  "Skala-1.0 predicts atomization energies with ~1 kcal/mol MAE on W4-17.",
+  "It attains a WTMAD-2 of 3.89 kcal/mol on GMTKN55, competitive with state‑of‑the‑art hybrids while costing as much as semi‑local DFT.",
+  "The functional can be used in SCF calculations on systems up to ~180 atoms with ~5000 orbitals.",
+  "Geometry optimization errors are comparable to a GGA functional."
+ ],
+ "concepts": [
+  "density functional theory",
+  "deep learning",
+  "exchange-correlation functional",
+  "chemical accuracy",
+  "benchmark",
+  "meta-gga",
+  "scf"
+ ],
+ "techniques": [
+  "neural network",
+  "coupled cluster",
+  "pyscf"
+ ],
+ "fields": [
+  "latent",
+  "quantum"
+ ],
+ "places": [],
+ "eli5": "Skala-1.0 is a computer program that learns how electrons stick together in molecules, letting scientists guess how much energy is needed to break them apart, and it does this quickly without needing huge computers.",
+ "questions": [
+  "Can the functional be reliably applied to elements or chemical environments not seen during training?",
+  "How does the model behave when the SCF fails to converge or when the input density is noisy?",
+  "Can the deep learning approach be extended to other quantum methods beyond DFT?"
+ ],
+ "kind": "model",
+ "claim_check": {
+  "checked": "2026-12-25T13:54:46+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 7,
+  "found": 7,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-25T13:54:46+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "On W4-17, the Skala-1.0 functional predicts atomization energies at chemical accuracy (∼1 kcal/mol MAE).",
+    "found": false
+   },
+   {
+    "quote": "On GMTKN55, the Skala-1.0 functional achieves a WTMAD-2 of 3.89 kcal/mol, competitive with state-of-the-art range-separated hybrid functionals while only requiring a cost comparable to semi-local DFT.",
+    "found": false
+   },
+   {
+    "quote": "In our PySCF-based SCF implementation, the largest system tested contained 180 atoms using the def2-TZVP basis set (∼5000 orbitals) on Eadsv5 series virtual machines.",
+    "found": false
+   },
+   {
+    "quote": "On the geometry optimization benchmarks, the functional converges to reference equilibrium structures with errors comparable to a GGA.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-25T13:54:46+00:00",
+ "question_wait": "2026-12-25T13:54:46+00:00"
+}
