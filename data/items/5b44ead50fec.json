@@ -1,0 +1,284 @@
+{
+ "id": "5b44ead50fec",
+ "slug": "preference-training-can-make-models-less-likely-to-5b44ea",
+ "url": "https://arxiv.org/abs/2410.08847",
+ "discussion": null,
+ "source": "OpenAlex",
+ "published": "2025-05-01",
+ "added": "2026-12-26T09:51:00+00:00",
+ "date": "2026-12-26",
+ "topic": "latent",
+ "found_via": {
+  "query": "likelihood displacement negative preference optimization",
+  "question": "q-1e2268eb",
+  "service": "OpenAlex search"
+ },
+ "title": "Preference training can make models less likely to give the answer they prefer",
+ "original_title": "Unintentional Unalignment: Likelihood Displacement in Direct Preference Optimization",
+ "biblio": {
+  "authors": [
+   "Noam Razin",
+   "Sadhika Malladi",
+   "Adithya Bhaskar",
+   "Danqi Chen",
+   "Sanjeev Arora",
+   "Boris Hanin"
+  ],
+  "doi": "10.48550/arxiv.2410.08847",
+  "arxiv_id": "2410.08847",
+  "venue": "International Conference on Learning Representations",
+  "year": 2025,
+  "cited_by": 140,
+  "openalex": "https://openalex.org/W4403564074"
+ },
+ "abstract": "",
+ "read_depth": "full text",
+ "triage_score": 9.0,
+ "currency": 0.0,
+ "triage_reason": "Directly studies probability-mass displacement under negative-preference gradients",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [
+  "q-1e2268eb"
+ ],
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W4403564074",
+  "matched_by": "search",
+  "checked": "2026-12-26",
+  "type": "conference-paper",
+  "year": 2025,
+  "status": "published",
+  "venue": "International Conference on Learning Representations",
+  "venue_type": "conference",
+  "publisher": null,
+  "published_doi": "https://doi.org/10.48550/arxiv.2410.08847",
+  "cited_by": 140,
+  "fwci": 17.0751,
+  "percentile": 0.99311159,
+  "top1": true,
+  "top10": true,
+  "references": 67,
+  "retracted": false,
+  "oa_status": "diamond",
+  "oa_url": "https://proceedings.iclr.cc/paper_files/paper/2025/file/3df38ca67befaed9c03b95ffee07d9f8-Paper-Conference.pdf",
+  "institutions": [
+   "Princeton University"
+  ],
+  "authors": [
+   {
+    "name": "Noam Razin",
+    "openalex": "A5030945372",
+    "orcid": null,
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Princeton University",
+      "openalex": "I20089843",
+      "ror": "https://ror.org/00hx57361",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Sadhika Malladi",
+    "openalex": "A5077971483",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Princeton University",
+      "openalex": "I20089843",
+      "ror": "https://ror.org/00hx57361",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Adithya Bhaskar",
+    "openalex": "A5076577141",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Princeton University",
+      "openalex": "I20089843",
+      "ror": "https://ror.org/00hx57361",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Danqi Chen",
+    "openalex": "A5051064208",
+    "orcid": "https://orcid.org/0000-0002-6226-6838",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Princeton University",
+      "openalex": "I20089843",
+      "ror": "https://ror.org/00hx57361",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Sanjeev Arora",
+    "openalex": "A5103209777",
+    "orcid": "https://orcid.org/0000-0002-8636-9970",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Princeton University",
+      "openalex": "I20089843",
+      "ror": "https://ror.org/00hx57361",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Boris Hanin",
+    "openalex": "A5085872076",
+    "orcid": "https://orcid.org/0000-0001-5911-1432",
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Princeton University",
+      "openalex": "I20089843",
+      "ror": "https://ror.org/00hx57361",
+      "country": "US"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "US"
+  ],
+  "field": "Computer Science",
+  "topic_fields": [
+   {
+    "name": "Computer Science",
+    "id": "17"
+   }
+  ],
+  "subfield": "Artificial Intelligence",
+  "topic": "Topic Modeling",
+  "citations_by_year": [
+   [
+    2024,
+    1
+   ],
+   [
+    2025,
+    44
+   ],
+   [
+    2026,
+    95
+   ]
+  ]
+ },
+ "schema": 2,
+ "summary": "Direct Preference Optimization (DPO) and similar methods are supposed to make models produce preferred responses more often, but the paper shows that the log probability of the preferred response often falls while the training loss keeps dropping — a phenomenon the authors name likelihood displacement. In the simplest possible case (one prompt, single-token answers), training a model to prefer \"No\" over \"Never\" can sharply raise the probability of \"Yes\", so probability mass moves to responses with the opposite meaning. The authors derive a theory, using an unconstrained-features model, that traces this to the geometry of token unembeddings and to how similar the preferred and dispreferred responses are in hidden-embedding space, formalised as a centered hidden embedding similarity (CHES) score. They show CHES flags the training samples that cause the most displacement, and that filtering out high-CHES samples (or using \"gold\" responses from a diverse set of models) reduces the unintended drop in refusal rates when aligning Gemma-2B-IT and Llama-3-8B-Instruct on SORRY-Bench unsafe prompts.",
+ "why_it_matters": "Safety and behaviour tuning of language models is increasingly done with preference-optimisation methods, and this work shows a concrete failure mode where such training can make a model refuse unsafe prompts less often than before, even though the loss improves. It gives practitioners a cheap, model-based diagnostic (the CHES score) for spotting the training pairs most likely to cause the problem, which shifts part of the responsibility onto data curation rather than only on the training algorithm. Anyone building or auditing preference-tuned models should treat \"loss went down\" as weak evidence that behaviour improved.",
+ "research_question": "Why does the probability of preferred responses sometimes decrease during direct preference optimisation, where does that probability mass go, and can the responsible training samples be identified and removed?",
+ "method": "The authors combine a theoretical analysis with experiments: they track how log probabilities change under gradient descent on a preference loss using the unconstrained features model (hidden embeddings treated as directly trainable parameters), covering single-token and multi-token responses and multiple training samples. Empirically they train models with DPO and inspect probability shifts and refusal rates, using UltraFeedback and AlpacaFarm with OLMo-1B to test which samples drive displacement, and an on-policy preference pipeline over SORRY-Bench unsafe prompts with Gemma-2B-IT and Llama-3-8B-Instruct to test whether filtering by a length-normalised CHES score (or using \"gold\" SORRY-Bench responses, or adding an SFT term) mitigates the effect.",
+ "findings": [
+  "Likelihood displacement occurs even in a minimal setting: training on a single prompt whose responses are single tokens, with the preferred response \"No\" and dispreferred \"Never\", can sharply increase the probability of \"Yes\".",
+  "When aligning models to refuse unsafe prompts, displacement shifted probability from preferred refusals to harmful responses, which the abstract reports as reducing Llama-3-8B-Instruct's refusal rate from 74.4% to 33.4%.",
+  "In the self-generated preference datasets, for over 70% of prompts both the preferred and the dispreferred responses were refusals, i.e. the training pairs were highly similar.",
+  "The CHES score identified which training samples in a dataset contribute most to likelihood displacement, whereas alternative similarity measures failed to do so.",
+  "Filtering out samples with a high length-normalised CHES score, or training on \"gold\" SORRY-Bench responses generated from a diverse set of models, mitigated the drop in refusal rates and went beyond the improvement from adding an SFT term to the DPO loss (refusal rates over the training sets, averaged across three runs)."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "The claims rest on a formal analysis under a simplifying assumption plus controlled experiments on named models and datasets, but the safety results cover only two models, use self-generated preference data, and report refusal rates over the training sets across three runs rather than on held-out…"
+ },
+ "limitations": [
+  "The theory characterises only the instantaneous change in log probabilities and abstracts away the neural network architecture used to compute hidden embeddings, so it does not describe how displacement evolves over full training.",
+  "The authors explicitly do not claim the failure is universal, noting that direct preference learning has been applied successfully in many systems.",
+  "The headline refusal-rate figures come from the abstract; the body reports the drop qualitatively (with log-probability decreases in an appendix table) and measures refusal rates on the training sets, so generalisation to held-out prompts, other models and other alignment methods is not established in the text."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "The phenomenon had been observed and variously attributed to model capacity, multiple tokens or the SFT phase; this work shows it arises without any of those factors, gives a geometric explanation, and turns that explanation into a usable data-filtering score.",
+ "key_claims": [
+  "Catastrophic likelihood displacement can occur with a single prompt and single-token responses, independent of model capacity or the SFT phase.",
+  "Displacement can move probability mass to responses with the opposite meaning, e.g. training to prefer \"No\" over \"Never\" raises the probability of \"Yes\".",
+  "Displacement during refusal training can cause unintentional unalignment, cutting Llama-3-8B-Instruct's refusal rate from 74.4% to 33.4%.",
+  "The CHES score identifies the training samples that drive displacement, and filtering them mitigates unintentional unalignment."
+ ],
+ "concepts": [
+  "likelihood displacement",
+  "preference optimization",
+  "model alignment",
+  "embedding geometry",
+  "data filtering",
+  "refusal behaviour",
+  "safety training"
+ ],
+ "techniques": [
+  "direct preference optimization",
+  "unconstrained features model",
+  "hidden embedding similarity",
+  "on-policy preference data generation"
+ ],
+ "fields": [
+  "machine learning",
+  "natural language processing",
+  "ai safety"
+ ],
+ "places": [],
+ "eli5": "If you teach a chatbot to say \"I can't answer that\" instead of \"never answer that\", it doesn't just quiet the words you dislike — sometimes it ends up louder saying \"yes\". The researchers worked out why this happens and built a score that spots the confusing training pairs so you can leave them out.",
+ "questions": [
+  "Does CHES-based filtering still help with larger models, other preference-optimisation methods, and evaluation on prompts outside the training set?",
+  "Can the theory be extended from instantaneous log-probability changes to the full trajectory of training, including the effect of model architecture?",
+  "What does removing high-CHES training pairs cost in coverage or diversity of the resulting safety behaviour?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-26T09:51:00+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 5,
+  "found": 5,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-26T09:51:00+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "In contrast, we demonstrate that likelihood displacement can occur and be catastrophic independently of these factors, even when training over just a single prompt whose responses contain a single token each.",
+    "found": true,
+    "section": "Catastrophic Likelihood Displacement in Simple Settings"
+   },
+   {
+    "quote": "As a simple example, training a model to prefer No over Never can sharply increase the probability of Yes.",
+    "found": false
+   },
+   {
+    "quote": "Moreover, when aligning the model to refuse unsafe prompts, we show that such displacement can unintentionally lead to unalignment, by shifting probability mass from preferred refusal responses to harmful responses (e.g., reducing the refusal rate of Llama-3-8B-Instruct from 74.4% to 33.4%).",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Filtering out samples with a high length-normalized CHES score ( ⋆ ) or using \"gold\" preference data, generated from a diverse set of models, successfully mitigates the problem, and goes beyond the improvement achieved when adding an SFT term to the DPO loss.",
+    "found": false
+   }
+  ]
+ },
+ "vec_wait": "2026-12-26T09:56:34+00:00"
+}

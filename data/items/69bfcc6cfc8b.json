@@ -1,0 +1,168 @@
+{
+ "id": "69bfcc6cfc8b",
+ "slug": "tabm-one-neural-network-that-mimics-an-ensemble-of-69bfcc",
+ "url": "https://github.com/yandex-research/tabm",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2024-10-31",
+ "added": "2026-12-26T09:56:34+00:00",
+ "date": "2026-12-26",
+ "topic": "latent",
+ "found_via": {
+  "query": "collective inference simple rules",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "TabM: one neural network that mimics an ensemble of many for tabular data",
+ "original_title": "yandex-research/tabm: (ICLR 2025) TabM: Advancing Tabular Deep Learning With Parameter-Efficient Ensembling",
+ "biblio": {
+  "github": "yandex-research/tabm",
+  "owner": "yandex-research",
+  "owner_type": "Organization",
+  "description": "(ICLR 2025) TabM: Advancing Tabular Deep Learning With Parameter-Efficient Ensembling",
+  "stars": 1160,
+  "forks": 103,
+  "open_issues": 2,
+  "default_branch": "main",
+  "language": "Python",
+  "license": "Apache-2.0",
+  "created": "2024-10-31",
+  "pushed": "2026-11-07",
+  "homepage": "https://arxiv.org/abs/2410.24210",
+  "authors": [
+   "yandex-research",
+   "Yura52",
+   "rotot0"
+  ],
+  "papers": {
+   "arxiv": [
+    "2410.24210",
+    "2406.19380"
+   ]
+  },
+  "observed_revision": "b53fd7cf2d9be2d66b918ca6cf66e0365e4ce11c",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "yandex-research",
+    "type": "Organization",
+    "role": "owner",
+    "host": "github"
+   },
+   {
+    "login": "Yura52",
+    "type": "User",
+    "role": "contributor",
+    "commits": 47,
+    "host": "github"
+   },
+   {
+    "login": "rotot0",
+    "type": "User",
+    "role": "contributor",
+    "commits": 4,
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 8.0,
+ "currency": -0.63,
+ "triage_reason": "ICLR paper on tabular learning with ensembling, substantive ML advance",
+ "taste_p": null,
+ "arm": "emergence|collective inference simple rules",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "TabM is a PyTorch package for a tabular deep-learning architecture that behaves like an ensemble of many MLPs while fitting inside a single model: k parallel prediction branches are trained at once and share most of their weights, so the whole thing costs about as much as one MLP. The README argues that this weight sharing is not just a speed trick but a form of regularisation that also helps accuracy, and it supplies building blocks (LinearEnsemble, LinearBatchEnsemble, MiniEnsemble, EnsembleView) for constructing other efficient ensembles. Reported results are qualitative in the text we have: on the TabReD benchmark plus one more real-world dataset, TabM is said to beat prior tabular deep-learning methods, and it is described as slower than plain MLPs and gradient-boosted trees but faster than earlier tabular deep learners. Competition evidence is offered anecdotally: TabM appears in winning and top-ranked Kaggle solutions, including a 25th place out of 3300+ competitors using TabM alone. The largest dataset used in the associated paper contained 13M objects, with a reported successful run on 100M+ objects.",
+ "why_it_matters": "Most everyday business and science data is tables, and gradient-boosted trees usually beat neural networks there; a simple architecture that closes that gap while staying cheap to train and run is useful to anyone doing applied modelling. The package also hands practitioners reusable pieces for turning an existing MLP into a parameter-efficient ensemble without rewriting the model. If the regularisation claim holds up, it changes how people think about ensembling: as a design principle inside one model rather than a costly post-hoc trick.",
+ "research_question": "Can a single neural network reproduce the accuracy of an ensemble of many MLPs on tabular data at close to the cost of training one model?",
+ "method": "This is a software release accompanying an ICLR 2025 paper (arXiv:2410.24210): a PyTorch package plus a paper/ directory holding experiment code, metrics and hyperparameters. Performance is illustrated by figures comparing TabM variants against prior tabular deep-learning methods on TabReD (industrial datasets with time-related distribution drift and hundreds of features) plus one more real-world dataset, and by training/inference timing measurements on datasets up to 13M rows. The README text itself reports no numeric scores; results are conveyed through plots, competition placements and qualitative statements.",
+ "findings": [
+  "The largest dataset used in the associated paper contained 13M objects, and the authors report being aware of a successful training run on 100M+ objects, though training takes longer in such cases.",
+  "On TabReD plus one more real-world dataset, the README states TabM achieves higher performance than prior tabular deep-learning methods, shown as per-dataset dots with mean diamonds in a figure whose numbers are not given in the text.",
+  "Timing figures show TabM is relatively slower than MLPs and gradient-boosted decision trees but faster than prior tabular deep-learning methods, with inference throughput measured on a single CPU thread and without any optimisations.",
+  "On Kaggle, TabM was used in the winning solution of the UM competition and in the winning plus top-3, top-4 and top-5 solutions of the CIBMTR competition; a 25th place out of 3300+ competitors was achieved using TabM alone.",
+  "Default settings are AdamW with lr=0.002 and weight_decay=0.0003, and the authors state that weight-sharing variants (tabm-mini, and the default tabm) improve both efficiency and task performance over a no-sharing ensemble."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "preliminary",
+  "rationale": "It is a code release whose README asserts benchmark and competition results, but the supplied text contains no numbers for them, only references to figures and self-reported Kaggle placements."
+ },
+ "limitations": [
+  "The performance and speed claims rest on figures that are not reproduced in the text, so no effect sizes, dataset counts or variance across datasets can be checked here.",
+  "The Kaggle results are third-party competition outcomes, mostly involving ensembling TabM with other models, so they are not controlled comparisons of TabM against alternatives.",
+  "The authors state it remains underexplored what the optimal amount of weight-sharing regularisation is and how it depends on the task; correct use also requires care (optimising the mean loss rather than the loss of the mean prediction, and tuning k separately from other hyperparameters)."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It synthesises known parameter-efficient ensembling ideas (BatchEnsemble, MiniEnsemble) into a single tabular architecture that the README calls a strong baseline, rather than introducing a new learning principle.",
+ "key_claims": [
+  "TabM imitates an ensemble of MLPs inside a single model by training k predictions in parallel with weight sharing.",
+  "Weight sharing between ensemble members acts as an effective regularisation that improves task performance.",
+  "TabM is slower than plain MLPs and gradient-boosted trees but faster than earlier tabular deep-learning methods.",
+  "TabM alone reached 25th place out of more than 3300 competitors in a Kaggle competition."
+ ],
+ "concepts": [
+  "ensemble methods",
+  "weight sharing",
+  "regularisation",
+  "tabular data",
+  "parameter-efficient ensembling",
+  "neural network architecture"
+ ],
+ "techniques": [
+  "batch ensemble",
+  "feature embeddings",
+  "mixed precision training",
+  "torch.compile"
+ ],
+ "fields": [
+  "machine learning",
+  "data mining"
+ ],
+ "places": [],
+ "eli5": "Instead of training dozens of separate neural networks and averaging their answers, TabM builds one network that keeps many copies of its decision-making parts while sharing most of the same weights, so it makes many guesses at once but stays cheap to run.",
+ "questions": [
+  "Does the regularisation benefit from weight sharing hold across dataset types, and is there an optimal amount of sharing?",
+  "How much does TabM actually beat gradient-boosted trees by on drift-heavy industrial benchmarks, in numbers?",
+  "How much of the Kaggle success comes from TabM itself versus ensembling it with other models?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-26T09:56:34+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 5,
+  "found": 5,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-26T09:56:34+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "TabM (Tabular DL model that makes Multiple predictions) is a simple and powerful tabular DL architecture that efficiently imitates an ensemble of MLPs.",
+    "found": true
+   },
+   {
+    "quote": "Thus, weight sharing seems to be an effective regularization. However, it remains underexplored what is the optimal \"amount\" of this regularization and how it depends on a task.",
+    "found": true
+   },
+   {
+    "quote": "The figure below shows that TabM is relatively slower than MLPs and GBDT, but faster than prior tabular DL methods.",
+    "found": true
+   },
+   {
+    "quote": "Later, it turned out that it was possible to achieve the 25-th place out of 3300+ with only TabM, without ensembling it with other models.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-26T09:56:34+00:00"
+}

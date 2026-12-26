@@ -1,0 +1,160 @@
+{
+ "id": "8065db4f4c91",
+ "slug": "lean-4-dataset-of-865-statistical-learning-theory-8065db",
+ "url": "https://huggingface.co/datasets/yuanhezhang/lean4-stat-learning-theory-corpus",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2026-02-07",
+ "added": "2026-12-26T09:54:52+00:00",
+ "date": "2026-12-26",
+ "topic": "latent",
+ "found_via": {
+  "query": "generalization deep learning theory",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "Lean 4 dataset of 865 statistical learning theory theorems with tactic traces",
+ "original_title": "yuanhezhang/lean4-stat-learning-theory-corpus: We present a high-quality, human-verified, large-scale Lean 4 dataset, extracted from our formalization of Statistical Learning Theory (SLT). We present the first comprehensive Lean 4 formalization of SLT grounded in empirical process theory. Our…",
+ "biblio": {
+  "hf": "yuanhezhang/lean4-stat-learning-theory-corpus",
+  "hf_kind": "dataset",
+  "owner": "yuanhezhang",
+  "likes": 5,
+  "downloads": 198,
+  "license": "apache-2.0",
+  "created": "2026-02-07",
+  "pushed": "2026-02-07",
+  "topics": [
+   "lean4",
+   "theorem-proving",
+   "formal-verification",
+   "mathematical-reasoning",
+   "tactic-prediction",
+   "proof-search",
+   "statistical-learning-theory",
+   "premise-selection"
+  ],
+  "papers": {
+   "arxiv": [
+    "2602.02285"
+   ]
+  },
+  "authors": [
+   "yuanhezhang"
+  ],
+  "makers": [
+   {
+    "login": "yuanhezhang",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "observed_revision": "f4890ac3b0a18b35071e4cabf54dee8427463cd1",
+  "revision_kind": "Hub listing revision",
+  "access": "not gated (Hub metadata)",
+  "description": "We present a high-quality, human-verified, large-scale Lean 4 dataset, extracted from our formalization of Statistical Learning Theory (SLT). We present the first comprehensive Lean 4 formalization of SLT grounded in empirical process theory. Our end-to-end formal infrastructure implement the…"
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 9.0,
+ "currency": -0.61,
+ "triage_reason": "Formal verification of learning theory in Lean 4",
+ "taste_p": null,
+ "arm": "latent|generalization deep learning theory",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "This is a Hugging Face dataset of machine-checked mathematics: a Lean 4 library formalising statistical learning theory (SLT) using empirical process theory, released together with the proof traces extracted from it. The card reports 865 new theorems, 18,669 tactic steps recorded with the full proof state before and after each step, about 300M tokens, 3,021 premises and 470 source files. The formalisation adds material the authors say was missing from current Mathlib, including a complete development of Gaussian Lipschitz concentration, a first formalisation of Dudley's entropy integral theorem for sub-Gaussian processes, and a sharp-rate application to least-squares (sparse) regression. Proofs were produced through a human-AI workflow in which humans set proof strategies and AI agents carried out tactical steps, with humans and the Lean compiler checking the result. The card also defines two evaluation splits — a random split and a harder 'novel' split whose test theorems depend on premises unseen in training — but reports no model performance numbers.",
+ "why_it_matters": "Training and testing AI proof systems needs large bodies of verified, step-by-step mathematical text, and graduate-level statistical learning theory is a demanding test bed because its proofs have long dependency chains. The dataset supplies ground-truth premise provenance, so retrieval-augmented provers can be scored on whether they pick the right existing lemmas, not just plausible next tactics. If it works as intended, it gives the machine-learning-theory community a reusable, compiler-checked foundation and a benchmark for measuring how far automated provers generalise.",
+ "research_question": "Can statistical learning theory be formalised end-to-end in Lean 4 on top of empirical process theory, and can the resulting proofs be packaged as a verified dataset for training and evaluating automated theorem-proving models?",
+ "method": "The authors formalised SLT in Lean 4 against a specific Mathlib snapshot (Lean v4.27.0-rc1, Mathlib commit d68c4dc09f5e000d3c968adae8def120a0758729), filling in missing library content, then extracted a dataset with a modified LeanDojo-v2 pipeline. Each theorem entry carries the Lean statement plus a tactic trace with proof states before and after each step and premise provenance labels; a separate corpus file records imports and premise definitions for retrieval. The work is described as a human-AI collaboration: humans design proof strategies, AI agents execute tactical construction, and humans plus the compiler verify.",
+ "findings": [
+  "The corpus contains 865 new theorems, 18,669 tactic steps with full proof states, roughly 300M tokens, 3,021 premises and 470 source files.",
+  "The formalisation adds content the authors state was missing from current Mathlib: a complete development of Gaussian Lipschitz concentration, the first formalisation of Dudley's entropy integral theorem for sub-Gaussian processes, and an application to least-squares (sparse) regression with a sharp rate.",
+  "Every tactic step is annotated with premise provenance linking to the SLT library, Mathlib and the Lean standard library, which the card says gives ground-truth labels for retrieval-augmented proving.",
+  "Two evaluation protocols are defined — a random split and a 'novel' split where validation and test theorems use premises not seen during training — but the card reports no model scores, baselines or comparisons.",
+  "The authors state that formalising the theory exposed and resolved implicit assumptions and missing details in standard SLT textbooks, specifically the chapters of Wainwright (2019) and Boucheron et al. (2013)."
+ ],
+ "evidence": {
+  "type": "dataset",
+  "strength": "preliminary",
+  "rationale": "The card documents contents, schema and provenance in detail, but reports no evaluation results, baselines or model performance, and the 'first comprehensive formalisation' and 'human-verified' claims are asserted rather than demonstrated in the text available."
+ },
+ "limitations": [
+  "No benchmark numbers: the random and novel splits are described but no model accuracies, baselines or comparisons appear in the card, so claims about dataset usefulness for proving are untested here.",
+  "The 'No LLM-synthetic data' claim sits uneasily with the described workflow in which AI agents execute tactical proof construction; the card does not quantify how much of the trace content is machine-generated.",
+  "The traces are pinned to one Lean and Mathlib snapshot, so they will drift as the library evolves, and coverage is limited to a single theory area (SLT via empirical process theory)."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "A first Lean 4 formalisation of statistical learning theory grounded in empirical process theory, plus a tactic-trace corpus with provenance labels, is a new resource; the extraction itself uses an existing pipeline (modified LeanDojo-v2) rather than a new method.",
+ "key_claims": [
+  "This is the first comprehensive Lean 4 formalisation of statistical learning theory based on empirical process theory.",
+  "It includes a complete development of Gaussian Lipschitz concentration and the first formalisation of Dudley's entropy integral theorem for sub-Gaussian processes.",
+  "Proofs were built by a human-AI workflow in which humans design strategies and AI agents execute tactics, then verified by humans and the Lean compiler.",
+  "The dataset provides a harder 'novel' evaluation split in which test theorems rely on premises unseen during training."
+ ],
+ "concepts": [
+  "statistical learning theory",
+  "empirical process theory",
+  "tactic traces",
+  "premise provenance",
+  "retrieval-augmented proving",
+  "proof generalisation",
+  "formal verification"
+ ],
+ "techniques": [
+  "lean 4",
+  "mathlib",
+  "leandojo",
+  "dudley entropy integral"
+ ],
+ "fields": [
+  "machine learning theory",
+  "formal mathematics",
+  "theorem proving"
+ ],
+ "places": [],
+ "eli5": "Mathematicians have taught a computer program to check proofs one step at a time, and this collection is a big pile of checked proofs about how machine-learning models can learn from data. It also keeps the step-by-step notes, so other AI programs can practise and be tested on proving things themselves.",
+ "questions": [
+  "How well do current models actually do on the random versus novel splits, and does the unseen-premise split expose a large generalisation gap?",
+  "How much of the tactic content was written by AI agents versus humans, and does that affect how the traces should be used for training?",
+  "Can the same pipeline extend to other areas of machine-learning theory, and does the formalisation identify concrete errors or gaps in the standard textbooks?"
+ ],
+ "kind": "dataset",
+ "claim_check": {
+  "checked": "2026-12-26T09:54:52+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 8,
+  "found": 8,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-26T09:54:52+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "We present the first comprehensive Lean 4 formalization of SLT grounded in empirical process theory.",
+    "found": true
+   },
+   {
+    "quote": "Our end-to-end formal infrastructure implement the missing contents in latest Lean 4 Mathlib library, including a complete development of Gaussian Lipschitz concentration, the first formalization of Dudley's entropy integral theorem for sub-Gaussian processes, and an application to least-squares (sparse) regression with a sharp rate.",
+    "found": true
+   },
+   {
+    "quote": "The project was carried out using a human-AI collaborative workflow, in which humans design proof strategies and AI agents execute tactical proof construction, leading to the human-verified Lean 4 toolbox for SLT.",
+    "found": true
+   },
+   {
+    "quote": "Novel: Validation and test sets contain theorems that use premises not seen during training (harder evaluation).",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-26T09:56:34+00:00"
+}

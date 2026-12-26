@@ -1,0 +1,272 @@
+{
+ "id": "ede1f1bf9f19",
+ "slug": "biology-ai-leaderboards-rankings-shift-with-benchm-ede1f1",
+ "url": "https://arxiv.org/abs/2612.40659",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-24",
+ "added": "2026-12-26T09:52:51+00:00",
+ "date": "2026-12-26",
+ "topic": "latent",
+ "found_via": {
+  "query": "cell biology discovery",
+  "question": null
+ },
+ "title": "Biology AI leaderboards: rankings shift with benchmark design and scoring",
+ "original_title": "Experimental design and scoring shape model rankings across biological AI benchmarks",
+ "biblio": {
+  "authors": [
+   "Tian Cai",
+   "Gangxuan Zhou",
+   "Zhong-Qi Fan",
+   "Alfred Wei Chieh Kow",
+   "Guo-Yue Lv"
+  ],
+  "arxiv_id": "2612.40659",
+  "primary_category": "cs.AI",
+  "categories": [
+   "cs.AI"
+  ],
+  "pdf": "https://arxiv.org/pdf/2612.40659v1",
+  "updated": "2026-12-24"
+ },
+ "abstract": "Leaderboards guide the choice of AI models in biology, yet the reliability of their rankings has not been examined across the field. We treat biological benchmarks as experimental designs, whose tasks are few, related and different in kind, and analyze 16 configurations of six benchmarks spanning protein fitness and structure, single-cell analysis, genomics, pathology and drug discovery, with about 530 entrants and 840 tasks. No single best model could be identified in 12 of the 16 configurations, and rankings were less reliable for new kinds of task than for new experiments of the kinds already included. To compare sources of uncertainty in one unit, we rebuilt each leaderboard under alternative samples of experiments and scoring choices. Experimental design and scoring protocol reordered the leading models by similar amounts, and together changed a median of 16% of leading pairs. These changes fell mainly on differences that the benchmark had not resolved: resolved pairs were reversed in 4% of rebuilds on average, against 32% for unresolved pairs, and the new leader came from the original confidence set in a median of 99% of rebuilds. The same analysis shows which experiments are worth adding: in ProteinGym, assigning 50 new proteins to the least represented function types is projected to narrow the resolution by 27%, against 10% if present proportions are kept. Leaderboards should report sets of candidate best models and resolved differences, not only a single ranked list.",
+ "read_depth": "abstract",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Novel analysis of biological AI benchmark reliability",
+ "taste_p": null,
+ "arm": "life|cell biology discovery",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "This paper audits whether the top-of-the-table rankings on AI benchmarks used in biology can be trusted. Treating each benchmark as an experimental design, the authors look at 16 configurations of six benchmarks covering protein fitness and structure, single-cell analysis, genomics, pathology and drug discovery, with about 530 entrants and 840 tasks, and rebuild each leaderboard under different samples of experiments and different scoring choices. In 12 of the 16 configurations no single best model could be picked out, and the choice of which experiments to include and how to score them reshuffled the leading models by similar amounts, changing a median of 16% of leading pairs. Most of that churn happened where the benchmark could not already tell models apart: pairs the benchmark had resolved flipped in 4% of rebuilds on average, against 32% for unresolved pairs. The authors argue leaderboards should publish a shortlist of candidate best models plus which differences are actually resolved, and show that adding 50 proteins to the least represented function types in ProteinGym is projected to narrow the resolution by 27%, versus 10% if new proteins keep the existing proportions.",
+ "why_it_matters": "Researchers and companies pick AI models for protein engineering, genomics and drug discovery partly by reading leaderboards, and this analysis suggests those tables often cannot separate the top few entries. If true, the practical fix is cheap: report a set of candidate best models and say which comparisons the benchmark can actually settle, and spend new experimental effort on the task types that are thinnest rather than on more of what is already there.",
+ "research_question": "How much of the ranking of AI models on biological benchmarks reflects real differences between models rather than the benchmark's experimental design and scoring choices?",
+ "method": "The authors treat biological benchmarks as experimental designs whose tasks are few, related and different in kind, and analyse 16 configurations of six benchmarks (protein fitness and structure, single-cell analysis, genomics, pathology, drug discovery) with about 530 entrants and 840 tasks. For each leaderboard they rebuild the ranking under alternative samples of experiments and alternative scoring choices, and track how often pairs of leading models swap places, distinguishing pairs the benchmark had already 'resolved' from those it had not. They also project, for ProteinGym, how much resolution would improve if 50 new proteins were allocated to the least represented function types instead of matching current proportions.",
+ "findings": [
+  "No single best model could be identified in 12 of the 16 benchmark configurations analysed.",
+  "Experimental design and scoring protocol reordered the leading models by similar amounts and together changed a median of 16% of leading pairs.",
+  "Pairs the benchmark had resolved were reversed in 4% of rebuilds on average, against 32% for unresolved pairs, and the new leader came from the original confidence set in a median of 99% of rebuilds.",
+  "Rankings were less reliable when a benchmark faced a new kind of task than when it faced new experiments of task kinds it already included.",
+  "In ProteinGym, assigning 50 new proteins to the least represented function types is projected to narrow the resolution by 27%, against 10% if present proportions are kept."
+ ],
+ "evidence": {
+  "type": "benchmark",
+  "strength": "preliminary",
+  "rationale": "It is a systematic quantitative re-analysis of real leaderboard data across 16 configurations, but only the abstract is available here, the definitions of 'confidence set', 'resolution' and the rebuild procedure are not described, and the ProteinGym result is a projection rather than a benchmark…"
+ },
+ "limitations": [
+  "Only an abstract is available, so the key methodological choices (how confidence sets and 'resolved' pairs are defined, how rebuilds were sampled) cannot be inspected or checked.",
+  "The ProteinGym figure is a projection about where to add experiments, not a test on a benchmark that was extended and re-run.",
+  "The analysis measures how sensitive rankings are to design and scoring choices; it does not establish which model is actually best, and it covers six AI-for-biology benchmarks, so whether the pattern holds elsewhere is untested."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "The authors state that leaderboard reliability has not been examined across the field, and they supply both a cross-benchmark audit and a concrete rule for allocating new benchmark experiments, though the underlying idea (ranking instability under resampling) is familiar from statistics.",
+ "key_claims": [
+  "In 12 of 16 benchmark configurations, no single best model could be identified.",
+  "Design and scoring choices each reorder the leading models similarly, changing a median of 16% of leading pairs.",
+  "Unresolved model pairs flip far more often than resolved ones (32% versus 4% of rebuilds on average).",
+  "Targeting under-represented protein function types in ProteinGym is projected to narrow resolution by 27% versus 10% for proportional sampling."
+ ],
+ "concepts": [
+  "benchmark reliability",
+  "leaderboard ranking",
+  "experimental design",
+  "statistical resolution",
+  "confidence sets",
+  "scoring protocol",
+  "model evaluation"
+ ],
+ "techniques": [
+  "leaderboard resampling",
+  "confidence sets",
+  "scoring protocols",
+  "benchmark experimental design"
+ ],
+ "fields": [
+  "machine learning",
+  "bioinformatics",
+  "statistics"
+ ],
+ "places": [],
+ "eli5": "When computer contests rank AI models on biology jobs, the order at the top can change just by how the contest is set up or how the answers are marked. This study shows the top models are usually too close to call, so the honest result is a shortlist, not one winner.",
+ "questions": [
+  "Does the same ranking instability show up in benchmarks outside biology, such as language or vision leaderboards?",
+  "Can a shared definition of 'resolved difference' and a standard scoring protocol be agreed across fields so leaderboards become comparable?",
+  "If leaderboards published confidence sets instead of single rankings, would that change how claims of state-of-the-art are made and how models get chosen in practice?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-26T09:52:51+00:00",
+  "v": 3,
+  "against": "abstract",
+  "numbers": 23,
+  "found": 23,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-26T09:52:51+00:00",
+  "v": 1,
+  "against": "abstract",
+  "items": [
+   {
+    "quote": "No single best model could be identified in 12 of the 16 configurations, and rankings were less reliable for new kinds of task than for new experiments of the kinds already included.",
+    "found": true
+   },
+   {
+    "quote": "Experimental design and scoring protocol reordered the leading models by similar amounts, and together changed a median of 16% of leading pairs.",
+    "found": true
+   },
+   {
+    "quote": "resolved pairs were reversed in 4% of rebuilds on average, against 32% for unresolved pairs, and the new leader came from the original confidence set in a median of 99% of rebuilds.",
+    "found": true
+   },
+   {
+    "quote": "in ProteinGym, assigning 50 new proteins to the least represented function types is projected to narrow the resolution by 27%, against 10% if present proportions are kept.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-26T09:56:34+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7254367083",
+  "matched_by": "arxiv",
+  "checked": "2026-12-26",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 0,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 49,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2612.40659",
+  "institutions": [
+   "First Hospital of Jilin University",
+   "First Bethune Hospital of Jilin University",
+   "Beijing Normal University"
+  ],
+  "authors": [
+   {
+    "name": "Tian Cai",
+    "openalex": "A5170806653",
+    "orcid": null,
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "First Hospital of Jilin University",
+      "openalex": "I4210125137",
+      "ror": "https://ror.org/034haf133",
+      "country": "CN"
+     },
+     {
+      "name": "First Bethune Hospital of Jilin University",
+      "openalex": "I4210146008",
+      "ror": "https://ror.org/051c4bd82",
+      "country": "CN"
+     }
+    ]
+   },
+   {
+    "name": "Gangxuan Zhou",
+    "openalex": "A5122933161",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Beijing Normal University",
+      "openalex": "I25254941",
+      "ror": "https://ror.org/022k4wk35",
+      "country": "CN"
+     }
+    ]
+   },
+   {
+    "name": "Zhong-Qi Fan",
+    "openalex": "A5170811833",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "First Hospital of Jilin University",
+      "openalex": "I4210125137",
+      "ror": "https://ror.org/034haf133",
+      "country": "CN"
+     },
+     {
+      "name": "First Bethune Hospital of Jilin University",
+      "openalex": "I4210146008",
+      "ror": "https://ror.org/051c4bd82",
+      "country": "CN"
+     }
+    ]
+   },
+   {
+    "name": "Alfred Wei Chieh Kow",
+    "openalex": "A5170820563",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": []
+   },
+   {
+    "name": "Guo-Yue Lv",
+    "openalex": "A5170801911",
+    "orcid": null,
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "First Hospital of Jilin University",
+      "openalex": "I4210125137",
+      "ror": "https://ror.org/034haf133",
+      "country": "CN"
+     },
+     {
+      "name": "First Bethune Hospital of Jilin University",
+      "openalex": "I4210146008",
+      "ror": "https://ror.org/051c4bd82",
+      "country": "CN"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "CN"
+  ],
+  "field": "Decision Sciences",
+  "topic_fields": [
+   {
+    "name": "Decision Sciences",
+    "id": "18"
+   },
+   {
+    "name": "Pharmacology, Toxicology and Pharmaceutics",
+    "id": "30"
+   },
+   {
+    "name": "Biochemistry, Genetics and Molecular Biology",
+    "id": "13"
+   }
+  ],
+  "subfield": "Information Systems and Management",
+  "topic": "Scientific Computing and Data Management",
+  "citations_by_year": []
+ }
+}
