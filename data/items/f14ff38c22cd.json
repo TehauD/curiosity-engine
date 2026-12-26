@@ -1,0 +1,154 @@
+{
+ "id": "f14ff38c22cd",
+ "slug": "runthepaper-a-public-archive-of-runnable-reproduct-f14ff3",
+ "url": "https://github.com/xi-zhao/RunThePaper",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2026-07-05",
+ "added": "2026-12-26T02:09:43+00:00",
+ "date": "2026-12-26",
+ "topic": "reality",
+ "found_via": {
+  "query": "non-Hermitian quantum spacetime",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "RunThePaper: a public archive of runnable reproductions of physics and quantum papers",
+ "original_title": "xi-zhao/RunThePaper: Open research reproduction cases: notes, runnable code, generated data, figures, and honest reproduction boundaries.",
+ "biblio": {
+  "github": "xi-zhao/RunThePaper",
+  "owner": "xi-zhao",
+  "owner_type": "User",
+  "description": "Open research reproduction cases: notes, runnable code, generated data, figures, and honest reproduction boundaries.",
+  "stars": 136,
+  "forks": 0,
+  "open_issues": 2,
+  "default_branch": "main",
+  "language": "Python",
+  "topics": [
+   "ai-for-science",
+   "benchmark",
+   "coding-agents",
+   "paper-reproduction",
+   "quantum-physics",
+   "reproducibility",
+   "scientific-computing"
+  ],
+  "created": "2026-07-05",
+  "pushed": "2026-12-19",
+  "authors": [
+   "xi-zhao"
+  ],
+  "observed_revision": "7abcdacdf773e6405e3c20f610af649329f777dc",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "xi-zhao",
+    "type": "User",
+    "role": "owner",
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 8.0,
+ "currency": 0.0,
+ "triage_reason": "Reproducible research platform, high novelty",
+ "taste_p": null,
+ "arm": "reality|non-hermitian quantum spacetime",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "RunThePaper is a GitHub repository that collects independently reimplemented physics and quantum-science papers: derivations, Python code, generated data, figures, bilingual notes, and explicit records of what could not be reproduced. It holds 157 cases, spread across quantum computing and error correction (42), quantum information, foundations and sensing (34), many-body physics (34), topology and non-Hermitian physics (27), and atomic, optical and photonic physics (20). The project's own frozen 100-paper audit maps 3,933 checks to 1,427 scientific claims and reports 40.55% successfully reproduced, 21.93% blocked by documented external limitations, and 37.52% attempted but not reproduced — claim-level figures, not a share of fully reproduced papers. A worked example, the qDRIFT case, regenerates the data behind Figures 2 and 4 of a Hamiltonian-simulation resource-estimation paper on an ordinary CPU, and is flagged as awaiting independent review.",
+ "why_it_matters": "A published paper compresses a result, and reproducing it usually means reconstructing intermediate derivations, parameter choices and numerical decisions that the text leaves out; this archive preserves that path and, unusually, keeps blocked and failed attempts alongside successes. It is aimed at graduate students entering a field, researchers who want to verify or extend published calculations, and people building AI agents for science who need executable, evidence-linked material. If the audit's claim-level rates are representative, it also implies that a majority of audited numerical claims (roughly 59% blocked or not reproduced) currently cannot be independently rerun.",
+ "research_question": "Can the derivations, methods and computations behind published physics papers be independently reconstructed and rerun, and what fraction of their numerical claims actually survive that process?",
+ "method": "This is a software repository rather than a study: papers are read, their methods are independently reimplemented by an agent called PRAgent (which does not require authors to release code), and the resulting code, notes, data, figures and checks are published case by case. Each case records which figures or claims are covered, the parameters used, missing inputs, and a completion assessment; a frozen 100-paper audit scores 3,933 checks against 1,427 claims with each numerical claim weighted equally. Only the README was available here, so the audit ledger and per-case evidence were not inspected.",
+ "findings": [
+  "The catalog holds 157 public paper cases, distributed as 42 in quantum computing, algorithms and error correction, 34 in quantum information, foundations and sensing, 34 in many-body physics, 27 in topology, non-Hermitian physics, materials and transport, and 20 in atomic, optical, photonic and field physics.",
+  "A frozen 100-paper audit maps 3,933 checks to 1,427 scientific claims and, weighting each numerical claim equally, reports 40.55% successfully reproduced, 21.93% blocked by documented external limitations, and 37.52% attempted but not reproduced.",
+  "The project states these are claim-level outcomes rather than a percentage of fully reproduced papers, and that a passing run does not close a case.",
+  "The qDRIFT case recomputes the numerical data behind Figures 2 and 4 of a random-compiler Hamiltonian-simulation paper, comparing qDRIFT with Trotter methods for three molecular examples, and runs locally on a CPU with Python 3.11 or newer, writing CSV data and a checks file that reports \"status\": \"passed\".",
+  "The README announces ten new PRL reproductions and marks the qDRIFT case as awaiting independent review."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "preliminary",
+  "rationale": "The README reports its own audit percentages and a self-check that passes, but the reproduction pipeline is not distributed, cases are marked as awaiting independent review, and no external validation is shown."
+ },
+ "limitations": [
+  "Only the README was available; the audit ledger, measurement method, fidelity evidence and per-case checks were not inspected, so the reported percentages cannot be verified from this material.",
+  "The reproduction agent PRAgent is developed separately and not distributed, so the case code cannot be regenerated or audited by others, and agreement with the original papers is self-assessed.",
+  "The audit is run by the same team that built the reproduction agent, and the 37.52% 'attempted but not reproduced' share is not broken down into paper errors, missing inputs, or failures of the reproduction itself."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "The contribution is infrastructure and method — an archive of independently reimplemented calculations with claim-level audit and preserved failure records — rather than a new physical result.",
+ "key_claims": [
+  "The public catalog holds 157 paper cases, including partial and blocked reproductions.",
+  "A frozen 100-paper audit maps 3,933 checks to 1,427 scientific claims.",
+  "The reported 40.55% / 21.93% / 37.52% split is claim-level, not paper-level.",
+  "The reproduction agent PRAgent is not distributed with the repository."
+ ],
+ "concepts": [
+  "research reproduction",
+  "computational reproducibility",
+  "hamiltonian simulation",
+  "quantum algorithms",
+  "error correction",
+  "open science"
+ ],
+ "techniques": [
+  "numerical simulation",
+  "trotter methods",
+  "phase estimation",
+  "numerical verification"
+ ],
+ "fields": [
+  "quantum physics",
+  "quantum information",
+  "history of science"
+ ],
+ "places": [],
+ "eli5": "Someone is rewriting physics papers as computer programs that anyone can download and run, and keeping a public scorecard of which calculations worked, which were impossible to redo, and which failed.",
+ "questions": [
+  "How were the 3,933 checks defined and weighted, and would an independent reviewer reach the same 40.55% success rate?",
+  "Of the 37.52% of claims attempted but not reproduced, how many are errors in the papers versus gaps in the reproduction?",
+  "Is reproduction evidence of this quality reliable enough to use as training or validation material for AI agents doing science?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-26T02:09:44+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 27,
+  "found": 27,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-26T02:09:44+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "157 public paper cases, including partial and blocked reproductions.",
+    "found": true
+   },
+   {
+    "quote": "The frozen 100-paper audit maps 3,933 checks to 1,427 scientific claims.",
+    "found": true
+   },
+   {
+    "quote": "These are claim-level outcomes, not a percentage of fully reproduced papers.",
+    "found": true
+   },
+   {
+    "quote": "The PRAgent execution system is developed separately and is not distributed in this repository.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-26T02:11:57+00:00"
+}

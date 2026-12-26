@@ -1,0 +1,143 @@
+{
+ "id": "b02da265064c",
+ "slug": "goldstone-modes-set-a-lower-bound-on-entanglement-b02da2",
+ "url": "https://arxiv.org/abs/2612.41417",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-24",
+ "added": "2026-12-26T02:03:17+00:00",
+ "date": "2026-12-26",
+ "topic": "quantum",
+ "found_via": {
+  "query": "arxiv:quant-ph",
+  "question": null
+ },
+ "title": "Goldstone modes set a lower bound on entanglement in ordered quantum materials",
+ "original_title": "Continuous Symmetry Breaking and Multi-partite Entanglement Witness",
+ "biblio": {
+  "authors": [
+   "Fang Xie",
+   "Yuan Fang",
+   "Michael Arshawsky",
+   "Nicolas Pardave",
+   "Xiangyi Meng",
+   "Cameron Cogburn",
+   "Qimiao Si"
+  ],
+  "arxiv_id": "2612.41417",
+  "primary_category": "cond-mat.str-el",
+  "categories": [
+   "cond-mat.str-el",
+   "quant-ph"
+  ],
+  "comment": "8 + 24 pages; 4 + 8 figures",
+  "pdf": "https://arxiv.org/pdf/2612.41417v1",
+  "updated": "2026-12-24"
+ },
+ "abstract": "Quantum Fisher information (QFI) has emerged as a key quantum information tool to characterize multi-partite entanglement in condensed matter systems. In this work, we investigate the properties of QFI in ground states with spontaneously broken continuous symmetries. We derive a rigorous lower bound of the QFI, relating it directly to the dispersion of Goldstone modes. We show how this nonperturbative bound guides numerical calculations on finite-size clusters. This is done using two exemplary antiferromagnetic Heisenberg models, respectively defined on the square lattice and a one-dimentional comb lattice. Our results demonstrate a systematic way of finding local observables that maximize the normalized QFI. We also study a cluster Kondo model and show how the competing interactions of the spins to fermionic degrees of freedom affect the QFI. General implications of our results for systems with more complex collective excitations are discussed. Our findings are expected to motivate spectroscopic experiments on entanglement witnesses in different types of ordered quantum materials, elucidate the nature of low-energy excitations in realistic systems such as heavy fermion metals, and guide future studies of quantum Fisher information on quantum processors.",
+ "read_depth": "abstract",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Connects symmetry breaking to entanglement witnesses",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "This theoretical work asks how much multi-particle entanglement is present in the ground states of materials that spontaneously break a continuous symmetry, as measured by the quantum Fisher information (QFI) — a quantity that can be read off from dynamical response measurements. The authors derive a rigorous lower bound on the QFI and express it directly in terms of the dispersion (energy-versus-momentum relation) of the Goldstone modes that appear when a continuous symmetry is broken. Because the bound is nonperturbative, it can be used to guide numerical work on finite clusters, which they illustrate on two antiferromagnetic Heisenberg models (a square lattice and a one-dimensional comb lattice) and on a cluster Kondo model where spins compete with fermionic degrees of freedom. The practical payoff claimed is a systematic recipe for choosing local observables that maximise the normalised QFI, which would make entanglement witnesses easier to measure in ordered quantum materials such as heavy-fermion metals, and to implement on quantum processors.",
+ "why_it_matters": "Measuring entanglement in real materials is hard, and the quantum Fisher information is one of the few quantities that can be extracted from spectroscopic response data; knowing in advance which local observable maximises it, and how large it must be, would make such measurements far more targeted. The result also links two normally separate topics — the low-energy Goldstone excitations of ordered magnets and the entanglement structure of their ground states — which could help interpret entanglement-witness data in heavy-fermion and other ordered quantum materials. For quantum computing, it offers a principled route to choosing observables when probing entanglement on processors.",
+ "research_question": "How does the quantum Fisher information, used as a witness of multi-partite entanglement, behave in ground states that spontaneously break a continuous symmetry, and can it be bounded in terms of the resulting Goldstone modes?",
+ "method": "Analytical theory: the authors derive a rigorous, nonperturbative lower bound on the quantum Fisher information for symmetry-broken ground states and relate it to Goldstone mode dispersion. The bound is then applied to numerical calculations on finite-size clusters, using two antiferromagnetic Heisenberg models (square lattice and a one-dimensional comb lattice) and a cluster Kondo model as test cases.",
+ "findings": [
+  "A rigorous lower bound on the quantum Fisher information is derived for ground states with spontaneously broken continuous symmetries, expressed directly in terms of the dispersion of the Goldstone modes.",
+  "The bound is nonperturbative, and the authors show how it guides numerical calculations performed on finite-size clusters.",
+  "The framework is illustrated on two exemplary antiferromagnetic Heisenberg models, one on the square lattice and one on a one-dimensional comb lattice.",
+  "The results give a systematic way of identifying local observables that maximise the normalised quantum Fisher information.",
+  "In a cluster Kondo model, competing interactions between spins and fermionic degrees of freedom are shown to affect the quantum Fisher information; no numerical values or effect sizes are given in the abstract."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "preliminary",
+  "rationale": "Only the abstract is available, so although a rigorous bound is claimed, the derivation, the numerical setup and the size of any effects cannot be checked here, and the experimental and quantum-processor applications are stated as expectations rather than results."
+ },
+ "limitations": [
+  "The abstract reports no numbers, so the size of the bound, the accuracy of the finite-cluster calculations and the strength of the Kondo-model effects cannot be assessed from the material provided.",
+  "Numerical checks are on finite-size clusters of idealised models (Heisenberg antiferromagnets and a cluster Kondo model), so finite-size effects and the transfer to real materials remain open.",
+  "The proposed spectroscopic experiments and quantum-processor applications are presented as things the results are 'expected to motivate' or 'guide', not as demonstrated."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Using quantum Fisher information as an entanglement witness in condensed matter is established, but deriving a rigorous nonperturbative bound tied to Goldstone mode dispersion, and turning it into a recipe for choosing optimal local observables, is a new and generally useful addition.",
+ "key_claims": [
+  "A rigorous lower bound on the quantum Fisher information can be written in terms of Goldstone mode dispersion.",
+  "The bound is nonperturbative and useful for guiding finite-size cluster calculations.",
+  "The approach yields a systematic way to find local observables that maximise the normalised quantum Fisher information.",
+  "Competing spin–fermion interactions in a cluster Kondo model affect the quantum Fisher information."
+ ],
+ "concepts": [
+  "quantum fisher information",
+  "multipartite entanglement",
+  "spontaneous symmetry breaking",
+  "goldstone modes",
+  "entanglement witness",
+  "heavy fermion metals",
+  "antiferromagnetic order"
+ ],
+ "techniques": [
+  "quantum fisher information",
+  "finite-size cluster numerics",
+  "heisenberg model",
+  "kondo lattice model"
+ ],
+ "fields": [
+  "condensed matter physics",
+  "quantum information"
+ ],
+ "places": [],
+ "eli5": "Some materials line up their tiny magnetic parts in an ordered pattern, and that pattern creates special low-energy ripples called Goldstone modes. This paper shows there is a firm mathematical floor on how strongly the particles in such a material must be quantum-entangled, and that floor is set by how those ripples move through the material — which also tells experimenters which measurement to…",
+ "questions": [
+  "How tight is the bound in practice — how much of the actual quantum Fisher information does the Goldstone-mode bound capture in real materials?",
+  "Does the same reasoning extend to systems whose low-energy excitations are not simple Goldstone modes, such as fractionalised or topological excitations?",
+  "Can the predicted optimal local observables be measured with existing spectroscopic techniques, and does the recipe hold up on quantum processors?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-26T02:03:17+00:00",
+  "v": 3,
+  "against": "abstract",
+  "numbers": 0,
+  "found": 0,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-26T02:03:17+00:00",
+  "v": 1,
+  "against": "abstract",
+  "items": [
+   {
+    "quote": "We derive a rigorous lower bound of the QFI, relating it directly to the dispersion of Goldstone modes.",
+    "found": true
+   },
+   {
+    "quote": "We show how this nonperturbative bound guides numerical calculations on finite-size clusters.",
+    "found": true
+   },
+   {
+    "quote": "Our results demonstrate a systematic way of finding local observables that maximize the normalized QFI.",
+    "found": true
+   },
+   {
+    "quote": "We also study a cluster Kondo model and show how the competing interactions of the spins to fermionic degrees of freedom affect the QFI.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-26T02:11:57+00:00",
+ "authority": {
+  "found": false,
+  "source": "OpenAlex",
+  "checked": "2026-12-26"
+ }
+}

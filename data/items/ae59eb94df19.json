@@ -1,0 +1,253 @@
+{
+ "id": "ae59eb94df19",
+ "slug": "a-free-toolkit-for-exoplanet-interiors-shows-that-ae59eb",
+ "url": "https://doi.org/10.1051/0004-6361/202660790",
+ "discussion": null,
+ "source": "OpenAlex",
+ "published": "2026-09-01",
+ "added": "2026-12-26T01:47:00+00:00",
+ "date": "2026-12-26",
+ "topic": "cosmos",
+ "found_via": {
+  "query": "exoplanet magnetic shielding core mass",
+  "question": null,
+  "service": "OpenAlex search"
+ },
+ "title": "A free toolkit for exoplanet interiors shows that heat can mimic composition",
+ "original_title": "PALEOS: Multiphase equations of state and mass–radius relations for exoplanet interiors",
+ "biblio": {
+  "authors": [
+   "O. Attia",
+   "Tim Lichtenberg",
+   "Ema Jungová",
+   "Mariana Sastre"
+  ],
+  "doi": "10.1051/0004-6361/202660790",
+  "arxiv_id": "2605.03741",
+  "venue": "Astronomy and Astrophysics",
+  "year": 2026,
+  "cited_by": 10,
+  "openalex": "https://openalex.org/W7171977803"
+ },
+ "abstract": "",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.0,
+ "triage_reason": "Novel thermodynamic framework for exoplanet interior modeling with self-consistent equations of state",
+ "taste_p": null,
+ "arm": "cosmos|exoplanet magnetic shielding core mass",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7171977803",
+  "matched_by": "search",
+  "checked": "2026-12-25",
+  "type": "article",
+  "year": 2026,
+  "status": "published",
+  "venue": "Astronomy and Astrophysics",
+  "venue_type": "journal",
+  "publisher": "EDP Sciences",
+  "published_doi": "https://doi.org/10.1051/0004-6361/202660790",
+  "cited_by": 10,
+  "fwci": 16.3129,
+  "percentile": 0.99501395,
+  "top1": true,
+  "top10": true,
+  "references": 180,
+  "retracted": false,
+  "oa_status": "gold",
+  "oa_url": "https://doi.org/10.1051/0004-6361/202660790",
+  "institutions": [
+   "University of Groningen"
+  ],
+  "authors": [
+   {
+    "name": "O. Attia",
+    "openalex": "A5077261381",
+    "orcid": "https://orcid.org/0000-0002-7971-7439",
+    "position": "first",
+    "corresponding": true,
+    "institutions": [
+     {
+      "name": "University of Groningen",
+      "openalex": "I169381384",
+      "ror": "https://ror.org/012p63287",
+      "country": "NL"
+     }
+    ]
+   },
+   {
+    "name": "Tim Lichtenberg",
+    "openalex": "A5076046335",
+    "orcid": "https://orcid.org/0000-0002-3286-7683",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of Groningen",
+      "openalex": "I169381384",
+      "ror": "https://ror.org/012p63287",
+      "country": "NL"
+     }
+    ]
+   },
+   {
+    "name": "Ema Jungová",
+    "openalex": "A5127668225",
+    "orcid": "https://orcid.org/0009-0009-0577-5757",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of Groningen",
+      "openalex": "I169381384",
+      "ror": "https://ror.org/012p63287",
+      "country": "NL"
+     }
+    ]
+   },
+   {
+    "name": "Mariana Sastre",
+    "openalex": "A5094107774",
+    "orcid": "https://orcid.org/0009-0008-7799-7976",
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of Groningen",
+      "openalex": "I169381384",
+      "ror": "https://ror.org/012p63287",
+      "country": "NL"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "NL"
+  ],
+  "field": "Earth and Planetary Sciences",
+  "topic_fields": [
+   {
+    "name": "Earth and Planetary Sciences",
+    "id": "19"
+   },
+   {
+    "name": "Physics and Astronomy",
+    "id": "31"
+   }
+  ],
+  "subfield": "Geophysics",
+  "topic": "High-pressure geophysics and materials",
+  "citations_by_year": [
+   [
+    2026,
+    10
+   ]
+  ]
+ },
+ "schema": 2,
+ "summary": "PALEOS is an open-source Python toolkit that gathers published equations of state for iron, magnesium silicate (MgSiO3) and water into one framework that tracks 17 thermodynamic phases and derives density, internal energy, entropy, heat capacities, thermal expansion and adiabatic gradient analytically, then stores them as lookup tables. Tested against the Preliminary Reference Earth Model, it reproduces Earth's radius to 0.3% and lower-mantle densities to 3%, though the core comes out about 10% too large because core light elements are not included. Using it, the authors computed 17,900 mass–radius relations for 0.1–100 Earth masses, with mantle potential temperature as an explicit input from 300 to 4000 K for rocky compositions (the water-rich family only spans 300–1000 K). They find that thermal expansion alone swells low-mass silicate planets by more than 1% above 1500 K and up to 16% at 4000 K — as much as the whole iron/rock/water spread — so that WASP-47 e and TOI-1807 b each admit two purely rocky solutions, one cool and solid, one with a deep magma ocean.",
+ "why_it_matters": "Most exoplanet mass–radius grids freeze rock at its cold, ambient density, so a measured mass and radius is normally read as a single composition; this work shows that reading is not physically justified once interiors get hot. For observers planning JWST follow-up of ultrashort-period rocky planets, it means a hot magma-ocean world and a cooler, differently structured world can look identical in transit, and interior conclusions need independent thermal constraints. It also releases a reusable, extensible code and public tables that other modellers can build on.",
+ "research_question": "Can a single self-consistent, phase-aware thermodynamic framework for iron, silicate and water be used to compute exoplanet interior structure and mass–radius relations in which temperature, not just composition, is a free parameter?",
+ "method": "The authors assemble published equations of state for iron (five solid phases plus melt), MgSiO3 (six phases plus melt) and a composite water EoS they correct at high pressure and temperature, splitting pressure into cold, thermal, electronic and magnetic terms and deriving all thermodynamic quantities from pressure–volume–temperature relations via Maxwell relations. These are tabulated on regular pressure–temperature grids (with a masked region where the liquid EoS does not converge) and used to integrate interior structure models, validated against the Preliminary Reference Earth Model for a two-layer Earth (core mass fraction 0.325, 1 bar surface, 1600 K potential temperature, 4370 K at the core–mantle boundary). They then sweep mass, core mass fraction, water mass fraction and…",
+ "findings": [
+  "Against the Preliminary Reference Earth Model, PALEOS recovers Earth's radius to 0.3% and lower-mantle densities to 3%, but overshoots the core radius by about 10%, which the authors attribute to neglected core light elements.",
+  "The released grid contains 17,900 mass–radius relations for 0.1–100 Earth masses, including a water-rich family of 8,000 models (water mass fractions 0.05–1.00, surface temperatures 300–1000 K) that agrees with Zeng et al. (2019) at the 1% level at 300 K.",
+  "Thermal expansion inflates the radius of low-mass silicate planets by more than 1% above 1500 K and by up to 16% at 4000 K, a shift comparable to both the iron–rock–water composition spread and typical transit radius measurement uncertainty.",
+  "For WASP-47 e (7.06 M⊕, 1.79 R⊕) and TOI-1807 b (2.44 ± 0.60 M⊕, 1.497 R⊕), each planet admits two purely rocky interior solutions that match the measured mass and radius but differ by large factors in central pressure and temperature and place the core–mantle boundary at very different depths.",
+  "Classical isothermal grids can only explain TOI-1807 b's position by adding a volatile layer of order 0.1% H2O, and for water-rich planets the choice of surface pressure (1 bar versus 1 mbar) changes the radius by orders of magnitude at low masses and high temperatures."
+ ],
+ "evidence": {
+  "type": "simulation",
+  "strength": "moderate",
+  "rationale": "The framework is checked against a single reference model (Earth/PREM) with quantified residuals, and the exoplanet results are self-consistent model computations rather than observations, so the tool is well documented but only lightly tested against real planets."
+ },
+ "limitations": [
+  "Vapour and supercritical silicate phases are excluded, and a corner of the pressure–temperature domain where the liquid EoS does not converge is masked out of the public tables.",
+  "Only iron, MgSiO3 and water are covered, with olivine used as a pyroxene proxy in the upper mantle and no core light elements — hence the ~10% core overshoot and the exclusion of the upper mantle and core–mantle boundary regions from the quoted residuals.",
+  "The 300–4000 K temperature range applies to the rocky family only; the water-rich grid is limited to 300–1000 K surface temperature at 1 bar and is explicitly a dry-interior counterpart rather than a steam-atmosphere model, and the degeneracy demonstration rests on assumed potential-temperature ranges plus measured masses and radii with their uncertainties."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It consolidates existing equations of state rather than deriving new physics, but the authors state it is the first rocky mass–radius grid to treat mantle potential temperature as a free parameter across 300–4000 K, and that changes how mass–radius data are interpreted.",
+ "key_claims": [
+  "PALEOS unifies published equations of state for iron, magnesium silicate and water into one phase-aware, thermally responsive toolkit.",
+  "It reproduces Earth's radius to 0.3% and lower-mantle densities to 3% compared with the Preliminary Reference Earth Model.",
+  "Thermal expansion changes low-mass silicate planet radii by more than 1% above 1500 K and up to 16% at 4000 K.",
+  "WASP-47 e and TOI-1807 b each have two purely rocky interior solutions consistent with their measured masses and radii."
+ ],
+ "concepts": [
+  "equation of state",
+  "mass–radius relation",
+  "thermal expansion",
+  "magma ocean",
+  "phase transitions",
+  "exoplanet interiors",
+  "composition degeneracy"
+ ],
+ "techniques": [
+  "mie–grüneisen–debye thermal model",
+  "maxwell relations",
+  "lookup tables",
+  "interior structure integration"
+ ],
+ "fields": [
+  "astrophysics",
+  "planetary science",
+  "mineral physics"
+ ],
+ "places": [],
+ "eli5": "Scientists wrote a free computer program that describes how iron, rock and water get squeezed and heated deep inside planets. When they used it, they found that a planet's internal heat can puff it up so much that a hot, partly molten world and a cooler world can look exactly the same when seen from billions of kilometres away.",
+ "questions": [
+  "How much would adding light elements to the core, and other mantle compositions, change the mass–radius predictions?",
+  "Could JWST atmospheric measurements of ultrashort-period rocky planets break the hot-versus-cold interior degeneracy?",
+  "What happens at the highest temperatures, where silicate vapour and supercritical phases are currently left out of the toolkit?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-26T01:47:00+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 35,
+  "found": 35,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-26T01:47:00+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "We have presented paleos , an open-source framework that consolidates EoS for iron, magnesium silicate, and water into a unified, phase-aware, and thermally responsive toolkit for exoplanet interiors.",
+    "found": true,
+    "section": "Discussion and conclusions"
+   },
+   {
+    "quote": "Validation against PREM recovers Earth’s radius to 0.3% and lower-mantle densities to 3%, sufficient for exoplanet-scale modeling where composition dominates over EoS errors",
+    "found": true,
+    "section": "Discussion and conclusions"
+   },
+   {
+    "quote": "For low-mass silicate planets, thermal expansion inflates the radius by more than 1% above 1500 K and by up to 16% at 4000 K, a change as large as both the radius spread from bulk composition (the iron–rock–water degeneracy) and the typical transit radius measurement uncertainty.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "We demonstrate the resulting degeneracy on two ultrashort-period super-Earths, WASP-47 e and TOI-1807 b, showing that each admits two purely rocky interior solutions",
+    "found": true,
+    "section": "abstract"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-26T02:11:57+00:00",
+ "notices": {
+  "checked": "2026-12-26",
+  "source": "Crossref",
+  "items": []
+ }
+}

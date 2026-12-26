@@ -1,0 +1,157 @@
+{
+ "id": "a9d9f4ba6ca1",
+ "slug": "pyqula-open-source-python-toolkit-for-quantum-latt-a9d9f4",
+ "url": "https://github.com/joselado/pyqula",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2021-07-28",
+ "added": "2026-12-26T02:11:56+00:00",
+ "date": "2026-12-26",
+ "topic": "reality",
+ "found_via": {
+  "query": "non-Hermitian quantum spacetime",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "pyqula: open-source Python toolkit for quantum lattice (tight-binding) models of materials",
+ "original_title": "joselado/pyqula: Python library to compute properties of quantum tight binding models, including topological, electronic and magnetic properties and including the effect of many-body interactions.",
+ "biblio": {
+  "github": "joselado/pyqula",
+  "owner": "joselado",
+  "owner_type": "User",
+  "description": "Python library to compute properties of quantum tight binding models, including topological, electronic and magnetic properties and including the effect of many-body interactions.",
+  "stars": 149,
+  "forks": 41,
+  "open_issues": 0,
+  "default_branch": "master",
+  "language": "Jupyter Notebook",
+  "topics": [
+   "density-of-states",
+   "disorder",
+   "electronic-structure",
+   "fermi-surface",
+   "heavy-fermions",
+   "interactions",
+   "magnetism",
+   "mean-field-theory"
+  ],
+  "license": "GPL-3.0",
+  "created": "2021-07-28",
+  "pushed": "2026-12-25",
+  "authors": [
+   "joselado"
+  ],
+  "observed_revision": "ae5d40f15629d44ddcb56856e04b25356e10bc8f",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "joselado",
+    "type": "User",
+    "role": "owner",
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 9.0,
+ "currency": -1.3,
+ "triage_reason": "Practical quantum lattice calculations, widely useful",
+ "taste_p": null,
+ "arm": "reality|non-hermitian quantum spacetime",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "pyqula is a GPL-3.0 Python library for tight-binding models of quantum lattices in zero to three dimensions, i.e. electrons on a grid of atomic sites with hopping between them. According to its README it computes band structures, spectral functions, self-consistent mean-field states, superconducting states, topological invariants, response functions and quantum transport, and it also handles classical Heisenberg/Ising spin models and lattice-gas Monte Carlo. The release is documentation-heavy: a user guide with one page per topic (formula, physical meaning, runnable code, computed figures), eleven tutorial notebooks, one executed notebook per listed functionality, and several hundred example scripts sorted by dimension and topic. It is built on numpy, scipy, matplotlib, numba, multiprocess, dill, threadpoolctl and jax, with minimum versions enforced by pyproject.toml. The README reports no benchmarks, accuracy tests or comparisons with other codes, so the physics claims are capability claims rather than demonstrated results.",
+ "why_it_matters": "For condensed-matter and quantum-materials researchers, a single maintained library that spans band structure, topology, mean-field interactions, response functions and transport removes the need to stitch together several separate codes, and the tutorial guide doubles as a worked course on these methods. For anyone checking results, the absence of reported benchmarks or validation in the README means the numbers it produces still have to be verified by the user. Its value is therefore practical infrastructure and teaching, not new physics.",
+ "research_question": "What can one open-source Python package compute for quantum lattice tight-binding models, covering electronic, topological, magnetic, interacting and transport properties?",
+ "method": "This is a software release rather than an experiment or a study: the material is the project README plus repository metadata (created 2021-07-28, 149 stars, GPL-3.0, Jupyter Notebook). The package is implemented in Python on top of numpy, scipy, numba and jax, and its behaviour is illustrated by several hundred example scripts and roughly a dozen tutorial notebooks tied to university courses (Aalto University 2025, Jyväskylä Summer School 2022). No benchmark, validation against other codes, or error analysis is reported in the text provided.",
+ "findings": [
+  "The library covers tight-binding models in zero to three dimensions and, as stated, computes band structures, spectral functions, self-consistent mean-field states, superconductivity, topological invariants, response functions and quantum transport.",
+  "One notebook title claims Chebyshev kernel-polynomial methods reach system sizes of up to 10,000,000 atoms on a single-core laptop, but the README gives no timing, memory or accuracy figures to support it.",
+  "The repository ships several hundred runnable example scripts ordered by dimension (0d/1d/2d/3d) and by topic, plus eleven step-by-step tutorial notebooks and one executed notebook per listed functionality.",
+  "Minimum dependency versions are fixed and machine-enforced: numpy >= 2.1, scipy >= 1.13.1, matplotlib >= 3.10.0, numba >= 0.60.0, multiprocess >= 0.70.19, dill >= 0.4.1, threadpoolctl >= 3.5.0 and jax >= 0.8.1.",
+  "The documented feature list is very broad, spanning Berry phases and Chern/Z2 invariants, RPA response and collective modes, Wannierisation, non-equilibrium Green's function transport, excitons from the Bethe-Salpeter equation, and classical spin and lattice-gas Monte Carlo."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "anecdotal",
+  "rationale": "The README documents what the code can do and how it is packaged, but reports no benchmark, validation or comparison, so its performance and correctness claims (e.g. 10^7 atoms on a laptop) are unsupported assertions in the text supplied."
+ },
+ "limitations": [
+  "No benchmark, accuracy check or comparison with other tight-binding codes is reported, so the 10,000,000-atom scale claim and any speed or quality claims cannot be assessed from this material.",
+  "Only the README was available; the source code, test suite and notebooks were not examined, so coverage, numerical stability and maintenance quality are unknown.",
+  "Interacting systems are treated at mean-field level (self-consistent Hartree-Fock-type schemes, RPA), which is an approximation whose accuracy depends on the model and regime, and several features need optional extra dependencies on top of a heavy stack including JAX and numba."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "The individual methods (tight binding, Chebyshev expansion, NEGF, Wannierisation, RPA) are established, but bundling them with a formula-plus-code user guide into one maintained library is a substantial and useful integration.",
+ "key_claims": [
+  "pyqula computes band structures, spectral functions, mean-field states, superconductivity, topological invariants, response functions and quantum transport for tight-binding models in 0d-3d.",
+  "Chebyshev kernel-polynomial algorithms can treat systems up to 10,000,000 atoms on a single-core laptop.",
+  "The repository contains several hundred runnable example scripts organised by dimension and topic.",
+  "Minimum versions of its eight core dependencies are declared and enforced by pyproject.toml."
+ ],
+ "concepts": [
+  "tight-binding models",
+  "topological invariants",
+  "mean-field theory",
+  "spectral functions",
+  "quantum transport",
+  "superconductivity",
+  "berry curvature"
+ ],
+ "techniques": [
+  "tight-binding",
+  "chebyshev kernel polynomial method",
+  "nonequilibrium green's functions",
+  "monte carlo"
+ ],
+ "fields": [
+  "condensed matter physics",
+  "computational physics",
+  "quantum materials"
+ ],
+ "places": [],
+ "eli5": "Electrons in a crystal can be pictured as hopping between the atoms of a grid, and solving that grid model tells you whether a material conducts, magnets, or becomes a superconductor. pyqula is a free program that solves these grid models on a computer and draws the results, so you can explore things like topological insulators without building any laboratory equipment.",
+ "questions": [
+  "How do pyqula's band structures, Chern numbers and transport results compare with other established tight-binding codes on the same models?",
+  "What accuracy and runtime does the Chebyshev kernel-polynomial route actually give at 10^7 atoms, and how does it trade off against exact diagonalisation?",
+  "How much of the documented functionality is covered by automated tests, and how actively is the project maintained?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-26T02:11:57+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 10,
+  "found": 10,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-26T02:11:57+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "pyqula is a Python library for quantum lattice tight-binding models, in zero to three dimensions. With it we compute band structures, spectral functions, self-consistent mean-field states, superconductivity, topological invariants, response functions and quantum transport.",
+    "found": true
+   },
+   {
+    "quote": "Reaching system sizes up to 10000000 atoms on a single-core laptop",
+    "found": true
+   },
+   {
+    "quote": "examples/ contains several hundred runnable scripts, ordered by dimension (0d/ 1d/ 2d/ 3d/) and by topic",
+    "found": true
+   },
+   {
+    "quote": "pyqula needs at least these versions, and pyproject.toml enforces them: - numpy >= 2.1 - scipy >= 1.13.1 - matplotlib >= 3.10.0 - numba >= 0.60.0",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-26T02:11:57+00:00"
+}
