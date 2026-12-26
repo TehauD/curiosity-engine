@@ -30,10 +30,11 @@
    "text": "Atom loss in neutral-atom quantum computers introduces correlated errors. Loss is detected only at readout, potentially after a significant delay and without revealing when it occurred, complicating real-time quantum error correction. We present TimeLeap, a streaming belief-propagation (BP) decoder that handles atom loss on a fixed decoding graph. TimeLeap reuses messages across windows, stops when the commit region is consistent, and can revise the most recently committed round. On a 256-round bivariate bicycle (BB144) memory circuit under depolarizing noise, TimeLeap with a four-round window reduces failures by 34-52% and edge updates by 95-98% relative to the best conventional sliding window. To handle atom loss, TimeLeap shares error variables across candidate loss locations and enforces their mutual exclusivity, reducing failures by 68% on BB144 compared with raw hyperedges. On an NVIDIA RTX 5090, TimeLeap sustains a 3 ms syndrome period on both BB72 and BB144, with median end-to-end latencies below 18 ms. At a 1.25 ms period on BB144, committing up to four queued rounds at once reduces P99 latency by 52% relative to single-round commits."
   },
   "status": "pending",
-  "attempts": 0,
-  "next_run": 127,
+  "attempts": 1,
+  "next_run": 129,
   "created": "2026-12-26T14:01:43+00:00",
-  "reason": "selected for reading"
+  "reason": "unusable research note or source",
+  "last_attempt": "2026-12-26T17:07:17+00:00"
  },
  "d7b87e74d8b1": {
   "candidate": {
@@ -63,42 +64,6 @@
    "triage_reason": "Novel theory links moiré topology, magnetism, excitons",
    "currency": 0.5,
    "text": "Recent experiments have established excitonic optical resonances as powerful probes and control knobs of moir\\'e Chern ferromagnets. However, the microscopic nature of excitons formed on such interaction-driven, time-reversal-symmetry-broken ground states remains largely unexplored. In this paper, using a Gutzwiller plus Bethe-Salpeter equation framework, we investigate twisted bilayer MoTe$_2$ at hole filling $\\nu_h=1$ and identify two near-infrared Chern-ferromagnet excitons (CFEs) selectively coupled to opposite circular polarizations. Strong electron-hole interactions markedly enhance their energy separation and drive a pronounced momentum-space reconstruction of the emergent $X^-$ state, beyond the quasiparticle-transition picture. We further find that this reconstruction enhances the interlayer electron-hole character of $X^-$, giving rise to a giant quadratic Stark response. These findings reveal the nontrivial interplay between electron-electron correlations and electron-hole interactions underlying CFE formation, providing optical fingerprints of moir\\'e Chern-ferromagnetic order and a microscopic basis for its optical control."
-  },
-  "status": "pending",
-  "attempts": 0,
-  "next_run": 127,
-  "created": "2026-12-26T14:01:43+00:00",
-  "reason": "selected for reading"
- },
- "b4d535182330": {
-  "candidate": {
-   "url": "https://doi.org/10.1039/d6sc06941j",
-   "title": "Engineered genome structural diversification for structure–function mapping",
-   "source": "Semantic Scholar",
-   "published": "2026-11-09",
-   "topic": "life",
-   "query": "like the best of Life & evolution",
-   "question": null,
-   "job": "s2rec",
-   "meta": {
-    "authors": [
-     "Ye Wang",
-     "Zong-Heng Fu",
-     "Qing Li",
-     "Fu-Chou Tang",
-     "Si-Jie Zhou",
-     "Ying-Jin Yuan"
-    ],
-    "doi": "10.1039/d6sc06941j",
-    "venue": "Chemical Science",
-    "year": 2026,
-    "cited_by": 0
-   },
-   "triage": 8.0,
-   "triage_model": 8.0,
-   "triage_reason": "New method to test structural variants' functional effects",
-   "currency": 0.0,
-   "text": "Structural variants (SVs) are major drivers of genome evolution and disease. However, their functional consequences are often inferred from naturally occurring rearrangements, while direct experimental testing of complex SVs remains challenging. Here, we define engineered genome structural diversification as a framework for controlled, library-level structural search. By installing or exploiting programmable rearrangement systems, these approaches generate libraries of alternative genome architectures within defined boundaries and time windows. The resulting structural states can be identified and paired with molecular, cellular or chemical phenotypes. We focus on two system classes: genome-scale structural diversification and local functional architecture diversification. Genome-scale rearrangement probes whole-genome plasticity, whereas local rearrangement links functional architectures to expression states and phenotypic outputs. We further discuss related systems that use local DNA rearrangements to label cells or record cellular histories. We also emphasize that differences in cell survival across genome architectures can complicate the interpretation of observed structure–phenotype associations. Finally, the distinctive structure–phenotype datasets generated by this framework could be used to train artificial intelligence models that guide genome design towards desired cellular functions."
   },
   "status": "pending",
   "attempts": 0,
@@ -151,6 +116,117 @@
   "attempts": 0,
   "next_run": 127,
   "created": "2026-12-26T14:01:43+00:00",
+  "reason": "selected for reading"
+ },
+ "3277ea877d5a": {
+  "candidate": {
+   "url": "https://github.com/Photonic-Forces/phofo_sim",
+   "title": "Photonic-Forces/phofo_sim: phofo_sim is an open-source Python package for simulating nanophotonic, nanomechanical and optomechanical devices. It solves the 3D equations by the finite-element method, using the NGSolve finite-element library and its mesher Netgen. It was originally developed in the…",
+   "source": "GitHub",
+   "published": "2026-12-22",
+   "topic": "wonder",
+   "query": "single-molecule detection nanoparticle mirror",
+   "question": null,
+   "job": "gh",
+   "meta": {
+    "github": "Photonic-Forces/phofo_sim",
+    "owner": "Photonic-Forces",
+    "owner_type": "Organization",
+    "description": "phofo_sim is an open-source Python package for simulating nanophotonic, nanomechanical and optomechanical devices. It solves the 3D equations by the finite-element method, using the NGSolve finite-element library and its mesher Netgen. It was originally developed in the Photonic Forces group at AMOLF, Amsterdam.",
+    "stars": 18,
+    "forks": 5,
+    "open_issues": 0,
+    "default_branch": "main",
+    "language": "Python",
+    "topics": [
+     "computational-physics",
+     "eigenmodes",
+     "electromagnetics",
+     "fem",
+     "finite-element-method",
+     "heat-transfer",
+     "metasurfaces",
+     "multiphysics"
+    ],
+    "license": "Apache-2.0",
+    "created": "2026-12-22",
+    "pushed": "2026-12-24",
+    "homepage": "https://photonic-forces.github.io/phofo_sim",
+    "authors": [
+     "Photonic-Forces"
+    ]
+   },
+   "triage": 9.5,
+   "triage_model": 9.0,
+   "triage_reason": "3D simulation package for nanophotonic devices using FEM",
+   "currency": 0.5,
+   "arm": "wonder|single-molecule detection nanoparticle mirror",
+   "pull": null,
+   "text": "DESCRIPTION\nphofo_sim is an open-source Python package for simulating nanophotonic, nanomechanical and optomechanical devices. It solves the 3D equations by the finite-element method, using the NGSolve finite-element library and its mesher Netgen. It was originally developed in the Photonic Forces group at AMOLF, Amsterdam.\n\nREADME (selected sections)\n## phofosim: 3D finite-element simulations of nanophotonic, nanomechanical and optomechanical devices\nphofo_sim is an open-source Python package for simulating nanophotonic, nanomechanical and optomechanical devices. It solves the 3D equations by the finite-element method, using the NGSolve finite-element library and its mesher Netgen. It was originally developed in the Photonic Forces group at AMOLF, Amsterdam.\n\n## Key features\n* Optical eigenmodes with perfectly matched layers, for radiation loss and quality factors. Mechanical eigenmodes of anisotropic solids, such as cubic silicon in any orientation. * Bloch bands of periodic cells on any lattice. Modes split into symmetry classes by mirror planes, also on planes that do not follow the axes. * Optomechanical coupling g0 with its moving-boundary and photoelastic parts. Dissipative coupling (a complex g0) from quasinormal modes, and the complex mode volume. * Prestressed structures: film and thermal stress relaxed on the released structure, the modes under that stress and their dissipation dilution. Thin films (trampolines, membranes) as plates, released with geometric nonlinearity. * Driven responses to dipoles and plane waves, waveguide ports and transmission, absorption and extinction cross sections. Poles and residues of a driven response by projection on eigenmodes or by AAA rational fits. * Heat: steady and harmonic responses, thermal modes, reduced models for responses in time, time stepping, interfaces with a thermal boundary conductance, radiating faces and material constants that follow the temperature. From these: photothermal forces, their dynamical backaction, thermo-optic shifts and bistability. * Piezoelectricity: actuators, resonators, waves and interdigital transducers, and piezo-optomechanical transducers with their couplings, efficiency and added noise. * Geometry builders for nanobeam cavities, zippers, sliced, split, corrugated and angle-etched nanobeams, snowflake crystals and C-hole cavities, disks and rings. Your own designs drawn as a 2D slab, read from a GDS layout, or built with Netgen's OCC geometry. * Meshes that report how…"
+  },
+  "status": "pending",
+  "attempts": 0,
+  "next_run": 128,
+  "created": "2026-12-26T17:30:56+00:00",
+  "reason": "selected for reading"
+ },
+ "53c63f8a6967": {
+  "candidate": {
+   "url": "https://github.com/multimodal-art-projection/YuE",
+   "title": "multimodal-art-projection/YuE: YuE2: frontier music generation with symbolic planning, zero-shot covers, and agentic music editing.",
+   "source": "GitHub",
+   "published": "2025-01-23",
+   "topic": "sound",
+   "query": "acoustic latent disentanglement",
+   "question": null,
+   "job": "gh",
+   "meta": {
+    "github": "multimodal-art-projection/YuE",
+    "owner": "multimodal-art-projection",
+    "owner_type": "Organization",
+    "description": "YuE2: frontier music generation with symbolic planning, zero-shot covers, and agentic music editing.",
+    "stars": 14183,
+    "forks": 1650,
+    "open_issues": 56,
+    "default_branch": "main",
+    "language": "Python",
+    "topics": [
+     "ai",
+     "audio-generation",
+     "deep-learning",
+     "foundation-models",
+     "gpt",
+     "huggingface",
+     "llama",
+     "llms"
+    ],
+    "license": "Apache-2.0",
+    "created": "2025-01-23",
+    "pushed": "2026-11-01",
+    "homepage": "https://map-yue2.github.io",
+    "authors": [
+     "multimodal-art-projection"
+    ],
+    "papers": {
+     "arxiv": [
+      "2609.33757",
+      "2610.05336",
+      "2306.00107"
+     ]
+    }
+   },
+   "triage": 8.54,
+   "triage_model": 9.0,
+   "triage_reason": "Advanced symbolic and audio music generation system",
+   "currency": -0.46,
+   "arm": "sound|acoustic latent disentanglement",
+   "pull": null,
+   "text": "DESCRIPTION\nYuE2: frontier music generation with symbolic planning, zero-shot covers, and agentic music editing.\n\nREADME (selected sections)\nLooking for the original YuE? Its code, documentation, and license are preserved on the YuE-v1 branch.\n\n## YuE2: Unifying Symbolic and Audio Music Generation at Frontier Quality\nCompose in symbols. Create in sound. 📄 arXiv · PDF · 🎧 Demos · 🚀 Try online (free) · 🗳️ Music Arena · 📰 News · 🤗 YuE2 · 🚀 Quick start · 🤖 Agent skill · 📊 Benchmarks · 🤗 MERT2 · 🤗 SheetSage2 · 🤗 WSB · 📦 Release · All languages · September 14, 2026 Global: September 17, 2026 · Text-to-Audio: September 20, 2026 YuE2 brings frontier song quality to music generation with an editable composition. Give it lyrics and a style prompt: it writes a melody-and-chord plan, then realizes that plan as a complete song with vocals and accompaniment. 🎧 YuE2 needs your ears We're running a public blind listening study comparing YuE2 with leading proprietary music generation systems. Hear anonymous clips and choose A, B, or a tie. Listen & vote → · No account needed; headphones recommended. - Frontier quality. YuE2 is competitive with Suno v5/v6 on WildSongBench. YuE2 (best-of-8) achieves 6.9632 SongBench Avg, the highest observed mean among all evaluated settings. - White-box music generation through symbolic planning. Read, play, and change the composition before rendering it. Melody and chords become explicit controls that a person or an agent can inspect and edit. - Zero-shot covers and agentic editing. Reimagine a transcribed song in a new style, or refine a song through a conversation about its score, arrangement, and lyrics—all with the same generation checkpoint. *192 WildSongBench prompts. Both YuE2 settings use symbolic planning. Bo8 = best-of-8. The axes are normalized comparison indices; bubble area represents AudioBox production quality. Scores and evaluation protocol. Vector PDF · SVG.*\n\n## Hear what you can make\n| Create | Cover | Edit with an agent | | Lyrics + style → score → full song | Source recording → melody score → a new interpretation | Musical feedback → score, style, or lyric revisions → a new recording | | Listen and inspect the score | Hear zero-shot covers | Follow an editing conversation | The agentic demo follows The Last Train through 9 steps and 14 versions, from Mandarin pop to English jazz with new harmony and a saxophone solo. Listen to each version and inspect its conversation, score, prompt, and lyrics.\n\n## How it works\nOne…"
+  },
+  "status": "pending",
+  "attempts": 0,
+  "next_run": 128,
+  "created": "2026-12-26T17:30:56+00:00",
   "reason": "selected for reading"
  }
 }
