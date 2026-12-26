@@ -257,5 +257,31 @@
   "found": 0,
   "missing": []
  },
- "places": []
+ "places": [],
+ "claim_support": {
+  "checked": "2026-12-26T06:09:16+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "Without requiring access to ground-truth isolated stems during training, our model achieves performances comparable to the ones of supervised approaches that depend on such data while using $\\approx 100$ times less parameters ( $542.1$ K vs $49.1$ M).",
+    "found": true,
+    "section": "Discussion"
+   },
+   {
+    "quote": "",
+    "found": false
+   },
+   {
+    "quote": "IDM demonstrates superior silence prediction capabilities compared to supervised baselines and achieves comparable LSD scores to LarsNet for most instruments except toms .",
+    "found": true,
+    "section": "1 Direct synthesis results"
+   },
+   {
+    "quote": "Including ground-truth onsets during inference ( IDM+ onsets ) consistently improves separation performance, occasionally surpassing LarsNet Mono or LarsNet results (e.g., on kick for masked LSD and Hi-Hats for synth LSD ).",
+    "found": true,
+    "section": "3 Influence of onsets during inference"
+   }
+  ]
+ }
 }

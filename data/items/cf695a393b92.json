@@ -1,0 +1,151 @@
+{
+ "id": "cf695a393b92",
+ "slug": "gen-compas-python-pipeline-generating-protein-shap-cf695a",
+ "url": "https://github.com/Tangcyu/Gen-COMPAS",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2025-10-17",
+ "added": "2026-12-26T05:56:05+00:00",
+ "date": "2026-12-26",
+ "topic": "life",
+ "found_via": {
+  "query": "chiral active matter",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "Gen-COMPAS: Python pipeline generating protein shapes to map rare conformational changes",
+ "original_title": "Tangcyu/Gen-COMPAS: The scripts for Gen-COMPAS framework",
+ "biblio": {
+  "github": "Tangcyu/Gen-COMPAS",
+  "owner": "Tangcyu",
+  "owner_type": "User",
+  "description": "The scripts for Gen-COMPAS framework",
+  "stars": 95,
+  "forks": 14,
+  "open_issues": 1,
+  "default_branch": "main",
+  "language": "Python",
+  "license": "MIT",
+  "created": "2025-10-17",
+  "pushed": "2026-12-03",
+  "authors": [
+   "Tangcyu"
+  ],
+  "papers": {
+   "doi": [
+    "10.1073/pnas.2529246123"
+   ]
+  },
+  "observed_revision": "33d4c4d35d9aa8ec60556bdbb7eec9fe85d81e1a",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "Tangcyu",
+    "type": "User",
+    "role": "owner",
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 7.0,
+ "currency": 0.0,
+ "triage_reason": "Rare event sampling for complex dynamics",
+ "taste_p": null,
+ "arm": "emergence|chiral active matter",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "Gen-COMPAS is a modular Python pipeline for sampling rare conformational changes in proteins, released as the code for a framework described in a Nature 2026 paper. A single entry point, workflow.py, reads a YAML configuration and dispatches eleven named stages: training a diffusion model on protein structures, generating new conformations, training a Variational Committor Network to learn a reaction coordinate, slicing generated frames near the transition region, k-means clustering, PDB hydrogen/occupancy preparation, parallel targeted plus unbiased molecular dynamics in NAMD or OpenMM with NVIDIA cuPotential, RiteWeight trajectory reweighting, and projection of weighted 1D or 2D free-energy landscapes. Iteration 0 trains the diffusion model from user-supplied unbiased trajectories started separately from states A and B; later iterations reuse the previous RiteWeight output as training data and add the committor stages. An optional AutoNoise step searches a noise range (default bounds 0.5–5.0, three refinement rounds, up to 512 samples) to choose the reverse-diffusion noise multiplier that produces basin switches, and the README stresses that generated structures are proposals for targeted MD, not certified physical paths. The README documents configuration, resumption and stepwise controls in detail but reports no benchmarks or validation numbers of its own.",
+ "why_it_matters": "Functionally important shape changes in proteins often occur on timescales far longer than routine molecular dynamics can reach, so tools that propose candidate transition structures and then weight them with physics simulations matter to computational biophysicists and structure-based drug researchers. What this repository contributes is engineering rather than a new result: it packages generative sampling, committor learning, molecular dynamics and reweighting into one resumable, inspectable pipeline with explicit configuration files, manifests and per-stage controls. Whether it is faster or more reliable than existing path-sampling methods cannot be judged from the README, which reports no comparisons.",
+ "research_question": "How can generative models propose protein conformational transitions that molecular dynamics can then test, so that rare events beyond direct simulation timescales can be sampled and their free-energy landscapes estimated?",
+ "method": "This is a software release rather than an experiment: the README describes a code pipeline and its configuration, not new measurements. The method it implements pairs a diffusion model for protein structure generation with a Variational Committor Network for reaction-coordinate learning, then runs parallel targeted and unbiased MD (NAMD, or OpenMM with NVIDIA cuPotential), k-means clustering, RiteWeight reweighting and free-energy projection. Workflow control is YAML-driven, with cumulative iteration directories, atomically written manifests, and options such as --resume, --stepwise, --run_step, --rerun_step, --start-at/--stop-after and --dry-run.",
+ "findings": [
+  "The README lists eleven workflow stages (plus an optional initial_unbiased stage), from diffusion training through committor slicing, targeted and unbiased MD, RiteWeight reweighting to free-energy landscape estimation.",
+  "The default committor slice keeps generated frames with 0.4 <= q <= 0.6 (VCN.q_variance = 0.1), and target selection then writes the first VCN.n_targets candidates in trajectory order without clustering them.",
+  "AutoNoise calibrates only the reverse-step noise multiplier — the initial Gaussian and the full diffusion schedule are unchanged — searching bounds of [0.5, 5.0] with three refinement rounds and a budget of up to 512 samples, with multiple noise levels sharing a GPU batch.",
+  "The default diffusion model is an upgraded vector-geometric, zero-terminal-SNR v-prediction model; setting Generative.variant: original restores the published SchNet + residue-attention model, and every training and sampling log states which one ran.",
+  "The code contains no system-independent convergence criterion, so the number of requested iterations is the only stopping control and the user must inspect committor slices, pathway/TMD diagnostics and the cumulative free-energy landscape."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "preliminary",
+  "rationale": "The README documents the pipeline, its stages and its configuration in detail, but reports no benchmarks, comparisons or accuracy figures, so its capability claims are unverified in this text."
+ },
+ "limitations": [
+  "No benchmark, accuracy or performance results are reported here; the method's validation sits in the linked Nature and PNAS papers rather than in this repository text.",
+  "The README states that local bond, angle, clash and chirality defects are diagnostic rather than rejection criteria, so generated structures do not establish physical transition paths or certify all-atom geometry.",
+  "There is no automatic convergence test, and strict data prerequisites apply: the initial DCD and topology must have identical atom counts and ordering, and warm-start training stops if atom ordering or bonds are incompatible."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Combining diffusion-based structure generation, committor learning, targeted MD and trajectory reweighting in one resumable, stage-isolated pipeline is a useful integration, though the README offers no evidence it outperforms existing path-sampling methods.",
+ "key_claims": [
+  "The framework combines diffusion models for protein structure generation with Variational Committor Networks for reaction-coordinate learning.",
+  "AutoNoise changes only the reverse-step noise multiplier, leaving the initial Gaussian and the diffusion schedule untouched.",
+  "After the committor filter, target selection takes the first N candidate frames in trajectory order and does not cluster them.",
+  "Iteration counts are the stopping control because no system-independent convergence criterion exists in the code."
+ ],
+ "concepts": [
+  "rare events",
+  "free energy landscape",
+  "reaction coordinate",
+  "conformational transitions",
+  "transition paths",
+  "sampling"
+ ],
+ "techniques": [
+  "diffusion model",
+  "molecular dynamics",
+  "variational committor network",
+  "trajectory reweighting"
+ ],
+ "fields": [
+  "biophysics",
+  "computational chemistry",
+  "statistical physics"
+ ],
+ "places": [],
+ "eli5": "Proteins are tiny molecules that constantly wiggle between different shapes, and some shape changes take so long that ordinary computer simulations can never watch them happen. This tool teaches an AI to imagine new protein shapes, then runs physics simulations on the best guesses to work out which routes the protein really takes and how likely each one is.",
+ "questions": [
+  "Does generative proposal of transition structures actually beat existing path-sampling methods in speed or reliability, and by how much?",
+  "How sensitive are the resulting free-energy landscapes to the AutoNoise-chosen noise level and to the fixed 0.4–0.6 committor window?",
+  "What would a system-independent convergence criterion look like for this kind of iterative generate-and-simulate loop?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-26T05:56:06+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 10,
+  "found": 10,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-26T05:56:06+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "It combines diffusion models for protein structure generation with Variational Committor Networks (VCN) for reaction coordinate learning, alongside postprocessing tools for clustering, occupancy analysis, and trajectory reweighting.",
+    "found": true
+   },
+   {
+    "quote": "The initial Gaussian and complete diffusion schedule remain unchanged; only the reverse-step noise multiplier is calibrated.",
+    "found": true
+   },
+   {
+    "quote": "VCN.n_targets is a simple count limit: after this filter, the workflow writes the first N candidate frames in trajectory order. It does not cluster the candidates.",
+    "found": true
+   },
+   {
+    "quote": "The requested iteration numbers are the stopping control because no system-independent convergence criterion exists in the code.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-26T05:56:06+00:00"
+}

@@ -1,0 +1,152 @@
+{
+ "id": "aa88526622a2",
+ "slug": "universal-throat-a-simulated-throat-in-the-browser-aa8852",
+ "url": "https://github.com/babysor/UniversalThroat",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2021-08-07",
+ "added": "2026-12-26T05:53:35+00:00",
+ "date": "2026-12-26",
+ "topic": "sound",
+ "found_via": {
+  "query": "new species discovered",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "Universal Throat: a simulated throat in the browser that speaks, sings, mimics animals",
+ "original_title": "babysor/UniversalThroat: 🚀 Mock a throat to speak, in real-time",
+ "biblio": {
+  "github": "babysor/UniversalThroat",
+  "owner": "babysor",
+  "owner_type": "User",
+  "description": "🚀 Mock a throat to speak, in real-time",
+  "stars": 36839,
+  "forks": 5123,
+  "open_issues": 476,
+  "default_branch": "main",
+  "language": "Rust",
+  "topics": [
+   "physical-ai",
+   "speech",
+   "text-to-speech"
+  ],
+  "license": "MIT",
+  "created": "2021-08-07",
+  "pushed": "2026-12-25",
+  "homepage": "https://noizai.github.io/universal-throat",
+  "authors": [
+   "babysor"
+  ],
+  "observed_revision": "705c8014609ab6dd9440e02c62f63c24262e264b",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "babysor",
+    "type": "User",
+    "role": "owner",
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 8.0,
+ "currency": -1.3,
+ "triage_reason": "Real-time 3D vocal tract simulation in browser",
+ "taste_p": null,
+ "arm": "wonder|new species discovered",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "Universal Throat is an open-source Rust project that generates speech by simulating a physical vocal tract — lungs, a glottis, soft-tissue walls, side cavities, tongue, jaw and lips — using a finite-difference time-domain airway solver running at 96–192 kHz, compiled to WebAssembly and WebGPU so it runs entirely in a browser with no server. Because the sound comes from simulated air and geometry rather than recorded waveforms, the same engine can produce eight non-human 'species' voices (a two-voice avian syrinx, elephant proboscis, bullfrog sac, Weddell seal) plus singing and beatboxing. The README reports self-reported benchmark tables: 2.413% whisper-large-v3 word error rate on the 1,088-utterance Seed-TTS-Eval English set (versus 2.657% for the previous version), 81.43% of normalised words transcribed perfectly, and voice cloning stored as an 87-parameter, roughly 700-byte anatomy file. Notably, spoken output is not pure physics: at 48 kHz the FDTD signal is passed through a neural rectified-flow-matching plus Vocos vocoder stage, so only singing, beatbox and creature voices are described as 100% pure FDTD. Several headline guarantees — '0.00 MOS/UTMOS/UTMOSv2 loss in training', 'zero eval leakage' — are asserted without any supporting method in the text.",
+ "why_it_matters": "Most high-quality text-to-speech depends on large server-side models and training audio, and this project claims to replace that with a browser-resident physical simulation using 54.6 MB of quantised assets and no recorded samples. If the reported numbers hold up under independent evaluation, it would show that a physics-based synthesiser can approach neural TTS quality on a standard benchmark while staying fully offline and private. It also gives sound designers and game developers a way to generate creature and non-human voices from anatomy rather than from recorded material.",
+ "research_question": "Can a physically simulated vocal tract, solved in real time inside a browser, produce speech and voice clones competitive with conventional neural text-to-speech systems?",
+ "method": "This is a software build, not an experiment: a zero-allocation Rust FDTD solver of a branched staggered-grid airway, compiled to WASM SIMD128 with WebGPU compute shaders, plus a CLI, DAW plugins, a React 3D studio and an OpenAI-compatible REST server. The README supports its claims with self-reported benchmark tables comparing an earlier version ('pre-sprint' / 'Plan A') against the current one on named suites — Seed-TTS-Eval EN (1,088 utterances, whisper-large-v3 WER), automatic quality scores (UTMOS, UTMOSv2, UTMOST, eMOS), blind A/B listening for Mandarin and Japanese, and speaker-identification accuracy for cloned voices. No evaluation scripts, listening-test protocols, rater counts or confidence intervals are given in the text.",
+ "findings": [
+  "On the official Seed-TTS-Eval English set of 1,088 utterances the README reports whisper-large-v3 word error rate of 2.413% (official mean) versus 2.657% for the previous version, with 81.43% of the 11,943 normalised words transcribed perfectly and full-set UTMOSv2 of 3.6357.",
+  "Voice cloning is stored as an 87-parameter, roughly 700-byte anatomy file; the README reports 97.2% top-1 speaker identification on 6 studio speakers (versus 30.6% for the default voice), dropping to 50.0%/41.7% on 12 unseen clean speakers and 40.0% across 5 distorted conditions (mic EQ, reverb, noise).",
+  "Blind A/B listening for Mandarin and Japanese is reported as 8–0–0 sweeps against 'Plan A', with Mandarin naturalness 4.45 versus 3.95 and Japanese naturalness 5.79 versus 4.64, and 1.30% character error rate for Mandarin.",
+  "Two areas show no measured gain over the previous version: the 5-emotion module moves UTMOSv2 only from 3.3557 to 3.3593 while UTMOST falls from 3.4132 to 3.4070, and the 50-song singing composite distance is unchanged at 0.557.",
+  "The entire English system ships as 54.6 MB of quantised assets (44.57 MB INT8 prosody model, 8.14 MB semantics, 1.03 MB grapheme-to-phoneme, 0.87 MB CMU dictionary) and runs offline in-browser via WebGPU with a SIMD128 WASM fallback."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "preliminary",
+  "rationale": "The README reports specific benchmark figures against named public suites, but every number is self-reported by the project author with no evaluation protocol, no scripts, no rater details and no independent replication, and several headline guarantees are asserted rather than demonstrated."
+ },
+ "limitations": [
+  "All results are internal version-to-version comparisons reported in a README; there is no comparison against published commercial or academic TTS baselines, and claims such as '0.00 MOS/UTMOS/UTMOSv2 loss in training and zero eval leakage' are stated without any supporting evidence.",
+  "The framing that the system 'simulates the organ itself' rather than statistical waveforms is narrower than it sounds for speech: at 48 kHz the FDTD output feeds a whole-phrase non-causal rectified-flow-matching plus Vocos-24k neural pipeline, so only singing, beatbox and creature voices are described as pure FDTD — and 'whole-phrase non-causal' sits in tension with the real-time framing without…",
+  "Cloning generalises only partially: top-1 speaker identification is 50% across 12 unseen clean speakers and 40% under distortion, and the emotion and singing results show no improvement over the previous version."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Physical source-filter vocal-tract modelling is a long-standing research area, but a fully offline, browser-resident real-time FDTD airway that also emits eight non-human species voices and stores cloned speakers as ~700-byte anatomy files is an unusual and ambitious engineering combination.",
+ "key_claims": [
+  "Speech is produced by simulating the vocal organ itself with a real-time FDTD airway solver rather than replaying recorded samples.",
+  "On the official Seed-TTS-Eval English set of 1,088 utterances, whisper-large-v3 WER is 2.413% versus 2.657% for the previous version.",
+  "A cloned voice is stored as an 87-parameter physical anatomy profile of about 700 bytes.",
+  "Switching to a non-human species means changing the simulated organ, solved entirely in FDTD."
+ ],
+ "concepts": [
+  "vocal tract modeling",
+  "speech synthesis",
+  "voice cloning",
+  "speaker verification",
+  "non-human voice",
+  "offline inference"
+ ],
+ "techniques": [
+  "finite-difference time-domain",
+  "webgpu compute shaders",
+  "rectified flow matching",
+  "int8 quantization"
+ ],
+ "fields": [
+  "acoustics",
+  "speech and audio synthesis",
+  "audio signal processing"
+ ],
+ "places": [],
+ "eli5": "Instead of recording a real person's voice and gluing words together, this program builds a fake throat inside your web browser — lungs, vocal folds, tongue and all — and blows computer-simulated air through it to make speech. Because it is a model of the organ rather than a recording, you can also give it the throat of a bird, a frog or a seal.",
+ "questions": [
+  "How much of the spoken output's quality comes from the physics solver and how much from the neural flow-matching and vocoder stages that follow it?",
+  "Would an independent run on Seed-TTS-Eval reproduce the reported 2.413% WER, and how do these figures compare with published commercial TTS systems?",
+  "Can the 87-parameter anatomy space represent speakers it was never tuned on, given that top-1 speaker identification falls to 50% on unseen clean speakers?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-26T05:53:36+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 44,
+  "found": 44,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-26T05:53:36+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "Universal Throat simulates the organ itself — lungs, dynamic zipper glottis or dual-voice avian syrinx, soft-tissue walls, side cavities, tongue, jaw, and lips — solved deterministically in real time by a zero-allocation 96–192 kHz branched staggered-grid FDTD airway.",
+    "found": true
+   },
+   {
+    "quote": "Official Seed-TTS-Eval EN (1,088 utts) | whisper-large-v3 WER (Official Mean / Corpus / Norm) | 2.657% / 2.575% (M2) | 2.413% / 2.397% / 2.091%",
+    "found": false
+   },
+   {
+    "quote": "Voices can be cloned purely as 87-parameter physical vocal-tract anatomy (~700 B .voice.json) via Schroeder–Fant Chebyshev area geometry, wall impedance, side cavities, and glottal dynamics",
+    "found": true
+   },
+   {
+    "quote": "Because sound emerges directly from CGS fluid mechanics and airway geometry rather than memorized human waveforms, switching species means changing the physical organ — from a two-voice avian syrinx to an elephant proboscis, bullfrog vocal sac, or Weddell seal descending chirp, solved 100% in pure FDTD.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-26T05:56:06+00:00"
+}
