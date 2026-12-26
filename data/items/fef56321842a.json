@@ -1,0 +1,355 @@
+{
+ "id": "fef56321842a",
+ "slug": "spatially-resolved-galaxy-metallicities-during-rei-fef563",
+ "url": "https://arxiv.org/abs/2612.41030",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-24",
+ "added": "2026-12-26T21:19:59+00:00",
+ "date": "2026-12-26",
+ "topic": "cosmos",
+ "found_via": {
+  "query": "arxiv:astro-ph.EP+astro-ph.GA+astro-ph.CO",
+  "question": null
+ },
+ "title": "Spatially resolved galaxy metallicities during reionization from JWST NIRSpec prism",
+ "original_title": "Spatially resolved metallicities in galaxies during the epoch of reionization from JWST NIRSpec/MSA prism spectroscopy",
+ "biblio": {
+  "authors": [
+   "Hang Zhou",
+   "Weiwen Kong",
+   "Xin Wang",
+   "Raymond C. Simons",
+   "Karl Glazebrook",
+   "Themiya Nanayakkara",
+   "Ivo Labbé",
+   "Yuxuan Pang",
+   "Xunda Sun",
+   "Shengzhe Wang",
+   "Yiming Yang",
+   "Chunyi Zhang",
+   "Qianqiao Zhou"
+  ],
+  "arxiv_id": "2612.41030",
+  "primary_category": "astro-ph.GA",
+  "categories": [
+   "astro-ph.GA"
+  ],
+  "comment": "13 pages, 5 figures, 1 table, submitted to ApJL",
+  "pdf": "https://arxiv.org/pdf/2612.41030v1",
+  "updated": "2026-12-24"
+ },
+ "abstract": "The baryon cycle has been extensively investigated as a key driver of galaxy evolution, and the gas-phase metallicity gradient serves as a sensitive probe of the underlying processes shaping galaxy formation and assembly. In this work, we exploit JWST NIRSpec micro-shutter assembly (MSA) PRISM observations from the UNCOVER survey (GO-2561) in the Abell 2744 field, which deliver continuous spectral coverage from $0.7$ to $5.3\\,μ\\mathrm{m}$ and capture the full suite of rest frame optical emission line diagnostics for galaxies at high redshift. From this parent sample, we select five galaxies at $z>7.5$ and perform per-pixel spectral extraction along the MSA slitlets to derive spatially resolved gas-phase metallicity gradients at the pixel level. We further assess the impact of instrumental effects on the recovered metallicity gradients through forward simulations, finding that the resulting offsets follow an approximately Gaussian distribution, with standard deviations ranging from $0.050\\,\\mathrm{dex/kpc}$ to $0.056\\,\\mathrm{dex/kpc}$ across the redshift range considered. We find no clear correlation between the gas-phase metallicity gradient and stellar mass with linear fits yielding only weak slopes. Our methodology demonstrates a viable pathway for efficiently performing spatially resolved analyses of large galaxy samples in the early Universe, and can be readily applied across the NIRSpec/MSA archive.",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "New spatially resolved reionization-era metallicity measurements",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "The study uses JWST NIRSpec prism spectra combined with NIRCam images to measure how gas‑metal content varies across five very distant galaxies (redshifts 7.6–9.3). It finds the average metallicity gradient is about 0.07 ± 0.06 dex per kiloparsec, essentially flat, and shows no clear link to stellar mass. These results provide a new way to probe early galaxy chemical evolution.",
+ "why_it_matters": "Understanding how metals are distributed inside early galaxies helps test theories of galaxy formation and the baryon cycle. The method demonstrated here can be applied to many more high‑redshift galaxies, improving our view of how the first galaxies enriched their surroundings.",
+ "research_question": "What are the spatial patterns of gas‑phase metallicity in galaxies at redshifts greater than 7.5, and do they depend on stellar mass or cosmic time?",
+ "method": "The authors extracted a separate spectrum for each pixel in JWST NIRSpec multi‑object spectroscopy data and used NIRCam imaging to convert pixel positions into physical distances, then fitted emission lines with an MCMC metallicity‑dust model to derive per‑pixel metallicities and radial gradients.",
+ "findings": [
+  "We measured spatially resolved gas‑phase metallicity gradients for five galaxies at redshifts 7.6–9.3 behind the Abell 2744 lensing cluster using JWST NIRSpec/MSA prism spectroscopy.",
+  "The instrumental point‑spread function introduces Gaussian‑distributed offsets in the derived metallicity gradients with standard deviations of 0.050–0.056 dex kpc⁻¹ across the redshift range studied.",
+  "Linear fits find no significant correlation between gas‑phase metallicity gradient and stellar mass, with a slope of –0.04 ± 0.12 dex kpc⁻¹, consistent with zero.",
+  "The mean metallicity gradient of the sample is 0.07 ± 0.06 dex kpc⁻¹, close to zero, whereas literature measurements at lower redshift give a mean of –0.012 dex kpc⁻¹.",
+  "Compared with predictions from four cosmological simulations (IllustrisTNG, EAGLE, SIMBA, FIRE‑2) at matched stellar masses, the observed mean gradient is higher than all simulation predictions."
+ ],
+ "evidence": {
+  "type": "observational",
+  "strength": "moderate",
+  "rationale": "The work uses real JWST data from a limited sample of five galaxies, so the evidence is suggestive but not yet conclusive."
+ },
+ "limitations": [
+  "Small sample of only five galaxies limits statistical power.",
+  "Potential systematic offsets from point‑spread function flux mixing in the prism data.",
+  "Reliance on a single scalar magnification factor assumes uniform lensing across each galaxy."
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "It introduces a new pixel‑by‑pixel technique for measuring metallicity gradients in the early universe, building on existing JWST data.",
+ "key_claims": [
+  "We develop a pixel‑by‑pixel analysis framework that combines NIRSpec/MSA PRISM 2D spectra with NIRCam morphology to measure how gas‑phase metallicity varies along each slitlet.",
+  "We find no clear correlation between the gas‑phase metallicity gradient and stellar mass with linear fits yielding only weak slopes.",
+  "The mean metallicity gradient of our sample is 0.07 ± 0.06 dex kpc⁻¹, close to zero.",
+  "Compared with predictions from four widely used simulation suites, our observed mean gradient lies above all four simulation predictions."
+ ],
+ "concepts": [
+  "galaxy metallicity",
+  "spatial gradient",
+  "early universe",
+  "jwst spectroscopy",
+  "lensing magnification",
+  "pixel level analysis",
+  "simulation comparison"
+ ],
+ "techniques": [
+  "pixel level spectral extraction",
+  "mcmc pipeline",
+  "forward modeling",
+  "jwst nirspec prism spectroscopy"
+ ],
+ "fields": [
+  "cosmos"
+ ],
+ "places": [],
+ "eli5": "They used a space telescope to split light from distant galaxies into tiny slices, measured the metal content in each slice, and found the metal amounts were almost the same across each galaxy. This shows a new way to study the first galaxies.",
+ "questions": [
+  "How do metallicity gradients evolve across different types of early galaxies?",
+  "What physical processes cause the larger scatter in metallicity at higher redshifts?",
+  "Can the same pixel‑by‑pixel method be applied to larger samples to confirm the lack of mass‑gradient correlation?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-26T21:19:59+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 16,
+  "found": 16,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-26T21:19:59+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "We develop a pixel‑by‑pixel analysis framework that combines NIRSpec/MSA PRISM 2D spectra with NIRCam morphology to measure how gas‑phase metallicity varies along each slitlet.",
+    "found": false
+   },
+   {
+    "quote": "We find no clear correlation between the gas‑phase metallicity gradient and stellar mass with linear fits yielding only weak slopes.",
+    "found": false
+   },
+   {
+    "quote": "The mean metallicity gradient of our sample is 0.07 ± 0.06 dex kpc⁻¹, close to zero.",
+    "found": false
+   },
+   {
+    "quote": "Compared with predictions from four widely used simulation suites, our observed mean gradient lies above all four simulation predictions.",
+    "found": false
+   }
+  ]
+ },
+ "vec_wait": "2026-12-26T21:33:31+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7254688942",
+  "matched_by": "arxiv",
+  "checked": "2026-12-26",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 0,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 75,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2612.41030",
+  "institutions": [
+   "University of Chinese Academy of Sciences",
+   "Chinese Academy of Sciences",
+   "National Astronomical Observatories"
+  ],
+  "authors": [
+   {
+    "name": "Hang Zhou",
+    "openalex": "A5170880007",
+    "orcid": null,
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of Chinese Academy of Sciences",
+      "openalex": "I4210165038",
+      "ror": "https://ror.org/05qbk4x57",
+      "country": "CN"
+     }
+    ]
+   },
+   {
+    "name": "Weiwen Kong",
+    "openalex": "A5137826686",
+    "orcid": "https://orcid.org/0009-0000-2569-2742",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": []
+   },
+   {
+    "name": "Xin Wang",
+    "openalex": "A5170898812",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": []
+   },
+   {
+    "name": "Raymond C. Simons",
+    "openalex": "A5057950374",
+    "orcid": "https://orcid.org/0000-0002-6386-7299",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": []
+   },
+   {
+    "name": "Karl Glazebrook",
+    "openalex": "A5023210062",
+    "orcid": "https://orcid.org/0000-0002-3254-9044",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": []
+   },
+   {
+    "name": "Themiya Nanayakkara",
+    "openalex": "A5045642753",
+    "orcid": "https://orcid.org/0000-0003-2804-0648",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": []
+   },
+   {
+    "name": "Ivo Labbé",
+    "openalex": "A5040520737",
+    "orcid": "https://orcid.org/0000-0002-2057-5376",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": []
+   },
+   {
+    "name": "Yuxuan Pang",
+    "openalex": "A5019769190",
+    "orcid": "https://orcid.org/0009-0005-3823-9302",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": []
+   },
+   {
+    "name": "Xunda Sun",
+    "openalex": "A5111345748",
+    "orcid": "https://orcid.org/0009-0005-8170-5153",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of Chinese Academy of Sciences",
+      "openalex": "I4210165038",
+      "ror": "https://ror.org/05qbk4x57",
+      "country": "CN"
+     }
+    ]
+   },
+   {
+    "name": "Shengzhe Wang",
+    "openalex": "A5170849594",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Chinese Academy of Sciences",
+      "openalex": "I19820366",
+      "ror": "https://ror.org/034t30j35",
+      "country": "CN"
+     },
+     {
+      "name": "National Astronomical Observatories",
+      "openalex": "I4210164580",
+      "ror": "https://ror.org/058pyyv44",
+      "country": "CN"
+     },
+     {
+      "name": "University of Chinese Academy of Sciences",
+      "openalex": "I4210165038",
+      "ror": "https://ror.org/05qbk4x57",
+      "country": "CN"
+     }
+    ]
+   },
+   {
+    "name": "Yiming Yang",
+    "openalex": "A5170867550",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Chinese Academy of Sciences",
+      "openalex": "I19820366",
+      "ror": "https://ror.org/034t30j35",
+      "country": "CN"
+     },
+     {
+      "name": "National Astronomical Observatories",
+      "openalex": "I4210164580",
+      "ror": "https://ror.org/058pyyv44",
+      "country": "CN"
+     },
+     {
+      "name": "University of Chinese Academy of Sciences",
+      "openalex": "I4210165038",
+      "ror": "https://ror.org/05qbk4x57",
+      "country": "CN"
+     }
+    ]
+   },
+   {
+    "name": "Chunyi Zhang",
+    "openalex": "A5170838064",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of Chinese Academy of Sciences",
+      "openalex": "I4210165038",
+      "ror": "https://ror.org/05qbk4x57",
+      "country": "CN"
+     }
+    ]
+   },
+   {
+    "name": "Qianqiao Zhou",
+    "openalex": "A5102245414",
+    "orcid": "https://orcid.org/0009-0006-1255-9567",
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of Chinese Academy of Sciences",
+      "openalex": "I4210165038",
+      "ror": "https://ror.org/05qbk4x57",
+      "country": "CN"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "CN"
+  ],
+  "field": "Physics and Astronomy",
+  "topic_fields": [
+   {
+    "name": "Physics and Astronomy",
+    "id": "31"
+   }
+  ],
+  "subfield": "Astronomy and Astrophysics",
+  "topic": "Galaxies: Formation, Evolution, Phenomena",
+  "citations_by_year": []
+ }
+}

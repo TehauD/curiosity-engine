@@ -1,0 +1,244 @@
+{
+ "id": "b400ab659917",
+ "slug": "manifold-constrained-plasticity-enables-stable-lea-b400ab",
+ "url": "https://doi.org/10.1371/journal.pcbi.1014719",
+ "discussion": null,
+ "source": "OpenAlex",
+ "published": "2026-08-25",
+ "added": "2026-12-26T21:30:41+00:00",
+ "date": "2026-12-26",
+ "topic": "sound",
+ "found_via": {
+  "query": "stable limit cycles recurrent",
+  "question": "q-86ec128e",
+  "service": "OpenAlex search"
+ },
+ "title": "Manifold-constrained plasticity enables stable learning in recurrent neural circuits",
+ "original_title": "Manifold-constrained plasticity enables stable learning in recurrent neural circuits",
+ "biblio": {
+  "authors": [
+   "Camille Godin",
+   "Jean‐Philippe Thivierge"
+  ],
+  "doi": "10.1371/journal.pcbi.1014719",
+  "venue": "PLoS Computational Biology",
+  "year": 2026,
+  "cited_by": 2,
+  "openalex": "https://openalex.org/W7204199017"
+ },
+ "abstract": "",
+ "read_depth": "summary",
+ "triage_score": 9.0,
+ "currency": 0.0,
+ "triage_reason": "Directly proposes SPLiT learning rule for stable RNN dynamics",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+ "links": [],
+ "answers": [
+  "q-86ec128e"
+ ],
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7204199017",
+  "matched_by": "search",
+  "checked": "2026-12-26",
+  "type": "article",
+  "year": 2026,
+  "status": "published",
+  "venue": "PLoS Computational Biology",
+  "venue_type": "journal",
+  "publisher": "Public Library of Science",
+  "published_doi": "https://doi.org/10.1371/journal.pcbi.1014719",
+  "cited_by": 2,
+  "fwci": 1.5868,
+  "percentile": 0.84654521,
+  "top1": false,
+  "top10": false,
+  "references": 86,
+  "retracted": false,
+  "oa_status": "gold",
+  "oa_url": "https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1014719&type=printable",
+  "institutions": [
+   "University of Ottawa",
+   "uOttawa Brain and Mind Research Institute"
+  ],
+  "authors": [
+   {
+    "name": "Camille Godin",
+    "openalex": "A5144460458",
+    "orcid": "https://orcid.org/0009-0001-7644-3065",
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of Ottawa",
+      "openalex": "I153718931",
+      "ror": "https://ror.org/03c4mmv16",
+      "country": "CA"
+     }
+    ]
+   },
+   {
+    "name": "Jean‐Philippe Thivierge",
+    "openalex": "A5019855901",
+    "orcid": "https://orcid.org/0000-0003-2457-7173",
+    "position": "last",
+    "corresponding": true,
+    "institutions": [
+     {
+      "name": "University of Ottawa",
+      "openalex": "I153718931",
+      "ror": "https://ror.org/03c4mmv16",
+      "country": "CA"
+     },
+     {
+      "name": "uOttawa Brain and Mind Research Institute",
+      "openalex": "I4401200329",
+      "ror": "https://ror.org/036s2ns10",
+      "country": "CA"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "CA"
+  ],
+  "field": "Computer Science",
+  "topic_fields": [
+   {
+    "name": "Computer Science",
+    "id": "17"
+   },
+   {
+    "name": "Neuroscience",
+    "id": "28"
+   }
+  ],
+  "subfield": "Artificial Intelligence",
+  "topic": "Neural Networks and Applications",
+  "citations_by_year": [
+   [
+    2026,
+    2
+   ]
+  ]
+ },
+ "schema": 2,
+ "summary": "The authors propose SPLiT, a synaptic plasticity rule that tracks the evolving low‑dimensional activity subspace of recurrent networks and learns in that subspace. In simulations with rate‑based recurrent networks, SPLiT reliably learns time‑varying target signals both when activity is confined to a fixed low‑dimensional manifold and when the dominant subspace changes. The method converges faster, is less sensitive to recurrent gain, produces smaller weight updates, and is more robust to noisy teaching signals. Analytic results show it maintains bounded error as the manifold drifts.",
+ "why_it_matters": "It offers a mechanistic account of how synaptic plasticity can exploit neural manifold structure to achieve stable supervised learning despite representational drift, which could improve training of recurrent neural networks in both neuroscience and artificial intelligence.",
+ "research_question": "How can synaptic plasticity maintain stable learning in recurrent neural circuits when population activity drifts across low‑dimensional manifolds?",
+ "method": "The work simulates a rate‑based recurrent network and implements SPLiT using an online Oja rule to estimate the intrinsic subspace and normalized least‑squares learning in manifold coordinates, testing on time‑varying target signals under constrained and unconstrained dynamics.",
+ "findings": [
+  "SPLiT reliably learns time‑varying target signals under both constrained dynamics and unconstrained dynamics.",
+  "SPLiT yields faster convergence.",
+  "SPLiT is less sensitive to recurrent gain.",
+  "SPLiT produces smaller weight updates.",
+  "SPLiT is more robust to noisy teaching signals."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "The study reports simulated network results and analytical proofs, but lacks empirical validation on real neural data, giving moderate strength."
+ },
+ "limitations": [
+  "The simulations use a simple rate‑based recurrent model that may not capture full biological complexity.",
+  "The plasticity rule assumes a fixed Oja estimator and normalized least‑squares, which may not hold under all network dynamics.",
+  "The analysis considers bounded error under drift but does not address other forms of representational instability."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It introduces a synaptic rule that explicitly tracks evolving low‑dimensional manifolds, offering a novel mechanism for stable learning in recurrent networks.",
+ "key_claims": [
+  "SPLiT reliably learns time‑varying target signals under both constrained and unconstrained dynamics.",
+  "SPLiT yields faster convergence.",
+  "SPLiT is less sensitive to recurrent gain.",
+  "SPLiT produces smaller weight updates and is more robust to noisy teaching signals."
+ ],
+ "concepts": [
+  "manifold",
+  "synaptic plasticity",
+  "low-dimensional",
+  "recurrent network",
+  "oja rule",
+  "bounded error"
+ ],
+ "techniques": [
+  "simulation",
+  "oja rule",
+  "least-squares"
+ ],
+ "fields": [
+  "mind",
+  "latent"
+ ],
+ "places": [],
+ "eli5": "The researchers made a computer model of brain cells that can learn new patterns even when the way the cells fire changes over time. Their rule keeps the model stable by always tracking the main pattern of activity.",
+ "questions": [
+  "How well does SPLiT work with more detailed biological neuron models?",
+  "Can the rule be adapted for unsupervised or hybrid learning scenarios?",
+  "What are the limits of the bounded error guarantee when multiple manifolds overlap?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-26T21:30:41+00:00",
+  "v": 3,
+  "against": "summary",
+  "numbers": 0,
+  "found": 0,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-26T21:30:41+00:00",
+  "v": 1,
+  "against": "summary",
+  "items": [
+   {
+    "quote": "Using a rate-based recurrent network, we show that SPLiT reliably learns time-varying target signals under both constrained dynamics, where activity is restricted to a fixed low-dimensional manifold, and unconstrained dynamics exhibiting changes in the dominant activity subspace.",
+    "found": true
+   },
+   {
+    "quote": "Using a rate-based recurrent network, we show that SPLiT reliably learns time-varying target signals under both constrained dynamics, where activity is restricted to a fixed low-dimensional manifold, and unconstrained dynamics exhibiting changes in the dominant activity subspace.",
+    "found": true
+   },
+   {
+    "quote": "Using a rate-based recurrent network, we show that SPLiT reliably learns time-varying target signals under both constrained dynamics, where activity is restricted to a fixed low-dimensional manifold, and unconstrained dynamics exhibiting changes in the dominant activity subspace.",
+    "found": true
+   },
+   {
+    "quote": "Using a rate-based recurrent network, we show that SPLiT reliably learns time-varying target signals under both constrained dynamics, where activity is restricted to a fixed low-dimensional manifold, and unconstrained dynamics exhibiting changes in the dominant activity subspace.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-26T21:33:31+00:00",
+ "notices": {
+  "checked": "2026-12-26",
+  "source": "Crossref",
+  "items": [
+   {
+    "type": "new_version",
+    "label": "New version",
+    "notice": "https://doi.org/10.1371/journal.pcbi.1014719",
+    "date": "2026-08-31",
+    "source": "publisher"
+   }
+  ]
+ },
+ "cited": {
+  "found": true,
+  "checked": "2026-12-26",
+  "source": "Semantic Scholar",
+  "n": 0,
+  "capped": false,
+  "influential": 0,
+  "intents": {
+   "background": 0,
+   "methodology": 0,
+   "result": 0
+  },
+  "notable": []
+ }
+}

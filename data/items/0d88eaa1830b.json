@@ -1,0 +1,200 @@
+{
+ "id": "0d88eaa1830b",
+ "slug": "voxcpm2-tokenizerfree-2bparameter-multilingual-tts-0d88ea",
+ "url": "https://github.com/OpenBMB/VoxCPM",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2025-09-16",
+ "added": "2026-12-26T21:33:31+00:00",
+ "date": "2026-12-26",
+ "topic": "sound",
+ "found_via": {
+  "query": "topological acoustic edge modes archaeology periodic",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "VoxCPM2: Tokenizer‑Free 2B‑Parameter Multilingual TTS with 48kHz Audio",
+ "original_title": "OpenBMB/VoxCPM: VoxCPM2: Tokenizer-Free TTS for Multilingual Speech Generation, Creative Voice Design, and True-to-Life Cloning",
+ "biblio": {
+  "github": "OpenBMB/VoxCPM",
+  "owner": "OpenBMB",
+  "owner_type": "Organization",
+  "description": "VoxCPM2: Tokenizer-Free TTS for Multilingual Speech Generation, Creative Voice Design, and True-to-Life Cloning",
+  "stars": 44660,
+  "forks": 5095,
+  "open_issues": 204,
+  "default_branch": "main",
+  "language": "Python",
+  "topics": [
+   "audio",
+   "deeplearning",
+   "minicpm",
+   "multilingual",
+   "python",
+   "pytorch",
+   "speech",
+   "speech-synthesis"
+  ],
+  "license": "Apache-2.0",
+  "created": "2025-09-16",
+  "pushed": "2026-11-09",
+  "homepage": "https://voxcpm.com",
+  "authors": [
+   "OpenBMB",
+   "Labmem-Zhouyx",
+   "a710128",
+   "bcsdcox",
+   "liuxin99"
+  ],
+  "papers": {
+   "arxiv": [
+    "2606.06928",
+    "2509.24650",
+    "2502.03930"
+   ]
+  },
+  "observed_revision": "300e4260b509066151d623dc9c0aa922cf82232b",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "OpenBMB",
+    "type": "Organization",
+    "role": "owner",
+    "host": "github"
+   },
+   {
+    "login": "Labmem-Zhouyx",
+    "type": "User",
+    "role": "contributor",
+    "commits": 31,
+    "host": "github"
+   },
+   {
+    "login": "a710128",
+    "type": "User",
+    "role": "contributor",
+    "commits": 20,
+    "host": "github"
+   },
+   {
+    "login": "bcsdcox",
+    "type": "User",
+    "role": "contributor",
+    "commits": 15,
+    "host": "github"
+   },
+   {
+    "login": "liuxin99",
+    "type": "User",
+    "role": "contributor",
+    "commits": 13,
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 8.0,
+ "currency": 0.0,
+ "triage_reason": "Tokenizer-free multilingual TTS with voice cloning",
+ "taste_p": null,
+ "arm": "sound|topological acoustic edge modes archaeology periodic",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "VoxCPM2 is an open‑source text‑to‑speech system that generates natural speech directly from text without using discrete tokens. It uses a 2 billion‑parameter diffusion model trained on more than 2 million hours of speech data in 30 languages. The model can produce 48 kHz audio from 16 kHz references and supports voice design and cloning from short samples.",
+ "why_it_matters": "This tool lets developers create realistic synthetic voices for many languages without needing large reference recordings, lowering the barrier for multilingual applications. Its fast real‑time streaming (RTF ≈0.3) enables use in live dubbing, virtual assistants, and on‑device speech synthesis. The open license also allows commercial use, expanding accessibility for researchers and businesses.",
+ "research_question": "What problem does VoxCPM2 solve for multilingual speech synthesis and how does its tokenizer‑free diffusion approach improve naturalness and efficiency?",
+ "method": "The authors evaluated VoxCPM2 on multiple public TTS benchmarks (Seed‑TTS‑eval, CV3‑eval, MiniMax‑Multilingual‑Test) and an internal 30‑language ASR test, measuring word error rate, similarity, and character error rate. They also benchmarked real‑time factor on an NVIDIA RTX 4090 and on‑device performance using llama.cpp‑omni.",
+ "findings": [
+  "VoxCPM2 achieves a word error rate of 1.84% and a similarity score of 75.3% on the Seed‑TTS‑eval English test set, outperforming many prior models.",
+  "It runs at a real‑time factor of about 0.30 on an RTX 4090 and as low as 0.13 with Nano‑vLLM, enabling near‑real‑time streaming.",
+  "In the CV3‑eval multilingual benchmark, VoxCPM2 records WER 3.65% for Chinese and 5.00% for English, matching state‑of‑the‑art results.",
+  "An internal 30‑language ASR benchmark shows an average character error rate of 1.68% across the languages, indicating high transcription accuracy."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "strong",
+  "rationale": "The model provides quantitative benchmark results across multiple languages and tasks, demonstrating reproducible performance."
+ },
+ "limitations": [
+  "Real‑time performance is measured only on high‑end GPUs; lower‑end hardware may yield slower RTF.",
+  "The internal ASR benchmark relies on a proprietary Gemini API, limiting external validation.",
+  "Voice design without reference audio may produce less accurate timbre for uncommon accents or dialects."
+ ],
+ "novelty_level": "significant",
+ "novelty_rationale": "It introduces a tokenizer‑free diffusion autoregressive architecture that generates continuous speech and supports 30 languages with high‑quality cloning and voice design.",
+ "key_claims": [
+  "VoxCPM2 is a tokenizer‑free Text‑to‑Speech system that directly generates continuous speech representations via an end‑to‑end diffusion autoregressive architecture, bypassing discrete tokenization to achieve highly natural and expressive synthesis.",
+  "The 2B‑parameter model is trained on over 2 million hours of multilingual speech data and supports 30 languages, Voice Design, Controllable Voice Cloning, and 48kHz studio‑quality audio output.",
+  "It accepts 16kHz reference audio and directly outputs 48kHz studio‑quality audio via AudioVAE V2’s asymmetric encode/decode design, with built‑in super‑resolution — no external upsampler needed.",
+  "VoxCPM2 achieves state‑of‑the‑art or comparable results on public zero‑shot and controllable TTS benchmarks."
+ ],
+ "concepts": [
+  "tokenizer-free",
+  "diffusion model",
+  "continuous speech",
+  "multilingual tts",
+  "voice design"
+ ],
+ "techniques": [
+  "diffusion model",
+  "vllm",
+  "llama.cpp-omni"
+ ],
+ "fields": [
+  "{'name': 'sound', 'lat': 0.0, 'lon': 0.0",
+  "{'name': 'latent', 'lat': 0.0, 'lon': 0."
+ ],
+ "places": [],
+ "eli5": "VoxCPM2 is a computer program that turns written words into natural sounding speech in many languages without breaking the words into tiny pieces, and it can even copy a person's voice from a short recording.",
+ "questions": [
+  "How does the tokenizer‑free diffusion architecture affect quality and speed compared to traditional token‑based TTS?",
+  "What are the limits of voice design without reference audio for rare accents or dialects?",
+  "Can real‑time streaming performance be maintained on lower‑end hardware?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-26T21:33:31+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 16,
+  "found": 15,
+  "missing": [
+   {
+    "field": "summary",
+    "i": 0,
+    "numbers": [
+     "2 billion"
+    ]
+   }
+  ]
+ },
+ "claim_support": {
+  "checked": "2026-12-26T21:33:31+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "VoxCPM is a tokenizer-free Text-to-Speech system that directly generates continuous speech representations via an end-to-end diffusion autoregressive architecture, bypassing discrete tokenization to achieve highly natural and expressive synthesis.",
+    "found": true
+   },
+   {
+    "quote": "VoxCPM2 is the latest major release — a 2B parameter model trained on over 2 million hours of multilingual speech data, now supporting 30 languages, Voice Design, Controllable Voice Cloning, and 48kHz studio-quality audio output.",
+    "found": true
+   },
+   {
+    "quote": "Accepts 16kHz reference audio and directly outputs 48kHz studio-quality audio via AudioVAE V2's asymmetric encode/decode design, with built-in super-resolution — no external upsampler needed.",
+    "found": true
+   },
+   {
+    "quote": "VoxCPM2 achieves state-of-the-art or comparable results on public zero-shot and controllable TTS benchmarks.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-26T21:33:31+00:00"
+}

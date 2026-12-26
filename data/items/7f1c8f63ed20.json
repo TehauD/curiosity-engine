@@ -237,5 +237,29 @@
    "why": "brain science (OpenAlex field or arXiv category)",
    "date": "2026-12-19"
   }
- ]
+ ],
+ "claim_support": {
+  "checked": "2026-12-26T21:41:30+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "Together, these results suggest that independently learned subject embeddings share a geometric structure that supports cross-subject translation within the evaluated visual domain.",
+    "found": true,
+    "section": "Discussion"
+   },
+   {
+    "quote": "Given subjects $s$ and $t$ , we learn an orthogonal transformation $R_{s ightarrow t}\\in\\mathcal{O}(d)$ such that $Z^{(s)}R_{s\\rightarrow t}\\approx Z^{(t)}$ , without paired cross-subject samples during training.",
+    "found": false
+   },
+   {
+    "quote": "Synchronizing these rotations into a shared latent space further improved cross-subject retrieval.",
+    "found": false
+   },
+   {
+    "quote": "However, these supervised model-to-brain mappings remain below the shared-space brain-to-brain retrieval results (Mean Rank =2.11 , R@1 =0.82).",
+    "found": false
+   }
+  ]
+ }
 }
