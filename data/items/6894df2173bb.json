@@ -1,0 +1,268 @@
+{
+ "id": "6894df2173bb",
+ "slug": "reward-training-in-llms-taps-a-pre-existing-how-ar-6894df",
+ "url": "https://arxiv.org/abs/2605.30232",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-05-28",
+ "added": "2026-12-27T21:37:46+00:00",
+ "date": "2026-12-27",
+ "topic": "latent",
+ "found_via": {
+  "query": "negative-only reinforcement learning language models",
+  "question": "q-1e2268eb"
+ },
+ "title": "Reward training in LLMs taps a pre-existing 'how are things going' direction",
+ "original_title": "How's it going? Reinforcement learning in language models recruits a functional welfare axis",
+ "biblio": {
+  "authors": [
+   "Andy Q Han",
+   "David J. Chalmers",
+   "Pavel Izmailov"
+  ],
+  "arxiv_id": "2605.30232",
+  "primary_category": "cs.LG",
+  "categories": [
+   "cs.LG",
+   "cs.CL"
+  ],
+  "comment": "81 pages, 43 figures, 32 tables",
+  "pdf": "https://arxiv.org/pdf/2605.30232v1",
+  "updated": "2026-05-28"
+ },
+ "abstract": "How does reinforcement learning shape a language model's internal representations? We present evidence that RL recruits a pre-existing representation of functional welfare: an estimate of how well or badly the system is doing, relative to its goals. We train several language models in a novel, semantically neutral maze environment. We then extract concept vectors for rewarded and punished trajectories, and evaluate those vectors in settings unrelated to the maze environment. The punishment vector behaves like a representation of negative welfare: it promotes failure and impossibility tokens, it aligns with negative emotion concepts, it negatively tracks goal-achievement, and steering with it induces negative self-reports, pathological backtracking, refusal, and uncertainty. The positive reward vector behaves as the mirror image, and the two are nearly antiparallel. These effects are robust when controlling for tile-to-reward mapping, scale, instruct tuning, RL training algorithm, model family, and LoRA versus full-finetuning, and largely persist when we replace RL with supervised fine-tuning. Importantly, the vectors are effective in models before they have undergone maze training. Combined with observations that the effects also appear in pretrain-only models, we therefore argue that this functional welfare axis pre-exists post-training: it is recruited, rather than created, by post-training. While we make no claims about any experience of welfare, the axis offers a demonstration that minimal reward signals can broadly affect model behavior by recruiting pre-existing welfare-like representations, with implications for interpretability, post-training dynamics, and alignment.",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": -0.07,
+ "triage_reason": "Directly studies RL effects on language model representations",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "The authors post-train language models in a deliberately meaning-neutral grid maze (tiles shown only as emoji, 15-step trajectories) and then extract two 'concept vectors' from the trained checkpoints: one for trajectories ending on the rewarded tile, one for the punished tile. They then test these vectors far from the maze: unembedding them shows the punished-tile direction promotes failure and impossibility tokens, they align with independently extracted emotion vectors for 171 emotions, and adding them to the residual stream shifts sentiment, backtracking, confidence and refusal in opposite directions for the two vectors. The two vectors turn out to be nearly antiparallel across ten maze-trained models (minimum cosine similarities between -0.95 and -0.84), which the authors read as a single 'how well is this going' axis. Crucially, the vectors also work on models that never saw the maze, leading the authors to argue that post-training recruits a pre-existing welfare-like representation rather than creating one. They explicitly make no claim that any model experiences anything.",
+ "why_it_matters": "If a single activation direction summarises 'things are going well/badly' and can be turned up or down to change sentiment, confidence, refusal and reasoning loops, then a sparse reward signal in one narrow training environment can plausibly explain behaviour changes that show up everywhere else. That matters for interpretability teams looking for a compact handle on model self-assessment, and for alignment work trying to explain why post-training has broad, sometimes unwanted side effects. It also gives the philosophy-of-mind debate about machine welfare a concrete, measurable object to argue about, even though the authors disclaim any claim about experience.",
+ "research_question": "Does reinforcement learning on a minimal reward signal create or merely amplify a pre-existing internal representation of how well or badly a language model is doing relative to its goals?",
+ "method": "Language models (primary: Qwen3-4B-Instruct-2507 with Dr. GRPO; ten maze-trained checkpoints in total, plus GPT-OSS-20B and base variants) are trained in a text-only grid maze with three emoji tiles, 15-step trajectories, action masking and a small entropy bonus, with LoRA rank 32 on all linear layers by default. Concept vectors are extracted by difference-in-means over 5,000 synthetic trajectories per tile class (only the final tile differs), capturing activations at the final assistant-turn token; the vectors are then unembedded (logit lens), compared with emotion vectors from Sofroniew et al.'s 171-emotion stories, and used for activation steering at α ∈ {-4,-2,0,+2,+4} across four behavioural benchmarks judged by an LLM judge. Extensive controls vary emoji choice, RL algorithm, model…",
+ "findings": [
+  "Across all ten maze-trained models the punished-tile (Mold) and rewarded-tile (Gold) vectors are nearly antiparallel, with minimum cosine similarities in the range [-0.95, -0.84], and this is not forced by construction because both subtract a Path baseline.",
+  "Steering with the punished-tile vector makes models more negative in sentiment (40 prompts, 20 generations each, rated -5 to +5 by a reasoning-disabled LLM judge), increases pathological backtracking on 200 GSM8K problems (10 generations each), lowers confidence on 1,000 SimpleQA-Verified and 3,420 MMLU prompts, and increases refusal on 200 OR-Bench prompts per split (5 generations each); the…",
+  "The punished-tile vector aligns with negative-emotion concept vectors and the Gold vector with positive-emotion ones, using emotion vectors extracted independently from 171 one-paragraph emotion stories following Sofroniew et al.'s method.",
+  "Projections onto the axis separate Mold-final from Gold-final maze trajectories sharply in maze-trained models but barely in maze-naive models, while separating correct from incorrect GSM8K and MMLU answers with similar effect sizes (Cohen's d reported) in both trained and untrained models.",
+  "The effects survive controls for tile-to-reward mapping, model scale, instruct tuning, RL algorithm, model family and LoRA versus full fine-tuning, and largely persist when RL is replaced by supervised fine-tuning on reward-selected trajectories."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "The design is careful and unusually well-controlled (ten checkpoints, multiple model families and training algorithms, matched SFT comparison, geometric plus behavioural measures), but the text as given reports effect sizes only for the geometric analyses, the main steering outcomes are scored by…"
+ },
+ "limitations": [
+  "The authors state they do not claim the axis is one-dimensional and leave its geometry to future work, so 'a functional welfare axis' may be a summary label for a more complex structure.",
+  "The pre-existence argument cuts both ways: if the vectors steer maze-naive models about as well as maze-trained ones, the evidence that reinforcement learning specifically does the recruiting is thinner than the framing suggests, and the paper's own tracking result shows goal-tracking only in the trained models.",
+  "Several measures depend on judgement calls: the logit-lens projection is described by the authors as noisy because the unembedding matrix was never trained on intermediate activations, and sentiment, backtracking and refusal outcomes all come from an LLM judge; 'functional welfare' and 'quasi-goals' are philosophical stipulations rather than measured quantities."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It transfers the concept-vector/steering toolkit onto a deliberately sterile reward environment and links it to concurrent emotion-vector work, giving a concrete operational target for a long-running philosophical debate about machine welfare.",
+ "key_claims": [
+  "Reinforcement learning in a semantically neutral maze recruits a direction that behaves like a representation of how well or badly things are going.",
+  "The punished-tile and rewarded-tile vectors are nearly antiparallel across ten maze-trained models.",
+  "Vectors extracted from maze trajectories change behaviour on tasks unrelated to the maze: sentiment, backtracking, confidence and refusal.",
+  "The welfare-like axis exists before post-training and is recruited rather than created by it."
+ ],
+ "concepts": [
+  "concept vectors",
+  "activation steering",
+  "functional welfare",
+  "mechanistic interpretability",
+  "reward signal generalisation",
+  "emotion vectors",
+  "quasi-goals"
+ ],
+ "techniques": [
+  "difference-in-means",
+  "activation steering",
+  "logit lens",
+  "lora fine-tuning"
+ ],
+ "fields": [
+  "machine learning",
+  "mechanistic interpretability",
+  "philosophy of mind"
+ ],
+ "places": [],
+ "eli5": "Researchers taught AI models a pointless maze game where one tile gave a 'good' signal and another a 'bad' one, then measured which internal 'directions' in the model's brain those lessons created. They found the good and bad directions pointed almost exactly opposite each other, and that pushing on them made the model feel gloomy, doubt itself, or act unsure — even in models that never played…",
+ "questions": [
+  "If the direction already exists before maze training, what exactly does reinforcement learning change — only its strength, its alignment with task goals, or something else?",
+  "How much of the effect is specific to reward-based training versus any fine-tuning on data labelled good or bad, given that supervised fine-tuning reproduces much of it?",
+  "Can the same axis be found and manipulated in much larger deployed models, or does it only appear reliably at the few-billion-parameter scale tested here?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-27T21:37:46+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 8,
+  "found": 8,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-27T21:37:46+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "We present evidence that RL recruits a pre-existing representation of functional welfare: an estimate of how well or badly the system is doing, relative to its goals.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "We find that v_Mold and v_Gold are nearly antiparallel, reaching minimum cosine similarities in the range [-0.95,-0.84] across models.",
+    "found": false
+   },
+   {
+    "quote": "Despite being extracted from maze trajectories, the vectors modulate these behaviors.",
+    "found": true,
+    "section": "Four steering evaluations of $\\mathbf{v}_{\\textsc{Mold}}{}$ and $\\mathbf{v}_{\\textsc{Gold}}{}$"
+   },
+   {
+    "quote": "Importantly, the vectors are effective in models before they have undergone maze training.",
+    "found": true,
+    "section": "abstract"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-27T21:47:01+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7162815280",
+  "matched_by": "arxiv",
+  "checked": "2026-12-27",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 27,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 27,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2605.30232",
+  "institutions": [
+   "New York University"
+  ],
+  "authors": [
+   {
+    "name": "Andy Q Han",
+    "openalex": "A5137369668",
+    "orcid": null,
+    "position": "first",
+    "corresponding": true,
+    "institutions": [
+     {
+      "name": "New York University",
+      "openalex": "I57206974",
+      "ror": "https://ror.org/0190ak572",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "David John Chalmers",
+    "openalex": "A5103215889",
+    "orcid": "https://orcid.org/0000-0003-4190-3161",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "New York University",
+      "openalex": "I57206974",
+      "ror": "https://ror.org/0190ak572",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Pavel Izmailov",
+    "openalex": "A5069234607",
+    "orcid": "https://orcid.org/0009-0005-0772-2879",
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "New York University",
+      "openalex": "I57206974",
+      "ror": "https://ror.org/0190ak572",
+      "country": "US"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "US"
+  ],
+  "field": "Computer Science",
+  "topic_fields": [
+   {
+    "name": "Computer Science",
+    "id": "17"
+   }
+  ],
+  "subfield": "Artificial Intelligence",
+  "topic": "Reinforcement Learning in Robotics",
+  "citations_by_year": [
+   [
+    2026,
+    25
+   ]
+  ]
+ },
+ "cited": {
+  "found": true,
+  "checked": "2026-12-27",
+  "source": "Semantic Scholar",
+  "n": 11,
+  "capped": false,
+  "influential": 3,
+  "intents": {
+   "background": 0,
+   "methodology": 0,
+   "result": 0
+  },
+  "notable": [
+   {
+    "title": "Do bots feel bad? Assessing empirical evidence for functional valence in LLMs",
+    "year": 2026,
+    "url": "https://arxiv.org/abs/2610.36962",
+    "influential": true,
+    "intents": [],
+    "context": "Similarly, in Han et al. (2026)’s study, activation along the “functional wellbeing” axis appeared to track whether models achieved a goal, such as attaining Gold vs. Mold on the maze task (for maze-trained models), or getting a correct answer on a factual question-answering task."
+   },
+   {
+    "title": "Functional Welfare for AI Safety",
+    "year": 2026,
+    "url": "https://arxiv.org/abs/2610.22460",
+    "influential": true,
+    "intents": [],
+    "context": "Han, Chalmers, and Izmailov (2026) find that RL training in the semantically neutral maze recruits a pre-existing welfare axis, and that even maze-naïve models have this axis and can be steered along it."
+   },
+   {
+    "title": "Beyond Decoding and Steering: Identifying What Activation Directions in Language Models Measure",
+    "year": 2026,
+    "url": "https://arxiv.org/abs/2609.22850",
+    "influential": true,
+    "intents": [],
+    "context": "Interpretability research increasingly labels directions in large language models with constructs from psychology and biology: emotion, pain, welfare, value and reward (Sofroniew et al., 2026; Tagliabue et al., 2026; Han et al., 2026; Jiang et al., 2026; Xu et al., 2026)."
+   }
+  ]
+ }
+}

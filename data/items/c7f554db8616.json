@@ -1,0 +1,236 @@
+{
+ "id": "c7f554db8616",
+ "slug": "a-gradient-projection-fix-for-entropy-collapse-in-c7f554",
+ "url": "https://arxiv.org/abs/2612.34288",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-21",
+ "added": "2026-12-27T21:40:47+00:00",
+ "date": "2026-12-27",
+ "topic": "latent",
+ "found_via": {
+  "query": "RLVR scaling laws",
+  "question": "q-01d9ce5d"
+ },
+ "title": "A gradient-projection fix for entropy collapse in sequential LLM reinforcement learning",
+ "original_title": "Isothermal Policy Gradients: Eliminating Cross-Task Mode-Sharpening Collapse in Continual LLM Self-Improvement",
+ "biblio": {
+  "authors": [
+   "Zixin Jia",
+   "Huixuan Liang",
+   "Chengzhu Zhang"
+  ],
+  "arxiv_id": "2612.34288",
+  "primary_category": "cs.LG",
+  "categories": [
+   "cs.LG"
+  ],
+  "pdf": "https://arxiv.org/pdf/2612.34288v1",
+  "updated": "2026-12-21"
+ },
+ "abstract": "Sequential reinforcement learning with verifiable rewards (RLVR) can cause large language models to forget earlier tasks and lose exploration capacity on unseen domains. Across four models from the Qwen2.5 and Llama-3.2 families (1.5B to 7B parameters), we find that fixed-prefix token-level entropy gradients align across arithmetic search, grade-school math, science question answering and Python coding. Mean cross-domain cosine similarity is 1.05 to 2.63 times higher in late transformer layers than in early layers and reaches 0.668 in the final RMSNorm of Qwen2.5-1.5B. We relate this alignment to the effect of radial logit scaling on entropy and derive a first-order cross-task entropy spillover law. We introduce Layer-Wise Isothermal Policy Gradients (L-IPG), which projects the policy gradient within each layer onto the subspace orthogonal to the entropy gradient. Under a raw gradient step, the projection preserves conditional entropy to first order while retaining a descent direction whenever the projected gradient is nonzero. It requires neither replay data nor a reference policy. We train on Countdown-3, GSM8K and ARC-Challenge in sequence and evaluate MBPP as an unseen coding probe. Compared with Group Relative Policy Optimization (GRPO), L-IPG improves final mean Pass@1 across the three training tasks by 9.44 percentage points on Qwen2.5-1.5B (95% CI [7.19, 11.75]), 9.77 on Qwen2.5-3B [7.03, 12.50] and 5.24 on Llama-3.2-3B [3.29, 7.26]. Gains over KL-regularized GRPO range from 6.09 to 8.46 percentage points. Intervals use a paired bootstrap over evaluation prompts with one training seed per configuration.",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Investigates RL saturation across model scales.",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "The paper argues that when a language model is trained on one verifiable task after another with reinforcement learning, it progressively sharpens its output distribution and loses exploration, and it traces this to a shared geometric direction in parameter space. Measuring exact entropy gradients on four small open-weight models (Qwen2.5-1.5B/3B/7B, Llama-3.2-3B) across four unrelated domains, the authors find these gradients align far more strongly in late layers than early ones, peaking at cosine 0.668 in the final RMSNorm of Qwen2.5-1.5B, and they explain this with a 'radial logit-variance law': scaling the final norm gain sharpens every token in every domain at a rate equal to the logit variance. Their fix, Layer-Wise Isothermal Policy Gradients, removes from each layer's policy gradient the component along that layer's entropy gradient, needing no replay data and no reference policy. Trained sequentially on Countdown-3, GSM8K and ARC-Challenge, it raised mean Pass@1 over GRPO by 9.44, 9.77 and 5.24 percentage points on three models, and turned negative backward transfer into slightly positive backward transfer.",
+ "why_it_matters": "Continual post-training is how models are meant to keep improving on new domains without being retrained from scratch, and forgetting plus loss of exploration is one of the main obstacles. If a cheap geometric correction to the gradient really prevents cross-task entropy collapse, it offers an alternative to replay buffers and KL anchors, which cost memory or a frozen reference model. The mechanism the authors identify — a domain-independent 'sharpening' direction in the final norm — is also a testable claim about why RL fine-tuning narrows models.",
+ "research_question": "Does sequential reinforcement learning with verifiable rewards drive unrelated tasks' entropy gradients into a shared sharpening direction, and can projecting that direction out of the policy gradient prevent cross-task forgetting and loss of exploration?",
+ "method": "A mechanistic diagnostic plus a training benchmark plus proofs. First, exact float64 cross-domain cosine similarities of fixed-prefix token-level entropy gradients were computed per layer on 48 on-policy rollouts per domain across four domains (Countdown-3, GSM8K, ARC-Challenge, MBPP) for four models, with a random-advantage gradient as control; two theorems (radial logit-variance law, first-order cross-task spillover) and a property theorem for the projection are proved. Then three models were trained full-parameter in BF16 with AdamW for 50 rollout batches per task (9,600 rollouts, seed 42) in the sequence Countdown-3 → GSM8K → ARC-Challenge, with MBPP held out as an unseen probe, and evaluated on 128 prompts per task with 8 samples each (temperature 0.8, top-p 0.95) against GRPO,…",
+ "findings": [
+  "Across all four models, cross-domain entropy-gradient alignment in late transformer layers was 1.05× to 2.63× higher than in early layers, reaching a mean cosine of 0.668 in the final RMSNorm of Qwen2.5-1.5B.",
+  "On Qwen2.5-1.5B, L-IPG reached 59.28% mean Pass@1 after the three training tasks versus 49.84% for GRPO (+9.44 pp, 95% CI [7.19, 11.75]) and 53.19% for KL-regularized GRPO (+6.09 pp, CI [3.45, 8.72]).",
+  "Gains over plain GRPO were +9.77 pp on Qwen2.5-3B (CI [7.03, 12.50]) and +5.24 pp on Llama-3.2-3B (CI [3.29, 7.26]), with gains over KL-regularized GRPO ranging from 6.09 to 8.46 pp.",
+  "Backward transfer on Qwen2.5-1.5B moved from -9.23 pp under GRPO to +0.98 pp under L-IPG, a paired gain of +10.21 pp (CI [6.93, 13.53]), while MBPP token entropy stayed near base (0.56 → 0.54) where GRPO dropped it to 0.35.",
+  "Ablations on Qwen2.5-1.5B showed every simplification hurts: global (single-vector) projection gave 54.39% ACC@1, late-half-only projection 46.97% (backward transfer -18.65 pp), and one-sided projection 38.96% with MBPP entropy blowing up to 3.93."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "The gains are consistent across three models, two architecture families, an ablation grid and a reversed task order, but each configuration was trained with a single seed and the confidence intervals come from a paired bootstrap over evaluation prompts only, so run-to-run variance is unmeasured."
+ },
+ "limitations": [
+  "One training seed per configuration, with uncertainty quantified only by a paired bootstrap over the 128 evaluation prompts per task; seed variance and the small evaluation sets are not captured in the reported intervals.",
+  "The projection is computed in the raw Euclidean parameter metric before AdamW's diagonal second-moment preconditioning, so the direction actually applied differs from the geometry the theory analyses, and the extra backward pass for the entropy gradient raised run time by 4–39% over GRPO (mean 24%).",
+  "Results are shown only on 1.5B–3B models for training (7B used only for the gradient diagnostic), and in the reversed task order test on Qwen2.5-1.5B GRPO scored higher mean Pass@1 (62.73% vs 58.24%) even though L-IPG had better backward transfer (+3.03 vs -3.47 pp) and entropy retention (0.58 vs 0.34)."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Gradient projection between tasks is well established in multi-task and episodic continual learning, but projecting each layer's policy gradient off its own entropy gradient, motivated by a proved radial logit-variance mechanism, is a new and cheap combination that needs no reference policy or…",
+ "key_claims": [
+  "Entropy gradients from unrelated domains align much more strongly in late transformer layers than in early ones.",
+  "L-IPG beats GRPO on mean Pass@1 after three sequentially trained tasks on three models.",
+  "L-IPG requires no replay data and no reference policy.",
+  "L-IPG costs 4–39% more wall-clock time than GRPO."
+ ],
+ "concepts": [
+  "catastrophic forgetting",
+  "entropy collapse",
+  "policy gradient",
+  "gradient projection",
+  "continual learning",
+  "reinforcement learning with verifiable r",
+  "backward transfer"
+ ],
+ "techniques": [
+  "grpo",
+  "orthogonal gradient projection",
+  "kl regularization",
+  "pass@k evaluation"
+ ],
+ "fields": [
+  "machine learning",
+  "reinforcement learning",
+  "natural language processing"
+ ],
+ "places": [],
+ "eli5": "When you teach an AI one puzzle type after another, it slowly gets narrow: it stops trying different ideas and forgets the earlier puzzles. The authors found a shared 'turn the confidence dial up' direction inside the model that every subject pushes the same way, and they built a small correction that cancels that push out of each learning step, which kept the model doing better on all the…",
+ "questions": [
+  "Does the same late-layer entropy alignment and the same size of gain appear at much larger model scales and over longer task sequences?",
+  "Would applying the projection after AdamW's preconditioning, rather than before it, make the update match the theory more closely?",
+  "Can L-IPG and KL anchoring be combined to keep the Pass@1 gains while also recovering the higher Pass@8 that L-IPG+KL showed?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-27T21:40:47+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 36,
+  "found": 36,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-27T21:40:47+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "Across all 4 models, late transformer layers exhibit $1.05\\times$ – $2.63\\times$ higher cross-domain entropy alignment than early layers",
+    "found": true,
+    "section": "Empirical Verification Across Four Models and Four Domains"
+   },
+   {
+    "quote": "On Qwen2.5-1.5B , L-IPG reaches 59.28% ACC@1, outperforming GRPO by +9.44 pp (95% CI $[+7.19,+11.75]$ ) and GRPO+KL by +6.09 pp ( $[+3.45,+8.72]$ )",
+    "found": true,
+    "section": "L-IPG sweeps all three models across both families."
+   },
+   {
+    "quote": "It requires neither replay data nor a reference policy.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Across the three main forward comparisons, elapsed run time was $4$ – $39\\%$ higher than GRPO (mean $24\\%$).",
+    "found": false
+   }
+  ]
+ },
+ "vec_wait": "2026-12-27T21:47:01+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7253971683",
+  "matched_by": "arxiv",
+  "checked": "2026-12-27",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 0,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 16,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2612.34288",
+  "institutions": [
+   "Tongji University",
+   "Peking University",
+   "Central University of Finance and Economics"
+  ],
+  "authors": [
+   {
+    "name": "Zixin Jia",
+    "openalex": "A5167218332",
+    "orcid": null,
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Tongji University",
+      "openalex": "I116953780",
+      "ror": "https://ror.org/03rc6as71",
+      "country": "CN"
+     },
+     {
+      "name": "Peking University",
+      "openalex": "I20231570",
+      "ror": "https://ror.org/02v51f717",
+      "country": "CN"
+     }
+    ]
+   },
+   {
+    "name": "Huixuan Liang",
+    "openalex": "A5167097764",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Tongji University",
+      "openalex": "I116953780",
+      "ror": "https://ror.org/03rc6as71",
+      "country": "CN"
+     },
+     {
+      "name": "Peking University",
+      "openalex": "I20231570",
+      "ror": "https://ror.org/02v51f717",
+      "country": "CN"
+     }
+    ]
+   },
+   {
+    "name": "Chengzhu Zhang",
+    "openalex": "A5166216735",
+    "orcid": null,
+    "position": "last",
+    "corresponding": true,
+    "institutions": [
+     {
+      "name": "Central University of Finance and Economics",
+      "openalex": "I137867983",
+      "ror": "https://ror.org/008e3hf02",
+      "country": "CN"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "CN"
+  ],
+  "field": "Computer Science",
+  "topic_fields": [
+   {
+    "name": "Computer Science",
+    "id": "17"
+   }
+  ],
+  "subfield": "Artificial Intelligence",
+  "topic": "Domain Adaptation and Few-Shot Learning",
+  "citations_by_year": []
+ }
+}
