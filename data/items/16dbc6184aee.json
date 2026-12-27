@@ -1,0 +1,163 @@
+{
+ "id": "16dbc6184aee",
+ "slug": "runs-full-drosophila-male-cns-connectome-in-a-virt-16dbc6",
+ "url": "https://github.com/Ibtisam-Mohammad/Fly.exe",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2026-09-12",
+ "added": "2026-12-27T01:27:06+00:00",
+ "date": "2026-12-27",
+ "topic": "mind",
+ "found_via": {
+  "query": "ephaptic coupling CNS axons",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "Runs full Drosophila male CNS connectome in a virtual fly body on a single GPU",
+ "original_title": "Ibtisam-Mohammad/Fly.exe: Runs the complete released Drosophila male CNS connectome (165,122 neurons, 25.5M edges) inside a physical fly body, in closed loop, on one GPU.",
+ "biblio": {
+  "github": "Ibtisam-Mohammad/Fly.exe",
+  "owner": "Ibtisam-Mohammad",
+  "owner_type": "User",
+  "description": "Runs the complete released Drosophila male CNS connectome (165,122 neurons, 25.5M edges) inside a physical fly body, in closed loop, on one GPU.",
+  "stars": 27,
+  "forks": 1,
+  "open_issues": 0,
+  "default_branch": "main",
+  "language": "Python",
+  "topics": [
+   "computational-neuroscience",
+   "connectome",
+   "drosophila",
+   "gpu",
+   "mujoco",
+   "simulation",
+   "spiking-neural-networks"
+  ],
+  "license": "GPL-2.0",
+  "created": "2026-09-12",
+  "pushed": "2026-09-15",
+  "authors": [
+   "Ibtisam-Mohammad"
+  ],
+  "papers": {
+   "doi": [
+    "10.1016/j.cell.2026.08.015",
+    "10.1016/j.cell.2026.08.016",
+    "10.1038/s41592-024-02497-y"
+   ]
+  },
+  "observed_revision": "cc25411e00f945e7330cb6f400372cce315c0802",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "Ibtisam-Mohammad",
+    "type": "User",
+    "role": "owner",
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 9.0,
+ "currency": 0.0,
+ "triage_reason": "Full Drosophila CNS connectome simulation with closed-loop body integration",
+ "taste_p": null,
+ "arm": "mind|ephaptic coupling cns axons",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "The software runs the complete Drosophila male central nervous system connectome (165,122 neurons, 25.5 M edges) inside a simulated fly body, using a single GPU, and demonstrates that twelve independent neural copies can perform a coordinated locomotion task, reliably approach food, and show consistent spike rates and positional agreement with a control.",
+ "why_it_matters": "It provides a concrete platform for whole‑brain emulation and closed‑loop behavioral testing on consumer hardware, enabling broader neuroscience investigations and comparisons with AI models.",
+ "research_question": "How can the complete Drosophila male CNS connectome be instantiated and run in closed loop within a simulated fly body on a single GPU?",
+ "method": "The work implements a software system that loads the published connectome graph and couples it with a physics engine (MuJoCo) to simulate twelve fly bodies in a shared scene, executing the graph in a closed loop at 15 ms intervals on one GPU, with independent neural state per fly and a timer‑driven behavioral protocol.",
+ "findings": [
+  "The system runs the full connectome (165,122 neurons, 25.5 M edges) in closed loop on a single RTX 3060 GPU, completing twelve fly simulations per 15 ms interval.",
+  "In the locomotion task, all twelve flies entered the walking state (12/12) versus none in the stimulus‑absent control (0/12).",
+  "Neuronal spiking per fly per coupling interval was 9,337 in the experimental condition versus 164 in the control.",
+  "Straight‑line displacement ranged from 5.0 to 25.6 mm for the experimental flies versus 3.0 to 7.3 mm for controls.",
+  "Eleven of twelve experimental flies ended within 1 mm of a food object (median +11.48 mm) while none of the control flies did (median +2.25 mm)."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "moderate",
+  "rationale": "The evidence is based on a single experimental condition with specific metrics reported, but lacks broader replication or preregistered hypothesis, so it is moderate."
+ },
+ "limitations": [
+  "The demonstration uses a single seed and a single arena designed after prior failures, limiting generalizability.",
+  "No preregistered biological hypothesis or acceptance contract exists, so the system validates hardware/software rather than neuroscience claims.",
+  "Closed‑loop runs only on one specific GPU model and hardware configuration, restricting reproducibility on other hardware."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It is the first system to run the entire released Drosophila male CNS connectome in closed loop on a single GPU.",
+ "key_claims": [
+  "The complete released Drosophila male CNS connectome (165,122 neurons, 25.5M edges) can be executed in closed loop inside a simulated fly body on a single GPU.",
+  "Twelve independent neural copies of the connectome can perform a coordinated locomotion behavior with consistent spike rates and positional outcomes.",
+  "The multi-object encoder reproduces the frozen single-cue encoder to 1.1e-13 Hz on rates spanning 1 to 400 Hz.",
+  "The bodies share one solver step, so an object stops a fly through the physics rather than through a rule."
+ ],
+ "concepts": [
+  "connectome",
+  "closed loop",
+  "simulation",
+  "fly body",
+  "neural copy",
+  "locomotion",
+  "spike rate"
+ ],
+ "techniques": [
+  "mujoco",
+  "genn",
+  "pygenn",
+  "brian2"
+ ],
+ "fields": [
+  "brain & mind",
+  "computer science",
+  "biology"
+ ],
+ "places": [],
+ "eli5": "The program makes a computer model of a fruit fly’s brain and body, letting twelve copies of the brain run together in a video game-like world so they can walk and find food, showing that the whole brain can be simulated on one graphics card.",
+ "questions": [
+  "Can the full Drosophila connectome be validated across multiple experimental seeds and arenas?",
+  "How does the performance of this closed‑loop fly simulation compare to real fly behavior in natural environments?",
+  "What are the limits of running such large neural graphs on consumer‑grade GPUs for longer timescales or more complex behaviors?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-27T01:27:06+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 13,
+  "found": 13,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-27T01:27:06+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "Runs the complete released Drosophila male CNS connectome (165,122 neurons, 25.5M edges) inside a physical fly body, in closed loop, on one GPU.",
+    "found": true
+   },
+   {
+    "quote": "Each fly executes its own copy of that whole graph every 15 ms coupling interval, over one shared connectivity allocation with independent membrane, adaptation, spike-counter and noise state.",
+    "found": true
+   },
+   {
+    "quote": "the multi-object encoder reproduces the frozen single-cue encoder to 1.1e-13 Hz on rates spanning 1 to 400 Hz.",
+    "found": true
+   },
+   {
+    "quote": "Food spheres and pillars are geoms with real contact pairs, and the bodies share one solver step, so an object stops a fly through the physics rather than through a rule.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-27T01:30:03+00:00"
+}

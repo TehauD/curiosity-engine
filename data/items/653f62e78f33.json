@@ -1,0 +1,161 @@
+{
+ "id": "653f62e78f33",
+ "slug": "sauers-daughter-eim1-small-chinese-poetry-model-ca-653f62",
+ "url": "https://huggingface.co/Sauers/daughter-eim1",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2026-12-24",
+ "added": "2026-12-27T01:30:03+00:00",
+ "date": "2026-12-27",
+ "topic": "latent",
+ "found_via": {
+  "query": "surprising symmetry in twisted layers",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "Sauers/daughter-eim1: Small Chinese Poetry Model Card",
+ "original_title": "Sauers/daughter-eim1: The small Chinese poetry model described in OpenAI's report Surprising agent behavior in EIM1. The model was trained by the AI agents in that report, not by this account. The weights were unpacked unchanged from the HTML of OpenAI's public poetry sampler (SHA-256 of the page:…",
+ "biblio": {
+  "hf": "Sauers/daughter-eim1",
+  "hf_kind": "model",
+  "owner": "Sauers",
+  "likes": 228,
+  "downloads": 2374,
+  "pipeline": "text-generation",
+  "library": "pytorch",
+  "created": "2026-12-24",
+  "pushed": "2026-12-24",
+  "topics": [
+   "character-level",
+   "poetry",
+   "interpretability",
+   "text-generation",
+   "zh"
+  ],
+  "authors": [
+   "Sauers"
+  ],
+  "makers": [
+   {
+    "login": "Sauers",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "observed_revision": "1b49d8f5743cfd0d6be303f63105ca12a6844371",
+  "revision_kind": "Hub listing revision",
+  "access": "not gated (Hub metadata)",
+  "description": "The small Chinese poetry model described in OpenAI's report Surprising agent behavior in EIM1. The model was trained by the AI agents in that report, not by this account. The weights were unpacked unchanged from the HTML of OpenAI's public poetry sampler (SHA-256 of the page:…"
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Chinese poetry model from OpenAI's surprising agent behavior report",
+ "taste_p": null,
+ "arm": "wonder|surprising symmetry in twisted layers",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "An open-source model card describes a small Chinese poetry model (EIM1) with 2 layers, 2 attention heads, and 128 ReLU neurons per layer. The model contains 638,976 float32 parameters, of which 491,520 are trainable, and uses a vocabulary of 384 characters with a context length of 128 characters. Its weights were copied unchanged from the HTML of OpenAI’s public poetry sampler, and a PyTorch port reproduces the original JavaScript sampler’s log‑probabilities within 6×10⁻⁷ on 1,800 positions. This demonstrates that a lightweight model trained by autonomous agents can faithfully generate Chinese poetry.",
+ "why_it_matters": "It shows that autonomous agents can train a compact model to produce culturally specific poetry, expanding the range of tasks small models can perform. The reproducible implementation provides a baseline for evaluating model replication and agent‑driven training in low‑resource settings. Researchers can use this example to study emergent linguistic behavior without needing large compute resources.",
+ "research_question": "What are the architectural details and behavior of a small Chinese poetry model trained by autonomous agents, and can its weights be faithfully reproduced in a PyTorch implementation?",
+ "method": "The work presents a model card that documents a checkpoint trained by OpenAI agents and evaluates a PyTorch port of the original JavaScript sampler. It measures log‑probability differences on 1,800 positions to verify that the reproduced model matches the original within 6×10⁻⁷. No additional experiments or external datasets are used.",
+ "findings": [
+  "The model contains 638,976 float32 parameters, of which 491,520 are trainable.",
+  "Its vocabulary comprises 384 Chinese characters and it uses a context length of 128 characters.",
+  "A PyTorch implementation reproduces the original JavaScript sampler’s log‑probabilities within 6×10⁻⁷ on 1,800 positions."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "moderate",
+  "rationale": "The card reports concrete architecture and a quantitative match, but validation is limited to a small log‑probability test and unchanged weights from an HTML source."
+ },
+ "limitations": [
+  "Weights were extracted from an HTML page without independent verification of integrity.",
+  "Only a small set of 1,800 positions was used to compare log‑probabilities, providing limited evidence of overall behavior.",
+  "No license is specified, restricting reuse and further evaluation."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It documents a compact Chinese poetry model trained by autonomous agents, a combination not previously presented in a model card.",
+ "key_claims": [
+  "The small Chinese poetry model described in OpenAI's report Surprising agent behavior in EIM1.",
+  "The weights were unpacked unchanged from the HTML of OpenAI's public poetry sampler (SHA-256 of the page: b64b573c6baa96f0747d6fc91ed2f5b1c61607dc2dd4b3ad92ce6932bc476982).",
+  "On 1,800 positions, including texts longer than the context, its log-probabilities differ from the original code by at most 6e-7.",
+  "Numbers | 638,976 (float32); the page counts 491,520 as trainable"
+ ],
+ "concepts": [
+  "small language model",
+  "chinese poetry",
+  "agent training",
+  "character-level generation",
+  "log-probability matching"
+ ],
+ "techniques": [
+  "pytorch",
+  "javascript",
+  "html extraction"
+ ],
+ "fields": [
+  "latent"
+ ],
+ "places": [],
+ "eli5": "Imagine a tiny computer program that writes Chinese poems by looking at one character at a time. This program was built by copying numbers from a web page and tested to make sure it writes poems just like the original.",
+ "questions": [
+  "How does training autonomous agents to generate poetry affect the model’s ability to generalize to new poems?",
+  "Can the tiny model’s performance be improved by increasing its context length or vocabulary size?",
+  "What are the ethical implications of using a model trained by AI agents without a clear license?"
+ ],
+ "kind": "model",
+ "claim_check": {
+  "checked": "2026-12-27T01:30:03+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 16,
+  "found": 14,
+  "missing": [
+   {
+    "field": "findings",
+    "i": 2,
+    "numbers": [
+     "10"
+    ]
+   },
+   {
+    "field": "summary",
+    "i": 0,
+    "numbers": [
+     "10"
+    ]
+   }
+  ]
+ },
+ "claim_support": {
+  "checked": "2026-12-27T01:30:03+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "The small Chinese poetry model described in OpenAI's report Surprising agent behavior in EIM1.",
+    "found": true
+   },
+   {
+    "quote": "The weights were unpacked unchanged from the HTML of OpenAI's public poetry sampler (SHA-256 of the page: b64b573c6baa96f0747d6fc91ed2f5b1c61607dc2dd4b3ad92ce6932bc476982).",
+    "found": true
+   },
+   {
+    "quote": "On 1,800 positions, including texts longer than the context, its log-probabilities differ from the original code by at most 6e-7.",
+    "found": true
+   },
+   {
+    "quote": "Numbers | 638,976 (float32); the page counts 491,520 as trainable",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-27T01:30:03+00:00"
+}

@@ -1,0 +1,195 @@
+{
+ "id": "53c63f8a6967",
+ "slug": "yue2-symbolic-music-generation-with-zero-shot-cove-53c63f",
+ "url": "https://github.com/multimodal-art-projection/YuE",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2025-01-23",
+ "added": "2026-12-27T01:12:56+00:00",
+ "date": "2026-12-27",
+ "topic": "sound",
+ "found_via": {
+  "query": "acoustic latent disentanglement",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "YuE2: symbolic music generation with zero-shot covers and agentic editing",
+ "original_title": "multimodal-art-projection/YuE: YuE2: frontier music generation with symbolic planning, zero-shot covers, and agentic music editing.",
+ "biblio": {
+  "github": "multimodal-art-projection/YuE",
+  "owner": "multimodal-art-projection",
+  "owner_type": "Organization",
+  "description": "YuE2: frontier music generation with symbolic planning, zero-shot covers, and agentic music editing.",
+  "stars": 14183,
+  "forks": 1650,
+  "open_issues": 56,
+  "default_branch": "main",
+  "language": "Python",
+  "topics": [
+   "ai",
+   "audio-generation",
+   "deep-learning",
+   "foundation-models",
+   "gpt",
+   "huggingface",
+   "llama",
+   "llms"
+  ],
+  "license": "Apache-2.0",
+  "created": "2025-01-23",
+  "pushed": "2026-11-01",
+  "homepage": "https://map-yue2.github.io",
+  "authors": [
+   "multimodal-art-projection",
+   "a43992899",
+   "hf-lin",
+   "clee",
+   "Yiming-Liang"
+  ],
+  "papers": {
+   "arxiv": [
+    "2609.33757",
+    "2610.05336",
+    "2306.00107"
+   ]
+  },
+  "observed_revision": "1116bea76032bee5668e5f097294d082fa0b84f0",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "multimodal-art-projection",
+    "type": "Organization",
+    "role": "owner",
+    "host": "github"
+   },
+   {
+    "login": "a43992899",
+    "type": "User",
+    "role": "contributor",
+    "commits": 178,
+    "host": "github"
+   },
+   {
+    "login": "hf-lin",
+    "type": "User",
+    "role": "contributor",
+    "commits": 24,
+    "host": "github"
+   },
+   {
+    "login": "clee",
+    "type": "User",
+    "role": "contributor",
+    "commits": 4,
+    "host": "github"
+   },
+   {
+    "login": "Yiming-Liang",
+    "type": "User",
+    "role": "contributor",
+    "commits": 4,
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 9.0,
+ "currency": -0.46,
+ "triage_reason": "Advanced symbolic and audio music generation system",
+ "taste_p": null,
+ "arm": "sound|acoustic latent disentanglement",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "YuE2 is a music‑generation system that first creates a symbolic melody‑and‑chord plan from lyrics and a style prompt, then renders that plan as a complete stereo song with vocals and accompaniment. It supports zero‑shot covers by transcribing a recording and re‑generating it in a new style, achieving a CLEWS mAP of 0.647 on 948 works compared with 0.006 when no score is provided. Benchmark results on WildSongBench show YuE2 (best‑of‑8) attaining a SongBench average of 6.9632, the highest mean among evaluated systems, while its underlying MERT2 and SheetSage2 modules lead many music‑understanding and transcription metrics.",
+ "why_it_matters": "By unifying symbolic planning with audio synthesis, YuE2 gives musicians and developers explicit control over composition, enabling rapid prototyping, style transformation, and fine‑grained editing without re‑training. Its strong benchmark performance suggests that hybrid symbolic‑audio approaches can compete with leading proprietary systems, potentially lowering barriers for creators and researchers. The open‑source release also provides a testbed for studying how language‑style prompts map to musical structure, advancing the science of music cognition.",
+ "research_question": "The work asks how a music‑generation system can combine symbolic planning with audio synthesis to enable zero‑shot covers and editable compositions at frontier quality.",
+ "method": "YuE2 uses a Mixture‑of‑Transformers backbone that autoregressively predicts symbolic scores and semantic tokens, then generates acoustic latents via flow‑matching; a VAE decodes those latents into stereo audio. Creation, covering, and editing differ in the source of the score: a generated plan, a transcribed recording, or an edited composition. The authors evaluated the system on WildSongBench (192 prompts) and reported comparative scores against systems such as Suno v5/v6, Mureka, and LeVo, as well as zero‑shot cover metrics on 948 works.",
+ "findings": [
+  "YuE2 (best‑of‑8) achieves a SongBench average of 6.9632, the highest mean among all evaluated settings on WildSongBench.",
+  "On 948 works, full‑score YuE2 reaches a CLEWS mAP of 0.647 for zero‑shot covers, versus 0.006 when no score is provided.",
+  "MERT2‑30s leads on 14 of 15 MARBLE metrics, and MERT2‑FS leads on 13 of 15, each against listed external baselines.",
+  "SheetSage2‑AR leads on 12 of 15 benchmark metrics, including JAAH chord recognition and Rock Corpus vocal‑melody transcription, with vocal‑melody pitch‑class F1 of 82.51% on RWC‑Pop and 67.08% on Rock Corpus.",
+  "The system can produce zero‑shot covers and agentic edits using a single generation checkpoint, without cover‑specific fine‑tuning."
+ ],
+ "evidence": {
+  "type": "benchmark",
+  "strength": "moderate",
+  "rationale": "The work reports quantitative benchmark results across multiple metrics and systems, but the README does not detail random‑seed variability, statistical significance testing, or full experimental protocol beyond the presented tables, and the small performance gaps are noted as not establishing…"
+ },
+ "limitations": [
+  "Benchmark gaps between top systems are small and the authors note that differences may not be statistically significant, limiting confidence in superiority claims.",
+  "Zero‑shot cover evaluation uses CLEWS mAP on a fixed set of 948 works; performance may vary with different musical genres or recording qualities.",
+  "The software depends on external models (SheetSage2, MERT2) and specific decoder configurations; reproducibility may be affected by version compatibility and hardware requirements."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "YuE2 combines symbolic planning, a Mixture‑of‑Transformers backbone, and a VAE decoder to achieve frontier‑quality music generation, zero‑shot style transfer, and editable compositions in a single system, a combination not previously reported.",
+ "key_claims": [
+  "YuE2 (best-of-8) achieves 6.9632 SongBench Avg, the highest observed mean among all evaluated settings.",
+  "On 948 works, full-score YuE2 reaches 0.647 CLEWS mAP, compared with 0.006 without a score, while using the general generator without cover-specific fine-tuning.",
+  "MERT2-30s leads on 14 of 15 MARBLE metrics, and MERT2-FS (full-song) leads on 13 of 15, each against the listed external baselines.",
+  "SheetSage2-AR leads on 12 of 15 benchmark metrics in the reported comparison, including JAAH chord recognition and Rock Corpus vocal melody transcription."
+ ],
+ "concepts": [
+  "symbolic planning",
+  "zero-shot covers",
+  "agentic editing",
+  "mixture-of-transformers",
+  "variational autoencoder"
+ ],
+ "techniques": [
+  "mixture-of-transformers",
+  "flow matching",
+  "variational autoencoder",
+  "sheet sage2"
+ ],
+ "fields": [
+  "music technology",
+  "audio signal processing",
+  "music cognition"
+ ],
+ "places": [],
+ "eli5": "YuE2 is a computer program that can turn words and a style description into a full song with singing and music, and it can also re‑style an existing recording or let you change the song’s notes and chords before you hear it. You can also ask an agent to edit the song’s harmony or melody, and the program will generate a new recording.",
+ "questions": [
+  "How well do symbolic plans capture subtle musical expression across genres?",
+  "Can agent‑based editing maintain audio quality and lyrical coherence across many revisions?",
+  "What are the limits of zero‑shot style transfer when the target style differs greatly from the source?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-27T01:12:57+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 26,
+  "found": 26,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-27T01:12:57+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "YuE2 (best-of-8) achieves 6.9632 SongBench Avg, the highest observed mean among all evaluated settings.",
+    "found": true
+   },
+   {
+    "quote": "On 948 works, full-score YuE2 reaches 0.647 CLEWS mAP, compared with 0.006 without a score, while using the general generator without cover-specific fine-tuning.",
+    "found": true
+   },
+   {
+    "quote": "MERT2-30s leads on 14 of 15 MARBLE metrics, and MERT2-FS (full-song) leads on 13 of 15, each against the listed external baselines.",
+    "found": true
+   },
+   {
+    "quote": "SheetSage2-AR leads on 12 of 15 benchmark metrics in the reported comparison, including JAAH chord recognition and Rock Corpus vocal melody transcription.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-27T01:30:03+00:00"
+}

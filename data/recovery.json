@@ -83,69 +83,11 @@
    "text": "DESCRIPTION\nphofo_sim is an open-source Python package for simulating nanophotonic, nanomechanical and optomechanical devices. It solves the 3D equations by the finite-element method, using the NGSolve finite-element library and its mesher Netgen. It was originally developed in the Photonic Forces group at AMOLF, Amsterdam.\n\nREADME (selected sections)\n## phofosim: 3D finite-element simulations of nanophotonic, nanomechanical and optomechanical devices\nphofo_sim is an open-source Python package for simulating nanophotonic, nanomechanical and optomechanical devices. It solves the 3D equations by the finite-element method, using the NGSolve finite-element library and its mesher Netgen. It was originally developed in the Photonic Forces group at AMOLF, Amsterdam.\n\n## Key features\n* Optical eigenmodes with perfectly matched layers, for radiation loss and quality factors. Mechanical eigenmodes of anisotropic solids, such as cubic silicon in any orientation. * Bloch bands of periodic cells on any lattice. Modes split into symmetry classes by mirror planes, also on planes that do not follow the axes. * Optomechanical coupling g0 with its moving-boundary and photoelastic parts. Dissipative coupling (a complex g0) from quasinormal modes, and the complex mode volume. * Prestressed structures: film and thermal stress relaxed on the released structure, the modes under that stress and their dissipation dilution. Thin films (trampolines, membranes) as plates, released with geometric nonlinearity. * Driven responses to dipoles and plane waves, waveguide ports and transmission, absorption and extinction cross sections. Poles and residues of a driven response by projection on eigenmodes or by AAA rational fits. * Heat: steady and harmonic responses, thermal modes, reduced models for responses in time, time stepping, interfaces with a thermal boundary conductance, radiating faces and material constants that follow the temperature. From these: photothermal forces, their dynamical backaction, thermo-optic shifts and bistability. * Piezoelectricity: actuators, resonators, waves and interdigital transducers, and piezo-optomechanical transducers with their couplings, efficiency and added noise. * Geometry builders for nanobeam cavities, zippers, sliced, split, corrugated and angle-etched nanobeams, snowflake crystals and C-hole cavities, disks and rings. Your own designs drawn as a 2D slab, read from a GDS layout, or built with Netgen's OCC geometry. * Meshes that report how…"
   },
   "status": "pending",
-  "attempts": 0,
-  "next_run": 128,
+  "attempts": 1,
+  "next_run": 131,
   "created": "2026-12-26T17:30:56+00:00",
-  "reason": "selected for reading"
- },
- "53c63f8a6967": {
-  "candidate": {
-   "url": "https://github.com/multimodal-art-projection/YuE",
-   "title": "multimodal-art-projection/YuE: YuE2: frontier music generation with symbolic planning, zero-shot covers, and agentic music editing.",
-   "source": "GitHub",
-   "published": "2025-01-23",
-   "topic": "sound",
-   "query": "acoustic latent disentanglement",
-   "question": null,
-   "job": "gh",
-   "meta": {
-    "github": "multimodal-art-projection/YuE",
-    "owner": "multimodal-art-projection",
-    "owner_type": "Organization",
-    "description": "YuE2: frontier music generation with symbolic planning, zero-shot covers, and agentic music editing.",
-    "stars": 14183,
-    "forks": 1650,
-    "open_issues": 56,
-    "default_branch": "main",
-    "language": "Python",
-    "topics": [
-     "ai",
-     "audio-generation",
-     "deep-learning",
-     "foundation-models",
-     "gpt",
-     "huggingface",
-     "llama",
-     "llms"
-    ],
-    "license": "Apache-2.0",
-    "created": "2025-01-23",
-    "pushed": "2026-11-01",
-    "homepage": "https://map-yue2.github.io",
-    "authors": [
-     "multimodal-art-projection"
-    ],
-    "papers": {
-     "arxiv": [
-      "2609.33757",
-      "2610.05336",
-      "2306.00107"
-     ]
-    }
-   },
-   "triage": 8.54,
-   "triage_model": 9.0,
-   "triage_reason": "Advanced symbolic and audio music generation system",
-   "currency": -0.46,
-   "arm": "sound|acoustic latent disentanglement",
-   "pull": null,
-   "text": "DESCRIPTION\nYuE2: frontier music generation with symbolic planning, zero-shot covers, and agentic music editing.\n\nREADME (selected sections)\nLooking for the original YuE? Its code, documentation, and license are preserved on the YuE-v1 branch.\n\n## YuE2: Unifying Symbolic and Audio Music Generation at Frontier Quality\nCompose in symbols. Create in sound. 📄 arXiv · PDF · 🎧 Demos · 🚀 Try online (free) · 🗳️ Music Arena · 📰 News · 🤗 YuE2 · 🚀 Quick start · 🤖 Agent skill · 📊 Benchmarks · 🤗 MERT2 · 🤗 SheetSage2 · 🤗 WSB · 📦 Release · All languages · September 14, 2026 Global: September 17, 2026 · Text-to-Audio: September 20, 2026 YuE2 brings frontier song quality to music generation with an editable composition. Give it lyrics and a style prompt: it writes a melody-and-chord plan, then realizes that plan as a complete song with vocals and accompaniment. 🎧 YuE2 needs your ears We're running a public blind listening study comparing YuE2 with leading proprietary music generation systems. Hear anonymous clips and choose A, B, or a tie. Listen & vote → · No account needed; headphones recommended. - Frontier quality. YuE2 is competitive with Suno v5/v6 on WildSongBench. YuE2 (best-of-8) achieves 6.9632 SongBench Avg, the highest observed mean among all evaluated settings. - White-box music generation through symbolic planning. Read, play, and change the composition before rendering it. Melody and chords become explicit controls that a person or an agent can inspect and edit. - Zero-shot covers and agentic editing. Reimagine a transcribed song in a new style, or refine a song through a conversation about its score, arrangement, and lyrics—all with the same generation checkpoint. *192 WildSongBench prompts. Both YuE2 settings use symbolic planning. Bo8 = best-of-8. The axes are normalized comparison indices; bubble area represents AudioBox production quality. Scores and evaluation protocol. Vector PDF · SVG.*\n\n## Hear what you can make\n| Create | Cover | Edit with an agent | | Lyrics + style → score → full song | Source recording → melody score → a new interpretation | Musical feedback → score, style, or lyric revisions → a new recording | | Listen and inspect the score | Hear zero-shot covers | Follow an editing conversation | The agentic demo follows The Last Train through 9 steps and 14 versions, from Mandarin pop to English jazz with new harmony and a saxophone solo. Listen to each version and inspect its conversation, score, prompt, and lyrics.\n\n## How it works\nOne…"
-  },
-  "status": "pending",
-  "attempts": 0,
-  "next_run": 128,
-  "created": "2026-12-26T17:30:56+00:00",
-  "reason": "selected for reading"
+  "reason": "unusable research note or source",
+  "last_attempt": "2026-12-27T01:11:26+00:00"
  },
  "b2357e354734": {
   "candidate": {
@@ -207,5 +149,549 @@
   "created": "2026-12-26T21:29:43+00:00",
   "reason": "unusable research note or source",
   "last_attempt": "2026-12-26T21:32:10+00:00"
+ },
+ "f863f49eae77": {
+  "candidate": {
+   "url": "https://doi.org/10.1093/scan/nsae059",
+   "title": "How a speaker herds the audience: multibrain neural convergence over time during naturalistic storytelling",
+   "source": "OpenAlex",
+   "published": "2024-09-03",
+   "topic": null,
+   "query": "neural convergence different datasets",
+   "question": "q-187a7c06",
+   "job": "oalex",
+   "meta": {
+    "authors": [
+     "Claire H. C. Chang",
+     "Samuel A. Nastase",
+     "Asieh Zadbood",
+     "Uri Hasson"
+    ],
+    "doi": "10.1093/scan/nsae059",
+    "venue": "Social Cognitive and Affective Neuroscience",
+    "year": 2024,
+    "cited_by": 23,
+    "openalex": "https://openalex.org/W4402206735",
+    "authority": {
+     "found": true,
+     "source": "OpenAlex",
+     "openalex": "https://openalex.org/W4402206735",
+     "matched_by": "search",
+     "checked": "2026-12-27",
+     "type": "article",
+     "year": 2024,
+     "status": "published",
+     "venue": "Social Cognitive and Affective Neuroscience",
+     "venue_type": "journal",
+     "publisher": "University of Oxford",
+     "published_doi": "https://doi.org/10.1093/scan/nsae059",
+     "cited_by": 23,
+     "fwci": 4.5038,
+     "percentile": 0.95393552,
+     "top1": false,
+     "top10": true,
+     "references": 50,
+     "retracted": false,
+     "oa_status": "gold",
+     "oa_url": "https://doi.org/10.1093/scan/nsae059",
+     "institutions": [
+      "Princeton University",
+      "Taipei Medical University",
+      "Columbia University"
+     ],
+     "authors": [
+      {
+       "name": "Claire H. C. Chang",
+       "openalex": "A5061244878",
+       "orcid": "https://orcid.org/0000-0002-3773-1777",
+       "position": "first",
+       "corresponding": true,
+       "institutions": [
+        {
+         "name": "Princeton University",
+         "openalex": "I20089843",
+         "ror": "https://ror.org/00hx57361",
+         "country": "US"
+        },
+        {
+         "name": "Taipei Medical University",
+         "openalex": "I47519274",
+         "ror": "https://ror.org/05031qk94",
+         "country": "TW"
+        }
+       ]
+      },
+      {
+       "name": "Samuel A. Nastase",
+       "openalex": "A5056266198",
+       "orcid": "https://orcid.org/0000-0001-7013-5275",
+       "position": "middle",
+       "corresponding": false,
+       "institutions": [
+        {
+         "name": "Princeton University",
+         "openalex": "I20089843",
+         "ror": "https://ror.org/00hx57361",
+         "country": "US"
+        }
+       ]
+      },
+      {
+       "name": "Asieh Zadbood",
+       "openalex": "A5069077564",
+       "orcid": "https://orcid.org/0000-0002-9098-0510",
+       "position": "middle",
+       "corresponding": false,
+       "institutions": [
+        {
+         "name": "Columbia University",
+         "openalex": "I78577930",
+         "ror": "https://ror.org/00hj8s172",
+         "country": "US"
+        }
+       ]
+      },
+      {
+       "name": "Uri Hasson",
+       "openalex": "A5067264638",
+       "orcid": "https://orcid.org/0000-0002-3599-7168",
+       "position": "last",
+       "corresponding": false,
+       "institutions": [
+        {
+         "name": "Princeton University",
+         "openalex": "I20089843",
+         "ror": "https://ror.org/00hx57361",
+         "country": "US"
+        }
+       ]
+      }
+     ],
+     "countries": [
+      "US",
+      "TW"
+     ],
+     "field": "Psychology",
+     "topic_fields": [
+      {
+       "name": "Psychology",
+       "id": "32"
+      },
+      {
+       "name": "Neuroscience",
+       "id": "28"
+      },
+      {
+       "name": "Social Sciences",
+       "id": "33"
+      }
+     ],
+     "subfield": "Social Psychology",
+     "topic": "Action Observation and Synchronization",
+     "citations_by_year": [
+      [
+       2024,
+       2
+      ],
+      [
+       2025,
+       7
+      ],
+      [
+       2026,
+       14
+      ]
+     ]
+    }
+   },
+   "triage": 8.0,
+   "triage_model": 8.0,
+   "triage_reason": "Empirical study of neural convergence during storytelling, directly relevant to representation alignment",
+   "currency": 0.0,
+   "arm": null,
+   "pull": null,
+   "text": "Storytelling-an ancient way for humans to share individual experiences with others-has been found to induce neural alignment among listeners. In exploring the dynamic fluctuations in listener-listener (LL) coupling throughout stories, we uncover a significant correlation between LL coupling and lagged speaker-listener (lag-SL) coupling over time. Using the analogy of neural pattern (dis)similarity as distances between participants, we term this phenomenon the \"herding effect.\" Like a shepherd guiding a group of sheep, the more closely listeners mirror the speaker's preceding brain activity patterns (higher lag-SL similarity), the more tightly they cluster (higher LL similarity). This herding effect is particularly pronounced in brain regions where neural alignment among listeners tracks with moment-by-moment behavioral ratings of narrative content engagement. By integrating LL and SL neural coupling, this study reveals a dynamic, multibrain functional network between the speaker and the audience, with the unfolding narrative content playing a mediating role in network configuration."
+  },
+  "status": "pending",
+  "attempts": 1,
+  "next_run": 131,
+  "created": "2026-12-27T01:18:25+00:00",
+  "reason": "unusable research note or source",
+  "last_attempt": "2026-12-27T01:20:30+00:00"
+ },
+ "fb9a70081600": {
+  "candidate": {
+   "url": "https://doi.org/10.1038/s41567-025-02876-y",
+   "title": "Experimental signature of layer skyrmions and implications for band topology in twisted WSe2 bilayers",
+   "source": "OpenAlex",
+   "published": "2025-05-01",
+   "topic": "wonder",
+   "query": "surprising symmetry in twisted layers",
+   "question": null,
+   "job": "oalex",
+   "meta": {
+    "authors": [
+     "Fan Zhang",
+     "Nicolás Morales-Durán",
+     "Yanxing Li",
+     "Wang Yao",
+     "Jung-Jung Su",
+     "Yu‐Chuan Lin",
+     "Chengye Dong",
+     "Xiaohui Liu",
+     "Fu‐Xiang Rikudo Chen",
+     "Hyunsue Kim",
+     "Kenji Watanabe",
+     "Takashi Taniguchi",
+     "Xiaoqin Li",
+     "Joshua A. Robinson",
+     "Allan H. MacDonald",
+     "Chih-Kang Ken Shih"
+    ],
+    "doi": "10.1038/s41567-025-02876-y",
+    "arxiv_id": "2406.20036",
+    "venue": "Nature Physics",
+    "year": 2025,
+    "cited_by": 37,
+    "openalex": "https://openalex.org/W4410007626",
+    "authority": {
+     "found": true,
+     "source": "OpenAlex",
+     "openalex": "https://openalex.org/W4410007626",
+     "matched_by": "search",
+     "checked": "2026-12-27",
+     "type": "article",
+     "year": 2025,
+     "status": "published",
+     "venue": "Nature Physics",
+     "venue_type": "journal",
+     "publisher": "Nature Portfolio",
+     "published_doi": "https://doi.org/10.1038/s41567-025-02876-y",
+     "cited_by": 37,
+     "fwci": 4.9343,
+     "percentile": 0.96666997,
+     "top1": false,
+     "top10": true,
+     "references": 47,
+     "retracted": false,
+     "oa_status": "green",
+     "oa_url": "https://www.researchsquare.com/article/rs-4652186/latest.pdf",
+     "institutions": [
+      "The University of Texas at Austin",
+      "University of Hong Kong",
+      "National Yang Ming Chiao Tung University",
+      "Pennsylvania State University",
+      "National Institute for Materials Science",
+      "Research Center for Materials Nanoarchitectonics"
+     ],
+     "authors": [
+      {
+       "name": "Fan Zhang",
+       "openalex": "A5085083198",
+       "orcid": "https://orcid.org/0000-0001-5141-9782",
+       "position": "first",
+       "corresponding": false,
+       "institutions": [
+        {
+         "name": "The University of Texas at Austin",
+         "openalex": "I86519309",
+         "ror": "https://ror.org/00hj54h04",
+         "country": "US"
+        }
+       ]
+      },
+      {
+       "name": "Nicolás Morales-Durán",
+       "openalex": "A5063856133",
+       "orcid": "https://orcid.org/0000-0002-8655-3620",
+       "position": "middle",
+       "corresponding": false,
+       "institutions": [
+        {
+         "name": "The University of Texas at Austin",
+         "openalex": "I86519309",
+         "ror": "https://ror.org/00hj54h04",
+         "country": "US"
+        }
+       ]
+      },
+      {
+       "name": "Yanxing Li",
+       "openalex": "A5037598837",
+       "orcid": "https://orcid.org/0009-0008-8309-6349",
+       "position": "middle",
+       "corresponding": false,
+       "institutions": [
+        {
+         "name": "The University of Texas at Austin",
+         "openalex": "I86519309",
+         "ror": "https://ror.org/00hj54h04",
+         "country": "US"
+        }
+       ]
+      },
+      {
+       "name": "Wang Yao",
+       "openalex": "A5042709292",
+       "orcid": "https://orcid.org/0000-0003-2883-4528",
+       "position": "middle",
+       "corresponding": false,
+       "institutions": [
+        {
+         "name": "University of Hong Kong",
+         "openalex": "I889458895",
+         "ror": "https://ror.org/02zhqgq86",
+         "country": "HK"
+        }
+       ]
+      },
+      {
+       "name": "Jung-Jung Su",
+       "openalex": "A5011325955",
+       "orcid": "https://orcid.org/0000-0001-6337-7540",
+       "position": "middle",
+       "corresponding": false,
+       "institutions": [
+        {
+         "name": "National Yang Ming Chiao Tung University",
+         "openalex": "I148366613",
+         "ror": "https://ror.org/00se2k293",
+         "country": "TW"
+        }
+       ]
+      },
+      {
+       "name": "Yu‐Chuan Lin",
+       "openalex": "A5025691278",
+       "orcid": "https://orcid.org/0000-0003-4958-5073",
+       "position": "middle",
+       "corresponding": false,
+       "institutions": [
+        {
+         "name": "Pennsylvania State University",
+         "openalex": "I130769515",
+         "ror": "https://ror.org/04p491231",
+         "country": "US"
+        },
+        {
+         "name": "National Yang Ming Chiao Tung University",
+         "openalex": "I148366613",
+         "ror": "https://ror.org/00se2k293",
+         "country": "TW"
+        }
+       ]
+      },
+      {
+       "name": "Chengye Dong",
+       "openalex": "A5100767726",
+       "orcid": "https://orcid.org/0000-0001-8598-5758",
+       "position": "middle",
+       "corresponding": false,
+       "institutions": [
+        {
+         "name": "Pennsylvania State University",
+         "openalex": "I130769515",
+         "ror": "https://ror.org/04p491231",
+         "country": "US"
+        }
+       ]
+      },
+      {
+       "name": "Xiaohui Liu",
+       "openalex": "A5100375371",
+       "orcid": "https://orcid.org/0000-0002-8875-1145",
+       "position": "middle",
+       "corresponding": false,
+       "institutions": [
+        {
+         "name": "The University of Texas at Austin",
+         "openalex": "I86519309",
+         "ror": "https://ror.org/00hj54h04",
+         "country": "US"
+        }
+       ]
+      },
+      {
+       "name": "Fu‐Xiang Rikudo Chen",
+       "openalex": "A5063504466",
+       "orcid": "https://orcid.org/0000-0002-0639-2944",
+       "position": "middle",
+       "corresponding": false,
+       "institutions": [
+        {
+         "name": "The University of Texas at Austin",
+         "openalex": "I86519309",
+         "ror": "https://ror.org/00hj54h04",
+         "country": "US"
+        }
+       ]
+      },
+      {
+       "name": "Hyunsue Kim",
+       "openalex": "A5072116597",
+       "orcid": null,
+       "position": "middle",
+       "corresponding": false,
+       "institutions": [
+        {
+         "name": "The University of Texas at Austin",
+         "openalex": "I86519309",
+         "ror": "https://ror.org/00hj54h04",
+         "country": "US"
+        }
+       ]
+      },
+      {
+       "name": "Kenji Watanabe",
+       "openalex": "A5045096283",
+       "orcid": "https://orcid.org/0000-0003-3701-8119",
+       "position": "middle",
+       "corresponding": false,
+       "institutions": [
+        {
+         "name": "National Institute for Materials Science",
+         "openalex": "I205401836",
+         "ror": "https://ror.org/026v1ze26",
+         "country": "JP"
+        },
+        {
+         "name": "Research Center for Materials Nanoarchitectonics",
+         "openalex": "I4405286814",
+         "ror": "https://ror.org/03614j208",
+         "country": "JP"
+        }
+       ]
+      },
+      {
+       "name": "Takashi Taniguchi",
+       "openalex": "A5041573207",
+       "orcid": "https://orcid.org/0000-0002-1467-3105",
+       "position": "middle",
+       "corresponding": false,
+       "institutions": [
+        {
+         "name": "National Institute for Materials Science",
+         "openalex": "I205401836",
+         "ror": "https://ror.org/026v1ze26",
+         "country": "JP"
+        },
+        {
+         "name": "Research Center for Materials Nanoarchitectonics",
+         "openalex": "I4405286814",
+         "ror": "https://ror.org/03614j208",
+         "country": "JP"
+        }
+       ]
+      },
+      {
+       "name": "Xiaoqin Li",
+       "openalex": "A5100707516",
+       "orcid": "https://orcid.org/0000-0002-2279-3078",
+       "position": "middle",
+       "corresponding": false,
+       "institutions": [
+        {
+         "name": "The University of Texas at Austin",
+         "openalex": "I86519309",
+         "ror": "https://ror.org/00hj54h04",
+         "country": "US"
+        }
+       ]
+      },
+      {
+       "name": "Joshua A. Robinson",
+       "openalex": "A5084800356",
+       "orcid": "https://orcid.org/0000-0002-1513-7187",
+       "position": "middle",
+       "corresponding": false,
+       "institutions": [
+        {
+         "name": "Pennsylvania State University",
+         "openalex": "I130769515",
+         "ror": "https://ror.org/04p491231",
+         "country": "US"
+        }
+       ]
+      },
+      {
+       "name": "Allan H. MacDonald",
+       "openalex": "A5022064172",
+       "orcid": "https://orcid.org/0000-0003-3561-3379",
+       "position": "middle",
+       "corresponding": true,
+       "institutions": [
+        {
+         "name": "The University of Texas at Austin",
+         "openalex": "I86519309",
+         "ror": "https://ror.org/00hj54h04",
+         "country": "US"
+        }
+       ]
+      },
+      {
+       "name": "Chih-Kang Ken Shih",
+       "openalex": "A5073866517",
+       "orcid": "https://orcid.org/0000-0003-2734-7023",
+       "position": "last",
+       "corresponding": true,
+       "institutions": [
+        {
+         "name": "The University of Texas at Austin",
+         "openalex": "I86519309",
+         "ror": "https://ror.org/00hj54h04",
+         "country": "US"
+        }
+       ]
+      }
+     ],
+     "countries": [
+      "US",
+      "HK",
+      "TW",
+      "JP"
+     ],
+     "field": "Physics and Astronomy",
+     "topic_fields": [
+      {
+       "name": "Physics and Astronomy",
+       "id": "31"
+      },
+      {
+       "name": "Materials Science",
+       "id": "25"
+      }
+     ],
+     "subfield": "Condensed Matter Physics",
+     "topic": "Topological Materials and Phenomena",
+     "citations_by_year": [
+      [
+       2024,
+       2
+      ],
+      [
+       2025,
+       10
+      ],
+      [
+       2026,
+       25
+      ]
+     ]
+    }
+   },
+   "triage": 9.0,
+   "triage_model": 9.0,
+   "triage_reason": "Experimental discovery of skyrmions in twisted TMDs, impacts band topology",
+   "currency": 0.0,
+   "arm": "wonder|surprising symmetry in twisted layers",
+   "pull": null,
+   "text": "Transition metal dichalcogenide (TMD) twisted homobilayers have been established as an ideal platform for studying strong correlation phenomena, as exemplified by the recent discovery of fractional Chern insulator (FCI) states in twisted MoTe21–4 and Chern insulators (CI)5 and unconventional superconductivity6,7 in twisted WSe2 (tWSe2). In these systems, nontrivial topology in the strongly layer-hybridized regime can arise from a spatial patterning of interlayer tunneling amplitudes and layer-dependent potentials that yields a lattice of layer skyrmions. Here we report the direct observation of skyrmion textures in the layer degree of freedom of Rhombohedral-stacked (R-stacked) tWSe2 homobilayers. This observation is based on scanning tunneling spectroscopy that separately resolves the G-valley and K-valley moiré electronic states. We show that G-valley states are subjected to a moiré potential with an amplitude of ~ 120 meV. At ~ 150 meV above the G-valley, the K-valley states are subjected to a weaker moiré potential of ~ 30 meV. Most significantly, we reveal opposite layer polarization of the K-valley at the MX and XM sites within the moiré unit cell, confirming the theoretically predicted layer skyrmion texture. The dI/dV mappings allow the parameters that enter the continuum model of moiré bands in twisted TMD bilayers to be determined experimentally, further establishing a direct correlation between the shape of the LDOS profile in real space and the topology of topmost moiré band."
+  },
+  "status": "pending",
+  "attempts": 1,
+  "next_run": 131,
+  "created": "2026-12-27T01:18:25+00:00",
+  "reason": "unusable research note or source",
+  "last_attempt": "2026-12-27T01:23:16+00:00"
  }
 }
