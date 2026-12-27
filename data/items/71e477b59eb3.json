@@ -1,0 +1,175 @@
+{
+ "id": "71e477b59eb3",
+ "slug": "sciencebuddy-an-agent-that-rewrites-its-own-harnes-71e477",
+ "url": "https://github.com/Gen-Verse/ScienceBuddy",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2026-09-14",
+ "added": "2026-12-27T17:56:25+00:00",
+ "date": "2026-12-27",
+ "topic": "latent",
+ "found_via": {
+  "query": "surprising scientific findings",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "ScienceBuddy: an agent that rewrites its own harness and re-trains itself",
+ "original_title": "Gen-Verse/ScienceBuddy: ScienceBuddy: Recursive-in-Recursive Self-Improvement for Interactive Scientific Agents",
+ "biblio": {
+  "github": "Gen-Verse/ScienceBuddy",
+  "owner": "Gen-Verse",
+  "owner_type": "Organization",
+  "description": "ScienceBuddy: Recursive-in-Recursive Self-Improvement for Interactive Scientific Agents",
+  "stars": 436,
+  "forks": 54,
+  "open_issues": 0,
+  "default_branch": "main",
+  "language": "Python",
+  "topics": [
+   "agent-harness",
+   "aiforscience",
+   "autoresearch",
+   "llm-agents",
+   "recursive-self-improvement"
+  ],
+  "license": "MIT",
+  "created": "2026-09-14",
+  "pushed": "2026-09-17",
+  "homepage": "https://science-buddy.io",
+  "authors": [
+   "Gen-Verse",
+   "YangLing0818",
+   "XShuhan"
+  ],
+  "papers": {
+   "arxiv": [
+    "2609.17523",
+    "2609.19134"
+   ]
+  },
+  "observed_revision": "53177995fd549068cbe25282273bed771e843f50",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "Gen-Verse",
+    "type": "Organization",
+    "role": "owner",
+    "host": "github"
+   },
+   {
+    "login": "YangLing0818",
+    "type": "User",
+    "role": "contributor",
+    "commits": 7,
+    "host": "github"
+   },
+   {
+    "login": "XShuhan",
+    "type": "User",
+    "role": "contributor",
+    "commits": 2,
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 7.0,
+ "currency": 0.0,
+ "triage_reason": "Recursive self-improving scientific agents",
+ "taste_p": null,
+ "arm": "wonder|surprising scientific findings",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "ScienceBuddy is an open-source (MIT) Python project for an interactive scientific agent that works with uploaded papers, tables, biological sequences and figures, and that is designed to improve in two coupled loops: one loop proposes new Python programs for the agent's harness (the scaffolding that guides it), and a second loop then trains the underlying model on tasks the improved harness generates. The repository ships only the simplified experimental agent, Simple-SciBuddy, with its harness, execution broker, verifier and SkyRL adapters; the hosted workspace, account system and product API are not included. The maintained experiment uses Qwen3.5-4B on a frozen split of 715 train, 90 validation and 90 test tasks, run through three harness/RL cycles with small budgets (three harness steps of 16 interactions and three candidate proposals each; 30 GRPO updates per RL stage). The README documents the design, configuration and reproduction steps, and describes a workspace of 224 tools across 22 functional modules, but it reports no benchmark scores or measured improvements — it explicitly says current stage measurements must be used and that earlier case-study plots are not to be substituted.",
+ "why_it_matters": "Most agent work improves either the scaffolding around a fixed model or the model behind a fixed scaffolding; this project ties the two together so that each round of harness revision feeds the next round of model training. If the loop works, it would be a practical route to agents that get better at scientific analysis without hand-engineering new tools each time. For now it matters mainly as a documented, reproducible setup rather than as demonstrated capability, since the README publishes no outcome numbers.",
+ "research_question": "Can an interactive scientific agent improve by alternating between rewriting the harness that guides it and retraining the model that runs through that harness, so that each improvement feeds the next?",
+ "method": "A software release plus a described experiment: the repo contains a simplified agent implementation (Simple-SciBuddy) with an experimental harness, execution broker, verifier and SkyRL adapters, where the harness exposes run(task, api) and host code controls execution budgets, grading and sampling. Learning alternates an inner loop that proposes Python harness programs and compares candidates against their parent on fixed validation tasks, and an outer loop that trains the task model with SkyRL GRPO on verifier-scored answers, using a frozen 715/90/90 task release over three cycles. The README gives configuration and reproduction instructions but reports no measured results.",
+ "findings": [
+  "The workspace described in the paper bundles 224 tools across 22 functional modules, covering genomics, molecular and cancer biology, pharmacology, bioimaging, literature retrieval and database queries.",
+  "The maintained experiment uses Qwen3.5-4B on a frozen release of 715 train, 90 validation and 90 test tasks, run through three harness/RL cycles.",
+  "Each harness stage has three steps with 16 training interactions per step and three candidate proposals, and each RL stage has 30 GRPO updates.",
+  "In the paper's worked example, an immune-signalling figure produced an evidence table containing a PDE4/rolipram fragment while CD40 and AHR searches returned no matching records — presented as an illustration of a workflow, not a benchmark score.",
+  "The README reports no accuracy, speed or improvement figures; it states that current configuration and stage measurements must be used when reporting the experiment and that earlier case-study plots are not substituted for it."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "anecdotal",
+  "rationale": "The README documents code, configuration and one abridged example interaction, but reports no benchmark, evaluation or comparison numbers for the self-improvement loop."
+ },
+ "limitations": [
+  "No measured outcomes are given: the self-improvement claim rests on the described algorithm and a single abridged example, and the README itself warns against citing earlier case-study plots.",
+  "Only the simplified experimental agent is released — the hosted workspace frontend, account system and product API are excluded, so the researcher-facing demonstration cannot be reproduced from the repository.",
+  "Feedback is bounded and verifier-assisted (simulated) rather than real researcher feedback, tools and data specialise in biomedicine despite the multi-domain framing, and the English interface text and dialogue in the example are reconstructed from recordings."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Coupling harness-program search with GRPO model training in alternating loops, with the updated model feeding the next harness round, is an unusual and clearly specified design, though the README offers no evidence yet that it yields gains.",
+ "key_claims": [
+  "The agent workspace contains 224 tools organised into 22 functional modules.",
+  "The maintained experiment uses Qwen3.5-4B with a frozen 715 train / 90 val / 90 test task release over three harness/RL cycles.",
+  "Learning alternates harness-program revision (inner loop) with GRPO model training (outer loop), each updated model entering the next harness round.",
+  "The repository contains only the simplified experimental agent, not the full ScienceBuddy product."
+ ],
+ "concepts": [
+  "self-improving agents",
+  "agent harness",
+  "tool use",
+  "verifier feedback",
+  "reinforcement learning",
+  "scientific discovery automation"
+ ],
+ "techniques": [
+  "grpo",
+  "reinforcement learning",
+  "on-policy sampling",
+  "generated python harness programs"
+ ],
+ "fields": [
+  "machine learning",
+  "bioinformatics"
+ ],
+ "places": [],
+ "eli5": "Scientists built an AI helper that reads papers, data and diagrams, and that can also rewrite its own instruction manual and then retrain itself using the new manual. The public code shows how the setup works, but it doesn't yet publish numbers proving the loop actually makes the helper smarter.",
+ "questions": [
+  "Do the harness/RL cycles measurably improve task performance over the three cycles, and by how much on the 90-task test set?",
+  "How much of any gain comes from better harness programs versus the GRPO model updates, and does the loop plateau or drift?",
+  "Does the approach transfer beyond the biomedicine-specialised tool set to other scientific domains?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-27T17:56:26+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 19,
+  "found": 19,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-27T17:56:26+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "The paper's workspace overview describes 224 tools across 22 functional modules, covering areas including genomics, molecular and cancer biology, pharmacology, bioimaging, literature retrieval and database queries.",
+    "found": true
+   },
+   {
+    "quote": "The maintained experiment uses Qwen3.5-4B, a frozen 715 Train / 90 Val / 90 Test release, and three harness/RL cycles.",
+    "found": true
+   },
+   {
+    "quote": "ScienceBuddy's recursive-in-recursive self-improvement framework couples two learning processes: revise the harness that guides the agent, then train the model that acts through it.",
+    "found": true
+   },
+   {
+    "quote": "The full ScienceBuddy product source—including the hosted workspace frontend, account system and product API service—is not included.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-27T17:56:26+00:00"
+}

@@ -1,0 +1,199 @@
+{
+ "id": "d87ba721a211",
+ "slug": "msprime-software-that-simulates-ancestral-family-t-d87ba7",
+ "url": "https://github.com/tskit-dev/msprime",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2014-09-15",
+ "added": "2026-12-27T17:31:19+00:00",
+ "date": "2026-12-27",
+ "topic": "life",
+ "found_via": {
+  "query": "genome evolution",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "msprime: software that simulates ancestral family trees and DNA sequence data",
+ "original_title": "tskit-dev/msprime: Simulate ARGs and genomic sequence data using population genetic models",
+ "biblio": {
+  "github": "tskit-dev/msprime",
+  "owner": "tskit-dev",
+  "owner_type": "Organization",
+  "description": "Simulate ARGs and genomic sequence data using population genetic models",
+  "stars": 221,
+  "forks": 99,
+  "open_issues": 76,
+  "default_branch": "main",
+  "language": "Python",
+  "topics": [
+   "coalescent",
+   "genetics",
+   "genomics",
+   "msprime",
+   "python",
+   "simulation",
+   "trees",
+   "tskit"
+  ],
+  "license": "GPL-3.0",
+  "created": "2014-09-15",
+  "pushed": "2026-12-08",
+  "authors": [
+   "tskit-dev",
+   "petrelharp",
+   "benjeffery",
+   "hyanwong",
+   "DomNelson"
+  ],
+  "observed_revision": "bb6463b1ca98b637a3cf404f3673fb040af9c244",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "tskit-dev",
+    "type": "Organization",
+    "role": "owner",
+    "host": "github"
+   },
+   {
+    "login": "petrelharp",
+    "type": "User",
+    "role": "contributor",
+    "commits": 264,
+    "host": "github"
+   },
+   {
+    "login": "benjeffery",
+    "type": "User",
+    "role": "contributor",
+    "commits": 154,
+    "host": "github"
+   },
+   {
+    "login": "hyanwong",
+    "type": "User",
+    "role": "contributor",
+    "commits": 59,
+    "host": "github"
+   },
+   {
+    "login": "DomNelson",
+    "type": "User",
+    "role": "contributor",
+    "commits": 54,
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 9.0,
+ "currency": -1.3,
+ "triage_reason": "Population genetics simulator for evolutionary genomics",
+ "taste_p": null,
+ "arm": "life|genome evolution",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "msprime is an open-source Python program for population genetics simulation, built on the tskit library. It generates random ancestral histories (ancestral recombination graphs) for a sample of individuals that are consistent with a user-specified demographic model, and it can then place mutations onto those histories under a variety of genome sequence evolution models. Histories can come from msprime itself or from other programs that support the tskit format, so simulated data can move between tools. The README describes what the software does and points to external documentation; it reports no benchmarks, accuracy tests or comparisons with other simulators.",
+ "why_it_matters": "Simulated genomes and family trees are how population geneticists test whether their statistical methods and evolutionary models can recover what they claim to, since real data rarely come with a known history. A maintained, interoperable simulator matters to evolutionary biologists, geneticists and anyone analysing genome variation. The README alone does not show how fast, accurate or widely used it is.",
+ "research_question": "What problem does the work address? It provides a tool for generating synthetic ancestral histories and genomic sequence data under specified population genetic and demographic models, rather than answering an empirical question.",
+ "method": "This is a software release, not an experiment: the text is a project README describing functionality. The stated design is a two-stage simulation — first draw a random ancestral history for a sample of individuals consistent with a demographic model, then overlay mutations under a genome sequence evolution model — with tree data handled through the tskit library and format.",
+ "findings": [
+  "The README reports no results: there are no benchmarks, accuracy checks, validation against analytic expectations, or comparisons with other simulators in the text provided.",
+  "It states two core capabilities — simulating random ancestral histories for a sample of individuals consistent with a given demographic model, and simulating mutations on such a history.",
+  "Ancestral histories can be produced by msprime itself or by other programs that support the tskit format, indicating an interoperability claim that is asserted but not demonstrated here.",
+  "The specific range of supported demographic models and sequence evolution models is not enumerated in the README, which defers to external documentation.",
+  "Repository metadata records Python as the language, 221 stars, creation on 15 September 2014, last update 8 December 2026, and a GPL-3.0 licence."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "anecdotal",
+  "rationale": "The text is a README describing intended functionality; it presents no evaluation, benchmark or validation data that would support claims about speed, accuracy or correctness."
+ },
+ "limitations": [
+  "No performance, accuracy or validation results are given, so claims about the quality or reliability of the simulations are unsupported by this text.",
+  "The set of demographic models and mutation/sequence evolution models is described only as 'a range of different models', with details left to external documentation.",
+  "Only selected README sections were available, so installation, API details, test coverage and version history could not be assessed."
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "The README makes no claim of a new simulation method and offers no comparison to earlier population genetics simulators, so its contribution as described is engineering and integration around tskit rather than a demonstrated advance.",
+ "key_claims": [
+  "msprime is a population genetics simulator built on the tskit library.",
+  "It can simulate random ancestral histories for a sample of individuals consistent with a given demographic model.",
+  "It can simulate mutations on an ancestral history under a variety of genome sequence evolution models.",
+  "Those ancestral histories may come from msprime or from other programs supporting tskit."
+ ],
+ "concepts": [
+  "ancestral recombination graph",
+  "population genetics simulation",
+  "demographic models",
+  "mutation models",
+  "genome sequence evolution",
+  "gene genealogy"
+ ],
+ "techniques": [
+  "ancestral recombination graph",
+  "tskit",
+  "demographic modelling",
+  "mutation overlay"
+ ],
+ "fields": [
+  "population genetics",
+  "evolutionary biology",
+  "bioinformatics"
+ ],
+ "places": [],
+ "eli5": "Imagine a computer that invents fake families and fake DNA for a made-up population, following rules you choose about how big the population was and how it grew. Scientists then check whether their analysis tools can spot the true history in that fake data, the same way you would test a map by seeing if it leads you home.",
+ "questions": [
+  "Which demographic models and sequence evolution models does msprime actually implement, and how are they documented?",
+  "How has its output been validated against analytic results or independent simulators, and how does its speed compare with alternatives?",
+  "How much of the simulation is genuinely random sampling versus approximations, and where do those approximations break down for large samples or complex demographies?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-27T17:31:20+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 4,
+  "found": 0,
+  "missing": [
+   {
+    "field": "findings",
+    "i": 4,
+    "numbers": [
+     "221",
+     "15",
+     "2014",
+     "2026"
+    ]
+   }
+  ]
+ },
+ "claim_support": {
+  "checked": "2026-12-27T17:31:20+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "msprime is a population genetics simulator based on tskit.",
+    "found": true
+   },
+   {
+    "quote": "Msprime can simulate random ancestral histories for a sample of individuals (consistent with a given demographic model) under a range of different models and evolutionary processes.",
+    "found": true
+   },
+   {
+    "quote": "Msprime can also simulate mutations on a given ancestral history (which can be produced by msprime or other programs supporting tskit) under a variety of genome sequence evolution models.",
+    "found": true
+   },
+   {
+    "quote": "(which can be produced by msprime or other programs supporting tskit)",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-27T17:56:26+00:00"
+}

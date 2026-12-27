@@ -1,0 +1,317 @@
+{
+ "id": "e6e14dd3dc9c",
+ "slug": "magnetic-field-tuning-gives-near-perfect-one-way-l-e6e14d",
+ "url": "https://doi.org/10.1117/12.3121803",
+ "discussion": null,
+ "source": "Semantic Scholar",
+ "published": "2026-12-03",
+ "added": "2026-12-27T17:32:55+00:00",
+ "date": "2026-12-27",
+ "topic": "quantum",
+ "found_via": {
+  "query": "like the best of Wildcard",
+  "question": null,
+  "service": "Semantic Scholar recommendations"
+ },
+ "title": "Magnetic field tuning gives near-perfect one-way light emission from a quantum dot",
+ "original_title": "Engineering chiral spin-photon coupling in a nanophotonic waveguide with magnetic fields",
+ "biblio": {
+  "authors": [
+   "Shi-Kai Liu",
+   "Joan Alba",
+   "B. Sárközi",
+   "N. Bart",
+   "A. Ludwig",
+   "M. Chan",
+   "P. Lodahl",
+   "A. Sørensen"
+  ],
+  "doi": "10.1117/12.3121803",
+  "venue": "Quantum and Nonlinear Optics XIII",
+  "year": 2026,
+  "cited_by": 0
+ },
+ "abstract": "",
+ "read_depth": "summary",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Magnetic control of chiral spin-photon coupling.",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "In a nanophotonic waveguide, light travelling along the chip is normally not perfectly circularly polarised, which weakens the 'chiral' link between a quantum emitter's spin/dipole orientation and the direction it emits light. This work uses a negatively charged exciton in a quantum dot inside a standard photonic-crystal waveguide and simply rotates an external magnetic field to re-align the emitter's optical dipoles with respect to the fixed, elliptically polarised guided mode. With an optimised, tilted (oblique) field the emitter sends light in one direction with a measured directionality of 0.99 (+0.01/−0.02), essentially one-way. The team also reports strongly tunable direction-dependent branching ratios between two Λ-type decay paths, one reaching 134 (+∞/−57), and shows that the quantum dot can be used as a local probe to reconstruct the waveguide's polarisation state via Stokes parameters.",
+ "why_it_matters": "Chiral spin-photon coupling is a key building block for quantum networks, where the direction light is emitted or absorbed encodes quantum information, but it usually demands nanofabricated waveguides whose guided mode is already nearly circularly polarised. If magnetic-field alignment can substitute for that fabrication precision, chiral interfaces become tunable after the chip is made, which matters for photonic quantum technologists building interconnects and for anyone needing reconfigurable light-matter coupling. It also turns a single quantum dot into a local readout of the light field around it.",
+ "research_question": "Can the directionality of light emission from a solid-state quantum emitter be controlled by rotating an external magnetic field, instead of by nanofabricating a waveguide mode that is already circularly polarised?",
+ "method": "Experimental: a negatively charged exciton in a quantum dot is coupled to the guided mode of a standard (non-chirally-designed) photonic-crystal waveguide, and the orientation of an external magnetic field is varied to change the emitter's optical dipoles relative to the fixed elliptically polarised mode. Directional emission and direction-resolved branching ratios between two Λ systems are measured, and the local guided-mode polarisation is reconstructed from Stokes parameters referenced to the quantum dot's dipole moments.",
+ "findings": [
+  "Rotating the external magnetic field continuously tunes the quantum dot's optical dipoles relative to the fixed, elliptically polarised guided mode of the waveguide.",
+  "An optimised oblique (tilted) magnetic field yields near-unity directional emission of 0.99 with an uncertainty of +0.01/−0.02.",
+  "Direction-resolved branching ratios between the two Λ systems are strongly tunable, with one reaching 134 (+∞/−57), described as a chiral analogue of optical cyclicity.",
+  "The quantum dot acts as a local probe of its photonic environment, allowing the local guided-mode polarisation to be reconstructed through Stokes parameters relative to the dot's dipole moments."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "preliminary",
+  "rationale": "The text reports concrete measured values with error bars, but only an abstract is available: no methods, calibration, error budget, repetition or control measurements can be checked, and the branching-ratio uncertainty (+∞/−57) is extremely wide."
+ },
+ "limitations": [
+  "Only the abstract is available, so the measurement procedure, uncertainties and reproducibility cannot be assessed.",
+  "The reported branching ratio of 134 carries an asymmetric error of +∞/−57, indicating a near-zero denominator and a poorly constrained value rather than a precise number.",
+  "The result is demonstrated for one quantum dot in one waveguide geometry with an externally applied field, so device-to-device reproducibility, temperature range and scalability to networks are not addressed in the text."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Using magnetic-field orientation as a reconfigurable knob for chirality, rather than nanofabricating a circularly polarised mode, is a new and practical route, though chiral quantum-dot waveguide coupling itself is an established field.",
+ "key_claims": [
+  "Magnetic field orientation continuously tunes the emitter's dipoles relative to the elliptically polarised guided mode.",
+  "An optimised oblique field gives near-unity directional emission of 0.99 (+0.01/−0.02).",
+  "Direction-resolved branching ratios between two Λ systems are strongly tunable, one reaching 134 (+∞/−57).",
+  "The quantum dot can reconstruct the local guided-mode polarisation via Stokes parameters."
+ ],
+ "concepts": [
+  "chiral light-matter coupling",
+  "spin-photon interface",
+  "directional emission",
+  "elliptical polarization",
+  "branching ratio",
+  "quantum dot",
+  "lambda system"
+ ],
+ "techniques": [
+  "photonic-crystal waveguide",
+  "magnetic field rotation",
+  "stokes polarimetry",
+  "resonance fluorescence spectroscopy"
+ ],
+ "fields": [
+  "quantum optics",
+  "nanophotonics",
+  "quantum information"
+ ],
+ "places": [],
+ "eli5": "Tiny light-emitting bits called quantum dots usually shoot photons in one preferred direction only if the light travelling down the chip is twisted in exactly the right way, which is hard to build. Here the researchers just tilted a magnet to twist the dot's own emission instead, and got light going one way 99% of the time.",
+ "questions": [
+  "Does the same magnetic-field tuning work across many quantum dots and devices, or must each one be individually optimised?",
+  "How much does the effect survive at higher temperatures or in the presence of charge and spectral noise?",
+  "Can chiral emission controlled this way be chained into a working on-chip quantum network, where directionality must be stable and switchable?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-27T17:32:55+00:00",
+  "v": 3,
+  "against": "summary",
+  "numbers": 15,
+  "found": 15,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-27T17:32:55+00:00",
+  "v": 1,
+  "against": "summary",
+  "items": [
+   {
+    "quote": "By varying the orientation of an external magnetic field, we continuously tune the optical dipoles relative to the fixed elliptically polarized guided mode.",
+    "found": true
+   },
+   {
+    "quote": "An optimized oblique field produces near-unity directional emission of 0.99−0.02+0.01.",
+    "found": true
+   },
+   {
+    "quote": "We further observe strongly tunable direction-resolved branching ratios between the two Λ systems, a chiral analog of optical cyclicity, with one reaching 134−57+∞.",
+    "found": true
+   },
+   {
+    "quote": "The quantum dot also acts as a local probe of its photonic environment, enabling reconstruction of the local guided-mode polarization through the Stokes parameters relative to the quantum dot dipole moments.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-27T17:56:26+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7242373594",
+  "matched_by": "doi",
+  "checked": "2026-12-27",
+  "type": "conference-abstract",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 0,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 0,
+  "retracted": false,
+  "oa_status": "closed",
+  "oa_url": null,
+  "institutions": [
+   "University of Copenhagen",
+   "Ruhr University Bochum"
+  ],
+  "authors": [
+   {
+    "name": "Shikai Liu",
+    "openalex": "A5166115082",
+    "orcid": null,
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of Copenhagen",
+      "openalex": "I124055696",
+      "ror": "https://ror.org/035b05819",
+      "country": "DK"
+     }
+    ]
+   },
+   {
+    "name": "Joan Alba",
+    "openalex": "A5143423682",
+    "orcid": "https://orcid.org/0009-0004-6390-6739",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of Copenhagen",
+      "openalex": "I124055696",
+      "ror": "https://ror.org/035b05819",
+      "country": "DK"
+     }
+    ]
+   },
+   {
+    "name": "Bálint Sárközi",
+    "openalex": "A5094197692",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of Copenhagen",
+      "openalex": "I124055696",
+      "ror": "https://ror.org/035b05819",
+      "country": "DK"
+     }
+    ]
+   },
+   {
+    "name": "Nikolai Bart",
+    "openalex": "A5056736955",
+    "orcid": "https://orcid.org/0009-0001-3834-0778",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Ruhr University Bochum",
+      "openalex": "I904495901",
+      "ror": "https://ror.org/04tsk2644",
+      "country": "DE"
+     }
+    ]
+   },
+   {
+    "name": "Arne Ludwig",
+    "openalex": "A5014155007",
+    "orcid": "https://orcid.org/0000-0002-2871-7789",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Ruhr University Bochum",
+      "openalex": "I904495901",
+      "ror": "https://ror.org/04tsk2644",
+      "country": "DE"
+     }
+    ]
+   },
+   {
+    "name": "Ming Lai Chan",
+    "openalex": "A5085717478",
+    "orcid": "https://orcid.org/0000-0002-0602-7162",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of Copenhagen",
+      "openalex": "I124055696",
+      "ror": "https://ror.org/035b05819",
+      "country": "DK"
+     }
+    ]
+   },
+   {
+    "name": "Peter Lodahl",
+    "openalex": "A5076820512",
+    "orcid": "https://orcid.org/0000-0002-9348-9591",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of Copenhagen",
+      "openalex": "I124055696",
+      "ror": "https://ror.org/035b05819",
+      "country": "DK"
+     }
+    ]
+   },
+   {
+    "name": "Anders Søndberg Sørensen",
+    "openalex": "A5027138383",
+    "orcid": "https://orcid.org/0000-0003-1337-9163",
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of Copenhagen",
+      "openalex": "I124055696",
+      "ror": "https://ror.org/035b05819",
+      "country": "DK"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "DK",
+   "DE"
+  ],
+  "field": "Physics and Astronomy",
+  "topic_fields": [
+   {
+    "name": "Physics and Astronomy",
+    "id": "31"
+   }
+  ],
+  "subfield": "Atomic and Molecular Physics, and Optics",
+  "topic": "Strong Light-Matter Interactions",
+  "citations_by_year": []
+ },
+ "notices": {
+  "checked": "2026-12-27",
+  "source": "Crossref",
+  "items": []
+ },
+ "cited": {
+  "found": true,
+  "checked": "2026-12-27",
+  "source": "Semantic Scholar",
+  "n": 0,
+  "capped": false,
+  "influential": 0,
+  "intents": {
+   "background": 0,
+   "methodology": 0,
+   "result": 0
+  },
+  "notable": []
+ }
+}
