@@ -1,0 +1,207 @@
+{
+ "id": "3fc6de0d2da6",
+ "slug": "total-energy-can-hide-worse-accuracy-for-other-obs-3fc6de",
+ "url": "https://arxiv.org/abs/2612.41114",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-24",
+ "added": "2026-12-27T09:43:58+00:00",
+ "date": "2026-12-27",
+ "topic": "quantum",
+ "found_via": {
+  "query": "arxiv:quant-ph",
+  "question": null
+ },
+ "title": "Total energy can hide worse accuracy for other observables in quantum error mitigation",
+ "original_title": "Spatial Locality and Observable-Dependent Error Cancellation in Zero-Noise Extrapolation",
+ "biblio": {
+  "authors": [
+   "Longhui Shen",
+   "Pan Zhao"
+  ],
+  "arxiv_id": "2612.41114",
+  "primary_category": "quant-ph",
+  "categories": [
+   "quant-ph"
+  ],
+  "pdf": "https://arxiv.org/pdf/2612.41114v1",
+  "updated": "2026-12-24"
+ },
+ "abstract": "Total energy is widely used to benchmark error mitigation in digital quantum simulations, yet lower energy bias does not ensure improved accuracy for other observables on the same compiled circuit. In twelve-qubit kicked Ising and spinless $t$--$V$ circuits under post-gate biased Pauli noise at fault probability $p=10^{-3}$, global folding reduces the absolute energy bias nearly tenfold and twofold relative to local folding while degrading staggered order parameters over twentyfold, even though both Ising energy components worsen individually. For complete odd-fold Richardson extrapolation under stationary, independent Pauli noise, both protocols share a post-gate first-order residual and differ at second order through a gate-pair folding susceptibility independent of order $k\\ge 2$; their relative sign sets the weak-noise preference, which higher-order terms can reverse at finite noise. Recompiling controlled-NOT into equivalent controlled-$Z$ gates preserves this residual identically while flipping the energy susceptibility and reversing both finite-noise preferences; symmetric gate noise instead removes the first-order residual and shrinks the continuous cancellation window as $O(p^{k-1})$. Although the three-fold backward causal cone bounds the susceptibility independently of system size for fixed-depth local circuits, shorter parity strings on finite fermionic ladders damp the folding displacement, weakening energy cancellation under global folding while improving density-imbalance accuracy.",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Addresses error mitigation limitations in quantum simulation, improving accuracy assessment",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "Digital quantum simulations usually judge error-mitigation protocols by how accurately they reproduce the total energy, but this paper shows that a good energy number can coexist with much worse answers for other quantities measured on the very same circuit. In exact (noise-free-reference) simulations of twelve-qubit kicked Ising and spinless t–V circuits with post-gate biased Pauli noise at fault probability p = 10^-3, switching from local to global circuit folding cut the absolute energy bias by nearly tenfold (and twofold in the second circuit) while degrading staggered order parameters by more than twentyfold — because the diagonal and transverse-field parts of the energy each got worse and their errors nearly cancelled in the sum. Analytically, the two folding protocols share the same first-order residual and differ only at second order through a 'folding susceptibility' whose sign decides which protocol looks better at weak noise; recompiling CNOT into CZ gates leaves that residual untouched but flips the susceptibility and reverses the ranking. The practical upshot is that energy alone is an unsafe criterion for choosing a folding protocol or a fermion-to-qubit mapping, and the authors propose measuring the individual Hamiltonian displacements as a cross-check.",
+ "why_it_matters": "Anyone running digital quantum simulations on noisy hardware and picking an error-mitigation protocol or a fermion-to-qubit mapping by energy accuracy could be selecting a setting that badly corrupts order parameters, density imbalance, or correlation functions. The paper gives both a mechanism (opposite-sign projection of the residual error onto different Hamiltonian terms) and a cheap experimental warning sign: measure the individual Hamiltonian displacements between local and global folding before trusting an apparently stable energy. It also tempers expectations, since finite-shot analysis shows the energy advantage often disappears into sampling noise.",
+ "research_question": "Can total-energy accuracy be used as a reliable benchmark for choosing between noise-amplification (folding) protocols in zero-noise extrapolation, and why does it disagree with the accuracy of other observables from the same circuit?",
+ "method": "Exact-state simulations of twelve-qubit (4×3) kicked Ising and spinless t–V circuits under post-gate biased Pauli noise (dephasing bias η = 100, single-to-two-qubit fault ratio γ = 0.1, two-qubit fault probability p = 10^-3) with second-order Richardson extrapolation over odd fold factors 1, 3, 5, plus an analytic expansion of the extrapolated bias in powers of p for local versus global folding. Additional scans cover 56 fermionic ladder configurations (L = 3–6, two schedules, seven fault probabilities from 10^-5 to 10^-3) and a finite-shot root-mean-squared-error comparison with optimal shot allocation.",
+ "findings": [
+  "In the 4×3 kicked Ising circuit at p = 10^-3 with second-order Richardson extrapolation, moving from local to global folding worsened the diagonal (Ising/longitudinal-field) energy bias by more than an order of magnitude and the transverse-field bias by more than twofold, yet the total energy bias fell almost tenfold while the staggered-magnetization bias rose more than twentyfold.",
+  "For complete odd-fold Richardson extrapolation under stationary independent Pauli noise, local and global folding share the same post-gate first-order residual and differ only at second order through a gate-pair folding susceptibility that is independent of extrapolation order k ≥ 2, whose relative sign sets the weak-noise preference and can be reversed by higher-order terms at finite noise.",
+  "Recompiling controlled-NOT into equivalent controlled-Z gates leaves the first-order residual identical but flips the energy susceptibility and reverses both finite-noise protocol preferences, whereas placing gate noise symmetrically before and after every gate removes the first-order residual and shrinks the continuous cancellation window as O(p^{k-1}).",
+  "Across 56 ladder configurations (L = 3–6, two schedules, seven fault probabilities from 10^-5 to 10^-3 under pure post-gate dephasing), shorter parity strings damp the folding displacement, weakening energy cancellation under global folding while improving density-imbalance accuracy.",
+  "In finite-shot comparisons, global folding gave the lowest energy RMSE across practical budgets on the 4×3 t–V circuit (about 30% reduction at 10^6 shots), but on the 12-qubit CX kicked Ising circuit sampling variance masked the energy advantage until roughly 10^6 shots and the RMSE reduction stayed below 0.1% even at 10^7 shots, while density imbalance favored unmitigated estimation at lower…"
+ ],
+ "evidence": {
+  "type": "simulation",
+  "strength": "moderate",
+  "rationale": "The claims rest on exact-state simulations with noise-free references plus analytic derivations, which is internally rigorous, but they cover only small systems (12 qubits, ladders of L = 3–6) under an idealized noise model with no hardware validation."
+ },
+ "limitations": [
+  "The analysis assumes stationary independent Pauli noise, ideal state preparation and measurement, fixed gate-inverse decompositions and complete odd fold factors; the authors note that correlated drift, compiler optimizations across folded layers and multi-qubit crosstalk will shift the quantitative crossover points.",
+  "System sizes are small (twelve qubits, ladders of three to six sites), so finite-size effects on parity strings and causal cones are entangled with the mechanism being isolated.",
+  "The finite-shot comparison is an idealized benchmark using theoretically optimal shot allocation with known variances, explicitly neglecting variance-estimation overhead on real hardware."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It identifies a benchmarking artifact that survives even at weak noise and with exact expectation values, explains it with a gate-level perturbative expansion, and turns it into a practical diagnostic — a refinement of standard practice rather than a new capability.",
+ "key_claims": [
+  "Global folding can cut total-energy bias by nearly tenfold while making staggered order-parameter bias more than twentyfold worse in the same circuit.",
+  "Local and global folding share the same first-order post-gate residual and differ only at second order via a gate-pair folding susceptibility.",
+  "Recompiling CNOT into CZ gates preserves the first-order residual but flips the energy susceptibility and reverses finite-noise protocol preferences.",
+  "Finite-shot sampling variance can erase the energy advantage, leaving under 0.1% RMSE reduction at 10^7 shots on one benchmark."
+ ],
+ "concepts": [
+  "zero-noise extrapolation",
+  "error mitigation",
+  "circuit folding",
+  "observable-dependent bias",
+  "digital quantum simulation",
+  "fermion-to-qubit mapping",
+  "causal cones"
+ ],
+ "techniques": [
+  "richardson extrapolation",
+  "circuit folding",
+  "perturbative noise expansion",
+  "finite-shot rmse analysis"
+ ],
+ "fields": [
+  "quantum information",
+  "quantum simulation",
+  "quantum error mitigation"
+ ],
+ "places": [],
+ "eli5": "To fix errors in a quantum computer's answer, you can deliberately run the same calculation with more errors added and then subtract the trend away. This paper shows that the number people usually check — the total energy — can look much better after that trick even while other important answers get much worse, and it explains why and how to catch it.",
+ "questions": [
+  "Does the same energy-versus-order-parameter mismatch survive on real hardware with correlated drift, compiler optimizations and crosstalk?",
+  "Can the Hamiltonian-displacement diagnostic be turned into a routine, low-cost check that works without an exact classical reference?",
+  "Do the conclusions extend to other amplification schemes, such as layerwise or pulse-level noise scaling, and to observables beyond energy and density imbalance?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-27T09:43:58+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 13,
+  "found": 13,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-27T09:43:58+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "The absolute energy bias falls almost tenfold, while the absolute bias of the staggered magnetization $R$ rises more than twentyfold [Fig. 1 (a)].",
+    "found": true,
+    "section": "Component masking and compilation reversal"
+   },
+   {
+    "quote": "both protocols share a post-gate first-order residual and differ at second order through a gate-pair folding susceptibility independent of order $k\\ge 2$; their relative sign sets the weak-noise preference, which higher-order terms can reverse at finite noise.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Recompiling controlled-NOT into equivalent controlled-$Z$ gates preserves this residual identically while flipping the energy susceptibility and reversing both finite-noise preferences; symmetric gate noise instead removes the first-order residual and shrinks the continuous cancellation window as $O(p^{k-1})$.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "the small absolute scale of the biases means that sampling variance masks the energy bias advantage until the total budget passes roughly $10^{6}$ shots, and even at $10^{7}$ shots the resulting RMSE reduction remains marginal (below $0.1\\%$ ).",
+    "found": true,
+    "section": "Discussion and Conclusion"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-27T09:54:07+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7254542454",
+  "matched_by": "arxiv",
+  "checked": "2026-12-27",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 0,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 44,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2612.41114",
+  "institutions": [
+   "Wuchang Shouyi University"
+  ],
+  "authors": [
+   {
+    "name": "Longhui Shen",
+    "openalex": "A5122316129",
+    "orcid": "https://orcid.org/0009-0006-4949-0831",
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Wuchang Shouyi University",
+      "openalex": "I4400600924",
+      "ror": "https://ror.org/02ny5za58",
+      "country": "CN"
+     }
+    ]
+   },
+   {
+    "name": "Pan Zhao",
+    "openalex": "A5170874184",
+    "orcid": null,
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Wuchang Shouyi University",
+      "openalex": "I4400600924",
+      "ror": "https://ror.org/02ny5za58",
+      "country": "CN"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "CN"
+  ],
+  "field": "Physics and Astronomy",
+  "topic_fields": [
+   {
+    "name": "Physics and Astronomy",
+    "id": "31"
+   }
+  ],
+  "subfield": "Atomic and Molecular Physics, and Optics",
+  "topic": "Quantum Computing Algorithms and Architecture",
+  "citations_by_year": []
+ }
+}

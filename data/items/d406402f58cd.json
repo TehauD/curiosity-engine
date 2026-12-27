@@ -1,0 +1,284 @@
+{
+ "id": "d406402f58cd",
+ "slug": "signed-counting-rules-for-constants-in-symmetric-a-d40640",
+ "url": "https://doi.org/10.5802/alco.413",
+ "discussion": null,
+ "source": "OpenAlex",
+ "published": "2025-04-24",
+ "added": "2026-12-27T09:53:36+00:00",
+ "date": "2026-12-27",
+ "topic": "math",
+ "found_via": {
+  "query": "combinatorics breakthrough",
+  "question": null,
+  "service": "OpenAlex search"
+ },
+ "title": "Signed counting rules for constants in symmetric and quasisymmetric polynomial bases",
+ "original_title": "Signed combinatorial interpretations in algebraic combinatorics",
+ "biblio": {
+  "authors": [
+   "Igor Pak",
+   "Colleen Robichaux"
+  ],
+  "doi": "10.5802/alco.413",
+  "arxiv_id": "2406.13902",
+  "venue": "Algebraic Combinatorics",
+  "year": 2025,
+  "cited_by": 18,
+  "openalex": "https://openalex.org/W4409771940"
+ },
+ "abstract": "",
+ "read_depth": "full text",
+ "triage_score": 9.0,
+ "currency": 0.0,
+ "triage_reason": "Proves new signed combinatorial interpretations; links algebra to complexity",
+ "taste_p": null,
+ "arm": "math|combinatorics breakthrough",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W4409771940",
+  "matched_by": "search",
+  "checked": "2026-12-27",
+  "type": "article",
+  "year": 2025,
+  "status": "published",
+  "venue": "Algebraic Combinatorics",
+  "venue_type": "journal",
+  "publisher": "TheCombinatorics Consortium",
+  "published_doi": "https://doi.org/10.5802/alco.413",
+  "cited_by": 18,
+  "fwci": 6.9972,
+  "percentile": 0.98373881,
+  "top1": false,
+  "top10": true,
+  "references": 87,
+  "retracted": false,
+  "oa_status": "diamond",
+  "oa_url": "https://alco.centre-mersenne.org/item/10.5802/alco.413.pdf",
+  "institutions": [
+   "University of California, Los Angeles"
+  ],
+  "authors": [
+   {
+    "name": "Igor Pak",
+    "openalex": "A5080560017",
+    "orcid": "https://orcid.org/0000-0001-8579-7239",
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of California, Los Angeles",
+      "openalex": "I161318765",
+      "ror": "https://ror.org/046rm7j60",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Colleen Robichaux",
+    "openalex": "A5061999407",
+    "orcid": "https://orcid.org/0000-0002-8960-1333",
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of California, Los Angeles",
+      "openalex": "I161318765",
+      "ror": "https://ror.org/046rm7j60",
+      "country": "US"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "US"
+  ],
+  "field": "Mathematics",
+  "topic_fields": [
+   {
+    "name": "Mathematics",
+    "id": "26"
+   }
+  ],
+  "subfield": "Discrete Mathematics and Combinatorics",
+  "topic": "Advanced Combinatorial Mathematics",
+  "citations_by_year": [
+   [
+    2025,
+    6
+   ],
+   [
+    2026,
+    12
+   ]
+  ]
+ },
+ "schema": 2,
+ "summary": "This is a pure mathematics paper that asks when the numbers describing how two basis polynomials multiply can be explained by counting combinatorial objects. When the constants are nonnegative, such an explanation means membership in the complexity class #P; when they are only integers, the paper asks whether they lie in GapP, the class of functions written as a difference of two #P counts, which the authors call a signed combinatorial interpretation. Using effective Möbius inversion on partially ordered sets of polynomial height, the authors prove GapP membership for large families of structure constants, covering standard bases of symmetric and quasisymmetric polynomials and several bases from Schubert theory (slide polynomials, Demazure atoms, key polynomials, Schubert and Lascoux polynomials), plus plethysm coefficients. The classic cases (Schur, monomial, power sum, elementary) are already known to be in #P and are included for contrast. The authors are candid that the resulting GapP formulas are complicated, though in most cases they are the first signed interpretations known.",
+ "why_it_matters": "For algebraic combinatorialists, knowing that a constant is a signed count places it in a well-defined complexity class and is a first step toward understanding why a formula exists at all, rather than just verifying it case by case. The work extends a framework (GapP interpretations of combinatorial quantities) from isolated examples to whole families of polynomial bases, giving a common proof technique — unitriangularity plus Möbius inversion — instead of ad hoc bijections. It does not, however, supply simple explicit counting rules, so its practical payoff is a classification of what kind of interpretation is possible.",
+ "research_question": "For which families of bases in symmetric, quasisymmetric and Schubert-theory algebras do the multiplication (structure) constants admit combinatorial interpretations, ordinary (#P) or signed (GapP)?",
+ "method": "A purely theoretical proof-based study: the authors define the relevant bases and partial orders, verify unitriangular change-of-basis relations with respect to dominance order, and then apply effective Möbius inversion on graded posets of polynomial height (for example height O(kn) for the posets of strong and weak compositions) to derive complexity-class membership statements. No experiments, simulations or datasets are involved; results are theorems with proof outlines.",
+ "findings": [
+  "Structure constants for many bases in symmetric and quasisymmetric polynomials, and in Schubert theory, are proved to lie in GapP, i.e. to have signed combinatorial interpretations as a difference of two #P counts.",
+  "The classical bases — Schur, monomial, power sum and elementary symmetric polynomials in Λ_n — already have structure constants in #P (Theorem 1.1), a routine result included for contrast; monomial constants are given explicitly as the count of pairs of rearrangements with u(λ) + w(μ) = ν.",
+  "The proofs run through posets of polynomial height: the poset of strong compositions has height O(kn) and the poset of weak compositions likewise height O(kn), which is what makes the Möbius inversion effective.",
+  "The Möbius function of the dominance order on partitions takes values in {0, ±1} (Bogart, unpublished; Brylawski 1973), and the known proofs of this also give polynomial-time algorithms.",
+  "Plethysm coefficients d^ν_{λμ} are shown to be in GapP (Theorem 1.5), streamlining and extending the argument in a previous paper [FI20, §9]; quantum analogues (#BQP, #BQP/FP) had previously been proved only for Kronecker and plethysm coefficients [IS23]."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "moderate",
+  "rationale": "The claims are theorems proved with established machinery (unitriangularity, Möbius inversion on bounded-height posets), but the available text gives proof ideas and sketches rather than complete arguments, and the results are existence statements rather than explicit formulas or computations."
+ },
+ "limitations": [
+  "The results are existence proofs: the authors state that the GapP formulas 'tend to be rather complicated', so no simple or explicit signed counting rule is delivered.",
+  "The method depends on unitriangularity with respect to dominance order and on posets of polynomial height, so it does not apply to arbitrary bases; some families (Ψ_α, Φ_α, 𝔭_α) are explicitly excluded from the integrality observation.",
+  "Membership in GapP or #P is a statement about the form of a formula, not about efficient computation of the constants, and the signed results leave the harder question of nonnegative (#P) interpretations open."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It extends a known complexity-theoretic framework to many new families of polynomial bases with a single uniform technique, and the authors state these are in most cases the first signed interpretations known, though the individual results are membership statements rather than new formulas or…",
+ "key_claims": [
+  "Signed combinatorial interpretations (GapP membership) are proved to exist for several large families of structure constants.",
+  "The proofs are based on effective Möbius inversion, with results phrased in computational complexity language.",
+  "The classical symmetric-function bases already have structure constants in #P, a known result included for contrast.",
+  "The new GapP formulas are complicated but in most cases are the first signed combinatorial interpretations known for these constants."
+ ],
+ "concepts": [
+  "structure constants",
+  "combinatorial interpretations",
+  "complexity classes",
+  "möbius inversion",
+  "dominance order",
+  "symmetric functions",
+  "schubert polynomials"
+ ],
+ "techniques": [
+  "effective möbius inversion",
+  "unitriangular change of basis",
+  "poset height bounds",
+  "#p and gapp counting arguments"
+ ],
+ "fields": [
+  "algebraic combinatorics",
+  "computational complexity theory",
+  "symmetric function theory"
+ ],
+ "places": [],
+ "eli5": "Mathematicians often explain a number by counting things — like counting all the ways to arrange a set of tiles. This paper shows that for lots of numbers that come from multiplying polynomials together, you can still count things if you are allowed to take one count away from another, like a ledger with pluses and minuses.",
+ "questions": [
+  "Do any of these constants admit genuinely nonnegative (#P) interpretations, or can negativity be proved in some cases?",
+  "Can the complicated GapP formulas be rewritten as simple, explicit counting rules for particular families?",
+  "How far does the unitriangularity-plus-Möbius-inversion method reach beyond the bases listed here, for example to Koornwinder or Macdonald-type settings?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-27T09:53:36+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 1,
+  "found": 1,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-27T09:53:36+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "We prove the existence of signed combinatorial interpretations for several large families of structure constants.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "The results are stated in the language of computational complexity, while the proofs are based on the effective Möbius inversion.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "The following result is routine, well-known, and is included both for contrast and for completeness: Theorem 1.1 ( classic structure constants ).",
+    "found": true,
+    "section": "Main results"
+   },
+   {
+    "quote": "Although our GapP formulas tend to be rather complicated, in most cases they give the first signed combinatorial interpretations for these structure constants.",
+    "found": true,
+    "section": "Signed combinatorial interpretations"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-27T09:54:07+00:00",
+ "notices": {
+  "checked": "2026-12-27",
+  "source": "Crossref",
+  "items": []
+ },
+ "cited": {
+  "found": true,
+  "checked": "2026-12-27",
+  "source": "Semantic Scholar",
+  "n": 20,
+  "capped": false,
+  "influential": 7,
+  "intents": {
+   "background": 0,
+   "methodology": 0,
+   "result": 0
+  },
+  "notable": [
+   {
+    "title": "Almost all Kronecker coefficients have a combinatorial interpretation",
+    "year": 2026,
+    "url": "https://arxiv.org/abs/2612.28645",
+    "influential": true,
+    "intents": [],
+    "context": "This strange mixture is a byproduct of the effective subtraction introduced by Robichaux and the first author in [PR25, § 9.4], see below."
+   },
+   {
+    "title": "A Schubert Sandwich: $\\#\\mathrm P$-Hardness and Conditional Completeness",
+    "year": 2026,
+    "url": "https://arxiv.org/abs/2612.11453",
+    "influential": true,
+    "intents": [],
+    "context": "See also [47, Theorem 1.4]."
+   },
+   {
+    "title": "Stretched Schubert coefficients are eventually quasi-polynomial",
+    "year": 2026,
+    "url": "https://arxiv.org/abs/2604.27107",
+    "influential": true,
+    "intents": [],
+    "context": "We believe this is the first result of this type, as other notable general formulas involve alternating sums over chains in the Bruhat order [Bil99, PS09, PR25a] or puzzles [PR25b]."
+   },
+   {
+    "title": "Vanishing of Schubert coefficients via the effective Hilbert nullstellensatz",
+    "year": 2025,
+    "url": "https://doi.org/10.1017/fms.2025.10116",
+    "influential": true,
+    "intents": [],
+    "context": "For other classical types, one can follow the approach above and combine the pipe dream construction in [58] with the eﬀective Möbius inversion in [51, § 2.2]."
+   },
+   {
+    "title": "Vanishing of Schubert coefficients in probabilistic polynomial time",
+    "year": 2025,
+    "url": "https://arxiv.org/abs/2509.16467",
+    "influential": true,
+    "intents": [],
+    "context": "10.2] for type A (see also [PR26]) and [PR25a, Cor. 4 } ."
+   },
+   {
+    "title": "Vanishing of Schubert coefficients is in AM ∩ coAM assuming the GRH",
+    "year": 2025,
+    "url": "https://arxiv.org/abs/2504.03004",
+    "influential": true,
+    "intents": [],
+    "context": "The eﬀective M¨obius inversion argument in [PR24a, Thm 1.4] easily implies that computing Schubert coeﬃcients is in GapP ="
+   }
+  ]
+ }
+}

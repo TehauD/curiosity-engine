@@ -240,5 +240,31 @@
   "found": 8,
   "missing": []
  },
- "places": []
+ "places": [],
+ "claim_support": {
+  "checked": "2026-12-27T10:08:16+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "Their size differs by orders of magnitudes between layers, and they are not strictly correlated, rendering layer-wise gradients (in contrast to the full gradient) discriminatory features for OOD detection.",
+    "found": true,
+    "section": "Layer-wise gradients are highly informative and differ in size by orders of magnitudes"
+   },
+   {
+    "quote": "In practice, we take the score vector for a layer $\\nabla_{\\bm{\\theta}_{j}}l(\\bm{x})$ and attempt to approximate $\\left\\|\\nabla_{\\bm{\\theta}_{j}}l(\\bm{x})\\right\\|_{FIM}^{2}$ , which should follow a $\\chi^{2}$ test with $|\\bm{\\theta}_{j}|$ degrees of freedom for in-distribution data.",
+    "found": true,
+    "section": "A method for exploiting layer-wise gradients"
+   },
+   {
+    "quote": "We now present our first theoretical contribution, which shows that methods based on the gradient of the log-likelihood do precisely this.",
+    "found": true,
+    "section": "Invariance of the gradient under invertible transformations"
+   },
+   {
+    "quote": "",
+    "found": false
+   }
+  ]
+ }
 }
