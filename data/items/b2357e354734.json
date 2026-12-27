@@ -1,0 +1,154 @@
+{
+ "id": "b2357e354734",
+ "slug": "a-dynamical-neuro-mechanistic-atlas-of-1-074-livin-b2357e",
+ "url": "https://huggingface.co/alexeysakhalin/Homo-Cellularis",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2026-12-10",
+ "added": "2026-12-27T01:54:12+00:00",
+ "date": "2026-12-27",
+ "topic": "life",
+ "found_via": {
+  "query": "cell biology discovery",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "A dynamical neuro-mechanistic atlas of 1,074 living human cell types across 51 organ systems",
+ "original_title": "alexeysakhalin/Homo-Cellularis: A Dynamical Neuro-Mechanistic Atlas of 1,074 Living Human Cell Types and Clinical States Across 51 Organ Systems with 3D AlphaFold Kinome Phosphoproteomics, 17D Mitochondria, Allostatic Memory, and 9-Pathway Regulated Cell Death Author: Alexey Petukhov…",
+ "biblio": {
+  "hf": "alexeysakhalin/Homo-Cellularis",
+  "hf_kind": "model",
+  "owner": "alexeysakhalin",
+  "likes": 2,
+  "downloads": 143,
+  "library": "safetensors",
+  "license": "cc-by-nc-4.0",
+  "created": "2026-12-10",
+  "pushed": "2026-12-13",
+  "topics": [
+   "homo_cellularis_dynatlas",
+   "biology",
+   "systems-biology",
+   "single-cell",
+   "transcriptomics",
+   "tabula-sapiens",
+   "alphafold-kinome",
+   "phosphoproteomics"
+  ],
+  "authors": [
+   "alexeysakhalin"
+  ],
+  "makers": [
+   {
+    "login": "alexeysakhalin",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "observed_revision": "fe1de7d46e54d2cb4cfbd0dc5baf1c15fba361bf",
+  "revision_kind": "Hub listing revision",
+  "access": "not gated (Hub metadata)",
+  "description": "A Dynamical Neuro-Mechanistic Atlas of 1,074 Living Human Cell Types and Clinical States Across 51 Organ Systems with 3D AlphaFold Kinome Phosphoproteomics, 17D Mitochondria, Allostatic Memory, and 9-Pathway Regulated Cell Death Author: Alexey Petukhov _%7C_MIT_(Code)-1f5fa8) -0f766e) -1f5fa8)…"
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Comprehensive human cell atlas with phosphoproteomics, high novelty",
+ "taste_p": null,
+ "arm": "life|cell biology discovery",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "The release Homo-Cellularis v2.2 expands a computational atlas from 135 to 1,074 living human cell types, adding 939 newly distilled cell types and physiological/pathological states derived from 208 open-access single-cell RNA‑seq studies. It provides a continuous‑time, multi‑modal engine (phosphoproteomics, mitochondria, allostatic memory, nine regulated‑cell‑death pathways) that can be simulated in Python, PyTorch or C99. All 135 base Tabula Sapiens 2.0 cell types are preserved bit‑exact, and an 8‑gate verification confirmed base preservation and key invariants such as STAT1, B2M and ATP‑m changes.",
+ "why_it_matters": "The atlas gives researchers a unified, simulated foundation for multi‑organ physiology, off‑target toxicity and tissue‑microenvironment studies within Virtual Dish 3D, enabling in silico perturbation testing without animal experiments. Its verified internal consistency and extensive cell‑type coverage lower barriers for systems‑biology modeling of health and disease states.",
+ "research_question": "How can a single computational engine represent the continuous‑time dynamics of 1,074 distinct human cell types across organ systems while preserving known biological invariants?",
+ "method": "The work builds a dynamical model (HomoCellularisLivingEngine) that integrates transcriptomic maps (Tabula Sapiens 2.0), 3D AlphaFold Kinome phosphoproteomics, a 17‑dimensional binary64 mitochondrial engine, and an allostatic memory layer. Version 2.2 adds 939 cell types by distilling from 208 open‑access scRNA‑seq and snRNA‑seq studies, keeping the v2.1 mathematical kernel unchanged. An 8‑gate verification suite tests base preservation, chromatin and moiety invariants, and other mechanistic constraints.",
+ "findings": [
+  "Version 2.2 appends 939 newly distilled human cell types, bringing the total to 1,074 living twins with 5.36B per‑lineage neural parameters and zero cross‑lineage weight sharing (10.34 GiB SafeTensors).",
+  "All 135 base Tabula Sapiens 2.0 cell types in slots 0‑134 are preserved bit‑exact, showing 0.0 tensor difference across homeo.*, twins.*, and csr.* (Gate 1 PASS).",
+  "Gate 2 verification reported measured changes: dSTAT1=+0.1575, dB2M=+0.1377, and ATP_m depletion from 0.4386 to 0.1651 after Complex‑I/OXPHOS inhibition (PASS).",
+  "The allostatic memory layer exhibits hysteresis: a melanocyte kept a memory variable of 1.00000 after 48 h TGF‑beta then 72 h washout, with AXL rising from 0.003 to 0.255 and MITF dropping from 0.141 to 0.117 versus control.",
+  "The primary CD4+ T‑cell perturbation teacher achieved on‑target knockdown in 21 of 25 contexts, with control‑profile fidelity Rest 0.996, Stim48hr 0.997 and Stim8hr 0.995 across 31,104 generated cells."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "moderate",
+  "rationale": "The model reports internal consistency checks (8‑gate verification) and bit‑exact preservation of base cell types, but it is a research prototype without external clinical validation or independent replication."
+ },
+ "limitations": [
+  "The atlas is a computational prototype; its predictions have not been experimentally verified across the 1,074 cell types.",
+  "All cell types are distilled from 208 open‑access scRNA‑seq studies; rare or tissue‑specific states may be under‑represented.",
+  "Verification covers only eight mechanistic gates; broader biological fidelity (e.g., whole‑organism physiology) remains untested."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Expanding a calibrated cellular atlas from 135 to 1,074 types while adding multi‑modal mechanistic layers (phosphoproteome, mitochondria, allostasis, RCD‑9) represents a substantial incremental advance for in silico systems biology.",
+ "key_claims": [
+  "The atlas contains 1,074 living human cell types across 51 organ systems.",
+  "All 135 base Tabula Sapiens 2.0 cell types are preserved bit‑exact in v2.2 (0.0 tensor difference).",
+  "Gate 2 verification measured STAT1 increase (+0.1575), B2M increase (+0.1377) and ATP_m depletion (0.4386 → 0.1651) after Complex‑I/OXPHOS inhibition.",
+  "The allostatic memory layer shows hysteresis: a melanocyte retained a memory variable of 1.0 after TGF‑beta pulse and washout, with AXL and MITF shifting as reported."
+ ],
+ "concepts": [
+  "cellular twin",
+  "allostatic memory",
+  "phosphoproteome",
+  "mitochondrial engine",
+  "regulated cell death"
+ ],
+ "techniques": [
+  "distillation from scrna‑seq",
+  "binary64 mitochondrial engine",
+  "8‑gate verification",
+  "allostatic memory layer"
+ ],
+ "fields": [
+  "life sciences",
+  "computational biology",
+  "systems physiology"
+ ],
+ "places": [],
+ "eli5": "Imagine a giant, detailed map of 1,074 different tiny living factories inside a human body. Each factory has its own rules for how it reacts to medicines, food, or stress, and the map remembers what happened to it before. Scientists can use this map to test ideas on a computer instead of on real people.",
+ "questions": [
+  "How well do the simulated cell responses match real experimental data for cell types not included in the training studies?",
+  "Can the allostatic memory layer capture long‑term adaptations such as trained immunity or epigenetic changes?",
+  "What additional organ systems or disease states could be added in future versions?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-27T01:54:12+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 38,
+  "found": 38,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-27T01:54:12+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "Version 2.2 is strictly additive to v2.1 and v2.0: all original v2.0/v2.1 files remain untouched, and all 135 base Tabula Sapiens 2.0 cell types in slots 0..134 of homo_cellularis_v22_panhuman_final.safetensors are preserved bit-exact (0.0 tensor difference across homeo.*, twins.*, and csr*).",
+    "found": false
+   },
+   {
+    "quote": "Version 2.2 is strictly additive to v2.1 and v2.0: all original v2.0/v2.1 files remain untouched, and all 135 base Tabula Sapiens 2.0 cell types in slots 0..134 of homo_cellularis_v22_panhuman_final.safetensors are preserved bit-exact (0.0 tensor difference across homeo.*, twins.*, and csr*).",
+    "found": false
+   },
+   {
+    "quote": "Verified on homo_cellularis_v22_panhuman_final.safetensors (receipts/... 8/8 ALL_GATES_PASS): Gate 2 -- Chromatin & Moiety Invariants | 0.0 silent chromatin leak, 0.0 PTM ceiling excess, moiety error STAT1/B2M induction; Complex-I + OXPHOS inhibition -> ATP_m depletion | PASS (dSTAT1=+0.1575, dB2M=+0.1377, ATP_m: 0.4386 -> 0.1651)",
+    "found": false
+   },
+   {
+    "quote": "Melanocyte, 48 h TGF-beta then 72 h washout: memory variable 1.00000; AXL 0.003 -> 0.255, MITF 0.141 -> 0.117 versus a control cell; hysteresis holds at 128/128 corners of a +/-25 % parameter box.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-27T02:15:24+00:00"
+}

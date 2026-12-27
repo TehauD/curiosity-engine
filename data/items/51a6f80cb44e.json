@@ -1,0 +1,191 @@
+{
+ "id": "51a6f80cb44e",
+ "slug": "how-artificial-neural-networks-fare-at-learning-la-51a6f8",
+ "url": "https://doi.org/10.1037/rev0000595",
+ "discussion": null,
+ "source": "OpenAlex",
+ "published": "2026-07-01",
+ "added": "2026-12-27T02:13:17+00:00",
+ "date": "2026-12-27",
+ "topic": "mind",
+ "found_via": {
+  "query": "brain predictivity visual training diet inductive biases failed replication",
+  "question": "q-2ae0cb4d",
+  "service": "OpenAlex search"
+ },
+ "title": "How artificial neural networks fare at learning language compared to children, and what this means for innate…",
+ "original_title": "The successes and failures of artificial neural networks (ANNs) highlight the importance of innate linguistic priors for human language acquisition.",
+ "biblio": {
+  "authors": [
+   "Jeffrey S. Bowers"
+  ],
+  "doi": "10.1037/rev0000595",
+  "venue": "Psychological Review",
+  "year": 2026,
+  "cited_by": 6,
+  "openalex": "https://openalex.org/W4415813717"
+ },
+ "abstract": "",
+ "read_depth": "summary",
+ "triage_score": 8.0,
+ "currency": 0.0,
+ "triage_reason": "Direct comparison of ANN architectures and human learning",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+ "links": [],
+ "answers": [],
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W4415813717",
+  "matched_by": "search",
+  "checked": "2026-12-27",
+  "type": "article",
+  "year": 2026,
+  "status": "published",
+  "venue": "Psychological Review",
+  "venue_type": "journal",
+  "publisher": "American Psychological Association",
+  "published_doi": "https://doi.org/10.1037/rev0000595",
+  "cited_by": 6,
+  "fwci": 14.3974,
+  "percentile": 0.98719181,
+  "top1": false,
+  "top10": true,
+  "references": 97,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://osf.io/5wt9m_v2/download",
+  "institutions": [
+   "University of Bristol"
+  ],
+  "authors": [
+   {
+    "name": "Jeffrey S. Bowers",
+    "openalex": "A5010242790",
+    "orcid": "https://orcid.org/0000-0001-9558-5010",
+    "position": "first",
+    "corresponding": true,
+    "institutions": [
+     {
+      "name": "University of Bristol",
+      "openalex": "I36234482",
+      "ror": "https://ror.org/0524sp257",
+      "country": "GB"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "GB"
+  ],
+  "field": "Psychology",
+  "topic_fields": [
+   {
+    "name": "Psychology",
+    "id": "32"
+   },
+   {
+    "name": "Social Sciences",
+    "id": "33"
+   }
+  ],
+  "subfield": "Developmental and Educational Psychology",
+  "topic": "Language Development and Disorders",
+  "citations_by_year": [
+   [
+    2025,
+    1
+   ],
+   [
+    2026,
+    5
+   ]
+  ]
+ },
+ "schema": 2,
+ "summary": "The paper argues that recent successes of artificial neural networks (ANNs) in learning word-object associations from a single child's head-mounted video and mastering syntax from years of child-like linguistic data have been used to question the need for innate linguistic priors in human language acquisition. It contends that the training environments and learning resources for ANNs and humans are poorly matched, so such conclusions are not well-supported. The author presents three key findings suggesting ANNs lack human inductive biases: children (but not ANNs) can create new well-structured languages from degraded input; ANNs (but not humans) learn impossible and possible human languages with similar facility; and humans (but not ANNs) show a critical period for language learning. Adding an innate inductive prior to an ANN improved its alignment with human language learning patterns.",
+ "why_it_matters": "The findings challenge assumptions that artificial neural networks can serve as direct models of human language acquisition, informing theories of how children learn language. They also highlight methodological pitfalls in comparing AI and biological learning, with implications for building more human-like AI language systems.",
+ "research_question": "Whether artificial neural networks trained on child-like data can validly model human language acquisition, and what role innate linguistic priors play in child language learning.",
+ "method": "The work is a theoretical review that compares ANN learning outcomes from head-mounted video and linguistic exposure of a single child with human language acquisition phenomena. It synthesizes three sets of empirical findings on language creation, learnability of natural and unnatural languages, and critical period effects, and tests the impact of adding innate priors to ANNs. No new experiments are reported; instead, existing data and arguments are reinterpreted.",
+ "findings": [
+  "Artificial neural networks (ANNs) equipped with general learning algorithms, but no linguistic knowledge, can learn to associate words with objects in naturalistic scenes when trained on head-mounted video recordings from a single child's first-person experience.",
+  "Similarly, ANNs can master syntax when trained on a similar amount of linguistic data a child experiences in a few years.",
+  "children (but not ANNs) create new well-structured languages when only exposed to degraded ones",
+  "humans (but not ANNs) show a critical period for language learning."
+ ],
+ "evidence": {
+  "type": "review",
+  "strength": "moderate",
+  "rationale": "The work is a published theoretical review in Psychological Review that synthesizes existing empirical findings and presents new comparative arguments; it does not report new original experiments, so evidence strength is moderate but not definitive for causal claims about human priors."
+ },
+ "limitations": [
+  "The comparison relies on head-mounted video from a single child, limiting generalizability to broader populations of learners.",
+  "ANN training environments are acknowledged to be poorly matched to human learning resources, undermining direct comparisons about innate priors.",
+  "Conclusions about ANN-human alignment in language, like vision, suffer from a lack of severe, hypothesis-driven testing, leaving many claims under-supported."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "The paper systematically contrasts ANN and human language learning across multiple dimensions, reframing existing successes in light of methodological mismatches and highlighting missing inductive biases, prompting re-evaluation of prior assumptions.",
+ "key_claims": [
+  "ANNs with no linguistic knowledge can learn word-object associations from a single child's head-mounted video.",
+  "ANNs can master syntax from linguistic data amount comparable to a few years of child experience.",
+  "Children (but not ANNs) can create new well-structured languages when exposed only to degraded input.",
+  "Humans (but not ANNs) show a critical period for language learning, which can be partially mimicked by adding innate inductive priors to ANNs."
+ ],
+ "concepts": [
+  "artificial neural networks",
+  "linguistic priors",
+  "inductive biases",
+  "critical period"
+ ],
+ "techniques": [
+  "head-mounted video",
+  "general learning algorithms"
+ ],
+ "fields": [
+  "mind"
+ ],
+ "places": [],
+ "eli5": "The paper checks if computer models called neural networks can learn language like children do, just by watching videos and hearing speech. It finds that while these models can pick up some basics, they miss key human skills like inventing new languages from scratch and having a critical window for learning.",
+ "questions": [
+  "What specific inductive biases do humans have that enable them to create new languages from degraded input?",
+  "How can artificial neural network architectures be redesigned to better match human language learning constraints?",
+  "Which aspects of childhood linguistic exposure are most irreplaceable for developing full language competence?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-27T02:13:17+00:00",
+  "v": 3,
+  "against": "summary",
+  "numbers": 0,
+  "found": 0,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-27T02:13:17+00:00",
+  "v": 1,
+  "against": "summary",
+  "items": [
+   {
+    "quote": "Artificial neural networks (ANNs) equipped with general learning algorithms, but no linguistic knowledge, can learn to associate words with objects in naturalistic scenes when trained on head-mounted video recordings from a single child's first-person experience.",
+    "found": true
+   },
+   {
+    "quote": "Similarly, ANNs can master syntax when trained on a similar amount of linguistic data a child experiences in a few years.",
+    "found": true
+   },
+   {
+    "quote": "children (but not ANNs) create new well-structured languages when only exposed to degraded ones",
+    "found": true
+   },
+   {
+    "quote": "humans (but not ANNs) show a critical period for language learning.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-27T02:15:24+00:00"
+}

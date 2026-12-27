@@ -1,41 +1,4 @@
 {
- "5c54424d7b01": {
-  "candidate": {
-   "url": "https://arxiv.org/abs/2612.41187",
-   "title": "TimeLeap: Towards Real-Time Decoding of Atom Loss Using Revocable Belief Propagation",
-   "source": "arXiv",
-   "published": "2026-12-24",
-   "topic": "quantum",
-   "query": "arxiv:quant-ph",
-   "question": null,
-   "job": "feed",
-   "meta": {
-    "authors": [
-     "Ming Wang",
-     "Frank Mueller"
-    ],
-    "arxiv_id": "2612.41187",
-    "primary_category": "quant-ph",
-    "categories": [
-     "quant-ph"
-    ],
-    "comment": "12 pages, 6 figures, 3 tables",
-    "pdf": "https://arxiv.org/pdf/2612.41187v1",
-    "updated": "2026-12-24"
-   },
-   "triage": 8.5,
-   "triage_model": 8.0,
-   "triage_reason": "Real-time decoder handling correlated atom-loss errors",
-   "currency": 0.5,
-   "text": "Atom loss in neutral-atom quantum computers introduces correlated errors. Loss is detected only at readout, potentially after a significant delay and without revealing when it occurred, complicating real-time quantum error correction. We present TimeLeap, a streaming belief-propagation (BP) decoder that handles atom loss on a fixed decoding graph. TimeLeap reuses messages across windows, stops when the commit region is consistent, and can revise the most recently committed round. On a 256-round bivariate bicycle (BB144) memory circuit under depolarizing noise, TimeLeap with a four-round window reduces failures by 34-52% and edge updates by 95-98% relative to the best conventional sliding window. To handle atom loss, TimeLeap shares error variables across candidate loss locations and enforces their mutual exclusivity, reducing failures by 68% on BB144 compared with raw hyperedges. On an NVIDIA RTX 5090, TimeLeap sustains a 3 ms syndrome period on both BB72 and BB144, with median end-to-end latencies below 18 ms. At a 1.25 ms period on BB144, committing up to four queued rounds at once reduces P99 latency by 52% relative to single-round commits."
-  },
-  "status": "pending",
-  "attempts": 1,
-  "next_run": 129,
-  "created": "2026-12-26T14:01:43+00:00",
-  "reason": "unusable research note or source",
-  "last_attempt": "2026-12-26T17:07:17+00:00"
- },
  "3277ea877d5a": {
   "candidate": {
    "url": "https://github.com/Photonic-Forces/phofo_sim",
@@ -88,67 +51,6 @@
   "created": "2026-12-26T17:30:56+00:00",
   "reason": "unusable research note or source",
   "last_attempt": "2026-12-27T01:11:26+00:00"
- },
- "b2357e354734": {
-  "candidate": {
-   "url": "https://huggingface.co/alexeysakhalin/Homo-Cellularis",
-   "title": "alexeysakhalin/Homo-Cellularis: A Dynamical Neuro-Mechanistic Atlas of 1,074 Living Human Cell Types and Clinical States Across 51 Organ Systems with 3D AlphaFold Kinome Phosphoproteomics, 17D Mitochondria, Allostatic Memory, and 9-Pathway Regulated Cell Death Author: Alexey Petukhov…",
-   "source": "Hugging Face",
-   "published": "2026-12-10",
-   "topic": "life",
-   "query": "cell biology discovery",
-   "question": null,
-   "job": "hf",
-   "meta": {
-    "hf": "alexeysakhalin/Homo-Cellularis",
-    "hf_kind": "model",
-    "owner": "alexeysakhalin",
-    "likes": 2,
-    "downloads": 143,
-    "library": "safetensors",
-    "license": "cc-by-nc-4.0",
-    "created": "2026-12-10",
-    "pushed": "2026-12-13",
-    "topics": [
-     "homo_cellularis_dynatlas",
-     "biology",
-     "systems-biology",
-     "single-cell",
-     "transcriptomics",
-     "tabula-sapiens",
-     "alphafold-kinome",
-     "phosphoproteomics"
-    ],
-    "authors": [
-     "alexeysakhalin"
-    ],
-    "makers": [
-     {
-      "login": "alexeysakhalin",
-      "type": null,
-      "role": "owner",
-      "host": "huggingface"
-     }
-    ],
-    "observed_revision": "fe1de7d46e54d2cb4cfbd0dc5baf1c15fba361bf",
-    "revision_kind": "Hub listing revision",
-    "access": "not gated (Hub metadata)",
-    "description": "A Dynamical Neuro-Mechanistic Atlas of 1,074 Living Human Cell Types and Clinical States Across 51 Organ Systems with 3D AlphaFold Kinome Phosphoproteomics, 17D Mitochondria, Allostatic Memory, and 9-Pathway Regulated Cell Death Author: Alexey Petukhov _%7C_MIT_(Code)-1f5fa8) -0f766e) -1f5fa8)…"
-   },
-   "triage": 8.5,
-   "triage_model": 8.0,
-   "triage_reason": "Comprehensive human cell atlas with phosphoproteomics, high novelty",
-   "currency": 0.5,
-   "arm": "life|cell biology discovery",
-   "pull": null,
-   "text": "DESCRIPTION\nA Dynamical Neuro-Mechanistic Atlas of 1,074 Living Human Cell Types and Clinical States Across 51 Organ Systems with 3D AlphaFold Kinome Phosphoproteomics, 17D Mitochondria, Allostatic Memory, and 9-Pathway Regulated Cell Death Author: Alexey Petukhov _%7C_MIT_(Code)-1f5fa8) -0f766e) -1f5fa8)…\n\nMODEL CARD (selected sections)\n## Homo-Cellularis (v2.2 -- Pan-Human Expansion: 1,074 Living Human Cell Types; additive to v2.1 & v2.0)\nA Dynamical Neuro-Mechanistic Atlas of 1,074 Living Human Cell Types and Clinical States Across 51 Organ Systems with 3D AlphaFold Kinome Phosphoproteomics, 17D Mitochondria, Allostatic Memory, and 9-Pathway Regulated Cell Death Author: Alexey Petukhov _%7C_MIT_(Code)-1f5fa8) -0f766e) -1f5fa8) -4d4d4d) Research Use Disclaimer: Homo-Cellularis is an active scientific research prototype under continuous development. It is intended strictly for non-commercial academic and computational systems-biology research, *in silico* perturbation modeling, and multi-organ physiological simulation. It is not validated, cleared, or intended for clinical diagnostics, patient stratification, or medical decision-making. Model weights and AlphaFold Kinome derived tables are released under CC BY-NC 4.0 (Google DeepMind & EMBL-EBI AlphaFold Kinome non-commercial requirement); Python/C99 source code remains MIT.\n\n## What Is New in v2.2 (Pan-Human Expansion)\nVersion 2.2 is strictly additive to v2.1 and v2.0: all original v2.0/v2.1 files remain untouched, and all 135 base Tabula Sapiens 2.0 cell types in slots 0..134 of homo_cellularis_v22_panhuman_final.safetensors are preserved bit-exact (0.0 tensor difference across homeo.*, twins.*, and csr.*). Version 2.2 appends 939 newly distilled human cell types and physiological/pathological states (total 1,074 living twins, 5.36B per-lineage neural parameters with zero cross-lineage weight sharing, 10.34 GiB SafeTensors), calibrated exclusively from 208 open-access primary human scRNA-seq and snRNA-seq studies (zero non-human substitution, zero immortalized cell lines, zero synthetic organoids, zero spatial-spot pucks). Every new lineage shares the exact v2.1 mathematical kernel: contractive dyadic 24,192-D homeostasis (150,154-edge TF/AlphaFold Kinome 3D PTM/Human-GEM CSR graph), residue-resolved 16,384-site Ser/Thr phosphoproteome, closed-loop 17-D binary64 mitochondria, 9-pathway Regulated Cell Death (RCD-9) & mitotic division ledger, and the v2.1 bistable cubic allostatic memory layer with…"
-  },
-  "status": "pending",
-  "attempts": 1,
-  "next_run": 130,
-  "created": "2026-12-26T21:29:43+00:00",
-  "reason": "unusable research note or source",
-  "last_attempt": "2026-12-26T21:32:10+00:00"
  },
  "f863f49eae77": {
   "candidate": {
@@ -693,5 +595,320 @@
   "created": "2026-12-27T01:18:25+00:00",
   "reason": "unusable research note or source",
   "last_attempt": "2026-12-27T01:23:16+00:00"
+ },
+ "c7f554db8616": {
+  "candidate": {
+   "url": "https://arxiv.org/abs/2612.34288",
+   "title": "Isothermal Policy Gradients: Eliminating Cross-Task Mode-Sharpening Collapse in Continual LLM Self-Improvement",
+   "source": "arXiv",
+   "published": "2026-12-21",
+   "topic": null,
+   "query": "RLVR scaling laws",
+   "question": "q-01d9ce5d",
+   "job": "arxiv",
+   "meta": {
+    "authors": [
+     "Zixin Jia",
+     "Huixuan Liang",
+     "Chengzhu Zhang"
+    ],
+    "arxiv_id": "2612.34288",
+    "primary_category": "cs.LG",
+    "categories": [
+     "cs.LG"
+    ],
+    "pdf": "https://arxiv.org/pdf/2612.34288v1",
+    "updated": "2026-12-21"
+   },
+   "triage": 8.5,
+   "triage_model": 8.0,
+   "triage_reason": "Investigates RL saturation across model scales.",
+   "currency": 0.5,
+   "arm": null,
+   "pull": null,
+   "text": "Sequential reinforcement learning with verifiable rewards (RLVR) can cause large language models to forget earlier tasks and lose exploration capacity on unseen domains. Across four models from the Qwen2.5 and Llama-3.2 families (1.5B to 7B parameters), we find that fixed-prefix token-level entropy gradients align across arithmetic search, grade-school math, science question answering and Python coding. Mean cross-domain cosine similarity is 1.05 to 2.63 times higher in late transformer layers than in early layers and reaches 0.668 in the final RMSNorm of Qwen2.5-1.5B. We relate this alignment to the effect of radial logit scaling on entropy and derive a first-order cross-task entropy spillover law. We introduce Layer-Wise Isothermal Policy Gradients (L-IPG), which projects the policy gradient within each layer onto the subspace orthogonal to the entropy gradient. Under a raw gradient step, the projection preserves conditional entropy to first order while retaining a descent direction whenever the projected gradient is nonzero. It requires neither replay data nor a reference policy. We train on Countdown-3, GSM8K and ARC-Challenge in sequence and evaluate MBPP as an unseen coding probe. Compared with Group Relative Policy Optimization (GRPO), L-IPG improves final mean Pass@1 across the three training tasks by 9.44 percentage points on Qwen2.5-1.5B (95% CI [7.19, 11.75]), 9.77 on Qwen2.5-3B [7.03, 12.50] and 5.24 on Llama-3.2-3B [3.29, 7.26]. Gains over KL-regularized GRPO range from 6.09 to 8.46 percentage points. Intervals use a paired bootstrap over evaluation prompts with one training seed per configuration."
+  },
+  "status": "pending",
+  "attempts": 1,
+  "next_run": 132,
+  "created": "2026-12-27T02:08:09+00:00",
+  "reason": "unusable research note or source",
+  "last_attempt": "2026-12-27T02:10:27+00:00"
+ },
+ "6894df2173bb": {
+  "candidate": {
+   "url": "https://arxiv.org/abs/2605.30232",
+   "title": "How's it going? Reinforcement learning in language models recruits a functional welfare axis",
+   "source": "arXiv",
+   "published": "2026-05-28",
+   "topic": null,
+   "query": "negative-only reinforcement learning language models",
+   "question": "q-1e2268eb",
+   "job": "arxiv",
+   "meta": {
+    "authors": [
+     "Andy Q Han",
+     "David J. Chalmers",
+     "Pavel Izmailov"
+    ],
+    "arxiv_id": "2605.30232",
+    "primary_category": "cs.LG",
+    "categories": [
+     "cs.LG",
+     "cs.CL"
+    ],
+    "comment": "81 pages, 43 figures, 32 tables",
+    "pdf": "https://arxiv.org/pdf/2605.30232v1",
+    "updated": "2026-05-28"
+   },
+   "triage": 7.93,
+   "triage_model": 8.0,
+   "triage_reason": "Directly studies RL effects on language model representations",
+   "currency": -0.07,
+   "arm": null,
+   "pull": null,
+   "text": "How does reinforcement learning shape a language model's internal representations? We present evidence that RL recruits a pre-existing representation of functional welfare: an estimate of how well or badly the system is doing, relative to its goals. We train several language models in a novel, semantically neutral maze environment. We then extract concept vectors for rewarded and punished trajectories, and evaluate those vectors in settings unrelated to the maze environment. The punishment vector behaves like a representation of negative welfare: it promotes failure and impossibility tokens, it aligns with negative emotion concepts, it negatively tracks goal-achievement, and steering with it induces negative self-reports, pathological backtracking, refusal, and uncertainty. The positive reward vector behaves as the mirror image, and the two are nearly antiparallel. These effects are robust when controlling for tile-to-reward mapping, scale, instruct tuning, RL training algorithm, model family, and LoRA versus full-finetuning, and largely persist when we replace RL with supervised fine-tuning. Importantly, the vectors are effective in models before they have undergone maze training. Combined with observations that the effects also appear in pretrain-only models, we therefore argue that this functional welfare axis pre-exists post-training: it is recruited, rather than created, by post-training. While we make no claims about any experience of welfare, the axis offers a demonstration that minimal reward signals can broadly affect model behavior by recruiting pre-existing welfare-like representations, with implications for interpretability, post-training dynamics, and alignment."
+  },
+  "status": "pending",
+  "attempts": 1,
+  "next_run": 132,
+  "created": "2026-12-27T02:08:09+00:00",
+  "reason": "unusable research note or source",
+  "last_attempt": "2026-12-27T02:15:24+00:00"
+ },
+ "e6e14dd3dc9c": {
+  "candidate": {
+   "url": "https://doi.org/10.1117/12.3121803",
+   "title": "Engineering chiral spin-photon coupling in a nanophotonic waveguide with magnetic fields",
+   "source": "Semantic Scholar",
+   "published": "2026-12-03",
+   "topic": "wonder",
+   "query": "like the best of Wildcard",
+   "question": null,
+   "job": "s2rec",
+   "meta": {
+    "authors": [
+     "Shi-Kai Liu",
+     "Joan Alba",
+     "B. Sárközi",
+     "N. Bart",
+     "A. Ludwig",
+     "M. Chan",
+     "P. Lodahl",
+     "A. Sørensen"
+    ],
+    "doi": "10.1117/12.3121803",
+    "venue": "Quantum and Nonlinear Optics XIII",
+    "year": 2026,
+    "cited_by": 0
+   },
+   "triage": 8.5,
+   "triage_model": 8.0,
+   "triage_reason": "Magnetic control of chiral spin-photon coupling.",
+   "currency": 0.5,
+   "text": "Chiral light–matter interfaces enable directional photon emission and are a promising resource for quantum optics, but their performance in solid-state nanophotonic systems is often limited by incomplete circular polarization of the local guided mode. Here, we demonstrate magnetic control of chiral coupling between the transition dipoles of a negatively charged exciton and the guided optical mode of a standard photonic-crystal waveguide. By varying the orientation of an external magnetic field, we continuously tune the optical dipoles relative to the fixed elliptically polarized guided mode. An optimized oblique field produces near-unity directional emission of 0.99−0.02+0.01. We further observe strongly tunable direction-resolved branching ratios between the two Λ systems, a chiral analog of optical cyclicity, with one reaching 134−57+∞. The quantum dot also acts as a local probe of its photonic environment, enabling reconstruction of the local guided-mode polarization through the Stokes parameters relative to the quantum dot dipole moments. These results establish magnetic-field control as a reconfigurable route to enhance chiral spin-photon interactions without the need to carefully engineer a circularly polarized nanophotonic mode, i.e., a perfect chiral point."
+  },
+  "status": "pending",
+  "attempts": 0,
+  "next_run": 131,
+  "created": "2026-12-27T02:08:09+00:00",
+  "reason": "selected for reading"
+ },
+ "3fc6de0d2da6": {
+  "candidate": {
+   "url": "https://arxiv.org/abs/2612.41114",
+   "title": "Spatial Locality and Observable-Dependent Error Cancellation in Zero-Noise Extrapolation",
+   "source": "arXiv",
+   "published": "2026-12-24",
+   "topic": "quantum",
+   "query": "arxiv:quant-ph",
+   "question": null,
+   "job": "feed",
+   "meta": {
+    "authors": [
+     "Longhui Shen",
+     "Pan Zhao"
+    ],
+    "arxiv_id": "2612.41114",
+    "primary_category": "quant-ph",
+    "categories": [
+     "quant-ph"
+    ],
+    "pdf": "https://arxiv.org/pdf/2612.41114v1",
+    "updated": "2026-12-24"
+   },
+   "triage": 8.5,
+   "triage_model": 8.0,
+   "triage_reason": "Addresses error mitigation limitations in quantum simulation, improving accuracy assessment",
+   "currency": 0.5,
+   "text": "Total energy is widely used to benchmark error mitigation in digital quantum simulations, yet lower energy bias does not ensure improved accuracy for other observables on the same compiled circuit. In twelve-qubit kicked Ising and spinless $t$--$V$ circuits under post-gate biased Pauli noise at fault probability $p=10^{-3}$, global folding reduces the absolute energy bias nearly tenfold and twofold relative to local folding while degrading staggered order parameters over twentyfold, even though both Ising energy components worsen individually. For complete odd-fold Richardson extrapolation under stationary, independent Pauli noise, both protocols share a post-gate first-order residual and differ at second order through a gate-pair folding susceptibility independent of order $k\\ge 2$; their relative sign sets the weak-noise preference, which higher-order terms can reverse at finite noise. Recompiling controlled-NOT into equivalent controlled-$Z$ gates preserves this residual identically while flipping the energy susceptibility and reversing both finite-noise preferences; symmetric gate noise instead removes the first-order residual and shrinks the continuous cancellation window as $O(p^{k-1})$. Although the three-fold backward causal cone bounds the susceptibility independently of system size for fixed-depth local circuits, shorter parity strings on finite fermionic ladders damp the folding displacement, weakening energy cancellation under global folding while improving density-imbalance accuracy."
+  },
+  "status": "pending",
+  "attempts": 0,
+  "next_run": 131,
+  "created": "2026-12-27T02:08:09+00:00",
+  "reason": "selected for reading"
+ },
+ "d87ba721a211": {
+  "candidate": {
+   "url": "https://github.com/tskit-dev/msprime",
+   "title": "tskit-dev/msprime: Simulate ARGs and genomic sequence data using population genetic models",
+   "source": "GitHub",
+   "published": "2014-09-15",
+   "topic": "life",
+   "query": "genome evolution",
+   "question": null,
+   "job": "gh",
+   "meta": {
+    "github": "tskit-dev/msprime",
+    "owner": "tskit-dev",
+    "owner_type": "Organization",
+    "description": "Simulate ARGs and genomic sequence data using population genetic models",
+    "stars": 221,
+    "forks": 99,
+    "open_issues": 76,
+    "default_branch": "main",
+    "language": "Python",
+    "topics": [
+     "coalescent",
+     "genetics",
+     "genomics",
+     "msprime",
+     "python",
+     "simulation",
+     "trees",
+     "tskit"
+    ],
+    "license": "GPL-3.0",
+    "created": "2014-09-15",
+    "pushed": "2026-12-08",
+    "authors": [
+     "tskit-dev"
+    ]
+   },
+   "triage": 7.7,
+   "triage_model": 9.0,
+   "triage_reason": "Population genetics simulator for evolutionary genomics",
+   "currency": -1.3,
+   "arm": "life|genome evolution",
+   "pull": null,
+   "text": "DESCRIPTION\nSimulate ARGs and genomic sequence data using population genetic models\n\nREADME (selected sections)\n## msprime\nmsprime is a population genetics simulator based on tskit. Msprime can simulate random ancestral histories for a sample of individuals (consistent with a given demographic model) under a range of different models and evolutionary processes. Msprime can also simulate mutations on a given ancestral history (which can be produced by msprime or other programs supporting tskit) under a variety of genome sequence evolution models. Please see the documentation for more details, including installation instructions."
+  },
+  "status": "pending",
+  "attempts": 0,
+  "next_run": 131,
+  "created": "2026-12-27T02:08:09+00:00",
+  "reason": "selected for reading"
+ },
+ "48944eeeb865": {
+  "candidate": {
+   "url": "https://huggingface.co/BornSaint/minimax-music3-latent-refiner-v0.10",
+   "title": "BornSaint/minimax-music3-latent-refiner-v0.10: This model takes damaged music and reconstructs a cleaner version while retaining the performance, timing, vocals, and arrangement. It operates in MiniMax Music 3's continuous DAV latent space. It is an audio refiner, not a text-to-music model and not…",
+   "source": "Hugging Face",
+   "published": "2026-08-21",
+   "topic": "sound",
+   "query": "audio latent space geometry",
+   "question": null,
+   "job": "hf",
+   "meta": {
+    "hf": "BornSaint/minimax-music3-latent-refiner-v0.10",
+    "hf_kind": "model",
+    "owner": "BornSaint",
+    "likes": 6,
+    "downloads": 669,
+    "pipeline": "audio-to-audio",
+    "library": "diffusers",
+    "created": "2026-08-21",
+    "pushed": "2026-08-21",
+    "topics": [
+     "audio-restoration",
+     "minimax-music3",
+     "music",
+     "comfyui",
+     "audio-to-audio"
+    ],
+    "authors": [
+     "BornSaint"
+    ],
+    "makers": [
+     {
+      "login": "BornSaint",
+      "type": null,
+      "role": "owner",
+      "host": "huggingface"
+     }
+    ],
+    "observed_revision": "0319e64e914e951fafef11f8ad5a6fff772ef6d5",
+    "revision_kind": "Hub listing revision",
+    "access": "not gated (Hub metadata)",
+    "description": "This model takes damaged music and reconstructs a cleaner version while retaining the performance, timing, vocals, and arrangement. It operates in MiniMax Music 3's continuous DAV latent space. It is an audio refiner, not a text-to-music model and not an RVQ encoder. The selected checkpoint…"
+   },
+   "triage": 8.0,
+   "triage_model": 8.0,
+   "triage_reason": "Music audio refiner in DAV latent space",
+   "currency": 0.0,
+   "arm": "sound|audio latent space geometry",
+   "pull": null,
+   "text": "DESCRIPTION\nThis model takes damaged music and reconstructs a cleaner version while retaining the performance, timing, vocals, and arrangement. It operates in MiniMax Music 3's continuous DAV latent space. It is an audio refiner, not a text-to-music model and not an RVQ encoder. The selected checkpoint…\n\nMODEL CARD (selected sections)\n## MiniMax Music 3 Latent Refiner v0.10\nThis model takes damaged music and reconstructs a cleaner version while retaining the performance, timing, vocals, and arrangement. It operates in MiniMax Music 3's continuous DAV latent space. It is an audio refiner, not a text-to-music model and not an RVQ encoder. The selected checkpoint restored an unseen holdout track substantially better than passing its damaged DAV latents directly through the decoder. The result is audible, not only a metric improvement.\n\n## Python\nThe default path uses overlapping 30-second windows with a two-second latent overlap. Use window_seconds=None for one dense sequence. The checkpoint was trained on 30-second windows, so windowed inference is the quality baseline.\n\n## Diffusers attachment\nThe helper attaches a refine_audio method to a loaded MiniMax Music 3 modular pipeline and uses its vocoder for decoding. The attachment is instance-local. It does not modify the installed Diffusers package.\n\n## ComfyUI\nThe custom node is in comfyui_node/. From the directory containing ComfyUI: Restart ComfyUI and load comfyui_workflow_example.json. Nodes: - Load MiniMax Music3 Latent Refiner - Load MiniMax Music3 Audio VAE Encoder - MiniMax Music3 Latent Refine The refiner loader includes the full DAV encoder and decoder from SimpleTuner/MiniMax-Music-3-Encoder. MiniMax Music3 Latent Refine also exposes an optional AUDIO_VAE_ENCODER input. A connected encoder takes precedence. The optional VAE decoder input accepts ComfyUI's stock MiniMax Music 3 DAV.\n\n## Selected checkpoint\n| Item | Value | | Release | v0.10 | | Parameters | 137,253,888 | | Hybrid checkpoint | 1,000 steps | | Total warm-start lineage | 2,000 steps | | Training tracks | 2,262 | | Holdout tracks | 32 | | Training window | 30 seconds | | Sampler | 32-step deterministic Euler bridge | | Holdout diagonal cosine | 0.9479 | | Holdout residual cosine | 0.7195 | Checkpoint 2,000 reached 0.9405 diagonal cosine and 0.7105 residual cosine. Checkpoint 1,000 was selected. diagonal cosine measures generated latent similarity to the matching clean target. residual cosine removes the damaged-input latent first,…"
+  },
+  "status": "pending",
+  "attempts": 0,
+  "next_run": 131,
+  "created": "2026-12-27T02:08:09+00:00",
+  "reason": "selected for reading"
+ },
+ "d5e17c0fdeee": {
+  "candidate": {
+   "url": "https://github.com/adrn/harv",
+   "title": "adrn/harv: Keplerian orbit modeling for binary stars, exoplanets, and compact objects with radial velocity and Gaia astrometry data. Built on JAX and Numpyro.",
+   "source": "GitHub",
+   "published": "2025-11-14",
+   "topic": "cosmos",
+   "query": "gaia astrometric orbits exoplanets",
+   "question": null,
+   "job": "gh",
+   "meta": {
+    "github": "adrn/harv",
+    "owner": "adrn",
+    "owner_type": "User",
+    "description": "Keplerian orbit modeling for binary stars, exoplanets, and compact objects with radial velocity and Gaia astrometry data. Built on JAX and Numpyro.",
+    "stars": 8,
+    "forks": 3,
+    "open_issues": 8,
+    "default_branch": "main",
+    "language": "Python",
+    "topics": [
+     "astronomy",
+     "data-analysis",
+     "gaia",
+     "posterior-sampling",
+     "radial-velocities",
+     "rejection-sampling"
+    ],
+    "license": "MIT",
+    "created": "2025-11-14",
+    "pushed": "2026-12-25",
+    "authors": [
+     "adrn"
+    ],
+    "papers": {
+     "arxiv": [
+      "2611.35085"
+     ]
+    }
+   },
+   "triage": 7.0,
+   "triage_model": 7.0,
+   "triage_reason": "Keplerian orbit inference package for RV/astrometry",
+   "currency": 0.0,
+   "arm": "cosmos|gaia astrometric orbits exoplanets",
+   "pull": null,
+   "text": "DESCRIPTION\nKeplerian orbit modeling for binary stars, exoplanets, and compact objects with radial velocity and Gaia astrometry data. Built on JAX and Numpyro.\n\nREADME (selected sections)\n## harv\nharv is a Python package for inferring Keplerian orbital parameters of binary-star and star–exoplanet systems from time series data. Built on JAX, NumPyro, and unxt for units-aware computation. It's pronounced _harvey_. The methods are described in the harv paper (arXiv:2611.35085); please cite it if you use harv.\n\n## How it works\nharv is built on the same tricks as The Joker (Price-Whelan et al. 2017) to make rejection sampling practical for Keplerian orbit inference. It uses a two-level parameterization that separates orbital parameters into: 1. Nonlinear parameters (period, eccentricity, argument of pericenter, phase) — sampled directly from the prior via rejection sampling, and 1. Linear parameters (RV semi-amplitude, systemic velocity, astrometric offsets) — these can be analytically marginalized given each set of nonlinear parameters. This approach makes rejection sampling possible for high-dimensional parameter spaces by reducing the effective dimensionality of the sampling problem. The main utility of the rejection sampler is to map out the multi-modal posterior distribution of orbital parameters in the low signal-to-noise or low number of observations regime, which is challenging or impossible for MCMC methods. The samples returned by the rejection sampler are exact draws from the posterior distribution, and can be used to initialize MCMC samplers for further refinement, if necessary. All objects are Equinox modules (valid JAX pytrees), so they work seamlessly with jax.jit, jax.vmap, and jax.grad.\n\n## Documentation\nThe full documentation is available at: harvey.readthedocs.io."
+  },
+  "status": "pending",
+  "attempts": 0,
+  "next_run": 131,
+  "created": "2026-12-27T02:08:09+00:00",
+  "reason": "selected for reading"
  }
 }

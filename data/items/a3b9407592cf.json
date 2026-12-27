@@ -363,5 +363,30 @@
   "found": 11,
   "missing": []
  },
- "places": []
+ "places": [],
+ "claim_support": {
+  "checked": "2026-12-27T02:18:52+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "However, it is unable to train the added layers to implement identity mapping in a feasible time, resulting in deeper models performing worse than shallower models (the degradation problem).",
+    "found": true,
+    "section": "Drawbacks of Spiking ResNet"
+   },
+   {
+    "quote": "when choosing ADD and IAND as element-wise functions g , identity mapping is achieved by setting A^{l}[t]\\equiv 0 , which can be implemented simply by setting the weights and the bias of the last batch normalization layer (BN) in \\mathcal{F}^{l} to zero.",
+    "found": false
+   },
+   {
+    "quote": "The experiment results on ImageNet, DVS Gesture, and CIFAR10-DVS datasets show that our SEW residual block solves the degradation problem, and SEW ResNet can achieve higher accuracy by simply increasing the network’s depth.",
+    "found": true,
+    "section": "Conclusion"
+   },
+   {
+    "quote": "",
+    "found": false
+   }
+  ]
+ }
 }
