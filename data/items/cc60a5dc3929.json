@@ -1,0 +1,186 @@
+{
+ "id": "cc60a5dc3929",
+ "slug": "igraph-a-c-library-for-network-analysis-usable-fro-cc60a5",
+ "url": "https://github.com/igraph/igraph",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2013-03-04",
+ "added": "2026-12-27T05:53:17+00:00",
+ "date": "2026-12-27",
+ "topic": "emergence",
+ "found_via": {
+  "query": "paratransit network efficiency",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "igraph: a C library for network analysis, usable from R, Python and Mathematica",
+ "original_title": "igraph/igraph: Library for the analysis of networks",
+ "biblio": {
+  "github": "igraph/igraph",
+  "owner": "igraph",
+  "owner_type": "Organization",
+  "description": "Library for the analysis of networks",
+  "stars": 2035,
+  "forks": 467,
+  "open_issues": 298,
+  "default_branch": "main",
+  "language": "C",
+  "topics": [
+   "c",
+   "complex-networks",
+   "graph-algorithms",
+   "graph-theory",
+   "mathematics",
+   "network-analysis",
+   "network-graph"
+  ],
+  "license": "GPL-2.0",
+  "created": "2013-03-04",
+  "pushed": "2026-12-27",
+  "homepage": "https://igraph.org",
+  "authors": [
+   "igraph",
+   "szhorvat",
+   "ntamas",
+   "gaborcsardi",
+   "GroteGnoom"
+  ],
+  "observed_revision": "4267888b808aeaca23149ac500a21a443073b425",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "igraph",
+    "type": "Organization",
+    "role": "owner",
+    "host": "github"
+   },
+   {
+    "login": "szhorvat",
+    "type": "User",
+    "role": "contributor",
+    "commits": 4830,
+    "host": "github"
+   },
+   {
+    "login": "ntamas",
+    "type": "User",
+    "role": "contributor",
+    "commits": 2909,
+    "host": "github"
+   },
+   {
+    "login": "gaborcsardi",
+    "type": "User",
+    "role": "contributor",
+    "commits": 2543,
+    "host": "github"
+   },
+   {
+    "login": "GroteGnoom",
+    "type": "User",
+    "role": "contributor",
+    "commits": 425,
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 9.0,
+ "currency": -1.3,
+ "triage_reason": "Core network analysis library for complex systems",
+ "taste_p": null,
+ "arm": "emergence|paratransit network efficiency",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "This is the README for igraph, an open-source C library for complex network analysis and graph theory, released under GPL-2.0 and developed collaboratively since at least 2006. The text states the library emphasises efficiency, portability and ease of use, and points users to igraph.org for installation instructions and documentation. It documents three language interfaces: R (rigraph), Python (python-igraph) and a Mathematica package (IGraphM). The README asks researchers who use igraph to cite Csardi and Nepusz (2006), and it currently suspends AI-assisted contributions until the team settles an AI policy. It reports no benchmarks, accuracy figures or comparisons with other network libraries.",
+ "why_it_matters": "Network analysis is the standard toolkit for studying systems where collective behaviour emerges from many interacting parts, from social networks to biological and infrastructure graphs, and a freely available, portable C core with R, Python and Mathematica bindings lowers the barrier to doing that work. For researchers and students, the practical value is in reusable, maintained implementations of graph algorithms rather than in any new scientific result. The pause on AI-assisted contributions is a small but notable signal of how open-source projects are beginning to govern machine-generated code.",
+ "research_question": "What does igraph provide as a general-purpose tool for analysing complex networks, and how can it be accessed from different programming environments?",
+ "method": "This is a software README, not a study: it describes a C library for complex network analysis and graph theory and lists its language bindings and citation requirement. No experiment, simulation, proof or benchmark is reported in the text provided. The only process detail given is a governance rule temporarily halting AI-assisted contributions pending an AI policy.",
+ "findings": [
+  "The README describes igraph as a C library for complex network analysis and graph theory, with stated emphasis on efficiency, portability and ease of use, but supplies no measurements to back those emphases.",
+  "It documents three external interfaces: R (rigraph), Python (python-igraph) and Mathematica (IGraphM), each hosted as a separate repository.",
+  "Installation instructions and documentation are directed off-README to https://igraph.org rather than summarised in the text.",
+  "Users are asked to cite Csardi, G., & Nepusz, T. (2006), 'The igraph software package for complex network research', InterJournal, Complex Systems, 1695.",
+  "AI-assisted contributions are temporarily on hold until the igraph team finalises an AI policy, with contributors asked to open an issue and clear their plan with a maintainer first."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "anecdotal",
+  "rationale": "The text is a project README that describes what the library is and how to reach it, but reports no benchmarks, evaluations or comparisons, so its performance and quality claims are unsupported here."
+ },
+ "limitations": [
+  "No benchmarks, timings, scalability tests or comparisons with other network libraries appear in the text, so the claims of efficiency and ease of use are asserted rather than demonstrated.",
+  "The README does not list which algorithms or network types (weighted, directed, temporal, etc.) are implemented, so its actual coverage cannot be judged from this material.",
+  "As a README rather than a paper, it offers no methods description, validation or error handling discussion; repository statistics such as star counts are popularity signals, not quality evidence."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "A widely used, portable C implementation of network analysis with bindings for several languages is a substantial infrastructure contribution, but the README itself reports no new results and the library dates to 2006.",
+ "key_claims": [
+  "igraph is a C library for complex network analysis and graph theory.",
+  "It emphasises efficiency, portability and ease of use.",
+  "It can be used from R, Python and Mathematica.",
+  "AI-assisted contributions are temporarily suspended pending an AI policy."
+ ],
+ "concepts": [
+  "complex networks",
+  "graph theory",
+  "network analysis",
+  "software library",
+  "open source governance"
+ ],
+ "techniques": [
+  "complex network analysis",
+  "graph algorithms",
+  "language bindings"
+ ],
+ "fields": [
+  "network science",
+  "computer science",
+  "applied mathematics"
+ ],
+ "places": [],
+ "eli5": "Imagine you want to study how things are connected — friends in a social network, roads between cities, or links in a cell. igraph is a free toolbox of maths instructions for working out what those connections look like and what they mean, and you can use it from several programming languages.",
+ "questions": [
+  "Which specific network algorithms and network types does igraph implement, and how do its runtimes compare with alternatives such as NetworkX or graph-tool on large graphs?",
+  "How do the R, Python and Mathematica interfaces stay in sync with the C core as features are added?",
+  "What will the project's AI policy allow, and how might rules on AI-assisted code affect the pace of contributions?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-27T05:53:17+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 2,
+  "found": 2,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-27T05:53:17+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "The igraph library igraph is a C library for complex network analysis and graph theory, with emphasis on efficiency, portability and ease of use.",
+    "found": true
+   },
+   {
+    "quote": "The igraph library igraph is a C library for complex network analysis and graph theory, with emphasis on efficiency, portability and ease of use.",
+    "found": true
+   },
+   {
+    "quote": "igraph can also be used from: - R — https://github.com/igraph/rigraph - Python — https://github.com/igraph/python-igraph - Mathematica — https://github.com/szhorvat/IGraphM",
+    "found": true
+   },
+   {
+    "quote": "Accepting AI-assisted contributions is temporarily on hold until the igraph team finalizes an AI policy.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-27T05:54:21+00:00"
+}

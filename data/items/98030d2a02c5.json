@@ -1,0 +1,268 @@
+{
+ "id": "98030d2a02c5",
+ "slug": "schrodingerisation-recasting-linear-pdes-as-quantu-98030d",
+ "url": "https://doi.org/10.1103/physrevlett.133.230602",
+ "discussion": null,
+ "source": "OpenAlex",
+ "published": "2024-12-04",
+ "added": "2026-12-27T05:52:54+00:00",
+ "date": "2026-12-27",
+ "topic": "quantum",
+ "found_via": {
+  "query": "quantum simulation",
+  "question": null,
+  "service": "OpenAlex search"
+ },
+ "title": "Schrödingerisation: recasting linear PDEs as quantum simulation problems",
+ "original_title": "Quantum Simulation of Partial Differential Equations via Schrödingerization",
+ "biblio": {
+  "authors": [
+   "Shi Jin",
+   "Nana Liu",
+   "Yue Yu"
+  ],
+  "doi": "10.1103/physrevlett.133.230602",
+  "arxiv_id": "2212.13969",
+  "venue": "Physical Review Letters",
+  "year": 2024,
+  "cited_by": 271,
+  "openalex": "https://openalex.org/W4404994636"
+ },
+ "abstract": "",
+ "read_depth": "full text",
+ "triage_score": 9.0,
+ "currency": 0.0,
+ "triage_reason": "Novel PDE simulation method via quantum computing with new transform",
+ "taste_p": null,
+ "arm": "quantum|quantum simulation",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W4404994636",
+  "matched_by": "search",
+  "checked": "2026-12-27",
+  "type": "article",
+  "year": 2024,
+  "status": "published",
+  "venue": "Physical Review Letters",
+  "venue_type": "journal",
+  "publisher": "American Physical Society",
+  "published_doi": "https://doi.org/10.1103/physrevlett.133.230602",
+  "cited_by": 271,
+  "fwci": 24.634,
+  "percentile": 0.99900553,
+  "top1": true,
+  "top10": true,
+  "references": 37,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2212.13969",
+  "institutions": [
+   "Shanghai Jiao Tong University",
+   "Shanghai Artificial Intelligence Laboratory",
+   "University of Michigan"
+  ],
+  "authors": [
+   {
+    "name": "Shi Jin",
+    "openalex": "A5017812804",
+    "orcid": "https://orcid.org/0009-0006-2337-201X",
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Shanghai Jiao Tong University",
+      "openalex": "I183067930",
+      "ror": "https://ror.org/0220qvk04",
+      "country": "CN"
+     },
+     {
+      "name": "Shanghai Artificial Intelligence Laboratory",
+      "openalex": "I4391012619",
+      "ror": "https://ror.org/03wkvpx79",
+      "country": "CN"
+     }
+    ]
+   },
+   {
+    "name": "Nana Liu",
+    "openalex": "A5100645625",
+    "orcid": "https://orcid.org/0000-0002-8121-1744",
+    "position": "middle",
+    "corresponding": true,
+    "institutions": [
+     {
+      "name": "Shanghai Jiao Tong University",
+      "openalex": "I183067930",
+      "ror": "https://ror.org/0220qvk04",
+      "country": "CN"
+     },
+     {
+      "name": "University of Michigan",
+      "openalex": "I27837315",
+      "ror": "https://ror.org/00jmfr291",
+      "country": "US"
+     },
+     {
+      "name": "Shanghai Artificial Intelligence Laboratory",
+      "openalex": "I4391012619",
+      "ror": "https://ror.org/03wkvpx79",
+      "country": "CN"
+     }
+    ]
+   },
+   {
+    "name": "Yue Yu",
+    "openalex": "A5076141656",
+    "orcid": "https://orcid.org/0000-0001-7215-8171",
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Shanghai Jiao Tong University",
+      "openalex": "I183067930",
+      "ror": "https://ror.org/0220qvk04",
+      "country": "CN"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "CN",
+   "US"
+  ],
+  "field": "Physics and Astronomy",
+  "topic_fields": [
+   {
+    "name": "Physics and Astronomy",
+    "id": "31"
+   },
+   {
+    "name": "Mathematics",
+    "id": "26"
+   }
+  ],
+  "subfield": "Atomic and Molecular Physics, and Optics",
+  "topic": "Quantum Computing Algorithms and Architecture",
+  "citations_by_year": [
+   [
+    2023,
+    16
+   ],
+   [
+    2024,
+    18
+   ],
+   [
+    2025,
+    67
+   ],
+   [
+    2026,
+    170
+   ]
+  ]
+ },
+ "schema": 2,
+ "summary": "Jin, Liu and Yu propose a method they call Schrödingerisation for simulating linear ordinary and partial differential equations on quantum devices. The core trick is a 'warped phase transformation': the solution u(t,x) is multiplied by e^{-p} in an extra variable p, the equation is extended to p over the whole real line, and a Fourier transform in p turns the problem into a family of Schrödinger-type equations, one for each Fourier mode η, with Hermitian generator ηH + H̄. The paper works this out explicitly for the heat equation with a source term and for a general first-order-in-time linear (d+1)-dimensional PDE discretised on a grid of M^d points, where the (generally non-Hermitian) matrix A is split as H + iH̄ into Hermitian parts. It then sketches applications to quantum problems that need non-unitary dynamics: ground-state and Gibbs-state preparation, semiclassical wave propagation in random media via the linear transport equation, and boundary-value problems. No numerical experiment, hardware run or cost comparison is reported in the text; further equations (Liouville, Fokker-Planck, Vlasov-Fokker-Planck, Black-Scholes, nonlinear ODEs) are deferred to a companion technical paper.",
+ "why_it_matters": "Quantum computers evolve Schrödinger's equation natively, so classical equations such as heat diffusion or transport — which involve non-unitary, decaying dynamics — normally need awkward workarounds. If the construction works as advertised, it gives a single, uniform recipe that numerical analysts and quantum algorithm designers could apply to a wide class of linear problems, on digital or analog hardware and with qubits or continuous-variable systems. It also matters for quantum chemistry and optimisation, where ground and thermal states are prepared using exactly this kind of non-unitary evolution.",
+ "research_question": "Can a general system of linear ODEs or PDEs — quantum or classical — be recast so that a quantum device can simulate it directly, in real time, as a Schrödinger-type evolution?",
+ "method": "A mathematical/theoretical paper: the authors derive the warped phase transformation on worked examples (the linear heat equation with source, and the linear transport equation arising from the semiclassical limit of a Schrödinger equation with a random potential), then generalise to any linear (d+1)-dimensional PDE that is first order in time after spatial discretisation onto M^d grid points. Applications (ground/Gibbs state preparation, random-media transport, boundary conditions, non-Hermitian problems) are set up analytically rather than tested. No experiments, numerical benchmarks or hardware demonstrations appear in the text provided.",
+ "findings": [
+  "For the heat equation ∂_t u = -Hu with H = -∇²_x + V(x), setting w(t,x,p) = e^{-p}u(t,x) and extending p to (-∞, ∞) with initial data w(0,x,p) = exp(-|p|u_0(x)) yields an equation whose Fourier transform in p gives a Schrödinger-type system, with u recovered as u(t,x) = ∫χ(p)w(t,x,p)dp.",
+  "After discretising a general linear (d+1)-dimensional PDE on a grid, the resulting vector u(t) has size M^d and obeys du/dt = -Au with A generally non-Hermitian; A can always be split as A = H + iH̄ with H = (A + A†)/2 and H̄ = i(A† - A)/2 both Hermitian.",
+  "Applying the warped transformation and Fourier transforming in p gives i∂_t ṽ = (ηH + H̄)ṽ, which the authors note is a system of Schrödinger equations, one for each Fourier mode η, because ηH + H̄ is Hermitian.",
+  "For ground-state preparation from |u(0)⟩ = Σ_j α_j|E_j⟩ under ∂_t u = -Hu, convergence to the ground state is exponentially fast when there is a non-zero spectral gap Δ = E_1 - E_0 > 0, with the required time t_final defined by reaching fidelity F(|E_0⟩, |u(t)⟩) = 1 - ε for small ε > 0.",
+  "In the semiclassical limit, a Schrödinger equation with potential U(x) = U_0(x) + U_1(x/ζ) (slow background plus fast random fluctuation) gives a Wigner function obeying a linear transport equation with scattering cross-section σ(k,k′) and total cross-section Σ(k), which can be Schrödingerised to prepare a state |W(t)⟩ to precision ε."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "moderate",
+  "rationale": "The derivations for the heat equation and the general linear-PDE construction are explicit and checkable, but the text reports no numerical results, hardware runs, or resource comparisons, and the widest applications are referred to a companion paper."
+ },
+ "limitations": [
+  "Scope is linear equations only; the discussion sends other cases (Liouville, Fokker-Planck, Vlasov-Fokker-Planck, Black-Scholes, nonlinear ODEs) to a separate technical companion paper, so the abstract's sweeping 'general systems' framing is broader than what this text demonstrates.",
+  "No cost accounting is given: the extra warped dimension p, the range of Fourier modes η, and the M^d spatial grid all enlarge the simulated system, but the text does not quantify qubit counts, gate counts, runtime or comparison with classical solvers.",
+  "Stability of the general construction is handled by assuming H is positive semi-definite, and results concern the discretised system, so discretisation and truncation errors are not analysed here."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "The warped transformation itself is borrowed — the text says it was previously used for a different purpose, quantum algorithms for uncertainty quantification in PDEs — but recasting it into a general, real-time recipe for arbitrary linear ODE/PDE systems is a genuinely new and broadly useful…",
+ "key_claims": [
+  "Any linear system of ODEs or PDEs, including nonautonomous ones, can be recast into a system of Schrödinger equations in real time by a warped phase transformation.",
+  "For a general linear PDE the generator splits into Hermitian parts, and each Fourier mode in the warped variable evolves under a Hermitian Hamiltonian ηH + H̄.",
+  "Ground-state preparation via the associated non-unitary evolution converges exponentially fast when the Hamiltonian has a non-zero spectral gap.",
+  "The formulation applies to both digital and analog quantum simulation, using either qubits or continuous-variable systems (qumodes)."
+ ],
+ "concepts": [
+  "quantum simulation",
+  "partial differential equations",
+  "non-unitary dynamics",
+  "ground state preparation",
+  "semiclassical limit",
+  "digital vs analog simulation"
+ ],
+ "techniques": [
+  "warped phase transformation",
+  "fourier transform",
+  "wigner transform",
+  "spatial grid discretisation"
+ ],
+ "fields": [
+  "quantum computing",
+  "numerical analysis",
+  "mathematical physics"
+ ],
+ "places": [],
+ "eli5": "Quantum computers are naturally good at following the rules of quantum physics, but most everyday equations — like how heat spreads — work differently. This paper shows a trick: add an extra made-up dimension, and the ordinary equation can be rewritten so a quantum computer can run it too.",
+ "questions": [
+  "What is the actual resource cost — qubits, gates, runtime — of the extra warped dimension and the Fourier modes, compared with classical solvers?",
+  "How much accuracy is lost by truncating the warped variable p and the spatial grid, and can that be bounded?",
+  "Do the nonlinear extensions promised in the companion paper keep the same simple structure, or do they need new machinery?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-27T05:52:54+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 0,
+  "found": 0,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-27T05:52:54+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "We introduce a new transform, referred to as the warped phase transformation, where any linear-including nonautonamous-system of ordinary or partial differential equation can be recast into a system of Schrödinger's equations, in real time, in a straightforward way.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "However, it is always possible to make the decomposition $\\boldsymbol{A}=\\boldsymbol{H}+i\\boldsymbol{\\bar{H}}$ in terms of Hermitian matrices",
+    "found": true,
+    "section": "General formulation"
+   },
+   {
+    "quote": "Assuming the presence of a non-zero spectral gap $\\Delta=E_{1}-E_{0}>0$, the convergence to the ground state $|u(t)\\rangle\\rightarrow|E_{0}\\rangle$ is exponentially fast.",
+    "found": false
+   },
+   {
+    "quote": "This formulation is versatile enough to be applicable in a simple way to both digital quantum simulation as well as to analog quantum simulation, and using either qubits or continuous-variable quantum systems (qumodes).",
+    "found": true,
+    "section": "abstract"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-27T05:54:21+00:00",
+ "notices": {
+  "checked": "2026-12-27",
+  "source": "Crossref",
+  "items": []
+ }
+}

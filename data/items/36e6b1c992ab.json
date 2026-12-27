@@ -1,0 +1,146 @@
+{
+ "id": "36e6b1c992ab",
+ "slug": "spin-squeezing-simulator-exact-numbers-for-one-and-36e6b1",
+ "url": "https://github.com/kimanicollier44-cmyk/SpinSqueezing-Lab",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2026-11-19",
+ "added": "2026-12-27T05:54:21+00:00",
+ "date": "2026-12-27",
+ "topic": "quantum",
+ "found_via": {
+  "query": "macroscopic quantum superposition",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "Spin-squeezing simulator: exact numbers for one- and two-axis twisting in a Python lab",
+ "original_title": "kimanicollier44-cmyk/SpinSqueezing-Lab: Pure-Python spin-squeezing and quantum metrology lab in the Dicke basis (J = N/2), computing exact CSS SQL baselines, one-axis twisting (\\xi_R^2 = 0.062946 at N=100, fit N^{-0.6943}), \\pi/2 cat overlaps, two-axis counter-twisting via Jacobi diagonalisation…",
+ "biblio": {
+  "github": "kimanicollier44-cmyk/SpinSqueezing-Lab",
+  "owner": "kimanicollier44-cmyk",
+  "owner_type": "User",
+  "description": "Pure-Python spin-squeezing and quantum metrology lab in the Dicke basis (J = N/2), computing exact CSS SQL baselines, one-axis twisting (\\xi_R^2 = 0.062946 at N=100, fit N^{-0.6943}), \\pi/2 cat overlaps, two-axis counter-twisting via Jacobi diagonalisation (fit N^{-0.8745}), kNN regime classification, and 14 permanent HOLD gates.",
+  "stars": 6,
+  "forks": 0,
+  "open_issues": 0,
+  "default_branch": "main",
+  "language": "Python",
+  "created": "2026-11-19",
+  "pushed": "2026-11-24",
+  "authors": [
+   "kimanicollier44-cmyk"
+  ],
+  "observed_revision": "642a77ef32fd5c1d912d2f7a8d2917d4a3fda852",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "kimanicollier44-cmyk",
+    "type": "User",
+    "role": "owner",
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 7.0,
+ "currency": 0.5,
+ "triage_reason": "Spin squeezing calculations in Dicke basis with metrology applications",
+ "taste_p": null,
+ "arm": "reality|macroscopic quantum superposition",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "SpinSqueezing-Lab is a single-file Python 3.12 teaching program that treats N two-level atoms as one collective spin (J = N/2) in the symmetric Dicke basis and computes spin-squeezing quantities exactly, by arithmetic rather than by sampling. It reports that a coherent spin state sits at the standard quantum limit (Kitagawa–Ueda ξ² = 1, Wineland ξ_R² = 1), that one-axis twisting (H = χ·Sz²) drives the Wineland parameter down to 0.062946 at N = 100 while the signal contrast falls to 0.881934, and that at χt = π/2 the state becomes an equal superposition of two oppositely oriented coherent states (overlaps 0.500000 + 0.500000 = 1.000000). Two-axis counter-twisting, whose Hamiltonian is diagonalised with a from-scratch cyclic Jacobi eigensolver, is reported to beat one-axis twisting at every N on the grid, with a fitted scaling exponent of −0.8745 against one-axis twisting's −0.6943, printed beside the ideal values −1 and −2/3. The README states up front that no atoms, lasers, clocks or sensors are involved, that no squeezing record is claimed, and that 14 permanent HOLD gates block any device, certification or marketing use.",
+ "why_it_matters": "It is a runnable, dependency-free way for students and educators to see where sub-standard-quantum-limit phase sensitivity comes from and why the Wineland parameter, not the raw squeezing, is the honest figure of merit once contrast is lost. It does not add new physics or experimental capability, so its value is pedagogical rather than scientific. The explicit HOLD gates are a useful example of stating the limits of a simulation in public.",
+ "research_question": "How much phase-measurement gain below the standard quantum limit do idealised one-axis and two-axis twisting Hamiltonians give for a collective spin of N two-level atoms, and how does that gain scale with N?",
+ "method": "Pure numerical construction: collective operators are built from scratch in the symmetric Dicke basis (dimension N+1) from moments ⟨S+⟩, ⟨S+²⟩ and ⟨{Sz, S+}⟩, with the minimum transverse variance taken as the smallest eigenvalue of the covariance block perpendicular to the mean spin. One-axis twisting is exact because Sz² is diagonal in this basis (a phase per component), with optima located on a fixed log grid plus golden-section refinement; two-axis counter-twisting uses a real symmetric Hamiltonian that splits into even-m and odd-m blocks, each diagonalised by a from-scratch cyclic Jacobi eigensolver. The code is Python 3.12 standard library only, with no network access and a claimed byte-identical double run.",
+ "findings": [
+  "A coherent spin state is reported to sit exactly at the standard quantum limit, with Kitagawa–Ueda ξ² = 1 and Wineland ξ_R² = 1 asserted to machine precision.",
+  "One-axis twisting reduces the Wineland parameter to 0.062946 at N = 100, while the contrast falls to 0.881934 over the same evolution.",
+  "At χt = π/2 the twisted state is an exact superposition of the coherent spin state along +x and along −x, with overlaps 0.500000 + 0.500000 = 1.000000.",
+  "Two-axis counter-twisting beats one-axis twisting at every N on the grid, with a fitted scaling exponent of −0.8745 versus −0.6943 for one-axis twisting, against ideal values of −1 (asymptotic) and −2/3.",
+  "The README reports internal verification only: pytest 24 passed, built-in CHECKS 49/49, byte-identical double-run output, and a 924-line main.py with zero dependencies."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "anecdotal",
+  "rationale": "The numbers are exact consequences of an idealised model plus self-reported internal checks; the CI and Docker workflow files are delivered separately and the badges 'have nothing to report yet', so nothing here is independently verified or compared with experiment."
+ },
+ "limitations": [
+  "Everything is exact arithmetic on a labelled model: no atoms, lasers, traps or sensors exist, no real measurement is certified, and the README itself forbids any device, clock, navigation or record claim.",
+  "The scaling exponents (−0.8745 and −0.6943) are fits over the range of N the lab tried, not asymptotic proofs, and the README prints them only alongside the ideal values −1 and −2/3.",
+  "Verification cannot be checked from the material supplied: the workflow files are 'paste packs' not in the tree, the two-axis description sentence is truncated mid-clause, and the 'kNN regime classification' named in the description is never explained."
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "It is a teaching implementation of well-established spin-squeezing results (coherent spin state at the SQL, one-axis twisting, the Wineland parameter, two-axis counter-twisting) rather than new physics or a new algorithm.",
+ "key_claims": [
+  "One-axis twisting at N = 100 gives Wineland ξ_R² = 0.062946 with contrast 0.881934.",
+  "At χt = π/2 the state is an exact superposition of two opposite coherent states, with overlaps summing to 1.000000.",
+  "Two-axis counter-twisting beats one-axis twisting at every N on the grid, with fitted exponents −0.8745 vs −0.6943.",
+  "No real atoms, lasers, clocks or sensors are involved, and 14 permanent HOLD gates block device, certification and record claims."
+ ],
+ "concepts": [
+  "spin squeezing",
+  "quantum metrology",
+  "standard quantum limit",
+  "dicke basis",
+  "coherent spin state",
+  "macroscopic superposition",
+  "wineland parameter"
+ ],
+ "techniques": [
+  "exact diagonalisation",
+  "cyclic jacobi eigensolver",
+  "golden-section search",
+  "collective spin operators"
+ ],
+ "fields": [
+  "quantum metrology",
+  "atomic physics",
+  "quantum information"
+ ],
+ "places": [],
+ "eli5": "If you get 100 friends to all point their arms the same way, their wobble has a normal size that sets a normal limit on how precisely you can measure a small turn. This computer lab shows that twisting them so higher-pointing arms turn faster squashes that wobble and sharpens the measurement — but the arrow itself gets shorter, so you must count both effects — and that twisting in two directions…",
+ "questions": [
+  "How do the fitted exponents change over a wider or different range of N, and how close do they get to the ideal −1 and −2/3 asymptotes?",
+  "What happens to the squeezing gain when realistic loss, imperfect control or decoherence are added to the model?",
+  "Can the reported checks (pytest 24 passed, CHECKS 49/49, byte-identical runs) be reproduced from the code, given that the workflow files are not in the repository tree?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-27T05:54:21+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 28,
+  "found": 28,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-27T05:54:21+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "One-axis twisting (H = χ·Sz²) shears the noise ellipse until ξ_R² dips to 0.062946 at N=100 — while the contrast quietly falls to 0.881934, which is why only the Wineland parameter (ξ_R² = ξ²/contrast²) prices the gain honestly.",
+    "found": true
+   },
+   {
+    "quote": "At χt = π/2 the twisted state is an exact macroscopic superposition of the CSS along +x and the CSS along −x (overlaps 0.500000 + 0.500000 = 1.000000) — a spin cat, measured, not asserted.",
+    "found": true
+   },
+   {
+    "quote": "Two-axis counter-twisting (H = χ(Sz² − Sy²)) beats one-axis twisting at every N on the grid, with a fitted scaling exponent of −0.8745 against OAT's −0.6943 — both printed next to their ideal values (−1 asymptotic, −2/3).",
+    "found": true
+   },
+   {
+    "quote": "No atom, laser, clock, or sensor exists in this lab, no squeezing record is claimed, and no real measurement is certified.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-27T05:54:21+00:00"
+}

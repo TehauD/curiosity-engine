@@ -1,0 +1,166 @@
+{
+ "id": "3277ea877d5a",
+ "slug": "phofo-sim-open-source-python-tool-for-simulating-l-3277ea",
+ "url": "https://github.com/Photonic-Forces/phofo_sim",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2026-12-22",
+ "added": "2026-12-27T05:42:25+00:00",
+ "date": "2026-12-27",
+ "topic": "wonder",
+ "found_via": {
+  "query": "single-molecule detection nanoparticle mirror",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "phofo_sim: open-source Python tool for simulating light, heat and motion in tiny devices",
+ "original_title": "Photonic-Forces/phofo_sim: phofo_sim is an open-source Python package for simulating nanophotonic, nanomechanical and optomechanical devices. It solves the 3D equations by the finite-element method, using the NGSolve finite-element library and its mesher Netgen. It was originally developed in the…",
+ "biblio": {
+  "github": "Photonic-Forces/phofo_sim",
+  "owner": "Photonic-Forces",
+  "owner_type": "Organization",
+  "description": "phofo_sim is an open-source Python package for simulating nanophotonic, nanomechanical and optomechanical devices. It solves the 3D equations by the finite-element method, using the NGSolve finite-element library and its mesher Netgen. It was originally developed in the Photonic Forces group at AMOLF, Amsterdam.",
+  "stars": 18,
+  "forks": 5,
+  "open_issues": 0,
+  "default_branch": "main",
+  "language": "Python",
+  "topics": [
+   "computational-physics",
+   "eigenmodes",
+   "electromagnetics",
+   "fem",
+   "finite-element-method",
+   "heat-transfer",
+   "metasurfaces",
+   "multiphysics"
+  ],
+  "license": "Apache-2.0",
+  "created": "2026-12-22",
+  "pushed": "2026-12-24",
+  "homepage": "https://photonic-forces.github.io/phofo_sim",
+  "authors": [
+   "Photonic-Forces",
+   "MennoJ97"
+  ],
+  "observed_revision": "f554fc066f4c16fa464a7305ec0901ab87a222df",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "Photonic-Forces",
+    "type": "Organization",
+    "role": "owner",
+    "host": "github"
+   },
+   {
+    "login": "MennoJ97",
+    "type": "User",
+    "role": "contributor",
+    "commits": 39,
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 9.0,
+ "currency": 0.5,
+ "triage_reason": "3D simulation package for nanophotonic devices using FEM",
+ "taste_p": null,
+ "arm": "wonder|single-molecule detection nanoparticle mirror",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "phofo_sim is an open-source Python package that simulates nanophotonic, nanomechanical and optomechanical devices by solving 3D equations with the finite-element method, built on the NGSolve library and its Netgen mesher. One code base covers optical and mechanical eigenmodes, optomechanical coupling (including a complex, dissipative part), prestressed and relaxed membranes, driven responses, heat flow and photothermal forces, and piezoelectric transducers. It ships geometry builders for common nanobeam, disk, ring and C-hole cavity designs, plus the ability to import a user's own 2D slab or GDS layout. The README describes a validation record: solvers are checked against exact solutions and against results published in more than 40 papers, with comparisons itemised in separate files. The README itself reports no accuracy or speed figures, only the number of comparisons and how long the test suite takes.",
+ "why_it_matters": "Designers of nanoscale optical, mechanical and thermal devices usually need several separate simulation tools, or commercial software, to cover light, motion, stress and heat together. A single open-source package with a documented, itemised validation record would let other groups reproduce and extend those calculations for free. Whether that holds depends on accuracy numbers the README does not show, so the claim is currently a promise backed by process rather than by results.",
+ "research_question": "Can one open-source finite-element code cover the coupled optical, mechanical, thermal and piezoelectric physics of nanoscale devices, and can its answers be checked against published results?",
+ "method": "This is a software release, not a study: the package solves 3D partial differential equations with the finite-element method using NGSolve and the Netgen mesher, with sparse direct solvers (MKL PARDISO on x86, Apple Accelerate on Apple Silicon, optionally cuDSS on NVIDIA GPUs). Validation is described as comparison against exact solutions (Mie resonances, elastic waves in a box, heat conduction with known solutions) and against values in more than 40 published papers, recorded in VALIDATION.md, BENCHMARK_DATA.md and references.toml. The README reports only test-suite runtimes, not the outcomes of those comparisons.",
+ "findings": [
+  "The package covers optical and mechanical eigenmodes, optomechanical coupling g0 with moving-boundary and photoelastic parts, prestressed and relaxed structures, driven responses, heat, and piezoelectricity in one 3D finite-element code built on NGSolve and Netgen.",
+  "Validation is claimed against exact solutions (Mie resonances, elastic waves in a box, heat conduction with known solutions) and against results published in more than 40 papers, with each comparison itemised in VALIDATION.md.",
+  "The default test suite runs most benchmarks on coarse meshes in about a minute, while the tests marked slow take about 25 minutes.",
+  "Meshes report how many elements each critical dimension of a geometry receives, with presets calibrated against the benchmarks, and the memory a sparse factorisation needs is predicted before it starts.",
+  "No accuracy figures, error margins or timing comparisons are given in the README itself; the numbers behind the validation claims live in files not reproduced here."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "anecdotal",
+  "rationale": "The README describes a validation process and counts comparisons, but reports no accuracy, convergence or speed results, so its quality claims are unverified in the text provided."
+ },
+ "limitations": [
+  "The README states no numerical accuracy or performance results; the validation record, tolerances and open items are in separate files (VALIDATION.md, BENCHMARK_DATA.md, references.toml) that are not part of this text.",
+  "Some reference values come from the developers' own earlier simulations and from data sheets rather than only from independent literature, though the text says each benchmark states its source.",
+  "The repository record shows 18 stars and a two-day span between creation and last update, so long-term maintenance, community use and behaviour on large 3D problems are untested here."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Bundling optical, mechanical, thermal, stress and piezoelectric physics with an itemised validation record in one open-source finite-element package is a broad and useful combination, but no new physical result is reported.",
+ "key_claims": [
+  "phofo_sim solves 3D nanophotonic, nanomechanical and optomechanical problems with the finite-element method on top of NGSolve and Netgen.",
+  "Every solver is checked against exact solutions and against results published in more than 40 papers.",
+  "The default test suite runs most benchmarks on coarse meshes in about a minute; the slow tests take about 25 minutes.",
+  "Reference values come from cited literature, published verification examples of other software (Ansys, Abaqus, MathWorks) and the group's own earlier simulations."
+ ],
+ "concepts": [
+  "optomechanical coupling",
+  "quality factor",
+  "dissipation dilution",
+  "photothermal force",
+  "quasinormal modes",
+  "mesh convergence",
+  "piezoelectric transduction"
+ ],
+ "techniques": [
+  "finite element method",
+  "perfectly matched layers",
+  "sparse direct solvers",
+  "aaa rational fitting"
+ ],
+ "fields": [
+  "nanophotonics",
+  "optomechanics",
+  "computational physics"
+ ],
+ "places": [],
+ "eli5": "phofo_sim is free software that turns a drawing of a tiny chip into a 3D puzzle of small pieces and works out how it vibrates, heats up and interacts with light. The developers say they check its answers against textbook cases and results other scientists have published.",
+ "questions": [
+  "How close do simulated quality factors, mode volumes and coupling rates come to published values, and with what tolerances?",
+  "How does it compare with commercial tools such as COMSOL, Ansys or Abaqus on the same geometry in accuracy and cost?",
+  "Will the largest 3D optomechanical designs run on a desktop, or does GPU solving become necessary in practice?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-27T05:42:25+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 5,
+  "found": 5,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-27T05:42:25+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "It solves the 3D equations by the finite-element method, using the NGSolve finite-element library and its mesher Netgen.",
+    "found": true
+   },
+   {
+    "quote": "Every solver is checked against exact solutions (Mie resonances, elastic waves in a box, heat conduction with known solutions) and against results published in more than 40 papers.",
+    "found": true
+   },
+   {
+    "quote": "The default test suite runs most benchmarks on coarse meshes in about a minute: python -m pytest -m slow runs the slower ones, which take about 25 minutes.",
+    "found": true
+   },
+   {
+    "quote": "Reference values are taken from the cited scientific literature, from published verification examples of other software (Ansys, Abaqus and MathWorks) and from earlier simulations of the group; each benchmark says which.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-27T05:54:21+00:00"
+}
