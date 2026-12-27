@@ -1,0 +1,415 @@
+{
+ "id": "7a26cad1cf2c",
+ "slug": "keck-imaging-weighs-a-microlensing-planet-at-7-9-e-7a26ca",
+ "url": "https://arxiv.org/abs/2612.40381",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-24",
+ "added": "2026-12-27T14:04:05+00:00",
+ "date": "2026-12-27",
+ "topic": "cosmos",
+ "found_via": {
+  "query": "arxiv:astro-ph.EP+astro-ph.GA+astro-ph.CO",
+  "question": null
+ },
+ "title": "Keck imaging weighs a microlensing planet at 7.9 Earth masses with 2% precision",
+ "original_title": "A 2% Mass Measurement of Microlensing Planet OGLE-2017-BLG-1434Lb From Keck Imaging",
+ "biblio": {
+  "authors": [
+   "Yoon-Hyun Ryu",
+   "Zhixing Li",
+   "Zexuan Wu",
+   "Andrew Gould",
+   "Weicheng Zang",
+   "Sun-Ju Chung",
+   "Subo Dong",
+   "Cheongho Han",
+   "Chung-Uk Lee",
+   "Shude Mao",
+   "Qiyue Qian",
+   "Yossi Shvartzvald",
+   "Sean Terry",
+   "Hongjing Yang"
+  ],
+  "arxiv_id": "2612.40381",
+  "primary_category": "astro-ph.EP",
+  "categories": [
+   "astro-ph.EP",
+   "astro-ph.GA"
+  ],
+  "comment": "26 pages, 2 Tables, 4 figures, submitted to AAS",
+  "pdf": "https://arxiv.org/pdf/2612.40381v1",
+  "updated": "2026-12-24"
+ },
+ "abstract": "We resolve the lens and source of the planetary microlensing event OGLE-2017-BLG-1434 in Keck OSIRIS adaptive optics (AO) imaging taken $Δt=8.914$ years after peak. We convert the measured heliocentric proper motion to the geocentric frame by incorporating the geocentric Einstein timescale, $t_{\\rm E}$, from the light curve, and thereby obtain both the Einstein radius, $θ_{\\rm E}= 1.335\\,{\\rm mas} \\pm 1.0\\%$, and the geocentric direction of lens-source motion, $Φ_π= 74.8^\\circ\\pm 0.6^\\circ$ (north through east). The latter is combined with the ``one-dimensional'' light-curve measurement of the vector microlens parallax, $\\boldsymbolπ_{\\rm E}$, to yield $π_{\\rm E}=0.421\\pm 1.0\\%$, and so to measurements of the host and planet masses, $M_{\\rm host} =0.390\\,M_\\odot \\pm 1.4\\%$, $m_{\\rm pl} = 7.88\\,M_\\oplus\\pm2.0\\%$, and system distance, $D_L=1.464\\,{\\rm kpc} \\pm 1.4\\%$. These results are in serious conflict with the ``traditional'' AO method based on combining $θ_{\\rm E}$ and the lens magnitude, $K_L$: several calibrations all yield $K_L$ values that are at least 0.3 mag too bright, which then imply lens masses at least 25\\% bigger than the measured mass. These cannot be resolved by the (much larger) statistical errors of the traditional method. The conflict may involve issues of calibration and/or errors in the empirical mass-luminosity relation, a set of problems that could more broadly affect the traditional method, variants of which will be used by Roman to measure the planetary mass function.",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Rare 2% precision microlensing planet mass",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "The paper measures the mass of a planet found by gravitational microlensing, OGLE-2017-BLG-1434Lb, to about 2% precision (7.88 Earth masses around a 0.39 solar-mass star 1.464 kpc away). The method combines Keck adaptive-optics imaging taken 8.9 years after the event peaked — which resolved the lens star from the source star and gave their relative proper motion — with the Einstein timescale and the 'parallel' component of the microlens parallax from the light curve. The resulting Einstein radius is 1.335 mas ± 1.0% and the parallax is 0.421 ± 1.0%. Along the way the authors found that the discovery paper's parallax direction was wrong by about 60° (a 10σ discrepancy), traced to problems in the ground-based survey photometry that were fixed by re-reduction. They also show that the 'traditional' way of getting a mass from late-time imaging (Einstein radius plus the lens's brightness) would have given a mass at least 25% too large, because the brightness calibrations they tried make the lens at least 0.3 mag too bright.",
+ "why_it_matters": "Microlensing is one of the few ways to weigh planets far from Earth, and the standard follow-up technique for turning late-time images into masses relies on relating a lens's brightness to its mass. If that brightness-to-mass step is biased, as this single case suggests, then mass estimates — including those the Roman Space Telescope is expected to produce for the planetary mass function, and microlensing masses of black holes — could be systematically off by tens of percent. The paper also documents how easily the transverse component of the microlens parallax can be corrupted by survey photometry systematics.",
+ "research_question": "Can late-time high-resolution imaging plus a light curve yield a percent-level mass for a microlensing planet, and does the traditional imaging-based mass method agree with it?",
+ "method": "The team took Keck I/OSIRIS adaptive-optics images in the K band 8.914 years after the microlensing peak (five frames, five 18 s co-adds each, PSF FWHM ~62 mas), fitted a two-star point-spread-function model with DAOPHOT-MCMC to separate lens from source, and measured their heliocentric relative proper motion. They then re-analysed the survey light curve (after re-reducing the KMTNet photometry), converted the proper motion to the geocentric frame using the light-curve Einstein timescale, and combined the resulting Einstein radius with the light-curve measurement of the parallax vector's parallel component. They cross-checked the Einstein radius against a colour-magnitude-diagram estimate of the source star's angular size, and tested an alternative 'xallarap' explanation for the…",
+ "findings": [
+  "The planet mass is 7.88 Earth masses ± 2.0%, the host 0.390 solar masses ± 1.4%, and the distance 1.464 kpc ± 1.4%.",
+  "The Einstein radius from the imaging-plus-light-curve combination is 1.335 mas ± 1.0% and the microlens parallax is 0.421 ± 1.0%, with the lens-source motion direction at 74.8° ± 0.6°.",
+  "The imaging-derived Einstein radius agrees with the independent light-curve/CMD value (1.438 ± 0.087 mas) to within about 1σ of the light curve's error bars, but is a factor of 6 more precise.",
+  "The discovery paper's parallax direction (141° ± 6°) was about 60° from the imaging direction — a 10σ conflict — traced to KMTNet photometry problems including amplifier-boundary offsets and a 2018 detector non-linearity, resolved by re-reduction.",
+  "The traditional AO method (Einstein radius plus lens magnitude K_L) gives lens masses at least 25% larger than the measured mass, because every calibration tried made K_L at least 0.3 mag too bright."
+ ],
+ "evidence": {
+  "type": "observational",
+  "strength": "moderate",
+  "rationale": "The mass measurement rests on two nearly independent measurements that agree and on quoted sub-percent uncertainties, but it is a single event, one input (π_rel = 0.562 mas) is adopted with zero error, and the broader claim that the traditional method is biased is inferred from one system and from…"
+ },
+ "limitations": [
+  "Only one lensing event is analysed, so the claimed failure of the traditional brightness-based method is suggestive rather than established as a general bias.",
+  "The result depends on the light-curve parallax component, which the authors themselves show was corrupted by a 10σ systematic in the discovery paper; the adopted relative parallax (0.562 mas) is taken with no stated uncertainty.",
+  "The cause of the traditional method's discrepancy is not pinned down — the paper attributes it to calibration and/or the empirical mass-luminosity relation without resolving which."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It reports a percent-level (2%) mass for a microlensing planet and, more consequentially, identifies a systematic mismatch between two mass-determination routes that could affect future microlensing mass measurements, including those planned for Roman.",
+ "key_claims": [
+  "OGLE-2017-BLG-1434Lb has a mass of 7.88 Earth masses measured to 2% precision.",
+  "The traditional late-time imaging method (Einstein radius plus lens magnitude) would give a mass at least 25% larger.",
+  "The discovery paper's microlens parallax direction was wrong by ~60° (10σ) because of survey photometry systematics.",
+  "The imaging and light-curve Einstein radii agree within ~1σ, with the imaging value six times more precise."
+ ],
+ "concepts": [
+  "gravitational microlensing",
+  "microlens parallax",
+  "einstein radius",
+  "exoplanet mass measurement",
+  "mass-luminosity relation",
+  "systematic errors",
+  "adaptive optics imaging"
+ ],
+ "techniques": [
+  "adaptive optics imaging",
+  "point-spread function fitting",
+  "microlensing light-curve modelling",
+  "colour-magnitude diagram analysis"
+ ],
+ "fields": [
+  "astronomy",
+  "astrophysics"
+ ],
+ "places": [],
+ "eli5": "When a star drifts in front of a more distant star, its gravity bends and magnifies the light like a lens, and for a short time a planet orbiting the foreground star can add its own little blip. By taking very sharp infrared pictures years later with the Keck telescope, when the two stars had drifted apart enough to be seen separately, the astronomers could weigh that planet: about eight times…",
+ "questions": [
+  "Is the traditional method's overestimate caused by photometric calibration or by the empirical mass-luminosity relation used to convert lens brightness to mass?",
+  "How many past and future microlensing masses — including those from the Roman mission — could be affected by the same bias?",
+  "Do similar systematics in the transverse parallax component compromise microlensing masses of black holes?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-27T14:04:05+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 30,
+  "found": 30,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-27T14:04:05+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "We have presented an extremely precise (2%) mass measurement ( $m_{\\rm pl}=7.88\\,M_{\\oplus}$ ) of the microlensing planet, OGLE-2017-BLG-1434Lb",
+    "found": true,
+    "section": "Conclusions"
+   },
+   {
+    "quote": "several calibrations all yield $K_L$ values that are at least 0.3 mag too bright, which then imply lens masses at least 25% bigger than the measured mass",
+    "found": false
+   },
+   {
+    "quote": "The main problem was ultimately resolved simply by the routine re-reduction of KMTNet photometry by the upgraded photometry pipeline.",
+    "found": true,
+    "section": "Contradiction Between Keck Image and Light-curve Analysis"
+   },
+   {
+    "quote": "That is, the AO imaging analysis agrees with the light curve analysis to within $\\sim 1\\,\\sigma$ of the latter's error bars, but is a factor 6 more precise.",
+    "found": true,
+    "section": "Revised Light-curve Analysis"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-27T14:07:54+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7254367066",
+  "matched_by": "arxiv",
+  "checked": "2026-12-27",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 0,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 23,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2612.40381",
+  "institutions": [
+   "Korea Astronomy and Space Science Institute",
+   "Westlake University",
+   "Peking University",
+   "The Ohio State University",
+   "Chungbuk National University",
+   "Tsinghua University",
+   "Weizmann Institute of Science",
+   "Goddard Space Flight Center",
+   "University of Maryland, College Park"
+  ],
+  "authors": [
+   {
+    "name": "Yoon-Hyun Ryu",
+    "openalex": "A5037861017",
+    "orcid": "https://orcid.org/0000-0001-9823-2907",
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Korea Astronomy and Space Science Institute",
+      "openalex": "I2800676788",
+      "ror": "https://ror.org/04g2pxh42",
+      "country": "KR"
+     }
+    ]
+   },
+   {
+    "name": "Zhixing Li",
+    "openalex": "A5170782713",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Westlake University",
+      "openalex": "I3133055985",
+      "ror": "https://ror.org/05hfa4n20",
+      "country": "CN"
+     }
+    ]
+   },
+   {
+    "name": "Zexuan Wu",
+    "openalex": "A5170771493",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Peking University",
+      "openalex": "I20231570",
+      "ror": "https://ror.org/02v51f717",
+      "country": "CN"
+     }
+    ]
+   },
+   {
+    "name": "Andrew P. Gould",
+    "openalex": "A5111875431",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "The Ohio State University",
+      "openalex": "I52357470",
+      "ror": "https://ror.org/00rs6vg23",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Weicheng Zang",
+    "openalex": "A5170778588",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Westlake University",
+      "openalex": "I3133055985",
+      "ror": "https://ror.org/05hfa4n20",
+      "country": "CN"
+     }
+    ]
+   },
+   {
+    "name": "Sun-Ju Chung",
+    "openalex": "A5170828064",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Korea Astronomy and Space Science Institute",
+      "openalex": "I2800676788",
+      "ror": "https://ror.org/04g2pxh42",
+      "country": "KR"
+     }
+    ]
+   },
+   {
+    "name": "Subo Dong",
+    "openalex": "A5170762610",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": []
+   },
+   {
+    "name": "Cheongho Han",
+    "openalex": "A5170797893",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Chungbuk National University",
+      "openalex": "I163753206",
+      "ror": "https://ror.org/02wnxgj78",
+      "country": "KR"
+     }
+    ]
+   },
+   {
+    "name": "Chung-Uk Lee",
+    "openalex": "A5170776309",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Korea Astronomy and Space Science Institute",
+      "openalex": "I2800676788",
+      "ror": "https://ror.org/04g2pxh42",
+      "country": "KR"
+     }
+    ]
+   },
+   {
+    "name": "Shude Mao",
+    "openalex": "A5170785826",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Westlake University",
+      "openalex": "I3133055985",
+      "ror": "https://ror.org/05hfa4n20",
+      "country": "CN"
+     }
+    ]
+   },
+   {
+    "name": "Qiyue Qian",
+    "openalex": "A5059575844",
+    "orcid": "https://orcid.org/0000-0003-4625-8595",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Westlake University",
+      "openalex": "I3133055985",
+      "ror": "https://ror.org/05hfa4n20",
+      "country": "CN"
+     },
+     {
+      "name": "Tsinghua University",
+      "openalex": "I99065089",
+      "ror": "https://ror.org/03cve4549",
+      "country": "CN"
+     }
+    ]
+   },
+   {
+    "name": "Yossi Shvartzvald",
+    "openalex": "A5042492535",
+    "orcid": "https://orcid.org/0000-0003-1525-5041",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Weizmann Institute of Science",
+      "openalex": "I53964585",
+      "ror": "https://ror.org/0316ej306",
+      "country": "IL"
+     }
+    ]
+   },
+   {
+    "name": "Sean K. Terry",
+    "openalex": "A5009143104",
+    "orcid": "https://orcid.org/0000-0002-5029-3257",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Goddard Space Flight Center",
+      "openalex": "I1306266525",
+      "ror": "https://ror.org/0171mag52",
+      "country": "US"
+     },
+     {
+      "name": "University of Maryland, College Park",
+      "openalex": "I66946132",
+      "ror": "https://ror.org/047s2c258",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Hongjing Yang",
+    "openalex": "A5170779903",
+    "orcid": null,
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Westlake University",
+      "openalex": "I3133055985",
+      "ror": "https://ror.org/05hfa4n20",
+      "country": "CN"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "KR",
+   "CN",
+   "US",
+   "IL"
+  ],
+  "field": "Physics and Astronomy",
+  "topic_fields": [
+   {
+    "name": "Physics and Astronomy",
+    "id": "31"
+   }
+  ],
+  "subfield": "Astronomy and Astrophysics",
+  "topic": "Stellar, planetary, and galactic studies",
+  "citations_by_year": []
+ }
+}

@@ -255,5 +255,32 @@
   "found": 28,
   "missing": []
  },
- "places": []
+ "places": [],
+ "claim_support": {
+  "checked": "2026-12-27T14:17:08+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "SepGen extends a joint audio-video generator so that, in addition to the video and its soundtrack, it outputs one waveform per sound source.",
+    "found": true,
+    "section": "Method"
+   },
+   {
+    "quote": "The joint-run stems lead every cascade baseline on every metric, significantly except for CLAP against FlowSep and against AudioSep, whose query encoder is the scorer’s CLAP checkpoint (Holm-corrected paired tests, Appendix Table S4 ).",
+    "found": true,
+    "section": "Generation results"
+   },
+   {
+    "quote": "SepGen allows a pretrained audio-video generator to produce per-source waveforms alongside its video and soundtrack, by training a lightweight stem adapter on paired two-source data and switching between separation and generation through the audio-mix noise schedule alone.",
+    "found": true,
+    "section": "Discussion and Conclusion"
+   },
+   {
+    "quote": "Separating each caption in a standalone pass, without the sibling stem, returns two near-copies of the audio-mix and collapses every swap margin, word error and speaker cosine; generation collapses the same way (Appendix Table S6 ).",
+    "found": true,
+    "section": "Ablations"
+   }
+  ]
+ }
 }

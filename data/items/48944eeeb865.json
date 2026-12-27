@@ -1,0 +1,160 @@
+{
+ "id": "48944eeeb865",
+ "slug": "minimax-music-3-latent-refiner-a-transformer-that-48944e",
+ "url": "https://huggingface.co/BornSaint/minimax-music3-latent-refiner-v0.10",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2026-08-21",
+ "added": "2026-12-27T13:42:44+00:00",
+ "date": "2026-12-27",
+ "topic": "sound",
+ "found_via": {
+  "query": "audio latent space geometry",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "MiniMax Music 3 Latent Refiner: a transformer that cleans damaged music in a latent space",
+ "original_title": "BornSaint/minimax-music3-latent-refiner-v0.10: This model takes damaged music and reconstructs a cleaner version while retaining the performance, timing, vocals, and arrangement. It operates in MiniMax Music 3's continuous DAV latent space. It is an audio refiner, not a text-to-music model and not…",
+ "biblio": {
+  "hf": "BornSaint/minimax-music3-latent-refiner-v0.10",
+  "hf_kind": "model",
+  "owner": "BornSaint",
+  "likes": 6,
+  "downloads": 669,
+  "pipeline": "audio-to-audio",
+  "library": "diffusers",
+  "created": "2026-08-21",
+  "pushed": "2026-08-21",
+  "topics": [
+   "audio-restoration",
+   "minimax-music3",
+   "music",
+   "comfyui",
+   "audio-to-audio"
+  ],
+  "authors": [
+   "BornSaint"
+  ],
+  "makers": [
+   {
+    "login": "BornSaint",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "observed_revision": "0319e64e914e951fafef11f8ad5a6fff772ef6d5",
+  "revision_kind": "Hub listing revision",
+  "access": "not gated (Hub metadata)",
+  "description": "This model takes damaged music and reconstructs a cleaner version while retaining the performance, timing, vocals, and arrangement. It operates in MiniMax Music 3's continuous DAV latent space. It is an audio refiner, not a text-to-music model and not an RVQ encoder. The selected checkpoint…"
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 8.0,
+ "currency": 0.0,
+ "triage_reason": "Music audio refiner in DAV latent space",
+ "taste_p": null,
+ "arm": "sound|audio latent space geometry",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "This is a model release, not a paper: a 137-million-parameter transformer that takes degraded music and rewrites it inside MiniMax Music 3's continuous DAV latent space, aiming to restore quality while keeping the original performance, timing, vocals and arrangement. It is conditioned on three simultaneous inputs — MERT hidden states, a pooled CLAP feature, and the damaged DAV latents supplied both as a per-frame stream and as in-context reference tokens — and is trained with bridge transport, sampling from the damaged endpoint to the clean one over 32 Euler steps. On 32 held-out tracks the selected checkpoint reports a diagonal cosine of 0.9479 and a residual cosine of 0.7195, and the card's ablation table shows residual cosine rising from about 0.36 (DDPM objective) to 0.64 (flow matching with an SR3 degraded stream) to 0.7015 (bridge transport) to 0.7195 with in-context reference tokens added. Runtime on one NVIDIA L40S is reported as 2.67 seconds for 30 seconds of audio (11.25x realtime, 0.92 GiB), with the full path including encoding and decoding at 4.26 seconds and 7.15 GiB. All numbers are self-reported by a single developer, with no listening test and no comparison to other restoration systems.",
+ "why_it_matters": "For people building or running music-generation pipelines, a refiner that works inside the generator's own latent space can clean up output without leaving that pipeline, and the card ships Diffusers and ComfyUI integration with measured memory and speed figures. The residual-cosine metric it uses — which subtracts the damaged input before measuring how well the correction points toward the true clean correction — is a sensible way to tell real repair from simply passing audio through. Adoption is constrained by the runtime dependency on MERT, which is licensed CC-BY-NC-4.0, and by the absence of any perceptual evaluation.",
+ "research_question": "Can a transformer trained in a music model's continuous latent space repair deliberately degraded audio better than simply decoding the damaged latents, while preserving the original performance?",
+ "method": "A software release with a self-reported evaluation: a bidirectional transformer refiner (137,253,888 parameters) trained on 2,262 tracks in 30-second windows, where clean audio was corrupted at 44.1 kHz by a stochastic chain of bandwidth reduction, additive noise, bit-depth reduction and soft clipping, with source and target being the same track. Evaluation is on 32 held-out tracks with deterministic degradation, scored by two cosine measures (diagonal cosine for similarity to the clean target, residual cosine after removing the damaged-input latent), plus an ablation ladder over objectives and conditioning paths and runtime measurements on one L40S.",
+ "findings": [
+  "On 32 held-out tracks the selected 1,000-step hybrid checkpoint reports diagonal cosine 0.9479 and residual cosine 0.7195, versus 0.9405 and 0.7105 at the 2,000-step checkpoint, so the earlier checkpoint was chosen.",
+  "The ablation ladder reports residual cosine of about 0.36 for a DDPM objective, about 0.64 for flow matching with an SR3 degraded stream, 0.7015 for bridge transport, and 0.7195 for bridge plus in-context reference tokens plus the SR3 stream.",
+  "On one NVIDIA L40S with FP32 weights and 32 bridge steps, refiner-only processing took 2.67 seconds for 30 seconds of audio (11.25x realtime, 0.92 GiB), 8.02 seconds for 60 seconds (7.48x, 1.30 GiB) and 27.68 seconds for 120 seconds (4.33x, 2.06 GiB).",
+  "The complete 30-second path including MERT, CLAP, DAV encode, bridge sampling and DAV decode took 4.26 seconds at 7.04x realtime with 7.15 GiB peak VRAM, and compute remains quadratic, which is why overlapping 30-second windows with two-second latent overlap are the default.",
+  "A separate on-policy flow-DPO branch was rejected: an unclamped preference loss destroyed sampler quality while ordinary training losses stayed normal, and clamping reduced but did not reverse the damage."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "preliminary",
+  "rationale": "The card reports concrete holdout scores, an ablation ladder and runtime measurements, but all are self-reported by one developer on a 32-track holdout using two custom latent-space cosine metrics, with no listening test, no comparison to existing restoration systems and no independent verification."
+ },
+ "limitations": [
+  "Training used 30-second windows only; direct full-song attention was neither trained nor evaluated as the release path, and attention cost is quadratic.",
+  "The claim that the improvement is 'audible, not only a metric improvement' is not backed by any reported listening test, and no baseline restoration system is compared against.",
+  "The model is scoped to restoration only (not source separation, remixing, cover generation or arbitrary editing), depends at runtime on MERT under a CC-BY-NC-4.0 licence and on the exact MiniMax Music 3 DAV encoder geometry, and corruption outside the training chain may destroy information it cannot recover."
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "The building blocks — SR3-style degraded-stream conditioning, MERT and CLAP features, bridge/flow-matching transport, in-context reference tokens — are established; the contribution is their combination in a music DAV latent space plus a residual-cosine evaluation that separates repair from…",
+ "key_claims": [
+  "The released model is an audio refiner operating in MiniMax Music 3's DAV latent space, not a text-to-music generator.",
+  "Each added component in the design (bridge transport, in-context reference tokens, SR3 degraded stream) produced a measured gain in the reported metrics.",
+  "The full 30-second refine path ran in 4.26 seconds at 7.04x realtime with 7.15 GiB peak VRAM on one L40S.",
+  "Training used 2,294 music tracks split 2,262 train / 32 holdout, with source and target being the same track."
+ ],
+ "concepts": [
+  "audio restoration",
+  "latent space",
+  "cosine similarity",
+  "ablation study",
+  "windowed inference",
+  "model licensing"
+ ],
+ "techniques": [
+  "flow matching",
+  "ddpm",
+  "bridge transport",
+  "sr3"
+ ],
+ "fields": [
+  "audio signal processing",
+  "music technology",
+  "machine learning"
+ ],
+ "places": [],
+ "eli5": "It works like a photo restorer, but for sound: you give it a muffled, noisy recording and it fills back in the details that were lost, trying to keep the same singing and rhythm. The maker tested it on 32 songs it had never trained on and measured how close the cleaned-up version got to the original.",
+ "questions": [
+  "How would it fare in blind listening tests, and against dedicated audio restoration or dereverberation tools?",
+  "Does it generalise to corruption types outside its training chain, or to music styles and instruments absent from the 2,294 training tracks?",
+  "Could it be trained on longer windows so that full songs do not need overlapping-window processing?"
+ ],
+ "kind": "model",
+ "claim_check": {
+  "checked": "2026-12-27T13:42:44+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 45,
+  "found": 44,
+  "missing": [
+   {
+    "field": "summary",
+    "i": 0,
+    "numbers": [
+     "137"
+    ]
+   }
+  ]
+ },
+ "claim_support": {
+  "checked": "2026-12-27T13:42:44+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "It is an audio refiner, not a text-to-music model and not an RVQ encoder.",
+    "found": true
+   },
+   {
+    "quote": "Each addition produced a measured gain.",
+    "found": true
+   },
+   {
+    "quote": "The complete 30-second path, including MERT, CLAP, DAV encode, bridge sampling, and DAV decode, took 4.26 seconds at 7.04x realtime with 7.15 GiB peak VRAM.",
+    "found": true
+   },
+   {
+    "quote": "The release used 2,294 music tracks split into 2,262 training tracks and 32 held-out tracks.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-27T14:07:54+00:00"
+}

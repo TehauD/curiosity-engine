@@ -1,0 +1,168 @@
+{
+ "id": "d5e17c0fdeee",
+ "slug": "harv-python-package-for-fitting-orbits-of-binary-s-d5e17c",
+ "url": "https://github.com/adrn/harv",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2025-11-14",
+ "added": "2026-12-27T13:43:16+00:00",
+ "date": "2026-12-27",
+ "topic": "cosmos",
+ "found_via": {
+  "query": "gaia astrometric orbits exoplanets",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "harv: Python package for fitting orbits of binary stars and exoplanets",
+ "original_title": "adrn/harv: Keplerian orbit modeling for binary stars, exoplanets, and compact objects with radial velocity and Gaia astrometry data. Built on JAX and Numpyro.",
+ "biblio": {
+  "github": "adrn/harv",
+  "owner": "adrn",
+  "owner_type": "User",
+  "description": "Keplerian orbit modeling for binary stars, exoplanets, and compact objects with radial velocity and Gaia astrometry data. Built on JAX and Numpyro.",
+  "stars": 8,
+  "forks": 3,
+  "open_issues": 8,
+  "default_branch": "main",
+  "language": "Python",
+  "topics": [
+   "astronomy",
+   "data-analysis",
+   "gaia",
+   "posterior-sampling",
+   "radial-velocities",
+   "rejection-sampling"
+  ],
+  "license": "MIT",
+  "created": "2025-11-14",
+  "pushed": "2026-12-25",
+  "authors": [
+   "adrn",
+   "TomWagg"
+  ],
+  "papers": {
+   "arxiv": [
+    "2611.35085"
+   ]
+  },
+  "observed_revision": "d18dfd697f88691b30e544f2d3110dc5e9f26924",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "adrn",
+    "type": "User",
+    "role": "owner",
+    "host": "github"
+   },
+   {
+    "login": "TomWagg",
+    "type": "User",
+    "role": "contributor",
+    "commits": 23,
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 7.0,
+ "currency": 0.0,
+ "triage_reason": "Keplerian orbit inference package for RV/astrometry",
+ "taste_p": null,
+ "arm": "cosmos|gaia astrometric orbits exoplanets",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "harv is an open-source Python package for estimating the orbital parameters of binary stars and star–planet systems from time-series data such as radial velocities and Gaia astrometry. It is built on JAX, NumPyro and unxt (for units), and follows the same rejection-sampling strategy as The Joker (Price-Whelan et al. 2017): nonlinear orbital parameters (period, eccentricity, argument of pericenter, phase) are drawn from the prior, while linear parameters (radial-velocity semi-amplitude, systemic velocity, astrometric offsets) are marginalized analytically. The README states that this reduces the effective dimensionality of the sampling problem so that rejection sampling becomes practical, and that its main use is mapping multi-modal posteriors when the signal is weak or the number of observations is small — regimes the README says are \"challenging or impossible\" for MCMC. It also states that the returned samples are exact draws from the posterior and can be used to initialise MCMC for refinement. The README reports no benchmarks, tests or accuracy comparisons; the methods are described in a separate paper (arXiv:2611.35085).",
+ "why_it_matters": "Many binary stars and exoplanets are detected from a handful of noisy radial-velocity or astrometric measurements, where the posterior can have several distinct orbital solutions and standard MCMC can get stuck in one of them. A tool that can map those multi-modal posteriors, and that runs on accelerators via JAX, would be useful for astronomers analysing sparse surveys and Gaia astrometry. Whether it actually performs better than existing samplers is not shown in the README, so the claim remains to be checked against the paper and independent tests.",
+ "research_question": "How can the Keplerian orbit of a binary star or star–planet system be inferred reliably from sparse, noisy radial-velocity and astrometry time series when the posterior distribution is multi-modal?",
+ "method": "This is a software release rather than an experiment: the README documents an algorithm and its implementation, not a data analysis. The approach reuses the rejection-sampling scheme of The Joker (Price-Whelan et al. 2017) with a two-level parameterisation that splits orbital parameters into nonlinear ones drawn from the prior and linear ones marginalized analytically. Implementation details given are JAX, NumPyro and unxt for units-aware computation, with objects written as Equinox modules (valid JAX pytrees) so they work with jax.jit, jax.vmap and jax.grad; the underlying methods are described in arXiv:2611.35085.",
+ "findings": [
+  "The package infers Keplerian orbital parameters for binary-star and star–exoplanet systems from time-series data, using radial velocity and Gaia astrometry.",
+  "It uses a two-level parameterisation: nonlinear parameters (period, eccentricity, argument of pericenter, phase) are sampled from the prior by rejection sampling, while linear parameters (RV semi-amplitude, systemic velocity, astrometric offsets) are analytically marginalized given each set of nonlinear parameters.",
+  "The README states that this marginalisation makes rejection sampling feasible in high-dimensional parameter spaces by reducing the effective dimensionality of the sampling problem.",
+  "The stated main use case is mapping multi-modal orbital posteriors in the low signal-to-noise or low number-of-observations regime, which the README describes as \"challenging or impossible for MCMC methods\".",
+  "The README asserts that the rejection sampler returns exact draws from the posterior that can initialise MCMC for further refinement, and that all objects are Equinox modules compatible with jax.jit, jax.vmap and jax.grad; no benchmark numbers, timings or accuracy comparisons are given anywhere in the text."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "anecdotal",
+  "rationale": "The README describes the algorithm and its implementation but reports no benchmarks, validation on real or simulated data, or comparisons with MCMC, so its performance claims are asserted rather than demonstrated."
+ },
+ "limitations": [
+  "No quantitative evaluation is presented: no tests, simulations, timing measurements or comparisons with existing orbit-fitting tools appear in the README, so speed, accuracy and the claim that MCMC fails in these regimes are unverified here.",
+  "The methods and any validation are in a separate paper (arXiv:2611.35085) that is not part of this material, so the software's evidence base cannot be judged from the README alone.",
+  "The project is very new (created 2025-11-14, 8 stars) and depends on the JAX/NumPyro/unxt/Equinox stack, so adoption, maintenance and reproducibility are untested; the README also does not discuss departures from a pure Keplerian orbit (extra companions, tides, stellar activity noise)."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It packages The Joker's rejection-sampling trick into a general, JAX-accelerated orbit-fitting library with analytic marginalisation of linear parameters, though the README presents it as an implementation of an existing method rather than a new inference theory.",
+ "key_claims": [
+  "harv infers Keplerian orbital parameters of binary-star and star–exoplanet systems from time-series data.",
+  "Linear orbital parameters are marginalized analytically, leaving only nonlinear parameters to be sampled.",
+  "The rejection sampler is intended for multi-modal posteriors in low signal-to-noise or few-observation cases.",
+  "Its output samples are exact posterior draws and can be used to initialise MCMC."
+ ],
+ "concepts": [
+  "keplerian orbits",
+  "radial velocity",
+  "astrometry",
+  "posterior distribution",
+  "multimodality",
+  "binary stars",
+  "exoplanets"
+ ],
+ "techniques": [
+  "rejection sampling",
+  "analytic marginalization",
+  "mcmc",
+  "jax"
+ ],
+ "fields": [
+  "astronomy",
+  "astrophysics",
+  "computational statistics"
+ ],
+ "places": [],
+ "eli5": "When we see a star wobble, we can work out what kind of orbit is causing it, but with only a few wobbly measurements there may be several possible orbits that fit. This free Python tool uses a smart guessing-and-checking method to find all the possible orbits instead of just one, and it can run fast on modern computer chips.",
+ "questions": [
+  "How does the sampler's cost scale with the number of observations and orbital parameters, and does JAX acceleration give a measurable speed-up?",
+  "On simulated systems with known orbits, how often does it recover the correct (global) orbital solution compared with MCMC or The Joker?",
+  "How well does it handle data that are not purely Keplerian, such as extra planets, tidal distortion or correlated stellar noise?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-27T13:43:17+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 2,
+  "found": 2,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-27T13:43:17+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "harv is a Python package for inferring Keplerian orbital parameters of binary-star and star–exoplanet systems from time series data.",
+    "found": true
+   },
+   {
+    "quote": "Linear parameters (RV semi-amplitude, systemic velocity, astrometric offsets) — these can be analytically marginalized given each set of nonlinear parameters.",
+    "found": true
+   },
+   {
+    "quote": "The main utility of the rejection sampler is to map out the multi-modal posterior distribution of orbital parameters in the low signal-to-noise or low number of observations regime, which is challenging or impossible for MCMC methods.",
+    "found": true
+   },
+   {
+    "quote": "The samples returned by the rejection sampler are exact draws from the posterior distribution, and can be used to initialize MCMC samplers for further refinement, if necessary.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-27T14:07:54+00:00"
+}

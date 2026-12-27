@@ -1,0 +1,177 @@
+{
+ "id": "c927d12d2614",
+ "slug": "coconut-official-code-for-training-a-language-mode-c927d1",
+ "url": "https://github.com/facebookresearch/coconut",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2025-01-15",
+ "added": "2026-12-27T14:07:54+00:00",
+ "date": "2026-12-27",
+ "topic": "latent",
+ "found_via": {
+  "query": "Riemannian latent space",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "Coconut: official code for training a language model to reason in latent space",
+ "original_title": "facebookresearch/coconut: Training Large Language Model to Reason in a Continuous Latent Space",
+ "biblio": {
+  "github": "facebookresearch/coconut",
+  "owner": "facebookresearch",
+  "owner_type": "Organization",
+  "description": "Training Large Language Model to Reason in a Continuous Latent Space",
+  "stars": 1773,
+  "forks": 205,
+  "open_issues": 30,
+  "default_branch": "main",
+  "language": "Python",
+  "license": "MIT",
+  "created": "2025-01-15",
+  "pushed": "2026-07-02",
+  "authors": [
+   "facebookresearch",
+   "Ber666",
+   "andymvp2018"
+  ],
+  "papers": {
+   "arxiv": [
+    "2412.06769",
+    "2110.14168",
+    "2210.01240"
+   ]
+  },
+  "observed_revision": "27273cb8cca4bb763c041a63b036d0c3b7cbbb48",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "facebookresearch",
+    "type": "Organization",
+    "role": "owner",
+    "host": "github"
+   },
+   {
+    "login": "Ber666",
+    "type": "User",
+    "role": "contributor",
+    "commits": 3,
+    "host": "github"
+   },
+   {
+    "login": "andymvp2018",
+    "type": "User",
+    "role": "contributor",
+    "commits": 1,
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 9.0,
+ "currency": -1.68,
+ "triage_reason": "Core latent-space reasoning method; official implementation, strong relevance.",
+ "taste_p": null,
+ "arm": "latent|riemannian latent space",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "This is the official Python implementation accompanying the paper \"Training Large Language Models to Reason in a Continuous Latent Space\" (arXiv:2412.06769), released under an MIT licence by facebookresearch. The code trains a language model in stages, where a configurable number of \"continuous thoughts\" — internal vectors rather than written-out words — stand in for each reasoning step, and it can initialise from a Hugging Face checkpoint such as GPT-2 or from a chain-of-thought-tuned model. It ships configuration flags for four variants (coconut, cot, no_thoughts, no_cot) so latent reasoning can be compared against chain-of-thought and no-thought baselines, plus staged-training controls (epochs per stage, maximum number of stages, padding of latent thoughts, optimizer reset between stages, probability of mixing in data from other stages). Reproduction instructions cover GSM8K, ProntoQA and ProsQA, and assume 4 × A100 80GB GPUs. The README itself reports no benchmark scores; the only figure it gives is that the chain-of-thought stage-0 checkpoint used to initialise Coconut is expected to reach around 40% validation accuracy.",
+ "why_it_matters": "For researchers studying whether a language model can carry out intermediate reasoning steps as internal states instead of tokens, this is the reference code and configuration set for that training scheme, including the ablation baselines needed to judge it. Because it exposes the stage schedule, thought count and data-mixing probability as explicit settings, others can test how sensitive the method is to those choices. Nothing here validates the approach on its own — the value is as a reproducible starting point, not as evidence.",
+ "research_question": "Can a language model be trained to perform intermediate reasoning steps as continuous internal vectors rather than written-out chain-of-thought text, and how does that compare with chain-of-thought and no-thought training?",
+ "method": "A software release rather than an experiment report: Python code plus YAML run configurations for a staged training curriculum in which each added stage introduces more continuous \"thought\" vectors per reasoning step. The README documents four method variants (coconut, cot, no_thoughts, no_cot), staged-training arguments (c_thought, epochs_per_stage, max_latent_stage, pad_latent_to_max, reset_optimizer, uniform_prob), and reproduction recipes for GSM8K, ProntoQA and ProsQA on 4 × A100 80GB GPUs, with Weights & Biases logging and bf16 training available.",
+ "findings": [
+  "The README reports no benchmark results; the only number it gives is that the chain-of-thought stage-0 checkpoint used to initialise Coconut on GSM8K is expected to reach around 40% validation accuracy.",
+  "It defines four training variants — coconut, cot, no_thoughts and no_cot — so latent-space reasoning can be compared against chain-of-thought and no-thought baselines under the same code path.",
+  "Training is staged and configurable: c_thought sets the number of continuous thoughts per reasoning step, max_latent_stage caps the number of stages beyond the initial one, and pad_latent_to_max pads the thought count when a problem has fewer reasoning steps.",
+  "A data-mixing probability is exposed as uniform_prob, set to 0 for the standard experiment and 0.3 for an analysis experiment.",
+  "Reproduction commands assume 4 × A100 80GB GPUs, with batch size, gradient accumulation and nproc_per_node adjustable to smaller setups; ProntoQA data must be generated with the official ProntoQA repository (5hop_0shot_random.json) and ProsQA data ships as data/prosqa_*.json."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "anecdotal",
+  "rationale": "The README documents what the code does and how to run it, but reports no evaluations, comparisons or benchmark numbers of its own, so any claim about the method's performance is unsupported by this text."
+ },
+ "limitations": [
+  "No results are presented: the only quantitative statement is an expected ~40% validation accuracy for the initialising chain-of-thought checkpoint, not an outcome of the latent-reasoning method.",
+  "The reproduction path depends on external artefacts — the official ProntoQA repository for data generation and a Hugging Face or locally saved checkpoint — and on a chain-of-thought checkpoint of roughly the stated quality, so comparisons could shift with the choice of initialisation.",
+  "The README text available here omits the actual command blocks and the example YAML, so the exact hyperparameters, stage schedule and evaluation protocol cannot be verified from it; hardware guidance assumes 4 × A100 80GB GPUs."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It is the reference implementation of a staged training scheme that replaces written reasoning steps with continuous internal vectors, with built-in chain-of-thought and no-thought baselines, though the README itself adds no new empirical result.",
+ "key_claims": [
+  "The repository is the official implementation of the paper on training language models to reason in a continuous latent space.",
+  "Training is staged, with a configurable number of continuous thoughts per reasoning step and a cap on the number of stages.",
+  "The code supports chain-of-thought and no-thought baselines alongside the latent method, enabling direct comparison.",
+  "The published reproduction commands assume 4 × A100 80GB GPUs."
+ ],
+ "concepts": [
+  "latent reasoning",
+  "chain of thought",
+  "curriculum training",
+  "ablation baselines",
+  "math word problems",
+  "model checkpoints"
+ ],
+ "techniques": [
+  "staged curriculum training",
+  "chain-of-thought fine-tuning",
+  "bf16 mixed precision",
+  "weights & biases logging"
+ ],
+ "fields": [
+  "machine learning",
+  "natural language processing",
+  "artificial intelligence"
+ ],
+ "places": [],
+ "eli5": "When a computer solves a maths puzzle, it usually writes out each step in words. This code lets you train a model to keep some of those steps hidden inside itself as numbers instead, and then check whether that still works.",
+ "questions": [
+  "Does replacing written reasoning steps with internal vectors help or hurt on tasks that seem to need explicit intermediate steps?",
+  "How does performance change as the number of continuous thoughts per step, or the number of training stages, is increased?",
+  "How sensitive are the comparisons to the quality of the chain-of-thought checkpoint used for initialisation?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-27T14:07:54+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 4,
+  "found": 3,
+  "missing": [
+   {
+    "field": "summary",
+    "i": 0,
+    "numbers": [
+     "2412.06769"
+    ]
+   }
+  ]
+ },
+ "claim_support": {
+  "checked": "2026-12-27T14:07:54+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "The code base is the official implementation of Training Large Language Models to Reason in a Continuous Latent Space.",
+    "found": true
+   },
+   {
+    "quote": "c_thought: Number of continuous thoughts for each reasoning step - epochs_per_stage: Number of epochs for every training stage - max_latent_stage: The maximum number of training stages (in addition to the initial stage)",
+    "found": true
+   },
+   {
+    "quote": "coconut: Train coconut model - cot: Train cot model - no_thoughts: Train coconut (w/o thought) model - no_cot: Train no-cot model",
+    "found": true
+   },
+   {
+    "quote": "Here we provide instructions to reproduce our experiments in the paper. All the commands below assume 4 * A100 (80GB) GPUs.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-27T14:07:54+00:00"
+}

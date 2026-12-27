@@ -1,0 +1,277 @@
+{
+ "id": "73700020726a",
+ "slug": "how-a-neural-network-keeps-a-beat-a-three-variable-737000",
+ "url": "https://doi.org/10.1038/s41598-024-77849-x",
+ "discussion": null,
+ "source": "OpenAlex",
+ "published": "2024-11-02",
+ "added": "2026-12-27T14:01:36+00:00",
+ "date": "2026-12-27",
+ "topic": "sound",
+ "found_via": {
+  "query": "self-sustained oscillations RNN",
+  "question": "q-86ec128e",
+  "service": "OpenAlex search"
+ },
+ "title": "How a neural network keeps a beat: a three-variable model of an E-I timing circuit",
+ "original_title": "Dynamical mechanisms of how an RNN keeps a beat, uncovered with a low-dimensional reduced model",
+ "biblio": {
+  "authors": [
+   "Klavdia O. Zemlianova",
+   "Amitabha Bose",
+   "John Rinzel"
+  ],
+  "doi": "10.1038/s41598-024-77849-x",
+  "venue": "Scientific Reports",
+  "year": 2024,
+  "cited_by": 15,
+  "openalex": "https://openalex.org/W4404007509"
+ },
+ "abstract": "",
+ "read_depth": "summary",
+ "triage_score": 8.0,
+ "currency": 0.0,
+ "triage_reason": "Directly addresses emergent rhythmic dynamics in trained RNN",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [
+  "q-86ec128e"
+ ],
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W4404007509",
+  "matched_by": "search",
+  "checked": "2026-12-27",
+  "type": "article",
+  "year": 2024,
+  "status": "published",
+  "venue": "Scientific Reports",
+  "venue_type": "journal",
+  "publisher": "Nature Portfolio",
+  "published_doi": "https://doi.org/10.1038/s41598-024-77849-x",
+  "cited_by": 15,
+  "fwci": 2.0156,
+  "percentile": 0.85925577,
+  "top1": false,
+  "top10": false,
+  "references": 80,
+  "retracted": false,
+  "oa_status": "gold",
+  "oa_url": "https://www.nature.com/articles/s41598-024-77849-x.pdf",
+  "institutions": [
+   "New York University",
+   "New Jersey Institute of Technology",
+   "Courant Institute School of Mathematics, Computing, and Data Science"
+  ],
+  "authors": [
+   {
+    "name": "Klavdia O. Zemlianova",
+    "openalex": "A5068533149",
+    "orcid": "https://orcid.org/0000-0002-8204-5071",
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "New York University",
+      "openalex": "I57206974",
+      "ror": "https://ror.org/0190ak572",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Amitabha Bose",
+    "openalex": "A5010485768",
+    "orcid": "https://orcid.org/0000-0002-4812-119X",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "New Jersey Institute of Technology",
+      "openalex": "I118118575",
+      "ror": "https://ror.org/05e74xb87",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "John Rinzel",
+    "openalex": "A5061116254",
+    "orcid": "https://orcid.org/0000-0002-6803-9425",
+    "position": "last",
+    "corresponding": true,
+    "institutions": [
+     {
+      "name": "Courant Institute School of Mathematics, Computing, and Data Science",
+      "openalex": "I36672615",
+      "ror": "https://ror.org/037tm7f56",
+      "country": "US"
+     },
+     {
+      "name": "New York University",
+      "openalex": "I57206974",
+      "ror": "https://ror.org/0190ak572",
+      "country": "US"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "US"
+  ],
+  "field": "Neuroscience",
+  "topic_fields": [
+   {
+    "name": "Neuroscience",
+    "id": "28"
+   },
+   {
+    "name": "Physics and Astronomy",
+    "id": "31"
+   }
+  ],
+  "subfield": "Cognitive Neuroscience",
+  "topic": "Neural dynamics and brain function",
+  "citations_by_year": [
+   [
+    2025,
+    6
+   ],
+   [
+    2026,
+    9
+   ]
+  ]
+ },
+ "schema": 2,
+ "summary": "This study asks what circuit mechanism lets a brain perceive and anticipate a musical beat, using a biologically constrained recurrent neural network of excitatory and inhibitory units. The network was trained on seven stimulus tempos spanning 2-8 Hz on a synchronization and continuation task, a standard paradigm in rhythm research. After training it developed its own network oscillator, whose frequency is set by an input current acting as a context parameter, and it reproduced key features of neural dynamics recorded from monkeys doing the same task. The authors then distilled the network into a three-variable rate model and analysed its dynamics, using that analysis to identify mechanisms they then confirmed in the full network. The reduced model points to an excitatory-inhibitory circuit with two inhibitory sub-populations, one of which fires tightly synchronised with the excitatory units.",
+ "why_it_matters": "Beat perception and anticipation are usually described in behavioural terms, and the underlying circuit mechanism has been unclear; this work offers a concrete, testable candidate circuit rather than a description of the behaviour. If the two-inhibitory-population structure holds up in real recordings, it would give neuroscientists a specific target to look for and give computational modellers a low-dimensional model they can reason about analytically instead of a large network. It also connects music timing research to the broader question of how neural oscillations are tuned by context.",
+ "research_question": "What dynamical mechanism in an excitatory-inhibitory neural circuit allows a network to keep time and anticipate beats across different tempos?",
+ "method": "Computational modelling plus dynamical systems analysis: a biologically constrained recurrent neural network with excitatory and inhibitory units was trained on seven stimulus tempos (2-8 Hz) on a synchronization and continuation task. The trained network's dynamics were compared with published neural recordings from monkeys performing the same task, and a three-variable rate model was derived from the RNN and analysed mathematically, with the resulting mechanisms checked back in the full network.",
+ "findings": [
+  "Training on seven stimulus tempos (2-8 Hz) on a synchronization and continuation task produced a network oscillator whose frequency is controlled by an input current acting as a context parameter.",
+  "The trained RNN replicates key features of neural dynamics observed in recordings from monkeys performing the same task.",
+  "A reduced three-variable rate model of the RNN was developed and its dynamical properties analysed.",
+  "Treating the reduced model's mathematical structure as predictive, the authors confirm that the same dynamical mechanisms are present in the full RNN.",
+  "The reduced model reveals an E-I circuit with two distinct inhibitory sub-populations, one of which is tightly synchronised with the excitatory units."
+ ],
+ "evidence": {
+  "type": "simulation",
+  "strength": "preliminary",
+  "rationale": "Only the abstract is available: it reports qualitative replication of monkey data and a model analysis, with no performance metrics, effect sizes, fit statistics or sample sizes stated, so the claims cannot be graded as more than preliminary here."
+ },
+ "limitations": [
+  "No quantitative results are given in the material available: no task-accuracy figures, no goodness-of-fit measures for the monkey comparison, and no description of which neural features were matched.",
+  "The evidence is entirely computational; the proposed two-inhibitory-population circuit is a property of a model, not a direct experimental observation, and remains to be confirmed in recordings.",
+  "Training covered only seven tempos in the 2-8 Hz range, so generalisation to faster, slower or expressive (non-metronomic) rhythms is not established by the text."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Deriving an analytically tractable three-variable model from a trained RNN and using it to name a specific E-I circuit mechanism for beat keeping goes beyond showing that networks can time, though the abstract does not indicate how it compares with existing timing models.",
+ "key_claims": [
+  "A biologically constrained E-I recurrent network trained on seven tempos (2-8 Hz) on a synchronization and continuation task develops a self-sustaining network oscillator.",
+  "Oscillation frequency in the trained network is set by an input current that acts as a context parameter.",
+  "The trained network reproduces key features of monkey neural dynamics recorded during the same task.",
+  "A reduced three-variable rate model exposes an E-I circuit with two inhibitory sub-populations, one tightly synchronised with the excitatory units."
+ ],
+ "concepts": [
+  "beat perception",
+  "neural oscillations",
+  "excitatory-inhibitory circuits",
+  "rhythm synchronization",
+  "interval timing",
+  "model reduction",
+  "network oscillators"
+ ],
+ "techniques": [
+  "recurrent neural network",
+  "rate model",
+  "dynamical systems analysis",
+  "model reduction"
+ ],
+ "fields": [
+  "computational neuroscience",
+  "music cognition",
+  "systems neuroscience"
+ ],
+ "places": [],
+ "eli5": "Scientists built a small computer 'brain' made of excited and inhibiting cells and taught it to tap along with beats at seven different speeds. It invented its own internal ticking, and when they squeezed the whole thing down to just three numbers, they could see the trick: two groups of inhibiting cells, one of which fires in lockstep with the excited ones.",
+ "questions": [
+  "Does the two-inhibitory-sub-population structure predicted by the reduced model actually appear in single-unit recordings from animals or humans tapping to a beat?",
+  "Does the mechanism hold outside the trained 2-8 Hz range, and with rhythms that are not steady metronome beats, such as syncopation or rubato?",
+  "How does the model's account compare with other proposed timing mechanisms, and can it explain behavioural results (errors, anticipatory responses) rather than only neural dynamics?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-27T14:01:36+00:00",
+  "v": 3,
+  "against": "summary",
+  "numbers": 0,
+  "found": 0,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-27T14:01:36+00:00",
+  "v": 1,
+  "against": "summary",
+  "items": [
+   {
+    "quote": "we train a biologically constrained RNN, with excitatory (E) and inhibitory (I) units, on seven different stimulus tempos (2-8 Hz) on a synchronization and continuation task",
+    "found": true
+   },
+   {
+    "quote": "The trained RNN generates a network oscillator that uses an input current (context parameter) to control oscillation frequency",
+    "found": false
+   },
+   {
+    "quote": "replicates key features of neural dynamics observed in neural recordings of monkeys performing the same task",
+    "found": true
+   },
+   {
+    "quote": "Our neurally plausible reduced model reveals an E-I circuit with two distinct inhibitory sub-populations, of which one is tightly synchronized with the excitatory units.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-27T14:07:54+00:00",
+ "notices": {
+  "checked": "2026-12-27",
+  "source": "Crossref",
+  "items": [
+   {
+    "type": "correction",
+    "label": "Correction",
+    "notice": "https://doi.org/10.1038/s41598-025-97359-8",
+    "date": "2025-04-10",
+    "source": "publisher"
+   }
+  ]
+ },
+ "cited": {
+  "found": true,
+  "checked": "2026-12-27",
+  "source": "Semantic Scholar",
+  "n": 13,
+  "capped": false,
+  "influential": 1,
+  "intents": {
+   "background": 0,
+   "methodology": 0,
+   "result": 0
+  },
+  "notable": [
+   {
+    "title": "Multiple mechanisms of rhythm switching in recurrent neural networks with adaptive time constants",
+    "year": 2026,
+    "url": "https://arxiv.org/abs/2605.14388",
+    "influential": true,
+    "intents": [],
+    "context": "5focusedonchanges in single-neuron amplitude or activity level."
+   }
+  ]
+ }
+}

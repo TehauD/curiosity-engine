@@ -1,0 +1,212 @@
+{
+ "id": "0053a0e23b86",
+ "slug": "proof-that-long-range-ising-spin-glasses-freeze-in-0053a0",
+ "url": "https://arxiv.org/abs/2612.40486",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-24",
+ "added": "2026-12-27T14:06:49+00:00",
+ "date": "2026-12-27",
+ "topic": "math",
+ "found_via": {
+  "query": "arxiv:math.HO+math-ph",
+  "question": null
+ },
+ "title": "Proof that long-range Ising spin glasses freeze into a spin-glass phase in all dimensions",
+ "original_title": "Existence of a Spin-Glass Phase in Ising Spin Glasses with Long-Range Interactions in Arbitrary Dimensions",
+ "biblio": {
+  "authors": [
+   "Manaka Okuyama",
+   "Masayuki Ohzeki"
+  ],
+  "arxiv_id": "2612.40486",
+  "primary_category": "cond-mat.dis-nn",
+  "categories": [
+   "cond-mat.dis-nn",
+   "math-ph"
+  ],
+  "comment": "13 pages, 0 figure",
+  "pdf": "https://arxiv.org/pdf/2612.40486v1",
+  "updated": "2026-12-24"
+ },
+ "abstract": "The existence of a finite-temperature spin-glass phase in finite dimensions has long been an open question in statistical physics. In this paper, we consider an Ising spin glass with long-range interactions on $\\mathbb{Z}^d$, where the couplings $J_{xy}$ are independent Gaussian random variables with mean zero and variance $|x-y|^{-α}$. For every integer $d\\geq1$ and every $α$ satisfying $d<α<2d$, we prove that the model exhibits long-range spin-glass order in zero external field at all sufficiently low temperatures. Our proof uses a hierarchical decomposition of the lattice into blocks, inspired by Dyson's analysis of the one-dimensional Ising ferromagnet. To control cancellations between block overlaps of opposite signs, we derive a quantitative upper bound on the expected negative part of an overlap under a linear Gaussian perturbation. Whether the droplet picture or the replica symmetry breaking picture describes the low-temperature phase remains open.",
+ "read_depth": "full text",
+ "triage_score": 9.0,
+ "currency": 0.5,
+ "triage_reason": "Resolves long-open spin-glass existence question",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "This is a mathematical proof, not a simulation: the authors show that an Ising spin glass on the integer lattice, with random couplings that are independent Gaussians of variance |x−y|^(−α), does develop long-range spin-glass order at sufficiently low temperature in zero external field, for every integer dimension d ≥ 1 and every decay exponent with d < α < 2d. The argument adapts Dyson's hierarchical block analysis of the one-dimensional long-range ferromagnet, comparing overlaps in dyadic blocks at different scales, and its technical core is a new bound on the expected negative part of a product of two block overlaps under a linear Gaussian perturbation. The quantitative statement obtained is that the disorder-averaged second moment of the overlap tends to 1 as temperature goes to zero, uniformly in volume. The same overlap bound is reported to answer a question of Panchenko connected with Talagrand's positivity principle. The paper is explicit that it does not decide whether the droplet or the replica-symmetry-breaking picture describes the resulting phase.",
+ "why_it_matters": "It settles, rigorously, that a spin-glass phase exists for long-range interacting Ising models in any dimension, including dimensions where short-range models are not expected to order, which gives probabilists a firm reference point for spin-glass mathematics. The overlap estimate stands on its own as a tool: it says a linear Gaussian perturbation alone can make the expected negative part of an overlap arbitrarily small, uniformly in dimension and reference measure. Physicists debating the structure of the spin-glass phase get a proven existence result but no verdict on droplet versus replica symmetry breaking.",
+ "research_question": "Does an Ising spin glass with Gaussian couplings decaying as |x−y|^(−α) exhibit genuine long-range spin-glass order at low temperature in every dimension, and can this be proved for exponents d < α < 2d?",
+ "method": "A rigorous probabilistic proof: the lattice is embedded in a dyadic box and partitioned into blocks at scales 2^p, with block overlaps q^A defined as normalised sums of the two-replica local overlap τ_x = σ^1_x σ^2_x. The proof compares absolute values of block overlaps across scales (Dyson's scheme), controls sign cancellations by bounding the expected negative part of a product of block overlaps via Gaussian integration by parts, a spectral theorem applied to a self-adjoint transition kernel, and a relative-entropy/change-of-measure estimate, then chooses a sparse sequence of scales so the resulting bounds are summable.",
+ "findings": [
+  "For every integer d ≥ 1 and every α with d < α < 2d, the model with independent Gaussian couplings of mean zero and variance |x−y|^(−α) is proved to show long-range spin-glass order in zero external field at all sufficiently low temperatures.",
+  "The quantitative conclusion (Eq. 28) is that the disorder-averaged second moment of the overlap tends to one as the temperature decreases to zero, uniformly in the volume.",
+  "The argument needs β large enough that T_0 = 2 log β − (α/2) log d + (2d−α) p log 2 satisfies T_0 ≥ max{2e, 4α log 2}, and block variances V ≥ e^e.",
+  "With consecutive scales p′ = p+1 the bound is of order (log p / p)^(1/16) and is not summable, so the proof instead selects scale gaps for which log V grows geometrically.",
+  "The cancellation lemma produces a single t ∈ (0, V − √V] with Δ_ℓ(t) ≤ 4√ε for every ℓ, where ε = (log log V)/log V, and the resulting bound is uniform in the dimension of the vector space and in the reference measure."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "moderate",
+  "rationale": "The paper offers a proof with an explicit chain of lemmas rather than empirical data, but the available text gives proof sketches and lemma statements rather than complete derivations, and the authors state that the analytical derivations were produced with substantial AI assistance and verified…"
+ },
+ "limitations": [
+  "The abstract frames the target as the existence of a finite-temperature spin-glass phase in finite dimensions generally, but the theorem covers only long-range couplings with d < α < 2d; the authors state the case α ≥ 2d is not settled.",
+  "The result is a low-temperature statement (order as temperature tends to zero, uniformly in volume) rather than the location of a transition temperature, and the required low-temperature condition is given through inequalities such as T_0 ≥ max{2e, 4α log 2} rather than an explicit numerical threshold in β.",
+  "The structure of the ordered phase is left open: whether the droplet picture or replica symmetry breaking describes it is not decided, and the derivations were generated with extensive AI assistance, with author verification asserted but not independently checkable from the text."
+ ],
+ "novelty_level": "significant",
+ "novelty_rationale": "It proves existence of long-range spin-glass order across all dimensions in a parameter range previously open, and the overlap estimate additionally resolves a question attributed to Panchenko about Talagrand's positivity principle.",
+ "key_claims": [
+  "Long-range spin-glass order is proved in zero field at low temperature for all d ≥ 1 and d < α < 2d.",
+  "The disorder-averaged second moment of the overlap tends to one as temperature goes to zero, uniformly in volume.",
+  "The overlap bound answers a question posed by Panchenko in connection with Talagrand's positivity principle.",
+  "The method does not extend to α ≥ 2d."
+ ],
+ "concepts": [
+  "spin glass",
+  "long-range interactions",
+  "overlap",
+  "phase transitions",
+  "disorder averaging",
+  "hierarchical decomposition",
+  "mathematical proof"
+ ],
+ "techniques": [
+  "dyadic block decomposition",
+  "gaussian integration by parts",
+  "spectral theorem",
+  "relative entropy bound"
+ ],
+ "fields": [
+  "mathematical physics",
+  "probability theory",
+  "disordered systems"
+ ],
+ "places": [],
+ "eli5": "Imagine a three-dimensional grid of tiny compass needles that pull on each other randomly — sometimes attracting, sometimes repelling — with the pull weakening as needles get farther apart. This paper proves that if you cool such a system enough, the needles lock in at random directions that stay coordinated across the whole grid, and it works for grids of any number of dimensions.",
+ "questions": [
+  "What happens for α ≥ 2d, including nearest-neighbour short-range spin glasses, where this argument breaks down?",
+  "Can the method be turned into an explicit bound on how low the temperature must be, or extended to vector or continuous spins?",
+  "Does the proven low-temperature order favour the droplet picture or replica symmetry breaking, and can new observables distinguish them?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-27T14:06:49+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 0,
+  "found": 0,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-27T14:06:49+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "For every integer $d\\geq1$ and every $\\alpha$ satisfying $d<\\alpha<2d$, we prove that the model exhibits long-range spin-glass order in zero external field at all sufficiently low temperatures.",
+    "found": false
+   },
+   {
+    "quote": "In fact, Eq. ( 28 ) shows that the disorder-averaged second moment of the overlap tends to one as the temperature decreases to zero, uniformly in the volume.",
+    "found": true,
+    "section": "Conclusion"
+   },
+   {
+    "quote": "The overlap bound also answers a question posed by Panchenko in connection with Talagrand’s positivity principle.",
+    "found": true,
+    "section": "Conclusion"
+   },
+   {
+    "quote": "Our argument does not settle the case $\\alpha\\geq 2d$.",
+    "found": true,
+    "section": "Conclusion"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-27T14:07:54+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7254366923",
+  "matched_by": "arxiv",
+  "checked": "2026-12-27",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 0,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 37,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2612.40486",
+  "institutions": [
+   "Tohoku University",
+   "Institute of Science Tokyo"
+  ],
+  "authors": [
+   {
+    "name": "Manaka Okuyama",
+    "openalex": "A5053828158",
+    "orcid": "https://orcid.org/0000-0002-8576-3191",
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Tohoku University",
+      "openalex": "I201537933",
+      "ror": "https://ror.org/01dq60k83",
+      "country": "JP"
+     },
+     {
+      "name": "Institute of Science Tokyo",
+      "openalex": "I4400009020",
+      "ror": "https://ror.org/05dqf9946",
+      "country": "JP"
+     }
+    ]
+   },
+   {
+    "name": "Masayuki Ohzeki",
+    "openalex": "A5035163865",
+    "orcid": "https://orcid.org/0000-0001-9151-2914",
+    "position": "last",
+    "corresponding": false,
+    "institutions": []
+   }
+  ],
+  "countries": [
+   "JP"
+  ],
+  "field": "Physics and Astronomy",
+  "topic_fields": [
+   {
+    "name": "Physics and Astronomy",
+    "id": "31"
+   },
+   {
+    "name": "Mathematics",
+    "id": "26"
+   }
+  ],
+  "subfield": "Condensed Matter Physics",
+  "topic": "Theoretical and Computational Physics",
+  "citations_by_year": []
+ }
+}

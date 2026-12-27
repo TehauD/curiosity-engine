@@ -1,0 +1,189 @@
+{
+ "id": "07d5e7f5546a",
+ "slug": "quantum-gate-errors-depend-on-neighbouring-gates-a-07d5e7",
+ "url": "https://arxiv.org/abs/2612.40853",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-24",
+ "added": "2026-12-27T14:03:11+00:00",
+ "date": "2026-12-27",
+ "topic": "quantum",
+ "found_via": {
+  "query": "arxiv:quant-ph",
+  "question": null
+ },
+ "title": "Quantum gate errors depend on neighbouring gates, and virtual Z rotations can fix them",
+ "original_title": "Context-dependent coherent errors of CZ gates and their correction with virtual Z rotations",
+ "biblio": {
+  "authors": [
+   "Unai Pérez Uribe",
+   "Aitor Moreno Fdz de Leceta"
+  ],
+  "arxiv_id": "2612.40853",
+  "primary_category": "quant-ph",
+  "categories": [
+   "quant-ph"
+  ],
+  "pdf": "https://arxiv.org/pdf/2612.40853v1",
+  "updated": "2026-12-24"
+ },
+ "abstract": "Learning and correcting the coherent errors of quantum gates usually assumes that a gate makes the same error every time it is executed, whether it is characterized in isolation or in a periodic sequence. We test this assumption on layers of CZ gates of an IBM Heron processor, without access to its pulses, learning the effective rotation of every qubit and the conditional phase of every pair from untwirled tomographic data for sequences of up to six layers, over five calibrations and in two regions of the processor. The coherent error of a CZ gate depends on whether another CZ gate acts on the same pair immediately before or after it, to the point of changing sign, and so does its conditional phase. A model with one channel for each of four temporal contexts predicts deeper circuits that it has not seen. The effect fades within 64 ns for the most affected qubit, but not monotonically, and lasts longer for another, and an echo test places it in the gate that follows another one, consistent with a memory of the flux pulses. We correct it with virtual Z rotations that depend on the context of each gate, with predictions fixed before the experiments. With angles learned in the same calibration, in the region with the largest effect, the correction removes 92% of the error above the shot-noise floor in the one-body expectation values of circuits of four and six layers, and 85 to 87% in the two-body ones; what remains is the context-dependent conditional phase, as predicted, which no virtual rotation can cancel. In a second region, where no gate shows a large effect, it removes 56 to 65%. A correction calibrated on an isolated gate, in contrast, fails, and where the effect is large makes the circuit worse; there, one calibrated on a periodic sequence fails at depths other than the one used to calibrate it.",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Empirical finding: gate errors depend on context",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "On an IBM Heron superconducting processor, the coherent (systematic) error of a two-qubit CZ gate is not a fixed property of the gate: it changes depending on whether another CZ gate acts on the same pair of qubits immediately before or after it, and for one qubit pair the change is large enough to flip the sign of the error. The authors measured this from untwirled tomographic data on layers of up to six CZ gates, across five device calibrations over six weeks and two 16-qubit regions, and fitted a simple model with one noise channel for each of four temporal contexts (isolated, first, intermediate, last). Adding virtual Z rotations — reference-frame changes that take no time and add no error — with angles chosen per context removed 91.6% of the error above the shot-noise floor in one-body expectation values of unseen four- and six-layer circuits in the region with the largest effect, and 56–65% in a second region where no gate showed a large effect. Corrections calibrated on an isolated gate, or on a periodic sequence at one depth, failed and could make circuits worse. The residual error is the context-dependent conditional phase, which no virtual rotation can cancel.",
+ "why_it_matters": "Noise models used for error mitigation and calibration usually assume a gate makes the same error every time, and this work shows that assumption can be badly wrong for coherent errors on real hardware — a model learned from isolated gates predicts the opposite sign of the error for the most affected qubit. For anyone building calibration routines, error-mitigation protocols or noise models for superconducting processors, it argues for treating a gate together with its neighbours in time, and it warns that calibrating a gate in isolation may not be neutral.",
+ "research_question": "Does the coherent error of a CZ gate on a superconducting processor stay the same every time the gate runs, or does it depend on the gates that act on the same qubits immediately before and after it — and can that dependence be corrected?",
+ "method": "Experiment on the IBM Heron r2 backend ibm_basquecountry (156 qubits, heavy-hex), using layers of up to six CZ gates on two 16-qubit regions, with untwirled tomographic data (1000 shots per circuit) fit to a model of single-qubit unitaries, one-body Pauli noise and a conditional phase per pair. Five datasets were run across five calibrations over six weeks (October and November), plus idle-separation and echo tests to time the effect; the context-aware virtual Z correction was applied in hardware with its angles fixed before the correction experiments were run.",
+ "findings": [
+  "A single isolated layer rotated qubit Q87 by −190 ± 9 mrad, so a composed single-layer model predicts about −190 mrad per extra layer, while the data show the opposite sign with +717 ± 9 mrad accumulated at four layers.",
+  "The conditional phase is context-dependent too: for the pair Q87–Q88 an isolated gate gives −42 ± 2 mrad, an intermediate gate adds +133 ± 7 mrad and the first and last gates together add +129 ± 8 mrad, with the separation dataset reproducing −42 ± 3, +127 ± 9 and +130 ± 10 mrad.",
+  "With angles learned in the same calibration, the context-aware correction cut the mean squared error of one-body expectation values in zone 1 from 20.9 ± 2.7 and 54.6 ± 7.3 times the shot-noise floor to 2.67 ± 0.16 and 5.50 ± 0.37 at four and six layers, removing 91.6 ± 1.2% and 91.6 ± 1.3% of the error above the floor; with angles learned a month earlier it removed 62 ± 5% and 71 ± 4%.",
+  "A correction taken from an isolated gate makes things worse: for Q87 it adds +199 mrad after every gate while the qubit actually rotates in the opposite direction, by +907 mrad over four layers.",
+  "The effect is strongly qubit-specific — in the same job, Q25 gave +5 ± 13 mrad while Q87 gave +597 ± 12 mrad — and it fades within 64 ns for the most affected qubit, with an echo test placing the extra phase in the gate that follows the other one."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "The claims rest on real hardware measurements with error bars, repeated across five calibrations and two regions, with correction angles fixed before the tests, but they cover one device, two 16-qubit regions and only repeated CZ layers, and the proposed flux-pulse mechanism is inferred rather…"
+ },
+ "limitations": [
+  "One device, two 16-qubit regions and circuits made only of repeated CZ layers; the large effect is concentrated in one qubit (Q87), and in the second region the correction removes only 56–65%.",
+  "The time-scale structure rests on a single calibration for Q87 and another for Q89, and comparisons with corrections other than the measured ones rely on a change of reference frame rather than direct measurement; leakage in the echo test is only bounded and its decision rule omitted some uncertainties.",
+  "The origin of the effect is not identified — the flux-pulse-tail explanation is consistent with the data but not demonstrated, and virtual Z rotations cannot remove the context-dependent conditional phase that remains."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It extends the authors' earlier untwirled noise-model work by showing that the coherent error of a CZ gate is a property of the gate plus its temporal context, and by demonstrating a context-aware virtual-Z correction that predicts circuits it has not seen.",
+ "key_claims": [
+  "The coherent error of a CZ gate depends on whether another CZ gate acts on the same pair immediately before or after it, and can change sign.",
+  "A context-aware virtual Z correction removes 91.6% of the error above the shot-noise floor in one-body expectation values of four- and six-layer circuits in the region with the largest effect.",
+  "A correction calibrated on an isolated gate fails and can make the circuit worse than no correction.",
+  "The effect fades within 64 ns for the most affected qubit, and an echo test places it in the gate that follows another one."
+ ],
+ "concepts": [
+  "coherent errors",
+  "gate calibration",
+  "virtual z rotations",
+  "noise modeling",
+  "error mitigation",
+  "superconducting qubits",
+  "conditional phase"
+ ],
+ "techniques": [
+  "untwirled tomography",
+  "virtual z rotations",
+  "echo test",
+  "noise model fitting"
+ ],
+ "fields": [
+  "quantum information",
+  "experimental quantum computing",
+  "quantum error mitigation"
+ ],
+ "places": [],
+ "eli5": "A quantum computer's two-qubit 'gate' doesn't make the same mistake every time — the mistake depends on what other gates happen right before and after it on the same pair of qubits. The researchers measured those mistakes and then added tiny, free 'twists' of the qubit's reference frame to cancel them, which made deeper circuits noticeably more accurate.",
+ "questions": [
+  "Can the leftover context-dependent conditional phase be removed at the pulse level, for example by precompensating the flux pulses of neighbouring gates?",
+  "Does the same context dependence appear in other gate types and on other hardware, and how common are qubits with an effect as large as Q87's?",
+  "How does context-dependent coherent error interact with quantum error correction, where repeated syndrome cycles create many distinct temporal contexts?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-27T14:03:11+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 36,
+  "found": 36,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-27T14:03:11+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "The coherent error of a CZ gate depends on whether another CZ gate acts on the same pair immediately before or after it, to the point of changing sign, and so does its conditional phase.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "In zone 1, the mean squared error of the one-body expectation values falls from $20.9\\pm 2.7$ and $54.6\\pm 7.3$ times the floor without correction to $2.67\\pm 0.16$ and $5.50\\pm 0.37$ with it, for $k=4$ and 6",
+    "found": true,
+    "section": "Correction learned in the same calibration"
+   },
+   {
+    "quote": "A correction that ignores the context makes the circuit worse than no correction at all.",
+    "found": true,
+    "section": "Corrections that ignore or reuse the context"
+   },
+   {
+    "quote": "The effect fades within 64 ns for the most affected qubit, but not monotonically, and lasts longer for another, and an echo test places it in the gate that follows another one, consistent with a memory of the flux pulses.",
+    "found": true,
+    "section": "abstract"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-27T14:07:54+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7254660959",
+  "matched_by": "arxiv",
+  "checked": "2026-12-27",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 0,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 26,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2612.40853",
+  "institutions": [],
+  "authors": [
+   {
+    "name": "Unai Pérez Uribe",
+    "openalex": "A5167666396",
+    "orcid": null,
+    "position": "first",
+    "corresponding": false,
+    "institutions": []
+   },
+   {
+    "name": "Aitor Moreno Fdz de Leceta",
+    "openalex": "A5167963169",
+    "orcid": null,
+    "position": "last",
+    "corresponding": false,
+    "institutions": []
+   }
+  ],
+  "countries": [],
+  "field": "Physics and Astronomy",
+  "topic_fields": [
+   {
+    "name": "Physics and Astronomy",
+    "id": "31"
+   }
+  ],
+  "subfield": "Atomic and Molecular Physics, and Optics",
+  "topic": "Quantum Computing Algorithms and Architecture",
+  "citations_by_year": []
+ }
+}
