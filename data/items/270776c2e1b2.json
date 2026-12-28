@@ -1,0 +1,190 @@
+{
+ "id": "270776c2e1b2",
+ "slug": "adr-uber-s-open-source-toolkit-for-watching-and-te-270776",
+ "url": "https://github.com/uber/ADR",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2026-04-19",
+ "added": "2026-12-28T09:05:26+00:00",
+ "date": "2026-12-28",
+ "topic": "latent",
+ "found_via": {
+  "query": "AI scientific discovery benchmark procedural generation",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "ADR: Uber's open-source toolkit for watching and testing risky AI agent behaviour",
+ "original_title": "uber/ADR: ADR secures enterprise AI agents through observability, security benchmarking, and threat detection. Deployed at Uber.",
+ "biblio": {
+  "github": "uber/ADR",
+  "owner": "uber",
+  "owner_type": "Organization",
+  "description": "ADR secures enterprise AI agents through observability, security benchmarking, and threat detection. Deployed at Uber.",
+  "stars": 2220,
+  "forks": 241,
+  "open_issues": 52,
+  "default_branch": "main",
+  "language": "Python",
+  "topics": [
+   "agent-security",
+   "ai-agents",
+   "ai-security",
+   "benchmark",
+   "claude",
+   "claude-code",
+   "codex",
+   "cursor"
+  ],
+  "license": "Apache-2.0",
+  "created": "2026-04-19",
+  "pushed": "2026-12-22",
+  "homepage": "https://arxiv.org/abs/2605.17380",
+  "authors": [
+   "uber",
+   "v314b0i",
+   "pengyuzhang",
+   "barisozbas",
+   "lghupan"
+  ],
+  "observed_revision": "afa09a2d445245d83550714175d044a185122bea",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "uber",
+    "type": "Organization",
+    "role": "owner",
+    "host": "github"
+   },
+   {
+    "login": "v314b0i",
+    "type": "User",
+    "role": "contributor",
+    "commits": 56,
+    "host": "github"
+   },
+   {
+    "login": "pengyuzhang",
+    "type": "User",
+    "role": "contributor",
+    "commits": 24,
+    "host": "github"
+   },
+   {
+    "login": "barisozbas",
+    "type": "User",
+    "role": "contributor",
+    "commits": 13,
+    "host": "github"
+   },
+   {
+    "login": "lghupan",
+    "type": "User",
+    "role": "contributor",
+    "commits": 9,
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 7.0,
+ "currency": 0.0,
+ "triage_reason": "Enterprise security system for detecting and responding to AI agent threats",
+ "taste_p": null,
+ "arm": "wonder|ai scientific discovery benchmark procedural generation",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "ADR (Agentic AI Detection and Response) is an open-source Python system from Uber for monitoring and testing AI agents inside a company. It has four released parts: Discovery, which inventories AI apps, CLI agents, IDE extensions, local model runtimes and MCP servers on employee machines; Sensor, which collects and normalises agent telemetry; ADR-Bench, a benchmark of 304 tasks built around 134 MCP servers; and a two-tier Detector that pairs fast triage with deeper agentic reasoning on suspicious sessions. The README says the system runs in production at Uber and that an accompanying paper was accepted to MLSys 2026. Two pieces are withheld: the Prevention component that would block unsafe actions, and an offline 'Explorer' engine used for pre-deployment red teaming. The README itself reports no detection accuracy, false-positive rate or overhead numbers.",
+ "why_it_matters": "Companies are handing coding and support agents broad access to code, credentials and internal tools, and the README argues that the first problem is simply knowing which AI tools exist on employee endpoints. If the released components work as described, security teams get a reusable way to inventory, observe and stress-test agents rather than relying on vendor claims. The withheld prevention and red-teaming pieces mean the open release is a monitoring and evaluation stack, not a complete defence.",
+ "research_question": "How can an organisation discover, observe, benchmark and detect unsafe behaviour in the AI coding and support agents its employees and customers use?",
+ "method": "This is a software release, not a results paper: the repository ships Discovery, Sensor, ADR-Bench and Detector in Python, plus a docs/REPRODUCIBILITY.md workflow for reproducing benchmark detection and paper figures. ADR-Bench is built from synthetic fixtures — fake credentials, emulated environments and prompt-injection scenarios — spanning 304 tasks, 134 MCP servers and 17 named agent attack techniques, with baselines and figure scripts included. The README states the system is deployed at Uber and describes a two-tier detector, but reports no measured performance.",
+ "findings": [
+  "ADR-Bench contains 304 benchmark tasks (described in the overview as '300+') built around 134 MCP servers, and claims coverage of all 17 agent attack techniques.",
+  "The Sensor is stated to capture agent intent, tool use and execution traces across 7+ AI coding tools on macOS, Linux and Windows, with named collectors for Claude Code, Cursor, Codex, GitHub Copilot CLI, DeepSeek Harness, opencode and Claude Desktop.",
+  "The open-source release covers Discovery, Sensor, ADR-Bench and Detector only; the Prevention component and the offline ADR Explorer red-teaming engine are explicitly not included.",
+  "Detection is described as a two-tier architecture combining high-recall triage with deeper agentic reasoning for suspicious sessions, but no recall, precision or latency figures appear in the README.",
+  "The README asserts production deployment at Uber and acceptance of an accompanying paper to MLSys 2026, neither of which is evidenced with data in the text provided."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "anecdotal",
+  "rationale": "The README documents what the code contains and how the benchmark is composed, but reports no evaluation numbers, so claims of high recall, efficiency and production value rest on an external paper that is not part of this text."
+ },
+ "limitations": [
+  "No quantitative results are given: detection quality, cost and overhead are asserted, not measured, in the material provided.",
+  "Key defences are withheld — the Prevention component and the ADR Explorer red-teaming engine are absent from the release, so the full system cannot be reproduced or audited.",
+  "The benchmark is synthetic (fake credentials, emulated environments, prompt-injection scenarios) and the supported tool list is a snapshot, so both may drift from real enterprise agent traffic and rapidly changing tools."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Endpoint discovery, telemetry, a benchmark and a detector are individually familiar security ideas, but bundling them for AI coding agents and MCP servers in one open-source release, with a 134-server benchmark, is a substantial new surface.",
+ "key_claims": [
+  "ADR is deployed in production at Uber.",
+  "ADR-Bench includes 300+ tasks and 134 MCP servers covering all 17 agent attack techniques.",
+  "The open-source release omits the Prevention component and the ADR Explorer red-teaming engine.",
+  "Detection uses a two-tier design combining high-recall triage with deeper agentic reasoning."
+ ],
+ "concepts": [
+  "ai agent security",
+  "prompt injection",
+  "model context protocol",
+  "endpoint telemetry",
+  "red teaming",
+  "detection and response",
+  "shadow ai"
+ ],
+ "techniques": [
+  "model context protocol",
+  "prompt-injection scenarios",
+  "two-tier detection",
+  "endpoint inventory"
+ ],
+ "fields": [
+  "computer security",
+  "machine learning systems",
+  "software engineering"
+ ],
+ "places": [],
+ "eli5": "Companies are letting AI assistants read code and use company tools, which is a bit like giving an intern the keys to everything. This toolkit from Uber finds which AI tools are installed on work laptops, records what the agents do, and includes a practice test of 304 risky situations to check whether the watching system catches bad behaviour.",
+ "questions": [
+  "What detection accuracy, false-positive rate and runtime overhead does ADR actually achieve on ADR-Bench and on Uber's production traffic?",
+  "How much agent telemetry must be captured on employee machines before privacy and consent become a blocking issue?",
+  "Will a benchmark of 304 tasks and 17 attack techniques stay meaningful as agent frameworks and MCP servers change month to month?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-28T09:05:26+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 11,
+  "found": 11,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-28T09:05:26+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "ADR is deployed in production at Uber, and the accompanying paper was accepted to MLSys 2026: Paper PDF · Slides PDF",
+    "found": true
+   },
+   {
+    "quote": "ADR-Bench includes 300+ tasks, 134 MCP servers, and coverage of all 17 agent attack techniques.",
+    "found": true
+   },
+   {
+    "quote": "The offline ADR Explorer engine, which hardens ADR Detection through pre-deployment red teaming, is not included here.",
+    "found": true
+   },
+   {
+    "quote": "Its two-tier architecture combines high-recall triage with deeper agentic reasoning for suspicious sessions.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-28T09:05:26+00:00"
+}
