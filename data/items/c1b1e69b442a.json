@@ -1,0 +1,323 @@
+{
+ "id": "c1b1e69b442a",
+ "slug": "instructcd-one-instruction-following-model-for-fou-c1b1e6",
+ "url": "https://arxiv.org/abs/2612.40454",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-24",
+ "added": "2026-12-28T01:53:00+00:00",
+ "date": "2026-12-28",
+ "topic": "latent",
+ "found_via": {
+  "query": "truthfulness language models",
+  "question": "q-4da5e2cb"
+ },
+ "title": "InstructCD: one instruction-following model for four kinds of satellite change detection",
+ "original_title": "InstructCD: A Unified Instruction-Following Frameworkfor Remote Sensing Change Detection",
+ "biblio": {
+  "authors": [
+   "Haoran Wang",
+   "Xu Yang",
+   "Jing Yao",
+   "Yang Zhang",
+   "Zhengchao Chen"
+  ],
+  "arxiv_id": "2612.40454",
+  "primary_category": "cs.AI",
+  "categories": [
+   "cs.AI"
+  ],
+  "pdf": "https://arxiv.org/pdf/2612.40454v1",
+  "updated": "2026-12-24"
+ },
+ "abstract": "Remote-sensing change detection has diverged into four paradigms: binary, semantic, referring, and reasoning, each addressed by specialized models and increasingly driven by natural-language instructions. Existing unified models cover only part of this spectrum, merging binary and semantic detection or coupling detection with question answering, yet none handles all four paradigms in one model. We present InstructCD, an instruction-following framework that recasts every paradigm as one interface and extends referring change detection to simultaneous multi-category queries. A language query produces a set of tokens, and each token decodes to a mask, so the number and meaning of the outputs follow the instruction. A multimodal large language model generates the queries, a Temporal Scale Adapter encodes pre-change, post-change, and difference evidence, and a Flexible Mask Decoder outputs a variable number of masks. To evaluate these tasks, we build directional semantic queries, the multi-category referring set SECOND-Ref, and InstructCD-29K, a four-level reasoning benchmark whose supervision is recomputed deterministically from ground truth. Under a protocol where every baseline uses the same or a larger image encoder, InstructCD achieves the best primary metric on all four paradigms, and one jointly trained model rivals per-task specialists. Per-target evaluation and shuffled queries confirm each mask matches its category.",
+ "read_depth": "full text",
+ "triage_score": 7.0,
+ "currency": 0.5,
+ "triage_reason": "Unified instruction-following framework for change detection",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "InstructCD is a single model that handles four different remote-sensing change-detection tasks — binary, semantic, category-referring, and reasoning — by treating them all as instruction following. A multimodal LLM (Qwen2.5-VL-7B with LoRA) reads the two images and the query and writes a response containing one special <change> token per requested target; each token is decoded into one mask, so the number and meaning of outputs follow the instruction rather than a fixed architecture. A shared SAM2.1 Hiera-L image encoder feeds a Temporal Scale Adapter (pre-change, post-change and difference features at three scales) and a Flexible Mask Decoder that emits a variable number of masks. The authors also build three evaluation resources (directional semantic queries, the SECOND-Ref multi-category referring set, and the 29,310-sample four-level InstructCD-29K reasoning benchmark) and report the best primary metric on all four paradigms under a protocol where no baseline uses a smaller image encoder, with one jointly trained model staying within 1.25 points of per-task models.",
+ "why_it_matters": "It shows that a language query can control how many segmentation masks a model produces, which lets one set of weights replace four separate specialist models — useful for teams that currently maintain task-specific pipelines. The evaluation protocol (retraining every baseline on the same splits with the same or a larger encoder) is a concrete example of how to make cross-paper comparisons fair, since retrained scores differ from published ones (UniChange: 88.32 vs 90.41 IoU on WHU-CD). For multimodal-model researchers, the token-to-mask one-to-one alignment is a reusable design for variable-output segmentation.",
+ "research_question": "Can a single instruction-following model, rather than four specialised ones, perform binary, semantic, category-referring and reasoning change detection from a bitemporal image pair plus a natural-language query, with each output mask correctly matched to the target it names?",
+ "method": "Architecture-and-benchmark paper with experiments: a Qwen2.5-VL-7B (LoRA) generates a templated response interleaving text with K <change> tokens, a shared SAM2.1 Hiera-L encoder plus a Temporal Scale Adapter builds pre-change, post-change and signed/absolute-difference features at three scales, and a four-layer bidirectional interaction decoder turns the K change queries and 16,128 visual tokens into K masks; training uses equally weighted cross-entropy, BCE and Dice losses with absent targets supervised as all-zero masks. Evaluation uses 512×512 inputs, a 0.5 threshold, no test-time augmentation, and retrained baselines on identical splits, with union IoU for multi-target queries plus per-target IoU and shuffled-query checks to verify mask–category alignment. The authors also construct…",
+ "findings": [
+  "On binary change detection (WHU-CD) InstructCD reaches 94.18 F1 and 89.00 IoU, beating the strongest baseline UniChange by 0.38 F1 and 0.68 IoU and the top specialist TTP by 0.78 IoU.",
+  "On semantic change detection (SECOND) it ranks first on every metric, leading SCanNet by 0.54 SeK (23.59) and 0.81 Fscd (64.09) and all specialists by at least 0.14 OA and 0.03 mIoU.",
+  "On the multi-category referring set SECOND-Ref it reports overall F1 63.79 and IoU 50.57, ahead of the best baseline by 0.65 IoU at K=1 and by 0.99–2.43 IoU for K≥2.",
+  "On InstructCD-29K it leads overall with 40.74 IoU and 52.67 F1 versus Change-LISA's 39.01 and 49.87, with the largest gain on compositional L2 queries (37.06 vs 30.94 IoU, +6.12), but trails Change-LISA by 1.54 IoU on L3 causal/functional queries.",
+  "One model trained jointly across all four paradigms stays within 1.25 points of the per-task models under teacher forcing, and switching to free autoregressive decoding lowers semantic scores by at most 0.18."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "The paper reports retrained baselines under a matched-encoder protocol, ablations, per-target and shuffled-query alignment checks, but the headline margins are small (0.38 F1 on binary, 0.54 SeK on semantic) and the reasoning benchmark is constructed by the same authors."
+ },
+ "limitations": [
+  "Several wins are narrow — 0.38 F1 and 0.68 IoU over UniChange on binary detection, 0.14 OA over specialists on semantic detection — and retrained baseline scores differ from published ones, so comparability depends on the authors' protocol.",
+  "The reasoning benchmark InstructCD-29K is self-built, with supervision derived deterministically from existing ground-truth labels and an LLM used only to paraphrase; the authors describe reasoning here as resolvable from relational, functional and causal cues verifiable from annotations, which is narrower than open-domain reasoning.",
+  "Reported failure modes include high variance on rare transitions, weak referring performance on confusable classes (tree 18.67 and low vegetation 30.94 per-target IoU versus 60.23 for building), and compositional L2 queries remaining the hardest level; on L3 the model trails a baseline that uses a larger ViT-H encoder."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It extends the embedding-as-mask idea to bitemporal change detection with a variable number of text-anchored masks and unifies four previously separate task paradigms in one weight set, though the components (MLLM, SAM encoder, mask decoder) are assembled from existing parts.",
+ "key_claims": [
+  "One instruction-following model covers binary, semantic, category-referring and reasoning change detection, with the number of output masks set by the query.",
+  "Under a protocol where every baseline uses the same or a larger image encoder, InstructCD achieves the best primary metric on all four paradigms.",
+  "A single jointly trained model comes within 1.25 points of the per-task specialist models across the four paradigms.",
+  "Per-target evaluation and shuffled queries confirm that each decoded mask matches the category named in the instruction."
+ ],
+ "concepts": [
+  "change detection",
+  "instruction following",
+  "variable-output segmentation",
+  "token-mask alignment",
+  "unified multimodal model",
+  "benchmark construction",
+  "failure analysis"
+ ],
+ "techniques": [
+  "multimodal large language model",
+  "lora fine-tuning",
+  "sam2.1 hiera-l encoder",
+  "teacher forcing"
+ ],
+ "fields": [
+  "computer vision",
+  "remote sensing",
+  "machine learning"
+ ],
+ "places": [],
+ "eli5": "Instead of always drawing one fixed answer, this system reads a sentence like 'show me where buildings became roads' and draws one outline for each thing you asked about — and the same program can do all four kinds of before-and-after comparison jobs.",
+ "questions": [
+  "What happens when the language model miscounts the targets in a query, or when two queried categories overlap in the same pixels?",
+  "Does the token-to-mask alignment trick generalise beyond satellite imagery to other variable-output segmentation tasks such as medical imaging or video?",
+  "How much of the reasoning gain comes from the architecture versus from the way InstructCD-29K's supervision is derived from ground-truth labels?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-28T01:53:00+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 26,
+  "found": 26,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-28T01:53:00+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "We present InstructCD, an instruction-following framework that recasts every paradigm as one interface and extends referring change detection to simultaneous multi-category queries.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Under a protocol where every baseline uses the same or a larger image encoder, InstructCD achieves the best primary metric on all four paradigms, and one jointly trained model rivals per-task specialists.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Under teacher forcing, it stays within $1.25$ points of the per-task models across all binary, semantic, referring, and overall reasoning metrics, improving on L1 and L3 while trailing on L2",
+    "found": true,
+    "section": "Joint Training and Ablations"
+   },
+   {
+    "quote": "Per-target evaluation and shuffled queries confirm each mask matches its category.",
+    "found": true,
+    "section": "abstract"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-28T01:56:35+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7254367236",
+  "matched_by": "arxiv",
+  "checked": "2026-12-28",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 0,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 40,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2612.40454",
+  "institutions": [
+   "Chinese Academy of Sciences",
+   "Aerospace Information Research Institute",
+   "University of Chinese Academy of Sciences",
+   "State Key Laboratory of Remote Sensing Science",
+   "The Hong Kong University of Science and Technology (Guangzhou)"
+  ],
+  "authors": [
+   {
+    "name": "Haoran Wang",
+    "openalex": "A5170821038",
+    "orcid": null,
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Chinese Academy of Sciences",
+      "openalex": "I19820366",
+      "ror": "https://ror.org/034t30j35",
+      "country": "CN"
+     },
+     {
+      "name": "Aerospace Information Research Institute",
+      "openalex": "I4210137199",
+      "ror": "https://ror.org/0419fj215",
+      "country": "CN"
+     },
+     {
+      "name": "University of Chinese Academy of Sciences",
+      "openalex": "I4210165038",
+      "ror": "https://ror.org/05qbk4x57",
+      "country": "CN"
+     },
+     {
+      "name": "State Key Laboratory of Remote Sensing Science",
+      "openalex": "I4210166112",
+      "ror": "https://ror.org/05wzjqa24",
+      "country": "CN"
+     }
+    ]
+   },
+   {
+    "name": "Xu Yang",
+    "openalex": "A5170827491",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Chinese Academy of Sciences",
+      "openalex": "I19820366",
+      "ror": "https://ror.org/034t30j35",
+      "country": "CN"
+     },
+     {
+      "name": "Aerospace Information Research Institute",
+      "openalex": "I4210137199",
+      "ror": "https://ror.org/0419fj215",
+      "country": "CN"
+     },
+     {
+      "name": "University of Chinese Academy of Sciences",
+      "openalex": "I4210165038",
+      "ror": "https://ror.org/05qbk4x57",
+      "country": "CN"
+     },
+     {
+      "name": "State Key Laboratory of Remote Sensing Science",
+      "openalex": "I4210166112",
+      "ror": "https://ror.org/05wzjqa24",
+      "country": "CN"
+     }
+    ]
+   },
+   {
+    "name": "Jing Yao",
+    "openalex": "A5170765506",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Chinese Academy of Sciences",
+      "openalex": "I19820366",
+      "ror": "https://ror.org/034t30j35",
+      "country": "CN"
+     },
+     {
+      "name": "Aerospace Information Research Institute",
+      "openalex": "I4210137199",
+      "ror": "https://ror.org/0419fj215",
+      "country": "CN"
+     },
+     {
+      "name": "State Key Laboratory of Remote Sensing Science",
+      "openalex": "I4210166112",
+      "ror": "https://ror.org/05wzjqa24",
+      "country": "CN"
+     }
+    ]
+   },
+   {
+    "name": "Yang Zhang",
+    "openalex": "A5148879699",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "The Hong Kong University of Science and Technology (Guangzhou)",
+      "openalex": "I4405261251",
+      "ror": "https://ror.org/050h0vm43",
+      "country": "CN"
+     }
+    ]
+   },
+   {
+    "name": "Zhengchao Chen",
+    "openalex": "A5170797654",
+    "orcid": null,
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Chinese Academy of Sciences",
+      "openalex": "I19820366",
+      "ror": "https://ror.org/034t30j35",
+      "country": "CN"
+     },
+     {
+      "name": "Aerospace Information Research Institute",
+      "openalex": "I4210137199",
+      "ror": "https://ror.org/0419fj215",
+      "country": "CN"
+     },
+     {
+      "name": "State Key Laboratory of Remote Sensing Science",
+      "openalex": "I4210166112",
+      "ror": "https://ror.org/05wzjqa24",
+      "country": "CN"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "CN"
+  ],
+  "field": "Computer Science",
+  "topic_fields": [
+   {
+    "name": "Computer Science",
+    "id": "17"
+   },
+   {
+    "name": "Social Sciences",
+    "id": "33"
+   }
+  ],
+  "subfield": "Computer Vision and Pattern Recognition",
+  "topic": "Remote-Sensing Image Classification",
+  "citations_by_year": []
+ }
+}

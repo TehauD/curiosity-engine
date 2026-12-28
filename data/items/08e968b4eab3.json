@@ -1,0 +1,182 @@
+{
+ "id": "08e968b4eab3",
+ "slug": "qwavemps-python-tool-for-simulating-waveguide-quan-08e968",
+ "url": "https://github.com/QwaveMPS/QwaveMPS",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2025-09-11",
+ "added": "2026-12-28T01:56:34+00:00",
+ "date": "2026-12-28",
+ "topic": "reality",
+ "found_via": {
+  "query": "vacuum entanglement detection",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "QwaveMPS: Python tool for simulating waveguide quantum optics with matrix product states",
+ "original_title": "QwaveMPS/QwaveMPS: Python package to solve waveguide QED systems using Matrix Product States",
+ "biblio": {
+  "github": "QwaveMPS/QwaveMPS",
+  "owner": "QwaveMPS",
+  "owner_type": "Organization",
+  "description": "Python package to solve waveguide QED systems using Matrix Product States",
+  "stars": 13,
+  "forks": 3,
+  "open_issues": 1,
+  "default_branch": "main",
+  "language": "Python",
+  "license": "GPL-3.0",
+  "created": "2025-09-11",
+  "pushed": "2026-12-20",
+  "authors": [
+   "QwaveMPS",
+   "SofiaArranzRegidor",
+   "MatthewKoz",
+   "mabuni1998"
+  ],
+  "papers": {
+   "doi": [
+    "10.48550/arXiv.2602.15826"
+   ]
+  },
+  "observed_revision": "a7548af58fb2ff0bb35c3e9dd9c521e5d3630ba9",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "QwaveMPS",
+    "type": "Organization",
+    "role": "owner",
+    "host": "github"
+   },
+   {
+    "login": "SofiaArranzRegidor",
+    "type": "User",
+    "role": "contributor",
+    "commits": 280,
+    "host": "github"
+   },
+   {
+    "login": "MatthewKoz",
+    "type": "User",
+    "role": "contributor",
+    "commits": 141,
+    "host": "github"
+   },
+   {
+    "login": "mabuni1998",
+    "type": "User",
+    "role": "contributor",
+    "commits": 4,
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 7.0,
+ "currency": 0.0,
+ "triage_reason": "Implements MPS simulation for waveguide QED systems",
+ "taste_p": null,
+ "arm": "reality|vacuum entanglement detection",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "QwaveMPS is an open-source Python package (GPL-3.0) that simulates waveguide quantum electrodynamics (QED) — light interacting with atoms coupled to a one-dimensional light field — using matrix product states (MPS). Its stated purpose is to reach the non-Markovian regime, where light emitted by one atom travels down the waveguide and returns later, so the system has memory of its own past; the README argues that MPS keeps this tractable by concentrating computation on the most relevant parts of the quantum state rather than the full Hilbert space. The package is described as deterministic (no Monte Carlo sampling), with minimal external dependencies, hosted documentation and worked examples, including a two-level system in an infinite waveguide where population dynamics are computed. The README reports no benchmark numbers, accuracy checks or comparisons with other simulation methods, and points to an arXiv preprint (DOI 10.48550/arXiv.2602.15826) for the underlying work.",
+ "why_it_matters": "Time-delayed feedback in waveguide QED is hard to simulate because the emitted photon must be tracked as it returns to the emitters, and full Hilbert-space methods grow out of reach quickly. A freely available, low-dependency MPS tool would let students and researchers explore multiphoton, multiatom and nonlinear regimes without building their own solver. Whether it is fast and accurate enough for real use is not demonstrated in the material available.",
+ "research_question": "How can light-matter systems with time-delayed feedback in waveguide QED be simulated efficiently, beyond the Markovian approximation and full Hilbert-space methods?",
+ "method": "This is a software release, not an experiment or a study: a Python library that builds quantum states and operators, applies a Hamiltonian, evolves them in time and evaluates observables using matrix product states. The README shows a worked example (population dynamics of a two-level system in an infinite waveguide), a diagram of the framework's inputs and outputs, and links to readthedocs documentation and an arXiv preprint. No benchmark suite, validation against analytic results, or comparison with alternative solvers is presented in the text provided.",
+ "findings": [
+  "The README states the package targets nonlinear, non-Markovian waveguide-QED problems involving multiphoton and multiatom systems with time-delayed feedback.",
+  "It claims the MPS approach gives 'numerical exact results that do not rely on Monte Carlo simulations', i.e. deterministic rather than sampled.",
+  "It claims delayed-feedback simulations run at 'a highly reduced computational cost compared to full Hilbert space approaches', but gives no timings, system sizes or scaling data to support this.",
+  "The only worked example described is the population dynamics of a two-level system in an infinite waveguide, with no reported numerical output.",
+  "No accuracy validation, benchmark, or comparison against other methods or published results appears anywhere in the README text provided."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "anecdotal",
+  "rationale": "The material is a README describing capabilities and design goals; it reports no benchmarks, validation or quantitative results, so its speed and accuracy claims are untested here."
+ },
+ "limitations": [
+  "The efficiency claim ('highly reduced computational cost') is asserted without any runtime, memory or scaling numbers.",
+  "MPS accuracy depends on how entanglement grows in time and on the truncation used, and the README does not discuss error control or convergence.",
+  "Only the README is available: no paper text, test suite results or reproduction of known waveguide-QED results is shown, and community adoption is small (13 stars)."
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "It applies the well-established matrix product state method to an existing problem class (non-Markovian waveguide QED) as a packaged tool, rather than reporting a new physical result.",
+ "key_claims": [
+  "QwaveMPS is an open-source Python package for waveguide QED using matrix product states.",
+  "It is designed for the non-Markovian regime with time-delayed feedback.",
+  "It handles multiphoton and multiatom, nonlinear problems.",
+  "Its results are deterministic and do not use Monte Carlo sampling."
+ ],
+ "concepts": [
+  "waveguide qed",
+  "matrix product states",
+  "time-delayed feedback",
+  "non-markovian dynamics",
+  "open quantum systems",
+  "light-matter interaction"
+ ],
+ "techniques": [
+  "matrix product states",
+  "time evolution of quantum states",
+  "open-source python library"
+ ],
+ "fields": [
+  "quantum optics",
+  "quantum field theory",
+  "computational physics"
+ ],
+ "places": [],
+ "eli5": "Imagine atoms strung along a thin wire that can swallow a light particle and later spit it back out after it has travelled away and returned. Tracking that echo is normally too complicated for a computer, so this free program uses a shortcut that keeps only the most important details, letting you watch how the atoms and light evolve together.",
+ "questions": [
+  "How does the package's accuracy depend on bond dimension and on the length of the feedback delay, and does it reproduce known analytic single-photon scattering results?",
+  "What system sizes and simulation times does it actually reach, and how does its cost compare with other non-Markovian solvers?",
+  "Does the accompanying preprint report validation against exact or independent numerical results?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-28T01:56:35+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 1,
+  "found": 0,
+  "missing": [
+   {
+    "field": "summary",
+    "i": 0,
+    "numbers": [
+     "10.48550"
+    ]
+   }
+  ]
+ },
+ "claim_support": {
+  "checked": "2026-12-28T01:56:35+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "QwaveMPS is an open-source Python package that calculates light-matter interactions in waveguide QED systems using Matrix Product States, allowing one to study delayed feedback effects in the non-Markovian regime.",
+    "found": true
+   },
+   {
+    "quote": "This approach enables efficient, scalable simulations by focusing computational resources on the most relevant parts of the quantum system.",
+    "found": true
+   },
+   {
+    "quote": "Nonlinear non-Markovian waveguide-QED problems: Solve problems involving multiphoton and multiatom systems with time-delayed feedback.",
+    "found": true
+   },
+   {
+    "quote": "Matrix product states (MPS): Based on MPS theory for efficient numerical exact results that do not rely on Monte Carlo simulations.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-28T01:56:35+00:00"
+}

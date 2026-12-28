@@ -1,0 +1,178 @@
+{
+ "id": "ae3e6938a9ba",
+ "slug": "ai-model-predicts-34-human-perceived-traits-from-f-ae3e69",
+ "url": "https://huggingface.co/kiante/face-trait-transformer",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2026-04-20",
+ "added": "2026-12-28T01:56:09+00:00",
+ "date": "2026-12-28",
+ "topic": "mind",
+ "found_via": {
+  "query": "social cognition",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "AI model predicts 34 human-perceived traits from face photos, trained on 1.3M ratings",
+ "original_title": "kiante/face-trait-transformer: Predict 34-dimensional perceived-trait vectors from face images. Trained on the One Million Impressions (OMI) dataset (Peterson et al., 2022, *PNAS*).",
+ "biblio": {
+  "hf": "kiante/face-trait-transformer",
+  "hf_kind": "model",
+  "owner": "kiante",
+  "likes": 1,
+  "downloads": 0,
+  "pipeline": "image-feature-extraction",
+  "library": "face-trait-transformer",
+  "license": "cc-by-nc-sa-4.0",
+  "created": "2026-04-20",
+  "pushed": "2026-04-21",
+  "topics": [
+   "face-trait-transformer",
+   "face",
+   "perception",
+   "trait-prediction",
+   "dinov2",
+   "omi",
+   "image-feature-extraction"
+  ],
+  "authors": [
+   "kiante"
+  ],
+  "makers": [
+   {
+    "login": "kiante",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "observed_revision": "f8799945daf3103ec9a1ec68f208119ee5c29513",
+  "revision_kind": "Hub listing revision",
+  "access": "not gated (Hub metadata)",
+  "description": "Predict 34-dimensional perceived-trait vectors from face images. Trained on the One Million Impressions (OMI) dataset (Peterson et al., 2022, *PNAS*)."
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 8.0,
+ "currency": -0.33,
+ "triage_reason": "Model predicting social traits from faces using large dataset",
+ "taste_p": null,
+ "arm": "mind|social cognition",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "This is a model card for kiante/face-trait-transformer, a system that takes any face image and outputs a 34-number vector of perceived traits (trustworthy, attractive, dominant, smart, age, gender, plus categories such as liberal, gay, black, white, looks-like-you) on a 0–100 scale. It was trained on the One Million Impressions dataset of Peterson et al. (2022, PNAS): 1,004 StyleGAN2-generated faces rated about 1.3 million times by roughly 4,100 Amazon Mechanical Turk participants. The architecture is an ensemble of ten MLP heads on frozen DINOv2 ViT-G/14 features plus a partially fine-tuned DINOv2 ViT-L/14, with horizontal-flip test-time augmentation. The author reports a mean Pearson r of 0.858 across the 34 attributes on a held-out 101-stimulus split, and a cross-validated mean R² of 0.734 versus about 0.55 in the original paper. The card is explicit that these are perceived traits from rater judgments, not properties of the people pictured.",
+ "why_it_matters": "It offers social and cognitive scientists a way to attach machine estimates of 'how raters would judge this face' to arbitrary photographs, which could extend face-perception and stereotyping studies beyond small stimulus sets. If the reported accuracy holds, it would be a stronger predictor of human impression formation than the published baseline, useful for modelling how social judgments spread. But the numbers are self-reported by the model's author and the model reproduces the biases of its training raters, so it should be treated as a research instrument, not a measurement of people.",
+ "research_question": "Can a deep-learning model predict the 34-dimensional space of traits that human raters assign to faces as accurately as, or better than, the models reported in the One Million Impressions study?",
+ "method": "A model card describing an ensemble trained on the OMI dataset (1,004 synthetic StyleGAN2 faces, ~1.3M trial-level ratings from ~4,100 MTurk raters aggregated to per-stimulus, per-attribute means): ten MLP heads over frozen DINOv2 ViT-G/14 CLS features at 518×518 with variance-weighted MSE, plus a partial end-to-end fine-tune of DINOv2 ViT-L/14, with horizontal-flip test-time augmentation at inference. Evaluation is reported on a held-out 101-stimulus split from a seed-0 80/10/10 partition, and separately under 10-fold cross-validation of the frozen-backbone branch to match the Peterson 2022 protocol; the full comparison is deferred to an external docs/methods.md not included here.",
+ "findings": [
+  "On a held-out 101-stimulus test split the model reaches a mean Pearson r of 0.858 across the 34 attributes, with mean R² of 0.738, median r of 0.897, and a per-attribute r range of 0.63 to 0.98.",
+  "Under 10-fold cross-validation of the frozen-backbone branch, matching the Peterson 2022 protocol, the author reports mean R² = 0.734 against the ~0.55 value reported in Peterson et al. 2022.",
+  "The claimed improvement holds on 33 of the 34 attributes, with the largest gains on traits the original paper flagged as hardest: gay +0.50, Black +0.33, believes in god +0.31, looks-like-you +0.39.",
+  "The model is trained on 1,004 synthetic faces (StyleGAN2 on FFHQ) with roughly 1.3 million trial-level ratings from about 4,100 Amazon Mechanical Turk participants.",
+  "The card reports that demographic predictions trend toward 'white' for intermediate-phenotype groups such as Latin and Middle-Eastern faces, and that OMI has no South-Asian category, so Indian-coded stimuli load on 'hispanic' or 'asian'."
+ ],
+ "evidence": {
+  "type": "benchmark",
+  "strength": "preliminary",
+  "rationale": "The card reports concrete benchmark numbers, but they are self-reported by the model's author on a single-seed 101-stimulus test split, with the comparison protocol deferred to an external methods file and no independent verification shown."
+ },
+ "limitations": [
+  "Training raters were predominantly White and US-based, so the model's predictions inherit their stereotypes and in-group biases; the card states these are perceived traits, not identity properties, and rules out high-stakes use.",
+  "The headline comparison to Peterson et al. 2022 rests on the author's own re-run under a matched protocol; the card gives no code, no per-attribute table and no independent replication, and the held-out evaluation uses only 101 stimuli from one random split.",
+  "Subjective attributes such as looks-like-you, familiar, memorable and typical have low inter-rater reliability, so the achievable ceiling for those dimensions is correspondingly low; the model is also licensed non-commercially (CC BY-NC-SA 4.0)."
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "It applies existing self-supervised vision backbones (DINOv2) and standard ensembling to an existing public dataset, with the contribution being an engineering combination and a self-reported accuracy gain over a published baseline.",
+ "key_claims": [
+  "The model maps any face image to a 34-dimensional vector of perceived-trait values on a 0–100 scale.",
+  "On a held-out 101-stimulus OMI split it achieves a mean Pearson r of 0.858 across the 34 attributes.",
+  "Cross-validated mean R² of 0.734 exceeds the ~0.55 reported by Peterson et al. 2022 on 33 of 34 attributes.",
+  "Training used 1,004 synthetic StyleGAN2 faces with about 1.3 million ratings from roughly 4,100 Mechanical Turk participants."
+ ],
+ "concepts": [
+  "face perception",
+  "perceived traits",
+  "social stereotyping",
+  "rater judgments",
+  "synthetic faces",
+  "trait space",
+  "model ensembling"
+ ],
+ "techniques": [
+  "dinov2",
+  "mlp heads",
+  "test-time augmentation",
+  "k-fold cross-validation"
+ ],
+ "fields": [
+  "social psychology",
+  "computational neuroscience",
+  "computer vision"
+ ],
+ "places": [],
+ "eli5": "A computer program looks at a photo of a face and guesses what a large group of people would say about that person — whether they seem trustworthy, attractive, old, or friendly — on 34 different scales. It learned by studying millions of ratings that thousands of online volunteers gave to computer-generated faces, so its answers show what those raters tended to think, not anything true about the…",
+ "questions": [
+  "Does the reported accuracy hold on real, non-synthetic faces and on rater populations outside the predominantly White, US-based Mechanical Turk sample?",
+  "Is the gain over Peterson et al. 2022 driven by the DINOv2 architecture, or by differences in how ratings were aggregated and how the cross-validation was run?",
+  "How much of the predictable variance in 'perceived traits' is genuine social signal, and how much reflects surface cues and dataset artifacts that a vision model can exploit?"
+ ],
+ "kind": "model",
+ "claim_check": {
+  "checked": "2026-12-28T01:56:09+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 44,
+  "found": 41,
+  "missing": [
+   {
+    "field": "key_claims",
+    "i": 3,
+    "numbers": [
+     "1.3 million"
+    ]
+   },
+   {
+    "field": "findings",
+    "i": 3,
+    "numbers": [
+     "1.3 million"
+    ]
+   },
+   {
+    "field": "summary",
+    "i": 0,
+    "numbers": [
+     "1.3 million"
+    ]
+   }
+  ]
+ },
+ "claim_support": {
+  "checked": "2026-12-28T01:56:09+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "Outputs. 34-dim float vector on a 0–100 scale, one value per OMI attribute",
+    "found": true
+   },
+   {
+    "quote": "| Mean Pearson r (34 attrs) | 0.858 |",
+    "found": true
+   },
+   {
+    "quote": "Under 10-fold cross-validation (frozen-backbone branch only, matching the Peterson 2022 protocol), we get mean R² = 0.734 — outperforming the Peterson et al. 2022 reported value (~0.55) on 33 of 34 attributes.",
+    "found": true
+   },
+   {
+    "quote": "1,004 synthetic face images (StyleGAN2 on FFHQ, 1024 × 1024) with ~1.3 M trial-level ratings from ~4,100 Amazon Mechanical Turk participants, aggregated to per-(stimulus, attribute) means.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-28T01:56:35+00:00"
+}

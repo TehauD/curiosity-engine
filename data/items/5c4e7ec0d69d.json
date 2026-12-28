@@ -1,0 +1,188 @@
+{
+ "id": "5c4e7ec0d69d",
+ "slug": "bell-test-i3322-cannot-beat-1-4-up-to-local-dimens-5c4e7e",
+ "url": "https://arxiv.org/abs/2612.40716",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-24",
+ "added": "2026-12-28T01:54:19+00:00",
+ "date": "2026-12-28",
+ "topic": "quantum",
+ "found_via": {
+  "query": "arxiv:quant-ph",
+  "question": null
+ },
+ "title": "Bell test I3322 cannot beat 1/4 up to local dimension four",
+ "original_title": "The maximum of the $I_{3322}$ Bell inequality up to local dimension four is $1/4$",
+ "biblio": {
+  "authors": [
+   "Maurizio Falconi"
+  ],
+  "arxiv_id": "2612.40716",
+  "primary_category": "quant-ph",
+  "categories": [
+   "quant-ph"
+  ],
+  "comment": "30 pages, 1 figure, 3 tables; certificates and verifiers as ancillary files",
+  "pdf": "https://arxiv.org/pdf/2612.40716v1",
+  "updated": "2026-12-24"
+ },
+ "abstract": "The $I_{3322}$ inequality is the simplest bipartite Bell inequality after CHSH, and its maximal quantum value is not attained in finite dimension. Let $β_k$ be its maximum when both local dimensions are at most $k$. Pauwels proved $β_2=1/4$ and left $k\\ge 3$ open. We prove $β_3=β_4=1/4$. For qutrits, Jordan's lemma and a Cauchy--Schwarz estimate with one free multiplier per party reduce the claim to an inequality in two real parameters, tight at one point. Near that point two of its $25$ cases follow from a trigonometric identity; the rest follows from a certificate of 904 boxes that a short program checks in exact arithmetic. An example shows that this estimate does not extend to two arbitrary Jordan angles for one party. In dimension four we therefore keep one matrix element of the third observable of one party, and a further certificate, of 8989 boxes, completes the proof. Hence $I_{3322}\\le1/4$ for every state of Schmidt number at most four, and a value above $1/4$ certifies Schmidt number at least five. The qutrit strategies with value $1/4$ are exactly the known one-parameter family on a maximally entangled pair of qubits. A rational strategy in local dimension twelve, of the chain type of Pál and Vértesi, has value above $1/4+6\\times10^{-5}$, so the smallest $k$ with $β_k>1/4$ satisfies $5\\le k\\le12$. By another exact certificate, open chains with at most eleven Schmidt coefficients have value at most $1/4-10^{-4}$. If the first two measurements of each party are projective, then $I_{3322}\\le1/4$ in any finite dimension and for every state when each party has a single Jordan angle, and also when $\\|A_1-A_2\\|\\le0.6196$ or $\\|B_1-B_2\\|\\le0.6196$ in operator norm; in the two-qubit strategy these norms are $1/2$.",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Closes open problem on Bell inequality bounds",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "The I_3322 inequality is the simplest bipartite Bell inequality after CHSH: three two-outcome measurements per party, local bound 0, and a quantum value of 1/4 for two qubits. Earlier numerical work by Pál and Vértesi found strategies above 1/4, but only in local dimension twelve or more, with values approaching about 0.2508754; Pauwels proved the bound 1/4 holds for qubits (local dimension 2) and left dimension 3 and above open. This paper proves the bound holds up to local dimension four: β_3 = β_4 = 1/4, so no strategy with local dimension ≤ 4 exceeds the two-qubit value. The proof reduces the problem, via Jordan's lemma and a Cauchy–Schwarz-type estimate with one free multiplier per party, to a two-parameter inequality that is tight only at a = b = √3/2, with the remaining cases discharged by finite computer certificates of 904 and 8989 boxes checked in exact arithmetic. A practical consequence: any observed I_3322 value above 1/4 certifies that the shared state has Schmidt number at least five.",
+ "why_it_matters": "Bell inequality violations are used to certify quantum behaviour without trusting the devices, and this result turns the number 1/4 into a clean threshold: crossing it proves the underlying entanglement needs at least five Schmidt coefficients, i.e. local dimension at least five. It also fixes exactly how far the known two-qubit optimum extends, which matters for anyone using I_3322 as a benchmark for nonlocality, entanglement dimension witnesses, or device-independent certification. The methods (Jordan angles plus exact-arithmetic certificates) give a template for attacking the still-open dimension-five case.",
+ "research_question": "What is the maximum quantum value of the I_3322 Bell inequality when both parties are restricted to local dimension at most k, for k = 3 and k = 4?",
+ "method": "Purely mathematical: convexity arguments reduce the optimisation to projective measurements, Jordan's lemma supplies canonical bases and labels for each party, and a Cauchy–Schwarz-type bound Φ with one free multiplier per party collapses the problem to a two-parameter inequality V(a,b) ≤ 5/4. Of the resulting 25 cases, two follow from a trigonometric identity and the rest from finite certificates of 904 (dimension three) and 8989 (dimension four) dyadic boxes verified in exact arithmetic by short programs supplied as ancillary files; explicit rational strategies (including a dimension-twelve chain state) give the lower bounds.",
+ "findings": [
+  "β_3 = β_4 = 1/4, so no strategy with local dimension at most four exceeds the two-qubit value of 1/4 for I_3322, extending Pauwels' result β_2 = 1/4.",
+  "I_3322 ≤ 1/4 for every state of Schmidt number at most four, so an observed value above 1/4 certifies Schmidt number at least five and hence both local dimensions at least five.",
+  "A rational chain-type strategy in local dimension twelve reaches a value above 1/4 + 6×10^-5, pinning the smallest k with β_k > 1/4 to the range 5 ≤ k ≤ 12.",
+  "A separate exact certificate shows that open-chain states with at most eleven Schmidt coefficients have value at most 1/4 − 10^-4.",
+  "If the first two measurements of each party are projective, I_3322 ≤ 1/4 in any finite dimension when each party has a single Jordan angle, or when ‖A_1 − A_2‖ ≤ 0.6196 or ‖B_1 − B_2‖ ≤ 0.6196 in operator norm (the two-qubit strategy has these norms equal to 1/2)."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "strong",
+  "rationale": "The central claims are theorems with explicit proofs, and the finitely many computer-dependent cases are backed by exact-arithmetic certificates and verifier programs distributed with the paper, though the checkers themselves are custom code rather than a proof assistant."
+ },
+ "limitations": [
+  "Dimension five is open: the case analysis breaks because in dimension five a party with two pairs can also have a singleton with label 0, which the dimension-four argument excludes.",
+  "The key Cauchy–Schwarz estimate fails once one party has two Jordan angles of different size — the paper exhibits labels in C^4 ⊗ C^3 for which the functional Φ exceeds 1.25047 — so the method needs extra structural assumptions (projectivity, a spectral gap, or a norm bound) beyond dimension four.",
+  "The exact threshold is not determined: the paper only brackets the smallest dimension with β_k > 1/4 between 5 and 12, and says nothing about whether the numerical supremum I* ≈ 0.2508754 is approached or attained."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It closes the dimension-three and dimension-four cases left open by Pauwels and converts the bound into a Schmidt-number certification threshold, but leaves the general supremum and dimension five unresolved.",
+ "key_claims": [
+  "The maximum quantum value of I_3322 is 1/4 for both local dimension three and local dimension four.",
+  "A value of I_3322 above 1/4 certifies that the state has Schmidt number at least five.",
+  "The smallest local dimension k with β_k > 1/4 satisfies 5 ≤ k ≤ 12.",
+  "The Cauchy–Schwarz estimate used in the proof does not extend to two arbitrary Jordan angles for one party."
+ ],
+ "concepts": [
+  "bell inequality",
+  "quantum nonlocality",
+  "schmidt number",
+  "entanglement certification",
+  "jordan angles",
+  "computer-assisted proof",
+  "qutrit strategies"
+ ],
+ "techniques": [
+  "jordan's lemma",
+  "cauchy–schwarz bound",
+  "exact rational arithmetic certificates",
+  "dyadic box decomposition"
+ ],
+ "fields": [
+  "quantum information",
+  "quantum foundations",
+  "mathematical physics"
+ ],
+ "places": [],
+ "eli5": "Some measurements on entangled particles give results no classical explanation can match, and a score called I_3322 measures how strong that mismatch is. Two entangled qubits reach a score of 0.25, and this paper proves that any device using at most four 'levels' per side can never go above 0.25 — so if you ever see a higher score, you know the entanglement behind it must be at least five levels…",
+ "questions": [
+  "What exactly is the smallest local dimension at which I_3322 exceeds 1/4 — somewhere between 5 and 12?",
+  "Does the bound 1/4 extend to local dimension five, or does a new structural feature (the extra singleton label) allow a violation?",
+  "Can the certification be made noise-tolerant, so that experimental imperfections do not destroy the Schmidt-number guarantee?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-28T01:54:19+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 9,
+  "found": 7,
+  "missing": [
+   {
+    "field": "findings",
+    "i": 4,
+    "numbers": [
+     "0.6196"
+    ]
+   }
+  ]
+ },
+ "claim_support": {
+  "checked": "2026-12-28T01:54:19+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "We prove $β_3=β_4=1/4$.",
+    "found": false
+   },
+   {
+    "quote": "Consequently a value $I_{3322}>1/4$ certifies that the state has Schmidt number at least five, and in particular that both local dimensions are at least five.",
+    "found": true,
+    "section": "The result"
+   },
+   {
+    "quote": "A rational strategy in local dimension twelve, of the chain type of Pál and Vértesi, has value above $1/4+6\\times10^{-5}$, so the smallest $k$ with $β_k>1/4$ satisfies $5\\le k\\le12$.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "An example shows that this estimate does not extend to two arbitrary Jordan angles for one party.",
+    "found": true,
+    "section": "abstract"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-28T01:56:35+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7254426329",
+  "matched_by": "arxiv",
+  "checked": "2026-12-28",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 0,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 20,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2612.40716",
+  "institutions": [],
+  "authors": [
+   {
+    "name": "Maurizio Falconi",
+    "openalex": "A5170862323",
+    "orcid": null,
+    "position": "first",
+    "corresponding": true,
+    "institutions": []
+   }
+  ],
+  "countries": [],
+  "field": "Physics and Astronomy",
+  "topic_fields": [
+   {
+    "name": "Physics and Astronomy",
+    "id": "31"
+   }
+  ],
+  "subfield": "Atomic and Molecular Physics, and Optics",
+  "topic": "Quantum Mechanics and Applications",
+  "citations_by_year": []
+ }
+}

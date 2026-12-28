@@ -1,0 +1,264 @@
+{
+ "id": "0b7d232513c1",
+ "slug": "how-three-brain-like-wiring-rules-change-what-simp-0b7d23",
+ "url": "https://doi.org/10.3389/fcpxs.2025.1636222",
+ "discussion": null,
+ "source": "OpenAlex",
+ "published": "2026-01-05",
+ "added": "2026-12-28T01:51:24+00:00",
+ "date": "2026-12-28",
+ "topic": "latent",
+ "found_via": {
+  "query": "conditions for stable limit cycle attractors in recurrent neural networks eigenvalue analysis",
+  "question": "q-fbc3ebdb",
+  "service": "OpenAlex search"
+ },
+ "title": "How three brain-like wiring rules change what simple recurrent networks can compute",
+ "original_title": "Organizational regularities in recurrent neural networks",
+ "biblio": {
+  "authors": [
+   "Claus Metzner",
+   "Achim Schilling",
+   "Andreas Maier",
+   "Patrick Krauß"
+  ],
+  "doi": "10.3389/fcpxs.2025.1636222",
+  "arxiv_id": "2505.22047",
+  "venue": "Frontiers in Complex Systems",
+  "year": 2026,
+  "cited_by": 11,
+  "openalex": "https://openalex.org/W7118175846"
+ },
+ "abstract": "",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.0,
+ "triage_reason": "Directly addresses RNN organizational control of dynamics",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7118175846",
+  "matched_by": "search",
+  "checked": "2026-12-28",
+  "type": "article",
+  "year": 2026,
+  "status": "published",
+  "venue": "Frontiers in Complex Systems",
+  "venue_type": "journal",
+  "publisher": "Frontiers Media",
+  "published_doi": "https://doi.org/10.3389/fcpxs.2025.1636222",
+  "cited_by": 11,
+  "fwci": 8.713,
+  "percentile": 0.98006877,
+  "top1": false,
+  "top10": true,
+  "references": 57,
+  "retracted": false,
+  "oa_status": "gold",
+  "oa_url": "https://public-pages-files-2025.frontiersin.org/journals/complex-systems/articles/10.3389/fcpxs.2025.1636222/pdf",
+  "institutions": [
+   "Friedrich-Alexander-Universität Erlangen-Nürnberg"
+  ],
+  "authors": [
+   {
+    "name": "Claus Metzner",
+    "openalex": "A5009671657",
+    "orcid": "https://orcid.org/0000-0002-5709-4306",
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Friedrich-Alexander-Universität Erlangen-Nürnberg",
+      "openalex": "I181369854",
+      "ror": "https://ror.org/00f7hpc57",
+      "country": "DE"
+     }
+    ]
+   },
+   {
+    "name": "Achim Schilling",
+    "openalex": "A5026690582",
+    "orcid": "https://orcid.org/0000-0001-9543-305X",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Friedrich-Alexander-Universität Erlangen-Nürnberg",
+      "openalex": "I181369854",
+      "ror": "https://ror.org/00f7hpc57",
+      "country": "DE"
+     }
+    ]
+   },
+   {
+    "name": "Andreas Maier",
+    "openalex": "A5101619735",
+    "orcid": "https://orcid.org/0000-0002-9550-5284",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Friedrich-Alexander-Universität Erlangen-Nürnberg",
+      "openalex": "I181369854",
+      "ror": "https://ror.org/00f7hpc57",
+      "country": "DE"
+     }
+    ]
+   },
+   {
+    "name": "Patrick Krauß",
+    "openalex": "A5062539159",
+    "orcid": "https://orcid.org/0000-0002-6611-7733",
+    "position": "last",
+    "corresponding": true,
+    "institutions": [
+     {
+      "name": "Friedrich-Alexander-Universität Erlangen-Nürnberg",
+      "openalex": "I181369854",
+      "ror": "https://ror.org/00f7hpc57",
+      "country": "DE"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "DE"
+  ],
+  "field": "Computer Science",
+  "topic_fields": [
+   {
+    "name": "Computer Science",
+    "id": "17"
+   },
+   {
+    "name": "Neuroscience",
+    "id": "28"
+   }
+  ],
+  "subfield": "Artificial Intelligence",
+  "topic": "Neural Networks and Reservoir Computing",
+  "citations_by_year": [
+   [
+    2026,
+    11
+   ]
+  ]
+ },
+ "schema": 2,
+ "summary": "The authors ask what happens to a recurrent neural network's dynamics and computing ability when its connection matrix has biological-style structure, rather than purely random weights. They build random weight matrices in which three regularities can be dialled up continuously: Dale monopolarity (each neuron sends only excitatory or only inhibitory output), Hopfield reciprocity (connections mirrored between neuron pairs), and modularity (strongly coupled blocks inside weaker background connectivity). Using small reservoir computers (50 neurons, tanh units, fixed weights, linear readout fitted by pseudoinverse) on a short sequence-generation task, they map how nonlinearity, fluctuation, correlation and task accuracy change across the excitatory/inhibitory balance and connection-strength plane. Dale monopolarity and modularity improved task accuracy, while strong reciprocity hurt it, apparently by pushing activations into early saturation and shrinking the range of usable dynamics.",
+ "why_it_matters": "It shows that the fine structure of connectivity, not just its overall strength and excitation/inhibitory balance, changes what a recurrent network can do, which matters for anyone designing reservoir computers or comparing artificial networks with cortical circuits. The negative result for reciprocal symmetry is a useful caution: a feature that stabilises memory in classic Hopfield nets can reduce the flexibility a reservoir needs for computation.",
+ "research_question": "How do three biologically observed organizational regularities in a recurrent network's weight matrix — Dale monopolarity, Hopfield reciprocity, and modular block structure — change the network's dynamical regime and its computational performance?",
+ "method": "Simulation study: the authors generate random square weight matrices from control parameters (connection width w, density d, excitatory/inhibitory balance b) plus regularity parameters (Dale homogeneity h, Hopfield reciprocity r, modularity m), and verify each matrix against empirically measured counterparts D, B, H, R. Each matrix is run as a reservoir computer with tanh neurons and a pseudoinverse-trained linear readout on a sequence-generation task, and dynamical measures (nonlinearity, fluctuation, lag-1 correlation) plus normalized accuracy are plotted as phase diagrams over balance and connection width, mainly for N=50 neurons at full density.",
+ "findings": [
+  "Across 50-neuron, fully connected (d=1) reservoirs, sweeping connection width w and excitatory/inhibitory balance b produced phase diagrams of nonlinearity, fluctuation, lag-1 correlation and accuracy, and feeding in two input signals had only a very weak effect on the N, F and C diagrams.",
+  "Dale monopolarity and modularity significantly enhanced task accuracy, while Hopfield reciprocity tended to reduce it, which the authors attribute to early saturation limiting reservoir flexibility.",
+  "Strong reciprocity (r=0.9) significantly shrank the quiescent regime and increased nonlinearity within the chaotic regime compared with the symmetric-free case (r=0).",
+  "Modularity at m=0.9, with block size 10 neurons and a strong-block fraction of 0.1, exerted a pronounced influence on all phase diagrams, leaving the oscillatory and fixed-point regimes in only a narrow region.",
+  "At block size S=1 the modularity parameter creates no actual blocks: it merely turns the single Gaussian weight distribution into a mixture of a narrower and a broader Gaussian with the total standard deviation held constant."
+ ],
+ "evidence": {
+  "type": "simulation",
+  "strength": "moderate",
+  "rationale": "The study is systematic — tunable structural parameters, empirical validation of generated matrices, and full phase-diagram sweeps — but it uses small fixed-weight networks (50 neurons), a single task, and the reported results are qualitative regime descriptions rather than effect sizes or error…"
+ },
+ "limitations": [
+  "Only one computational task is tested (generating short output sequences from class-specific inputs); the authors state that classification, prediction, temporal integration and generative tasks may favour different regimes.",
+  "Networks are small (N=50), use a fixed pointwise tanh activation, and have entirely fixed recurrent connections with no plasticity, so extension to learning or evolving systems is unclear.",
+  "The three regularities are studied one at a time (the others held at zero), so interactions between them are untested, and the S=1 case shows that part of the 'modularity' effect may reflect weight-distribution heterogeneity rather than clustering."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Earlier work linked RNN dynamical regimes to global weight distributions; this paper adds continuously tunable structural regularities (Dale, reciprocity, modularity) and measures both dynamics and reservoir-computing accuracy across them.",
+ "key_claims": [
+  "Dale monopolarity and modularity improve reservoir task accuracy, while Hopfield reciprocity reduces it via early saturation.",
+  "Strong reciprocity (r=0.9) shrinks the quiescent regime and raises nonlinearity inside the chaotic regime relative to r=0.",
+  "Modularity at m=0.9 with block size 10 and strong-block fraction 0.1 strongly reshapes all four phase diagrams, narrowing the oscillatory and fixed-point regimes.",
+  "With block size S=1 the modularity parameter produces no blocks, only a two-Gaussian mixture of connection strengths."
+ ],
+ "concepts": [
+  "reservoir computing",
+  "recurrent neural networks",
+  "dale's principle",
+  "weight matrix structure",
+  "phase diagrams",
+  "chaotic dynamics",
+  "modularity"
+ ],
+ "techniques": [
+  "reservoir computer",
+  "pseudoinverse readout",
+  "random weight matrices",
+  "phase diagrams"
+ ],
+ "fields": [
+  "computational neuroscience",
+  "machine learning",
+  "complex systems"
+ ],
+ "places": [],
+ "eli5": "Scientists built tiny artificial brains out of numbers and changed how their wires were arranged — some neurons only pushing signals forward or only holding them back, some pairs of neurons mirroring each other, and some groups of neurons wired much more tightly to each other than to the rest. Some arrangements made the fake brain better at a short memory task, while the mirroring arrangement…",
+ "questions": [
+  "Do the same structural regularities help or hurt on other tasks such as classification, prediction and temporal integration?",
+  "How do Dale monopolarity, reciprocity and modularity interact when present in the same network?",
+  "Would the accuracy effects survive in larger networks, with adaptive nonlinearities, or with synaptic plasticity during training?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-28T01:51:24+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 9,
+  "found": 9,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-28T01:51:24+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "We find that Dale monopolarity and modularity significantly enhance task accuracy, while Hopfield reciprocity tends to reduce it by promoting early saturation, limiting reservoir flexibility.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Comparing the nonlinearity phase diagram at r=0.9 with the corresponding diagram at r=0, we observe a significant shrinking of the quiescent regime Q and an increase in nonlinearity within the chaotic regime C.",
+    "found": false
+   },
+   {
+    "quote": "Modularity exerts a pronounced influence on all phase diagrams (see fifth row in Fig. 3): The nonlinearity and correlation diagrams indicate that the oscillatory and fixpoint regimes now occupy only a narrow region of",
+    "found": false
+   },
+   {
+    "quote": "In the case S=1, the modularity parameter m does not produce distinct structural blocks in the weight matrix.",
+    "found": false
+   }
+  ]
+ },
+ "vec_wait": "2026-12-28T01:56:35+00:00",
+ "notices": {
+  "checked": "2026-12-28",
+  "source": "Crossref",
+  "items": []
+ },
+ "cited": {
+  "found": true,
+  "checked": "2026-12-28",
+  "source": "Semantic Scholar",
+  "n": 9,
+  "capped": false,
+  "influential": 0,
+  "intents": {
+   "background": 0,
+   "methodology": 0,
+   "result": 0
+  },
+  "notable": []
+ }
+}

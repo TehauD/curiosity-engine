@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-27T22:10:50+00:00",
+ "checked": "2026-12-28T02:20:46+00:00",
  "ok": false,
  "status": "degraded",
  "research": {
@@ -16,19 +16,19 @@
    "migrate": {
     "status": "deferred",
     "reason": "EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b is unavailable this run",
-    "duration_seconds": 0.0
+    "duration_seconds": 0.1
    },
    "listen": {
     "status": "completed",
-    "duration_seconds": 0.6
+    "duration_seconds": 0.9
    },
    "recover_notes": {
     "status": "completed",
-    "duration_seconds": 274.8
+    "duration_seconds": 0.0
    },
    "secondary_index": {
     "status": "completed",
-    "duration_seconds": 0.5
+    "duration_seconds": 0.4
    },
    "challenge": {
     "status": "completed",
@@ -52,47 +52,48 @@
    },
    "digest": {
     "status": "completed",
-    "duration_seconds": 39.3
+    "duration_seconds": 24.4
    },
    "relink": {
     "status": "completed",
-    "duration_seconds": 0.0
+    "duration_seconds": 243.5
    },
    "bridge": {
     "status": "completed",
-    "duration_seconds": 6.3
+    "duration_seconds": 0.0
    },
    "confirm": {
     "status": "completed",
-    "duration_seconds": 3.6
+    "duration_seconds": 2.3
    },
    "deepen": {
     "status": "completed",
-    "duration_seconds": 237.1
+    "duration_seconds": 202.4
    },
    "authority": {
     "status": "completed",
-    "duration_seconds": 0.4
+    "duration_seconds": 0.8
    },
    "people": {
     "status": "completed",
-    "duration_seconds": 0.4
+    "duration_seconds": 5.1
    },
    "places": {
     "status": "completed",
-    "duration_seconds": 0.1
+    "duration_seconds": 1.7
    },
    "scrutiny": {
     "status": "completed",
-    "duration_seconds": 7.5
+    "duration_seconds": 91.1
    },
    "leaps": {
-    "status": "completed",
-    "duration_seconds": 0.0
+    "status": "deferred",
+    "reason": "ValueError: leaps: reply did not fit in 6000 tokens",
+    "duration_seconds": 123.2
    },
    "rising": {
     "status": "completed",
-    "duration_seconds": 0.0
+    "duration_seconds": 2.7
    },
    "resolve": {
     "status": "completed",
@@ -105,8 +106,8 @@
    },
    "reflect": {
     "status": "deferred",
-    "reason": "RuntimeError: NIM timeout: thinkingmachines/inkling-2-small did not answer within 180.0s",
-    "duration_seconds": 180.1
+    "reason": "ValueError: reflect: reply did not fit in 12000 tokens",
+    "duration_seconds": 252.3
    },
    "thesis": {
     "status": "deferred",
@@ -115,19 +116,19 @@
    },
    "trace": {
     "status": "completed",
-    "duration_seconds": 335.3
+    "duration_seconds": 161.2
    },
    "investigate": {
     "status": "completed",
-    "duration_seconds": 573.3
+    "duration_seconds": 327.4
    },
    "learn": {
     "status": "completed",
-    "duration_seconds": 9.7
+    "duration_seconds": 6.7
    },
    "secondary_index_save": {
     "status": "completed",
-    "duration_seconds": 0.5
+    "duration_seconds": 0.4
    },
    "plan": {
     "status": "completed",
@@ -135,19 +136,19 @@
    },
    "gather": {
     "status": "completed",
-    "duration_seconds": 234.1
+    "duration_seconds": 419.2
    },
    "triage": {
     "status": "completed",
-    "duration_seconds": 76.2
+    "duration_seconds": 125.0
    },
    "read": {
     "status": "completed",
-    "duration_seconds": 63.2
+    "duration_seconds": 351.1
    },
    "connect": {
     "status": "completed",
-    "duration_seconds": 34.7
+    "duration_seconds": 4.8
    },
    "policy": {
     "status": "deferred",
@@ -155,27 +156,37 @@
     "duration_seconds": null
    }
   },
-  "embedding_backlog": 142,
-  "skipped_count": 5,
+  "embedding_backlog": 151,
+  "skipped_count": 6,
   "recovery": {
    "pending": 0,
    "needs_review": 0,
    "due": 0
   },
   "question_backlog": 0,
-  "secondary_indexed": 498,
+  "secondary_indexed": 507,
   "publication_safe": true
  },
  "problems": [
   {
+   "key": "skip:grade",
+   "title": "The 'grade' stage has been skipped in the last 3 runs",
+   "detail": "Latest reason: EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b did not answer earlier this run"
+  },
+  {
    "key": "skip:migrate",
-   "title": "The 'migrate' stage has been skipped in the last 40 runs",
+   "title": "The 'migrate' stage has been skipped in the last 41 runs",
    "detail": "Latest reason: EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b is unavailable this run"
   },
   {
    "key": "skip:policy",
-   "title": "The 'policy' stage has been skipped in the last 56 runs",
+   "title": "The 'policy' stage has been skipped in the last 57 runs",
    "detail": "Latest reason: EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b did not answer earlier this run"
+  },
+  {
+   "key": "skip:reflect",
+   "title": "The 'reflect' stage has been skipped in the last 3 runs",
+   "detail": "Latest reason: ValueError: reflect: reply did not fit in 12000 tokens"
   },
   {
    "key": "retired:nvidia/llama-3.2-nv-embedqa-1b-v1",
@@ -209,6 +220,6 @@
   }
  ],
  "runs_seen": 90,
- "last_run": "2026-12-27T22:10:39+00:00",
- "last_url": "https://github.com/TehauD/curiosity-engine/actions/runs/52175055069"
+ "last_run": "2026-12-28T02:20:38+00:00",
+ "last_url": "https://github.com/TehauD/curiosity-engine/actions/runs/52203990828"
 }

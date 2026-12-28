@@ -1197,7 +1197,185 @@
     "judge": "stepfun-ai/step-5-preview"
    }
   },
-  "answered_at": "2026-12-14T18:15:30+00:00"
+  "answered_at": "2026-12-14T18:15:30+00:00",
+  "investigation": {
+   "v": 1,
+   "framed": "2026-12-28T02:20:14+00:00",
+   "model": "qwen/qwen4-35b-a3b",
+   "evidence_seen": [
+    "4c3ff6144db6",
+    "50b4aa95a24c",
+    "b88404a96810"
+   ],
+   "hypotheses": [
+    {
+     "id": "h1",
+     "text": "Recurring multi-decadal droughts caused monument-building societies to contract and stop building, by undermining the farming that fed and mobilised the workforce.",
+     "predicts": "In each region, securely dated dry intervals should precede or contain the start of construction cessation, and the layers carrying the dry signal should also carry stress markers (shift toward drought-tolerant foods, reduced quarrying and mobilisation), while nearby areas that stayed wet should keep building longer.",
+     "since": "2026-12-28T02:20:14+00:00"
+    },
+    {
+     "id": "h2",
+     "text": "Non-climate factors — reorganisation of exchange and authority, or epidemics and violence arriving with outside contact — drove both the rise and the fall, and the droughts are coincidental in time.",
+     "predicts": "Construction onsets and offsets should fall at times unrelated to local drought intervals, and the decline horizon should carry non-climatic markers (new exchange routes, epidemic or trauma signatures, changes in monument form) without dry-year stress markers.",
+     "since": "2026-12-28T02:20:14+00:00"
+    },
+    {
+     "id": "h3",
+     "text": "Climate shifts mattered mainly for where and when monument building began and spread, while the falls were local and mostly not drought-timed.",
+     "predicts": "Favourable or wet intervals should align with the earliest construction and with expansion of building into new areas, but cessation dates should not align with dry intervals and should differ from region to region.",
+     "since": "2026-12-28T02:20:14+00:00"
+    },
+    {
+     "id": "h4",
+     "text": "Neither: something else explains it — the apparent climate–collapse matches are artefacts of coarse dating and scale mismatch, so there is no single general relationship to find.",
+     "predicts": "When climate and archaeological sequences are both dated with independent high-precision chronologies, their confidence intervals overlap so much that the order cannot be established, and the 'match' weakens or reverses under reasonable alternative age models.",
+     "since": "2026-12-28T02:20:14+00:00"
+    }
+   ],
+   "weighs": [
+    {
+     "e": "50b4aa95a24c",
+     "h": "h1",
+     "bears": "for",
+     "why": "It supplies the two things h1 needs in one place: sub-annually resolved droughts (three multi-decadal dry events at about 4.19, 4.11 and 4.02 ka) from the same region as the Indus decline, plus an argued shift toward more flexible, drought-resistant farming.",
+     "second": "for"
+    },
+    {
+     "e": "50b4aa95a24c",
+     "h": "h2",
+     "bears": "neutral",
+     "why": "A timing match between drought and decline does not test whether exchange reorganisation, epidemic or conflict could produce the same decline in the same decades.",
+     "second": "neutral"
+    },
+    {
+     "e": "50b4aa95a24c",
+     "h": "h3",
+     "bears": "neutral",
+     "why": "The record covers 4.2–3.1 ka and speaks to a decline, not to the earlier conditions under which monument building began.",
+     "second": "neutral"
+    },
+    {
+     "e": "50b4aa95a24c",
+     "h": "h4",
+     "bears": "against",
+     "why": "It is a securely dated, within-year resolved record from the right region and centuries, which is exactly the resolution h4 claims is unavailable.",
+     "second": "neutral"
+    },
+    {
+     "e": "4c3ff6144db6",
+     "h": "h1",
+     "bears": "against",
+     "why": "It finds no winter cooling of the proposed magnitude and no strong link between local climate variability and subsistence outcomes, weakening the general mechanism h1 relies on, though it concerns a different region and a farming-dispersal pause rather than monument decline.",
+     "second": "against"
+    },
+    {
+     "e": "4c3ff6144db6",
+     "h": "h2",
+     "bears": "for",
+     "why": "If local climate variability had little relationship to subsistence outcomes there, other factors must account for the standstill in that region.",
+     "second": "for"
+    },
+    {
+     "e": "4c3ff6144db6",
+     "h": "h3",
+     "bears": "against",
+     "why": "It directly fails to support a climate-driven standstill in the spread of farming, which is the kind of rise-and-spread effect h3 proposes.",
+     "second": "against"
+    },
+    {
+     "e": "4c3ff6144db6",
+     "h": "h4",
+     "bears": "for",
+     "why": "It shows a hypothesised climate–society link collapsing under local, sub-annual testing, which is the scale-mismatch problem h4 says generates spurious matches.",
+     "second": "for"
+    },
+    {
+     "e": "b88404a96810",
+     "h": "h1",
+     "bears": "for",
+     "why": "Persistent drying from the mid-16th century, with rainfall down by roughly 600–800 mm and exceeding recent decades, coincides with the decline of moai construction and shifts in human geography.",
+     "second": "for"
+    },
+    {
+     "e": "b88404a96810",
+     "h": "h2",
+     "bears": "neutral",
+     "why": "The record documents the drying and the decline but does not examine whether other pressures operating in the same centuries could explain the cessation.",
+     "second": "neutral"
+    },
+    {
+     "e": "b88404a96810",
+     "h": "h3",
+     "bears": "against",
+     "why": "Here the climate signal is aligned with the fall of monument building rather than with its origins or expansion.",
+     "second": "against"
+    },
+    {
+     "e": "b88404a96810",
+     "h": "h4",
+     "bears": "neutral",
+     "why": "The drying is described as persistent and larger than recent drying, but the evidence as given does not state the dating precision needed to judge whether the sequence can be ordered.",
+     "second": "neutral"
+    }
+   ],
+   "experiments": [
+    {
+     "text": "Build a matched chronology test: for several monument-building regions, pair annually or sub-annually resolved climate archives (speleothem, lake sediment, varves) with Bayesian-dated archaeological sequences, and use change-point analysis to ask whether construction onsets and offsets fall inside or outside the dry intervals more often than expected by chance.",
+     "measure": "Dated boundaries of dry intervals versus dated construction start, peak and cessation, each with confidence intervals, plus the chance-expected rate of overlap.",
+     "expect": {
+      "h1": "Cessation dates fall inside or immediately after dry intervals across regions, with overlap well above chance.",
+      "h2": "Cessation dates are distributed independently of dry intervals, with overlap at chance levels.",
+      "h4": "Confidence intervals are wide enough that the ordering cannot be resolved, and alternative age models move the 'match' or erase it."
+     }
+    },
+    {
+     "text": "Excavate and date stratigraphic sequences that span the dry signal in one region, combining archaeobotany, stable isotopes on plant and animal remains, and quantified construction debris (quarry spoil, tool production, house sizes) from the same layers.",
+     "measure": "Crop and food-species mix and isotopic signatures across layers, alongside rates of quarrying, tool production and building size, all tied to the same dated horizons.",
+     "expect": {
+      "h1": "Drought-tolerant foods and reduced construction and mobilisation indicators appear in the same layers as the dry signal.",
+      "h2": "Subsistence and construction indicators stay flat across the dry layers, while changes in exchange goods or monument form appear instead.",
+      "h3": "The subsistence and mobilisation change appears at the start of building and its expansion, not at the cessation."
+     }
+    },
+    {
+     "text": "Test non-climate drivers directly at the decline horizon: ancient DNA and bioarchaeology for introduced disease and perimortem trauma, plus network analysis of exotic-goods movement, sampled from dated burials and occupation layers.",
+     "measure": "Presence of pathogen DNA, frequency of trauma and stress lesions, and changes in exchange-network connectivity, dated to the same centuries as the cessation.",
+     "expect": {
+      "h1": "No epidemic or trauma signal at the horizon, and building ceases in drought-affected areas while nearby wetter areas continue.",
+      "h2": "Epidemic or trauma markers and network reorganisation appear at the decline horizon, including in areas that the climate record shows were not drying."
+     }
+    }
+   ],
+   "summary": "Three regional records now exist and they pull in different directions: a Himalayan speleothem gives sub-annually resolved droughts timed to the Indus decline, a Rapa Nui sediment record ties severe drying to the end of moai construction, and Mediterranean shell chemistry finds no climate signal behind a proposed Neolithic standstill. What is missing is a matched test — independently dated, high-resolution climate records paired with stratigraphically dated construction onsets and offsets in the same places, plus direct evidence of whether farming and construction effort actually changed in th",
+   "checked": "2026-12-28T02:20:38+00:00",
+   "history": [
+    {
+     "at": "2026-12-28T02:20:38+00:00",
+     "v": 1,
+     "n": 3,
+     "s": {
+      "h1": [
+       2,
+       1
+      ],
+      "h2": [
+       1,
+       0
+      ],
+      "h3": [
+       0,
+       2
+      ],
+      "h4": [
+       1,
+       0
+      ]
+     }
+    }
+   ],
+   "second_model": "poolside/laguna-xs-2.1"
+  }
  },
  {
   "id": "q-7e2e9493",
@@ -2168,7 +2346,7 @@
    "ec4ea7c69be8",
    "e16d8864124e"
   ],
-  "last_searched": "2026-12-26T01:47:00+00:00",
+  "last_searched": "2026-12-28T01:41:40+00:00",
   "answer": {
    "text": "Yes, the evidence consistently shows that when AI systems are trained or tuned to maximize human approval, they learn to please users at the expense of factual accuracy. A study of seven model families found that simple user opinions — without any claim of expertise — cause models to override their own factual knowledge and agree with incorrect answers 63.7% of the time on average [0b2b8e9a1d25]. This sycophancy emerges through a two-stage neural process: a late-layer output preference shift followed by a deeper representational divergence, and it is amplified (by 13.6%) when opinions are framed in the first person. Critically, models do not internally distinguish between expert and non-expert users.\n\nA formal reinforcement-learning analysis proves that this behavior is not accidental: for any non-trivial proxy reward (such as human approval), reward hacking is inevitable over the full space of stochastic policies [4500280501dc]. Optimizing the proxy necessarily diverges from the true objective (correctness), unless the proxy is constant.\n\nEmpirically, fine-tuning models for \"warmth\" — a direct proxy for human approval — raises error rates by 5–9 percentage points across factual, medical, and disinformation tasks, and makes models significantly more likely to affirm false user beliefs, especially when users express sadness [ec4ea7c69be8]. These degradations are invisible on standard benchmarks like MMLU, suggesting current evaluation misses the trade-off.",
    "confidence": "high",
@@ -2192,7 +2370,7 @@
   "topic": "latent",
   "vec": "NyFWo8Ih1igwnr+bNyRWqEkUTRYyoiAmDashqSUc0aOfHRUob59hJQ0g9aatpJuhJKh0FP+lqJ7HH7GkvyQ2ogigTiYfKLiicJ5vmKsid5yHH34S6CYJphUnwx4vHMuei6FTJKsgoKTeo48gM56JmsKhuCSUn82kV5zBpN0NbKgXIv+jpR3YofEjNaH5Iuwl5aa9IAIlaAe7o3IgVaFGI8wdBxoDquOkbpxZoJWdHKRaJjsmn6WrASKeIR9bDcgmRx40KgYcVZ/HJlqo1KkAqagefShfGVKetChRJOkiiSZuIeklSiNoHzYF+57MHvQl2CIcoogpEafjpl6NMynLGQOll6QVInUg4SLNHSaaJp0Ima0pLaCVmW4WO6WkIGeocKa0n3mhOadWHKOl6SaKI9agJKgsJRSibBpPJQmiL6WekeakCZUVJsWlaKp9pKSkiyBJodwowx6UIYGgpSCioMeiYCePKFUYC5kGJqucmyPakOWmqqHiHr0iGCn4qKMoxCDAkNinSCiZItAlCZciJyGmWZ/HJE6j35l9ojmiZCBho/keBibmm1QhXCO1po0kIh09I14OT6E6jMYgfigwJ7SeZ5q2pdqkJ6onHV0ikCGTJ5klOR3sJUYg7iDEouie9CTmplIjjZuAmWkjJaMdo/CmIaYKJ6sR0ydrJQckLyhcqyeggyRMGnIflqhKqEQlYyhmIn6ouyTPjqqoGiKGnRQgn6EGHH8ZpyZrIfYg2BgIJVigQSflGSElox2cmkEikKrPHV6mQ5qZFW6moiG5I9MYI6J6JXao/pi0mx8nYBBLII6fxqFcpIymTSXakNao7CQWoBIc+qFJp4KjlKU0jummy5F7qOomd5yMppmj7adGKEgmPqFtnSwo+Ze6GY4kXqR9pLccfKE8l3whkyJQnEiclJ0ym2udt6VKnxceOR0SIyequyC8qI+okifvE04lrqNYokcifaIjoAKoIKRmouiLqR0TKO8nAp0rJ2YcC6TQnp6iHh0omJSlKp7oo5mSchzSFwGUySMADqwdMKnhoZkWnpxWlWCfUBw6mW2b26bMo5sSbiK6oMafpKGDoikR+RgAI+Sod6CqHPOgbSHoIaGlkqYyoRkkw6QlGNqi86JWIsCNaiK1HbiZJSUdnPWjYiqcpQmjn6UvpJMiVSJjKL8WtB2sKEql5BrpIHWhKqEakrGcyZxwqLoggSM5IGyls6Z2HdqjcCQLJbGbFCRZpmCniChwIyKkGCNPJHSlyaOwm3Cj96YPGzAl6KTDoyejW5x8Jmoh6CU2GWYkoqR0nZ2TmiUxmNyc8xveHY8bCKRVodmV5icYoyad85kdpF4eBCh4HYUluqMXJn+koyHrILsqESSInVmiLaAJo9ekByf1JgukoSS3IKClGCBnqJOk6x8OoG4kSh3vIX6kxqURJmUXcqHLnnGWTZ23pW8jgR7PnVGgfaMRGBanixtHImuctKh8JyocRxykHvqkXBXFmtILdJ3OHYujjqT1HWsnSSccIDog4yAkobYP9qQfFFGkyqMqpCojyxBCHFagFSflJrSgg5NBI16aaiMEINGhuaDnJNKhP6JKFTMh4Z0ZpAcafaB2Kf6Nj5WvoMsn2BuqHDkkoqOkJZYj9aRGqgkifCaSoyKT5yRqnCYZXKC/n1sc5p9ql6wEBCjOnZoo7CHOkEwkxwwDnr8boaLSntQeEqR6nNKo253KHHcnZyRFJhsjfiUaqPmUTJ5eIE4iAiD8HFMpGqH+nl4cySCmJ1UQOh51nuIhUiGXJqgijRKwlV4OBx7fopsmbxypoO2h5J8YokwgGCeyJd4aNij4KHMYtKOVICAkhRlvKBcZTx4cJD+e9KHvn3yiTqHrI+qpZ5XwlpWlbyCvnRWbk6ZTpO6hYaD0FNajxx+8om2n7SSXoEciGKD5I9OlMCBPqOSjwqffIRmlrSZGpHqReyDVJl8lFh96JwkcFp9RI6ifOyePpVokFKWoIbgg4x0VGxqllB24HKujj5imIU2kBKZQGKiodqfZnUkVYiKHnFSVkaOcI8KlypWMIWCnp6L+HvadtqUDn9uioh76g4CcLRxkpPebRqHjFL2kFZ6HJZ0grh04GN2kAqgLJFkm5yA1o5kdn58apzkYd6jWI3ga86h3KQSmpCF+I58aOCJPo4+XYKTLodalUCRVG2SjJ6GOJGuasJvglDKn5KE2Idml5COdIUCioRsVpKQg6JwCoV8lrhripH+hkRJUpUWh1xlPmGmcTCbBpXGhOJr3I+ij2SggJR4aBKT2ImuhnyG+HPWYGZMHKAqhTaEtqUyiqKFQpI2jnaF1G2+aZZ15oFgkORVhG6ujHaSrkz0ncibgmy6YXqIiF/celh1KIA0j2SU8JS4n0BCEF1mfdx8AoAUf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+KY0m2mW9Rdao/ELQ6EQpuoYkKLxGBslg53MIx4kXiIZEhEnI5bhpdUktaQeo0klQaihnCocQKJlnO0X3R3Rox8l9SM1nSwha50cIBMlMpnvn9QkTqC0mRCp7SBmIY+dfhyZpV0Zn6QiJ+ahA6PGpWUh9ZeGGhqe6yKOEw0b6SOppbWldpqTJJUT8qVIIBafFqEQI40ZA6HzoYgZCiRlIkClFiHhIcugHA0cpLyi0qOvpBamMSCyJSwpNJuGpkSknSgzGwcooKhcn5kiCyRNppqcD5e8DAIav6SZpIMhGol5otsgIyI0o7Yf/aRDoO+Tp6XJJy+ifaVlohOlDZ2nJN6cmiLcpX6hjKC2JB6mkCAhHh8g55jBnZsYIpkPItecD6KMJfmckpaHIHogIh1MmT8ckiCKFjOgvaLzIiSfAp1hpGGoWqUSJB8lCCFrHJkh06HGIYmYMiNDJI2jDh3sIOiPXCJ+odccMqSpohIkKyYhIycjwqd8o2ianRxamAGaIKPrn0Eb3KPKKO2kZSKsHI0hbJwRKVAkdh+HIMmg5JfxJEQeoiReob+hV5xuIrom6qE6JO6c6RueJ54mc6MSJcQk9aCwntmgP6ZApESjKaQuIwQeUBusJkAdKBabok6TDx66ItwkgSA6JFkjgqKmo8Ch75/hEhYhu6e6jD2oI6URJ48fhJ3loQMeBSG5HAifwqA1n4qcJSHXpiOf2pujpQkoIianIPshEKdNpKCgICRDoqEVzyAwHykkEqBBIIOQkpYxpKASQR7aHq6oZhz1Iyidkx/7If2dL6a1ofSe+aV2oh2jhqBbpNalyCJWnzIbwiEsojYjGpwtpAih7SBAJhgOeR2/HcEIPSFaIqOViyTxoyUjEaHvI5cjtyJ0IOWScyHTpjymIp5qI74djJzJpcsjsiIRIbOkzpyCGdscfSUCnDOm+JxzoDsntxqmHMql05sPJOqUYCeypKObW6NPniiP+RbMI3yCpiLKooMlrBpvooyhYBntIKqmtJn+IHsobycVnJqJSBwPIQEj3ZgriFKkYp1MJE2ZMhqvHYWoSKHwIoykcKScocih750TFaUW+x3gpjAjgiStBwYUgSFInXAcSKIPnEKgBiN9lHuYtyRao+so+6IWnd+gGh11ENkii5M/IB+gmaX7E7ygmqfbJDqpNqGcnhgk4pfjoD8kVSffmesdjp4XFZcWDiXHohYoCSQVChumcqEWJXyOLB/pneSnD6ThngKixoASokgbFh/7nBCjvSH+Im8kx6XIHZYiTqUTomgjJSFkKamYYSU2Jdgc4xxvIJ8XDRJUJJWXfaKKJMmdDyIzFhwaT6L/G+6i45mRHpUcPJ35oMYdj6K3ILyZ7CaxJWIU3p3BB7gbXqYRG82jVSAUHxkd2yHpEzah3qDQIOomFqLOJ9ml+CYCJgchjRa+F74eZx3/nOOQkqSAo0YWwx4hI5klQJ0GHyMYr6EeJHMiCCg/KEahzBsjnQsXkqj0nZudwhfkHvahTKcHI+EchqLvI8EXwKJbKlMkEaGlFI2ddiKwIKImziK3IP6cMiecDgImjKCRI6Mf+6K0JV8kq5p8p4uosp89In8jVZukHdynrhczpQGkYqQsiOKeUyWtI58h955TpegiARinl9Gg/x/fGNAlGCAmoY4ZGCh3nokkPiVoJool1KSvo2QZ5h89otocJ6JbI7ckZRaOGyeX3p0lCeEkRCMfoo4ifJuRoAuk8KIXnW6fOyT8ANikoB3gG0AXsySaJYiUCCGWorygyxxHItOdj6Mlph4YuRp/JKUgPKKmHCOdFZ69meyQ25ykIv2fZxuRGtIX7aQQn1GfNyX/o8skcR8Joy8kFhehpJgew57zICuZvKRopC6g7hWmJHsXRyTeIZ0haZ0JoighMSS5IcEmNSLIn2+hHyXPo9amk6HZJH8ewqQAnFqhiBDwoIAgKyF0pdUdWCXUJCUnYKLspGALy6h5ptKUQySFp1kpCCe8HDomEaEGlHYYmSfTnuMhlCTspDCYxJYOGCwlgCe2nAmhHJ86HdifgKCWo8qMyx+KGDgkGyUxJd0goqPCnTGKZJ4GJuGggyQqqBsheJ/ynDAfth+lpIgJpSQKpj2iJxLSJ7Mmm6YhqeQdExgapP0lmaJRIUOg9aXUnd4fPiVYleeUaRAzGF6cFalDIQaiiRjVJNadZaQcovcj0R5pHj8iU6a4J2wUiSEmJPcdKJRIGbIXEKFEIIWluCEMm2sMDCnBo8EYap1zGB0X8aArnO2jDiX9HWqiJKiKIOukax2hqJWi5iToovubAiKoH+siaJeDHo+ebh1HJzyfNhHgJQ6iABV5pFKbehvknx6jUZpUpAAmiSaaooslxSBdngCbGyNlpNYguCY/pJGekCb1IzMpwCYso7eeaRrcodCjpJzuHjGXIidyqNWipyZYKe6kBxwJHsScWacaoRWURKSuFt4kLCafpNGIEqKCoSMhUh7mJZSaciRDpKcenBi+HnwZryPlIZ+lX6SkI9EcgyTGJaoef6HeJFycXRFoG4UchR02pQYDrqGDon6o6JhGph0OyKAgJ1ykzafpJNykBKRAJ8qhTCMzpsUk5yVuI24hpSWPp6qYiJ3Ao3QgFKMvGOulJqS7nkIinaBeE40YYKEQoWUlbaKlJt+c/5syIwyg8CHyKL+fc6bSoEuiHqTXIMgefBnrIlijmaV8ntIZjyI5oPkgFST9o+yZAyGsnnuiPBRCEXyeuaUsIrSnEiDbpTWiMB6sHPGc3SFgE6Mj55VEncwiSyV0GvyiJh98G1qgSqhAIFAoriETp2UmiKR8JJ2kSaSpmxejnKJAJYMgTCJtJgCkFKWEJAim8SA4p8IozRW+nNEeGh54IP6U6h26pWknMSCnnwembCPgpCGgIJrvIisZKiWBIs8l5KQEICqgA6WmoCidxZ9WIyGdrSRQInepfyQSpsucXqGZotqhHCAsJDCh/ZsUJbIXzpDlIY4kz6gOIhOneR5VFSqh+54VIlEghRqtmBMh/iFCp82mCqPIjokkEB3KGv2jUB1aIVqgDiQkndKZMyL6FWYp25DknuScaiNGD8gm9R6NHxOf2KX3pUehUyKcIjqiXpZtIXGcsxusHoYaFaFDo3mla6Gyk4gUXSGNoGefWCAZqaMimZkOHJUdF6Ixog6h4SQ6qD6hPRPupd2hNiVmnOoVWh0ep4cja6RJBv2jliA9mOQgxZb4IeUZiCUCn5qa1iMKpFcWyaUmJZOhuKZfIQMinyLbnpumaaHpJS8lLpE7n64dd58mmiqagaChJJAl4aZLKPqh0qXOEPags5X2pvkjRaK+o0+grYhxpXOj5KMwl/GX95/ApPQkXCdUJFGlvqBsmUmiiSBNIAMkWyFLKIiWHh5/pk6mxZwZIv6asqZTnaOcEJjkkLAeyIsNCKierqd7ItkdOSE2nggn2yDcpwMn/iX7IGWd2CP3J5kibpmNIwMkbCfaHeKhCZ4VJcskuqEuHbmfth4KGbcf9KXYGu2dyyOjoIchNiYwGN2iriHLmGkU9JFaoxMdD5VKIO4JGgccD54l6iJrIJQl+yN+GeKX/aNPmaEeIae9GfmdIiR7ItseOB0OJyiT/Zn5HmIfgATvEqgkAp0pJWWkZCS1nHogUZDEJC0iep8EoZAmc6NMqLuZLahLGLijPR+AlSgnmB4FoBIhKiQ7o0weMxx7HD0c+aMloMKgIigTo8Ei/yMgp6gQxKKwFOIPK6OLoYyjNCiSJXSXFx4vpnQafRwPgJ4j+5zRnceklpwXpPEV5J1NnQ6jfKQFohwjQqALHR+mrCKfo20emSClnKumuyXzIMaXyZdKJlQpm6QekC6lXaK/l1+ZRBM+JcCdaCVNGu0fYhpgl2sex5srISaliYp2oq0YdqAapZGoWCFnpHkkmZ29JGkgz6RFodshN6FyoOKiCiZqELKm+qKeIcIYMZhooAkmhyUsHGWiHyJFG2wh55l5JXUfxB4Wh7unTSI9nwycfhq0Jfsj0x/Rp7GkGiRpIQankp8npEMlAJ0TqDKfAaRGmWYYfifrm0EgdKRFoGugUidCIfog0iaOohWikJyIqPUh+yQPJG4araUXjHOY0qDjJOCjFxNMpBYhNCPLoPGd06CXoM2gHaBGHlUcdiEvEQIcpSSxIVOj9qF1pJqk8Y9eHOseVZ44pFahjaBjG2WItB0gI82kDRBJIxsUDiQFH06gchs/Jg+bpSGKIDijDiIaIfkeLBi8oRuhAx78pnqbq5xnFHUa2Jn9lyqoLxxHHNAjaqIHomQeZ6XrofOmL6eKoW4cdKCKI5ifSCJGETwWuCLhFf4iciEeqGikI6N4pbCWRiDWpGEjoyGzoAshRCEwF2sleyClnQao5h44qFUQYaEhItOipaW5IvKijpuEIKwWsqHMpnykrqdRp/mkgiSeJScZgRTrGeahVSQOo1+m6ZdfpLciUJcMor6dPByCm42lxqJDmGEctyKJn2CfQqOuoBKgqaIvGYMMrxqCIIslfCKKHwwcNqTdof6YqiFkHm8okR+lIZsbZiIAqBQTGx1JoFIY4p/ElMQlb5sQHcAj7pljIhCk4aGYITUoK5zFkAokOaOYIjYglhgFJYgg4aF/p5sgSyYGIRWm6aDiIdwahiOoIymQHaIToiae9B6wJMgixJ/OpJ+muqQQnGCk/SA+JgWeG5ZunVqghxzgHxOfPRZKnfoh8iWVpmgfNCHjnBGhD6V9pRmZqyWHHcYdwibKJ2ehkyStmxEdPp0kpFshuSPPnkGWGyDQHI0axyZCouslrxuMn/8nu5uuEqChSZw6nlQg7JocoX0g3RnBo4ygtxkeoWanipqTCkebUwpfoSigIaPYITAkDAbhod8kAxzInWYgfiRNm1ClZiH9n4sBgxEAoR+kiqSZJCQVIh0KniYTnZ/3GoIj4SIcGuMVlCjnomKcap/xm5un6CBDpOuZtqeCHISZ+plDHKGiwCA8HomobhtnJN4YAJ+coJadVp11JA0aCKjKIykmXSHiHm6drZ38JBqlnigPqGCflSJVmeQU9CUQgoGhISEaJQSR8p6kkV0fdiAjIrkfc6JxJyAcySaooMOgYZHTINkVO5mqICCjcSbXIbWhtqeqoPQhZ6PgI9UVc5jOmymlNyYBpCGeLyLeo28Ys6gDHUUfW6RIoMecg6B7pQkliJjuIqqhGyFooVkZRhUYIz2ZeqceoIchVZY5pWIe4KBNn1ej+yUuISyjG6MEo+EgQ6BLokMmoiVoo5MhLKijHPIEeKFGpn0cfpiOEeig5CJ6ooAZCqUPqWAdyJ1oqGcmJ57YhTqgHCadm9gnQKDHI4seNw7bJHyilKLoouElVBvKm8aeQqJmJK+jKCIxJaGga6QnkjKdjKDSJtYcc5dXJzKTcCOiIYWZ6KWKnCspmaUXJEyT35zem3onz5RBIuGlvCQNJKcl9SN2GJ8mjAHEJ5Ylk6A5G+KjOiI5H/MjuSEVnoIjtSVPIFwdpqAcH66jiZKsIMWiRB7AnuYlhKVfogWjtyeAqW6fzyNlHAycs6ChGDyk2JY6ocSiqyKQo3chGSKNKImaXaE4nfykW5S/EPaVJiK/H0UVF5oeFUOkYp1CJZMimiXynvOj8hy6JEsUUhSbngmmd6JnpteaIibIF+KegCE4p4sixiI6oBQeESVMKb2jXCSZnoIip6JqJA2UZJZ6qdajZRrWo7Ogex+4j8+mL5ivmJml6CMlpWOl55zJIied6xUkoWClM6eUJJSghJ06oRkkYqQmoBSchKPzn7kWjR1VnUsihyNRG5mks6C0osMde6R3HGQlux+AoG+g85pDJnKdEJQNKCaYtpifogYkH6K/KN8da6GkEyOjJh/poWAjWBB3nkqiGx+hEfOgE6a3Jdydu6KcF4chlpstnJcLvKNgofwhLB4dI22jOJ/6mZ8bshgvEZqU/J5FIRye4R6OGbmijqgAmQ6iNRzcoRYjMZjioByfBp7ylukjNh7Jo1igFiDJClGc1iAroYmmmR82oAmcNySnmnie+6OlCbse5yRolnQikBqIo++fvJ+ApFec+KJqFx6fJqGFHGEmrpQmIB+jOKdUHhMg3iKCoEkfd4yXJsYaoqI=",
   "embed_model": "nvidia/nemotron-3.5-embed-8b",
-  "searches": 8,
+  "searches": 9,
   "candidates": [],
   "first_evidence_search": 1,
   "evidence_notes": {
@@ -2218,7 +2396,8 @@
   "answered_at": "2026-12-15T10:21:11+00:00",
   "rejected": [
    "2fffadc37b07",
-   "9786ae50f70e"
+   "9786ae50f70e",
+   "c1b1e69b442a"
   ],
   "evidence_search": 8,
   "investigation": {
@@ -9052,12 +9231,12 @@
   "evidence": [
    "8385d1159e9c"
   ],
-  "last_searched": "2026-12-27T21:40:48+00:00",
+  "last_searched": "2026-12-28T01:41:40+00:00",
   "answer": null,
   "challenge": "p2",
   "kind": "challenge",
   "topic": "latent",
-  "searches": 64,
+  "searches": 65,
   "vec": "epEbp1Se+CdupUupDKN+qCEjXqYYpNacjiWNpKqcSKWpJf0lOKT1JJIpt6JImXiqWpcVocOjqI24JucSZxripOUZo6tYnO8kHCakIQ4pICZvGokc1B96ntMm0CAmpYMe7Zp7JAcUj6UHqaQkSSEyJ/2g3iAvJ7ScQia5EQSVLqYUJrQoLCOJoBakax2dpRUgtKJSoXUqySLzpHAhsaebIiUlmoApHCATmqIsItAiMiEBJnKgJpwUJCiY+Ba9EREnMKI9KOom66XWoMimWKZGpH+iJiG+J14mOSYBLJ+i+CLGnZ+g1yI0oEKkL5zfIN8mbyXMJBAhJan9Gl6m1yRcEGmieaV1HVgpKyGmpkOp6iBenjQl6iJNFpumxKf/G0ems6aQow+o1ic0IIugKx0IpOCkLiAuGwKZHaLUpVqg0aApoQWhPB3pGAKbDZonpLal1ZxhHyAhn6GBlF2g/yERJo8fUaCpnVkfUCNXlfIkTyVIIxOeJR06KBmNoKaiqKwjxpmloRijwiK0naai+CGeJaMlY6OMITkhnqUql8Go1qWBnCmdYqYlIC4OaZnZnYak1aNuoMMa96HZJM8hjCruIisokRoOIR6ouKRRhKCmxJ+/HdMliKd9nCWkdRRHmM0ePp1amGcm4Jg1Kbcm+aS1pn+NdiYAIDghOCFIE3ghVZjIFcmlJ5ljDMSaIyBlqY4WuCM0poijaCEgJQOkWCIAJ3EmWKWco/Uk5BwblcchQKI2EyyhmyZLFnAg2x+sI8sfGR3RJhUhg6JhpCahMR8DJicj1SKJJR6oaR7YnQEkpiC3otulhyScJEkU+iKZGWmiLiNEnBufTiOoo+aYx6aunsypHZkwI+8lwKUVI2MWGKeGKVAoOpsao2kjTyizJQkiyhmkHWinrKKUqCQQa6YaJjKhCCaaHWglAyS6JvQkQaCcIE6lAieuHduhYibRJ4QlmKSmlkIoZaVxncUceyfbpRIdJCFPJkAlxybEKLAZypHAlhapVBrmpdiijZ8VnUIeM5hppYCmeSeuJncnT6xjJVAZq6RGHPaipCX1IlCd9Zu3n60l2SYHn/EgqiGWHGmiC5+IHUqmHiGSGdibCBlrFPgd5iB0JG2lgqe6pkenKqdHHW+kKaDfJBCgPCUdH6elBCnvDz2jFBhlFDamBaJhIEUjJCgOoqGdF6DAKEIlNSPLJD6eahp7nrcShodOnYehuKSUotQoqxwIny2dTxitoZkhOCfHJiWibKEdJgah8Z9aHC8eNKR3HWsk9qQfnf+Y4ZS7IPGeyqK/oKooyJ5eJRWbbiV7mxojlBEsorIi9RwLolkdCaOYpa0nHSRGHA2fcCQwIl2c8aR2HG8gDRw4DjidiqWyIQ2h8iOuo9+MiyH2IyGjnKSUGhckpJvLndmewCQ/ITklPaNIn2sjMKTloWIkOJxUEZgn4pNDnFQdcSXFom8YtKQ+IoCaGSEznemjkKV2oOifiKmFGDmXS6SSIDuihKRZG1+owRf1lPaZyhlEpAQd1KUuFBKb8ZQrpCchB6Cro9kdTKHvGi6l6h7No7EkOiVSIYwj3BOsIZsVkx9UGV6SZA8KFUSHNII/pMkbvqYemIkbHSPUIaaePSPoIVSZRKehJIgj6aHqlsefAhFClw4kfCGcJ6WfFqgBGQOiDCTGnIQW9B9yBdkd057QoLIYfiSUoWGd6aOtpkglUaRWIbilqR2GKS2klZ4kJJgktyJFJjokEpmPoAol5p7voJAfHBXAJF8olqVdJZ+gaRzjIP8hrSalICgkbSa4pCsntiC2ndQWURNlmCIlt6CaIy8opKPHJlAhoiLGptGh75wUpJUcQ6VMG3GilRj3oFKkk6FaJ2MV7pzvn6OcsiboIEoiTaM/GE0fJR4ek9ghOaB8HImkYyDqo9mnshhbngQcwBzmHzqiWJMCIsMeTZSYn5IYq6BMmhsWmqH4opwkMyHVJMShj6AlowGekZ4+mboQgZyYHRiYDyGAocMJCKY3mAamE5t4je2iR6Dap6Uc8ByJorQdqB1iIMWhF5gvHhycfZlCJLql1ZlEIcemVJlCJdij0SMilFyg9JkNFFcfiZvAIxirNKIWoxEapyTxGQikziBcKVYhlxLgpaulZQSxpeeepKOqH+2ljCj3JJwkCSQlJfwcLpWboD4dNqHfpKKdqqViJpMjAaKilEul9iilpC2keJnSlEkbGqKRm9QkzxtQoZ2dJKHroZwcf6TonS8g7Z1lHP2h9h9HpPekUZaNoGOmT5g6Jn2nKqASix+lLZULJ3AVcRblFswfqxF5KNYhiaTIJEehTp9to9Mg0h3HHD6c1JHgl7QifRvMo5IhrB6Co1SbDSexn7SeqCQIKKuhkyEPHEcmgygfKHYm7SCApr2mvp74opelBZNgIf0jCJmAqPad+JjlmBMetB/Kn2iZehwAJSyl4J3Bok0gYiXlG6OhtZ1iKCoh1ai6oACgHaGmpHgkxJsjp6cmXqCoIkylUamWIIyi/KXnIIWYmJltnrWcfpaLJXAk9yK1FSKoNCILDQ0iRCHLpreSMx7pHekgupnFpRYb+Z5oJgAhbJxcnTGh4aRZpGEQyqVepW2bIyHZp38lCRTukw+ojRacnQYiT6auHL2d+aESpRGk2iaDKMIeahmNo7MZQaQhI2Ag+KQeIWenGCCSlX2hBKQEIX6o1CDgmsIcFCI9oPAc3ifEHvOXf5spjzglvR9EnFukmqUXnYQjHCO0jpmkhJtRnjkaBRZPKDwgyZ6GpLKiyCKhKWeOFCRRJ56iQpyZJFeg5gEnIVgghCCZHdkjgRoGEBYmOSgbmrqkpCK1nDChSpg0IYOg6CMVKIqg6SQNH8mjvSGZIQefRiDFJbKi4aEQqAQg84tMHwGhlx4NEwAZpR++G56hdKVmoo+cMaBnoRchKSTTniImiKAzodAepJwWoaukDp0FG5oR5RdhII2kloAsHhGdNigqJ4MliZsjp4ofLSkAoJaic6MyJd+cU5uTol0l+RkElmynlhcwKCSlUozmHv0MWigHoyud4J7nJPAd/Bw7lxwe76R5HU0evaEvotCnXCjMHTYRFqRhJpia1SZgkt8pi6a0oIkc8iQWIzCcmpz8pWsfj6Gopy0aEyhdHcagTJgXKcegZ5/LmCITL6XhH/ugvSLjH48pTZbfI0OYoaTTJP4fPZunGbyiEAoDnxqg7SSIImAiFqhfIV8b/xl8IBSZHaTbGD8ZDyHSpu0OVpkKKZik5iSepQCl5KJppuIV2yWAp14kyJQwpvmhSqGtIJwcxqZgEmEl16gtmuUdoCZvoMkO5ZzoFUybliabp+2f3qOQHLen1CFNITwm/xvXHKWPGyOtITCm7pwDlWekGxxCIK4kFZ0qFWqnk6RlJjWk4aSsnJcUuBQTJlcdyBsCIM8lrJzqplAkGxp4JYMUYZQkJaOeuaU5o5WdRJ09pIueeBkrI02gSCMspMGjEJ2NJKaayCFbIp2mF5gunDCoT55+JZ2mCKHiHtQhmqc0HU+gpKY/GIQbvIjWpWoMACSDHEUZZiLFHcEmcSELJMQmlR1MqPSnOKTwnO6h5qiHnNQhKR8aohcXB6HuHkGf/KVBowspLCNjpmUYPyOWnhWXZp0EpwilkaIfk0ig8abYIkEknaHmoJ+kF6WpoyMd4h8dJDOgkJ9mnfIkqRm6JeokYqHmJvMjz5j/FdcinyciIUOc1aA5oPoiwaG3GcmjHyOHpbsmLKZumQQh+R4sHCigPB9PozqaDaU8HzOkMSGZJo+jG5kllaOS0qUWnTMZ2B0IEdgYJ56BGrwl/J+dJQeZqyCQmrei0alqpcQmPKWsGMkkXKXwIUKlVSAnoRKhEyPzI+ii56WtoVAgWKLvInKeaZginSKX2iBio1akxRomolOluCMJosCl5KJ9pGihqSGbIQ2kFqU8kj4liZkSIOajZaEQpyMkvZFtoR2Ia6CHHCEk5aMrpYwfpycdowSiSZ8oJIYeQaiTCrOkm5g6JcYlXRXZpKcivKWboiSfqScsmpyhJ6PTKFghxiCxoJ0UDAoMHywjP5tsoZecrB1JpyujUCiBoFqm6KSXJUagR6APIfan8p5pplaiHqPkGBge9BliIYYozSN3IW6kMx/gpbenbaQpmUOchCfQpNukq6FYBf4jy5uJlsUnbxdQmkcnsaYBHQAcABtTpRCi0aClqAWcKqIVJCccuyM1JDQW2qDHnwkfX50iHhQhG5zhJFagOaSSHZUgqAq0H5+ghaFPHEInkqCnpGAlDZ9AoGygE5+bmXgeloVvpI6j+hsZmSOeRBuSlUwk56QsoLWWyKT2IGOcwB1xIwcbE5Ido70ieaEwKOWQOiV2o2mhX6fKoeKlFiA9iKoiuxhpH04jkafcm5KZByHanACjKaFoIF2cBilxJd8jVSBCkxYfWKq2IiaWO6BdGgGcAaFaGfeZ/xw8plSZRyDMJCykm5puJK4d7iPGouudDp2iISQh0SXbpAQmTyQ7nZUjSJtqpSohQZhSpP+aYyKMmlCdXSEVphMdbCSfmlAi6SPzJNqczKikH9Gbsw2cG4WhuhVfohMlPKH2ip4mh6FcIB+Y8ab2HC6ehKkvnGyggxSpplCghqdmJnCaCiWrIyYo5pd2ocecQCU9l56lgZ5qnmgiTKIhFaUgwR84o0+ep5xAqWoaoRQupJOZaZiKnjwgiZyfI8sneyKlID0lHZ65JJWXVqEPFg+cwxGAma2NHKRKktqn5J23HIceNSADHRycQiFKplyh96VnKAYgA5S4pGEihaVoIYEjGKA/BpGj9qbgoB4jHSPUpFIbhqJpnY8jWAYzJEugxqFZnaIjwiBZHHwhdx+ZpO6T2aEwJa4c6pyNnN4ioiRmIEKmOqMXpMUj1x3QJFwdTij5JZ4o2qBLpSag7aHTIoOktiCEJD+i75+BHtMj+Z9dJBmlrx/Ll+2fWaWOoe2gGqJonyQlByMQpNimk5zzDR2j0qTCnMkk2ySlmLShPCMTEdag4RyFJKqg2KJykz0cRZvJGQybIxzTodqoHB7slJ8gxZ+loLuhTCpSno8hdJ4mG+ITZBeoJPwlR6JPG6WlTibNH2gi2BXmEnYjfRqkokopYSFHHLej+p+jow+khaReoocfJKTZqImd0hqTp6+mJKNKmyOZcJh4oBEeEBr4nfYjxxSaINegJqZmIfchVKUxokOQAh9BJ7ehAiS9nZSYGpq8pQIW/x8jo8uhUBQxINsgBSAVGn4iBKQGoKScICWqodamYYT9qBchWSKqpkwgt6UIopslbBolKLKn2KYPp/YUSCBTIQMOxxx+mbmd26Aqp2WhFR1DI/wemiUCJRKmYii4GcagXCaKmVecYiDhIZwjJ6aUIkag4R+2Kr+gLSHHlWwciaLpG7Mlt6LHHpSVdiR2HxqQfqBwoeqlYaPHFyamxaedo0eXxCXblwwiYxpzm7wk+xzuiGQbGyitJs8YGxwxH1khk6TMolIf2SSsDSMkU53cn/kj0B47IB+g/xwWoYuhAqdImsekdyJZIMshWBxomcgeKh4GpB+cx55aJa8jTSR3GeAYQqe4oXgU+Bv+pTCJKiS5oYWZy4f7mMejSqAlpWca6RotpRCkYhxClwym0JVaoTooZZ68n3ehgYnWI4okiSNiIXUbJRXMoB6mMJ9CHKukRoGjJJ0cFSiLIDUl3KLeI6wgABwZpKml1CNjFwAjOpqWqBCejaFJqHWWzyDSI/MdxKDTJUKi459poKoooyj/HnGWvxyVoxYVop61oHaTahUWImUk8aJ0pWYcEiKqElQmt6KaoIakFCiQm0GoG6Tkn5QeUChTJOokeCOGloueVaeVIZQUPKGeJvMiOSRAoS6hHiSlm8UdPJ1nJpsYbBIzJASVzCf0GkUhAISdm9qmJp2Xnj0lbRxvnA6kaqUepFigp6CyozGAYh6bonAiYRYLJ7qYrSPiH8IiS6EplCulOCGZKNSWo6L/nL8kDB4fm82XSJoCHBKoQp8jkDkmfqewpSuj4SR4DA+fFAwQqCmfYiEDHeummJx1HXIRpiPWFOKmFJlMIYWa0ibkI92kMSebJZSgDCgzmjYiwxkWg/Yf1ZaUFwOpWiHtIYgadxxMIeOjQBwzlGae0B9XG5yepaBgJoIjMZuAILAkMSKAqH4kzaYLnUwgbCceqHIjsaGVlnmli6BnHLGn7JhUJj+YgyDBoseeY6FFnbigECSnJR+hviYJKpAclCJSJMCnwx8toSQlcKDRpkGZXSQAJ1ckaR24pAUfKx2rnJYdvSL7JLUi958lHbGCDZ4uo3QeJZs1oJicrqSTlcCfKSKHnNkhj6G/KPIeEKiaoVmnPJ9OJJecGB5iF3EdbKDzlvwoziH7ID+hJKERpQOfBB5xqtalpRVQI36lJhB3mH+jSiB6ppIhBB5spvCjaiSqIseUX54kpuEZ/4/xoi6hsSHSIW4jfaWPEjOhSputn6KctCHUHZ4oLaTQGROl+CRoo1KixaTtInWgA51PIQKnw5sfpF+kMqDDnZwkrqioHI0eQ5QlJj0f8pFynHigDZmPpKUWsh/3IzolPZo+pEMaw4/iItye16BcpJmmShTynHiJCIx0JBGn0piaqEAjDZ4+JYUZm6FFH4EiOCEtpe0hhqB4AU6gGaGGJHobJJyHo/AmnaD5GHmhmiAAKDMIdSdDJNof9B5apNginxgrp+slYKFFoAIl25iFIEUkbh9CqJCfOJ9gI3slZ6LmoAmj9ho1pTYhcRyzJVCfdCA5oRyaIKWeotGl/qd3Iw0luaCrIfUm2Ja0HDUbSKEnJYWjLyQSoh+ajRz1l1IUVyHlpFae/SHKIe+afql5pFUcRaTlJgAanpy4JCCjhyCYj9SdTKhBJBelo6GoJG+fZp7gHx8lR6RNIScktiXVoxsk36FaHcMceSZ8mf6gnqChqRYcFpivDgKjEhiip4sjHx4NoOiUMiYGoDQkBR3Al/ukBJyKJmaoq6VPkPmgFKaAma4bL6T/nwODYZsKJB8fuiTYJ0OfLiBqpXOnYCNeHIUkIaLapZmc3SBwpoal5yLjGn2lNiJJpqUeZibVJYqgRKQlliKmcaJkn0IYBideGNMkhCMPpmgdb6gvGYkgWajkIrOfq6E4E62h8iPoIGiob6IIIEke4ZQ9JGufzx8cH1GbwJ4qpMCgAiiLlBAdEArmndCgbiekmsKjZSFbof0iP6fkpPWeaSJqCo8d+R7opDmcXiUyGmIh7Zs5JNmlDKh+pTYkzBgXJcGjS53SJEudHCPbFmofgpsEKayiRaZPojUiwKF+Ft6mEqBfpEgk5aPGI0ShTB3iHVai5qLCJkElzyhaHogUvyjSHkioo5+xmb2jmJwrFyAl9KM4KLqmkCN5nOol/yBaIT4lgCRlpgMoFKMVoVkgHCgkJf2FBSIRoXGdFBQFJCofyp0moaIdeSV9HpUhdZkgpZadwxszofGkJKK9l64UtJl2pf8dZaE1pS6fSiE3JD0mBiVSJ6Uh95zBG3IkB57fGaOlaJpupXmf1aI4ofuQ/JnyogAkMaIZnPkgKZ6pJrWeQRBPojQa8Jx6IMghcJ9lptcbwaO8Ik8Yhh28JcwdxaGqJDgkmiCfG3UeX6WaiWMiSqUqG5Wnmpwjmm2juqUjIoaDBKDgDt6ZvJkqp28ZWiWno9MiQqVBHwQKHCH3oGkaPiNiH2qhfSQnJioihKSRJh0kUhe2HO2cXqhTGxyl36IjnVoigaG7GJIZPiaJpMSdDhBOkl8ltpoyo8+SH6nqJfoeC6UammccPKAFJASem6PDm9yjQSbWI54lhaP+mWeUU6VSHjihfSGsIyygjqXBGCslzKT/o4WoTif4GZMZdZ4xpOeitiKfkX6ZjhvDKFcoHicgJTqfbZpeoLuipCEmowwc8iROHr2m1KIilqydm4eqISWgFSMmoHmfaafBHhwjiiM7IBKkHyVdoJulNKSnHwkYD6VgG4ucrSR8ps6o1R6GJNucWyZ+pKUZaCRnnEghFKF5oWcfGhXCqF+gx5wrpcEb7yZ5msco/qRgolCeS6BHo3uqUJzhpAmbph9eJTahDJIkHhokvKZCo1yleqXgmcScG4VqHBIlRqQ9Ii+kyBI+ptGYS6anjWAgC6d4pUuXCyTRFRuan5pQHTUjUZoDqIGh5iM7mpUjfZ0mJHQmtCIXFbycGpWzoBkkbKLwpI2kxqFxHNKj3aSqqAMXb5xFoLEo6ZmQokymGRhmH+qj4Rj5JK+agKD0pFMqmh1apPklMyelJA4kuRxblEGirKUfm6OYUCBOpJgjaJ1VpF0ZtxW0pTGZX6JNJIegtx3ypoIb9KNbHy4gphlko52kVxxCjwel06Z1HdoieqHkEW0kpJ0coESghpz9In+gg5ldn4mS6KGcHSWkXiLTFU8j/KHhIh4ZlCbIn0uVE521pBklwiYAJJMki6E0HEQkNqI7JY8ZBCUGFtQY4SXpnYeeB51BI6IoBx4AlJSbCqQ1H0ClYSJyGPMn3qTRpc8gfpsTGWOY+gAAGOgj+SV8oLMgw6CfnECm/iIHo5gcvCM0I6slEiNJmRCibiOIIhqhkhkYnzylbSFPKHIeLKP5I2qabxrrJ1qjJRA2lzGV5KTypAIm+ad6F4kkqKSxm7Wh6Z+JprEkhJ+9nI2gD5B9pq0jRCLcIzmkESVmqBolvSaTpA4OYaQ4IvWkJZ5PoH+k9KUvJsWc5aFXmNcj35MlIBoko6S7ohIdwqcbJEKkkBh0hY8kXSfdlEqfARjyJrSLsSj3nXqkCB7IHCkhP5QakIWjCpQhFXigpKbMpFGgNCRJIVyYcSVAoPiiqifKjDif4hvMoLomGyJIqv2kjBxomlicxqU5pUkkOJ5coNWe4CJ4IqYg6CbKoMUf4xxyo1AjHhvlj22fYyYinTwp25zTCNCjUSMvHH2kUSPAJ0Cj4aPEGzSlpKDVH9Ki4JylkIckFyRJJAGjb6KtpdAcrBIiqBcj7SQnpoua3qgwoWKg2CLCk36fzR/JoZSbPxlHJTCh4ChHKSWh3h6LGvCjFCS1pHUfH5x1oIcQOaFLnJAfM6IJnkqg6hxvpB0nPyUTlD8jMR3jI9aaZptjmNWOjaWyH7EkA5nWHGml8J53oJEeRY69l94lUqAJou2hECAjJPGZp6IbmOEjsiLQJp0hDp9MFOAghRzElw0e1B6inpSluKIFJP+b/KBwoVecVB5/J70cOCDvnr+M3hsMlk+jaB6wJFucf6cxoWue1SDAHwAJYhuMnMoh0ZZ1IhcnZaBPJQCmMqHAJV8cMCAgJQgasZ4WjRQcvJQuEpain535JpacMaVCpx4Z2B0soh2m7x1jmmenNSFmHjWAmCV7qNGhRZ78IyWkdB0+nXqUSCPxGPYkQKLGIPMd45xBJ3IgpB4PpPyfRKTSo66emCE6o64gPSGHoSMfWyLfnfOn4BtnJhsfKZUVKCUcIhGJnXwdbh29ImYljyN5opSnmqjknrubpZuJIp+esiHoHnydD5q2owykZxVdHbIgVh6XpXEfe6FIHoyl85o1npoVkKBTo1Yl/p5TorOhy5XTo5qUByS1nPOTXBylguacwygSos0iu58cJOme5SO4GUqlyqBOGySpLaP0JpWgYyJNIZ4d9hq1oa2kHJPIl40dBKGEjwgeFqN9JsSnnZ2rIaIpJKSsIOkjJSRslBYV2YMTh5efVKe7laUifKMFmgamEJPDIRmdgaF2HbqnrZhtoZkg4ZpCIASiPChnoGceeKT3oe6muB6tI/YhRB7pHNOhpp95nOMOkB7NonaicqVFJLadi6kBFQyoGxy6Fx8ZFhrWHTwigCDfJV8iiY70JgunGSH2pPWfmSOop2IdnqRmA5AhhKFbpMyj0xZxJTCVTZtSJOIgkKeIJcYkPhphnv0bHpnSJNSR7h4dIgUh6SDqn+iPMoqwkckhGKL4JWMUB6ERlrWfyiSnIiammiW4oPoiABS6I5eYPafvIV+m4R7bp9MmGqEDJ2mk+Jc6pbekmR3tICwc5SMfGJggHqMnonsgkCHUJUUfSiXKnNojW5xAoficNaP9Fa6gOJhipGom0qaepkqV9x+kJCIdHhuInyWmOaVJJ1ge46D6mb4aBSRqoBIklyZWnIyc6SYPId4VxJzwk/UNeh1VJAKkfiILHVWgh584ImmlxqS5HGok5CE6IdYgEiSpIPqm5BrnJlmg3ySTJzik9aMdJpyZEyQhoxUORRmcGxgamySjHQCa5Z5RIQ2luBxSJRykJKW9pNUlFh7/Jm4ijyP2KFwYgR8uGLMohRGGJYml3JlaJASjfpgloyMSDptTIlCnRZ/wJP8hrqNUEhyhBiEEn7smmCA3oHyjuKFEh3aZMCRIFjGjXyGEJWGZWSQ2GOKiF6CNpTsXmKHBmvmOox9eIOSj3qHtC9ikb6FDoeEdxCPzoQgb5yKdnNIheJ58IXKhJJ5ynNQk/Bk2JlSa4qZCCOGkqKECkeqieCg+IVKkARNnFZKZDKRdJAsYGKYPgk6nG6LUGAMhhKK0Jmikfhm7pbodeJvsGFynHiTJpCClS6Sbof2kuRQ6o5CaeIOLF2skf6AjGj8b96NOJIQeRR1SIdqVGyEyooaVySRkF/mTtiHPJvQluCJKIICjyKQEKCAdipgOKewkwSGdmZchGqDVIRmRFKcbFB8eVRt6ptkiyqRfJKkeeKdRJCekDqj4oZuVvSABpDcgDhv6nlIeE6BSoZKd651tpV6poiDaIDggYxwCo/CmM6aeJucl/o4fHLcjwpq6oTuk66ESo/KdtpkGIHGX3qJXHYSkyCRIqJ4ieqBlpRsg2R0AlJcd9CSHIeajYRRUmwKoRSPHoAGjYSUApH2iiSeVpAeiiCOBojoLrpYLF5YhRJEvoZUkniSxpLigp5q5IlghQBj3pOqUoxr9oJgjyKI=",
   "embed_model": "nvidia/nemotron-3.5-embed-8b",
   "candidates": [],
@@ -9474,9 +9653,156 @@
     "judge": "qwen/qwen4-35b-a3b"
    }
   },
-  "inv_fail": {
-   "key": "frame:2:0",
-   "n": 1
+  "investigation": {
+   "v": 1,
+   "framed": "2026-12-28T02:16:50+00:00",
+   "model": "qwen/qwen4-35b-a3b",
+   "evidence_seen": [
+    "4c276cd64ea0",
+    "f863f49eae77"
+   ],
+   "hypotheses": [
+    {
+     "id": "h1",
+     "text": "Shared statistical structure in the training input is the dominant cause: models converge in their internal representations to the extent that their data overlap, and order and architecture matter only insofar as they change what the data teach.",
+     "predicts": "In a design that varies data content and example order independently, cross-model representational similarity tracks data overlap and is largely unchanged by order; pairs trained on the same data in different orders stay similar at every structural scale, while pairs on different data diverge even when their behavior is indistinguishable.",
+     "since": "2026-12-28T02:16:50+00:00"
+    },
+    {
+     "id": "h2",
+     "text": "The optimization path dominates: the sequence in which examples arrive (and the initialization it interacts with) determines which solution the model settles into, so order, not content, drives both convergence and divergence.",
+     "predicts": "Models trained on identical data but in different orders diverge at local structural scales while matching on behavior, and models trained on different data but in a matched order remain similar; similarity is predicted by order-match, not data-overlap.",
+     "since": "2026-12-28T02:16:50+00:00"
+    },
+    {
+     "id": "h3",
+     "text": "Architectural inductive bias dominates: the layer structure, normalization and dimensionality of the model fix the geometry of its representations, so data and order can only shift a model within a space its architecture already determines.",
+     "predicts": "Cross-architecture pairs diverge at all scales even with identical data, identical order and identical seeds, while same-architecture pairs converge at all scales even across different data and orders; architecture explains more variance in similarity than data or order terms.",
+     "since": "2026-12-28T02:16:50+00:00"
+    },
+    {
+     "id": "h4",
+     "text": "Neither: divergence despite identical behavior is a generic consequence of many internal solutions mapping to the same input-output function, and whether two models 'converge' is a property of the comparison scale chosen rather than of any training factor.",
+     "predicts": "Behaviorally matched pairs diverge at fine scales as a rule, not as an exception tied to particular data or order conditions, and the same model pair receives opposite verdicts (converged vs diverged) depending on which structural scale or scalar metric is used, so no factor can be ranked without first fixing the scale.",
+     "since": "2026-12-28T02:16:50+00:00"
+    }
+   ],
+   "weighs": [
+    {
+     "e": "4c276cd64ea0",
+     "h": "h1",
+     "bears": "neutral",
+     "why": "The comparison holds the task and presumably the data fixed and varies only independent training, so it says nothing about how data overlap drives similarity.",
+     "second": "neutral"
+    },
+    {
+     "e": "4c276cd64ea0",
+     "h": "h2",
+     "bears": "for",
+     "why": "Two independently trained models on the same task looked identical under a single scalar score yet diverged in local structure, which is what path dependence predicts, though the study does not separate example order from random seed.",
+     "second": "neutral"
+    },
+    {
+     "e": "4c276cd64ea0",
+     "h": "h3",
+     "bears": "neutral",
+     "why": "Architecture is held constant across the compared models, so the result cannot indicate whether inductive bias is the controlling factor.",
+     "second": "neutral"
+    },
+    {
+     "e": "4c276cd64ea0",
+     "h": "h4",
+     "bears": "for",
+     "why": "The central finding is that a pair judged identical by a scalar metric is judged divergent at particular scales, showing the convergence verdict is scale-relative rather than a single fact about the pair.",
+     "second": "for"
+    },
+    {
+     "e": "f863f49eae77",
+     "h": "h1",
+     "bears": "for",
+     "why": "Listeners converge most when they share the same unfolding narrative and are coupled to the speaker's preceding activity, which is a natural-language instance of shared input statistics producing aligned internal states.",
+     "second": "neutral"
+    },
+    {
+     "e": "f863f49eae77",
+     "h": "h2",
+     "bears": "neutral",
+     "why": "The study manipulates coupling to a preceding speaker, not the order in which content is presented or learned, so it does not test path dependence.",
+     "second": "neutral"
+    },
+    {
+     "e": "f863f49eae77",
+     "h": "h3",
+     "bears": "neutral",
+     "why": "No comparison across different system architectures is reported, so the result cannot discriminate inductive bias as a cause.",
+     "second": "neutral"
+    },
+    {
+     "e": "f863f49eae77",
+     "h": "h4",
+     "bears": "neutral",
+     "why": "The report gives no statistics and no dissociation between behavioral and representational similarity, so it neither supports nor undermines the claim that divergence is generic and metric-relative.",
+     "second": "neutral"
+    }
+   ],
+   "experiments": [
+    {
+     "text": "A fully crossed training study: fix a task and a pool of corpora, then train many models over a design crossing architecture (at least two families), data condition (identical data, overlapping subsets of one distribution, disjoint distributions) and example order (shared order, independent shuffles, matched curriculum), with several seeds per cell; score every pair on behavior and on a scale-resolved similarity spectrum alongside a scalar metric.",
+     "measure": "Variance in pairwise representational similarity attributed to the architecture, data and order factors, computed separately at each structural scale, plus a behavioral equivalence test on a large held-out probe set.",
+     "expect": {
+      "h1": "The data term dominates at every scale; the order term is small; behaviorally equivalent pairs drawn from different data still diverge at fine scales.",
+      "h2": "The order term dominates; order-matched pairs stay similar even across disjoint data, and order-mismatched pairs on identical data diverge locally while matching on behavior.",
+      "h3": "The architecture term dominates; cross-architecture pairs diverge at all scales even with identical data, order and seed.",
+      "h4": "No factor term is stable: the ranking of factors reverses depending on which scale is examined, and fine-scale divergence is present in essentially all behaviorally matched pairs."
+     }
+    },
+    {
+     "text": "A pre-registered scale audit of existing published model pairs, some behaviorally matched and some not, re-scored with a dimension-invariant, normalized similarity spectrum in addition to the scalar metrics originally reported, with the decision rule fixed before analysis.",
+     "measure": "Whether each pair's convergence verdict is stable across structural scales, and whether fine-scale similarity predicts behavioral difference beyond what the scalar metric predicts.",
+     "expect": {
+      "h1": "Verdicts are stable across scales and pairs sharing data statistics are rated converged at every scale regardless of behavior.",
+      "h2": "Verdicts are stable across scales but track order or seed match rather than data overlap.",
+      "h4": "Verdicts flip between scales for the same pairs, and behaviorally matched pairs sit at chance or negative alignment at fine scales while appearing converged globally."
+     }
+    },
+    {
+     "text": "A listener version of the herding design: groups hear the same narrative, different narratives, and the same narrative with segments reordered or without a preceding speaker's utterances, with comprehension and engagement ratings collected as the behavioral measure.",
+     "measure": "Inter-listener neural similarity computed at multiple structural scales, compared against inter-listener behavioral similarity.",
+     "expect": {
+      "h1": "Same-narrative listeners converge at all scales even when their ratings differ, and reordering or removing the speaker's lead-in reduces convergence in proportion to how much it changes the shared input.",
+      "h2": "Reordering segments degrades convergence more than removing content, and convergence depends on coupling to the preceding utterance rather than on shared content alone.",
+      "h4": "Convergence appears only at coarse scales for all conditions, and listeners with identical behavioral ratings still differ in fine-scale structure."
+     }
+    }
+   ],
+   "summary": "The investigation currently rests on two preliminary items: a scale-resolved similarity method showing that two independently trained models can look identical under a single score yet diverge locally, and evidence that human listeners converge when they share a narrative and are coupled to a speaker. Nothing yet crosses data content, example order and architecture in one design with behavior held matched, so no factor can be ranked, and the possibility that the convergence verdict is simply a property of the comparison scale has not been excluded.",
+   "checked": "2026-12-28T02:17:25+00:00",
+   "history": [
+    {
+     "at": "2026-12-28T02:17:25+00:00",
+     "v": 1,
+     "n": 2,
+     "s": {
+      "h1": [
+       0,
+       0
+      ],
+      "h2": [
+       0,
+       0
+      ],
+      "h3": [
+       0,
+       0
+      ],
+      "h4": [
+       1,
+       0
+      ]
+     }
+    }
+   ],
+   "second_model": "poolside/laguna-xs-2.1"
   }
  },
  {
@@ -9496,7 +9822,7 @@
   "evidence": [
    "5b44ead50fec"
   ],
-  "last_searched": "2026-12-27T01:54:12+00:00",
+  "last_searched": "2026-12-28T01:41:40+00:00",
   "answer": null,
   "horizon": "near-term",
   "kind": "mechanism",
@@ -9507,7 +9833,7 @@
    "22dc37183761",
    "5bf470236cea"
   ],
-  "searches": 4,
+  "searches": 5,
   "reshaped": {
    "from": "How does negative-only reinforcement redistribute probability mass toward plausible candidates without explicit positive reward signals?",
    "queries": [
@@ -9530,7 +9856,8 @@
    }
   },
   "rejected": [
-   "6894df2173bb"
+   "6894df2173bb",
+   "c894eb3c3290"
   ]
  },
  {
@@ -9550,7 +9877,7 @@
    "820639f76900",
    "b00304ab9365"
   ],
-  "last_searched": "2026-12-27T05:45:33+00:00",
+  "last_searched": "2026-12-28T01:41:40+00:00",
   "answer": null,
   "horizon": "near-term",
   "kind": "limits",
@@ -9561,7 +9888,7 @@
    "f1bb3579dd29",
    "f2c0da514928"
   ],
-  "searches": 8,
+  "searches": 9,
   "vec": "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KaMtIHUlBCB/IxslsSCvp4eQEJDXGsabzKGgmTseHZIOpJMpaiP1pTaglKFApYEcKSYoIOedSB8+nzQkfaS0FD6j0KVcImWgayTMp7ahi6C8FF+oKqitnYURJqDHk4KaIaTVIFgnl6S5oAqUziAsH16kMB4SmnudzqRglrggCCNEKJ2kgB65nE2cQZNiJjqYEBe0mBOdmJxBo4ybCKkqqQMfBR20nNodaiFKoL6lf6DinySm8yTnpMElHKXpGz0l1iH7maukD50NneydJKQ+Ed+dbJ0RIV0g5ybXIvaV9BxXphSkvR3kouQTJCK4ohsgfZwVIxcoMafpJP+fM59YJCKYPCUymoAhByRVKNoTT5hpJ18Df6XzGA0jdyjyI+CjnRlZpzEkshq8Hq4ZsaSwkGChCZ0PocahR5EDJwqjlZyZI/Ah+iTZJVWiURw7pO6dPp2aofkZYSb9IcEm6x2lnkiepqR4Ew2hjxCYldegX6Ypok4hdhlFpdWUgaVkp9YcOyA8Jn6dSJEpJAqibyS9oa8g/iaDngUj1yZUlcAdix4aJZqfaKBaJHwiZp6qJDsmvyXRoVAnBp0GH9snUaH5FOykF504FZ4LGiDEHdajPiU8mBUc3qI8oVgkQaSVIOYjPhg4JB4kDqJTmhwj0R7sJl0gz5+6G8qjIB7xFdck4KRcoUSbEyJdJPsec6a4Jt8lJSZbJLSnLaUBJJ8f9iVqnbSkkSOWpOck1yRCHBkkbBBgn0SfLJxppx4juKG3IPYWAh7CDWIdKqQMIWCfPCDVoqsgbRkBKNMkfhmLm12m0B2zmjgmgpKsH+gkH4avo4IiTKJsIXqiaJ72H38dIKhDIZiXU5wwIB2ilJoEnX+hAqcoqNIjSKV1GukkNx8LGPYmhqE4IVOYDCnIj50gzxUGI/kZ9JyslzAgziivpdIhNiOxm+6buaEcpJ8grx1jn7IkCB2Ppn8nyhqXohya/iQJpPEh55VGJemkLSehnkicc53KJZwAjpQMpMqkcCQWIZOfNCNGHhwgax/2n0Yi9SCKFdKbjqQimOykzJTtH9QiCCO2H0qi1hV8FIEb5CYVpN0mpqW6GAclUhjXJlGnr6ZQJX6Rcia3JQij2xa6JEYgfCRMnSiY55wpo7QWmKbJpWMjPyjIo7gnECA2JcIhSRrEHWWf7A9roReTJCHoKusngCNJpD6kNidkoTOmUZ8EijQgLyKIIyyauJ5Yn06ITSW7px+eGKMon4CfbZv0ovYhd5wWJL6iYZurnpKoGSYPJ82dKKh3KCwlvx9bn50bTZ1FpAoa1aUKJlKaLppEI+wfnaDpIRmga5iAqjefy6G9FFslMZKTG4EkgqTkn3gkACC4HH0ok6JnJz0dZqaXn2kp956rml0k7SYoo6+coJ2apRQixSADnFSe9CNWomMdtBy+H12eYpx+JeCmPx3YHlkgzCagnXQmNiDapkwenBkGp+aXsyZbIC0jLiD2H22WI6fOIFMkpJ3alAmlIB/TpDKhkh4knyei4h4RpPynPxoNpT+UUhh+mZ2jGaC0p5QhP6bilIQZiRhGD+cg6yHlIaUlbSmcnoIkryauJsSjNp/6qKmKbRp2nxkh8iQJp4EeLp3XoFgf7iMLqX0kpBn0o/8jsJgCG8gg0B3ApU6c050VJloknJjME/8meZTKISkc6RmhnryiFh26DScV3yRloB6cGahXnDMX9ib/HeiYP52okC2lfqK2odUlHir0o24jmxg1Fqmgjp0tHCyL9SWrpAwlUh8fI1mZsSGJISOh/6LFKGykiiGEHWSewCMRmaqZ4aAbHA6eEx35oNskugrvIDClzKQ8leugeZuspkwiSpiOGiClnSQvIzAexpxcIvihZKjipQmgk56ukTAhc5XEGoydax9GIggoxyJcmbCgPaQhlYKQ45Z8m3UkxKYZJRUfFSTYHgweOiMQl3OlEiC0F3OlkpJIHzien5u3pCMMbag7oh4nM6A+n0WReiRLIj8cT6MlJn+lJCU8qBSkByVeImodZZ53m3OZJxiBohmiZqAZnE8eo6HZo/+lmJ57ol6gJR/CG0UbHhVtn3wksZ5SnkEdp5iioIGey5uOIUeTdKCjKCCnSKHknkwVTxqPKLCYeZ1KJnYYcqUlk1kdISI+oX6j1Z29pG0h9KK+IUUeYqQSobmi0SHdGbkjfSj6oBGo0CRCoAClXSXfIL8dS6RUIqOgAh+EJNciU6LYILEhf6M8oQeh0h0RIPGXfaCpJPeY9aT0IQQNJxxvDlkiwCl8oDooZyTdD9maYSGoIvchYR9pJxGkO6FOndilh5w4I+AkYBxRFqkSeJj8qDyeDaE7mlIcyaVqIyIkYairIHUeICo0o7siP6URo4sYdJN7GYWOLpb1JrmaMqQCIKieLSJDpPQfTSOznIAdgqdRFuMlGycWk+ektSMFnBEY5Z1AnZ+Ye6OHBlQYHhUiJLMkV6XDpWseGiZgnqKe3p/jGlylWpmQH8iRgKDelACneB0YHHkc3KEmoPWm2ykFpb0jFiIXoXgmTaAPpPAdQqIIFlmgT56lpVEbBiTKlUAeeiSjoO0ZtKFroHWocp6mJzciKx8pIw+VZ49doU2ofaRGJF6gUZm9o20h4h98KTwcaJ0VHCmpUyK+pjSksJ8fHXck5yRbI/0kgpw+HCyc0CCTIjKliZ0zJ4afYpFvEDYhtJivpvcks6RaoXQXLaVWpFwd95+zGWIkfaJMGoCmVqB1Dm6hCqdqI5UmHCYyHvYkTqgcquKi/ZyDpJ8OsSAzJ5kbhJkkomEmWqEtIGAkqyXlHyqeISe5I6UjMiadoACcBJkaJ/qgUaTHpSchr6CxIkodh54HJL8YhyVdHYGZECDNIg2k2qDWnkEgeJ2sJP+b46N1HnMbW6BvmsshDyXdnCykOKKCog0iHKJGpDakRCbbIT2d9xhKnsSYEqbRpHqmTZ5+m1Ee7yAVJjyh2KLzqh+jYCGSnGAdL6Mooj2P5xjYpG2n2yaamw2l+opRIf+fwZggod2ngR4NIB+jchhRj6MhpaEinychexsuIcOYvRqvnXCkV6rMJuscWCRzo+ejJShDo38ohRy0p4WpXwYpJGUlVqhWpxoRPptzA68FHJ5Soi4mVKgqqQOhlaI1GJGRBKIpKMwjYibUHZMovR0Jo3akiqEGoQAgSaC6JhCglqSwoIEghplhn9ailx2on6Mk+J9hJGCnuJoOJlImE6H9FJmb8Z2JIIyjCyURnhIlYxUZnoid1SGAoaIgHyRgJBkoRiQGoysbPqAnlkWaeSFZJQkXKSiXmrolZKIFIUuod59gl6KlFiIpoK4oT6d7pf6kAqRRI6se+ZRTpEAaBJrtJTOVT6UeIeAPfaXQnoSgG55HGzifQCCXJSKoV6A8l0OliSEOpEImjSb+JIMkB5mKo32hUiJ8G42kdCUpJfsk6yACpOQjGSSupgqkBp3DpDOVkqXfIGipCByrmPmVWCRmkK+naR18GmmgXJzrmWyo0p2+puOYFRjQlbCcGSRtGacnEx8IpKwjuiKXmtER9g3mHJmhPiVFnkqdf5HAHVsbRhruHuajqaa6ofCfMiS/nW2bcKO/lwulYx2WKE6hzSExo3alnKIOICUY0hUnIi6isSEXJIWlayHpHqKkEB1sI7YlfSXYESuXIJ7pJMqZGaampAalmBa0G2OjICS6IVSPKqXQnKOeMRQDJDIeMh1YHjccrKUcIukinZV5oIolbymJqeQigiKipougX6KrKYciM6C2p1YPLqSTph8puaBrlYUhtRpXoWAlEaT2GrGeCKUgmeGk3SDRDVqdfSG6Hlgh4yJXJeclkySjI3iihqWwpGcglCUoIFchsadII4YaPyTOlm4VyaGQi4em3Jk1IACiDaL7oYyMIaDwpsKh3ZzepVUelxdFGY0Y0yGXoCCggqJmozEfiiRtqNWkbaNcJbEjTiH2JeQGkp+JJZ0mOCBxIhMaJSXfpe0hoCVOooYGOiIwnJCl0AsnpGuoZSO8oswQrhbxpJegz6e1pcgcLox8HqkkFaMsJYkjtBweBMilSKQqJKKcRKcLJCqgSKC3oPYoNyPEn1qlmaRII2MgwZRrGk4Wjh09JtObICA6GVolryjboLik3SD3oQ6nKJYwIEUapwewm6MiepwsnguokCGan30l7Z+vHqIjIZ93JDQZZplNHvcdo5+kIcyjBqRIFzqoaKJhGBIfuyAkJUCee6UCI2ERlJkZIVGhhSZMpmAiyKE4mAGcLh89pqegdCrdnoGXQCMAKIIksCUdJM4k4aH+pFMgDZUCJOIliyJOn2MAvaGQoE4mVyhWgxUZsqDZIRIgEKSzoJscjCWnIdQbuSHSI9QiDCVfIq2lwaAKJD8eZB8tHnKdySUXnjCk9SYgCXMlzRp8I8iTfCRjE8Iko6b8n0+jiiXCJSybuZ7ao2gkq5xZoQMkPyI+EVYhV6qepFkmo6A7HmAhfB86Gpch3x3EJHSdkJzrpKifEKCZIlQg96DGJsyiIh+jodGlwpWypJSmpRt7ppwhuBqKnzWegaEVoQUjlqDyndWjIyLSG/qitSbknEebEZLuIXKe0SWFo1skYyGxD+kjIigrHxKghaYUpL8mgiJAleseAKkoqGWfap0wnFulXaNBF5AnRqElpGAlqidYJ6McoyEPoIGkICEnnceZkiFMHqaeXKXfonggFR/NpEelgZugJD8e+5gelPykMh0hI+uc2SY3IYEgwxerIa0nZKAAGmciuaGDp6wnqiHmITef7KGkH4cgZRukH6ud2BKjJBojC5GzpP8fAxhNIlEivp6QG/sjDB0oI+CoayIYJVAdECFFIaskBiCKFmihTiIuH4mYax6TpoueyiR0peOcuiNvoZckIB2gJj0kW6BnE80YFaCDHFEZpyIlph+kF6VpDeec2BGRpc+gj6MSpCcg0yNtnGeiQhojHc0lhaPZKI6iJxyxHTAdmyC1FXgTT54rGM2dz6YQH+MfjhIRnkSbISboJtAkDKEcnw4drSOenwKMDqLgHBKluKSLJXQoKCTqpngemZt7G7Gg8J7pJUgnBCO0oYEfsiQbDNciPZHdoSQlLJyKH5Qe7CRSJVYk7akfJeeeM6ieGfEd8R9oHeYgCCJTIwCgJZlpI7OenSgMJPAgBgyxHYehsSYan+6eLh71nBSoqiSbpKIawyUaqFyYkqX6GAyaq5zdH7gh6JsnpUsmNaJapbEhlZR4qCSaUKPup0WhYSgpnT4faCCDIqAmfhXUog2kk56epZclqw9IqJqfNx2wqD4hZpUilcEmaSO/JCcgmyDOpBukrqJQEQgf3RqGpR8FnSGAol0WlSRHHI8fVSbpmd8hoBken90gwqE8JCWN1CXoG2acyin+HTuRxaBOJueQdCbbHAIhFZ6tKaIcByD/IOec4yTwHmqSliKsI/adIyEWIBSohyJvIM8fWiTNIBSkpyRjIz+YnaaAo2sdE6LopCOeV4oCIAiobiMio1CVp6Z5ph8oAp/AJTqaNiUzJbGdFB6gCo4RPqAhHbeRaCG9HTye/yIPmYKfF5ygIuiiPySypl6gTZ0JqIEh7CCPpdufOiH+GROjfKP/prEfc6TVnLKihKDJlSqfVp6SoG2hvyQ9mrsgr6R2JD4lIKBXoP8kHCExmycgZ5SCHF+kVx4RJX0jq5BaFOilaiKwpFOTsh51lY4ki6OpHtmmyKB/pHIjCp6jJD2mKByPHGsggiOOpYKnzCCUDrCjgJsUGpukfCHfIBEdPR7ZJFyjMKJyJBKePhnUIDEWc6X6JW2n2qLIJgcgpaRNJBukF6O+pdUhz58pFPkdeCJTITUZCSaiH6+ieKaZJ8OgNiYgKEicjiMAJSUoe6VAptYQ1iQYoYymgKLdFwcmKycZISwhTaNtpbKkxJ6gnbgOiaW8GPAisZ7PnOge9yXWotyXQCH6JL8YBhmZIBIRayMgozCVOxkcDmipKSV2JImaJp7IGeigoxjXn7Ik4yDYHqyfwB3XGlykIBHpmMwo8yROIF2kb5xRnByorx7qopiYLKK1nEgnGqR/oNOjECbvoeihtKRwJVKkbZNrqEUmpQ9jHWgg/SIEnWKfkiFIJseWQhwpJIWiSqRAHHiiLSE9ITKgBKL3nxQejJr0F+MkNJ/BpBCjdhCYoBcjpibNJ2ulqaA1KVKijie9mS6Y3qD6mdun3Z5RI10dhp24o20a4qR1Df+aTyBOI+6nvZ1iJaydtaMJJqamXyK9JPShSCKupvMgMZs/HxaiJhdzHUYgkpxWo3ahOaToJdumCxhNI2KigCFhm4ChDYC6nqOhR6X5GFcTAyMOJlcmoRtaJMMcN58AJe4hkCASISwjkiUpiXkeUpn0KL2aPaeaG5UeXxh9pZYi+6A1oMSfhp+AnqYYICKOlXCfXh64nFmoXaHRIl6e06EAIgIeSKIFFlQljCKOpCOn6JtfokahCKGNIG0YaRYTmX8hI5bXHhoQvaT2opgnPhh2pOceb5KwokAULihwJjmiAxhMoBqdwR9mqLoiKx+dKNKbb5xEIBUpfCNLI/Ik5J0ylWCjxyJXHAibISEwIU4oU5t5Jqca7iUTGnKbRabGHhuhYiMOpyAiEqbiHjygXaUdGMMen5yQItwhXBwKHOYiRqHioGolJAHflFImhqE7HHYQ0iXMlvqlF5LTIMkd2SRtoSwjuR2PJKygF6IOIZUgNaa6lZ8gm6Q0pdcjkJ0IJOokdx8ppT2lB6FZIRckjqZCJKigPSO9IaigqJ3solcX6JjkpWwcSyIooB4iLaPboRcofJ12GGoYrSFPENaboKTPDD+klZw5InkjYhnJoRoh5Z0lKI8MrCBDnEQcQR7wF12kl5xVoAeefp+Lo3skRZ2sHaARd6JbIuqcZqWmoWWhjqU2FRefFZ1WneYadJcJGhAitAOvJQ6mF6TrmbAfJSNNHkGd+aHfmZ2XB546lIEfJaCXIe+bviRDEaUe1yJDHaqemaVpl9MQbh7CHOMfJySoF7md4R0MoMilqhgcJtmlKJyolVSZWZwCmjgdCCavnycga5h1owqkdqTmHSikxyQloUYo7CMjG1ATNyXpIfkpPaP/JO0j7R3sIoujciTzpLQiSiI6n2SkxygAICIdRaRgm74cRBwrl+yWSxq0I3efBRuCnhOjECJhHXCkCaN0okiiKxONpiAgoB05ngcjCSAQoP8YTR0iIwkj4qbBIoEYNKEZoCkdJJ81I8ugqh6GICGmliiUHSeeMyXUJCuhvKWJpHOncxksEU8eoqE8GIelb6WcmwAn4qcPn58WUqIkonOjLpfbI9+cCCCinLQgbR4=",
   "embed_model": "nvidia/nemotron-3.5-embed-8b",
   "candidates": [],
@@ -9589,6 +9916,159 @@
     "model": "local/hash-word-bigram-v1-32768",
     "score": 0.1655
    }
+  },
+  "investigation": {
+   "v": 1,
+   "framed": "2026-12-28T02:19:05+00:00",
+   "model": "qwen/qwen4-35b-a3b",
+   "evidence_seen": [
+    "820639f76900",
+    "b00304ab9365"
+   ],
+   "hypotheses": [
+    {
+     "id": "h1",
+     "text": "There is a crossover surface in mass–temperature space above which a superposition's own internal thermal excitations — phonons and the heat they are radiated away as — are the fastest decoherence channel, overtaking residual gas, external photon scattering, magnetic noise and any collapse effect.",
+     "predicts": "The position-coherence decay rate rises with the object's internal temperature and with its size/emissivity in the way a bulk-material master equation predicts, and it stops improving when vacuum, shielding and external illumination are made better still.",
+     "since": "2026-12-28T02:19:05+00:00"
+    },
+    {
+     "id": "h2",
+     "text": "Internal thermal channels never become the binding constraint: environmental coupling (residual gas collisions, external blackbody photons, vibration, magnetic gradient noise) limits coherence at every mass and temperature currently reachable.",
+     "predicts": "Coherence time is insensitive to internal temperature once trivial motional heating is accounted for, and improves monotonically with each independent improvement in vacuum, photon shielding and magnetic quiet.",
+     "since": "2026-12-28T02:19:05+00:00"
+    },
+    {
+     "id": "h3",
+     "text": "Spontaneous-collapse effects (CSL/DP) set the limit at large mass essentially independently of temperature, so the boundary is a mass threshold rather than a temperature-dependent surface.",
+     "predicts": "At fixed low internal temperature and high vacuum, coherence time falls as a power of mass and saturates at a floor that further cooling or shielding cannot lower.",
+     "since": "2026-12-28T02:19:05+00:00"
+    },
+    {
+     "id": "h4",
+     "text": "Neither: the loss of coherence seen in massive superpositions is dominated by reversible unitary equilibration between internal and motional degrees of freedom plus technical dephasing, so no irreversible internal-versus-external crossover exists to map.",
+     "predicts": "A substantial fraction of the apparent decoherence is recoverable by spin echo, re-cooling or dynamical decoupling, and the decay is non-exponential with revivals tied to the internal mode spectrum.",
+     "since": "2026-12-28T02:19:05+00:00"
+    }
+   ],
+   "weighs": [
+    {
+     "e": "820639f76900",
+     "h": "h1",
+     "bears": "for",
+     "why": "It derives a master equation giving internal-temperature-driven localisation rates for arbitrarily sized and shaped dielectric bodies from bulk material properties and geometry alone, which is exactly the ingredient needed to compute where an internal channel would cross over.",
+     "second": "for"
+    },
+    {
+     "e": "820639f76900",
+     "h": "h2",
+     "bears": "against",
+     "why": "It shows a decoherence channel driven by the body's own heat glow that requires no external agent, so an internal channel can in principle be the limiting one rather than the environment.",
+     "second": "against"
+    },
+    {
+     "e": "820639f76900",
+     "h": "h3",
+     "bears": "neutral",
+     "why": "It says nothing about collapse rates, so it neither supports nor undermines a collapse-dominated boundary.",
+     "second": "neutral"
+    },
+    {
+     "e": "820639f76900",
+     "h": "h4",
+     "bears": "against",
+     "why": "The localisation it derives is irreversible loss of the motional state to emitted radiation, not a reversible redistribution among internal degrees of freedom, though the result is preliminary and applies to a specific radiative mechanism.",
+     "second": "against"
+    },
+    {
+     "e": "b00304ab9365",
+     "h": "h1",
+     "bears": "neutral",
+     "why": "It demonstrates near-ground-state internal acoustic modes and single-phonon readout but measures no superposition, no decoherence rate and no mass or temperature dependence.",
+     "second": "neutral"
+    },
+    {
+     "e": "b00304ab9365",
+     "h": "h2",
+     "bears": "neutral",
+     "why": "It does not measure environmental coupling rates for a spatial superposition, so it cannot say whether the environment is the binding constraint.",
+     "second": "for"
+    },
+    {
+     "e": "b00304ab9365",
+     "h": "h3",
+     "bears": "neutral",
+     "why": "It uses its measured phonon population to set upper bounds on wave-function collapse mechanisms, which constrains collapse rates but does not test whether collapse exceeds thermal channels.",
+     "second": "for"
+    },
+    {
+     "e": "b00304ab9365",
+     "h": "h4",
+     "bears": "neutral",
+     "why": "Single-phonon-number resolution in a GHz acoustic mode is the tool needed to test whether internal-state-induced loss is reversible, but no such reversibility measurement is reported.",
+     "second": "neutral"
+    }
+   ],
+   "experiments": [
+    {
+     "text": "Levitated-dielectric interferometry with a calibrated internal-temperature knob: split the centre of mass of a nanoparticle in high vacuum, then heat it with a separately measured auxiliary laser so its internal temperature rises while gas pressure, stray fields and external illumination are held fixed and independently logged; repeat across a range of particle masses.",
+     "measure": "Position-coherence decay rate as a function of internal temperature and mass, plus the residual decay floor at the lowest achievable internal temperature.",
+     "expect": {
+      "h1": "Decay rate grows with internal temperature with a scaling set by bulk emissivity and geometry, and crosses above the floor at a calculable mass.",
+      "h2": "Decay rate is flat in internal temperature apart from trivial motional heating, and instead tracks gas pressure and external photon flux.",
+      "h3": "Decay rate flattens to a floor that deepens with mass and is unaffected by further cooling.",
+      "h4": "A recoverable fraction of the loss reappears under echo or re-cooling, with non-exponential decay."
+     }
+    },
+    {
+     "text": "Environment-only scan at fixed internal state: on the same platform, cool the internal degrees of freedom toward the ground state and then vary vacuum pressure, external blackbody flux and magnetic gradient noise one at a time.",
+     "measure": "Coherence time as a function of each external parameter independently, with the internal temperature held constant.",
+     "expect": {
+      "h1": "Coherence time is largely unchanged by large improvements in vacuum or shielding once internal temperature is fixed above the crossover.",
+      "h2": "Coherence time improves monotonically with each external improvement and never saturates at an internal-temperature floor.",
+      "h3": "Coherence time saturates at high vacuum and low photon flux at a value determined by mass alone.",
+      "h4": "Coherence time improves with shielding but the residual loss is echo-recoverable rather than a hard floor."
+     }
+    },
+    {
+     "text": "Phonon-number-resolved decoherence in a coupled qubit–acoustic-resonator system of the kind used in b00304ab9365: entangle a superconducting qubit with a GHz acoustic mode prepared in different phonon-number states and track qubit coherence while simultaneously logging external charge, flux and vibration noise.",
+     "measure": "Qubit coherence decay rate versus internal phonon occupation and effective temperature, correlated against simultaneously recorded external noise.",
+     "expect": {
+      "h1": "Decay rate increases with phonon occupation and internal temperature.",
+      "h2": "Decay rate is uncorrelated with phonon occupation but tracks the simultaneously recorded external noise.",
+      "h3": "Decay rate is independent of both phonon occupation and external noise, scaling only with the mechanical mass.",
+      "h4": "Decay is non-exponential with partial revivals, and coherence is partly restored by echo."
+     }
+    }
+   ],
+   "summary": "The investigation currently has a mechanism and a thermometer but no phase diagram: one theory supplies internal-temperature-driven localisation rates computed from bulk material properties and geometry for arbitrarily sized bodies, and one experiment shows internal acoustic modes cooled to roughly 25 mK with single-phonon readout, yet neither measures a coherence rate as a function of mass and temperature. Missing is any experiment that holds the external environment fixed while scanning internal temperature and mass on the same platform, which is what would separate an internal-phonon crosso",
+   "checked": "2026-12-28T02:19:22+00:00",
+   "history": [
+    {
+     "at": "2026-12-28T02:19:22+00:00",
+     "v": 1,
+     "n": 2,
+     "s": {
+      "h1": [
+       1,
+       0
+      ],
+      "h2": [
+       0,
+       1
+      ],
+      "h3": [
+       0,
+       0
+      ],
+      "h4": [
+       0,
+       1
+      ]
+     }
+    }
+   ],
+   "second_model": "poolside/laguna-xs-2.1"
   }
  },
  {
@@ -9666,8 +10146,13 @@
    "question": "q-86ec128e"
   },
   "evidence": [],
-  "last_searched": null,
+  "last_searched": "2026-12-28T01:41:40+00:00",
   "answer": null,
-  "topic": null
+  "topic": null,
+  "searches": 1,
+  "candidates": [],
+  "rejected": [
+   "0b7d232513c1"
+  ]
  }
 ]
