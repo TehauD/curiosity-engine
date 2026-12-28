@@ -1,0 +1,185 @@
+{
+ "id": "0d06a5fe72cf",
+ "slug": "openscholar-open-code-and-models-for-ai-that-answe-0d06a5",
+ "url": "https://github.com/AkariAsai/OpenScholar",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2024-11-15",
+ "added": "2026-12-28T05:49:50+00:00",
+ "date": "2026-12-28",
+ "topic": "latent",
+ "found_via": {
+  "query": "anomaly detection scientific literature",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "OpenScholar: open code and models for AI that answers questions from scientific papers",
+ "original_title": "AkariAsai/OpenScholar: This repository includes the official implementation of OpenScholar: Synthesizing Scientific Literature with Retrieval-augmented LMs.",
+ "biblio": {
+  "github": "AkariAsai/OpenScholar",
+  "owner": "AkariAsai",
+  "owner_type": "User",
+  "description": "This repository includes the official implementation of OpenScholar: Synthesizing Scientific Literature with Retrieval-augmented LMs.",
+  "stars": 1704,
+  "forks": 175,
+  "open_issues": 11,
+  "default_branch": "main",
+  "language": "Python",
+  "license": "Apache-2.0",
+  "created": "2024-11-15",
+  "pushed": "2025-08-13",
+  "homepage": "https://open-scholar.allen.ai",
+  "authors": [
+   "AkariAsai",
+   "RulinShao",
+   "huanhe4096",
+   "eltociear"
+  ],
+  "papers": {
+   "arxiv": [
+    "2411.14199"
+   ]
+  },
+  "observed_revision": "0e9b8fb912273d3dae39e593da86e4f6d3bf8de1",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "AkariAsai",
+    "type": "User",
+    "role": "owner",
+    "host": "github"
+   },
+   {
+    "login": "RulinShao",
+    "type": "User",
+    "role": "contributor",
+    "commits": 9,
+    "host": "github"
+   },
+   {
+    "login": "huanhe4096",
+    "type": "User",
+    "role": "contributor",
+    "commits": 2,
+    "host": "github"
+   },
+   {
+    "login": "eltociear",
+    "type": "User",
+    "role": "contributor",
+    "commits": 1,
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 8.0,
+ "currency": -1.8,
+ "triage_reason": "Novel RAG for scientific literature synthesis",
+ "taste_p": null,
+ "arm": "wonder|anomaly detection scientific literature",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "OpenScholar is an open-source retrieval-augmented language model built to answer user questions by first searching the scientific literature and then writing answers grounded in the papers it finds. The repository holds the inference code, training code, and retrieval code for the system, plus pointers to released model checkpoints, training data, and two large peS2o datastores. The generator is a Llama 3.1 8B model fine-tuned on 13k instruction-tuning examples on 8 A100 GPUs; the retriever is a Contriever-based embedding model continued-pretrained on peS2o, and the reranker is a BGE reranker large trained with FlagEmbedding. The index covers 45 million papers as 200+ million embeddings, which the README says needs a lot of CPU memory, so the main experiments retrieved passages offline. The README itself reports no accuracy or benchmark numbers: evaluation lives in separate repositories (ScholarQABench and OpenScholar_ExpertEval) and in the linked paper (arXiv:2411.14199).",
+ "why_it_matters": "Millions of papers are published each year, so no researcher can read or track a field, and a system that can search and summarise literature with citations attached could change how literature reviews are done. Because the code, checkpoints, training data and the peS2o index are released under an Apache-2.0 licence, other groups can build on or audit a literature-synthesis system rather than only reading about a closed one. For anyone judging whether such systems actually work, the important caveat is that the quality evidence is not in this repository.",
+ "research_question": "Can a retrieval-augmented language model search the scientific literature and then generate answers about it that are grounded in, and attributed to, the papers it retrieves?",
+ "method": "This is a software release rather than a study: it documents an inference pipeline (standard RAG, retriever+reranker, and a self-reflective generation variant with optional posthoc citation attribution), the training code for a Llama 3.1 8B generator on 13k instruction-tuning examples, and the training of a Contriever-based embedding model and a BGE reranker large. Retrieval runs offline against a peS2o datastore (v2 and v3) of 200+M embeddings from 45 million papers, with extra retrieval from the Semantic Scholar Paper API and a web search API. Configuration knobs (top_n, feedback, posthoc_at, zero_shot, ranking_ce, min_citation, max_per_paper, task_name) expose the design choices, and evaluation is delegated to separate ScholarQABench and expert-evaluation repositories.",
+ "findings": [
+  "The system is released as three runnable pipelines: a standard RAG setup using top 10 passages, a retriever-plus-reranker pipeline, and a self-reflective generation pipeline.",
+  "The generator OpenScholar-8B was trained from Llama 3.1 8B on 13k instruction-tuning examples using a modified version of torchtune on 8 A100 GPUs.",
+  "The peS2o datastore is released in two versions (v2 and v3) and indexes 45 million papers as 200+ million embeddings, which the README says requires a lot of CPU memory.",
+  "The embedding model was made by continuing Contriever (base) pre-training on peS2o, and the reranker is a BGE reranker large trained on formatted data with FlagEmbedding and torchtune.",
+  "No benchmark scores, accuracy figures or human-evaluation results appear in the README; those are held in the separate ScholarQABench and OpenScholar_ExpertEval repositories and in the linked paper."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "anecdotal",
+  "rationale": "The README documents code, models and data but reports no evaluation numbers of its own, so any claim about answer quality or speed is unsupported by this text."
+ },
+ "limitations": [
+  "Performance is not measured here: accuracy, citation quality and comparison with other systems must be checked in the paper or in the separate ScholarQABench and expert-evaluation repositories.",
+  "The 200+M-embedding peS2o index needs a lot of CPU memory, and in the main experiments retrieval was done offline, so the released setup is not a fully online search system.",
+  "The efficient sparse-dense retriever API used for the public demo is only described as planned, and training relies on a modified earlier version of torchtune plus data and checkpoints hosted outside the repository."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It packages a full literature-synthesis stack (open datastore, reranker, self-reflective generation with citation attribution) as released code and models, though the individual components (peS2o, Contriever, BGE, Llama 3.1) are existing pieces.",
+ "key_claims": [
+  "OpenScholar is a retrieval-augmented language model that searches for relevant papers first and then generates answers grounded in them.",
+  "OpenScholar-8B was fine-tuned on 13k instruction-tuning examples using 8 A100 GPUs.",
+  "The peS2o datastore covers 45 million papers as 200+ million embeddings and demands a lot of CPU memory.",
+  "The reranker is a BGE reranker large model trained with FlagEmbedding and torchtune."
+ ],
+ "concepts": [
+  "retrieval-augmented generation",
+  "scientific literature synthesis",
+  "dense retrieval",
+  "reranking",
+  "citation attribution",
+  "instruction tuning",
+  "self-reflective generation"
+ ],
+ "techniques": [
+  "retrieval-augmented generation",
+  "dense retriever (contriever)",
+  "cross-encoder reranker (bge)",
+  "instruction fine-tuning"
+ ],
+ "fields": [
+  "artificial intelligence",
+  "information retrieval",
+  "scholarly communication"
+ ],
+ "places": [],
+ "eli5": "Scientists publish so many papers that nobody can read them all. OpenScholar is a free computer program that first hunts through millions of papers for the relevant bits, then writes an answer and points to which papers it used.",
+ "questions": [
+  "How accurate are its answers and its citations in practice, and how do they compare with a general-purpose chat model given the same question?",
+  "Can the 45-million-paper index be run by groups without very large memory machines, and what would an efficient online retriever change?",
+  "Does the self-reflective feedback loop and reranking actually improve answers over plain retrieval, and by how much?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-28T05:49:51+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 13,
+  "found": 12,
+  "missing": [
+   {
+    "field": "summary",
+    "i": 0,
+    "numbers": [
+     "2411.14199"
+    ]
+   }
+  ]
+ },
+ "claim_support": {
+  "checked": "2026-12-28T05:49:51+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "we introduce OpenScholar, a retrieval-augmented language model (LM) designed to answer user queries by first searching for relevant papers in the literature and then generating responses grounded in those sources",
+    "found": true
+   },
+   {
+    "quote": "We trained our OpenScholar-8B using our OpenScholar/OS_Train_Data) data, which consists of 13k instruction-tuning data. We use our modified version of torchtune to train our 8B model using 8*A100.",
+    "found": true
+   },
+   {
+    "quote": "Note that due to the massive-scale of index (200+M embeddings based on 45 million papers), the peS2o retriever requires a lot of CPU memory.",
+    "found": true
+   },
+   {
+    "quote": "We trained our reranker model using FlagEmbeddings.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-28T05:50:52+00:00"
+}
