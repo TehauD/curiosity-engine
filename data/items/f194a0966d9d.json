@@ -1,0 +1,263 @@
+{
+ "id": "f194a0966d9d",
+ "slug": "nine-short-gamma-ray-bursts-x-ray-glow-matched-to-f194a0",
+ "url": "https://arxiv.org/abs/2612.31965",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-19",
+ "added": "2026-12-28T12:40:50+00:00",
+ "date": "2026-12-28",
+ "topic": "cosmos",
+ "found_via": {
+  "query": "kilonova merger time inference",
+  "question": null
+ },
+ "title": "Nine short gamma-ray bursts' X-ray glow matched to a spinning magnetar engine",
+ "original_title": "Probing magnetar central engines in short GRBs through fallback accretion and extended X-ray emission",
+ "biblio": {
+  "authors": [
+   "Ankur Ghosh",
+   "Pal Vivek Akhileshwar",
+   "Jagdish C. Joshi",
+   "Lutendo Nyadzani",
+   "Soebur Razzaque"
+  ],
+  "arxiv_id": "2612.31965",
+  "primary_category": "astro-ph.HE",
+  "categories": [
+   "astro-ph.HE"
+  ],
+  "comment": "28 Pages, 21 Figures, to be submitted in MNRAS",
+  "pdf": "https://arxiv.org/pdf/2612.31965v1",
+  "updated": "2026-12-19"
+ },
+ "abstract": "Short gamma-ray bursts (sGRBs) are associated with compact binary mergers, as confirmed by the joint detection of GW 170817 and GRB 170817A. However, the nature of the post-merger remnant remains uncertain, with possible outcomes ranging from prompt black-hole formation to a long-lived millisecond magnetar. Magnetar central engines can be constrained indirectly via extended X-ray emission or late-time kilonova afterglow observations in radio. In this study, a sample of 9 sGRBs between 2016 to 2025 were selected based on their extended X-ray emission in the Swift/BAT and Swift/XRT light curves, confirmed redshift and luminosity cut-off of $10^{52$ erg/s. We adopt a fallback accretion into a magnetar propeller model to investigate morphological changes in light curves and fit the extended emission of these events. Three energy bands were evaluated for joint BAT-XRT fitting: the XRT band (0.3-10 keV), the BAT band (15-50 keV), and native energy bands. The parameters derived from these fits are consistent with predictions for magnetar properties and fallback accretion models with an exception of GRB~231117A. Fits varied by burst, with five satisfying the XRT band, one BAT band, and the remainder three bursts are best fitted with the native bands. The inferred initial disc masses from the modelling constrain the mass ratio and total mass for the binary neutron star progenitors through a parameter space, with more massive discs favouring lower total binary masses at a given mass ratio. Finally, we highlight that future late-time radio follow-ups of kilonova afterglows from these events with MeerKAT and the upcoming SKA, will be crucial for obtaining direct evidence of magnetar central engines in compact binary mergers.",
+ "read_depth": "full text",
+ "triage_score": 6.0,
+ "currency": 0.5,
+ "triage_reason": "Substantive modeling of magnetar-powered GRB X-ray emission",
+ "taste_p": null,
+ "arm": "wonder|kilonova merger time inference",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "The authors test whether the leftover core of a neutron-star merger can be a rapidly spinning, highly magnetised neutron star (a magnetar) by fitting X-ray light curves of nine short gamma-ray bursts seen between 2016 and 2025 that show 'extended emission' — extra X-ray brightness lasting seconds to days after the burst. Using a magnetar propeller model with fallback accretion (material falling back onto the newly formed object), they fit Swift XRT and BAT data in three energy bands and two parameter configurations, selecting models by BIC/AIC. Most bursts are fit with magnetic fields of order 10^15 G and spin periods of a few milliseconds, though the best-fitting energy band differs from burst to burst (five XRT, one BAT, three native) and GRB 231117A is an outlier. The inferred fallback disc masses are then used to place indirect limits on the masses and mass ratio of the merging neutron-star progenitors, and the authors argue that radio follow-up of kilonova afterglows with MeerKAT and SKA is needed for direct confirmation.",
+ "why_it_matters": "What survives a neutron-star merger — a prompt black hole or a long-lived magnetar — is still unknown, and it changes how we interpret gravitational-wave events and the heavy elements they make. If magnetar models can consistently reproduce extended X-ray emission across a burst population, it gives astronomers an indirect way to weigh and characterise merger progenitors. But the evidence here is model-dependent, so independent radio checks matter before the picture is settled.",
+ "research_question": "Can a magnetar central engine fed by fallback accretion explain the extended X-ray emission of short gamma-ray bursts, and what does that imply about the properties of the merging neutron-star binaries?",
+ "method": "From an initial pool of 144 short GRBs (62 after a joint Swift BAT/XRT detection cut, minus GRB 160410A already studied by Gibson et al. 2017), nine bursts from 2016–2025 with extended X-ray emission, confirmed redshift and a 10^52 erg/s luminosity cut-off were selected. Each Swift XRT/BAT light curve was fitted with a magnetar propeller model with fallback accretion, varying nine parameters (magnetic field, spin period, disc mass and radius, fallback timescale and mass ratios, two radiative efficiencies, beaming) or seven with efficiencies fixed, across three steepness values (n = 1, 10, 100) and three energy bands (0.3–10 keV, 15–50 keV, native), with model choice by BIC/AIC. A separate correlation analysis combined 79 GRBs with 30,000 Monte Carlo bootstrap realisations.",
+ "findings": [
+  "Eight of the nine bursts yield parameters broadly consistent with magnetar expectations, with GRB 231117A the exception; the best-fitting energy band varies by burst — five fit best in the XRT band, one in the BAT band, and three in native bands.",
+  "Inferred magnetic fields and spin periods span roughly B_p ≈ 0.84×10^15 G (GRB 210726A, weakest in the sample) to 9.98×10^15 G (GRB 231117A, with P_i = 3.11 ms close to centrifugal break-up), with intermediate cases such as GRB 181123B at 8.29×10^15 G and 3.55 ms and GRB 160821B at 5.10×10^15 G and 6.63 ms.",
+  "Fallback timescales differ by orders of magnitude: GRB 210323A implies a fallback timescale ~748 times the viscous timescale with a small fallback mass ratio δ = 0.076, while GRB 200219A implies ε = 0.10, i.e. fallback about one-tenth of the viscous timescale.",
+  "Across 79 GRBs, magnetic field and initial spin period show a moderately positive correlation, B = 10^(15.365±0.076) G (P/1 ms)^(0.623±0.093), with Pearson r = 0.579±0.061 and p = 3.13×10^-6.",
+  "The inferred initial disc masses map onto the binary neutron star mass-ratio versus total-mass plane, with more massive discs favouring lower total binary masses at a given mass ratio."
+ ],
+ "evidence": {
+  "type": "observational",
+  "strength": "moderate",
+  "rationale": "The work fits real Swift X-ray data with quantified error bars and BIC/AIC model comparison, but the central engine is inferred indirectly through a degenerate model applied to only nine selected bursts, with no independent confirmation."
+ },
+ "limitations": [
+  "Very small, selected sample: nine bursts chosen for extended emission, confirmed redshift and a luminosity cut, so results may not represent the short-GRB population.",
+  "The preferred energy band and best-fit configuration differ from burst to burst, and parameters depend on broad priors (e.g. disc masses spanning 10^-3 to 10^2 solar masses) and on assumed radiative efficiencies, so inferred values are model-dependent rather than measured.",
+  "No direct detection of a magnetar is presented; the authors themselves say radio kilonova follow-up with MeerKAT and SKA would be needed for direct evidence, and GRB 231117A does not fit the framework."
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "The paper explicitly extends an existing model and sample (Gibson et al. 2017) to more recent Swift bursts with joint BAT+XRT bands, adding parameter-space constraints on progenitors rather than a new physical result.",
+ "key_claims": [
+  "Nine short GRBs with extended X-ray emission (2016–2025) were fitted with a magnetar propeller plus fallback accretion model, and the parameters match magnetar expectations except for GRB 231117A.",
+  "The best-fitting energy band varies by burst: five fit the XRT band, one the BAT band, and three the native bands.",
+  "Across 79 GRBs, magnetic field and spin period correlate as B = 10^(15.365±0.076) G (P/1 ms)^(0.623±0.093), with Pearson r = 0.579±0.061.",
+  "Inferred initial disc masses constrain the progenitor binary's mass ratio and total mass, with more massive discs favouring lower total masses."
+ ],
+ "concepts": [
+  "magnetar central engine",
+  "fallback accretion",
+  "propeller mechanism",
+  "extended x-ray emission",
+  "binary neutron star merger",
+  "kilonova afterglow",
+  "neutron star spin-down"
+ ],
+ "techniques": [
+  "x-ray light curve fitting",
+  "bayesian parameter estimation",
+  "bic/aic model selection",
+  "monte carlo bootstrap"
+ ],
+ "fields": [
+  "astrophysics",
+  "high-energy astrophysics",
+  "gravitational-wave astronomy"
+ ],
+ "places": [],
+ "eli5": "When two ultra-dense stars collide, the wreckage may leave behind a tiny, wildly spinning super-magnet. Astronomers can't see it directly, so they compared how the X-ray glow fades after nine of these collisions with computer models of a spinning magnet, and pulled out estimates of the remnant's spin and magnetic strength.",
+ "questions": [
+  "Why does the preferred energy band differ from burst to burst — is that a real physical difference or an artefact of the model and band choices?",
+  "Can radio observations of kilonova afterglows with MeerKAT and SKA confirm or rule out the magnetar interpretation for these bursts?",
+  "Is the magnetic field–spin period correlation a physical relationship, or does it emerge from the fitting assumptions and selection effects?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-28T12:40:50+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 32,
+  "found": 32,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-28T12:40:50+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "The parameters derived from these fits are consistent with predictions for magnetar properties and fallback accretion models with an exception of GRB~231117A.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Fits varied by burst, with five satisfying the XRT band, one BAT band, and the remainder three bursts are best fitted with the native bands.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "The Pearson coefficient is r = 0.579±0.061 and nominal probability of p = 3.13×10^-6.",
+    "found": false
+   },
+   {
+    "quote": "The inferred initial disc masses from the modelling constrain the mass ratio and total mass for the binary neutron star progenitors through a parameter space, with more massive discs favouring lower total binary masses at a given mass ratio.",
+    "found": true,
+    "section": "abstract"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-28T12:42:13+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7253927561",
+  "matched_by": "arxiv",
+  "checked": "2026-12-28",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 0,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 48,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2612.31965",
+  "institutions": [
+   "University of Johannesburg",
+   "Aryabhatta Research Institute of Observational Sciences",
+   "Sardar Vallabhbhai National Institute of Technology Surat"
+  ],
+  "authors": [
+   {
+    "name": "Ankur Ghosh",
+    "openalex": "A5032509569",
+    "orcid": "https://orcid.org/0000-0003-2265-0381",
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of Johannesburg",
+      "openalex": "I24027795",
+      "ror": "https://ror.org/04z6c2n17",
+      "country": "ZA"
+     }
+    ]
+   },
+   {
+    "name": "Pal Vivek Akhileshwar",
+    "openalex": "A5170336513",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Aryabhatta Research Institute of Observational Sciences",
+      "openalex": "I2803025293",
+      "ror": "https://ror.org/02t4nyn12",
+      "country": "IN"
+     },
+     {
+      "name": "Sardar Vallabhbhai National Institute of Technology Surat",
+      "openalex": "I42014448",
+      "ror": "https://ror.org/02y394t43",
+      "country": "IN"
+     }
+    ]
+   },
+   {
+    "name": "Jagdish Chandra Joshi",
+    "openalex": "A5066725646",
+    "orcid": "https://orcid.org/0000-0003-3383-1591",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of Johannesburg",
+      "openalex": "I24027795",
+      "ror": "https://ror.org/04z6c2n17",
+      "country": "ZA"
+     },
+     {
+      "name": "Aryabhatta Research Institute of Observational Sciences",
+      "openalex": "I2803025293",
+      "ror": "https://ror.org/02t4nyn12",
+      "country": "IN"
+     }
+    ]
+   },
+   {
+    "name": "Lutendo Nyadzani",
+    "openalex": "A5077536262",
+    "orcid": "https://orcid.org/0000-0003-3423-4713",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of Johannesburg",
+      "openalex": "I24027795",
+      "ror": "https://ror.org/04z6c2n17",
+      "country": "ZA"
+     }
+    ]
+   },
+   {
+    "name": "Soebur Razzaque",
+    "openalex": "A5072732961",
+    "orcid": "https://orcid.org/0000-0002-0130-2460",
+    "position": "last",
+    "corresponding": false,
+    "institutions": []
+   }
+  ],
+  "countries": [
+   "ZA",
+   "IN"
+  ],
+  "field": "Physics and Astronomy",
+  "topic_fields": [
+   {
+    "name": "Physics and Astronomy",
+    "id": "31"
+   }
+  ],
+  "subfield": "Astronomy and Astrophysics",
+  "topic": "Gamma-ray bursts and supernovae",
+  "citations_by_year": []
+ }
+}

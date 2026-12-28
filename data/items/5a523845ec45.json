@@ -1,0 +1,315 @@
+{
+ "id": "5a523845ec45",
+ "slug": "frontier-e-a-4-trillion-particle-simulation-of-the-5a5238",
+ "url": "https://arxiv.org/abs/2612.34287",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-21",
+ "added": "2026-12-28T12:42:13+00:00",
+ "date": "2026-12-28",
+ "topic": "cosmos",
+ "found_via": {
+  "query": "historical sky records",
+  "question": null
+ },
+ "title": "Frontier-E: a 4-trillion-particle simulation of the universe with gas and dark matter",
+ "original_title": "The Frontier-E Simulation: Exascale Hydrodynamics for Cosmological Surveys",
+ "biblio": {
+  "authors": [
+   "Nicholas Frontiere",
+   "J. D. Emberson",
+   "Michael Buehlmann",
+   "Patricia Larsen",
+   "Salman Habib",
+   "Katrin Heitmann",
+   "Nesar Ramachandra",
+   "Claude-André Faucher-Giguère"
+  ],
+  "arxiv_id": "2612.34287",
+  "primary_category": "astro-ph.CO",
+  "categories": [
+   "astro-ph.CO",
+   "astro-ph.GA"
+  ],
+  "pdf": "https://arxiv.org/pdf/2612.34287v1",
+  "updated": "2026-12-21"
+ },
+ "abstract": "We present the first scientific results from Frontier-E, a four-trillion-particle cosmological hydrodynamic simulation evolved to $z=0$ in a 4.656 Gpc box using the CRK-HACC framework. By jointly evolving gas and dark matter, Frontier-E extends the study of baryonic effects on cosmic structure to the volume and statistical reach previously attained only by the largest gravity-only simulations. Encompassing over $550{,}000$ galaxy clusters with $M_{500c}>10^{14}\\,M_\\odot$, including more than $2{,}000$ above $10^{15}\\,M_\\odot$, the large domain enables detailed characterization of the highest-mass systems, where sampling has historically been limited. The adopted astrophysical model yields group and cluster gas profiles and scaling relations that are consistent with low-redshift observations, as well as a resolved galaxy population that broadly reproduces observed abundances and stellar mass assembly. Using a matched gravity-only realization, we quantify how baryonic physics modifies matter clustering, halo populations, and assembly histories throughout this multi-gigaparsec volume. For survey applications, we construct a full-sky lightcone containing 50.2 trillion particle records, identify halos and galaxies directly from its particle distribution, and generate high-resolution maps of X-ray emission, the thermal and kinetic Sunyaev--Zel'dovich effects, and gravitational lensing. The resulting catalogs and maps connect simulated cosmic structures to multi-wavelength observables, supporting the development of realistic mock surveys and cross-correlation studies.",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Major new large-scale simulation; opens baryon-effect study",
+ "taste_p": null,
+ "arm": "cosmos|historical sky records",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "Frontier-E is a very large computer simulation that follows both dark matter and ordinary (gas) matter in a 4.656 Gpc box of the universe, evolving 2×12600³ particles (half of each species) from redshift 200 down to today. Because the box is so large, it contains over 550,000 galaxy clusters above 10^14 solar masses and more than 2,000 above 10^15 solar masses — a mass range that smaller simulations sample poorly. The authors compare the run against a matched simulation with gravity only, so they can measure how gas physics (star formation, galactic winds, black hole feedback) changes matter clustering, halo counts and assembly histories. They also built a full-sky lightcone of 50.2 trillion particle records and turned it into mock sky maps of X-ray emission, the thermal and kinetic Sunyaev–Zel'dovich effects and gravitational lensing, intended as realistic test data for wide-field surveys.",
+ "why_it_matters": "Modern galaxy surveys measure cosmic structure precisely enough that the effect of ordinary matter on that structure becomes a source of error, and interpreting them requires simulations that are both big and physically complete. Frontier-E offers a single, self-consistent set of catalogs and sky maps that survey teams can use to build mock observations and cross-correlation tests, especially for the rarest and most massive clusters. If its predictions hold up, it becomes a reference for how much baryonic physics must be added to fast gravity-only models used in cosmological inference.",
+ "research_question": "Can a single hydrodynamic cosmological simulation reach the volume and mass resolution of the largest gravity-only surveys, and what does including baryon physics change about the resulting cosmic structures and observable skies?",
+ "method": "A large-scale N-body plus smoothed particle hydrodynamics simulation using the CRK-HACC framework (hybrid TreePM gravity with a conservative reproducing-kernel SPH for gas), run on GPU-based exascale hardware, with initial conditions from the Zel'dovich approximation applied to a single CAMB-based density realization and dark matter and baryon meshes offset by half a particle spacing. Five subgrid parameters governing galactic winds and AGN feedback were tuned against observational constraints; the rest of the model is fixed by the adopted physics. Analysis products include snapshot halo/galaxy catalogs and merger trees, a full-sky particle lightcone with its own catalogs, and synthetic sky maps, all compared against a matched gravity-only run.",
+ "findings": [
+  "Frontier-E evolved 2×12600³ particles, split equally between dark matter and baryons, from z=200 to z=0 in a 3.15 Gpc/h (4.656 Gpc) comoving box, yielding over 550,000 clusters with M500c > 10^14 M_sun and more than 2,000 above 10^15 M_sun.",
+  "The simulated galaxy population broadly reproduces observed abundances and stellar mass assembly for galaxies with M_star ≳ 10^10 M_sun: the cosmic star formation rate density closely follows the bias-corrected UniverseMachine prediction across 0 ≤ z ≲ 3, while the stellar mass density stays within the spread of observational estimates.",
+  "Group and cluster gas properties agree with low-redshift data: gas and stellar mass fractions are compared with observations restricted to z < 0.2, and intracluster electron density, pressure, temperature, entropy and metallicity profiles are compared with local X-ray measurements (REXCESS, ACCEPT 2.0) across five mass bins from 10^13 to 10^15.5 M_sun.",
+  "Against the matched gravity-only simulation, baryons alter the z=0 matter power spectrum and equilateral bispectrum and produce a low-redshift suppression of the halo mass function at intermediate masses, with the halo mass functions also compared to the Mira-Titan emulator.",
+  "The full-sky lightcone contains 50.2 trillion particle records organized into 524 radial shells, with halo and galaxy catalogs restricted to z < 3 but sky maps of X-ray surface brightness, thermal and kinetic Sunyaev–Zel'dovich signals and lensing convergence extending to z = 5."
+ ],
+ "evidence": {
+  "type": "simulation",
+  "strength": "moderate",
+  "rationale": "The run is large, self-consistent and checked against independent X-ray, SZ and galaxy-formation data with a matched gravity-only control, but the text reports agreement qualitatively ('consistent with', 'broadly reproduces'), uses a single initial-condition realization, and tunes five parameters…"
+ },
+ "limitations": [
+  "Only one random realization of the initial density field was used, so cosmic variance is not quantified and no ensemble of runs is presented to show how reproducible the cluster and galaxy statistics are.",
+  "Five subgrid parameters (galactic winds and AGN feedback) were calibrated against observational constraints, so agreement with those observations is partly built in rather than a fully independent test.",
+  "Several comparisons are restricted in range — for example the gas and stellar mass fraction comparison uses observations only at z < 0.2 — and the reported results are largely qualitative consistency statements rather than quantitative error metrics."
+ ],
+ "novelty_level": "significant",
+ "novelty_rationale": "The text presents it as the first hydrodynamic simulation to jointly evolve gas and dark matter at a volume and statistical reach previously available only to gravity-only simulations, which is what makes the matched baryon-versus-gravity comparison at multi-gigaparsec scales possible.",
+ "key_claims": [
+  "Frontier-E evolved four trillion dark matter and baryonic particles to z=0 in a 4.656 Gpc box.",
+  "The simulation contains over 550,000 galaxy clusters with M500c > 10^14 M_sun, including more than 2,000 above 10^15 M_sun.",
+  "A full-sky lightcone of 50.2 trillion particle records was used to make maps of X-ray emission, the thermal and kinetic Sunyaev–Zel'dovich effects and gravitational lensing.",
+  "The astrophysical model broadly reproduces observed galaxy properties and demographics for M_star ≳ 10^10 M_sun and star formation history out to z ~ 3."
+ ],
+ "concepts": [
+  "cosmological simulation",
+  "galaxy clusters",
+  "baryonic physics",
+  "sunyaev-zel'dovich effect",
+  "gravitational lensing",
+  "intracluster medium",
+  "mock surveys"
+ ],
+ "techniques": [
+  "smoothed particle hydrodynamics",
+  "treepm n-body solver",
+  "zeldovich approximation",
+  "lightcone construction"
+ ],
+ "fields": [
+  "cosmology",
+  "astrophysics",
+  "galaxy formation"
+ ],
+ "places": [],
+ "eli5": "Scientists made a giant computer movie of the universe using 4 trillion virtual particles — half invisible dark matter, half ordinary gas — inside a cube of space about 4.6 billion light-years wide. From that movie they can build fake all-sky pictures that telescope surveys can be tested against, and they can compare it to a version with only gravity to see how much ordinary matter changes the…",
+ "questions": [
+  "How large are the baryonic corrections to the matter power spectrum and halo mass function at the scales current weak-lensing and cluster surveys probe?",
+  "How much do results shift between different initial-condition realizations, given that only one was run?",
+  "Can the calibrated wind and AGN feedback model be distinguished from competing subgrid models using the same cluster and galaxy data?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-28T12:42:13+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 29,
+  "found": 23,
+  "missing": [
+   {
+    "field": "key_claims",
+    "i": 1,
+    "numbers": [
+     "550,000",
+     "2,000"
+    ]
+   },
+   {
+    "field": "findings",
+    "i": 0,
+    "numbers": [
+     "550,000",
+     "2,000"
+    ]
+   },
+   {
+    "field": "summary",
+    "i": 0,
+    "numbers": [
+     "550,000",
+     "2,000"
+    ]
+   }
+  ]
+ },
+ "claim_support": {
+  "checked": "2026-12-28T12:42:13+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "The simulation evolved four trillion dark matter and baryonic particles to $z=0$ in a $4.656\\text{\\,}\\Gpc$ box.",
+    "found": true,
+    "section": "Conclusions"
+   },
+   {
+    "quote": "Encompassing over $550{,}000$ galaxy clusters with $M_{500c}>10^{14}\\,M_\\odot$, including more than $2{,}000$ above $10^{15}\\,M_\\odot$, the large domain enables detailed characterization of the highest-mass systems, where sampling has historically been limited.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "For survey applications, we construct a full-sky lightcone containing 50.2 trillion particle records, identify halos and galaxies directly from its particle distribution, and generate high-resolution maps of X-ray emission, the thermal and kinetic Sunyaev--Zel'dovich effects, and gravitational lensing.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "The adopted astrophysical subgrid model broadly reproduces the observed properties and demographics of galaxies with $M_{\\star}\\gtrsim 10^{10}\\,M_\\odot$, as well as the cosmic evolution of star formation and stellar mass assembly out to $z\\sim 3$.",
+    "found": false
+   }
+  ]
+ },
+ "vec_wait": "2026-12-28T12:42:13+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7253971457",
+  "matched_by": "arxiv",
+  "checked": "2026-12-28",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 0,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 212,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2612.34287",
+  "institutions": [
+   "Argonne National Laboratory",
+   "Northwestern University"
+  ],
+  "authors": [
+   {
+    "name": "Nicholas Frontiere",
+    "openalex": "A5093240731",
+    "orcid": "https://orcid.org/0009-0005-8598-4292",
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Argonne National Laboratory",
+      "openalex": "I1282105669",
+      "ror": "https://ror.org/05gvnxz63",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "J. D. Emberson",
+    "openalex": "A5022492207",
+    "orcid": "https://orcid.org/0000-0003-1406-0744",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": []
+   },
+   {
+    "name": "Michael Buehlmann",
+    "openalex": "A5077738032",
+    "orcid": "https://orcid.org/0000-0002-8469-4534",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": []
+   },
+   {
+    "name": "Patricia Larsen",
+    "openalex": "A5003232925",
+    "orcid": "https://orcid.org/0000-0001-9592-4676",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Argonne National Laboratory",
+      "openalex": "I1282105669",
+      "ror": "https://ror.org/05gvnxz63",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Salman Habib",
+    "openalex": "A5170504964",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Argonne National Laboratory",
+      "openalex": "I1282105669",
+      "ror": "https://ror.org/05gvnxz63",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Katrin Heitmann",
+    "openalex": "A5043238619",
+    "orcid": "https://orcid.org/0000-0003-1468-8232",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Argonne National Laboratory",
+      "openalex": "I1282105669",
+      "ror": "https://ror.org/05gvnxz63",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Nesar S. Ramachandra",
+    "openalex": "A5047358719",
+    "orcid": "https://orcid.org/0000-0001-7772-0346",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Argonne National Laboratory",
+      "openalex": "I1282105669",
+      "ror": "https://ror.org/05gvnxz63",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Claude‐André Faucher‐Giguère",
+    "openalex": "A5071642553",
+    "orcid": "https://orcid.org/0000-0002-4900-6628",
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Northwestern University",
+      "openalex": "I111979921",
+      "ror": "https://ror.org/000e0be47",
+      "country": "US"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "US"
+  ],
+  "field": "Physics and Astronomy",
+  "topic_fields": [
+   {
+    "name": "Physics and Astronomy",
+    "id": "31"
+   }
+  ],
+  "subfield": "Astronomy and Astrophysics",
+  "topic": "Galaxies: Formation, Evolution, Phenomena",
+  "citations_by_year": []
+ }
+}
