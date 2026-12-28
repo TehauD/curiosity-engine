@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-28T14:25:06+00:00",
+ "checked": "2026-12-28T18:24:34+00:00",
  "ok": false,
  "status": "degraded",
  "research": {
@@ -28,7 +28,7 @@
    },
    "secondary_index": {
     "status": "completed",
-    "duration_seconds": 0.4
+    "duration_seconds": 0.6
    },
    "challenge": {
     "status": "completed",
@@ -52,7 +52,7 @@
    },
    "digest": {
     "status": "completed",
-    "duration_seconds": 108.7
+    "duration_seconds": 545.3
    },
    "relink": {
     "status": "completed",
@@ -64,27 +64,27 @@
    },
    "confirm": {
     "status": "completed",
-    "duration_seconds": 25.8
+    "duration_seconds": 0.0
    },
    "deepen": {
     "status": "completed",
-    "duration_seconds": 242.6
+    "duration_seconds": 0.0
    },
    "authority": {
     "status": "completed",
-    "duration_seconds": 32.5
+    "duration_seconds": 0.0
    },
    "people": {
     "status": "completed",
-    "duration_seconds": 1.6
+    "duration_seconds": 0.6
    },
    "places": {
     "status": "completed",
-    "duration_seconds": 5.4
+    "duration_seconds": 0.1
    },
    "scrutiny": {
     "status": "completed",
-    "duration_seconds": 129.9
+    "duration_seconds": 12.2
    },
    "leaps": {
     "status": "completed",
@@ -92,7 +92,7 @@
    },
    "rising": {
     "status": "completed",
-    "duration_seconds": 2.1
+    "duration_seconds": 0.0
    },
    "resolve": {
     "status": "completed",
@@ -104,25 +104,29 @@
    },
    "reflect": {
     "status": "deferred",
-    "reason": "budget exhausted",
+    "reason": "RuntimeError: NIM timeout: nvidia/nemotron-3-nano-omni-30b-a3b-reasoning did not answer within 180.0s",
+    "duration_seconds": 52.6
+   },
+   "thesis": {
+    "status": "completed",
     "duration_seconds": 0.0
    },
    "trace": {
     "status": "completed",
-    "duration_seconds": 205.8
+    "duration_seconds": 293.4
    },
    "investigate": {
     "status": "deferred",
     "reason": "budget exhausted",
-    "duration_seconds": 202.5
+    "duration_seconds": 186.6
    },
    "learn": {
     "status": "completed",
-    "duration_seconds": 6.7
+    "duration_seconds": 9.2
    },
    "secondary_index_save": {
     "status": "completed",
-    "duration_seconds": 0.4
+    "duration_seconds": 0.5
    },
    "plan": {
     "status": "completed",
@@ -130,19 +134,19 @@
    },
    "gather": {
     "status": "completed",
-    "duration_seconds": 537.3
+    "duration_seconds": 220.6
    },
    "triage": {
     "status": "completed",
-    "duration_seconds": 526.4
+    "duration_seconds": 915.8
    },
    "read": {
     "status": "completed",
-    "duration_seconds": 528.3
+    "duration_seconds": 271.0
    },
    "connect": {
     "status": "completed",
-    "duration_seconds": 29.9
+    "duration_seconds": 80.3
    },
    "policy": {
     "status": "deferred",
@@ -150,26 +154,26 @@
     "duration_seconds": null
    }
   },
-  "embedding_backlog": 163,
-  "skipped_count": 2,
+  "embedding_backlog": 165,
+  "skipped_count": 3,
   "recovery": {
    "pending": 0,
    "needs_review": 0,
    "due": 0
   },
   "question_backlog": 0,
-  "secondary_indexed": 519,
+  "secondary_indexed": 521,
   "publication_safe": true
  },
  "problems": [
   {
    "key": "skip:migrate",
-   "title": "The 'migrate' stage has been skipped in the last 45 runs",
+   "title": "The 'migrate' stage has been skipped in the last 46 runs",
    "detail": "Latest reason: EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b is unavailable this run"
   },
   {
    "key": "skip:policy",
-   "title": "The 'policy' stage has been skipped in the last 61 runs",
+   "title": "The 'policy' stage has been skipped in the last 62 runs",
    "detail": "Latest reason: EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b did not answer earlier this run"
   },
   {
@@ -209,6 +213,6 @@
   }
  ],
  "runs_seen": 90,
- "last_run": "2026-12-28T14:24:59+00:00",
- "last_url": "https://github.com/TehauD/curiosity-engine/actions/runs/52307110042"
+ "last_run": "2026-12-28T18:24:23+00:00",
+ "last_url": "https://github.com/TehauD/curiosity-engine/actions/runs/52349916347"
 }
