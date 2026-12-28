@@ -1,0 +1,271 @@
+{
+ "id": "f7ac791b1b85",
+ "slug": "paper2lean-turning-whole-math-research-papers-into-f7ac79",
+ "url": "https://arxiv.org/abs/2611.26272",
+ "discussion": null,
+ "source": "Semantic Scholar",
+ "published": "2026-11-19",
+ "added": "2026-12-28T14:08:32+00:00",
+ "date": "2026-12-28",
+ "topic": "math",
+ "found_via": {
+  "query": "like the best of Mathematics",
+  "question": null,
+  "service": "Semantic Scholar recommendations"
+ },
+ "title": "Paper2Lean: turning whole math research papers into machine-checked Lean projects",
+ "original_title": "Paper2Lean: Agentic Autoformalization of Mathematical Research Papers at Scale",
+ "biblio": {
+  "authors": [
+   "Yi-Fan Bai",
+   "Yan-Tao Li",
+   "Jiang Yu",
+   "Jing-Wei Liang"
+  ],
+  "arxiv_id": "2611.26272",
+  "year": 2026,
+  "cited_by": 5
+ },
+ "abstract": "",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Agentic autoformalization of papers into Lean projects",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "Paper2Lean is an agent-based pipeline that reads a mathematics research paper (as a PDF), extracts its definitions, lemmas and theorems into a dependency graph, and has specialised language-model agents formalise each item in Lean, check and repair its meaning, prove it, and merge the results into one compiling project. Run on 20 papers in mathematical optimization, all 20 generated projects compiled with no unfinished 'sorry' placeholders, and after human review and repair the authors release OptPaper-20: 494 Lean files and 110,910 lines of code. The more interesting result is a negative one: a statement can pass the system's own semantic check and be proved in Lean and still misstate the paper, so the audit found 473 of 494 reviewed declarations faithful before manual correction. A small controlled comparison on three papers found two different base models both proved all 81 items, but at very different token costs.",
+ "why_it_matters": "For mathematicians and for people building AI systems for mathematics, it moves the bottleneck from 'can a machine find a proof' to 'does the machine's statement say what the author meant', which a proof checker cannot detect. It also produces a public corpus of paper-level formalizations that other groups can build on, and it shows how much human scaffolding (a pre-built background library) current systems still need.",
+ "research_question": "Can an agentic language-model pipeline convert an entire mathematical research paper into an integrated, compiling Lean project whose statements stay faithful to the source, and where does that process fail?",
+ "method": "Papers are converted with MinerU OCR, an extraction agent records each mathematical unit (assumptions, definitions, lemmas, theorems) plus its dependencies in JSON, and a dependency DAG drives staged processing: a formalizer, semantic checker and semantic repairer per item, then a planner/formalizer/prover/golfer proving stage with compilation-gated layers. Agents interact with Lean (toolchain leanprover/lean4 v4.30.0-rc2) through an LSP server, against mathlib plus a shared 'Foundation' library built with the M2F system from part of Bauschke & Combettes (2011) and Optlib. Evaluation is on 20 mathematical-optimization papers, with double human review by four experts (each paper read by two reviewers), plus a three-paper comparison of two base models under identical tooling and a 10-round…",
+ "findings": [
+  "All 20 automatically generated Lean projects compiled successfully with no proof placeholders, using mathlib plus a shared supporting library.",
+  "The released OptPaper-20 corpus contains 20 corrected paper-level formalizations totalling 494 Lean files and 110,910 lines of Lean code.",
+  "Before manual correction, 473 of the 494 reviewed declarations were judged semantically faithful by human reviewers, so successful compilation did not imply faithful formalization.",
+  "In the three-paper model comparison, GPT-5.6-Terra and DeepSeek-V4.1-Flash both proved all 81 items (11/11, 38/38 and 32/32), but token use differed sharply, e.g. 215,109,304 versus 926,283,566 tokens on Abbas & Attouch (2015) and 34,150,330 versus 44,088,265 on Moudafi & Oliny (2003).",
+  "Case studies show both failure directions: Remark 2.19 of Abbas & Attouch (2015) passed the agent's semantic check and was proved in Lean yet was judged unfaithful, while a faithful formalization of the Hessian-driven inertial equation from Alvarez et al. (2002) still had to be rewritten to be reusable downstream."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "The compilation and no-'sorry' claims are machine-checked by Lean's kernel and reproducible from the released code, but the central semantic-fidelity claim rests on human judgement by four experts in one narrow subfield, with no comparison against other formalization systems."
+ },
+ "limitations": [
+  "Only 20 papers from one narrow area (inertial acceleration methods and dynamical-system approaches in mathematical optimization) were tested, so nothing is shown about fields where mathlib coverage is thinner.",
+  "The pipeline leans on pre-existing scaffolding: the Foundation library it formalizes against was itself built with another system (M2F) from a textbook plus Optlib results, so the paper's own results are not fully self-contained.",
+  "Semantic fidelity is judged by human reviewers rather than checked mechanically, and the authors' own audit found statements that passed both the agent's semantic check and Lean; the released corpus also required manual refinement, and no cost analysis is given for token use in the hundreds of millions per paper."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Document- and project-level formalization already existed (ProofFlow, M2F, Archon), but this work scales an end-to-end paper-to-project pipeline to 20 papers, releases the resulting corpus, and documents the verification-versus-faithfulness gap with concrete cases.",
+ "key_claims": [
+  "All 20 generated Lean projects compile with no proof placeholders.",
+  "The OptPaper-20 corpus holds 494 Lean files and 110,910 lines of code.",
+  "Before manual correction, 473 of 494 reviewed declarations were judged faithful.",
+  "A statement can pass the agent's semantic check and be proved in Lean yet still be unfaithful to the source."
+ ],
+ "concepts": [
+  "autoformalization",
+  "formal proof",
+  "semantic fidelity",
+  "dependency graph",
+  "agentic workflow",
+  "theorem prover"
+ ],
+ "techniques": [
+  "lean",
+  "mathlib",
+  "llm agents",
+  "mineru ocr"
+ ],
+ "fields": [
+  "mathematics",
+  "computer science",
+  "optimization"
+ ],
+ "places": [],
+ "eli5": "Researchers built a robot assistant that reads a maths research paper and rewrites all of its theorems as code a computer can check line by line. It turned 20 papers into working code, but people still had to read it afterwards, because the robot sometimes proved something that wasn't quite what the paper said.",
+ "questions": [
+  "Does the pipeline still work outside mathematical optimization, where the supporting library mathlib and Foundation cannot supply much background theory?",
+  "Could semantic fidelity be checked automatically, or does it always need human mathematicians to spot a statement that is provable but wrong?",
+  "How much of the success comes from Paper2Lean itself versus the Foundation library that another system (M2F) had already formalized?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-28T14:08:32+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 26,
+  "found": 24,
+  "missing": [
+   {
+    "field": "findings",
+    "i": 3,
+    "numbers": [
+     "215,109,304",
+     "926,283,566"
+    ]
+   }
+  ]
+ },
+ "claim_support": {
+  "checked": "2026-12-28T14:08:32+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "All 20 automatically generated projects compile successfully without proof placeholders.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Following human review and semantic repair, we introduce OptPaper-20, a corpus of 20 corrected paper-level formalizations comprising 494 Lean files and 110,910 lines of Lean code.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Before manual correction, 473 of 494 reviewed declarations were judged faithful;",
+    "found": true,
+    "section": "Conclusion"
+   },
+   {
+    "quote": "The formalization of Remark 2.19 in Abbas & Attouch (2015) (Figure 5) passed the formalization agent’s semantic check and was successfully proved in Lean, but we judge it not semantically faithful.",
+    "found": false
+   }
+  ]
+ },
+ "vec_wait": "2026-12-28T14:08:32+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7237052166",
+  "matched_by": "arxiv",
+  "checked": "2026-12-28",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 6,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 43,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2611.26272",
+  "institutions": [
+   "Shanghai Jiao Tong University"
+  ],
+  "authors": [
+   {
+    "name": "Yifan Bai",
+    "openalex": "A5163131233",
+    "orcid": null,
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Shanghai Jiao Tong University",
+      "openalex": "I183067930",
+      "ror": "https://ror.org/0220qvk04",
+      "country": "CN"
+     }
+    ]
+   },
+   {
+    "name": "Yantao Li",
+    "openalex": "A5163084941",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Shanghai Jiao Tong University",
+      "openalex": "I183067930",
+      "ror": "https://ror.org/0220qvk04",
+      "country": "CN"
+     }
+    ]
+   },
+   {
+    "name": "Jian Yu",
+    "openalex": "A5163061704",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Shanghai Jiao Tong University",
+      "openalex": "I183067930",
+      "ror": "https://ror.org/0220qvk04",
+      "country": "CN"
+     }
+    ]
+   },
+   {
+    "name": "Jingwei Liang",
+    "openalex": "A5066789410",
+    "orcid": "https://orcid.org/0000-0003-0752-3851",
+    "position": "last",
+    "corresponding": true,
+    "institutions": [
+     {
+      "name": "Shanghai Jiao Tong University",
+      "openalex": "I183067930",
+      "ror": "https://ror.org/0220qvk04",
+      "country": "CN"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "CN"
+  ],
+  "field": "Computer Science",
+  "topic_fields": [
+   {
+    "name": "Computer Science",
+    "id": "17"
+   }
+  ],
+  "subfield": "Computational Theory and Mathematics",
+  "topic": "Mathematics, Computing, and Information Processing",
+  "citations_by_year": [
+   [
+    2026,
+    6
+   ]
+  ]
+ },
+ "cited": {
+  "found": true,
+  "checked": "2026-12-28",
+  "source": "Semantic Scholar",
+  "n": 5,
+  "capped": false,
+  "influential": 1,
+  "intents": {
+   "background": 0,
+   "methodology": 0,
+   "result": 0
+  },
+  "notable": [
+   {
+    "title": "Lean Adoption in Engineering Research: A Longitudinal Empirical Study of arXiv Preprints and Formal Proof Artifacts",
+    "year": 2026,
+    "url": "https://arxiv.org/abs/2612.09157",
+    "influential": true,
+    "intents": [],
+    "context": "Paper2Lean (arXiv:2611.26272 [7]) formalized 20 published optimization papers."
+   }
+  ]
+ }
+}

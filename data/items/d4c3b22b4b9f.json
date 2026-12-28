@@ -1,0 +1,288 @@
+{
+ "id": "d4c3b22b4b9f",
+ "slug": "rewriting-qubit-circuits-so-they-can-run-on-multi-d4c3b2",
+ "url": "https://doi.org/10.1140/epjqt/s40507-024-00250-0",
+ "discussion": null,
+ "source": "OpenAlex",
+ "published": "2024-06-26",
+ "added": "2026-12-28T14:04:32+00:00",
+ "date": "2026-12-28",
+ "topic": "quantum",
+ "found_via": {
+  "query": "quantum algorithm",
+  "question": null,
+  "service": "OpenAlex search"
+ },
+ "title": "Rewriting qubit circuits so they can run on multi-level qudit hardware",
+ "original_title": "Efficient realization of quantum algorithms with qudits",
+ "biblio": {
+  "authors": [
+   "Anastasiia S. Nikolaeva",
+   "Evgeniy O. Kiktenko",
+   "Aleksey K. Fedorov"
+  ],
+  "doi": "10.1140/epjqt/s40507-024-00250-0",
+  "arxiv_id": "2111.04384",
+  "venue": "EPJ Quantum Technology",
+  "year": 2024,
+  "cited_by": 81,
+  "openalex": "https://openalex.org/W3213614447"
+ },
+ "abstract": "",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.0,
+ "triage_reason": "Substantive qudit algorithm implementation technique, widely cited",
+ "taste_p": null,
+ "arm": "quantum|quantum algorithm",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W3213614447",
+  "matched_by": "search",
+  "checked": "2026-12-28",
+  "type": "article",
+  "year": 2024,
+  "status": "published",
+  "venue": "EPJ Quantum Technology",
+  "venue_type": "journal",
+  "publisher": "Springer Science+Business Media",
+  "published_doi": "https://doi.org/10.1140/epjqt/s40507-024-00250-0",
+  "cited_by": 81,
+  "fwci": 7.1042,
+  "percentile": 0.98391636,
+  "top1": false,
+  "top10": true,
+  "references": 84,
+  "retracted": false,
+  "oa_status": "gold",
+  "oa_url": "https://epjquantumtechnology.springeropen.com/counter/pdf/10.1140/epjqt/s40507-024-00250-0",
+  "institutions": [
+   "National University of Science and Technology",
+   "Russian Quantum Center"
+  ],
+  "authors": [
+   {
+    "name": "Anastasiia S. Nikolaeva",
+    "openalex": "A5082139769",
+    "orcid": "https://orcid.org/0000-0002-8321-7103",
+    "position": "first",
+    "corresponding": true,
+    "institutions": [
+     {
+      "name": "National University of Science and Technology",
+      "openalex": "I12003341",
+      "ror": "https://ror.org/019vsm959",
+      "country": "RU"
+     },
+     {
+      "name": "Russian Quantum Center",
+      "openalex": "I4210139586",
+      "ror": "https://ror.org/03v8t4025",
+      "country": "RU"
+     }
+    ]
+   },
+   {
+    "name": "Evgeniy O. Kiktenko",
+    "openalex": "A5033682739",
+    "orcid": "https://orcid.org/0000-0001-5760-441X",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "National University of Science and Technology",
+      "openalex": "I12003341",
+      "ror": "https://ror.org/019vsm959",
+      "country": "RU"
+     },
+     {
+      "name": "Russian Quantum Center",
+      "openalex": "I4210139586",
+      "ror": "https://ror.org/03v8t4025",
+      "country": "RU"
+     }
+    ]
+   },
+   {
+    "name": "Aleksey K. Fedorov",
+    "openalex": "A5072682251",
+    "orcid": "https://orcid.org/0000-0002-4722-3418",
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "National University of Science and Technology",
+      "openalex": "I12003341",
+      "ror": "https://ror.org/019vsm959",
+      "country": "RU"
+     },
+     {
+      "name": "Russian Quantum Center",
+      "openalex": "I4210139586",
+      "ror": "https://ror.org/03v8t4025",
+      "country": "RU"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "RU"
+  ],
+  "field": "Physics and Astronomy",
+  "topic_fields": [
+   {
+    "name": "Physics and Astronomy",
+    "id": "31"
+   }
+  ],
+  "subfield": "Atomic and Molecular Physics, and Optics",
+  "topic": "Quantum Computing Algorithms and Architecture",
+  "citations_by_year": [
+   [
+    2022,
+    2
+   ],
+   [
+    2023,
+    6
+   ],
+   [
+    2024,
+    13
+   ],
+   [
+    2025,
+    24
+   ],
+   [
+    2026,
+    36
+   ]
+  ]
+ },
+ "schema": 2,
+ "summary": "This paper proposes a way to take a quantum algorithm written as an ordinary qubit circuit and rewrite it so it can run on hardware built from multi-level systems (qudits), which can hold several qubits' worth of information in one physical carrier. The method has two parts: a 'mapping finder' that decides which qubits of the circuit live inside which qudit, and a 'circuit constructor' that rewrites each gate as single-qudit rotations and phases plus two-qudit controlled-phase operations from a stated universal set. The authors argue that the number of entangling (two-body) operations never increases relative to a standard qubit implementation, and drops when the circuit contains Toffoli-type gates, and they give a greedy mapping-search algorithm of O(n^3) complexity for dimensions d = 4 to 7. A worked example runs a 6-qubit circuit on four 4-level qudits (ququarts), where the straightforward qubit route needs 33 two-body gates and the qudit route needs considerably fewer. No hardware run or noise simulation is reported; the advantage is argued and demonstrated on paper.",
+ "why_it_matters": "Most real quantum processors — trapped ions, neutral atoms, some photonic and solid-state systems — are physically multi-level, so treating them as strict two-level qubits throws away available capacity. Because entangling operations are typically the noisiest and slowest part of a circuit, a compilation method that reduces their number could lower total error on near-term devices. The result is mainly of interest to quantum compiler and transpiler developers, and to people designing algorithms for qudit-based hardware.",
+ "research_question": "How can a standard qubit circuit be systematically rewritten (transpiled) so that it runs efficiently on a processor built from a limited number of multi-level qudits, with fewer entangling operations?",
+ "method": "Theoretical and constructive: the authors define a native qudit gate set (single-qudit rotations and phases, plus a two-qudit controlled-phase gate), a qubit-to-qudit mapping, and a gate-by-gate circuit constructor that handles single-qudit, two-qudit and multi-qudit cases. They analyse mapping search by exhaustive enumeration of non-equivalent mappings and by polynomial heuristics, and they illustrate the whole pipeline on one example: a 6-qubit circuit with a 6-qubit controlled-Z gate, run on four ququarts (d = 4).",
+ "findings": [
+  "The transpilation is constructive and efficient: converting a single gate to its qudit form grows no more than polynomially in the number of qubits it touches, and converting a whole circuit grows linearly in the number of gates.",
+  "A greedy mapping-finder algorithm with O(n^3) complexity is given for qudit dimensions 4 ≤ d ≤ 7, while exhaustive search over non-equivalent mappings is only practical for small numbers of qudits and levels; for qutrits (d = 3) there is only one non-equivalent mapping.",
+  "In the worked example, a 6-qubit circuit with two ancilla qubits needs 33 two-body gates in the straightforward qubit implementation, of which 30 (5 × 6) come from decomposing the 6-qubit controlled-Z gate; the qudit version on four ququarts requires considerably fewer two-particle operations.",
+  "When the processor has at least as many qudits as the circuit has qubits (m ≥ n), the one-to-one mapping guarantees no more entangling gates than standard qubit transpilation, and strictly fewer if the circuit contains at least one Toffoli gate.",
+  "When there are fewer qudits than qubits but m·⌊log2 d⌋ ≥ n, the method makes it possible to run an n-qubit circuit on m qudits, which is not possible at all with m qubits."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "moderate",
+  "rationale": "The algorithmic and complexity claims are derived and constructive, but the demonstration is a single small hand-worked example with no hardware execution, noise model, or benchmark across circuits."
+ },
+ "limitations": [
+  "No experimental or noisy-simulation validation: the expectation that qudit gates will raise overall circuit fidelity is stated as an expectation, not measured.",
+  "The demonstration is one 6-qubit circuit on four ququarts, and the text provided does not state the resulting qudit gate count or the percentage reduction relative to the 33 two-body gates.",
+  "The advantage depends on the assumed processor model and native gate set; exhaustive mapping search becomes combinatorially expensive as the number of qudits and levels grows, and the excerpt does not address leakage or errors in the unused qudit levels."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Using qudits to compress qubit circuits is a known idea, but a full transpilation pipeline with an explicit universal qudit gate set, a mapping-search procedure and stated polynomial complexity bounds is a concrete new contribution.",
+ "key_claims": [
+  "Qubit circuits can be transpiled into sequences of single-qudit and two-qudit gates from a specific universal set.",
+  "The qudit version uses no more entangling gates than the standard qubit version when m ≥ n, and strictly fewer if the circuit has at least one Toffoli gate.",
+  "A greedy mapping-finder algorithm with O(n^3) complexity exists for qudit dimensions 4 to 7.",
+  "A 6-qubit circuit can be run on four 4-level qudits, where the straightforward qubit route needs 33 two-body gates."
+ ],
+ "concepts": [
+  "qudits",
+  "circuit transpilation",
+  "entangling gates",
+  "qubit-to-qudit mapping",
+  "noisy intermediate-scale quantum devices",
+  "gate decomposition"
+ ],
+ "techniques": [
+  "circuit transpilation",
+  "exhaustive search",
+  "greedy heuristic",
+  "gate decomposition"
+ ],
+ "fields": [
+  "quantum computing",
+  "quantum information science"
+ ],
+ "places": [],
+ "eli5": "Quantum computers usually use tiny 'switches' with only two positions, but some physical systems have more positions, like a switch with four or more settings. This paper gives a recipe for rewriting an ordinary quantum program so it fits onto fewer of these multi-setting switches, which means fewer of the tricky joint operations that are hardest to do accurately.",
+ "questions": [
+  "Does the reduction in two-body gates actually translate into higher output fidelity on real trapped-ion or neutral-atom hardware, including leakage into unused levels?",
+  "How well does the greedy mapping heuristic perform compared with exhaustive search on larger circuits and higher qudit dimensions?",
+  "Can this transpilation approach be combined with quantum error correction, where encoding schemes already impose constraints on which operations are available?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-28T14:04:32+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 4,
+  "found": 4,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-28T14:04:32+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "We provide an explicit scheme of transpiling qubit circuits into sequences of single-qudit and two-qudit gates taken from a particular universal set.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "If the input qubit circuit has at least one Toffoli gate, then the number of entangling gates in the corresponding qudit circuit is strictly smaller compared to the one in the standard qubit-based transpilation result.",
+    "found": false
+   },
+   {
+    "quote": "In particular, a greedy algorithm for the mapping finder of $\\mathcal{O}(n^{3})$ complexity for $4\\leq d\\leq 7$ is shown.",
+    "found": true,
+    "section": "Discussion"
+   },
+   {
+    "quote": "the straightforward qubit-based decomposition of the input circuit results in $N_{\\text{2-body}}^{\\rm qb}=33$ two-qubit",
+    "found": true,
+    "section": "Realizing 6-qubit quantum circuit with ququarts"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-28T14:08:32+00:00",
+ "notices": {
+  "checked": "2026-12-28",
+  "source": "Crossref",
+  "items": []
+ },
+ "cited": {
+  "found": true,
+  "checked": "2026-12-28",
+  "source": "Semantic Scholar",
+  "n": 68,
+  "capped": false,
+  "influential": 1,
+  "intents": {
+   "background": 3,
+   "methodology": 1,
+   "result": 0
+  },
+  "notable": [
+   {
+    "title": "Progress in the Development of Quantum Algorithms and Software",
+    "year": 2025,
+    "url": "https://arxiv.org/abs/2505.04285",
+    "influential": true,
+    "intents": [],
+    "context": "[ 72, 73], the original Hamiltonian is mapped onto a quadratic form in binary variables, equivalent to an Ising Hamiltonian, making the problem amenable to quantum annealing: (9) where x i are binary variables, a i are linear coefficients, and b i are interaction coefficients."
+   }
+  ]
+ }
+}

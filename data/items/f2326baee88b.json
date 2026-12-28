@@ -1,0 +1,246 @@
+{
+ "id": "f2326baee88b",
+ "slug": "rewarding-early-taps-helps-a-neural-network-sync-t-f2326b",
+ "url": "https://doi.org/10.1038/s44271-026-00529-1",
+ "discussion": null,
+ "source": "OpenAlex",
+ "published": "2026-09-12",
+ "added": "2026-12-28T14:00:51+00:00",
+ "date": "2026-12-28",
+ "topic": "mind",
+ "found_via": {
+  "query": "which learning rule trains recurrent excitatory inhibitory network to a stable oscillator",
+  "question": "q-3c6acde1",
+  "service": "OpenAlex search"
+ },
+ "title": "Rewarding early taps helps a neural network sync to a beat like humans do",
+ "original_title": "Reinforcement-trained recurrent networks reproduce human beat-synchronization dynamics",
+ "biblio": {
+  "authors": [
+   "Yassaman Ommi",
+   "Matin Yousefabadi",
+   "Jonathan J. Cannon"
+  ],
+  "doi": "10.1038/s44271-026-00529-1",
+  "venue": "Communications Psychology",
+  "year": 2026,
+  "cited_by": 1,
+  "openalex": "https://openalex.org/W7212363479"
+ },
+ "abstract": "",
+ "read_depth": "summary",
+ "triage_score": 8.0,
+ "currency": 0.0,
+ "triage_reason": "Rhythmic training target drives learned synchronization dynamics",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7212363479",
+  "matched_by": "search",
+  "checked": "2026-12-28",
+  "type": "article",
+  "year": 2026,
+  "status": "published",
+  "venue": "Communications Psychology",
+  "venue_type": "journal",
+  "publisher": "Springer Science+Business Media",
+  "published_doi": "https://doi.org/10.1038/s44271-026-00529-1",
+  "cited_by": 1,
+  "fwci": 0.0,
+  "percentile": 0.0,
+  "top1": false,
+  "top10": false,
+  "references": 91,
+  "retracted": false,
+  "oa_status": "gold",
+  "oa_url": "https://www.nature.com/articles/s44271-026-00529-1_reference.pdf",
+  "institutions": [
+   "McMaster University"
+  ],
+  "authors": [
+   {
+    "name": "Yassaman Ommi",
+    "openalex": "A5037191678",
+    "orcid": "https://orcid.org/0009-0000-7526-6063",
+    "position": "first",
+    "corresponding": true,
+    "institutions": [
+     {
+      "name": "McMaster University",
+      "openalex": "I98251732",
+      "ror": "https://ror.org/02fa3aq29",
+      "country": "CA"
+     }
+    ]
+   },
+   {
+    "name": "Matin Yousefabadi",
+    "openalex": "A5061194214",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "McMaster University",
+      "openalex": "I98251732",
+      "ror": "https://ror.org/02fa3aq29",
+      "country": "CA"
+     }
+    ]
+   },
+   {
+    "name": "Jonathan J. Cannon",
+    "openalex": "A5013951796",
+    "orcid": "https://orcid.org/0000-0001-7561-6529",
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "McMaster University",
+      "openalex": "I98251732",
+      "ror": "https://ror.org/02fa3aq29",
+      "country": "CA"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "CA"
+  ],
+  "field": "Neuroscience",
+  "topic_fields": [
+   {
+    "name": "Neuroscience",
+    "id": "28"
+   },
+   {
+    "name": "Psychology",
+    "id": "32"
+   }
+  ],
+  "subfield": "Cognitive Neuroscience",
+  "topic": "Neuroscience and Music Perception",
+  "citations_by_year": [
+   [
+    2025,
+    1
+   ]
+  ]
+ },
+ "schema": 2,
+ "summary": "A recurrent neural network trained by reinforcement learning to tap along with metronome beats reproduces several well-documented quirks of human timing. Of four reward schemes tested, the one that worked best paid out more for taps that came slightly early than for late ones, and also rewarded matching the tempo. That agent corrected timing errors in the same asymmetric way humans do (fixing lateness more than earliness), tapped ahead of the beat when timing was jittery, and kept a steady tempo during a tapping-continuation phase it had never been trained on. Its internal activity also showed patterns seen in monkeys trained to synchronize, plus signs of the human tendency to hear clicks grouped in twos. The authors argue this supports the idea that an intrinsic reward for acting early, plus imitation, may help children develop the ability to move to music.",
+ "why_it_matters": "How people learn to move in time with music is a developmental puzzle, and this offers a concrete, testable story: a simple built-in bias toward acting early, reinforced by reward, may be enough to produce human-like synchronisation. For researchers in music cognition and computational neuroscience it provides a working model system where the learning rules can be varied and measured, rather than inferred from behaviour alone.",
+ "research_question": "What kind of reward signal, learned through reinforcement, is sufficient to produce human-like development of synchronising movement to a rhythmic beat?",
+ "method": "A computational simulation: a recurrent neural network receives metronomic cues at a range of tempi and outputs 'finger taps' with a short delay, trained by reinforcement learning under four different schemes that incentivise tap/cue synchrony in distinct ways. The trained agent was then probed with timing jitter added during training or testing, and in a tapping-continuation phase that was not part of training; its neural activity was compared with recordings from monkeys trained to synchronise.",
+ "findings": [
+  "Of the four reinforcement schemes, the most successful rewarded early taps more than late taps and additionally incentivised tempo matching.",
+  "The trained agent's tapping error correction captured key qualitative and quantitative features of human error-correction data, including the asymmetry in which lateness is corrected more than earliness.",
+  "When timing jitter was introduced in training or testing, the agent showed a human-like tendency to tap ahead of the cues (a 'negative mean asynchrony') that closely resembled human data in its scaling with jitter and with amount of training.",
+  "The agent maintained accurate inter-tap timing during a tapping-continuation phase, indicating internalised tempo, even though that condition was not included in its training.",
+  "The network's activity showed patterns observed in monkeys trained to synchronise, as well as signs of 'rhythmitization' — the human tendency to perceive metronome clicks in groups of two."
+ ],
+ "evidence": {
+  "type": "simulation",
+  "strength": "preliminary",
+  "rationale": "The claims rest on a single model system compared against human and monkey data, and the summary available here reports no effect sizes, statistics or sample details, so the strength of the matches cannot be checked."
+ },
+ "limitations": [
+  "The summary gives no numbers — no error magnitudes, correlations, sample sizes or statistics — so the 'qualitative and quantitative' matches to human data cannot be assessed from what is reported here.",
+  "The model uses abstract metronome cues and discrete taps, not real music or a body, so how far the results extend to dancing or musical rhythm is unclear.",
+  "The central developmental claim — that intrinsic reward for early action and imitation matters for how children acquire synchronisation — is an inference from the model, not something tested in human learners."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Identifying a specific reward shape (paying more for early taps, plus tempo matching) that reproduces several human synchronisation signatures at once, including an untrained continuation phase, goes beyond earlier models that matched only some of these behaviours.",
+ "key_claims": [
+  "A reward scheme that pays more for early taps than late taps, plus tempo matching, trains the best synchronising agent.",
+  "The trained agent corrects late taps more than early taps, as humans do.",
+  "With timing jitter the agent taps ahead of the beat, scaling with jitter and training like human data.",
+  "The agent keeps accurate tempo in a continuation phase it was never trained on."
+ ],
+ "concepts": [
+  "beat synchronization",
+  "negative mean asynchrony",
+  "intrinsic reward",
+  "error correction",
+  "rhythmitization",
+  "internal tempo",
+  "audiomotor timing"
+ ],
+ "techniques": [
+  "reinforcement learning",
+  "recurrent neural network",
+  "computational modeling",
+  "timing jitter perturbation"
+ ],
+ "fields": [
+  "music cognition",
+  "computational neuroscience",
+  "motor control"
+ ],
+ "places": [],
+ "eli5": "Scientists built a computer 'brain' whose job was to tap along with a clicking metronome, and taught it only by giving points for tapping well. The best teacher trick was to give more points for tapping a bit early than for tapping late — and the computer then started behaving like people do, tapping slightly ahead of the beat and keeping the rhythm even when the clicks stopped.",
+ "questions": [
+  "Would the same early-tap reward bias emerge in children learning to keep time, or is it imposed by the experimenter rather than discovered?",
+  "Do the four reward schemes differ in ways that matter for other sensorimotor timing tasks, or is the early-tap bias specific to synchronisation?",
+  "How well does the model hold up with real musical rhythm, expressive timing and whole-body movement rather than metronome clicks and discrete taps?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-28T14:00:51+00:00",
+  "v": 3,
+  "against": "summary",
+  "numbers": 0,
+  "found": 0,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-28T14:00:51+00:00",
+  "v": 1,
+  "against": "summary",
+  "items": [
+   {
+    "quote": "We find that the most successful of these schemes rewards early taps more than late ones and additionally incentivizes tempo matching.",
+    "found": true
+   },
+   {
+    "quote": "The trained agent exhibits tapping error correction that captures key qualitative and quantitative features of human error correction data, including an asymmetry in which lateness is corrected more than earliness.",
+    "found": true
+   },
+   {
+    "quote": "When timing jitter is introduced into training or testing, the agent shows a human-like tendency to tap ahead of the cues (a \"negative mean asynchrony\") that closely resembles human data in its scaling with jitter and amount of training.",
+    "found": true
+   },
+   {
+    "quote": "The agent also maintains accurate inter-tap timing during a tapping continuation phase, demonstrating human-like internalization of tempo, despite the fact that this condition was not included in its training.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-28T14:08:32+00:00",
+ "notices": {
+  "checked": "2026-12-28",
+  "source": "Crossref",
+  "items": []
+ },
+ "cited": {
+  "found": true,
+  "checked": "2026-12-28",
+  "source": "Semantic Scholar",
+  "n": 1,
+  "capped": false,
+  "influential": 0,
+  "intents": {
+   "background": 0,
+   "methodology": 0,
+   "result": 0
+  },
+  "notable": []
+ }
+}

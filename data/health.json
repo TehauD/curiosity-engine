@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-28T13:07:25+00:00",
+ "checked": "2026-12-28T14:25:06+00:00",
  "ok": false,
  "status": "degraded",
  "research": {
@@ -20,7 +20,7 @@
    },
    "listen": {
     "status": "completed",
-    "duration_seconds": 0.5
+    "duration_seconds": 0.6
    },
    "recover_notes": {
     "status": "completed",
@@ -28,7 +28,7 @@
    },
    "secondary_index": {
     "status": "completed",
-    "duration_seconds": 0.6
+    "duration_seconds": 0.4
    },
    "challenge": {
     "status": "completed",
@@ -52,7 +52,7 @@
    },
    "digest": {
     "status": "completed",
-    "duration_seconds": 207.2
+    "duration_seconds": 108.7
    },
    "relink": {
     "status": "completed",
@@ -64,27 +64,27 @@
    },
    "confirm": {
     "status": "completed",
-    "duration_seconds": 85.5
+    "duration_seconds": 25.8
    },
    "deepen": {
     "status": "completed",
-    "duration_seconds": 449.9
+    "duration_seconds": 242.6
    },
    "authority": {
     "status": "completed",
-    "duration_seconds": 0.4
+    "duration_seconds": 32.5
    },
    "people": {
     "status": "completed",
-    "duration_seconds": 2.6
+    "duration_seconds": 1.6
    },
    "places": {
     "status": "completed",
-    "duration_seconds": 1.4
+    "duration_seconds": 5.4
    },
    "scrutiny": {
     "status": "completed",
-    "duration_seconds": 7.2
+    "duration_seconds": 129.9
    },
    "leaps": {
     "status": "completed",
@@ -92,42 +92,37 @@
    },
    "rising": {
     "status": "completed",
-    "duration_seconds": 0.0
+    "duration_seconds": 2.1
    },
    "resolve": {
     "status": "completed",
     "duration_seconds": 0.0
    },
    "grade": {
-    "status": "deferred",
-    "reason": "EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b did not answer earlier this run",
+    "status": "completed",
     "duration_seconds": 0.0
    },
    "reflect": {
     "status": "deferred",
-    "reason": "RuntimeError: NIM timeout: thinkingmachines/inkling-2-small did not answer within 180.0s",
-    "duration_seconds": 180.1
-   },
-   "thesis": {
-    "status": "completed",
+    "reason": "budget exhausted",
     "duration_seconds": 0.0
    },
    "trace": {
     "status": "completed",
-    "duration_seconds": 230.0
+    "duration_seconds": 205.8
    },
    "investigate": {
     "status": "deferred",
     "reason": "budget exhausted",
-    "duration_seconds": 337.3
+    "duration_seconds": 202.5
    },
    "learn": {
     "status": "completed",
-    "duration_seconds": 8.6
+    "duration_seconds": 6.7
    },
    "secondary_index_save": {
     "status": "completed",
-    "duration_seconds": 0.6
+    "duration_seconds": 0.4
    },
    "plan": {
     "status": "completed",
@@ -135,19 +130,19 @@
    },
    "gather": {
     "status": "completed",
-    "duration_seconds": 237.2
+    "duration_seconds": 537.3
    },
    "triage": {
     "status": "completed",
-    "duration_seconds": 661.9
+    "duration_seconds": 526.4
    },
    "read": {
     "status": "completed",
-    "duration_seconds": 177.3
+    "duration_seconds": 528.3
    },
    "connect": {
     "status": "completed",
-    "duration_seconds": 0.6
+    "duration_seconds": 29.9
    },
    "policy": {
     "status": "deferred",
@@ -155,26 +150,26 @@
     "duration_seconds": null
    }
   },
-  "embedding_backlog": 157,
-  "skipped_count": 4,
+  "embedding_backlog": 163,
+  "skipped_count": 2,
   "recovery": {
    "pending": 0,
    "needs_review": 0,
    "due": 0
   },
   "question_backlog": 0,
-  "secondary_indexed": 513,
+  "secondary_indexed": 519,
   "publication_safe": true
  },
  "problems": [
   {
    "key": "skip:migrate",
-   "title": "The 'migrate' stage has been skipped in the last 44 runs",
+   "title": "The 'migrate' stage has been skipped in the last 45 runs",
    "detail": "Latest reason: EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b is unavailable this run"
   },
   {
    "key": "skip:policy",
-   "title": "The 'policy' stage has been skipped in the last 60 runs",
+   "title": "The 'policy' stage has been skipped in the last 61 runs",
    "detail": "Latest reason: EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b did not answer earlier this run"
   },
   {
@@ -209,11 +204,11 @@
   },
   {
    "key": "slow",
-   "title": "2 of the last 3 runs hit the time limit for model calls",
+   "title": "3 of the last 3 runs hit the time limit for model calls",
    "detail": "Usually a slow or unavailable model service. Runs still save, but later stages may be cut short."
   }
  ],
  "runs_seen": 90,
- "last_run": "2026-12-28T13:07:15+00:00",
- "last_url": "https://github.com/TehauD/curiosity-engine/actions/runs/52294272442"
+ "last_run": "2026-12-28T14:24:59+00:00",
+ "last_url": "https://github.com/TehauD/curiosity-engine/actions/runs/52307110042"
 }

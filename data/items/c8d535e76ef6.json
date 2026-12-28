@@ -1,0 +1,245 @@
+{
+ "id": "c8d535e76ef6",
+ "slug": "depth-estimating-ai-flips-mountains-into-valleys-w-c8d535",
+ "url": "https://arxiv.org/abs/2612.39485",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-23",
+ "added": "2026-12-28T14:06:04+00:00",
+ "date": "2026-12-28",
+ "topic": "latent",
+ "found_via": {
+  "query": "planetary science",
+  "question": null
+ },
+ "title": "Depth-estimating AI flips mountains into valleys when light comes from below",
+ "original_title": "Upside-Down Craters and Inverted Mountains: A Light-from-Above Prior in Monocular Depth Foundation Models",
+ "biblio": {
+  "authors": [
+   "Mehran Tarif",
+   "Fatemeh Moradi",
+   "Mohammadhossein Homaei",
+   "Davide Quaglia"
+  ],
+  "arxiv_id": "2612.39485",
+  "primary_category": "cs.CV",
+  "categories": [
+   "cs.CV"
+  ],
+  "comment": "22 pages, 7 figures, 23 tables, including supplementary material. Code: https://github.com/mehran-tarif/light-from-above-depth ; Data: https://doi.org/10.5281/zenodo.25573291",
+  "pdf": "https://arxiv.org/pdf/2612.39485v1",
+  "updated": "2026-12-23"
+ },
+ "abstract": "A crater lit from one side looks like a dome lit from the other. Humans resolve this ambiguity by assuming that light comes from above. We show that many monocular depth foundation models behave as if they made the same assumption, and that this has a practical cost. Maps and orthophotos are shown north up, so at northern latitudes the Sun is near the bottom of the image, and some of these models turn ridges into valleys. We use orbital images of Mars and the Moon and aerial images of Earth, where terrain models give the true relief. Each terrain tile is shown to a model in 12 orientations, and we count how often the sign of the predicted relief flips when the light moves from the top of the image to the bottom. The main tests were specified in advance, on sites chosen by written rules before any result was seen. On six new Mars sites, 17 of 21 models show a light-from-above prior. Of those 17, 14 show it again on six lunar sites and 12 on six Swiss sites in colour. Both meet the pre-specified 70%; the Moon falls below it under a Bonferroni correction and Earth under its pre-specified Holm correction. When we render the true terrain and move only the light, all 21 models show the prior on Mars. Turning the terrain under a fixed light also changes predictions, but about equally in both directions. In a post-hoc analysis, a plain 180-degree rotation raises accuracy on the Swiss tiles for 20 of 21 models, by up to 33 points. We release the planetary tiles, the code and all per-image results.",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Novel finding: depth models inherit light-from-above prior",
+ "taste_p": null,
+ "arm": "cosmos|planetary science",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "Monocular depth models guess 3D relief from a single image, and the authors show that many of them behave as if the light in the scene comes from the top of the picture. Because maps and orthophotos are published north-up, at northern latitudes the Sun sits near the bottom of the image, and these models can turn ridges into valleys. Testing 21 depth models on co-registered orbital images of Mars and the Moon plus colour aerial images of Switzerland, each tile was shown in 12 orientations and the sign of the predicted relief was checked against real terrain models. On six new Mars sites chosen by a written rule in advance, 17 of 21 models showed the bias; 14 of those 17 carried it to the Moon and 12 to the Swiss tiles, meeting the pre-set 70% threshold but slipping below it under Bonferroni and Holm corrections. Rendering the true terrain and moving only the light reproduced the bias, showing it tracks the illumination direction rather than the orientation of the landscape.",
+ "why_it_matters": "Anyone using depth foundation models on orbital or aerial imagery — for planetary topography, terrain analysis or automated mapping — may be reading inverted relief without noticing, especially on north-up images. It also gives planetary scientists a concrete reason to check lighting geometry before trusting single-image depth estimates, and suggests a cheap fix (rotate so the Sun is at the top) that helps for some models but not all.",
+ "research_question": "Do monocular depth foundation models carry a human-like 'light comes from above' assumption that makes them invert terrain relief when the illumination in the image comes from the bottom?",
+ "method": "The authors cut tiles from co-registered orthoimage and digital terrain model pairs (HiRISE DTMs for Mars, LROC NAC DTMs for the Moon, swissSURFACE3D with SWISSIMAGE for Switzerland), showed each tile to 21 models from eight families in 12 rotations, and counted paired flips (b/c) where the sign of the plane-detrended predicted relief is correct in one orientation and wrong in the other. Confirmatory tests, stimuli and decision rules were written in a dated project log before the data were seen (though not registered externally), and a control re-rendered the true height models with Lambertian shading while moving only the light, or turning the terrain under a fixed light.",
+ "findings": [
+  "On the six pre-specified Mars-2 sites, 17 of 21 models were confirmed (10 of the 11 named in advance, 7 of the 10 added later), with strong cases such as Depth Anything V2 Small at b/c = 176/4 and DP2-H at 129/11.",
+  "Of the 17 Mars-2-confirmed models, 14 (82%) also showed the prior on the Moon and 12 (71%) on the Swiss colour tiles, meeting the pre-specified 70% rule but dropping to 11/17 (65%) under Bonferroni (Moon) and Holm (Earth) corrections.",
+  "When the true terrain was rendered and only the light moved, the bias reappeared; the results report all 17 Mars-2-confirmed models confirmed on Mars renders (17 of 21 under the 21-model correction), and a cosine fit of accuracy against light azimuth peaks within 23° of the image top for Mars-2-confirmed models.",
+  "Absolute accuracy tempers the story: top-lit accuracy on Mars-2 reaches 86%, but on the Moon 12 of 21 models stay below 50% even with the Sun at the top and the maximum is 74%, so many models invert relief regardless of lighting.",
+  "Rotating the input so the Sun (from metadata) is at the top raises accuracy over the native orientation by up to +18 points on Mars-2 and +27 on the Moon, though some models lose up to 2 and 8 points; a post-hoc 180° rotation helps 20 of 21 models on the Swiss tiles by up to 33 points."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "The core Mars result rests on pre-specified decision rules, per-site replication and a causal relighting control, but the tests were logged rather than externally registered, models within a family are not independent, and the Moon and Earth transfers are marginal and fail under multiplicity…"
+ },
+ "limitations": [
+  "Most tiles are grey-level orbital images on which several models are weak (especially on the Moon), and the Earth test covers one country, mostly mountainous terrain, passing its rule by a single model; the Moon and Earth transfers change with analysis choices and with leaving out one site or block (post hoc, only 2 of 6 leave-one-out cases meet the Earth rule).",
+  "The abstract states that all 21 models show the prior on rendered Mars terrain, while the results report 17 confirmed under the 21-model correction, so the render result is narrower than the headline claim.",
+  "Synthetic rendered shapes are a weak probe of real behaviour (Spearman +0.23, 95% CI [−0.23, +0.63], p = 0.31), and the light-from-above prior is not the only error source — on the Moon many models invert relief whatever the light direction."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It extends earlier findings about shading cues in smaller depth networks to current depth foundation models, adds a pre-specified multi-domain test on real planetary and aerial imagery with terrain-model ground truth, and isolates light direction from terrain orientation with a relighting control.",
+ "key_claims": [
+  "Most tested monocular depth models invert terrain relief when the light comes from the bottom of the image rather than the top.",
+  "The directional bias follows the light direction, not the orientation of the terrain.",
+  "The bias replicates on new Mars sites chosen in advance and transfers to the Moon and to colour aerial images, though those transfers are marginal.",
+  "Rotating an image so the Sun is at the top can raise relief-sign accuracy substantially, but for some models it costs accuracy."
+ ],
+ "concepts": [
+  "light-from-above prior",
+  "bas-relief ambiguity",
+  "monocular depth estimation",
+  "shading cues",
+  "digital terrain models",
+  "confirmatory analysis"
+ ],
+ "techniques": [
+  "depth foundation models",
+  "lambertian relighting",
+  "paired sign-flip test",
+  "plane detrending and pearson correlation"
+ ],
+ "fields": [
+  "computer vision",
+  "planetary science",
+  "remote sensing"
+ ],
+ "places": [
+  {
+   "name": "Switzerland",
+   "lat": 46.8,
+   "lon": 8.2
+  }
+ ],
+ "eli5": "If a photo of a hill is lit from the wrong side, it can look like a hole instead of a bump. Some AI programs that guess height from one picture make the same mistake — they assume the Sun is at the top of the image, so a map turned the other way can make a mountain look like a ditch.",
+ "questions": [
+  "Would adding vertical flips or 180° rotations to training remove the bias, given that the released training recipes use only cropping, resizing and horizontal flipping?",
+  "Does the same prior appear in ordinary upright photographs, or in domains with no natural 'up' such as microscopy?",
+  "Can the prior be turned into a useful cue for estimating topography from single orbital images where stereo coverage is sparse?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-28T14:06:04+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 34,
+  "found": 34,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-28T14:06:04+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "On Mars-2, 17 of the 21 models are confirmed: 10 of the 11 models named in the test and 7 of the 10 added later.",
+    "found": true,
+    "section": "Confirmatory test on six new Mars sites"
+   },
+   {
+    "quote": "The directional bias follows the light, not the orientation of the terrain.",
+    "found": false
+   },
+   {
+    "quote": "Of the 17 models confirmed on Mars-2, 12 (71 %) are also confirmed on Earth, which meets the pre-specified 70% by a single model",
+    "found": true,
+    "section": "Transfer to aerial images of Earth"
+   },
+   {
+    "quote": "Rotating the input so that the Sun, known from the metadata, is at the top raises accuracy over the native orientation by up to $+18$ points on Mars-2 and $+27$ on the Moon.",
+    "found": false
+   }
+  ]
+ },
+ "vec_wait": "2026-12-28T14:08:32+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7254244326",
+  "matched_by": "arxiv",
+  "checked": "2026-12-28",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 0,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 33,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2612.39485",
+  "institutions": [
+   "University of Verona",
+   "Universidad de Extremadura"
+  ],
+  "authors": [
+   {
+    "name": "Mehran Tarif",
+    "openalex": "A5093495498",
+    "orcid": "https://orcid.org/0009-0003-0951-1800",
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of Verona",
+      "openalex": "I119439378",
+      "ror": "https://ror.org/039bp8j42",
+      "country": "IT"
+     }
+    ]
+   },
+   {
+    "name": "Fatemeh Moradi",
+    "openalex": "A5084462633",
+    "orcid": "https://orcid.org/0009-0001-6077-7503",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of Verona",
+      "openalex": "I119439378",
+      "ror": "https://ror.org/039bp8j42",
+      "country": "IT"
+     }
+    ]
+   },
+   {
+    "name": "Mohammadhossein Homaei",
+    "openalex": "A5046828458",
+    "orcid": "https://orcid.org/0000-0002-6108-6632",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Universidad de Extremadura",
+      "openalex": "I80606768",
+      "ror": "https://ror.org/0174shg90",
+      "country": "ES"
+     }
+    ]
+   },
+   {
+    "name": "Davide Quaglia",
+    "openalex": "A5050479727",
+    "orcid": "https://orcid.org/0000-0002-0775-939X",
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of Verona",
+      "openalex": "I119439378",
+      "ror": "https://ror.org/039bp8j42",
+      "country": "IT"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "IT",
+   "ES"
+  ],
+  "field": "Computer Science",
+  "topic_fields": [
+   {
+    "name": "Computer Science",
+    "id": "17"
+   }
+  ],
+  "subfield": "Computer Vision and Pattern Recognition",
+  "topic": "Advanced Vision and Imaging",
+  "citations_by_year": []
+ }
+}
