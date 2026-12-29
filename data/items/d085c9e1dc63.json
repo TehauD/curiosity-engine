@@ -1,0 +1,157 @@
+{
+ "id": "d085c9e1dc63",
+ "slug": "reworld-5b-real-time-interactive-world-model-with-d085c9",
+ "url": "https://huggingface.co/zhifeichen097/ReWorld-5B",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2026-09-01",
+ "added": "2026-12-29T17:55:39+00:00",
+ "date": "2026-12-29",
+ "topic": "mind",
+ "found_via": {
+  "query": "memory consolidation",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "ReWorld-5B: Real-time interactive world model with long-horizon memory",
+ "original_title": "zhifeichen097/ReWorld-5B: ReWorld is a real-time interactive world model with long-horizon memory. Given a start image, a text prompt, and a stream of keyboard/camera actions, it generates an explorable world as $704\\times1280$ streaming video — and when the camera leaves a place and later…",
+ "biblio": {
+  "hf": "zhifeichen097/ReWorld-5B",
+  "hf_kind": "model",
+  "owner": "zhifeichen097",
+  "likes": 2,
+  "downloads": 0,
+  "pipeline": "image-to-video",
+  "library": "wan2.2",
+  "license": "apache-2.0",
+  "created": "2026-09-01",
+  "pushed": "2026-09-01",
+  "topics": [
+   "wan2.2",
+   "world-model",
+   "video-generation",
+   "image-to-video",
+   "camera-control",
+   "long-video-generation",
+   "long-horizon-memory",
+   "autoregressive"
+  ],
+  "papers": {
+   "arxiv": [
+    "2608.23565"
+   ]
+  },
+  "authors": [
+   "zhifeichen097"
+  ],
+  "makers": [
+   {
+    "login": "zhifeichen097",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "observed_revision": "c3ee7fea365e58ae0f3e28d5bebe3abb5d3230bf",
+  "revision_kind": "Hub listing revision",
+  "access": "not gated (Hub metadata)",
+  "description": "ReWorld is a real-time interactive world model with long-horizon memory. Given a start image, a text prompt, and a stream of keyboard/camera actions, it generates an explorable world as $704\\times1280$ streaming video — and when the camera leaves a place and later returns, the scene is still…"
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 7.0,
+ "currency": 0.0,
+ "triage_reason": "Interactive world model with long-term memory",
+ "taste_p": null,
+ "arm": "mind|memory consolidation",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "ReWorld-5B is a real-time interactive world model that creates 704×1280 streaming video from a start image, a text prompt, and a sequence of keyboard or camera actions. It keeps the scene consistent when the camera leaves a location and later returns, using a bounded KV cache and a pose-indexed landmark bank. GPU memory usage stays constant regardless of rollout length, allowing minute-long out-and-back sequences. The model runs in two operating points: a high-fidelity multi-step mode using EMA weights and a real-time 4-step mode using a rank-128 DMD LoRA, both based on the same Wan2.2-TI2V-5B backbone. Training data includes over 220K pose-annotated clips from eight diverse sources aligned to a common physical action scale.",
+ "why_it_matters": "The model provides a tool for testing long-term memory in interactive AI systems, enabling consistent virtual environments without massive memory growth. It demonstrates that real-time video generation can be achieved with constant GPU resources, which could benefit robotics, gaming, and research on memory mechanisms.",
+ "research_question": "How can a real-time interactive world model maintain consistent visual scenes over long horizons while using limited memory resources?",
+ "method": "The work presents a software model trained on 220K+ pose-annotated clips from eight sources (Unreal, game, real-world) using chunk-wise causal autoregressive generation, random head routing, random chunk dropping, and a fixed KV budget with a pose-indexed landmark bank. Evaluation is done by generating streaming video from a start image and action stream, with experiments showing constant memory usage and revisit consistency.",
+ "findings": [
+  "ReWorld-5B generates 704×1280 streaming video from a start image, text prompt, and action stream.",
+  "It preserves scene consistency when the camera returns to a previously visited location, using a bounded KV cache of 12 chunks and a pose-indexed landmark bank.",
+  "GPU memory consumption stays constant across rollouts of any length, allowing minute-long out-and-back sequences without memory growth.",
+  "The model runs in two operating points: a high-fidelity multi-step mode using EMA weights and a real-time 4-step mode using a rank-128 DMD LoRA, both sharing the same Wan2.2-TI2V-5B backbone.",
+  "Training data comprises over 220K pose-annotated clips drawn from eight sources (Unreal, game, real-world footage) aligned to a common physical action scale."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "moderate",
+  "rationale": "the description provides detailed architecture and training data but lacks independent performance metrics or ablation studies."
+ },
+ "limitations": [
+  "The fixed 12‑chunk KV cache and landmark bank impose a hard memory limit, potentially restricting very long or highly detailed rollouts.",
+  "Real-time mode uses a rank‑128 DMD LoRA that reduces sampling steps, trading off visual fidelity for speed.",
+  "Training data, while diverse, is limited to eight sources and may not capture all real-world scenarios or fine‑grained physical interactions."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "first model that combines bounded memory with consistent long‑horizon video generation in real time.",
+ "key_claims": [
+  "ReWorld-5B generates 704×1280 streaming video from an image, text prompt, and action stream.",
+  "It maintains scene consistency when the camera revisits a location after leaving, using a bounded KV cache and landmark bank.",
+  "GPU memory usage stays constant regardless of rollout length, supporting minute‑long out‑and‑back sequences.",
+  "The model operates in two modes: high‑fidelity multi‑step and real‑time 4‑step, both sharing the same backbone."
+ ],
+ "concepts": [
+  "long-horizon memory",
+  "bounded kv cache",
+  "pose-indexed landmark",
+  "real-time streaming",
+  "chunk-wise causal"
+ ],
+ "techniques": [
+  "chunk-wise causal autoregressive",
+  "kv caching",
+  "rank-128 dmd lora"
+ ],
+ "fields": [
+  "latent"
+ ],
+ "places": [],
+ "eli5": "ReWorld-5B is a computer program that looks at a picture, reads a sentence, and then pretends to move a camera around a virtual world, keeping the scenery the same even if you go away and come back, all while using only a little computer memory.",
+ "questions": [
+  "How does the model decide which landmarks to retrieve when the camera moves to a new pose?",
+  "Can the fixed memory budget handle more complex or higher‑resolution environments without losing consistency?",
+  "What are the limits of the real-time 4‑step mode compared to the high‑fidelity multi‑step mode?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-29T17:55:39+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 9,
+  "found": 9,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-29T17:55:39+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "Given a start image, a text prompt, and a stream of keyboard/camera actions, it generates an explorable world as $704\\times1280$ streaming video",
+    "found": true
+   },
+   {
+    "quote": "and when the camera leaves a place and later returns, the scene is still there, instead of being re-invented.",
+    "found": true
+   },
+   {
+    "quote": "GPU memory stays constant no matter how long the rollout runs — minute-long out-and-back rollouts still regenerate the starting view.",
+    "found": true
+   },
+   {
+    "quote": "The released AR weights serve the multi-step mode directly; AR weights + LoRA serve the real-time mode.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-29T18:15:48+00:00"
+}

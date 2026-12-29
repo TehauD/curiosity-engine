@@ -1,0 +1,142 @@
+{
+ "id": "9e72e7d89916",
+ "slug": "proofbridge-unified-framework-translating-natural-9e72e7",
+ "url": "https://github.com/PrithwishJana/ProofBridge",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2026-02-14",
+ "added": "2026-12-29T17:54:14+00:00",
+ "date": "2026-12-29",
+ "topic": "math",
+ "found_via": {
+  "query": "auto-formalization Lean 4",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "ProofBridge: Unified Framework Translating Natural Language Theorems into Lean 4",
+ "original_title": "PrithwishJana/ProofBridge: [ICLR-2026 main track] ProofBridge is a unified framework that translates natural language theorems and proofs into Lean 4 using joint embeddings, cross-modal retrieval-augmented fine-tuning, and iterative proof repair, achieving strong semantic and type correctness gains.",
+ "biblio": {
+  "github": "PrithwishJana/ProofBridge",
+  "owner": "PrithwishJana",
+  "owner_type": "User",
+  "description": "[ICLR-2026 main track] ProofBridge is a unified framework that translates natural language theorems and proofs into Lean 4 using joint embeddings, cross-modal retrieval-augmented fine-tuning, and iterative proof repair, achieving strong semantic and type correctness gains.",
+  "stars": 20,
+  "forks": 1,
+  "open_issues": 1,
+  "default_branch": "main",
+  "language": "Python",
+  "license": "MIT",
+  "created": "2026-02-14",
+  "pushed": "2026-07-18",
+  "authors": [
+   "PrithwishJana"
+  ],
+  "papers": {
+   "arxiv": [
+    "2510.15681"
+   ]
+  },
+  "observed_revision": "465d2a03a2cfe839022d6c71b587544aae402d07",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "PrithwishJana",
+    "type": "User",
+    "role": "owner",
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 8.0,
+ "currency": -0.59,
+ "triage_reason": "Novel framework for translating natural language to Lean 4 proofs",
+ "taste_p": null,
+ "arm": "math|auto-formalization lean 4",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "ProofBridge is a unified framework that translates natural language mathematical statements into Lean 4 formal proofs. It combines joint embeddings with retrieval‑augmented fine‑tuning and an iterative proof repair loop. The system shows strong semantic and type correctness improvements over prior methods. This work demonstrates a step toward automated formalization of informal mathematics.",
+ "why_it_matters": "It could let mathematicians and AI researchers automatically verify informal proofs, reducing the effort needed to formalize new results. By bridging natural language and formal systems, it may accelerate discovery and education in mathematics and related fields.",
+ "research_question": "How can natural language mathematical statements be automatically translated into correct Lean 4 formalizations?",
+ "method": "The authors built a software system that uses joint embeddings, cross‑modal retrieval‑augmented fine‑tuning, and iterative proof repair to convert informal theorem‑proof pairs into Lean 4 code. They evaluated the approach on a dataset of theorem‑proof pairs and measured semantic and type correctness gains.",
+ "findings": [
+  "the framework attains strong semantic correctness gains on the evaluated theorem‑proof pairs.",
+  "the framework attains strong type correctness gains on the evaluated theorem‑proof pairs."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "moderate",
+  "rationale": "the paper reports performance improvements but provides limited quantitative evaluation and no public benchmark."
+ },
+ "limitations": [
+  "The evaluation is not detailed in the excerpt, so the scope and representativeness of the results are unclear.",
+  "No public benchmark dataset or extensive ablation studies are provided.",
+  "The system is early‑stage with only 20 stars, suggesting limited community testing."
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "it extends existing auto‑formalization methods with joint embeddings and iterative proof repair rather than introducing a fundamentally new approach.",
+ "key_claims": [
+  "ProofBridge translates natural language theorems and proofs into Lean 4",
+  "It uses joint embeddings, cross-modal retrieval-augmented fine-tuning, and iterative proof repair",
+  "It achieves strong semantic and type correctness gains"
+ ],
+ "concepts": [
+  "joint embeddings",
+  "retrieval-augmented fine-tuning",
+  "iterative proof repair",
+  "natural language theorem",
+  "lean formalization",
+  "semantic correctness",
+  "type correctness"
+ ],
+ "techniques": [
+  "joint embeddings",
+  "retrieval-augmented fine-tuning",
+  "iterative proof repair"
+ ],
+ "fields": [
+  "math",
+  "latent"
+ ],
+ "places": [],
+ "eli5": "ProofBridge is a computer program that reads a math statement written in plain English and automatically turns it into a correct formal proof that a computer can check.",
+ "questions": [
+  "How well does the system handle highly complex or original mathematical proofs?",
+  "Can the approach scale to a wide range of theorems beyond the training data?",
+  "What are the limitations of using retrieval-augmented fine-tuning for formal proof generation?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-29T17:54:14+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 0,
+  "found": 0,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-29T17:54:14+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "ProofBridge is a unified framework that translates natural language theorems and proofs into Lean 4 using joint embeddings, cross-modal retrieval-augmented fine-tuning, and iterative proof repair, achieving strong semantic and type correctness gains.",
+    "found": true
+   },
+   {
+    "quote": "using joint embeddings, cross-modal retrieval-augmented fine-tuning, and iterative proof repair",
+    "found": true
+   },
+   {
+    "quote": "achieving strong semantic and type correctness gains",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-29T18:15:48+00:00"
+}
