@@ -237,5 +237,32 @@
    "result": 0
   },
   "notable": []
+ },
+ "claim_support": {
+  "checked": "2026-12-29T06:18:32+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "We find through preference-pair evaluations that fine-tuned transition models are preferred (win-rate 75%, vs. 40% for the base model).",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Scheduled classifier-free guidance gives a coherent, single-shot response with a controllable trajectory (stay with B for a while, then move back toward A) with no training at all, and static guidance behaves similarly with less shape.",
+    "found": true,
+    "section": "Training-free steering is a credible alternative."
+   },
+   {
+    "quote": "Improving training data, we found, had the most impact.",
+    "found": true,
+    "section": "The data recipe matters more than the tuning strength."
+   },
+   {
+    "quote": "Teaching the model only a novel <RETURN> token embedding, without changing any transformer layers, triggers the return without any damage to the base model’s musicality.",
+    "found": true,
+    "section": "The lightest touch was enough."
+   }
+  ]
  }
 }

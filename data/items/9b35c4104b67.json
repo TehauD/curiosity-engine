@@ -1,0 +1,142 @@
+{
+ "id": "9b35c4104b67",
+ "slug": "how-much-of-a-growing-cell-family-tree-must-you-ke-9b35c4",
+ "url": "https://arxiv.org/abs/2612.42264",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-25",
+ "added": "2026-12-29T06:14:07+00:00",
+ "date": "2026-12-29",
+ "topic": "life",
+ "found_via": {
+  "query": "arxiv:q-bio.PE+q-bio.GN",
+  "question": null
+ },
+ "title": "How much of a growing cell family tree must you keep before a small sample is safe?",
+ "original_title": "Retained genealogies and sampling thresholds in Markov branching processes",
+ "biblio": {
+  "authors": [
+   "Margherita Bruno",
+   "Gurvan Hermange",
+   "Samis Trevezas"
+  ],
+  "arxiv_id": "2612.42264",
+  "primary_category": "math.PR",
+  "categories": [
+   "math.PR",
+   "q-bio.PE"
+  ],
+  "comment": "63 pages (43-page main paper and 20-page supplement), 6 figures, 1 table",
+  "pdf": "https://arxiv.org/pdf/2612.42264v1",
+  "updated": "2026-12-25"
+ },
+ "abstract": "The genealogy of a living population can shrink abruptly when a single individual dies. For supercritical Markov branching processes with finite offspring variance, we prove a joint functional central limit theorem for the size of this genealogy at population crossings, its running maximum and the passage times. On survival, the peak and the count at passage have the same Gaussian fluctuation. We control the risk of missing a split in a later uniform sample, conditional on its feasibility, for every sampling delay. The least recording threshold grows quadratically with sample size. A finite third offspring moment is necessary and sufficient for a linear correction and a finite fourth moment for a bounded remainder. The correction affects peak storage on the Gaussian scale. We obtain exact thresholds for a binary model of stem-cell growth.",
+ "read_depth": "full text",
+ "triage_score": 7.0,
+ "currency": 0.5,
+ "triage_reason": "Genealogy theory in evolutionary populations",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "In a population of dividing cells, the family tree that survives in memory (the 'retained genealogy') can shrink abruptly when one individual dies childless, because that death can erase an entire ancestral line. For supercritical Markov branching processes with finite offspring variance, the authors prove a joint functional central limit theorem for the size of this tree at population-size crossings, its running maximum and the passage times, and show that on survival the peak and the count at passage share the same Gaussian fluctuation. They then ask how much of the tree must be stored before a uniform sample of K cells drawn later is unlikely to contain a repeated branch: the least safe recording threshold grows quadratically in the sample size, with a linear correction that requires a finite third offspring moment and a bounded remainder that requires a finite fourth. In an exactly solvable binary model of haematopoietic stem-cell growth they derive closed-form thresholds, and show that at a fixed extinction probability the worst-case collision risk for a 20-cell sample rises from 0.190 at q = 0.40 to 0.879 at q = 0.94.",
+ "why_it_matters": "Simulations of clone growth and phylogenetic inference (for example approximate Bayesian computation on lineage-through-time curves) can require storing very large genealogies, and the paper gives a rule for stopping the record without corrupting the sample. It also gives exact thresholds for a binary stem-cell model, so modellers of haematopoietic clone growth can set a storage budget from the growth advantage and extinction probability rather than guessing. More generally, it quantifies how much of a growing population's ancestry a small sample actually captures.",
+ "research_question": "For a growing branching population, how large and how variable is the retained genealogy at population-size crossings, and how large must the recorded tree be before a uniform sample taken later is unlikely to miss a split?",
+ "method": "Mathematical analysis: limit theorems and moment/generating-function arguments for a supercritical Markov branching process (exponential lifetimes of rate α, offspring generating function f, m1 = f'(1) > 1, r = α(m1 − 1)), with Crump–Mode–Jagers random characteristics and stable convergence in the Skorokhod J1 topology. Results are illustrated numerically in a binary stem-cell model with α = 365/30 per year, three settings of (Δ, q) — (0.005, 0.3), (0.02, 0.5), (0.05, 0.7) — using 1000 independent endpoint replications, 100 samples of K = 20 cells, and one synthetic ABC comparison.",
+ "findings": [
+  "On survival, the running maximum of the retained genealogy and the retained count at the population crossing have the same Gaussian fluctuation, and both are captured by a joint functional central limit theorem with the passage times.",
+  "The least recording threshold grows quadratically with the sample size; a finite third offspring moment is necessary and sufficient for a linear correction and a finite fourth moment for a bounded remainder, and that correction affects peak storage on the Gaussian scale.",
+  "In the binary stem-cell model at a fixed extinction probability, the worst conditional collision risk for a sample of 20 cells with a threshold of 3000 rises from 0.190 at q = 0.40 to 0.879 at q = 0.94 (Table 1).",
+  "At fixed q, the limiting number of retained vertices per living cell grows without bound as the growth advantage Δ decreases to zero, so slowly growing clones need far more storage per living cell.",
+  "For large K the long-duration risk alone determines the threshold: for n ≥ K ≥ K0(f), the supremum over sampling durations equals the limit value 1 − A_{n,K}/(1 − q^n), with K0 = 2 when q = 0."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "moderate",
+  "rationale": "The core claims are proved theorems about a well-defined stochastic model, but the applied and inferential claims rest on small numerical illustrations (1000 replications for moments, 100 samples for collisions, a single synthetic sample for the ABC comparison) and on a threshold value imported…"
+ },
+ "limitations": [
+  "The theory needs supercriticality, finite offspring variance and, for the finer corrections, finite third or fourth offspring moments; heavy-tailed or subcritical cases are outside the results.",
+  "The stem-cell application is an idealised binary model with exponential lifetimes and no real data; the 3000-cell recording threshold is taken from a companion study rather than derived here.",
+  "The ABC sensitivity check uses one synthetic sample of K = 20 cells and only the LTT discrepancy, so it shows an effect rather than quantifying bias across inference settings."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It extends known results on the reduced/retained genealogy (Vatutin, Harris et al., Grosjean and Huillet) to a joint functional limit theorem at population crossings and turns it into explicit, exactly computable sampling thresholds for a stem-cell model.",
+ "key_claims": [
+  "The retained genealogy, its peak and the crossing time satisfy a joint functional central limit theorem, with the peak and the count at passage sharing the same Gaussian fluctuation on survival.",
+  "The least recording threshold grows quadratically with sample size, with a linear correction requiring a finite third offspring moment and a bounded remainder requiring a finite fourth.",
+  "In the binary stem-cell model with a 20-cell sample and a 3000-cell threshold, worst conditional collision risk rises from 0.190 at q = 0.40 to 0.879 at q = 0.94.",
+  "At fixed extinction probability, retained vertices per living cell grow without bound as the growth advantage Δ tends to zero."
+ ],
+ "concepts": [
+  "branching processes",
+  "retained genealogy",
+  "phylogenetic sampling",
+  "stem cell clones",
+  "central limit theorem",
+  "lineage-through-time curves",
+  "approximate bayesian computation"
+ ],
+ "techniques": [
+  "functional central limit theorem",
+  "probability generating functions",
+  "coupling",
+  "monte carlo simulation"
+ ],
+ "fields": [
+  "probability theory",
+  "mathematical biology",
+  "phylogenetics"
+ ],
+ "places": [],
+ "eli5": "When cells divide, the family tree of the ones alive today keeps only the ancestors that still have living descendants — so one cell dying childless can wipe out a whole branch. This paper works out how big that tree has to get before a small sample of 20 cells reliably shows the true branching pattern, and finds the safe size grows roughly with the square of the sample size.",
+ "questions": [
+  "Do the quadratic threshold and moment conditions survive in multitype or heavy-tailed offspring models?",
+  "How much does truncating the genealogical record bias diversification rates inferred by ABC from lineage-through-time shapes?",
+  "Could a non-uniform or size-biased sampling rule reach the same reliability at a much smaller recording threshold?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-29T06:14:07+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 17,
+  "found": 17,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-29T06:14:07+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "On survival, the peak and the count at passage have the same Gaussian fluctuation.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "The least recording threshold grows quadratically with sample size. A finite third offspring moment is necessary and sufficient for a linear correction and a finite fourth moment for a bounded remainder.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "For a sample of 20 cells and a threshold of 3000, the worst conditional risk rises from 0.190 at q = 0.40 to 0.879 at q = 0.94 (Table 1 ).",
+    "found": false
+   },
+   {
+    "quote": "At fixed q the limiting number of retained vertices per living cell in ( 70 ) grows without bound as the growth advantage Δ decreases to zero.",
+    "found": false
+   }
+  ]
+ },
+ "vec_wait": "2026-12-29T06:14:07+00:00",
+ "authority": {
+  "found": false,
+  "source": "OpenAlex",
+  "checked": "2026-12-29"
+ }
+}
