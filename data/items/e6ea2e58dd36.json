@@ -1,0 +1,157 @@
+{
+ "id": "e6ea2e58dd36",
+ "slug": "python-package-for-astrometric-parameter-determina-e6ea2e",
+ "url": "https://github.com/esa/gaia-supdate",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2026-05-27",
+ "added": "2026-12-29T21:24:34+00:00",
+ "date": "2026-12-29",
+ "topic": "cosmos",
+ "found_via": {
+  "query": "gaia astrometric orbits exoplanets",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "Python package for astrometric parameter determination from Gaia epoch astrometry",
+ "original_title": "esa/gaia-supdate: Python package for astrometric parameter determination from Gaia astrometric timeseries data.",
+ "biblio": {
+  "github": "esa/gaia-supdate",
+  "owner": "esa",
+  "owner_type": "Organization",
+  "description": "Python package for astrometric parameter determination from Gaia astrometric timeseries data.",
+  "stars": 22,
+  "forks": 3,
+  "open_issues": 1,
+  "default_branch": "main",
+  "language": "Python",
+  "created": "2026-05-27",
+  "pushed": "2026-12-09",
+  "authors": [
+   "esa",
+   "Arancha-Delgado",
+   "Johannes-Sahlmann"
+  ],
+  "observed_revision": "3e7ebdc2bffa8c6162608eb82d28a7b8cc0cf9ef",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "esa",
+    "type": "Organization",
+    "role": "owner",
+    "host": "github"
+   },
+   {
+    "login": "Arancha-Delgado",
+    "type": "User",
+    "role": "contributor",
+    "commits": 17,
+    "host": "github"
+   },
+   {
+    "login": "Johannes-Sahlmann",
+    "type": "User",
+    "role": "contributor",
+    "commits": 5,
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 7.0,
+ "currency": 0.0,
+ "triage_reason": "Gaia astrometric parameter computation package, relevant but narrow scope",
+ "taste_p": null,
+ "arm": "cosmos|gaia astrometric orbits exoplanets",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "The gaiasupdate package provides a Python implementation to compute astrometric source parameters such as parallax and proper motions from Gaia epoch astrometry data. This work explains how the software can be used once the epoch data become publicly available with Gaia DR4, and it includes example notebooks and tests. A limited pre‑release sample of epoch astrometry is already accessible for a small set of sources.",
+ "why_it_matters": "It will enable independent verification of Gaia DR4 astrometric solutions and improve the accuracy of orbital and kinematic analyses for stars, exoplanet hosts, and other celestial objects. By making the computation tool publicly available, it supports researchers in the astronomy community who need precise positions and motions before the full data release.",
+ "research_question": "How can astrometric source parameters be determined from Gaia epoch astrometry data?",
+ "method": "The study presents a Python software package called gaiasupdate that processes Gaia epoch astrometry time series to derive astrometric parameters. The package is tested through example notebooks and internal test cases that demonstrate computation of parameters as in Gaia DR4, inclusion of perspective acceleration, and solutions for crowded fields. No external benchmark or performance data are reported.",
+ "findings": [
+  "The gaiasupdate package can compute astrometric source parameters such as parallax and proper motions from Gaia epoch astrometry data.",
+  "It includes tests that demonstrate the computation of astrometric parameters as in Gaia DR4, including perspective acceleration and solutions for crowded fields.",
+  "A small sample of sources' epoch astrometry was pre‑released ahead of Gaia DR4."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "moderate",
+  "rationale": "the package provides a functional implementation with example usage and tests, but no independent validation or performance metrics are reported."
+ },
+ "limitations": [
+  "Epoch astrometry data are not publicly available until Gaia DR4, limiting immediate use of the package.",
+  "Only a small pre‑release sample of sources is currently accessible, so results are not representative of the full catalogue.",
+  "The description lacks quantitative assessments of accuracy, precision, or computational speed, leaving uncertainty about the package’s reliability."
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "it provides a practical tool implementing a pipeline step described in the Gaia data processing literature, rather than presenting a new scientific discovery.",
+ "key_claims": [
+  "gaiasupdate is a Python package for astrometric parameter determination from Gaia epoch astrometry data.",
+  "The gaiasupdate software package allows users to compute the former on the basis of the latter, to the extent possible.",
+  "Epoch astrometry of a small sample of sources was pre‑released in advance of Gaia DR4.",
+  "There are also tests included in this package to show the computation of astrometric parameters as DR4, including perspective acceleration and solutions for crowded fields."
+ ],
+ "concepts": [
+  "astrometric parameters",
+  "epoch astrometry",
+  "parallax",
+  "proper motions",
+  "gaia dr4",
+  "python package"
+ ],
+ "techniques": [
+  "python",
+  "datalink",
+  "iterative solution"
+ ],
+ "fields": [
+  "cosmos",
+  "computer science"
+ ],
+ "places": [],
+ "eli5": "This program turns the list of positions that Gaia measures over time into the usual star positions, such as how far away a star is and how fast it moves across the sky. It lets anyone compute those parameters from the upcoming Gaia DR4 epoch astrometry data.",
+ "questions": [
+  "How will the package perform on the complete Gaia DR4 dataset?",
+  "What is the accuracy of the derived astrometric parameters compared to the official DR4 solutions?",
+  "Can the method handle very dense star fields without significant loss of precision?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-29T21:24:34+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 0,
+  "found": 0,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-29T21:24:34+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "The main objective of the gaiasupdate package is the computation of the astrometric source parameters, e.g. the parallax and proper motions, from Gaia astrometric timeseries data.",
+    "found": true
+   },
+   {
+    "quote": "The gaiasupdate software package allows users to compute the former on the basis of the latter, to the extent possible.",
+    "found": true
+   },
+   {
+    "quote": "However, epoch astrometry of a small sample of sources was pre-released in advance of Gaia DR4.",
+    "found": true
+   },
+   {
+    "quote": "There are also tests included in this package to show: - the computation of astrometric parameters as DR4; - the computation of astrometric parameters including perspective acceleration; - the computation of astrometric solutions for crowded fields;",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-29T21:24:34+00:00"
+}

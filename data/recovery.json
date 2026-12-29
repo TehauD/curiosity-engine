@@ -99,11 +99,11 @@
    "text": "Biological function emerges from complex molecular interactions in aqueous environments, where hydration water plays a crucial, active role. Characterizing these bio-nano complex systems remains challenging due to simultaneous interactions across multiple scales and environments. Here, we present hydration-mediated statistical mechanics models developed by the Statistical Physics of Bio-Nano Complex Matter Group at the University of Barcelona that explicitly incorporate the structure and dynamics of water hydrogen bonds. These models reveal that hydration directly shapes free-energy landscapes, influencing molecular recognition, biomolecular condensate formation, receptor-mediated transport, nanoparticle bio-coronas, and protein stability. By bridging molecular and mesoscopic scales through modeling, multiscale simulations, machine learning, and experiments, this approach links phenomena across nanomedicine, soft matter physics, and environmental nanotechnology. Our findings suggest that treating hydration as an active thermodynamic component provides a unifying framework for better understanding and predicting the behavior of bio-nano complex matter, with potential implications for targeted drug delivery, neurotherapeutics, and sustainable environmental technologies."
   },
   "status": "pending",
-  "attempts": 1,
-  "next_run": 147,
+  "attempts": 2,
+  "next_run": 151,
   "created": "2026-12-29T06:08:44+00:00",
   "reason": "unusable research note or source",
-  "last_attempt": "2026-12-29T09:01:37+00:00"
+  "last_attempt": "2026-12-29T21:10:19+00:00"
  },
  "61a2a5a2652f": {
   "candidate": {
@@ -164,11 +164,11 @@
    "text": "DESCRIPTION\nFull-footprint 144 MHz (120–168 MHz) multi-scale radio imaging cutouts and PyBDSF v1.0 source + Gaussian catalogues from the LOFAR Two-metre Sky Survey Data Release 3 (LoTSS-DR3; Shimwell et al. 2026) covering 88% of the northern sky (19,035 deg²) in HATS/Parquet format for the Multimodal…\n\nDATASET CARD (selected sections)\n## LOFAR LoTSS-DR3 — Multimodal Universe (HATS)\nFull-footprint 144 MHz (120–168 MHz) multi-scale radio imaging cutouts and PyBDSF v1.0 source + Gaussian catalogues from the LOFAR Two-metre Sky Survey Data Release 3 (LoTSS-DR3; Shimwell et al. 2026) covering 88% of the northern sky (19,035 deg²) in HATS/Parquet format for the Multimodal Universe. | Metric | Value | | Sky coverage | 19,035 deg² (88% of northern sky; all 1,580 NSIDE=16 HEALPix mosaics) | | Primary sources (LoTSS_DR3_v1.0.srl.fits) | 13,667,877 (13,667,847 unique Source_Names) | | Nested Gaussians (LoTSS_DR3_v1.0.gaul.fits) | 16,943,656 | | Primary HATS catalog (lotss_dr3/) | 680 GiB across 18,849 HEALPix partitions (~52 KiB/row compressed) | | Default 10″ margin (lotss_dr3_10arcs/) | 26 GiB across 18,821 partitions | | Compact-source peak flux QC ratio | 1.0061 (9,906 strided sources across 6″ & 9″ tiles) | Each row pairs: - image: high-resolution 128×128 cutout (1.5″/pix, 3.2′×3.2′ FOV, 6″ beam for Dec ≥ 10° and 9″ for Dec < 10°) - image_lowres: low-resolution 64×64 cutout (4.5″/pix, 4.8′×4.8′ FOV, 20″ beam) - gaussians: nested PyBDSF v1.0 Gaussian component table (LoTSS_DR3_v1.0.gaul.fits)\n\n## Mask, Unit, and Orientation Conventions\n- image.mask / image_lowres.mask: True means usable (finite, in-bounds pixel); False pixels are zero-filled in flux (matching hugging-science/mmu_euclid_q1). - Units: image.flux, image_lowres.flux, image.rms, and image_lowres.rms are in Jy/beam (image.rms = Isl_rms * 1e-3). Native PyBDSF columns preserve their original .srl/.gaul units (mJy, mJy beam-1, arcsec, deg). See docs/fields.md. - Orientation: Direct pixel slices from the native RA---SIN / DEC--SIN mosaics (cutout_pa_deg records the local north angle). - Caveats: - No DR3 optical value-added catalog exists yet (PyBDSF splits ~20–25% of extended/double-lobed radio galaxies into separate lobe entries rather than centering on the optical host). - Upstream LoTSS_DR3_v1.0.srl.fits contains 30 IAU-name truncation collisions across 13,667,877 rows (pairs separated by <0.1″ that round to the same ILTJ... string); use _healpix_29 + (ra, dec) when strict row uniqueness is required.…"
   },
   "status": "pending",
-  "attempts": 1,
-  "next_run": 147,
+  "attempts": 2,
+  "next_run": 151,
   "created": "2026-12-29T06:08:44+00:00",
   "reason": "unusable research note or source",
-  "last_attempt": "2026-12-29T08:58:48+00:00"
+  "last_attempt": "2026-12-29T21:07:24+00:00"
  },
  "958b9ec0d7df": {
   "candidate": {
@@ -831,5 +831,63 @@
   "next_run": 147,
   "created": "2026-12-29T14:14:32+00:00",
   "reason": "selected for reading"
+ },
+ "3fa1b69aa856": {
+  "candidate": {
+   "url": "https://huggingface.co/datasets/neukym/kymata-soto",
+   "title": "neukym/kymata-soto: This dataset is comprised of magnetoencephalography and electroencephalography recordings of English and Russian speakers listening to podcasts of their native languages. Details of the dataset can be found here: https://doi.org/10.1038/s41597-026-06579-8",
+   "source": "Hugging Face",
+   "published": "2026-04-03",
+   "topic": "sound",
+   "query": "speech perception",
+   "question": null,
+   "job": "hf",
+   "meta": {
+    "hf": "neukym/kymata-soto",
+    "hf_kind": "dataset",
+    "owner": "neukym",
+    "likes": 1,
+    "downloads": 3358,
+    "license": "cc-by-4.0",
+    "created": "2026-04-03",
+    "pushed": "2026-04-04",
+    "topics": [
+     "biology",
+     "medical",
+     "neuroscience",
+     "eeg",
+     "meg",
+     "natural-speech"
+    ],
+    "authors": [
+     "neukym"
+    ],
+    "makers": [
+     {
+      "login": "neukym",
+      "type": null,
+      "role": "owner",
+      "host": "huggingface"
+     }
+    ],
+    "observed_revision": "dd4cc9199e6cbfc8b1011e8f49e8f44d364cf9fd",
+    "revision_kind": "Hub listing revision",
+    "access": "not gated (Hub metadata)",
+    "description": "This dataset is comprised of magnetoencephalography and electroencephalography recordings of English and Russian speakers listening to podcasts of their native languages. Details of the dataset can be found here: https://doi.org/10.1038/s41597-026-06579-8"
+   },
+   "triage": 8.6,
+   "triage_model": 9.0,
+   "triage_reason": "MEG/EEG dataset for auditory neuroscience research",
+   "currency": -0.4,
+   "arm": "sound|speech perception",
+   "pull": null,
+   "text": "DESCRIPTION\nThis dataset is comprised of magnetoencephalography and electroencephalography recordings of English and Russian speakers listening to podcasts of their native languages. Details of the dataset can be found here: https://doi.org/10.1038/s41597-026-06579-8\n\nDATASET CARD (selected sections)\n## Dataset Card for the Kymata SOTO Dataset\nThis dataset is comprised of magnetoencephalography and electroencephalography recordings of English and Russian speakers listening to podcasts of their native languages. Details of the dataset can be found here: https://doi.org/10.1038/s41597-026-06579-8\n\n## Dataset Description\nThe Kymata Soto Language Dataset comprises raw electroencephalographic (EEG) and magnetoencephalographic (MEG) recordings from 15 native Russian speakers and 20 native English speakers as they listened to approximately seven minutes of conversational speech in their respective native languages[cite: 9]. [cite_start]Each participant heard the same conversational speech stimulus multiple times[cite: 10]. [cite_start]The dataset includes transcriptions of the recordings, along with timestamp annotations for each phoneme and word[cite: 11]. [cite_start]Organized according to the Brain Imaging Data Structure (BIDS), this dataset facilitates in-depth research into brain responses to naturalistic speech. * Curated by: Chen Tianyi Yang, Oliver Parish, Anastasia Klimovich-Gray, Cai Wingfield, William D. Marslen-Wilson, Chao Zhang, Alexandra Woolgar, and Andrew Thwaites. * Funded by: UKRI MRC (SUAG/093/G116768), ERC Advanced Grant (Neurolex), and the National Natural Science Foundation of China (NSFC) (62476151). * Shared by: The dataset authors, with corresponding author Andrew Thwaites. * Language(s) (NLP): English and Russian. * License: Creative Commons Attribution 4.0 International Licence (CC-BY).\n\n## Dataset Sources\n* Original Repository: OSF (https://osf.io/qdzgh/). * Paper: https://doi.org/10.1038/s41597-026-06579-8.\n\n## Direct Use\nThe dataset is particularly suited for investigating intra-language linguistic comparisons and cross-language differences in speech perception. It enables the examination of complex language processing mechanisms and provides data for applications such as decoding speech from brain recordings.\n\n## Out-of-Scope Use\nDirect cortical localisation mapping using the Russian dataset's native structural MRI files is out of scope, as these files are not shared; researchers will instead need to use an average cortical mesh…"
+  },
+  "status": "pending",
+  "attempts": 1,
+  "next_run": 150,
+  "created": "2026-12-29T21:15:22+00:00",
+  "reason": "unusable research note or source",
+  "last_attempt": "2026-12-29T21:22:32+00:00"
  }
 }
