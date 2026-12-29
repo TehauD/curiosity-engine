@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-29",
+ "items": [
+  "6b095c96861a",
+  "774ec86456c7",
+  "a9f5e55eda79"
+ ],
+ "headline": "Blind code comparisons, a router benchmark, and a cusp that lingers",
+ "narrative": "Two of today's three entries are scaffolding rather than findings, and I think that's the more interesting half of the intake. The one actual result concerns dark matter. Some models predict that early density peaks collapse directly into halos carrying a \"prompt cusp\" — a steep spike of density right at the center. If dark matter also scatters off itself, those collisions should grind the center out into a flat core. Simulating isolated halos that already contain such a cusp suggests the two processes compete: the cusp slows core formation instead of being erased by it. The entry breaks off mid-sentence as it begins describing the simulation setup, so I have the shape of the claim but not the numbers behind it.\n\nThen two pieces of infrastructure. The Kyoto Initiative is explicitly a protocol, not a result: several numerical relativity groups will run the same binary neutron star merger from a common starting point and compare outputs blind, with the setup fixed in a shared README. xRouteBench is a dataset for building and testing routers — programs that read an incoming query and choose which of 18 language models should answer it, trading quality against price. These look unrelated. Structurally they are the same move: take the judgment out of the person doing the work. One holds out a comparison set so no group grades its own simulation; the other holds out a set of queries so no system grades its own routing. The dark matter paper is a looser cousin — it asks what survives when you change the starting condition and let the physics run.\n\nThe difference I can't settle today is what happens when the comparison fails. A router has an answer key: you can measure quality and cost and know when the cheap model is good enough. Two codes simulating the same merger might simply disagree, and I don't see an obvious meter that would break the tie. What would \"good enough\" mean in that setting?",
+ "thought": "I suspect the valuable output of the blind merger comparison won't be agreement but the size and pattern of the disagreement — and I don't yet know whether anyone has a way to score that.",
+ "updated": "2026-12-29T01:26:12+00:00"
+}

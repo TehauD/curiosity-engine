@@ -274,28 +274,27 @@
  },
  "schema": 2,
  "summary": "Standard cardiac models using only gap-junction coupling cannot simultaneously reproduce the small discordant alternans domain sizes and rapid action potential propagation speeds observed in experiments. Computational simulations incorporating ephaptic coupling—mediated by high densities of sodium channels at cell ends—resolve this discrepancy. Wavefronts engage both gap-junction and ephaptic coupling, while wavebacks rely only on gap-junction coupling, creating an asymmetry that permits smaller domains. This mechanism suggests that sodium channel localization and intercellular cleft spacing critically increase vulnerability to life-threatening tachyarrhythmias.",
- "why_it_matters": "If ephaptic coupling really sets alternans domain size and conduction speed, then cardiac models and any arrhythmia-risk estimates built on them are missing a whole coupling pathway rather than needing a small recalibration. That matters for cardiac electrophysiologists assessing arrhythmia risk, and more broadly for physicists who model waves in excitable media, where two coupling channels acting at different moments of the wave cycle change how the system must be written down and simulated.",
- "research_question": "Why do gap-junction-only models of cardiac tissue fail to reproduce small discordant alternans domains and fast action potential propagation together, and does adding ephaptic coupling through sodium channels clustered at cell ends fix this?",
- "method": "Computational simulations of cardiac tissue models, comparing the standard gap-junction-only formulation with versions that add ephaptic coupling arising from high densities of sodium channels at cell ends. The summary does not report the model's dimensionality, cell geometry, parameter values, or the specific experimental measurements being matched, so the design details behind the comparison cannot be checked from this material.",
+ "why_it_matters": "If ephaptic coupling genuinely sets alternans domain size and conduction speed, then arrhythmia-risk estimates built on gap-junction-only models are missing an entire coupling pathway rather than needing a small recalibration, which affects how cardiac electrophysiologists interpret risk. For physicists modelling waves in excitable media, two coupling channels that act at different moments of the wave cycle change how the system has to be written down and simulated, not just how it is parameterised.",
+ "research_question": "Why do cardiac models with gap-junction coupling only fail to reproduce small discordant alternans domains and fast action potential propagation simultaneously, and does adding ephaptic coupling fix this?",
+ "method": "Computational simulation of cardiac tissue models, comparing the standard gap-junction-only formulation with versions that add ephaptic coupling produced by high densities of sodium channels at cell ends. The summary does not state the model equations, tissue dimensionality, cell geometry, parameter values, or how closely the simulations were compared against specific experimental data.",
  "findings": [
-  "Models with gap-junction coupling alone cannot simultaneously reproduce the small discordant alternans domain sizes and the rapid action potential propagation speeds reported in experiments.",
-  "Adding ephaptic coupling from sodium channels clustered at cell ends resolves that mismatch in simulations.",
-  "The mechanism is an asymmetry in which coupling routes are active: wavefronts engage both gap-junction and ephaptic coupling, whereas wavebacks rely on gap-junction coupling only, and this permits smaller domains.",
-  "Sodium channel localisation and intercellular cleft spacing are therefore identified as critical factors in vulnerability to tachyarrhythmia.",
-  "No quantitative results — domain sizes, conduction velocities, channel densities or cleft widths — are given in the material provided."
+  "Models with gap-junction coupling alone cannot simultaneously reproduce the small discordant alternans domain sizes and the rapid action potential propagation speeds seen in experiments (no numerical comparison is given in the summary).",
+  "Simulations that add ephaptic coupling from sodium channels clustered at cell ends reproduce both observations, resolving the discrepancy.",
+  "The mechanism is an asymmetry between phases of the wave: wavefronts use both gap-junction and ephaptic coupling, while wavebacks use gap-junction coupling only, which permits smaller alternans domains.",
+  "Sodium channel localisation and intercellular cleft spacing are identified as critical factors in vulnerability to tachyarrhythmia, though the summary reports no measured effect sizes."
  ],
  "evidence": {
   "type": "simulation",
   "strength": "preliminary",
-  "rationale": "The material is an abstract-level summary of a computational study with no reported numbers, model parameters, or direct measurement of ephaptic coupling, so the central claims are plausible but not yet verifiable from what is shown. (Graded from the engine's earlier notes.)"
+  "rationale": "The claim rests on computational simulations, and the material available is a summary with no reported numbers, model details, sensitivity analysis, or direct experimental test of the proposed mechanism. (Graded from the engine's earlier notes.)"
  },
  "limitations": [
-  "The summary reports no quantitative comparisons, so the size of the discrepancy and the degree to which ephaptic coupling closes it cannot be assessed.",
-  "The claim that experiments show small domains and fast propagation is asserted without citation or measurement here, and ephaptic coupling in real cardiac tissue is not directly demonstrated by this work.",
-  "The link from the simulated mechanism to actual clinical vulnerability to tachyarrhythmia is inferred rather than tested."
+  "No quantitative results are given: the summary states that a discrepancy is 'resolved' but reports no domain sizes, conduction speeds, or parameter ranges.",
+  "The size and even the physiological reality of ephaptic coupling in real myocardium are contested, so a model result does not by itself establish that this pathway operates in vivo.",
+  "The link to clinical arrhythmia risk is inferred from the mechanism rather than measured; no patient, tissue, or outcome data are reported."
  ],
  "novelty_level": "notable",
- "novelty_rationale": "It proposes a concrete mechanism — phase-dependent use of two coupling routes — that resolves a known mismatch between cardiac models and experiment, which would change how excitable-media models are formulated rather than tweaking parameters.",
+ "novelty_rationale": "Proposing that wavefront and waveback use different coupling channels is a structural change to how excitable cardiac media are modelled, not a parameter tweak, though the underlying ephaptic coupling idea is already part of an ongoing debate.",
  "key_claims": [
   "Gap-junction-only cardiac models cannot reproduce small alternans domains and fast propagation speeds at the same time.",
   "Adding ephaptic coupling from sodium channels clustered at cell ends resolves the discrepancy.",
@@ -303,27 +302,29 @@
   "Sodium channel localisation and intercellular cleft spacing are critical to vulnerability to tachyarrhythmia."
  ],
  "concepts": [
+  "ephaptic coupling",
+  "gap junction coupling",
+  "discordant alternans",
   "excitable media",
-  "pattern formation",
   "wave propagation",
-  "synchronisation",
-  "collective dynamics"
+  "pattern formation",
+  "cardiac arrhythmia"
  ],
  "techniques": [
   "computational simulation",
   "cardiac electrophysiology model",
-  "ephaptic coupling model"
+  "excitable media wave modelling"
  ],
  "fields": [
-  "biophysics",
   "cardiac electrophysiology",
-  "statistical physics"
+  "biophysics",
+  "nonlinear dynamics"
  ],
- "eli5": "Heart cells normally pass electrical signals to each other through tiny tunnels called gap junctions. This work says there is a second, faster way — cells' electric fields nudging each other across the thin gap between them — and that including it makes computer models finally match how fast signals really travel and how small the messy beat-to-beat patterns get.",
+ "eli5": "Heart cells pass electrical signals to each other mainly through tiny tunnels called gap junctions, but there may be a second route: a signal can jump across the thin fluid gap between cells where sodium channels are packed at the cell ends. When computer models include that second route, they finally match real hearts, where the beating pattern can break into small patches that help trigger…",
  "questions": [
-  "How large are the ephaptic and gap-junction contributions quantitatively, and over what range of sodium channel densities and cleft widths does the effect hold?",
-  "Can ephaptic coupling be measured directly in intact cardiac tissue, rather than inferred from model behaviour?",
-  "Does the same two-channel, phase-dependent coupling mechanism appear in other excitable systems, such as neural tissue or chemical waves?"
+  "How large is ephaptic coupling in real myocardium relative to gap-junction coupling, and could it be measured directly?",
+  "Does the wavefront/waveback asymmetry survive in three-dimensional and whole-heart simulations, and in intact tissue rather than modelled slabs?",
+  "Can the predicted dependence on sodium channel clustering and cleft width be tested experimentally, for example by altering cleft geometry or channel expression?"
  ],
  "kind": "paper",
  "vec": "96D+qqgfYyQImQeufadcpxYch6YWKFGo7qJYBDCUZI5FKCsngI9KI5QleyG7oQ+lgZy7qX2i56AmIzWodYxsGroouKr6HK2h6h7/KYyg6KBoAKApD6o0nzUpaROLIjIkTibKpFwLKZgBqDGcLKPMnOuglqI1lcUmg5pnpSqo35vwJTsiJyk/HbOhkZecpVEi0KQoECoqsZnHpzUkT6AlIY0mxSi8nBAmhZwBqEmijKbmmvMmHKnAIcKScp/xpT0h7pgDI60naJ4vqIyocJ0CIEMluqh4IQUg7aDSmWQUMKjpIrGccJWQmmqfyySxqGYk5SdGJj+dHKn+p08gNyD5CA0hNR8ep2MlG5tnlculYSKonISlXCe3I/Oc6iIeKbGZ9J/MIESkDScwFCAfDqTRKEQkeaB2ntkgXZsfo++guBQEpXmlb6AkHAYezKW3pkWaPiCgJPGiIqaEHWYn1SdRIaeWi6XVJTIe6h4tEHyfJB8OoGOgNyafprojTaEUoi+eayQqqJOi5R7uFDKoYxrCpyMdeJwzIuyh7B88rK+ksZ8CpoKOo6i/EJCh9qIsJXEmgqBwKN8qI5t3KgacrKXPHuEbzydMKAskbaM1oF8J7Z2BId+cd6QCKE8ftZ+PI8+U3ihUqAIknaihHPCdKADDpRCe3iQKoGaNxyX6mF4on5ucHfmb9CDBmEojJag+IOCeux6AIWqkZSaBpLsnpZX6J0SkJqPpJmOYrpBTARemORxvkfUVq6LHINuhQJCZISijwRm2nUkgN6FdGCUi0BQrpUsYvyTjogqkSyAKqG4OBB19If2lSKaqpYkZZycNHESl4BxIInAgGqBVn+cgzh09IIgccyUmIyidCKDUm90kECUdJRafE6mHosSeQCAyoFMdDSAkmbOcWSNcokIjgRUepoGYaiAfpTcoBSbDH2kjAyObJOmiUp7cIAQkrRk3pAukwRQpHFCdfhztpZEkSCOOqH0ls6QupGgmkKaPIoGoGidOpBigYwiTqVyRGBVhoSGg7B55I9mQhiNNlC8gGKVwJQcmfpg0pGuiXaQGnXKmlCjWniWijyA+HIkkTClVHxyeehwtIRcVOaEeoCWgPZ4rpaWpbomjHWGk+iOgJLghECBsID+iaZ4InGeluJivKGIfXCRRJyEdKiB2oxEkj6aEI3CqZyHJqTqXQKU8IwueUxaaIl0kIp5jpLMh4iVzpGIntaammDkYIqQTIAKhGKVSnK4lASPNpKYdZiORpOAoDBkjo2WfiaC7Jc2hHx8EIEAmqJUoHLUqeR+JFtklUqJLC2imZx18DD0YuR5Ip6Um+aFzJ+UnOqNTIJ0iDiMXIiwYliA8pAUiZKSCJ7ghwZwxJB4oRiGQoIKcMhjFpiwl65vxoxwhBSWXJWyOeKVfnKGnvSLtnNSh4CGAo5yeFyJfJnmnzx8YJFgT9iAfJJCYfhKDKDegCZycnhkbhh7nnbuhdiMwoQYl9KdEILKg5KGOqBeqJxxIqGUh9h4FpTqjTx+2oIMkCSeSI0SdPxkmpUAa9Rhsofkg+hvWI0ypuJE2I/QVpBwyKXCaniMxJK2c4R+JHEGg25wyqU0ZIZBwIEGelB3vHQGTFpuAIREZRaMlqEOaSSGhkZWg4h8BJgQcZyTQCg0pmKMPoTyfdKIpnWqdjaXJJY4lgaFuJCegaJWpnQqanp8cnfuiPyDYnvugvKJojBglvh3MI94X3Bh6knqcSiAvkI2ZbhmGmBclP6LSoQ+axSRRm0+lxaQUI50ZWqDbIasYVahjGTmjEaXwFWWfYaAvpnSdvR4kIBcb+CVQpzImnaE0kjyihiZeIW4iDBNNIn2YYSAvpFKiNaO0GqwaHhK1n/+aXhqUqHGSHh3JmbkiwxgmBZuhR6Blo/wfVCNCmE8iXRQ+INYabZJhGGGi4SCSn6gdNZx5jimg6Z7pFL8ZmKGxpkiekyBfpUYgFyXJoPikoJ+BnYci256OkaOjOBgSIH4isiCNnxEknqYxGf4WCJ5FI3UlZKBhojshNJ6TJaQgLJcRKRKknqK+GXslEhdWHGyhshgPnu0igB/Nnj6l2aPJGjOjOJ8koYUk1yCqHdmYJx2LGZQlzaPcp5WmKqT7IEgnhaGXJ2ol1qEBpUgntA8BHhie/xWiIo2gFCCSJy2jliXoJkMbM6Cemg2nb5myIb2gAKfVqDolZJyeoPWfGYaXpBumTaLXlQUid5pip80mE6Gwmo4gSqg9mjqnVx/lH8Gkahvjn7Gb+Z89lB4YlKWFI0mW2KMTpqWA+JEKKAQjxxv9GzSgzpbsItChbydrJOCh06TjnzmhOJ6WmP4ci6bvnAscQpkxneCiIyguJSUieCC/ECkpJCluIiAjkqTKoh6ZQKLCI8Yo9aRDEM2mp6ConI+gtZo3pn8e7aE1GcmeUh5zlUMlyaUBH+kgASTUIrkjI6VElesbfaRqFzQimqLLGxwigqVRpxWnEKhqnfCh+yLFoi4lQSR+HUOfK6I9nqUkQCECpESmMCbApkEfcab0pGYnZ6Y0oA+iZxM2H78c9KVjoHIk9iS6kKyfqCQ1J7QgqqUBIv6j/6BWIXgZiaCTny2f7R6KCXsh1yX6nR6gmajipXQo7RkiGqsaOqeGndOWCCYcHbeQmJ4lmCGSNx6tpC6kYRu7GpwkZZ1CpQillSBIHYieLSppotgjXhwcJC0nc5/oFyChShtaKYmerh9DJGEfiJhoqFYZ5p4RpIWh+Y18HKon3h/NH4SkxJsQIswXzSHfGRsm2xYMnzmYsKcLm1QXyoiKG/ymNyCsHzKAu6aHIEYfGybUjoWjCKWYIYoYBCE0lLEYYanZpuOl6KVMo6Oh6JuyJT6k6RUnmaCgECdnqX6hmZ2qGsmdqaF2ILgkrKapIZomAiHlIOSidyUrorCUP6apl/SgViGknXUgHpEfG1inExxvoE0luSAgJHMkLSaeICkYAZ1HoM8aHSMaHJWiyZwwIBSmspPEIM4ghKWnGlui3aZRngsmT51Iof+ocaZmo94bzygGoB4aQiFtkiwkDCXPl34k9yMmnIedbCAJG9wgYxrrmCIpAZXXHBMlsJpVJb4lMKFkKMaQmSSrIgmYN5wnHdiiZqAsmBmb6qdfFUIRVR82pwQY9x/2ImOcrSfqIl4dPZ78FOweEybjj34ghpywmswbmyTplgWmvKCjog8iVyNqpO+lz6T+lo4gDyYgoDum1BJAqV+lh6hvif0phh78IAgn1Z0Unfolfh7RJT4k/iYQmDAkzyb/GQskXKaOlRwkPxKMpGskAKPQofYh/qfRH9+iSKdhFysiaqHdIc8blxQImhQhZh0UHzikA6W3oB6XDSV4qK6laCVqmJKgSCMUCweikptuJ30ocaQWnEyieqTem7+bLKhCnJ2gECUepdaa7R0BpDkeTCVko2iiLCTYlgcA3yXepI6UKpoRJEKopCRInouhWSRAneKdkyB0IvOdAyZGGaOgtabwIOukXCHpoQcVEqPrHyOh2J+hgMCV0SA5ITeeap12ou+ZjCaAJHKfNaA4qLAiLyNHIA2oniTvDI+fnqRCJOgkCqhyoEagLKPOIOsltwubkV0NfZjRoVaex6f6pJads6V2I24kL5/pGOUmw6OLpAej0hWqGVGhDqaDoBsjWZ0ioEOSBhqAGXemyiQRGvkgHyQ2JuklBh6CorQiH5H9GH4gOaMep4elzY6dnmyhY6G2qW2jtaHCIMAdhB0zHKqhhKafmo2i5KBhpj+fLKXdlMMl3h1MpUMjiyAWKECdm6RFHmglA6OkKGEhZKA1o8Gm2pwaoOwiE6BDpeqkmaFanrOoaI2rFCYkDRhGnryeIJOmqJmoTqCVImMgI6FfGqen85thmEahqqQ7ID+coZ1Dm3Go/CKsGCUmmabAnJaj76MspXkhGScsG4cm8aM4HG2g86UGHggkUxonI02qtSSEqbekXaSznmGlSiNwonajFKSflQGlIaTZIumgUSIBHXEaA6IAJ6Wlm5nsosAiEBTRJ+eh9KXAGxeh7hhCpVEi/IO5FIqkLCTLoT+hy4wQIU6ch50pFvsmfB2ZoAcn1I1InqQfrp8EpHcjUJD+GmgenSSooVAjbKICog4WEChcpbqUpiS7pQKkNiH4IuMiJKQpmzGhPR0kFzYmEZwIJyufnSDfoEwa1x2Tnemifh5FoA0jeCQHmSOgDSR9n8wczKiiprwhTqLpJtsmhp4to62liaZio+AmBKFGlVMXyaRGohggFKOFoPMbxZD8J36m/p6HHcejuSIBIlEhLpwhGSKm0Z+9oySgOp1eoREQz6R2orqkJZ7QoZ4jBaNEopabcSA5qjGgmKVMlwgeeKP/pQikiCYlg20mXCISoS+qgKI2k7witRwyIgGawiSuneyg5huenpadOaNvI6EiWCjtpd4hdyCmHlMXE6HVo5SZLaAmp76h2hu/IPOixqNJpbYgEqimHQCkpiVUoRcgEKjuGACbEaWfmi0hlyWJnmqUWSX0JS2eCJwDJO0iRCR6KJKonx8wmHUmXBfHopccYyIYpIek9KMdlgqgtSHwJXMgeRV5oialopyNIVAbHiLqHtqhPpe0JBwlaJztol+ksh2fpLOSB6UNnVMaXp0An1igfpwZIOYmMB5un1wlBiQ1GYAgxyNjJUmlxBzNIQ8i9KDlHmSjBqBSpCslEaKUIBGVZZ1lmT2YkiPHETkpvJVCnyOf1yQeJZEIZKRTnieafSH9oL4jeZcOomqfiqGnn6ugu54jnRWeC5wxFEAga6gCpNEV2BonG4SmUiKEH8kinJ4ppfKm+yTqn2uhApKKIcQb9CQ6JWck46X3p3MoVycDJOmeZZuuJGykzxflpLkfl5E3HPgiA55hoIijESHjHQSf5JwQIuegmCT/Hvgi96AwoISTGpzII62hbCSZHcykxKWKnLsh9R4Qn56mYqBTHdKfdxxCHemiraB1nVOgqiBHpKsgzpb1JZAZOaL6l5yd1KYTHnwgVR1TFGOVriWZKBwkYZ3+psehsKYBHWElVyatIW+hpiEnoTKZjJ4WJFMjwaRtIOGY85yrpAugERytEaUhqB2tpAUmFZlMpcylfB0zo/IkXxWRI9MiaqV8o3WlGBTZn5sfgByfqLEg6J4epImg0qFGnt6g0KEvo+0hyKVYJU0iEyAgptokw5i8HawlbqICHO8fwB1jJKcecqKcpT2nTCVqlOKg147In4cgxqR8GVop652qoHehTxwwpMydI50dHhceI6WoJGgkjBqfJQug1KUfpNcgMxQmo7qhjqQgJAOBnhNdnGweJ5Tynj2nSKPOHb6g9R2LpCAiqAwuKDiUJyFomLUneyRnnQkhUiS+JMWl1KTxpf2osSS6mF4j/J8GHnqedZmHIRgow6GAoE0iQ580GKKkTSY8nggdNKVUockfEiWppNkoIyS1KEkW6w10nTkSPhwbITYODyB7o9ImMKH2ossgWR3tHbKMEKKBnDuZDKSvpNKhhKF4HIah2yZNIBmiSyMbpEUaIiJ2HvijfomwpxAiJJ1foT0T/hpVHQggjCJMnfSd76Ozob8YmZkdEuobaxaXlwqeQqGCmuCl7R7SFGCivyOqoLei/6GNmqqnhCGmnJCgUScUmiikgyDqlGYfgR2FHOShrCVbpOabECSxnweZXxyzoUSdVSS5o6Ya0iXam0IlOxCzJHARt6XbpEydOCBQKFgkgKBzIfWgJqJhlnajUaDzonkZPSacJA8gjiVaoE0ShySCKlQge6MDoYyc9J8nJJ+h2Bh5mZYnEKDQGg+h0KMBJOmhVyL9oIehe6WEm8qetJw1IXkk9SO6pLyg65SgJfadPRyMo2AfOhReI26g6CQungIan555pg6he510JAYhbBaSI1si9BUMFxYlrh8gJTue3igqFL6dcyHZH28cBKVvJJYYq5owpsuYRB3CpxUlE5qvJG4h8BBrnSUm5aMClQeekByrIgCkhSCSoSkkeCQvJPwmbZIXGk6SUqJCGWCjmKOxqOKlIZA9pKwf3iODHHkAPx2spSImvqeWosqi4Q/PIFopmKFppv8cXaA2JeufHxTQl4Cj6xnWpcCl9JnVIIykpQ5RHQijBRnUosig26QBJMSpIaB5oRMchiGWIwsm5yXhIkaahKEKnggZi6LqpCuerBXijS4amSJ9pHMlRqBalqKcKJ8wmdwkphyon+qcxaHRG2mk4xgLnoWdOSMpJWGkB6VAJS0o6qJvHBMcpR8vJzKihqHiIZaeqpSKnXkdIKjPHuyfeBylJBwmtaAdJXwfyJUqGNGjoZ9+CfiNtZ0SqH0gNRyHpQAghiFNoHui7Cd3IBunqaBaFSQivCK7n/OjLZwCnqWlWhm9ogsk16HvpvkhHhTdiQikaSInIjUkVSQEpJEaj6PAml+kcB2snqCkmiTsn8SnqiO9ooMiD5R7IiGQTRgOITcojSKsHbkov6HgIfycJBTuo9yocB6kIUgNrZgmIVolUaLeELUfiKLrJYwa3KYNJS2hd5xrJd4dfqB1HdUU0acvlmYhCI8lqMygFZ/Joval9ZaDHpiaJ6MXm6WeDiQlmXIiM5w3pAubtqU8pmEjJx9ZmEcjrwlnI2cdTp8eIoocPKOoJIwiMBw1oYQhOR/Lmp0h0qbio1GcYh/jHbIkc5RxKFwdAZyqoZmefSWuomajXxUfoBOhSSCMJ/MpbiIAHBEdESUOJWAcrJn0pJydxSW7oMoeNCVOJC6gu6IZJJkex6IxoYCkjZqIon4YPqSunp+hmCOCpy2aHJ0hHmieWaNmHQ4myKOAJHUk4iAPJuCleJSTo2yocBz6JjGVlKJ+ILwk0B4zH+mUXSEMIGKbdCRbIiImESAbn5+gEh/1IvckgBW0H0ki5qJ2nmqcw59pIFqkPSGVI84igCbkofGhAZd+nZec/6GqImymM6A1IWUgLCMalIqZ1p9hJe4eUx7vnjIcKqQ/FiYhRpsOJJqf1BuvHp0pzSLKoDcm3B9hIXGhOZxBo+YkcZx3oKwm3R84jPoaIZ0Kov0c8B+moHceXyQBJd8cyqDyFn0dkyFLqL2fmRyOnfOk86WvpVGlAppABNYdwRohIHkokZwbG0IoIZj6mNCeb6QUIq8hqJQAEwmhdyGApJUc9Z9po7ubjSEIqBQks6TmHOMgD5z6oWekhp6hIb2kLqTcGouScSXkpViklRNoqJQmASFFo0mcHx8IoAej+yA5pBgMyiBYH6ohbiOaG8KfySB/FtEhbx0YHlKkEZYhnSMjMCmaIJcPWZ+FnNOgriVSoBMgbx1lnbSmX57EJtgki6V9p+Oav6E1ITUobh1RIycmm6Vqg3QNhKfhpNCk1qFvI2qdxKM9HokQkpf1mSkfoSYrni4VHpV3nTmgNRk2pCqgyqDTIFgkLqAbIuIjKKAPnCaix5gfnL6ZMZzxIaqfHyToIU2mdhvzI3QdtqAdJusYZSD8lasmGpgHo/umMSFunt6fziFjJpaRhqIPGjIafCisFTUhUCSuE2QcQiHoHK2gr5F5H46oiCeAJp0kXCOoJgcldSIlJUKoK6OTmMAf8KBFI+2mKqBzKKYU0Z0dIM0gc5evILEjtJ+LgHsfh6QeKCMcj6FjnswkxxPUHxWe1p3Tosyf0KETnsghKaV9Hdyia6Q3JB6ncSJbI90hIh9Bo1qmrZTcomiZVKBcppsjo6IWp/kkN6XlJLIjXx3zotGgOKOMokmlUhxVp40d2QzUHhwl0aBdmD+kjyIVJZegTSFGImmeayPHGwampaUaqYYguZrVkI2XT59kGHGoZ6Q/ofmjEaTbmkYVgCMpIv2YBaf/JiwfT5fDHzAlXqZ3GUaWJx24A3mGiaSFITmj3Z+OGIUoOB5apFKm5CX1ncyfhRg1JwMcBZPqpmUekyZoJpwZdKNipVKQdSbdnV4dQZPCJ4EYkyhAnhmnXSQ5HcQVf6QzKKWkPiS2I5ad6RHXHM4kvqOqoa4jDx4jKC4mHiBgnIslE6Dboo+n3R6okNGlhiMQprIjvBzlI4mf3CIpJVoMD5pcJAagkB3mH68o76R0HtukCh5lJaWnsh09Ho2j0ZkDIW0fMqBsqUEiHiSQJIUkT6arqKUYUSa7ofwcpCMVmTMbnKaEJSajwZFclo+n16QAqGIfMgzOEEieUZ1UKLkivKC6p5Ik5KIsn80nWKHyJLGdDRcqHpIV7yRXn+Ad7ph7E6Ak85zcozchRySGHoigBymMp26ZE6FuI1MZYKBvG6alnaJ8I9od7Z15pbuaXqkSlBWhv5+QorqgPx2QJCOgQ5eLIImlgpB6nneifyAOnt8lwCb6GXijqKLgHgahAiHjIaePExxQoWUfmxliJQ0hF4mqoxon4KXqmLihZ6JCJFsfgKNzo26bCKitKLMeah8ZI66iD6UHD2EdpKXGJDck2iO+pcwkjKankwIkfpxrnr0c9pYmp5WiYqTmJj+g1iRBGJAcIaAvkvGgGCUXposhISH/pKigJKPDnOQkyiIsKZocgx6GHTahdCHdnsgh+qLIpMCaXaBOJgCh/hyqiK0jSR76lyuTHyOhIw8ZsyJ4mGwdiyIaIFalQx3DHH4Y9BDjo5iksCBspcUhUCFTIRqlOyU9oZMac5+WGzwirZz4HgUUUJ0DEychwKMKJEMhFCVgJj4kHCaIpNYfkB0QI8CgiaippFag15y9JBqc/aWnJNWor5zZkrwiCJ0ZHcOYLhk9o9UgDKjwJKaenSSuGp2S1pQXEkOmvqJUH4eeuhj+oTacdZ0rppmkR6RoIvUhvZqEGoggxZkGieekNRN1JNCkFCFgJuanaqPlqImgkCatJBumWySXHDUf5psVolIm7iM0ngQl0ZG7lhSfvBhwHboln6SnI56WORZrpjCXwxvXnCuk6iKvIFmnLaBuHHehOR3boJIg/p+LomQiWCmroDAkhCUYJu6jAKeEHpgiLCSMpvmkyiQrnh+fO6TlHCkdOSM6IyiUXxocIJ2glwJBnGicB5gDHYegXB7fnL4lFx1WJXqaLpInFAWlNCODnmkWDCazoHKim6FSpqalQx4DHychDJPkHJUBb6XIJO4iLSUnoq2cEp1Tpnwhs6T9JWSfcR5lIrqlIqewD+kaVyd3pBGcnKNqIVCoZKASoJokpqAbDwkd1SOCpGcjDJ8VpLIlCx5MJm4h55EnIyIio6GPF4AchoLQnayk5p9howOdmSSwpCkaVxpEKCgfPCT0JbydGqTdjQ2hUKjEJwQg/6QTFAQcnKRJpVgOmh70paamA6ZIpdSfSyN+lL+clheWo+OUy5PvGbuXUZ6glX6NkxotmW0kHSKFpT8VzSP4nawce6UznKEZOadGJZ0cfJ3BnaYdeSTpHlcjt6S1IJskMA9mn/QZfqmHpSKZMZ/zIpQo5prUm52e7SDsJZmiWRt9n16jZx2CHFol6J34oxAnD5KvIrKl+4hDINKg7hI7nJSZnBfOnKWcFye4GZ+f0KC8oKij+pknIr6lh52fn+SkKKTRldQdXaOJIpQcfI2xirueYKPRJ1Mfk6P0IIkgIaKsI0kkpxiboycfoqQNJYAkaSfVIPmgNgptm/AbKiJEpUuhjqFpqD6jfiTiHGejMx77lq2lQiGbJRAhaKBjDZInvSc/IJConCadHnUlSSWxpyGg5hqUItAW7aJ/IC4Y4qdjpCcgU6TpnUmUGSAOmpAcgCdSJt0hsyIGGS6ouRNpph4gLyOjlVskJxx/HpaXK6UVIYQeKyjRoXGZSCQGIral1Bc8oB+f/KV4KIyiDB4YqNUjB6A+KPQhFaKlIeyi7h6CIdOiySW5oi4dZCafJpUeEqCOoNehOBoJJKWi56GrIiYcCCWYGQogTZ1HJAyd55lCpCOdUaGAIWOk76N/pD4YHqgKmaaiFCXXJIUbLSIPIPcnBCWjJVWjGyCJIyooVpwIHI6hdKHNn84kpSM1pHej2pf5IXqe5B4cEfscHiGiHBglgpihJlKk8SFKpP+lrBq0Is+k/Se8EUuhdyHVHBygNJ4KqTCSXqgDmxkiIKBYJZEglaizpHegQKByn/EmtKLaFV8dByPepUShDSArJoAiL5h0Ht4ZmBoRFE0ldCdMn7WdfA00HDkf6JddFAQhWpqMnOQkjRSpkTgK5x8WJKCUo5hjIUwlwKDWJ4QnaKg1HByg7h+hHMeYB6J0ni+mHKbRJGScWKJVpJ8gJqOioOAlnCIBpkcj/yWCIZelWJsXoJWnGKFaqI0jiRMJo0mkFqemHWSeeBWYHVyftJjPCmwkeSWxpUmlV5vcIksXQp3rlGGS6SDeEyqo+JdNlfEf1J4Fl58kjCSMJICnUqRJpEEiZqQgnW+f0CKYpWcjMYtHo7ud2Z9cosmVKJ8vp5ClwKNjnEQg9iWiHN4UmpaLpc2gDqKokJwjm6BEopQl4aSXITuhcp8fIAAkdQwmIn2R7p4YInyhVaqGI9EjX6F/I7aZPiXsoqQkKSREHJuYBKV8JPAjGScNnGwlF54lkE8eTSIcKJufdqDvnI2ldKPJoXeiVqGhHW6gniDFjhQn5KEaHSkc9yMooJEfnh5dICoauqeCIwgPxiDVpb6ZayVLmxEar514oO0g/aXBGMGkMSMPICIfFCc5nG4d0R0IoJediSM1ofaUUBlxmm+QDaQpnVogcB1cmYAaIBkFpcsbT50hpbqkgKYsH2cprqFLpYuaDaFHF6yhmZ24oWYh+6A+HyuWyiSnIr4asKeCJVaheadlJ1SgUaTiHwqc0B+Eno4d8yTqJM+e5SRqk9WgoJ1FHsSmv6RzpQgX7CbQlzQlTyQfHN6UHqblon+jvqMnIDclQ6UQHGCfvZ4knssm/SX2BXiduSJymoGdNiLBojMSWKXlJhSotaKHJdklVZ8mH+eXGZ/zoTGjPh+OoCiUHaf9IaonpZs+pAAbQRe/o+imYKDZjBgiLKA=",
@@ -350,9 +351,9 @@
   "notable": []
  },
  "places": [],
- "deepened": "2026-12-28T14:12:54+00:00",
+ "deepened": "2026-12-29T01:27:11+00:00",
  "claim_support": {
-  "checked": "2026-12-28T14:20:00+00:00",
+  "checked": "2026-12-29T01:33:00+00:00",
   "v": 1,
   "against": "abstract",
   "items": [
@@ -373,13 +374,5 @@
     "found": true
    }
   ]
- },
- "claim_check": {
-  "checked": "2026-12-28T17:41:25+00:00",
-  "v": 3,
-  "against": null,
-  "numbers": 0,
-  "found": 0,
-  "missing": []
  }
 }

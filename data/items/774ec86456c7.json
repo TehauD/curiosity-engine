@@ -1,0 +1,189 @@
+{
+ "id": "774ec86456c7",
+ "slug": "kyoto-initiative-blind-cross-code-comparison-of-ne-774ec8",
+ "url": "https://github.com/dradice/kyoto-initiative",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2026-02-06",
+ "added": "2026-12-29T01:19:20+00:00",
+ "date": "2026-12-29",
+ "topic": "cosmos",
+ "found_via": {
+  "query": "binary neutron star merger",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "Kyoto Initiative: blind cross-code comparison of neutron star merger simulations",
+ "original_title": "dradice/kyoto-initiative: The Kyoto initiative is a joint effort by several numerical relativity groups to perform blind binary neutron star merger cross-code comparisons.",
+ "biblio": {
+  "github": "dradice/kyoto-initiative",
+  "owner": "dradice",
+  "owner_type": "User",
+  "description": "The Kyoto initiative is a joint effort by several numerical relativity groups to perform blind binary neutron star merger cross-code comparisons.",
+  "stars": 15,
+  "forks": 13,
+  "open_issues": 0,
+  "default_branch": "main",
+  "created": "2026-02-06",
+  "pushed": "2026-09-18",
+  "authors": [
+   "dradice",
+   "leowerneck",
+   "LuisFLongo",
+   "ermost",
+   "ffoucart"
+  ],
+  "papers": {
+   "arxiv": [
+    "0806.4007",
+    "2601.19405",
+    "2607.08743"
+   ],
+   "doi": [
+    "10.1088/0264-9381/28/19/195015",
+    "10.1103/PhysRevD.84.044012",
+    "10.1088/1361-6382/acf2d9"
+   ]
+  },
+  "observed_revision": "c9ea4b2390c4e646c3b2f31349b3f47f8d5ba46c",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "dradice",
+    "type": "User",
+    "role": "owner",
+    "host": "github"
+   },
+   {
+    "login": "leowerneck",
+    "type": "User",
+    "role": "contributor",
+    "commits": 2,
+    "host": "github"
+   },
+   {
+    "login": "LuisFLongo",
+    "type": "User",
+    "role": "contributor",
+    "commits": 2,
+    "host": "github"
+   },
+   {
+    "login": "ermost",
+    "type": "User",
+    "role": "contributor",
+    "commits": 1,
+    "host": "github"
+   },
+   {
+    "login": "ffoucart",
+    "type": "User",
+    "role": "contributor",
+    "commits": 1,
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 8.0,
+ "currency": -0.62,
+ "triage_reason": "Cross-code comparison for BNS mergers",
+ "taste_p": null,
+ "arm": "cosmos|binary neutron star merger",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "This is a project protocol, not a result: it sets out a plan for several numerical relativity groups to simulate the same binary neutron star merger from a common starting point and compare their outputs blind. The shared setup is fixed in the README — an HS(DD2) equation of state taken from CompOSE, component masses of 1.4 and 1.2 solar masses, an initial separation stated as 40 M☉ (roughly 13–15 orbits before merger) and an initial orbital frequency of 0.0058679915063317 M☉⁻¹ — with two variants of the supplied FUKA initial data (post-Newtonian or SACRA eccentricity reduction). Each group submits one waveform per mode extrapolated to future null infinity, plus a companion file of 1σ uncertainties, along with ejecta mass and kinetic energy, a disk mass, and a record of GPU/CPU-hours and estimated CO2 emissions. The README specifies a strict submission deadline of June 1, 2027 and a paper with data and scripts on Zenodo by the end of 2027, but reports no simulation results, so no measure of how much the codes actually disagree exists yet.",
+ "why_it_matters": "Gravitational-wave parameter estimates and predictions of neutron-star mergers depend on numerical waveforms, and different simulation codes can differ in ways that are hard to quantify. A blind, common-initial-data comparison would give the field a shared estimate of that code-to-code spread, which matters for gravitational-wave astronomers, for kilonova and nucleosynthesis modellers who use ejecta and disk outputs, and for anyone interpreting these events. The added requirement to report compute hours and CO2 estimates would also produce a rare, aggregated record of the environmental footprint of large simulation campaigns.",
+ "research_question": "How much do independent numerical relativity codes disagree when they simulate the same binary neutron star merger from the same initial data, and can those differences be captured by self-reported uncertainties?",
+ "method": "A written coordination protocol rather than an experiment: participating groups (AsterX and AthenaK are named, each with a spokesperson) evolve a common binary neutron star configuration using grid spacings between 0.05 and 0.5 M, either with the supplied FUKA initial data or their own, and may add further eccentricity-reduction iterations. Submissions go in watpy/CoRe database format — one waveform per mode at future null infinity plus an identically shaped _error file of 1σ values — to a central analysis team (lead: Jocelyn Read) that develops diagnostics and scripts and presents results with code names replaced by anonymous identifiers.",
+ "findings": [
+  "The comparison fixes a single starting configuration: an HS(DD2) equation of state from CompOSE, masses of 1.4 and 1.2 solar masses at infinite separation, an initial separation stated as 40 M☉ (roughly 13–15 orbits before merger) and an initial orbital frequency of 0.0058679915063317 M☉⁻¹.",
+  "Each group submits one waveform per mode — the (2,2) mode is required and higher modes up to ℓ = 8 are strongly encouraged — extrapolated to future null infinity, with a sibling file carrying the 1σ uncertainty for every entry in the same six-column schema.",
+  "Beyond gravitational waves, teams report total ejecta mass and kinetic energy using the geodesic criterion, plus a disk mass defined as all baryonic material with rest-mass density ρ_b ≤ 10^13 g cm⁻³, and histograms of ejecta against electron fraction, entropy and asymptotic velocity.",
+  "The schedule sets a data-format specification by May 25, 2026, a strict submission deadline of June 1, 2027 (missing it means exclusion from the project and the paper), and a paper with all data and analysis scripts on Zenodo by the end of 2027.",
+  "Groups must also report total GPU- or CPU-core-hours, an equivalent CO2 estimate (for example via the Green Algorithms calculator or the Calcium utility) and the host facility, with these numbers aggregated in the comparison paper."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "preliminary",
+  "rationale": "The README is a project specification with a timeline running to the end of 2027 and reports no simulation output, so it documents a design and data format rather than any measured agreement between codes."
+ },
+ "limitations": [
+  "No results exist yet: the project is at the protocol stage, so nothing in the text demonstrates that the codes agree or disagree, or by how much.",
+  "Uncertainty estimation is left to each team ('the difference between the two highest resolutions, or with Richardson extrapolation, or with any technique each team prefers'), so reported 1σ values are not standardized and may not be comparable across codes.",
+  "Only one equation of state and one mass configuration are covered, the permitted grid spacing range is wide (0.05–0.5 M), and the README lists the initial separation as 40 M☉ while other quantities are in geometric units of M — an apparent unit inconsistency; the participating-groups list is also truncated, so the number of codes involved is unclear."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Blind, common-initial-data cross-code comparison of neutron star mergers is an established idea, but this protocol adds standardized uncertainty files, higher-order modes, ejecta and disk quantities, and mandatory compute-cost and CO2 reporting.",
+ "key_claims": [
+  "The Kyoto Initiative is a joint, blind cross-code comparison of binary neutron star merger simulations by several numerical relativity groups.",
+  "All participating groups simulate the same binary from a common set of initial-data parameters.",
+  "Analysis results are presented blinded, with code names replaced by anonymous identifiers until participants approve the manuscript draft.",
+  "Participating groups must report computational cost and estimated CO2 emissions for aggregation in the paper."
+ ],
+ "concepts": [
+  "numerical relativity",
+  "binary neutron star mergers",
+  "gravitational waveforms",
+  "neutron star equation of state",
+  "numerical uncertainty",
+  "r-process ejecta",
+  "systematic error"
+ ],
+ "techniques": [
+  "numerical relativity simulations",
+  "eccentricity reduction",
+  "cauchy-characteristic extraction",
+  "richardson extrapolation"
+ ],
+ "fields": [
+  "astrophysics",
+  "gravitational-wave astronomy",
+  "numerical relativity"
+ ],
+ "places": [],
+ "eli5": "Several research teams around the world are going to run computer simulations of two neutron stars colliding, all starting from exactly the same setup, and then compare their answers without knowing which team produced which. The point is to find out how much the different computer codes change the predicted gravitational waves, and to publish the data so anyone can check.",
+ "questions": [
+  "How large will the code-to-code spread in waveform phase be compared with the sensitivity of current gravitational-wave detectors?",
+  "Will the self-reported 1σ uncertainties actually cover the differences seen between codes, or will they be systematically too small?",
+  "Can higher-order modes up to ℓ = 8 be converged well enough across codes to be worth comparing, given the wide permitted grid-spacing range?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-29T01:19:20+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 19,
+  "found": 19,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-29T01:19:20+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "The Kyoto Initiative is a joint effort by several numerical relativity groups to perform blind binary neutron star merger cross-code comparisons.",
+    "found": true
+   },
+   {
+    "quote": "All groups will simulate \"the same\" binary with the following parameters.",
+    "found": true
+   },
+   {
+    "quote": "The data analysis team will present analysis results in blinded form, meaning that code names will be replaced by a unique anonymous identifier (e.g., a number), to the rest of the collaboration.",
+    "found": true
+   },
+   {
+    "quote": "The intent is to document the resource footprint of this comparison and, more broadly, to motivate a discussion of the environmental impact of large-scale numerical-relativity campaigns.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-29T01:25:37+00:00"
+}

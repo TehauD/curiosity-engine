@@ -1,0 +1,152 @@
+{
+ "id": "a9f5e55eda79",
+ "slug": "xroutebench-a-dataset-for-training-and-evaluating-a9f5e5",
+ "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2026-08-02",
+ "added": "2026-12-29T01:25:37+00:00",
+ "date": "2026-12-29",
+ "topic": "latent",
+ "found_via": {
+  "query": "LLM embeddings visual cortex",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "xRouteBench: a dataset for training and evaluating cost-aware LLM routers",
+ "original_title": "ulab-ai/xRouteBench: xRouteBench is a benchmark for training and evaluating LLM routers — systems that pick the best LLM from a candidate pool for each incoming query, trading off performance vs. price cost. Every query in each scenario was executed against all 18 candidate LLMs, recording each…",
+ "biblio": {
+  "hf": "ulab-ai/xRouteBench",
+  "hf_kind": "dataset",
+  "owner": "ulab-ai",
+  "likes": 8,
+  "downloads": 1780,
+  "created": "2026-08-02",
+  "pushed": "2026-08-15",
+  "topics": [
+   "llm-routing",
+   "model-selection",
+   "benchmark"
+  ],
+  "papers": {
+   "arxiv": [
+    "2608.06867"
+   ]
+  },
+  "authors": [
+   "ulab-ai"
+  ],
+  "makers": [
+   {
+    "login": "ulab-ai",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "observed_revision": "ea4b6e1b29d9a734f55f0a637baf326bad6aa681",
+  "revision_kind": "Hub listing revision",
+  "access": "not gated (Hub metadata)",
+  "description": "xRouteBench is a benchmark for training and evaluating LLM routers — systems that pick the best LLM from a candidate pool for each incoming query, trading off performance vs. price cost. Every query in each scenario was executed against all 18 candidate LLMs, recording each model's response, task…"
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 7.0,
+ "currency": 0.0,
+ "triage_reason": "Full multi-model execution traces enable router training and evaluation",
+ "taste_p": null,
+ "arm": "latent|llm embeddings visual cortex",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "xRouteBench is a Hugging Face dataset for building and testing \"routers\" — programs that look at an incoming query and choose which of 18 large language models should answer it, balancing answer quality against price. The dataset was built by running every query in each of nine task scenarios against all 18 models, so each row records one (query, model) pair with the model's response, its task score, token counts and latency. Scenarios span 13 classic NLP benchmarks, long-conversation memory QA, time-series understanding, egocentric video QA, multimodal geometry and visual math, and an LLM-judged personalisation task. The candidate pool spans $0.05 to $1.25 per million input tokens — a 25× price spread — and per-row cost is computed from token counts and each model's listed price. The card documents the data, schema and splits but reports no router performance results; those are expected to come from the linked paper and code.",
+ "why_it_matters": "Most AI products now face a choice among many models with very different prices, and picking one per query is a concrete, measurable decision problem rather than a matter of taste. A dataset where every query has been answered by every candidate model lets researchers train and compare routing strategies on identical ground truth instead of re-running expensive API calls. If routing works, it changes how cost is accounted for in evaluation: accuracy alone stops being a sufficient headline number.",
+ "research_question": "Can a router learn from a query alone to pick the candidate LLM that gives the best answer for the money spent, and is there a shared benchmark on which to train and compare such routers?",
+ "method": "Dataset construction rather than a single experiment: nine scenario configurations were assembled, and every query in each was executed against all 18 candidate models served via Together AI and NVIDIA NIM, logging response text, a 0–1 task score, input/output token counts and response time. Rows are (query, candidate model) pairs, so query counts multiply by the pool size (e.g. 885 memory queries become 15,930 training rows). Each scenario ships a train/test split of routing data plus a separate raw-query config with train/valid/test splits so users can run their own candidate models.",
+ "findings": [
+  "The largest configuration, llmrouter_generic, pools 13 classic NLP benchmarks (MMLU, GSM8K, MATH, MBPP, ARC and others) into 80,802 training rows from 4,487 queries and 67,122 test rows from 3,729 queries.",
+  "Because each row is a (query, model) pair, the 18-model pool scales query counts directly: memory_locomo's 885 training queries become 15,930 rows, and timeseries' 976 queries become 17,568 rows.",
+  "The candidate pool of 18 models spans $0.05–$1.25 per 1M input tokens, a 25× price spread, with per-row cost defined as input_tokens × input_price/1e6 + output_tokens × output_price/1e6.",
+  "Scenario sizes vary widely, from the video configuration (Charades-Ego egocentric QA) at 3,618 training rows / 201 queries and 486 test rows / 27 queries, to the personalized LLM-judge configuration at 2,464 training rows / 2,235 queries.",
+  "The card reports no router accuracy, cost-savings or comparison numbers — only the data, schema, metrics and splits — so no claim about how well routing works is evidenced here."
+ ],
+ "evidence": {
+  "type": "dataset",
+  "strength": "preliminary",
+  "rationale": "The card documents a concrete, fully specified artifact with counts, schema and pricing, but it reports no evaluation results, and the associated paper and code are only referenced, not included."
+ },
+ "limitations": [
+  "No benchmark outcomes are given: the card does not show that any router beats a fixed-model baseline, or by how much cost it saves, so its central premise is untested in the material provided.",
+  "Reproduction is partial — query embeddings are excluded and must be regenerated with any sentence encoder, and a validation split exists only in the raw-query configs, not in the routing-data configs.",
+  "Prices are a snapshot for 18 models on two providers and will drift, and the personalized scenario is scored by an LLM judge, which imports judge bias; the card's stated composite-reward formula is also truncated in the text provided."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Executing every query against a priced 18-model pool across nine heterogeneous domains, including video, time series and multimodal math, is broader than typical routing datasets, though no new method or result is demonstrated in the card itself.",
+ "key_claims": [
+  "Every query in every scenario was run against all 18 candidate models, with response, score, tokens and latency recorded.",
+  "The candidate pool spans a 25× price range, from $0.05 to $1.25 per million input tokens.",
+  "Query embeddings are not distributed and must be regenerated by users.",
+  "The memory scenarios use a retrieval-augmented top-k=5 turn-pair context variant."
+ ],
+ "concepts": [
+  "model routing",
+  "cost-aware evaluation",
+  "price-performance tradeoff",
+  "benchmark dataset",
+  "query embeddings",
+  "retrieval-augmented generation"
+ ],
+ "techniques": [
+  "llm router",
+  "retrieval-augmented generation",
+  "llm-as-judge",
+  "sentence embeddings"
+ ],
+ "fields": [
+  "machine learning",
+  "natural language processing"
+ ],
+ "places": [],
+ "eli5": "Imagine 18 different homework helpers, some brilliant but expensive and some cheap but weaker. This collection writes down what every one of them said for thousands of questions, plus how right each answer was and how much it cost, so a computer can learn to pick the right helper for each question instead of always using the most expensive one.",
+ "questions": [
+  "Does cost-aware routing actually reduce spending without losing accuracy, and by how much compared with always using one model?",
+  "Do routers trained on one scenario transfer to another, or does each domain need its own training data?",
+  "How stable are routing conclusions when model prices change or new models enter the pool?"
+ ],
+ "kind": "dataset",
+ "claim_check": {
+  "checked": "2026-12-29T01:25:37+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 30,
+  "found": 30,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-29T01:25:37+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "Every query in each scenario was executed against all 18 candidate LLMs, recording each model's response, task performance, token usage, and latency.",
+    "found": true
+   },
+   {
+    "quote": "18 models spanning $0.05–$1.25 per 1M input tokens (25× spread) served via Together AI / NVIDIA NIM.",
+    "found": true
+   },
+   {
+    "quote": "Query embeddings (.pt) are not included; they can be regenerated from the query field with any sentence encoder.",
+    "found": true
+   },
+   {
+    "quote": "The memory queries are the RAG top-k=5 turn-pair variant used in the published experiments.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-29T01:25:37+00:00"
+}
