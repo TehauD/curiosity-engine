@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-29T06:21:49+00:00",
+ "checked": "2026-12-29T09:29:08+00:00",
  "ok": false,
  "status": "degraded",
  "research": {
@@ -20,15 +20,19 @@
    },
    "listen": {
     "status": "completed",
-    "duration_seconds": 0.5
+    "duration_seconds": 0.6
    },
    "recover_notes": {
     "status": "completed",
-    "duration_seconds": 0.0
+    "duration_seconds": 760.3
    },
    "secondary_index": {
     "status": "completed",
-    "duration_seconds": 0.4
+    "duration_seconds": 0.5
+   },
+   "judge": {
+    "status": "completed",
+    "duration_seconds": 39.6
    },
    "challenge": {
     "status": "completed",
@@ -50,10 +54,6 @@
     "status": "completed",
     "duration_seconds": 0.0
    },
-   "digest": {
-    "status": "completed",
-    "duration_seconds": 59.4
-   },
    "relink": {
     "status": "completed",
     "duration_seconds": 0.0
@@ -72,19 +72,19 @@
    },
    "authority": {
     "status": "completed",
-    "duration_seconds": 32.4
+    "duration_seconds": 0.0
    },
    "people": {
     "status": "completed",
-    "duration_seconds": 0.4
+    "duration_seconds": 0.1
    },
    "places": {
     "status": "completed",
-    "duration_seconds": 0.3
+    "duration_seconds": 0.0
    },
    "scrutiny": {
     "status": "completed",
-    "duration_seconds": 7.0
+    "duration_seconds": 0.0
    },
    "leaps": {
     "status": "completed",
@@ -92,7 +92,7 @@
    },
    "rising": {
     "status": "completed",
-    "duration_seconds": 1.5
+    "duration_seconds": 0.0
    },
    "resolve": {
     "status": "completed",
@@ -104,8 +104,8 @@
    },
    "reflect": {
     "status": "deferred",
-    "reason": "RuntimeError: NIM 404: {\"status\":404,\"title\":\"Not Found\",\"detail\":\"Function '8c5526a6-7ce6-4d65-b5d6-62c72144cf15': Not found for account '•••'\"}",
-    "duration_seconds": 0.1
+    "reason": "RuntimeError: NIM timeout: qwen/qwen4-35b-a3b did not answer within 180.0s",
+    "duration_seconds": 150.2
    },
    "thesis": {
     "status": "completed",
@@ -113,15 +113,15 @@
    },
    "trace": {
     "status": "completed",
-    "duration_seconds": 234.6
+    "duration_seconds": 304.5
    },
    "investigate": {
     "status": "completed",
-    "duration_seconds": 119.8
+    "duration_seconds": 0.0
    },
    "learn": {
     "status": "completed",
-    "duration_seconds": 5.8
+    "duration_seconds": 7.0
    },
    "secondary_index_save": {
     "status": "completed",
@@ -133,19 +133,15 @@
    },
    "gather": {
     "status": "completed",
-    "duration_seconds": 1169.0
+    "duration_seconds": 400.7
    },
    "triage": {
     "status": "completed",
-    "duration_seconds": 454.5
+    "duration_seconds": 595.9
    },
    "read": {
     "status": "completed",
-    "duration_seconds": 322.7
-   },
-   "connect": {
-    "status": "completed",
-    "duration_seconds": 0.4
+    "duration_seconds": 151.8
    },
    "policy": {
     "status": "deferred",
@@ -156,9 +152,9 @@
   "embedding_backlog": 171,
   "skipped_count": 3,
   "recovery": {
-   "pending": 3,
+   "pending": 7,
    "needs_review": 0,
-   "due": 3
+   "due": 4
   },
   "question_backlog": 0,
   "secondary_indexed": 527,
@@ -167,18 +163,18 @@
  "problems": [
   {
    "key": "skip:migrate",
-   "title": "The 'migrate' stage has been skipped in the last 49 runs",
+   "title": "The 'migrate' stage has been skipped in the last 50 runs",
    "detail": "Latest reason: EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b is unavailable this run"
   },
   {
    "key": "skip:policy",
-   "title": "The 'policy' stage has been skipped in the last 65 runs",
+   "title": "The 'policy' stage has been skipped in the last 66 runs",
    "detail": "Latest reason: EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b did not answer earlier this run"
   },
   {
    "key": "skip:reflect",
-   "title": "The 'reflect' stage has been skipped in the last 4 runs",
-   "detail": "Latest reason: RuntimeError: NIM 404: {\"status\":404,\"title\":\"Not Found\",\"detail\":\"Function '8c5526a6-7ce6-4d65-b5d6-62c72144cf15': Not found for account '•••'\"}"
+   "title": "The 'reflect' stage has been skipped in the last 5 runs",
+   "detail": "Latest reason: RuntimeError: NIM timeout: qwen/qwen4-35b-a3b did not answer within 180.0s"
   },
   {
    "key": "retired:nvidia/llama-3.2-nv-embedqa-1b-v1",
@@ -212,6 +208,6 @@
   }
  ],
  "runs_seen": 90,
- "last_run": "2026-12-29T06:21:43+00:00",
- "last_url": "https://github.com/TehauD/curiosity-engine/actions/runs/52458322427"
+ "last_run": "2026-12-29T09:29:00+00:00",
+ "last_url": "https://github.com/TehauD/curiosity-engine/actions/runs/52484945790"
 }
