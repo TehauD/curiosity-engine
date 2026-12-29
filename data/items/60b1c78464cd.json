@@ -1,0 +1,147 @@
+{
+ "id": "60b1c78464cd",
+ "slug": "roman-telescope-spots-candidate-little-red-dots-at-60b1c7",
+ "url": "https://arxiv.org/abs/2612.31550",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-18",
+ "added": "2026-12-29T13:46:38+00:00",
+ "date": "2026-12-29",
+ "topic": "cosmos",
+ "found_via": {
+  "query": "surprising discovery",
+  "question": null
+ },
+ "title": "Roman telescope spots candidate Little Red Dots at z≈2.2 and 1.6",
+ "original_title": "Nancy Grace Roman Space Telescope: A First Look at the Number Density of Little Red Dots at $z\\approx 2.2$ and 1.6",
+ "biblio": {
+  "authors": [
+   "Bangzheng Sun",
+   "Haojing Yan",
+   "Kyle Finner",
+   "Huimin Qu",
+   "Nikhil Padmanabhan",
+   "Keith Buckholz",
+   "Vihang Mehta",
+   "Gregory L. Walth",
+   "Andreas Faisst",
+   "Yun Wang",
+   "Claudia Scarlata",
+   "Kalina V. Nedkova",
+   "Lado Samushia",
+   "Shun Saito"
+  ],
+  "arxiv_id": "2612.31550",
+  "primary_category": "astro-ph.GA",
+  "categories": [
+   "astro-ph.GA"
+  ],
+  "comment": "Submitted to AAS Journals",
+  "pdf": "https://arxiv.org/pdf/2612.31550v1",
+  "updated": "2026-12-18"
+ },
+ "abstract": "Little Red Dots (LRDs) are one of the most surprising discoveries from the James Webb Space Telescope. They are abundant at $z\\sim4$--8 but seem to decline in number density towards low redshifts. The decline, however, is not yet well quantified because their number density at lower redshifts remains poorly constrained due to the lack of wide-field optical-to-near-IR imaging and spectroscopy of sufficient spatial and spectral resolutions. The Nancy Grace Roman Space Telescope (Roman) offers an unprecedented opportunity to remedy this problem. Here, we present a first assessment of the LRD number density at $z\\approx 2.2$ and 1.6 using the Roman commissioning data in the Abell~3128 field (0.487~deg$^2$) and the Euclid Deep Field South (0.714~deg$^2$). We selected 72 and 367 compact sources at $m_{158}<24$~mag in the two fields, respectively, which have a V-shaped spectral energy distribution (SED) with the turnover point in either F106 or F087. The Roman prism and grism spectra afford us redshifts for 36 of these sources. Our final sample consists of 16 of them (at $z=1.416$--2.537) that still maintain their V-shaped SEDs after subtracting the emission line contributions from their broad-band fluxes. As the current data cannot assess the widths of their permitted lines, they remain as candidates. Assuming that they are indeed LRDs, they imply number density lower limits of $6.5\\times10^{-7}$~Mpc$^{-3}$ and $2.2\\times10^{-6}$~Mpc$^{-3}$ at $z\\approx 2.2$ and 1.6, respectively. With its deep wide-field imaging and grism spectroscopic data soon be available, Roman will be able to make a self-contained measurement of the LRD number density down to $z\\sim1$.",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Bridges LRD counts to lower redshift with Roman",
+ "taste_p": null,
+ "arm": "wonder|surprising discovery",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "Using early commissioning data from the Nancy Grace Roman Space Telescope, this team looked for 'Little Red Dots' (LRDs) — compact, red sources with a V-shaped spectral energy distribution that JWST found to be abundant at z≈4–8 — at much lower redshifts, where they had been hard to count. In 1.2 deg² of Roman imaging (Abell 3128 and the Euclid Deep Field South) they selected more than 18,000 compact V-shaped candidates, narrowed to 72 and 367 bright ones (m158<24), and obtained redshifts for 36 from Roman grism and prism spectra. Sixteen objects at z=1.416–2.537 kept their V shape after emission-line contributions were subtracted from the broad-band fluxes, giving number density lower limits of 6.5×10⁻⁷ Mpc⁻³ at z≈2.2 and 2.2×10⁻⁶ Mpc⁻³ at z≈1.6. The authors stress these are lower limits from candidates, not confirmed LRDs, and that the results are 'not in obvious conflict' with LRDs becoming rarer over time, though the z≈1.6 limit sits above two published analytic fits and is inconsistent with one specific model.",
+ "why_it_matters": "LRDs are among the most puzzling JWST findings, and how their numbers fall between z≈8 and z≈1 bears on whether they represent an early stage of black hole and galaxy formation. This work shows that Roman's wide-field imaging plus grism/prism spectroscopy can already start to fill that gap, and that its full deep wide survey should allow a self-contained LRD number density measurement down to z≈1. It also quantifies a practical warning: colour selection alone for V-shaped sources is badly contaminated by emission lines.",
+ "research_question": "How many Little Red Dots exist at redshifts around 2.2 and 1.6, where earlier data could not constrain their number density?",
+ "method": "The authors reprocessed Roman Level 2 commissioning images from two fields (Abell 3128, 0.487 deg², five bands plus grism; Euclid Deep Field South, 0.714 deg², more bands plus prism), did SExtractor dual-image photometry with F158 as the detection band, and selected sources whose flux density dips in a band sampling the rest-frame Balmer turnover (F087 for a z≈1.4 selection, F106 for a z≈2 selection) with r50 below 1.5× the PSF value. Redshifts came from Roman grism (1.00–1.93 μm, R≈475–900) and prism (0.75–1.80 μm, R≈100) spectra, mostly via [O III] or Hα lines; line contributions were then subtracted from the broad-band fluxes to check the V shape was continuum, not line, driven. Number densities were computed with the 1/Vmax method.",
+ "findings": [
+  "More than 18,000 compact V-shaped candidates were selected 'blindly' across 1.2 deg², of which 72 (A3128) and 367 (EDFS) met the bright cut m158<24 mag used for the analysis.",
+  "Roman grism and prism spectra yielded redshifts for 36 candidates, and 16 of them retained V-shaped SEDs after emission-line subtraction, spanning z=1.416–2.537.",
+  "Assuming these are LRDs, the implied number densities are lower limits of 6.5×10⁻⁷ Mpc⁻³ at z≈2.2 and 2.2×10⁻⁶ Mpc⁻³ at z≈1.6, versus 10⁻⁵–10⁻⁴ Mpc⁻³ measured for LRDs at z≈4–8.",
+  "The z≈2.2 lower limit is broadly consistent with existing measurements and analytic fits, while the z≈1.6 lower limit exceeds two analytic fits and is inconsistent with the Inayoshi model of LRDs as first AGN activity in newly formed seed black holes.",
+  "Spectroscopy succeeded for only 7–8% of candidates, and 56% of the spectroscopic sample no longer satisfied the V-shape criterion once emission-line contributions were removed, showing colour selection alone is severely contaminated."
+ ],
+ "evidence": {
+  "type": "observational",
+  "strength": "preliminary",
+  "rationale": "The final sample is 16 objects drawn from shallow commissioning data with only 7–8% spectroscopic success, the objects lack line-width measurements so they remain candidates, and the paper itself reports lower limits rather than a measured number density."
+ },
+ "limitations": [
+  "The 16 objects are candidates, not confirmed LRDs: Balmer line widths cannot be measured, the prism is too low resolution, and in A3128 Hα falls outside the grism range (z<1.94) while Hβ is too weak.",
+  "Spectroscopy is too shallow — only 7–8% of candidates got redshifts — so the sample is highly incomplete and only lower limits on number density are possible.",
+  "The bright cut m158<24 corresponds to only M_i≲−20.3 (z≈1.6) or M_B≲−21.0 (z≈2.2), far more luminous than most JWST LRD samples, and those samples often lack strict compactness cuts, so amplitudes are not directly comparable."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It is the first use of Roman commissioning imaging and dispersive spectroscopy to probe LRD number density below z≈3, establishing a method Roman's deep wide survey can extend to z≈1, though the current result is a small candidate sample.",
+ "key_claims": [
+  "Sixteen objects with secure redshifts and line-subtracted V-shaped SEDs form the final sample at z=1.416–2.537.",
+  "The implied LRD number densities are lower limits of 6.5×10⁻⁷ Mpc⁻³ at z≈2.2 and 2.2×10⁻⁶ Mpc⁻³ at z≈1.6.",
+  "Only 7–8% of the candidates could be given redshifts from the commissioning spectroscopy.",
+  "Pure V-shape photometric selection is heavily contaminated: 56% of the spectroscopic sample fails the V-shape test after line subtraction."
+ ],
+ "concepts": [
+  "little red dots",
+  "number density",
+  "spectral energy distribution",
+  "emission line contamination",
+  "black hole growth",
+  "redshift survey"
+ ],
+ "techniques": [
+  "grism spectroscopy",
+  "prism spectroscopy",
+  "1/vmax method",
+  "colour selection"
+ ],
+ "fields": [
+  "astronomy",
+  "astrophysics",
+  "cosmology"
+ ],
+ "places": [],
+ "eli5": "Telescopes found strange tiny red galaxies that were common when the universe was young but seemed to fade away later — nobody could count them in between. Using early data from a new telescope, astronomers picked out 16 similar-looking objects from about halfway back in time, which suggests these odd galaxies thin out over time rather than disappearing, but the sample is small and the…",
+ "questions": [
+  "Do these 16 candidates actually show the broad Balmer lines that define LRDs, once deeper Roman spectra arrive?",
+  "What fraction of the more than 18,000 colour-selected compact candidates are genuine LRDs rather than emission-line-contaminated impostors?",
+  "If the z≈1.6 lower limit stands, what does it imply for models in which LRDs are the first phase of black hole formation?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-29T13:46:38+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 45,
+  "found": 45,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-29T13:46:38+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "Our final sample consists of 16 of them (at $z=1.416$--2.537) that still maintain their V-shaped SEDs after subtracting the emission line contributions from their broad-band fluxes.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Assuming that they are indeed LRDs, they imply number density lower limits of $6.5\\times10^{-7}$~Mpc$^{-3}$ and $2.2\\times10^{-6}$~Mpc$^{-3}$ at $z\\approx 2.2$ and 1.6, respectively.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Only $7$--8\\% of our objects (even after limited to $m_{158}<24$ mag) can be identified of their redshifts, which makes our spectroscopic sample highly incomplete.",
+    "found": false
+   },
+   {
+    "quote": "photometric selection relies only on the V-shaped SED can be severely contaminated because strong emission lines can boost the red band flux to create a V-shaped SED not pertaining to the continuum: 56% of the objects in our spectroscopic sample no longer satisfy",
+    "found": true,
+    "section": "Limitations and Future Prospect"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-29T14:14:32+00:00"
+}
