@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-30T10:24:34+00:00",
+ "checked": "2026-12-30T13:54:06+00:00",
  "ok": false,
  "status": "degraded",
  "research": {
@@ -16,7 +16,7 @@
    "migrate": {
     "status": "deferred",
     "reason": "EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b is unavailable this run",
-    "duration_seconds": 0.0
+    "duration_seconds": 30.0
    },
    "listen": {
     "status": "completed",
@@ -24,7 +24,7 @@
    },
    "recover_notes": {
     "status": "completed",
-    "duration_seconds": 285.8
+    "duration_seconds": 833.6
    },
    "secondary_index": {
     "status": "completed",
@@ -52,7 +52,7 @@
    },
    "digest": {
     "status": "completed",
-    "duration_seconds": 70.3
+    "duration_seconds": 29.9
    },
    "relink": {
     "status": "completed",
@@ -60,15 +60,15 @@
    },
    "bridge": {
     "status": "completed",
-    "duration_seconds": 0.1
+    "duration_seconds": 0.0
    },
    "confirm": {
     "status": "completed",
-    "duration_seconds": 2.3
+    "duration_seconds": 57.3
    },
    "deepen": {
     "status": "completed",
-    "duration_seconds": 436.0
+    "duration_seconds": 187.8
    },
    "authority": {
     "status": "completed",
@@ -76,15 +76,15 @@
    },
    "people": {
     "status": "completed",
-    "duration_seconds": 2.6
+    "duration_seconds": 1.3
    },
    "places": {
     "status": "completed",
-    "duration_seconds": 0.2
+    "duration_seconds": 0.0
    },
    "scrutiny": {
     "status": "completed",
-    "duration_seconds": 7.8
+    "duration_seconds": 0.0
    },
    "leaps": {
     "status": "completed",
@@ -96,7 +96,7 @@
    },
    "resolve": {
     "status": "completed",
-    "duration_seconds": 67.2
+    "duration_seconds": 23.7
    },
    "grade": {
     "status": "completed",
@@ -105,20 +105,20 @@
    "reflect": {
     "status": "deferred",
     "reason": "budget exhausted",
-    "duration_seconds": 91.0
+    "duration_seconds": 66.2
    },
    "trace": {
     "status": "completed",
-    "duration_seconds": 250.5
+    "duration_seconds": 168.2
    },
    "investigate": {
     "status": "deferred",
     "reason": "budget exhausted",
-    "duration_seconds": 229.5
+    "duration_seconds": 330.6
    },
    "learn": {
     "status": "completed",
-    "duration_seconds": 9.8
+    "duration_seconds": 8.8
    },
    "secondary_index_save": {
     "status": "completed",
@@ -130,19 +130,19 @@
    },
    "gather": {
     "status": "completed",
-    "duration_seconds": 248.7
+    "duration_seconds": 276.0
    },
    "triage": {
     "status": "completed",
-    "duration_seconds": 161.9
+    "duration_seconds": 312.0
    },
    "read": {
     "status": "completed",
-    "duration_seconds": 643.1
+    "duration_seconds": 260.9
    },
    "connect": {
     "status": "completed",
-    "duration_seconds": 80.9
+    "duration_seconds": 0.6
    },
    "policy": {
     "status": "deferred",
@@ -150,26 +150,26 @@
     "duration_seconds": null
    }
   },
-  "embedding_backlog": 200,
+  "embedding_backlog": 204,
   "skipped_count": 2,
   "recovery": {
-   "pending": 5,
+   "pending": 4,
    "needs_review": 0,
-   "due": 5
+   "due": 3
   },
   "question_backlog": 0,
-  "secondary_indexed": 556,
+  "secondary_indexed": 560,
   "publication_safe": true
  },
  "problems": [
   {
    "key": "skip:migrate",
-   "title": "The 'migrate' stage has been skipped in the last 57 runs",
+   "title": "The 'migrate' stage has been skipped in the last 58 runs",
    "detail": "Latest reason: EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b is unavailable this run"
   },
   {
    "key": "skip:policy",
-   "title": "The 'policy' stage has been skipped in the last 73 runs",
+   "title": "The 'policy' stage has been skipped in the last 74 runs",
    "detail": "Latest reason: EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b did not answer earlier this run"
   },
   {
@@ -201,9 +201,14 @@
    "key": "retired:snowflake/arctic-embed-l",
    "title": "Model snowflake/arctic-embed-l has been unavailable for a week and was retired",
    "detail": "Unavailable since 2026-12-19: NIM 404: {\"status\":404,\"title\":\"Not Found\",\"detail\":\"Function '1528a0ad-205a-46ac-a783-94e2372586a9': Not found for account '•••. Runs use the next model on its list and re-check this one once a day; it returns by itself if it answers again. To stop the daily re-check, remove it from config/seeds.yaml → models."
+  },
+  {
+   "key": "slow",
+   "title": "2 of the last 3 runs hit the time limit for model calls",
+   "detail": "Usually a slow or unavailable model service. Runs still save, but later stages may be cut short."
   }
  ],
  "runs_seen": 90,
- "last_run": "2026-12-30T10:24:23+00:00",
- "last_url": "https://github.com/TehauD/curiosity-engine/actions/runs/52723332026"
+ "last_run": "2026-12-30T13:53:56+00:00",
+ "last_url": "https://github.com/TehauD/curiosity-engine/actions/runs/52756867517"
 }

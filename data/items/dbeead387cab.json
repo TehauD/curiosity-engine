@@ -1,0 +1,201 @@
+{
+ "id": "dbeead387cab",
+ "slug": "predicting-metal-distribution-in-intergalactic-spa-dbeead",
+ "url": "https://arxiv.org/abs/2612.42607",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-26",
+ "added": "2026-12-30T13:38:05+00:00",
+ "date": "2026-12-30",
+ "topic": "cosmos",
+ "found_via": {
+  "query": "circumgalactic medium metal enrichment",
+  "question": null
+ },
+ "title": "Predicting metal distribution in intergalactic space with a semi‑analytical galaxy model",
+ "original_title": "Predicting the Distribution of Metals in the Intergalactic Medium using a Semi-Analytical Model of Galaxy Formation",
+ "biblio": {
+  "authors": [
+   "Yue Pan",
+   "Romain Teyssier"
+  ],
+  "arxiv_id": "2612.42607",
+  "primary_category": "astro-ph.GA",
+  "categories": [
+   "astro-ph.GA"
+  ],
+  "comment": "23 pages, 16 figures, submitted to MNRAS",
+  "pdf": "https://arxiv.org/pdf/2612.42607v1",
+  "updated": "2026-12-26"
+ },
+ "abstract": "We present a semi-analytical framework for the inhomogeneous enrichment of the intergalactic medium (IGM), applying the \\texttt{GRUMPY} regulator model to a \\texttt{RAMSES} dark-matter-only simulation. Instead of a fixed metallicity floor, we follow the metals that galaxies eject into supernova-driven wind bubbles, which move with their halos. The IGM metallicity around each halo sets that of the gas accreted by its galaxy. Our model reproduces the large-scale distribution of metals in a hydrodynamical simulation run from the same initial conditions, at a fraction of the computational cost. The gas around a typical halo has about one per cent of the solar metallicity at every redshift. For classical dwarfs ($M_\\star\\sim10^6$--$10^{10}\\,M_\\odot$), our patchy IGM metallicity raises the mass--metallicity relations slightly but systematically compared with a uniform pre-enrichment, most for the smallest galaxies. At $z=0.45$, our mock Lyman-$α$ absorbers contain metals at least as often as the observed ones, but none of our wind models produces the most metal-rich absorbers. Our model also misses the metal-rich gas of the hydrodynamical simulation. Because our bubbles spread the metals of each galaxy evenly, they lack the metal-rich circumgalactic gas that these absorbers most likely probe. The missing metal-rich gas may also come from outflows driven by active galactic nuclei, which \\texttt{GRUMPY} does not include. An independent Monte Carlo model reproduces the range and main peak of the IGM metallicity distribution, showing that it is mostly set by galactic outflows and halo statistics.",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Novel semi-analytical IGM metal enrichment approach",
+ "taste_p": null,
+ "arm": "cosmos|circumgalactic medium metal enrichment",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "Researchers created a semi‑analytical model that follows metal ejection from galaxies into the intergalactic medium using supernova‑driven wind bubbles. The model reproduces the large‑scale metal distribution of a full hydrodynamical simulation while requiring far less computing time. At all redshifts the gas around typical halos contains roughly 1 % of the Sun’s metallicity. The mock Lyman‑α absorber predictions match observed metal frequencies but fail to reproduce the most metal‑rich absorbers.",
+ "why_it_matters": "This work provides a cheaper way to predict how metals are distributed throughout the cosmic web, linking galaxy formation to the chemical content of intergalactic gas. It helps interpret quasar absorption‑line measurements and informs models of the metal budget across cosmic time.",
+ "research_question": "How can a semi‑analytical model predict the spatial distribution of metals in the intergalactic medium based on galaxy formation processes?",
+ "method": "The study builds a semi‑analytical enrichment framework (GRUMPY) on top of a dark‑matter‑only RAMSES simulation, depositing metals on a 256³ Eulerian grid using supernova‑driven wind kernels, and validates the results against a full hydrodynamical CAMELS simulation.",
+ "findings": [
+  "The gas around a typical halo contains about one per cent of the solar metallicity at every redshift.",
+  "The semi‑analytical model reproduces the large‑scale metal distribution of a full hydrodynamical simulation at a fraction of the computational cost.",
+  "At z=0.45, the model’s mock Lyman‑α absorbers contain metals at least as often as observed, but none produce the most metal‑rich absorbers.",
+  "An independent Monte Carlo model reproduces the range and main peak of the IGM metallicity distribution."
+ ],
+ "evidence": {
+  "type": "simulation",
+  "strength": "moderate",
+  "rationale": "The results are based on a semi‑analytical model validated against a full hydrodynamical simulation with the same initial conditions, providing moderate confidence."
+ },
+ "limitations": [
+  "The model does not include AGN‑driven outflows, which may contribute to the most metal‑rich absorbers.",
+  "Metals are spread uniformly within each wind bubble, neglecting small‑scale clumpiness and mixing that may affect the metal‑rich circumgalactic gas.",
+  "It relies on a dark‑matter‑only simulation, so gas dynamics and baryonic physics are approximated rather than directly simulated."
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "It improves on existing semi‑analytical models by adding moving metal bubbles and comparing to a full hydrodynamical simulation, but does not fundamentally change the approach.",
+ "key_claims": [
+  "The semi‑analytical model reproduces the large‑scale metal distribution of a full hydrodynamical simulation at a fraction of the computational cost.",
+  "Typical halo gas has about 1 % of the solar metallicity at all redshifts.",
+  "Mock Lyman‑α absorber predictions match observed metal occurrence but miss the most metal‑rich absorbers.",
+  "The Monte Carlo model reproduces the range and main peak of the IGM metallicity distribution."
+ ],
+ "concepts": [
+  "semi-analytical enrichment",
+  "metal bubble",
+  "igm metallicity",
+  "galaxy wind",
+  "monte carlo pdf"
+ ],
+ "techniques": [
+  "eulerian grid",
+  "monte carlo",
+  "semi-analytical model"
+ ],
+ "fields": [
+  "cosmos"
+ ],
+ "places": [],
+ "eli5": "Scientists made a computer model that follows how stars throw metal into space and shows how that metal spreads in the huge space between galaxies, using far less computing power than full galaxy simulations.",
+ "questions": [
+  "How do AGN-driven outflows affect metal enrichment in the IGM?",
+  "What role does small‑scale gas clumping play in the metal distribution that the model misses?",
+  "Can the model be extended to include full baryonic physics from hydrodynamic simulations?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-30T13:38:05+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 1,
+  "found": 1,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-30T13:38:05+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "Our model reproduces the large-scale distribution of metals in a hydrodynamical simulation run from the same initial conditions, at a fraction of the computational cost.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "The gas around a typical halo has about one per cent of the solar metallicity at every redshift.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "At z=0.45, our mock Lyman-α absorbers contain metals at least as often as the observed ones, but none of our wind models produces the most metal-rich absorbers.",
+    "found": false
+   },
+   {
+    "quote": "An independent Monte Carlo model reproduces the range and main peak of the IGM metallicity distribution, showing that it is mostly set by galactic outflows and halo statistics.",
+    "found": true,
+    "section": "abstract"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-30T13:39:30+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7255065494",
+  "matched_by": "arxiv",
+  "checked": "2026-12-30",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 0,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 51,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2612.42607",
+  "institutions": [
+   "Princeton University"
+  ],
+  "authors": [
+   {
+    "name": "Yue 越 Pan 潘",
+    "openalex": "A5129707346",
+    "orcid": null,
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Princeton University",
+      "openalex": "I20089843",
+      "ror": "https://ror.org/00hx57361",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Romain Teyssier",
+    "openalex": "A5071399584",
+    "orcid": "https://orcid.org/0000-0001-7689-0933",
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Princeton University",
+      "openalex": "I20089843",
+      "ror": "https://ror.org/00hx57361",
+      "country": "US"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "US"
+  ],
+  "field": "Physics and Astronomy",
+  "topic_fields": [
+   {
+    "name": "Physics and Astronomy",
+    "id": "31"
+   }
+  ],
+  "subfield": "Astronomy and Astrophysics",
+  "topic": "Galaxies: Formation, Evolution, Phenomena",
+  "citations_by_year": []
+ }
+}

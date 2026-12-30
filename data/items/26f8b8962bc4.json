@@ -1,0 +1,137 @@
+{
+ "id": "26f8b8962bc4",
+ "slug": "drum-sample-extractor-isolates-and-clusters-indivi-26f8b8",
+ "url": "https://huggingface.co/rikhoffbauer2/drum-sample-extractor",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2026-04-30",
+ "added": "2026-12-30T13:39:30+00:00",
+ "date": "2026-12-30",
+ "topic": "sound",
+ "found_via": {
+  "query": "drum synthesis techniques",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "Drum Sample Extractor: Isolates and clusters individual drum hits from audio",
+ "original_title": "rikhoffbauer2/drum-sample-extractor: Extract individual drum samples (kick, snare, hi-hat, etc.) from any audio file. The pipeline isolates drums, detects individual hits, separates overlapping sounds, clusters identical samples, and exports the best representative from each group.",
+ "biblio": {
+  "hf": "rikhoffbauer2/drum-sample-extractor",
+  "hf_kind": "model",
+  "owner": "rikhoffbauer2",
+  "likes": 2,
+  "downloads": 0,
+  "created": "2026-04-30",
+  "pushed": "2026-04-30",
+  "authors": [
+   "rikhoffbauer2"
+  ],
+  "makers": [
+   {
+    "login": "rikhoffbauer2",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "observed_revision": "b1ba4118f27c887c90e3b609c9fe2edd5ab72484",
+  "revision_kind": "Hub listing revision",
+  "access": "not gated (Hub metadata)",
+  "description": "Extract individual drum samples (kick, snare, hi-hat, etc.) from any audio file. The pipeline isolates drums, detects individual hits, separates overlapping sounds, clusters identical samples, and exports the best representative from each group."
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 8.0,
+ "currency": -0.29,
+ "triage_reason": "New drum sample extraction pipeline, reproducible tool.",
+ "taste_p": null,
+ "arm": "sound|drum synthesis techniques",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "The pipeline extracts individual drum hits (kick, snare, hi‑hat, etc.) from any audio file. It first isolates drums using HTDemucs v4, then detects onsets in low, mid, and high frequency bands with librosa. Each hit is classified by a spectral decision tree, split when multiple bands carry energy, and embedded with MFCC or CLAP features. Clusters are formed hierarchically and the best hit in each cluster is chosen by a weighted MFCC‑centroid and RMS score, then exported as a clean sample.",
+ "why_it_matters": "The extracted drum samples can be used for beat‑matching, sampling, and training audio models, reducing the need for manual editing. This automation speeds up music production workflows and enables large‑scale analysis of drum patterns across many recordings.",
+ "research_question": "How can individual drum hits be isolated, distinguished, and represented from a full mix without manual editing?",
+ "method": "The work presents a software pipeline that combines HTDemucs v4 drum stem extraction, librosa onset detection across frequency bands, a spectral decision tree for hit classification, hierarchical KMeans clustering with auto‑K selection, and weighted selection of the most representative hit per cluster. Benchmark results are reported on MUSDB18‑HQ (8.4 dB SDR) and ENST‑drums (0.89 F1).",
+ "findings": [
+  "The source‑separation model achieves 8.4 dB SDR on drums (MUSDB18‑HQ).",
+  "The AudioSep upgrade improves overlap separation to 10.5 dB SDRi.",
+  "The madmom RNNOnsetProcessor reaches 0.89 F1 on the ENST‑drums benchmark."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "moderate",
+  "rationale": "Performance numbers are reported from benchmark datasets but the description lacks independent validation, so evidence is moderate."
+ },
+ "limitations": [
+  "Dependence on HTDemucs v4, with a fallback to a less capable model if the fine‑tuned version is unavailable.",
+  "Optional upgrades such as CLAP embeddings or AudioSep increase computational cost and may require specific software versions (e.g., Python ≤3.10).",
+  "Evaluation is limited to specific datasets (MUSDB18‑HQ, ENST‑drums) and may not generalize to all music genres or real‑world recordings."
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "It builds on existing source‑separation and onset‑detection methods to add automated hit detection, clustering, and representative sample selection for drum audio.",
+ "key_claims": [
+  "Extract individual drum samples (kick, snare, hi-hat, etc.) from any audio file.",
+  "The pipeline isolates drums, detects individual hits, separates overlapping sounds, clusters identical samples, and exports the best representative from each group.",
+  "Stage 1 uses HTDemucs v4 fine‑tuned (htdemucs_ft) — the current SOTA for music source separation at 8.4 dB SDR on drums (MUSDB18‑HQ).",
+  "The madmom RNNOnsetProcessor achieves 0.89 F1 on ENST‑drums."
+ ],
+ "concepts": [
+  "drum stem extraction",
+  "onset detection",
+  "spectral classification",
+  "hit clustering",
+  "representative selection"
+ ],
+ "techniques": [
+  "htdemucs",
+  "librosa",
+  "kmeans"
+ ],
+ "fields": [
+  "sound"
+ ],
+ "places": [],
+ "eli5": "The tool listens to a song, finds each drum hit, groups similar hits together, and gives you the cleanest hit for each type. It works on any audio file without manual editing.",
+ "questions": [
+  "How well does the system handle very noisy or mixed‑genre recordings?",
+  "Can the pipeline run in real time on consumer hardware?",
+  "Will the optional CLAP embeddings improve accuracy enough to justify the slower speed?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-30T13:39:30+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 5,
+  "found": 5,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-30T13:39:30+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "Extract individual drum samples (kick, snare, hi-hat, etc.) from any audio file.",
+    "found": true
+   },
+   {
+    "quote": "The pipeline isolates drums, detects individual hits, separates overlapping sounds, clusters identical samples, and exports the best representative from each group.",
+    "found": true
+   },
+   {
+    "quote": "Uses HTDemucs v4 fine-tuned (htdemucs_ft) — the current SOTA for music source separation at 8.4 dB SDR on drums (MUSDB18‑HQ).",
+    "found": false
+   },
+   {
+    "quote": "The madmom RNNOnsetProcessor — 0.89 F1 on ENST-drums (needs Python ≤3.10)",
+    "found": false
+   }
+  ]
+ },
+ "vec_wait": "2026-12-30T13:39:30+00:00"
+}

@@ -1,0 +1,157 @@
+{
+ "id": "61a2a5a2652f",
+ "slug": "fullfootprint-144-mhz-radio-imaging-cutouts-and-ca-61a2a5",
+ "url": "https://huggingface.co/datasets/UniverseTBD/mmu_lotss_dr3",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2026-12-10",
+ "added": "2026-12-30T13:25:20+00:00",
+ "date": "2026-12-30",
+ "topic": "cosmos",
+ "found_via": {
+  "query": "universe origin",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "Full‑footprint 144 MHz radio imaging cutouts and catalogs from LoTSS‑DR3",
+ "original_title": "UniverseTBD/mmu_lotss_dr3: Full-footprint 144 MHz (120–168 MHz) multi-scale radio imaging cutouts and PyBDSF v1.0 source + Gaussian catalogues from the LOFAR Two-metre Sky Survey Data Release 3 (LoTSS-DR3; Shimwell et al. 2026) covering 88% of the northern sky (19,035 deg²) in HATS/Parquet format…",
+ "biblio": {
+  "hf": "UniverseTBD/mmu_lotss_dr3",
+  "hf_kind": "dataset",
+  "owner": "UniverseTBD",
+  "likes": 1,
+  "downloads": 2968,
+  "license": "cc-by-sa-4.0",
+  "created": "2026-12-10",
+  "pushed": "2026-12-11",
+  "topics": [
+   "astronomy",
+   "radio",
+   "lofar",
+   "lotss",
+   "multimodal-universe",
+   "image",
+   "tabular",
+   "hats"
+  ],
+  "papers": {
+   "arxiv": [
+    "2412.02527"
+   ]
+  },
+  "authors": [
+   "UniverseTBD"
+  ],
+  "makers": [
+   {
+    "login": "UniverseTBD",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "observed_revision": "361fa19cc33aeda2b3a48252f38753776e24294f",
+  "revision_kind": "Hub listing revision",
+  "access": "not gated (Hub metadata)",
+  "description": "Full-footprint 144 MHz (120–168 MHz) multi-scale radio imaging cutouts and PyBDSF v1.0 source + Gaussian catalogues from the LOFAR Two-metre Sky Survey Data Release 3 (LoTSS-DR3; Shimwell et al. 2026) covering 88% of the northern sky (19,035 deg²) in HATS/Parquet format for the Multimodal…"
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 7.0,
+ "currency": 0.5,
+ "triage_reason": "Large open radio survey dataset, ML-ready format",
+ "taste_p": null,
+ "arm": "cosmos|universe origin",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "The dataset provides full‑footprint 144 MHz multi‑scale radio imaging cutouts (128×128 and 64×64 pixels) and PyBDSF v1.0 source plus Gaussian component catalogs covering 88 % of the northern sky (19,035 deg²) in HATS/Parquet format. It contains 13,667,877 primary radio sources (13,667,847 unique Source_Names) and 16,943,656 Gaussian components. The imaging data occupy 680 GiB across 18,849 HEALPix partitions, with masks indicating usable pixels and flux values in Jy/beam. This standardized collection enables large‑scale studies of radio galaxies, cosmology, and transient phenomena without needing to process raw LOFAR data.",
+ "why_it_matters": "The dataset offers a comprehensive, ready‑to‑use radio source catalog for most of the northern sky, accelerating research in astrophysics and facilitating cross‑matching with other surveys. Researchers can analyze millions of sources efficiently, supporting studies of galaxy evolution, cosmological parameters, and radio transient searches.",
+ "research_question": "How can a complete, multi‑scale radio imaging and source catalog from LOFAR DR3 be delivered to enable broad astrophysical analyses?",
+ "method": "The dataset was assembled by extracting multi‑scale cutouts and PyBDSF v1.0 source and Gaussian tables from the LoTSS‑DR3 FITS files, converting them to HATS/Parquet format, and organizing the data into HEALPix partitions with associated masks and metadata.",
+ "findings": [
+  "The dataset contains 13,667,877 primary radio sources from LoTSS‑DR3.",
+  "It includes 16,943,656 Gaussian components derived by PyBDSF v1.0.",
+  "Compact‑source peak flux quality control ratio is 1.0061 for 9,906 strided sources.",
+  "Imaging cutouts are provided at 128×128 pixels (high‑resolution) and 64×64 pixels (low‑resolution) covering 3.2′×3.2′ and 4.8′×4.8′ fields respectively.",
+  "The full‑footprint covers 19,035 deg² (88 % of the northern sky) across 18,849 HEALPix partitions."
+ ],
+ "evidence": {
+  "type": "dataset",
+  "strength": "moderate",
+  "rationale": "The dataset aggregates data from a peer‑reviewed LOFAR survey and provides consistent, validated formats, giving reliable evidence for radio source catalogs."
+ },
+ "limitations": [
+  "The catalog splits ~20–25% of extended/double‑lobed radio galaxies into separate lobe entries rather than centering on the optical host.",
+  "There are 30 IAU‑name truncation collisions across all rows, requiring extra handling for unique identifiers.",
+  "No DR3 optical value‑added catalog exists yet, limiting direct cross‑matching with optical data."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It is the first public release of a complete, multi‑scale radio imaging cutout and source catalog covering 88 % of the northern sky.",
+ "key_claims": [
+  "The dataset covers 88 % of the northern sky (19,035 deg²).",
+  "It contains 13,667,877 primary radio sources (13,667,847 unique Source_Names).",
+  "It includes 16,943,656 Gaussian components from PyBDSF v1.0.",
+  "Compact‑source peak flux QC ratio is 1.0061 for 9,906 strided sources."
+ ],
+ "concepts": [
+  "radio imaging",
+  "gaussian components",
+  "healpix",
+  "source catalog",
+  "multi-scale cutouts"
+ ],
+ "techniques": [
+  "pybdsf",
+  "parquet",
+  "healpix",
+  "multi-scale"
+ ],
+ "fields": [
+  "astronomy",
+  "astrophysics"
+ ],
+ "places": [],
+ "eli5": "The data are pictures of radio waves from space taken by a big telescope, and a list of the objects they found, covering most of the sky above us.",
+ "questions": [
+  "How can these radio source catalogs be combined with optical or infrared surveys to study galaxy evolution?",
+  "What new scientific discoveries become possible when analyzing the full‑footprint multi‑scale images?",
+  "How will future LOFAR data releases improve or change the existing catalogs?"
+ ],
+ "kind": "dataset",
+ "claim_check": {
+  "checked": "2026-12-30T13:25:20+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 28,
+  "found": 28,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-30T13:25:20+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "covering 88% of the northern sky (19,035 deg²)",
+    "found": true
+   },
+   {
+    "quote": "Primary sources (LoTSS_DR3_v1.0.srl.fits) | 13,667,877 (13,667,847 unique Source_Names)",
+    "found": true
+   },
+   {
+    "quote": "Nested Gaussians (LoTSS_DR3_v1.0.gaul.fits) | 16,943,656",
+    "found": true
+   },
+   {
+    "quote": "Compact-source peak flux QC ratio | 1.0061 (9,906 strided sources across 6″ & 9″ tiles)",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-30T13:39:30+00:00"
+}

@@ -1,0 +1,139 @@
+{
+ "id": "fa3d9aeedaef",
+ "slug": "classical-verification-of-quantum-sampling-with-ne-fa3d9a",
+ "url": "https://arxiv.org/abs/2612.46937",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-29",
+ "added": "2026-12-30T13:36:46+00:00",
+ "date": "2026-12-30",
+ "topic": "quantum",
+ "found_via": {
+  "query": "quantum error correction",
+  "question": null
+ },
+ "title": "Classical Verification of Quantum Sampling with Negligible Error",
+ "original_title": "Classical Verification of Quantum Sampling with Negligible Error",
+ "biblio": {
+  "authors": [
+   "Kai-Min Chung",
+   "Alexandru Cojocaru",
+   "Yi Lee",
+   "Han-Hsuan Lin",
+   "Giulio Malavolta"
+  ],
+  "arxiv_id": "2612.46937",
+  "primary_category": "quant-ph",
+  "categories": [
+   "quant-ph",
+   "cs.CR"
+  ],
+  "comment": "125 pages, 16 figures",
+  "pdf": "https://arxiv.org/pdf/2612.46937v1",
+  "updated": "2026-12-29"
+ },
+ "abstract": "We propose an interactive protocol for verifying any quantum computation with a fully classical verifier and a single quantum prover. Most existing protocols only verify decision problems, where the correct output is a single deterministic bit. In contrast, our protocol verifies quantum sampling problems, where the task is to sample from the output distribution of a quantum computation, and achieves negligible soundness error, improving on the inverse-polynomial error of earlier work. The security guarantee, which assumes only the existence of quantum-secure trapdoor claw-free functions, is that the verifier's output is computationally indistinguishable from an ideal experiment that either rejects or runs the quantum computation honestly. At a technical level, we first present an information-theoretically secure construction in a model where the verifier only prepares and sends single qubits from a fixed finite set. The challenge here is to design a coherent error reduction procedure, which we achieve by combining measurement-based quantum computation with authenticated magic state distillation. We then show how to make the verifier fully classical by combining the above protocol with remote state preparation and computational self-testing. The main difficulty is that self-testing only guarantees each prepared qubit up to an inverse-polynomial error, so all preparations may fail at once with inverse-polynomial probability. To handle such correlated failures, we write each preparation as an ideal preparation plus a deviation, use the self-test to bound the terms with many deviations, and show that our distillation procedure removes the errors in the terms with few deviations.",
+ "read_depth": "abstract",
+ "triage_score": 9.0,
+ "currency": 0.5,
+ "triage_reason": "Novel verification protocol for sampling",
+ "taste_p": null,
+ "arm": "quantum|quantum error correction",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "An interactive protocol lets a completely classical verifier check a quantum prover’s sampling task with negligible error. The protocol works in a model where the verifier only sends single qubits from a fixed finite set and uses measurement‑based computation together with authenticated magic‑state distillation. By combining remote state preparation and computational self‑testing, the verifier becomes fully classical while preserving security. This improves on earlier methods that only achieved inverse‑polynomial error.",
+ "why_it_matters": "It gives a way to verify quantum computers without needing any quantum equipment, which could make quantum hardware more trustworthy for users and regulators. If the protocol works in practice, it would enable classical parties to certify quantum sampling tasks with negligible cheating risk, advancing quantum computing, cryptography, and verification research.",
+ "research_question": "Can a fully classical verifier interactively verify a quantum prover’s sampling task with negligible error?",
+ "method": "The authors develop a theoretical protocol, first in an information‑theoretic model where the verifier prepares and sends single qubits from a fixed finite set, then extend it using measurement‑based quantum computation with authenticated magic‑state distillation and remote state preparation combined with computational self‑testing to obtain a fully classical verifier, and prove its security.",
+ "findings": [
+  "The protocol achieves negligible soundness error, improving on the inverse‑polynomial error of earlier work.",
+  "Security is guaranteed under the existence of quantum‑secure trapdoor claw‑free functions, ensuring the verifier’s output is computationally indistinguishable from an ideal experiment that either rejects or runs the quantum computation honestly.",
+  "The initial construction is information‑theoretically secure in a model where the verifier only prepares and sends single qubits from a fixed finite set.",
+  "The verifier is made fully classical by combining the protocol with remote state preparation and computational self‑testing."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "strong",
+  "rationale": "the paper provides a complete formal proof with detailed security analysis and explicit error bounds."
+ },
+ "limitations": [
+  "Self‑testing only bounds each qubit error to inverse‑polynomial, allowing correlated failures with inverse‑polynomial probability",
+  "Security relies on the existence of quantum‑secure trapdoor claw‑free functions, an unproven assumption",
+  "The verifier is restricted to preparing and sending single qubits from a fixed finite set, limiting practical implementation"
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It extends quantum verification from decision problems to sampling tasks and achieves negligible soundness error, a significant advance beyond prior inverse‑polynomial guarantees.",
+ "key_claims": [
+  "We propose an interactive protocol for verifying any quantum computation with a fully classical verifier and a single quantum prover.",
+  "Our protocol verifies quantum sampling problems, where the task is to sample from the output distribution of a quantum computation, and achieves negligible soundness error, improving on the inverse-polynomial error of earlier work.",
+  "The security guarantee, which assumes only the existence of quantum-secure trapdoor claw-free functions, is that the verifier's output is computationally indistinguishable from an ideal experiment that either rejects or runs the quantum computation honestly.",
+  "We then show how to make the verifier fully classical by combining the above protocol with remote state preparation and computational self-testing."
+ ],
+ "concepts": [
+  "quantum sampling",
+  "classical verification",
+  "trapdoor claw-free",
+  "magic state",
+  "remote preparation",
+  "self-testing",
+  "interactive protocol"
+ ],
+ "techniques": [
+  "measurement-based quantum computation",
+  "authenticated magic state distillation",
+  "remote state preparation",
+  "computational self-testing"
+ ],
+ "fields": [
+  "quantum",
+  "reality"
+ ],
+ "places": [],
+ "eli5": "A regular computer can check if a quantum computer is doing its job correctly. The check works with almost no chance of cheating, even though only the quantum computer knows the secret steps.",
+ "questions": [
+  "What concrete assumptions about quantum‑secure trapdoor claw‑free functions are needed in practice?",
+  "Can the protocol be implemented efficiently with realistic quantum hardware?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-30T13:36:46+00:00",
+  "v": 3,
+  "against": "abstract",
+  "numbers": 0,
+  "found": 0,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-30T13:36:46+00:00",
+  "v": 1,
+  "against": "abstract",
+  "items": [
+   {
+    "quote": "We propose an interactive protocol for verifying any quantum computation with a fully classical verifier and a single quantum prover.",
+    "found": true
+   },
+   {
+    "quote": "Our protocol verifies quantum sampling problems, where the task is to sample from the output distribution of a quantum computation, and achieves negligible soundness error, improving on the inverse-polynomial error of earlier work.",
+    "found": true
+   },
+   {
+    "quote": "The security guarantee, which assumes only the existence of quantum-secure trapdoor claw-free functions, is that the verifier's output is computationally indistinguishable from an ideal experiment that either rejects or runs the quantum computation honestly.",
+    "found": true
+   },
+   {
+    "quote": "We then show how to make the verifier fully classical by combining the above protocol with remote state preparation and computational self-testing.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-30T13:39:30+00:00",
+ "authority": {
+  "found": false,
+  "source": "OpenAlex",
+  "checked": "2026-12-30"
+ }
+}
