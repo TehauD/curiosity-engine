@@ -1,0 +1,137 @@
+{
+ "id": "ac7895a7059b",
+ "slug": "einstein-metrics-on-the-four-sphere-that-collapse-ac7895",
+ "url": "https://arxiv.org/abs/2612.45232",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-28",
+ "added": "2026-12-30T13:57:16+00:00",
+ "date": "2026-12-30",
+ "topic": "math",
+ "found_via": {
+  "query": "arxiv:math.HO+math-ph",
+  "question": null
+ },
+ "title": "Einstein metrics on the four-sphere that collapse and bubble off a Kerr piece",
+ "original_title": "Einstein metrics on the four-sphere from Kerr",
+ "biblio": {
+  "authors": [
+   "Mingyang Li",
+   "Song Sun"
+  ],
+  "arxiv_id": "2612.45232",
+  "primary_category": "math.DG",
+  "categories": [
+   "math.DG",
+   "math-ph"
+  ],
+  "pdf": "https://arxiv.org/pdf/2612.45232v1",
+  "updated": "2026-12-28"
+ },
+ "abstract": "We construct positive Einstein metrics on the standard smooth four-sphere collapsing to intervals of any prescribed length at most $\\frac43\\arctan\\sqrt{\\frac35}$ and bubbling off Kerr. In particular, such metrics can have arbitrarily small diameter, and the moduli space of positive Einstein metrics on the four-sphere has infinitely many connected components.",
+ "read_depth": "full text",
+ "triage_score": 9.0,
+ "currency": 0.5,
+ "triage_reason": "New Einstein metrics; infinitely many moduli components on S^4",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "Mingyang Li and Song Sun build new Riemannian metrics on the standard smooth four-sphere that satisfy Ric = 3g (a 'positive Einstein metric') by gluing together three pieces: two collapsing 'ends', a truncated piece of a complete Ricci-flat Kerr metric on S²×R² (mass m = 1, a = 1/√3), and, for shorter target intervals, a Ricci-flat Kasner region inserted between two collapsing scales. The resulting metrics are invariant under a specific circle action on S⁴ ⊂ C²⊕R, and as the index n grows they collapse to a one-dimensional interval: the diameter approaches 2T_* = (4/3)arctan√(3/5) while the volume shrinks like n⁻⁴. The approximate glued metric is then perturbed into an exact solution of a gauged Einstein equation using weighted Hölder estimates and a uniform invertibility result for the linearised operator. Because infinitely many such sequences are produced, the authors conclude that the moduli space of positive Einstein metrics on S⁴ has infinitely many connected components.",
+ "why_it_matters": "For geometers studying Einstein metrics and gravitational instantons, the paper shows that a single fixed compact manifold can carry Einstein metrics that collapse and simultaneously develop a Kerr bubble — the first such example of a Type II instanton, and an affirmative answer to the Type II case of a question posed in earlier work. It also reshapes the picture of the moduli space of positive Einstein metrics on S⁴, which is not connected but splits into infinitely many pieces. The Kerr and Kasner names come from solutions of Einstein's vacuum equations, so the connection to general relativity is structural rather than a physical prediction.",
+ "research_question": "Can the standard smooth four-sphere carry positive Einstein metrics that collapse to a prescribed short interval while a complete Ricci-flat Kerr space bubbles off, and what does that say about the space of such metrics?",
+ "method": "A constructive proof: the authors glue two collapsing ends, a truncated Kerr space and (when the interval is shorter than the maximum) a Kasner region into a smooth four-manifold, match the metrics on overlap regions to fix parameters, and then perturb the approximate Einstein metric to an exact one by solving the gauged Einstein equation Ric − 3g + ½L_X g = 0 in Bianchi gauge. Invertibility of the linearised operator L = ∇*∇ − 2R̊ is established in weighted Hölder norms via a contradiction/blow-up argument on local covers, and the topology is checked by computing the fundamental group and the circle action.",
+ "findings": [
+  "For every T in (0, T_*] with T_* = (2/3)arctan√(3/5), there is a sequence of positive Einstein metrics on the standard S⁴ collapsing to an interval of length 2T, each invariant under the circle action λ·(z₁,z₂,x) = (λz₁, λ²z₂, x).",
+  "Along the sequence the diameter is 2T_* + O(n^{−1/2}) and the volume is Lα²B⁴/(12π(n²+1)²)(1 + O(n^{−1/2})) with L = 2π(2+√3), i.e. of order n⁻⁴ because the fibres collapse at two different scales.",
+  "For even n the glued manifold M_n is equivariantly diffeomorphic to the standard S⁴ ⊂ C²⊕R with the linear circle action, so the metrics really live on the round four-sphere.",
+  "The exact metric stays close to the approximate one, ‖g_n − ḡ_n‖_{C⁰(ḡ_n)} = O(n^{−1/2}), so both have the same pointed Gromov–Hausdorff limits at every scale.",
+  "The construction answers the Type II case of Question 27 in the cited literature and gives the first example of a Type II gravitational instanton bubbling off from singularity formation of Einstein metrics on a fixed compact four-manifold."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "strong",
+  "rationale": "The claims are mathematical theorems supported by explicit gluing data and analytic estimates laid out in the text (uniform invertibility, trace-free and decay propositions), not empirical measurements; the conjectural material is confined to the closing discussion."
+ },
+ "limitations": [
+  "The metrics produced are highly symmetric — invariant under the τ-circle action and the group G it generates together with J — so nothing is claimed about general Einstein metrics on S⁴.",
+  "The interval length is capped at (4/3)arctan√(3/5); which interval lengths and normalised limit measures can arise for collapsing Einstein metrics on S⁴ is left as an open question.",
+  "Much of the geometric content in the discussion (a unique strictly stable minimal two-sphere, area and intersection-number asymptotics, gluing more Kerr copies, irrational Kerr, negative Einstein examples) is stated as expectation rather than proved, and the diffeomorphism-to-S⁴ statement is given for even n."
+ ],
+ "novelty_level": "significant",
+ "novelty_rationale": "It produces the first collapsing family of positive Einstein metrics on a fixed compact four-manifold with a Kerr bubble, settles a stated open question and shows the moduli space on S⁴ has infinitely many components.",
+ "key_claims": [
+  "Positive Einstein metrics (Ric = 3g) exist on the standard smooth four-sphere that collapse to intervals of any prescribed length up to (4/3)arctan√(3/5) while bubbling off Kerr.",
+  "Such metrics can have arbitrarily small diameter, so the moduli space of positive Einstein metrics on S⁴ has infinitely many connected components.",
+  "Along the constructed sequence the volume shrinks like n⁻⁴ because the fibres collapse at two different scales.",
+  "This is the first example of a Type II gravitational instanton bubbling off from singularity formation of Einstein metrics on a fixed compact four-manifold."
+ ],
+ "concepts": [
+  "einstein metrics",
+  "gravitational instantons",
+  "metric collapse",
+  "kerr metric",
+  "moduli space",
+  "kasner metric",
+  "four-manifolds"
+ ],
+ "techniques": [
+  "gluing construction",
+  "gauged einstein equation",
+  "weighted hölder norms",
+  "blow-up contradiction argument"
+ ],
+ "fields": [
+  "differential geometry",
+  "mathematical physics"
+ ],
+ "places": [],
+ "eli5": "A sphere can be reshaped so that it satisfies Einstein's equations for empty space with positive curvature, and mathematicians can squeeze such a sphere down until it is almost flat like a thin pancake — with a piece of the geometry around a spinning black hole hiding inside it. Since this can be done in infinitely many ways that can't be smoothly morphed into each other, there are endlessly…",
+ "questions": [
+  "Which interval lengths and normalised limit measures can actually arise for positive Einstein metrics on S⁴ collapsing to an interval?",
+  "Can gluing several copies of the Kerr space produce positive Einstein metrics on other manifolds such as connected sums of S²×S²?",
+  "Could surgery along short closed geodesics in closed hyperbolic four-manifolds, replacing tubes with AdS Kerr, yield compact negative Einstein four-manifolds with Kerr bubbles?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-30T13:57:16+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 1,
+  "found": 1,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-30T13:57:16+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "We construct positive Einstein metrics on the standard smooth four-sphere collapsing to intervals of any prescribed length at most $\\frac43\\arctan\\sqrt{\\frac35}$ and bubbling off Kerr.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "In particular, such metrics can have arbitrarily small diameter, and the moduli space of positive Einstein metrics on the four-sphere has infinitely many connected components.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "The volume is of order $n^{-4}$ because the fibers collapse at two different scales.",
+    "found": true,
+    "section": "The multiscale collapsing picture"
+   },
+   {
+    "quote": "It gives the first example of a Type II gravitational instanton bubbling off from singularity formation of Einstein metrics on a fixed compact four-manifold.",
+    "found": true,
+    "section": "Beyond Kerr"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-30T13:57:16+00:00",
+ "question_wait": "2026-12-30T13:57:16+00:00"
+}

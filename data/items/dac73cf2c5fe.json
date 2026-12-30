@@ -211,5 +211,32 @@
     "context": "…this deadline (Section 4.4), is read (large marker); heads 4 and 8 (hollow markers) are not ready in time. study the accuracy–latency trade-off for piano and gui-tar with a band-split RNN that reduces the dependence on future input [18], and real-time violin transcription for score following [19]."
    }
   ]
+ },
+ "claim_support": {
+  "checked": "2026-12-30T14:31:56+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "Our best online model, trained on MUSC+MOSA, reaches $67.3\\%$ overall F1 and $83.2\\%$ F1 ${}_{\\text{no}}$ , within $1.2$ and $1.1$ points of our own non-causal offline variant at $68.5\\%$ and $84.3\\%$ .",
+    "found": true,
+    "section": "Causal Violin Transcription Results"
+   },
+   {
+    "quote": "When paired with a symbolic tracker, the proposed pipeline improves tracking robustness over audio-based input, especially in violin-silent passages where audio trackers tend to drift.",
+    "found": true,
+    "section": "Conclusion and Future Work"
+   },
+   {
+    "quote": "The two corpora contribute complementary coverage of violin timbres and recording conditions, so combining them is necessary to reach the full-data performance.",
+    "found": true,
+    "section": "Training data composition"
+   },
+   {
+    "quote": "Unlike piano, violin datasets typically lack meaningful velocity annotations, whereas F0 estimation is important for capturing the continuous pitch variation characteristic of violin performance.",
+    "found": true,
+    "section": "Causal Violin Transcription Model"
+   }
+  ]
  }
 }
