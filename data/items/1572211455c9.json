@@ -1,0 +1,243 @@
+{
+ "id": "1572211455c9",
+ "slug": "low-rank-rnns-can-hide-arbitrary-random-dynamical-157221",
+ "url": "https://doi.org/10.1103/r397-cxtl",
+ "discussion": null,
+ "source": "OpenAlex",
+ "published": "2026-11-25",
+ "added": "2026-12-30T17:43:06+00:00",
+ "date": "2026-12-30",
+ "topic": "mind",
+ "found_via": {
+  "query": "conditions for stable limit cycle attractors in recurrent neural networks eigenvalue analysis",
+  "question": "q-fbc3ebdb",
+  "service": "OpenAlex search"
+ },
+ "title": "Low-rank RNNs can hide arbitrary random dynamical systems in a small subspace",
+ "original_title": "Embedding stochastic dynamics in latent manifolds of recurrent neural networks",
+ "biblio": {
+  "authors": [
+   "Ramón Nartallo-Kaluarachchi",
+   "Renaud Lambiotte",
+   "Alain Goriely"
+  ],
+  "doi": "10.1103/r397-cxtl",
+  "arxiv_id": "2602.14885",
+  "venue": "Physical Review Research",
+  "year": 2026,
+  "cited_by": 0,
+  "openalex": "https://openalex.org/W7129633730"
+ },
+ "abstract": "",
+ "read_depth": "full text",
+ "triage_score": 7.0,
+ "currency": 0.5,
+ "triage_reason": "Directly studies RNN latent dynamics and low-rank encoding of dynamical systems.",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7129633730",
+  "matched_by": "search",
+  "checked": "2026-12-30",
+  "type": "article",
+  "year": 2026,
+  "status": "published",
+  "venue": "Physical Review Research",
+  "venue_type": "journal",
+  "publisher": "American Physical Society",
+  "published_doi": "https://doi.org/10.1103/r397-cxtl",
+  "cited_by": 0,
+  "fwci": 0.0,
+  "percentile": 0.0,
+  "top1": false,
+  "top10": false,
+  "references": 86,
+  "retracted": false,
+  "oa_status": "gold",
+  "oa_url": "https://doi.org/10.1103/r397-cxtl",
+  "institutions": [
+   "University of Cambridge",
+   "University of Oxford",
+   "Complexity Science Hub"
+  ],
+  "authors": [
+   {
+    "name": "Ramón Nartallo-Kaluarachchi",
+    "openalex": "A5094035021",
+    "orcid": "https://orcid.org/0000-0003-0396-5783",
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of Cambridge",
+      "openalex": "I241749",
+      "ror": "https://ror.org/013meh722",
+      "country": "GB"
+     },
+     {
+      "name": "University of Oxford",
+      "openalex": "I40120149",
+      "ror": "https://ror.org/052gg0110",
+      "country": "GB"
+     }
+    ]
+   },
+   {
+    "name": "Renaud Lambiotte",
+    "openalex": "A5034372799",
+    "orcid": "https://orcid.org/0000-0002-0583-4595",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of Oxford",
+      "openalex": "I40120149",
+      "ror": "https://ror.org/052gg0110",
+      "country": "GB"
+     },
+     {
+      "name": "Complexity Science Hub",
+      "openalex": "I4210112164",
+      "ror": "https://ror.org/023dz9m50",
+      "country": "AT"
+     }
+    ]
+   },
+   {
+    "name": "Alain Goriely",
+    "openalex": "A5007417082",
+    "orcid": "https://orcid.org/0000-0002-6436-8483",
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of Oxford",
+      "openalex": "I40120149",
+      "ror": "https://ror.org/052gg0110",
+      "country": "GB"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "GB",
+   "AT"
+  ],
+  "field": "Computer Science",
+  "topic_fields": [
+   {
+    "name": "Computer Science",
+    "id": "17"
+   },
+   {
+    "name": "Neuroscience",
+    "id": "28"
+   }
+  ],
+  "subfield": "Artificial Intelligence",
+  "topic": "Neural Networks and Applications",
+  "citations_by_year": []
+ },
+ "schema": 2,
+ "summary": "The authors show how to train a recurrent neural network with deliberately low-rank connectivity so that, inside a low-dimensional affine subspace of its activity, it reproduces a chosen stochastic differential equation — both its drift and its noise. They exploit the fact that a low-rank RNN is equivalent to a two-layer perceptron, a universal approximator, and train by backpropagation. Worked examples embed a stochastic van der Pol oscillator (64 neurons), the Lorenz system (512 neurons) and the Dadras system (1024 neurons), including chaotic attractors. They then design networks that switch between attractors when driven by inputs, and networks that cycle autonomously between attractors using divergence-free rotational currents, which they read as models of associative and sequential memory. Finally they propose two ways to read a trained network apart: symmetric versus asymmetric connectivity, and reversible versus irreversible (Helmholtz–Hodge) components.",
+ "why_it_matters": "It gives computational neuroscientists a constructive recipe for how a large, noisy, recurrent circuit could implement simple low-dimensional stochastic computation, which is what latent-manifold analyses of neural recordings seem to show. It also imports nonequilibrium statistical mechanics tools — entropy production, stationary flux, Helmholtz–Hodge decomposition — into the analysis of trained networks, so 'how much a network is out of equilibrium' becomes a measurable property of its weights. If the constructions carry over to real circuits, memory-like attractor switching and cycling would be understood in terms of network symmetry and irreversibility rather than energy landscapes alone.",
+ "research_question": "Can a high-dimensional recurrent neural network be trained to represent an arbitrary nonlinear stochastic differential equation, including nonequilibrium and chaotic dynamics, within a low-dimensional latent subspace, and how is that dynamics encoded in the connectivity?",
+ "method": "Theoretical construction plus numerical simulation: the authors derive the equivalence between a low-rank RNN and a two-layer perceptron (a universal approximator), then train weights, input currents and noise projection by backpropagation so that the dynamics projected onto a learned affine subspace follow a target SDE with given drift and isotropic additive noise. Trained networks are integrated as stochastic differential equations with the Euler–Maruyama scheme and projected into the learned subspace; the resulting connectivity is then split into symmetric/asymmetric and reversible/irreversible parts, and the network's stationary density is obtained as the pushforward of the latent density.",
+ "findings": [
+  "Three target systems were embedded with different network sizes — 64 neurons for the stochastic van der Pol oscillator, 512 for the Lorenz system and 1024 for the Dadras system — and after Euler–Maruyama integration and projection into the learned subspace the authors recover trajectories of the target SDE (no quantitative error measure is reported in the text provided).",
+  "For a low-rank but symmetric network, the projected dynamics are provably a generalised gradient of an energy potential with a positive semi-definite matrix K(y), so any dynamics beyond monotonic energy decrease must be carried by the asymmetric part of the connectivity.",
+  "With low-rank input connectivity (G = ΓG_s) and low-rank input bias (Γd), the dynamics stay inside the latent subspace, and a noise-driven gradient flow on an energy potential has a Boltzmann stationary density, so inputs can select which minimum the network settles into.",
+  "Adding a rotational term R to a gradient flow produces directed cycling between attractors while preserving the same Boltzmann stationary density, provided R is divergence-free with respect to that density (∇·(Rπ) = 0).",
+  "Because the high-dimensional stationary density is the pushforward of the latent one, quantities such as the Helmholtz–Hodge decomposition, stationary flux and entropy production rate can be computed at network level from the latent process."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "moderate",
+  "rationale": "Several results are analytical (the perceptron equivalence, the symmetric-network gradient property, the pushforward stationary density and the divergence-free cycling condition), but the demonstration of faithful embedding is illustrated with three simulated systems and no error metrics or…"
+ },
+ "limitations": [
+  "Training uses backpropagation of error, which the authors state is not biologically plausible and does not generalise as widely as backpropagation through time; local or biological learning rules are not used.",
+  "The latent manifold does not emerge from self-organisation — it is imposed by enforcing low-rank connectivity, so the paper does not explain how real circuits might acquire such structure.",
+  "The framework as presented targets additive, isotropic diffusion in the latent space, and cannot encode processes with multiplicative noise in an affine subspace; the reported embeddings are qualitative rather than quantified."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It extends existing results that low-rank RNNs approximate low-dimensional vector fields to full stochastic dynamics with nonequilibrium structure, and couples that to a new reading of trained weights via symmetry and time-irreversibility decompositions.",
+ "key_claims": [
+  "A low-rank RNN can be trained to encode an arbitrary target SDE in an affine latent subspace, including chaotic attractors.",
+  "Networks of 64, 512 and 1024 neurons were trained to embed the stochastic van der Pol, Lorenz and Dadras systems respectively.",
+  "Any dynamics beyond monotonic energy decrease must be encoded in the asymmetry of the connectivity matrix.",
+  "The latent manifold is imposed by constrained connectivity rather than emerging from learning."
+ ],
+ "concepts": [
+  "neural manifolds",
+  "latent dynamics",
+  "low-rank connectivity",
+  "nonequilibrium steady states",
+  "associative memory",
+  "time irreversibility",
+  "attractor switching"
+ ],
+ "techniques": [
+  "backpropagation",
+  "euler–maruyama scheme",
+  "helmholtz–hodge decomposition",
+  "fokker–planck equation"
+ ],
+ "fields": [
+  "computational neuroscience",
+  "statistical mechanics",
+  "machine learning"
+ ],
+ "places": [],
+ "eli5": "Scientists built a pretend brain made of many fake neurons, then trained it so that a small hidden part of its activity behaves like a chosen mathematical system — even a wobbly, chaotic one. By splitting the brain's wiring into 'balanced' connections that pull things downhill to a resting spot and 'one-way' connections that keep things circling, they can see which wires store a memory and which…",
+ "questions": [
+  "Could a biologically plausible, local learning rule produce the same low-dimensional manifold structure without the connectivity being forced to be low-rank?",
+  "How does embedding accuracy depend on latent dimension, network size and noise strength, and can it be quantified against the target SDE?",
+  "Do the symmetry and irreversibility decompositions of trained weights reveal anything measurable in real neural recordings?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-30T17:43:06+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 6,
+  "found": 6,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-30T17:43:06+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "we presented a simple procedure to train a low-rank RNN to encode an arbitrary target SDE in an affine latent subspace, which allows us to encode nonlinear and nonequilibrium processes, such as chaotic attractors",
+    "found": true,
+    "section": "Conclusion"
+   },
+   {
+    "quote": "We train an RNN with 64, 512, and 1024 neurons for each of the systems respectively with backpropagation.",
+    "found": true,
+    "section": "Pipeline and examples"
+   },
+   {
+    "quote": "This formulation motivates a decomposition of a trained RNN into symmetric and asymmetric components as any dynamics which go beyond monotonic decreases in energy must be encoded via the asymmetry of the connectivity matrix.",
+    "found": true,
+    "section": "Symmetric-asymmetric decomposition of neural network dynamics"
+   },
+   {
+    "quote": "Instead, they are created by enforced low-rank structure in the connectivity, in line with a number of previous studies that focus on low-rank or otherwise constrained connectivity.",
+    "found": true,
+    "section": "Conclusion"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-30T17:43:06+00:00",
+ "question_wait": "2026-12-30T17:43:06+00:00"
+}
