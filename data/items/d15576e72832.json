@@ -1,0 +1,138 @@
+{
+ "id": "d15576e72832",
+ "slug": "cheaper-statistical-tests-for-certifying-randomnes-d15576",
+ "url": "https://arxiv.org/abs/2612.45841",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-29",
+ "added": "2026-12-30T05:59:45+00:00",
+ "date": "2026-12-30",
+ "topic": "quantum",
+ "found_via": {
+  "query": "quantum advantage experiment",
+  "question": null
+ },
+ "title": "Cheaper statistical tests for certifying randomness from random quantum circuits",
+ "original_title": "Beyond LXEB: Likelihood-Based Tests for Certified Randomness from Random Circuit Sampling",
+ "biblio": {
+  "authors": [
+   "Dongwei Shi",
+   "Ruiqian Su",
+   "Jing Lei",
+   "Xiu Yang"
+  ],
+  "arxiv_id": "2612.45841",
+  "primary_category": "quant-ph",
+  "categories": [
+   "quant-ph",
+   "stat.AP"
+  ],
+  "comment": "24 pages, 6 figures, 3 tables",
+  "pdf": "https://arxiv.org/pdf/2612.45841v1",
+  "updated": "2026-12-29"
+ },
+ "abstract": "Certified randomness based on random circuit sampling (RCS) is among the early applications of quantum computing to demonstrate practical utility, but the high cost of classical verification makes verified samples a scarce resource. In this work, we develop likelihood-based tests that reduce the number of verified samples needed to distinguish an honest server from an adversary that mixes quantum samples with classically simulated ones. We compare these tests with the standard linear cross-entropy benchmarking and provide strong theoretical and numerical evidence that they require fewer verified samples at the same error rates. We further confirm this advantage using publicly available data from a certified randomness experiment on quantum hardware.",
+ "read_depth": "abstract",
+ "triage_score": 7.0,
+ "currency": 0.5,
+ "triage_reason": "Concrete statistical tests cutting costly quantum randomness verification",
+ "taste_p": null,
+ "arm": "quantum|quantum advantage experiment",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "This paper proposes new likelihood-based statistical tests for 'certified randomness' — a use of quantum computers where a device produces output strings that a client checks to argue the results were genuinely quantum rather than classically faked. The standard check is linear cross-entropy benchmarking (XEB), but verifying samples is expensive, so verified data is scarce. The authors argue their likelihood-based tests can tell an honest quantum server apart from an adversary who mixes real quantum samples with classically simulated ones using fewer verified samples at the same error rates. They claim both theoretical analysis and numerical results for this advantage, and say they re-checked it on publicly available data from a certified randomness experiment run on quantum hardware. The abstract available here gives no sample sizes, error rates or effect sizes, so the size of the claimed saving cannot be judged from the text provided.",
+ "why_it_matters": "Certified randomness is one of the first proposed 'practical utility' demonstrations for quantum computers, and its credibility rests on how many output samples a client can afford to verify classically. If likelihood-based tests really need fewer verified samples, the same quantum hardware and classical verification budget can support stronger randomness claims, which matters for anyone buying randomness services or auditing quantum advantage experiments. It also gives experimentalists a cheaper statistical tool for the same data they already collect.",
+ "research_question": "Can likelihood-based hypothesis tests distinguish an honest random-circuit-sampling server from an adversary mixing quantum samples with classically simulated ones using fewer verified samples than the standard linear cross-entropy benchmark?",
+ "method": "A statistical-methods paper: the authors construct likelihood-based test statistics for the honest-versus-adversarial hypothesis in random circuit sampling and compare them analytically with linear cross-entropy benchmarking. The comparison is supported by numerical results and by re-analysis of publicly available data from a certified randomness experiment performed on quantum hardware. The abstract does not specify the adversary model's parameters, sample counts, error-rate targets, or which hardware and dataset were used.",
+ "findings": [
+  "The paper introduces likelihood-based tests that, according to the abstract, reduce the number of verified samples needed to separate an honest server from an adversary who mixes quantum samples with classically simulated ones.",
+  "The authors report 'strong theoretical and numerical evidence' that their tests need fewer verified samples than the standard linear cross-entropy benchmark at the same error rates, but no error rates, sample sizes or effect sizes are given in the text provided.",
+  "The claimed advantage is said to be reproduced on publicly available data from a certified randomness experiment carried out on quantum hardware, though the dataset, hardware and quantitative outcome are not described in the abstract."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "preliminary",
+  "rationale": "Only the abstract is available, so the claimed theoretical results, numerical comparisons and hardware-data confirmation cannot be inspected, and no numbers, sample sizes or error rates are reported."
+ },
+ "limitations": [
+  "No quantitative results appear in the text provided: the size of the sample-size saving, the error rates compared, and the hardware or dataset used are all unstated.",
+  "The comparison is against one specific adversary model (mixing quantum samples with classically simulated ones); other attack strategies or noise models are not addressed in the abstract.",
+  "The hardware check uses already-public data from a single experiment, so it is a retrospective re-analysis rather than an independent new experiment."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Replacing the field's standard verification statistic (linear cross-entropy benchmarking) with likelihood-based alternatives for certified randomness is a substantive methodological change, though its impact cannot be judged from the abstract alone.",
+ "key_claims": [
+  "Certified randomness from random circuit sampling is an early claimed practical use of quantum computers, but classical verification is costly, making verified samples scarce.",
+  "Likelihood-based tests can distinguish an honest quantum server from an adversary mixing quantum and classically simulated samples with fewer verified samples.",
+  "These tests need fewer verified samples than the standard linear cross-entropy benchmark at the same error rates, on theoretical and numerical grounds.",
+  "The advantage is confirmed on publicly available data from a certified randomness experiment on quantum hardware."
+ ],
+ "concepts": [
+  "certified randomness",
+  "random circuit sampling",
+  "linear cross-entropy benchmarking",
+  "hypothesis testing",
+  "quantum computational advantage",
+  "classical simulation"
+ ],
+ "techniques": [
+  "likelihood ratio test",
+  "linear cross-entropy benchmark",
+  "random circuit sampling",
+  "classical simulation of quantum circuits"
+ ],
+ "fields": [
+  "quantum information",
+  "statistics",
+  "applied statistics"
+ ],
+ "places": [],
+ "eli5": "Some companies say their quantum computer can make truly unpredictable random numbers, and you can only believe them by checking a few of the answers on a normal computer — which is slow and expensive. This paper designs smarter statistical checks that can spot a fake with fewer answers to look at. The authors say their method works, and they tested it on data from a real quantum machine.",
+ "questions": [
+  "How many fewer verified samples are actually needed, and does the saving grow or shrink as circuits get larger?",
+  "Do the likelihood-based tests stay effective against other kinds of cheating, such as partial classical simulation or a noisy but honest device?",
+  "Can the same tests be applied to other quantum advantage demonstrations, such as boson sampling or quantum supremacy benchmarks?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-30T05:59:45+00:00",
+  "v": 3,
+  "against": "abstract",
+  "numbers": 0,
+  "found": 0,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-30T05:59:45+00:00",
+  "v": 1,
+  "against": "abstract",
+  "items": [
+   {
+    "quote": "Certified randomness based on random circuit sampling (RCS) is among the early applications of quantum computing to demonstrate practical utility, but the high cost of classical verification makes verified samples a scarce resource.",
+    "found": true
+   },
+   {
+    "quote": "In this work, we develop likelihood-based tests that reduce the number of verified samples needed to distinguish an honest server from an adversary that mixes quantum samples with classically simulated ones.",
+    "found": true
+   },
+   {
+    "quote": "We compare these tests with the standard linear cross-entropy benchmarking and provide strong theoretical and numerical evidence that they require fewer verified samples at the same error rates.",
+    "found": true
+   },
+   {
+    "quote": "We further confirm this advantage using publicly available data from a certified randomness experiment on quantum hardware.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-30T06:00:53+00:00",
+ "authority": {
+  "found": false,
+  "source": "OpenAlex",
+  "checked": "2026-12-30"
+ }
+}

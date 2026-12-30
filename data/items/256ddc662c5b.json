@@ -1,0 +1,167 @@
+{
+ "id": "256ddc662c5b",
+ "slug": "python-code-for-modelling-strained-twisted-bilayer-256ddc",
+ "url": "https://github.com/ziweiwang-code/TBG-HF",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2025-11-24",
+ "added": "2026-12-30T06:00:53+00:00",
+ "date": "2026-12-30",
+ "topic": "emergence",
+ "found_via": {
+  "query": "surprising symmetry in twisted layers",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "Python code for modelling strained twisted bilayer graphene's interacting electron phases",
+ "original_title": "ziweiwang-code/TBG-HF: Self-consistent Hartree-Fock package for twisted bilayer graphene",
+ "biblio": {
+  "github": "ziweiwang-code/TBG-HF",
+  "owner": "ziweiwang-code",
+  "owner_type": "User",
+  "description": "Self-consistent Hartree-Fock package for twisted bilayer graphene",
+  "stars": 12,
+  "forks": 4,
+  "open_issues": 0,
+  "default_branch": "main",
+  "language": "Python",
+  "topics": [
+   "hartree-fock",
+   "twisted-bilayer-graphene"
+  ],
+  "license": "GPL-3.0",
+  "created": "2025-11-24",
+  "pushed": "2025-12-01",
+  "authors": [
+   "ziweiwang-code",
+   "glenn-wagner"
+  ],
+  "papers": {
+   "arxiv": [
+    "2511.21683"
+   ],
+   "doi": [
+    "10.1103/PhysRevX.11.041063",
+    "10.1103/PhysRevLett.128.156401"
+   ]
+  },
+  "observed_revision": "0d2a3d742aa901fa45ce46690c1385887165f58c",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "ziweiwang-code",
+    "type": "User",
+    "role": "owner",
+    "host": "github"
+   },
+   {
+    "login": "glenn-wagner",
+    "type": "User",
+    "role": "contributor",
+    "commits": 1,
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 8.0,
+ "currency": -0.88,
+ "triage_reason": "Novel computational physics code for TBG",
+ "taste_p": null,
+ "arm": "wonder|surprising symmetry in twisted layers",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "TBG-HF is a GPL-licensed Python package that runs self-consistent Hartree-Fock calculations for twisted bilayer graphene, the structure made by stacking two graphene sheets at a small twist angle. It builds the strained Bistritzer-MacDonald continuum Hamiltonian, diagonalises it on a discrete momentum mesh, Fourier-transforms a gate-screened Coulomb interaction, and then iterates the interacting-electron problem, including the specific pattern of translation-symmetry breaking needed to find the incommensurate Kekulé spiral state. The README's worked example scans heterostrain from 0.0% to 0.3% in 0.05% steps at filling ν = +2 on a 12×12 moiré system and places the change from intervalley-coherent order to Kekulé spiral order between 0.1% and 0.15% strain. The authors are explicit that this is a simplified version of the code behind two published papers, and that the example uses a different interaction scheme from the figure it reproduces.",
+ "why_it_matters": "Moiré materials are hard to study because the interacting-electron problem has to be solved numerically for each set of parameters, and the published codes behind the key results have not generally been released. A documented, runnable implementation lowers the barrier for other groups to reproduce and extend strain-dependent phase diagrams of twisted bilayer graphene. For anyone working on correlated states in moiré systems, it is a shared starting point rather than a new physical result.",
+ "research_question": "How can interacting electrons in strained twisted bilayer graphene be modelled numerically so that strain-driven changes between competing ordered states, such as intervalley-coherent order and the incommensurate Kekulé spiral, can be computed and mapped out?",
+ "method": "This is a simulation package, not an experiment: it constructs the Bistritzer-MacDonald continuum Hamiltonian for a chosen twist angle and heterostrain, diagonalises it on a momentum mesh with plane-wave cutoffs, and computes the Fourier transform of a gate-screened Coulomb interaction (dual or single gate). A second script then performs Hartree-Fock self-consistency from a chosen reference and initial projector, with ODA mixing, random or band-structure seeds, and a convergence tolerance of 1e-08. The README demonstrates it on a strain scan at ν = +2 with 10 seeds per parameter value and a cap of 800 iterations.",
+ "findings": [
+  "In the worked example, scanning strain from 0.0% to 0.3% in 0.05% steps on a 12×12 moiré system at ν = +2, the transition from the intervalley-coherent Kekulé vortex phase to the incommensurate Kekulé spiral falls between 0.1% and 0.15% strain.",
+  "The single-particle step for the whole strain scan takes less than one minute, and the Hartree-Fock iterations (10 seeds, 800-iteration cap) take around 20 minutes on a 2021 MacBook Pro with an Apple M1 Pro chip.",
+  "With strain applied, the Dirac points are no longer pinned at the K_M and K'_M points and move towards the centre of the moiré Brillouin zone, changing the bandstructure.",
+  "The two ordered phases are distinguished by symmetry and boost: the low-strain phase respects C2T symmetry with intervalley coherence at vanishing intervalley boost, while the high-strain phase respects T symmetry with intervalley coherence at finite boost (boost1 = 4).",
+  "The release omits features used in the underlying papers, including general translation-symmetry breaking, spin non-collinearity, more general interaction schemes, time-dependent Hartree-Fock and post-Hartree-Fock analysis."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "preliminary",
+  "rationale": "The README reports its own example runs with concrete timings and a transition window, but there is no independent benchmark, convergence test or comparison against the published results, and the authors describe the release as a simplified version of the research code."
+ },
+ "limitations": [
+  "The README states the release lacks general translation-symmetry breaking, non-collinear spin, more general interactions, time-dependent Hartree-Fock and post-Hartree-Fock routines that were used in the cited papers, so it cannot reproduce those studies directly.",
+  "The example only tries two intervalley boost values, while the README itself notes one should in principle scan all boosts and keep the lowest-energy solution; the default system size (8×8) is chosen for speed and the README warns larger sizes are often needed to reduce finite-size effects.",
+  "Convergence is not guaranteed: runs that stop at the 800-iteration cap should be discarded, and the README recommends 2000-5000 iterations if resources allow; the example also uses a 'central average' interaction scheme that differs from the one behind the PRX figure it imitates."
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "The physics results come from two earlier published papers (Phys. Rev. X 11, 041063 and Phys. Rev. Ltt. 128, 156401); the contribution here is a simplified, documented, openly licensed implementation plus a user guide.",
+ "key_claims": [
+  "TBG-HF is a Python package for self-consistent Hartree-Fock calculations on the continuum model of twisted bilayer graphene, including heterostrain.",
+  "The example calculation locates the transition between intervalley-coherent order and the Kekulé spiral between 0.1% and 0.15% strain.",
+  "The example Hartree-Fock run takes roughly 20 minutes on a 2021 MacBook Pro with an M1 Pro chip.",
+  "This release is a simplified version of the code used in the two cited papers."
+ ],
+ "concepts": [
+  "moiré materials",
+  "mean-field theory",
+  "symmetry breaking",
+  "phase transitions",
+  "heterostrain",
+  "graphene"
+ ],
+ "techniques": [
+  "self-consistent hartree-fock",
+  "continuum model diagonalisation",
+  "plane-wave momentum cutoff",
+  "screened coulomb interaction"
+ ],
+ "fields": [
+  "condensed matter physics",
+  "computational physics",
+  "materials science"
+ ],
+ "places": [],
+ "eli5": "If you stack two sheets of carbon atoms one atom thick and twist them slightly, the electrons can settle into unusual ordered patterns. This free program lets a researcher run those calculations on an ordinary laptop and see which pattern wins as the sheets are stretched a tiny bit.",
+ "questions": [
+  "How sensitive is the 0.1%-0.15% transition window to system size, momentum cutoffs and the choice of interaction scheme?",
+  "Does scanning all intervalley boost values, as the README recommends, shift the apparent transition point?",
+  "How much of the published phase diagram can be recovered with the features this simplified release leaves out?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-30T06:00:53+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 21,
+  "found": 21,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-30T06:00:53+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "It includes heterostrain effects and allows for the specific type of translational symmetry breaking that is necessary for finding the incommensurate Kekulé spiral (IKS) state.",
+    "found": true
+   },
+   {
+    "quote": "The transition point is between 0.1% and 0.15% strain for this choice of parameters and interaction scheme.",
+    "found": true
+   },
+   {
+    "quote": "Capping the maximum number of HF iterations at 800 per run (\"HF_itermax\":800 in HF_input.json input file), we find that the runtime is around 20 minutes on a 2021 MacBook Pro (Apple M1 Pro chip).",
+    "found": true
+   },
+   {
+    "quote": "The current code release does not include features such as general translation symmetry-breaking, spin non-collinearity, more general interaction schemes, time-dependent Hartree-Fock, and other post-Hartree-Fock analysis routines that were used in the above references and other publications.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-30T06:00:53+00:00"
+}

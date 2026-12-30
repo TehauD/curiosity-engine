@@ -1,0 +1,158 @@
+{
+ "id": "bd5e70a43562",
+ "slug": "correcting-falconer-s-heritability-formula-for-var-bd5e70",
+ "url": "https://arxiv.org/abs/2612.44786",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-28",
+ "added": "2026-12-30T05:42:25+00:00",
+ "date": "2026-12-30",
+ "topic": "life",
+ "found_via": {
+  "query": "arxiv:q-bio.PE+q-bio.GN",
+  "question": null
+ },
+ "title": "Correcting Falconer's heritability formula for varying environments",
+ "original_title": "Heritability Under Environmental Heterogeneity: A Correction to Falconer's Formula",
+ "biblio": {
+  "authors": [
+   "Nassim Nicholas Taleb",
+   "Pierre Zalloua"
+  ],
+  "arxiv_id": "2612.44786",
+  "primary_category": "q-bio.QM",
+  "categories": [
+   "q-bio.QM",
+   "q-bio.PE"
+  ],
+  "pdf": "https://arxiv.org/pdf/2612.44786v1",
+  "updated": "2026-12-28"
+ },
+ "abstract": "This note provides a mathematical modification to Falconer's formula which purports to extract the share of variance attributable to genetics using twin studies. Owing to gene--environment interactions, the contributions of genetics and environment to phenotypic variance cannot be disentangled within naive correlation models. We correct the correlation coefficients used in the formula to account for stochastic and potentially changing environments, and show the effects of non-additivity that prevent simple weithted-averaging across environments. We show how Falconer's formula is regime specific (hence necessarily biased in a dynamic environment) and how the population-level twin correlation must be a mixture over regimes. We discuss the mathematical conditions under which conventional estimates produces biases for the contribution of genetics. We derive two-sided bounds for the unconditional heritability: it lies between the lowest and the highest regime-specific values, each scaled down by an attenuation factor set by the dispersion of trait means across environments, so that it can be arbitrarily small even when heritability is uniformly high within every environment.",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Direct quantitative-genetics correction to Falconer's formula for gene-environment interaction; substantive and relevant",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "This short theoretical note argues that Falconer's classic twin-study formula, h² = 2(ρ_MZ − ρ_DZ), only returns a heritability that is valid inside a single, fixed environment. The authors model a population as a mixture of environmental 'regimes', each with its own trait means, variances and twin correlations, and show that the population-level correlation is a non-additive mixture of the regime-specific ones. The corrected 'unconditional' heritability equals a variance-weighted average of regime-specific heritabilities multiplied by an attenuation factor that shrinks as the spread of trait means across environments grows, so it can be near zero even when heritability is high inside every environment. They give an upper bound (the highest regime-specific value) and note that a study confined to one regime can err in either direction. No new data are collected; empirical figures (for example type 2 diabetes twin estimates) are quoted from existing literature to illustrate the point.",
+ "why_it_matters": "Twin-study heritability numbers are widely used to argue about how much of traits — including disease liability and cognitive ability — is genetic, and about how much room there is for interventions. If those numbers are conditional on a narrow range of environments, they systematically overstate the genetic share relative to what a real, heterogeneous population experiences, and understate what changing the environment could achieve. The correction matters for anyone reading or reusing published heritability estimates, though the note itself does not recompute any of them.",
+ "research_question": "What does Falconer's twin-study formula actually estimate when a population spans multiple, differing environments, and how must it be corrected?",
+ "method": "A purely mathematical note: the authors build a mixture model in which bivariate twin data (X1, X2) come from n separable environmental regimes with weights ω_i, write the unconditional characteristic function as a weighted integral (or sum) of regime-conditional ones, and derive the resulting correlation and heritability for the continuous and the two-regime discrete case. The derivations are stated to follow from the laws of total variance and total covariance, with Gaussian mixtures used only for analytical convenience. No dataset, simulation or experiment is run; illustrative examples (diabetes, eye colour, intelligence) and literature figures are used to interpret the algebra.",
+ "findings": [
+  "For two equally weighted regimes the unconditional heritability equals a variance-weighted average of the regime-specific heritabilities times an attenuation factor 2(σ²_R1+σ²_R2) / [2(σ²_R1+σ²_R2)+Δμ²], where Δμ is the difference in regime means.",
+  "The unconditional heritability is bounded above by the highest regime-specific value (h² ≤ max_i h²_i), high-variance regimes dominate the average, and h² decreases as the dispersion of regime means grows.",
+  "Ignoring the dispersion of means across environments overstates heritability on average by the factor (W+B)/W, where W is the average within-regime variance and B = Δμ²/4.",
+  "In the illustrative diabetes example, one environment with MZ correlation 0.80 and DZ correlation 0.40 gives Falconer h² = 0.80, while a second environment where the two correlations are equal gives h² = 0, so the pooled figure depends on the mix of environments.",
+  "Quoted from existing literature: pooling eight twin registers (Denmark, Finland, Norway, Netherlands, Spain, Sweden, UK, Australia; nearly 35,000 pairs) gives type 2 diabetes liability heritability of 0.72, while the Washington State Twin Registry gives 0.52 for twins over 45 and no detectable genetic contribution under 45."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "preliminary",
+  "rationale": "The core result is an algebraic consequence of the laws of total variance and covariance applied to a mixture model, so it is internally sound but untested: no data are analysed, the note is short and not peer reviewed, and the empirical contrasts are borrowed from other studies."
+ },
+ "limitations": [
+  "No empirical validation: the correction is never applied to real twin data, so the size of the bias in actual published estimates is unknown.",
+  "The framework requires the regimes, their means, variances and weights to be specified; the note does not say how these would be estimated in practice, and it concedes the resulting 'unconditional' heritability is an average over a chosen set of states rather than a property of the trait.",
+  "Several supporting claims — that the twin-versus-genomic gap reflects environmental variance counted as genetic, that non-additive variance cannot explain it, and that twin designs may overstate heritability — are asserted from the literature rather than demonstrated here; the note also acknowledges AI assistance for one remark and uses informal, partly hand-waved examples (intelligence, 'g'…"
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "The attenuation of heritability by between-environment variance is a known statistical phenomenon, and the derivation reduces to standard total-variance algebra; the contribution is a clean statement and bounds for the twin-study case rather than a new empirical or conceptual discovery.",
+ "key_claims": [
+  "Falconer's formula is regime-specific and therefore biased in a changing or heterogeneous environment.",
+  "The unconditional heritability is a variance-weighted average of regime-specific heritabilities scaled down by an attenuation factor set by the spread of regime means.",
+  "Unconditional heritability can be arbitrarily small even when heritability is uniformly high within every environment.",
+  "Pooled twin-register data give a type 2 diabetes liability heritability of 0.72 across nearly 35,000 pairs in eight countries."
+ ],
+ "concepts": [
+  "heritability",
+  "twin studies",
+  "gene-environment interaction",
+  "environmental heterogeneity",
+  "variance decomposition",
+  "mixture distributions",
+  "falconer's formula"
+ ],
+ "techniques": [
+  "mixture of gaussians",
+  "characteristic functions",
+  "law of total covariance",
+  "analytical derivation"
+ ],
+ "fields": [
+  "quantitative genetics",
+  "behavioral genetics",
+  "statistics"
+ ],
+ "places": [
+  {
+   "name": "Minneapolis, United States",
+   "lat": 44.98,
+   "lon": -93.27
+  },
+  {
+   "name": "Kalahari Desert, Botswana",
+   "lat": -23.0,
+   "lon": 22.0
+  },
+  {
+   "name": "Washington State, United States",
+   "lat": 47.5,
+   "lon": -120.5
+  }
+ ],
+ "eli5": "If you measure how much of a trait's differences come from genes by only looking at people who all live in the same kind of environment, your number can look too big — because differences between environments get mixed in and counted as if they were genetic. Spread the same measurement across many different environments and the 'genetic' share shrinks, even if genes matter a lot everywhere.",
+ "questions": [
+  "How would the regime weights, means and variances be estimated from real twin data, and how sensitive is the corrected heritability to that choice?",
+  "Does applying the correction materially change published heritability estimates for traits such as diabetes or cognitive ability?",
+  "How does the mixture framework interact with gene–environment correlation (twins evoking or selecting environments), which the note lists as a separate source of inflation?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-30T05:42:25+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 10,
+  "found": 10,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-30T05:42:25+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "We show how Falconer's formula is regime specific (hence necessarily biased in a dynamic environment) and how the population-level twin correlation must be a mixture over regimes.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "What holds in general is that the variance-weighted mean of the regime-specific values exceeds the unconditional heritability by the factor $(W+B)/W$ : ignoring the dispersion of means across environments overstates heritability on average.",
+    "found": true,
+    "section": "Consequences"
+   },
+   {
+    "quote": "it lies between the lowest and the highest regime-specific values, each scaled down by an attenuation factor set by the dispersion of trait means across environments, so that it can be arbitrarily small even when heritability is uniformly high within every environment.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Pooled over eight twin registers in Denmark, Finland, Norway, the Netherlands, Spain, Sweden, the United Kingdom and Australia (nearly 35,000 pairs), the heritability of liability was estimated at 0.72",
+    "found": true,
+    "section": "Applicability and Further Research"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-30T06:00:53+00:00",
+ "authority": {
+  "found": false,
+  "source": "OpenAlex",
+  "checked": "2026-12-30"
+ }
+}

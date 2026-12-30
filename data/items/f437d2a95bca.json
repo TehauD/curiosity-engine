@@ -1,0 +1,142 @@
+{
+ "id": "f437d2a95bca",
+ "slug": "turning-black-box-ai-models-into-readable-code-to-f437d2",
+ "url": "https://arxiv.org/abs/2612.42552",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-26",
+ "added": "2026-12-30T05:43:26+00:00",
+ "date": "2026-12-30",
+ "topic": "latent",
+ "found_via": {
+  "query": "unexpected result",
+  "question": null
+ },
+ "title": "Turning black-box AI models into readable code to expose hidden poisoned logic",
+ "original_title": "Making Opaque AI Systems Auditable through Synthesized Surrogate Programs",
+ "biblio": {
+  "authors": [
+   "Aftab Hussain",
+   "Sana Ashfaq",
+   "Md Rashedul Hasan",
+   "Hamid Bagheri",
+   "Ali Shokri"
+  ],
+  "arxiv_id": "2612.42552",
+  "primary_category": "cs.SE",
+  "categories": [
+   "cs.SE"
+  ],
+  "pdf": "https://arxiv.org/pdf/2612.42552v1",
+  "updated": "2026-12-26"
+ },
+ "abstract": "AI-enabled decision-making systems are increasingly deployed in software, yet their learned decision logic remains difficult to inspect, test, and repair. Existing explainability and testing techniques can expose influential features, individual predictions, or unexpected behaviors, but typically do not provide an executable representation of model behavior that can be inspected and modified. We present AI2Code, a program-centric framework that reconstructs the observable behavior of a grey-box AI system as executable code. AI2Code queries the target to build a behavioral specification, uses activation-guided fuzzing to explore its behavior, optionally incorporates structural guidance, and synthesizes an executable surrogate. It then applies bidirectional differential testing to identify model-surrogate disagreements and prioritizes them in subsequent synthesis iterations, progressively refining the surrogate around unexpected and potentially misbehaving regions. We evaluate AI2Code across image classification, medical prediction, and juridical sentencing under clean and targeted-poisoning settings, comparing it with SyGuS and PySR. AI2Code generates valid surrogates in all evaluated settings and achieves the highest mean behavioral fidelity in five of six settings. Under targeted poisoning, it achieves the highest mean fidelity across all three domains, averaging 74.96\\% versus 70.75\\% for the strongest available baseline in each setting. The synthesized programs also expose localized decision conditions associated with poisoned behavior, supporting inspection, formal analysis, and targeted surrogate repair. These results show that executable behavioral surrogates can provide faithful, analyzable representations of grey-box AI behavior and support analysis of localized attack-induced behavior.",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Novel approach to AI auditing via surrogate programs",
+ "taste_p": null,
+ "arm": "wonder|unexpected result",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "AI2Code is a framework that reconstructs the observable behaviour of an AI model as an executable program: it queries the model, fuzzes it to explore unusual inputs, optionally adds structural constraints from experts or a small domain language, and has an LLM write candidate surrogate programs that are checked for syntax and behavioural agreement. Where the surrogate and the model disagree, those disagreements are fed back into the next synthesis round, so the surrogate is progressively refined around surprising or misbehaving regions. Across three tasks (MNIST 1-vs-7, the Pima Indians Diabetes data, and a synthetic sentencing model), in both clean and label-poisoned versions, AI2Code produced valid surrogates in every setting and had the highest mean behavioural fidelity in five of six; under poisoning it averaged 74.96% fidelity versus 70.75% for the strongest baseline in each setting. The recovered programs also let analysts point at the specific conditions that fire on poisoned inputs, and to hand-edit those conditions in the surrogate — though the repair fixes the copy, not the original model.",
+ "why_it_matters": "Most explainability tools hand you feature importances or single predictions, not something you can read, test, or edit; an executable surrogate turns a model's behaviour into code that can be inspected line by line and checked against formal properties. For security auditors, software engineers, and anyone who has to certify a modelled decision system, this is a route to localising attack-induced logic that aggregate accuracy metrics hide. If it holds up, auditing shifts from statistical probing to reading and reasoning about recovered program logic.",
+ "research_question": "Can the observable behaviour of an opaque or grey-box AI model be reconstructed as an executable surrogate program that is faithful enough to be inspected, tested, and used to expose and repair targeted poisoning?",
+ "method": "AI2Code builds a behavioural specification by querying the target model, expands it with activation-guided fuzzing over domain-specific mutation operators, optionally adds a structural specification from a compact DSL and expert natural-language requirements, then uses an LLM synthesiser (the text names GPT-5.5) with syntax and semantic-equivalence verifiers, followed by bidirectional differential testing whose disagreements are prioritised in later iterations. Evaluation used roughly 80/10/10 train/dev/test splits on a two-block CNN over MNIST 1-vs-7 images, a small fully connected network over the 768-record Pima Indians Diabetes dataset, and a synthetic ordinal-regression sentencing model, each in clean and label-poisoned form, compared against SyGuS (cvc5 v1.1.2 with nested…",
+ "findings": [
+  "AI2Code produced a syntactically valid, executable surrogate in every evaluated setting and achieved the highest mean behavioural fidelity in five of the six settings.",
+  "Under targeted poisoning, AI2Code's mean fidelity across the three domains averaged 74.96%, against 70.75% for the strongest available baseline in each setting — a margin of roughly four percentage points.",
+  "The poisoning attacks themselves were highly effective on the target models: 83.33% attack success rate on MNIST 1-vs-7 and 100% on both the diabetes and sentencing tasks, with only modest aggregate performance change on MNIST and diabetes.",
+  "Attack detection was assessed on five poisoned and five clean surrogates per task against one attack-specific safety property per task, using an Alloy-based diagnosis procedure over the recovered program logic.",
+  "Repair was demonstrated only on the surrogate: original and repaired surrogates were compared against both the poisoned and the clean target models over the complete data populations to see whether repair moved behaviour toward the clean model."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "It is a controlled comparison against two established baselines on three tasks with held-out inputs and reported attack success rates, but the surrogate sample is small (five poisoned and five clean per task), one synthesis LLM and one synthetic task are used, the headline fidelity margin is only…"
+ },
+ "limitations": [
+  "Fidelity is measured against the model's own outputs rather than ground truth, so a surrogate can be faithful to a poisoned or simply wrong model; the authors acknowledge this and add attack-specific and clean-model comparisons as a partial check.",
+  "The surrogate is a behavioural approximation built from queried inputs: unobserved behaviour may be absent, fuzzing and refinement cannot guarantee completeness, and the approach assumes the analyst can query the target (grey-box, not fully black-box).",
+  "Repair is human-guided and changes only the surrogate; using it to remediate the original model requires authorised update access and expert validation, and timing comparisons are not comparable because AI2Code ran on different hardware (Intel i3-1315U, 16 GB, Ubuntu) than SyGuS and PySR (Apple M5, 32 GB, macOS)."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Program synthesis, fuzzing, differential testing and formal diagnosis are each established, but closing them into a loop that yields an editable executable stand-in for a model's behaviour — and then using it to localise poisoning — is a new combination with reported head-to-head results.",
+ "key_claims": [
+  "AI2Code generated valid executable surrogates in all evaluated settings and had the highest mean behavioural fidelity in five of six.",
+  "Under targeted poisoning it averaged 74.96% fidelity versus 70.75% for the strongest baseline in each setting.",
+  "The recovered programs expose the localized decision conditions tied to poisoned behaviour.",
+  "Repair changes the surrogate, not the original target model."
+ ],
+ "concepts": [
+  "behavioural surrogate",
+  "targeted label poisoning",
+  "executable specification",
+  "behavioural fidelity",
+  "targeted repair",
+  "grey-box model"
+ ],
+ "techniques": [
+  "program synthesis",
+  "activation-guided fuzzing",
+  "differential testing",
+  "symbolic regression"
+ ],
+ "fields": [
+  "software engineering",
+  "machine learning",
+  "system security"
+ ],
+ "places": [],
+ "eli5": "AI models often behave like a locked box: you can see what comes out, but not the rules inside. This tool pokes the model with thousands of test inputs and then writes a short computer program that copies what the model does, so a person can read that program and find the exact 'if' rule that makes it act badly — like spotting one wrong instruction hidden in a very long list.",
+ "questions": [
+  "Does a surrogate that matches the model on held-out inputs actually localise an attack the synthesiser never saw while building it?",
+  "How much of the result depends on the particular LLM doing the synthesis, and does it survive on larger models or deeper networks?",
+  "Can a repaired surrogate be used to correct the original model without changing behaviour outside the affected region?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-30T05:43:26+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 8,
+  "found": 8,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-30T05:43:26+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "AI2Code generates valid surrogates in all evaluated settings and achieves the highest mean behavioral fidelity in five of six settings.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Under targeted poisoning, it achieves the highest mean fidelity across all three domains, averaging 74.96% versus 70.75% for the strongest available baseline in each setting.",
+    "found": false
+   },
+   {
+    "quote": "The synthesized programs also expose localized decision conditions associated with poisoned behavior, supporting inspection, formal analysis, and targeted surrogate repair.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Repair is applied to the synthesized surrogate, not the original target model.",
+    "found": true,
+    "section": "RQ4: Surrogate-Centric Targeted Repair"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-30T06:00:53+00:00",
+ "authority": {
+  "found": false,
+  "source": "OpenAlex",
+  "checked": "2026-12-30"
+ }
+}
