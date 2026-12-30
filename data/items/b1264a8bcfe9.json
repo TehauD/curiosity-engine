@@ -1,0 +1,272 @@
+{
+ "id": "b1264a8bcfe9",
+ "slug": "smooth-exact-gradient-descent-for-spiking-neural-n-b1264a",
+ "url": "https://doi.org/10.1103/physrevlett.134.027301",
+ "discussion": null,
+ "source": "OpenAlex",
+ "published": "2025-01-13",
+ "added": "2026-12-30T02:07:14+00:00",
+ "date": "2026-12-30",
+ "topic": "latent",
+ "found_via": {
+  "query": "which learning rule trains recurrent excitatory inhibitory network to a stable oscillator",
+  "question": "q-3c6acde1",
+  "service": "OpenAlex search"
+ },
+ "title": "Smooth Exact Gradient Descent for Spiking Neural Networks",
+ "original_title": "Smooth Exact Gradient Descent Learning in Spiking Neural Networks",
+ "biblio": {
+  "authors": [
+   "Christian Klos",
+   "Raoul-Martin Memmesheimer"
+  ],
+  "doi": "10.1103/physrevlett.134.027301",
+  "arxiv_id": "2309.14523",
+  "venue": "Physical Review Letters",
+  "year": 2025,
+  "cited_by": 30,
+  "openalex": "https://openalex.org/W4406326427"
+ },
+ "abstract": "",
+ "read_depth": "summary",
+ "triage_score": 7.0,
+ "currency": 0.0,
+ "triage_reason": "Exact gradient descent for spiking networks enables precise oscillator training",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+ "links": [],
+ "answers": [],
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W4406326427",
+  "matched_by": "search",
+  "checked": "2026-12-30",
+  "type": "article",
+  "year": 2025,
+  "status": "published",
+  "venue": "Physical Review Letters",
+  "venue_type": "journal",
+  "publisher": "American Physical Society",
+  "published_doi": "https://doi.org/10.1103/physrevlett.134.027301",
+  "cited_by": 30,
+  "fwci": 4.5147,
+  "percentile": 0.95977467,
+  "top1": false,
+  "top10": true,
+  "references": 84,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2309.14523",
+  "institutions": [
+   "University of Bonn"
+  ],
+  "authors": [
+   {
+    "name": "Christian Klos",
+    "openalex": "A5069942719",
+    "orcid": "https://orcid.org/0000-0001-7434-7523",
+    "position": "first",
+    "corresponding": true,
+    "institutions": [
+     {
+      "name": "University of Bonn",
+      "openalex": "I135140700",
+      "ror": "https://ror.org/041nas322",
+      "country": "DE"
+     }
+    ]
+   },
+   {
+    "name": "Raoul-Martin Memmesheimer",
+    "openalex": "A5013951895",
+    "orcid": "https://orcid.org/0000-0002-4273-2731",
+    "position": "last",
+    "corresponding": true,
+    "institutions": [
+     {
+      "name": "University of Bonn",
+      "openalex": "I135140700",
+      "ror": "https://ror.org/041nas322",
+      "country": "DE"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "DE"
+  ],
+  "field": "Engineering",
+  "topic_fields": [
+   {
+    "name": "Engineering",
+    "id": "22"
+   },
+   {
+    "name": "Neuroscience",
+    "id": "28"
+   },
+   {
+    "name": "Computer Science",
+    "id": "17"
+   }
+  ],
+  "subfield": "Electrical and Electronic Engineering",
+  "topic": "Advanced Memory and Neural Computing",
+  "citations_by_year": [
+   [
+    2024,
+    1
+   ],
+   [
+    2025,
+    10
+   ],
+   [
+    2026,
+    19
+   ]
+  ]
+ },
+ "schema": 2,
+ "summary": "The paper shows that exact gradient descent can be applied to spiking neural networks by continuously varying the neuron dynamics so that spikes only appear and disappear at the end of each trial. This makes it possible to compute gradients for adding or removing individual spikes during learning. The method is demonstrated on several tasks, including recurrent and deep networks that start out silent.",
+ "why_it_matters": "It provides a training method that can handle the discontinuous spike generation in spiking networks, opening the way to more efficient and biologically plausible learning algorithms. This could facilitate the development of low‑power neuromorphic computing systems and improve understanding of how precise spike timing is learned in neural circuits.",
+ "research_question": "How can exact gradient descent be applied to spiking neural networks given the sudden appearance and disappearance of spikes during training?",
+ "method": "They performed theoretical simulations of spiking neuron models whose spikes vanish and appear only at the end of a trial, and derived continuous dynamics that allow exact gradient computation. The approach was evaluated on a range of tasks, including recurrent and deep initially silent networks.",
+ "findings": [
+  "Exact gradient descent can be performed on spiking neural networks by continuously varying the neuron dynamics so that spikes appear and disappear only at the end of each trial.",
+  "This enables gradient-based addition and removal of individual spikes during learning.",
+  "The approach was demonstrated on a variety of tasks, including recurrent and deep networks that are initially silent."
+ ],
+ "evidence": {
+  "type": "simulation",
+  "strength": "moderate",
+  "rationale": "The paper provides a theoretical derivation and simulated demonstrations, but lacks large‑scale empirical validation."
+ },
+ "limitations": [
+  "The demonstration is limited to specific neuron models and task settings, so generalizability to other spiking architectures is unclear.",
+  "It assumes spikes only appear or disappear at the end of a trial, which may not reflect all biological or hardware implementations.",
+  "The analysis relies on idealized continuous dynamics, making practical implementation on real neuromorphic hardware challenging."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It introduces exact gradient descent for spiking networks, a training method previously considered infeasible.",
+ "key_claims": [
+  "Exact gradient descent can be applied to spiking neural networks by continuously changing the spiking dynamics.",
+  "Spikes in the modeled neuron disappear and appear at the end of a trial, where it cannot influence subsequent dynamics.",
+  "This also enables gradient-based spike addition and removal.",
+  "We illustrate our scheme with various tasks and setups, including recurrent and deep, initially silent networks."
+ ],
+ "concepts": [
+  "spiking dynamics",
+  "gradient descent",
+  "continuous dynamics",
+  "spike addition",
+  "spike removal"
+ ],
+ "techniques": [
+  "gradient descent",
+  "simulation"
+ ],
+ "fields": [
+  "latent",
+  "mind"
+ ],
+ "places": [],
+ "eli5": "Imagine a computer brain that talks by sending tiny flashes (spikes). Usually you can't teach it because the flashes appear and disappear suddenly, messing up learning. This work shows a way to keep the flashes steady while still teaching the brain, so you can add or remove flashes exactly where you want.",
+ "questions": [
+  "Can the method be extended to handle spikes that change during a trial rather than only at the end?",
+  "How well does the approach scale to larger, more biologically realistic spiking networks?",
+  "What are the hardware requirements for implementing continuous gradient updates in neuromorphic chips?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-30T02:07:14+00:00",
+  "v": 3,
+  "against": "summary",
+  "numbers": 0,
+  "found": 0,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-30T02:07:14+00:00",
+  "v": 1,
+  "against": "summary",
+  "items": [
+   {
+    "quote": "Here, we demonstrate exact gradient descent based on continuously changing spiking dynamics.",
+    "found": true
+   },
+   {
+    "quote": "These are generated by neuron models whose spikes vanish and appear at the end of a trial, where it cannot influence subsequent dynamics.",
+    "found": true
+   },
+   {
+    "quote": "This also enables gradient-based spike addition and removal.",
+    "found": true
+   },
+   {
+    "quote": "We illustrate our scheme with various tasks and setups, including recurrent and deep, initially silent networks.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-30T02:14:01+00:00",
+ "notices": {
+  "checked": "2026-12-30",
+  "source": "Crossref",
+  "items": []
+ },
+ "cited": {
+  "found": true,
+  "checked": "2026-12-30",
+  "source": "Semantic Scholar",
+  "n": 25,
+  "capped": false,
+  "influential": 4,
+  "intents": {
+   "background": 1,
+   "methodology": 0,
+   "result": 1
+  },
+  "notable": [
+   {
+    "title": "SparseProp: Efficient Event-Based Simulation and Training of Sparse Recurrent Spiking Neural Networks",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2312.17216",
+    "influential": true,
+    "intents": [
+     "result",
+     "background"
+    ],
+    "context": "This algorithm is expected to substantially accelerate the training speed in recent works focused on event-based spiking networks [47, 50, 51]."
+   },
+   {
+    "title": "Quadratic integrate-and-fire neurons exhibit less fragmented loss landscapes and outperform leaky integrate-and-fire neurons in spike-based gradient descent",
+    "year": 2026,
+    "url": "https://arxiv.org/abs/2606.03935",
+    "influential": true,
+    "intents": [],
+    "context": "Event-based simulations enable the computation of exact spike-based gradients via automatic differentiation [15, 24–26] and, unlike previous approaches for the computation of numerically precise exact spike-based gradients [18–20, 22 In our simulations, the vast majority of spikes are input spikes."
+   },
+   {
+    "title": "Training Event-Based Neural Networks with Exact Gradients via Differentiable ODE Solving in JAX",
+    "year": 2026,
+    "url": "https://arxiv.org/abs/2603.08146",
+    "influential": true,
+    "intents": [],
+    "context": "Additionally, the dead neuron problem, where neurons cease to spike and thus receive no gradient signal, could be addressed through careful parameter initialization strategies or pseudo-dynamics approaches such as those proposed by Klos et al. [5]."
+   },
+   {
+    "title": "From LIF to QIF: Toward differentiable spiking neurons for scientific machine learning",
+    "year": 2025,
+    "url": "https://arxiv.org/abs/2511.06614",
+    "influential": true,
+    "intents": [],
+    "context": "For the detailed mathematical formulation of the QIF neuron with extended coupling, its dynamic properties, and the theoretical proof of gradient smoothness, including scenarios where event order changes or event coincidence happens, please see 38 ."
+   }
+  ]
+ }
+}

@@ -1,0 +1,144 @@
+{
+ "id": "6a78d04311ea",
+ "slug": "globular-clusters-grow-with-distance-from-galaxy-c-6a78d0",
+ "url": "https://arxiv.org/abs/2612.45308",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-28",
+ "added": "2026-12-30T01:42:49+00:00",
+ "date": "2026-12-30",
+ "topic": "cosmos",
+ "found_via": {
+  "query": "arxiv:astro-ph.EP+astro-ph.GA+astro-ph.CO",
+  "question": null
+ },
+ "title": "Globular clusters grow with distance from galaxy centers, Hubble and Euclid find",
+ "original_title": "Euclid and Hubble Recover the Missing Size Gradient of Globular Clusters in Fornax",
+ "biblio": {
+  "authors": [
+   "Sayantan Bhattacharya",
+   "Sudip Bhattacharyya"
+  ],
+  "arxiv_id": "2612.45308",
+  "primary_category": "astro-ph.GA",
+  "categories": [
+   "astro-ph.GA",
+   "astro-ph.HE",
+   "astro-ph.SR"
+  ],
+  "comment": "10 pages, 3 figures, 2 tables, submitted",
+  "pdf": "https://arxiv.org/pdf/2612.45308v1",
+  "updated": "2026-12-28"
+ },
+ "abstract": "Tides should make globular clusters (GCs) larger farther from the center of their galaxy, as in the Milky Way. The standard Hubble catalog of the Fornax galaxy cluster shows almost no such trend. We show that a measurement error hid it. We re-measured more than 8300 GCs in 71 galaxies of the Fornax and Virgo galaxy clusters from the original Hubble exposures, with the point-spread function corrected and tested on real stars. The half-light radius of GCs grows with projected radius as $r_h\\propto R_{\\rm gal}^{0.15}$ (the index is 0.13-0.19 for other GC models), twice as steeply as in the catalogs and with the same slope in both galaxy clusters. The catalogs overestimate the GC sizes by about 0.4 pc near galaxy centers, just where GCs are the smallest. New Euclid images of 1879 of the Fornax GCs confirm the trend independently, and near galaxy centers their sizes agree with our Hubble sizes. Fornax is therefore not an exception, and the tide of the host galaxy can explain GC sizes in both environments. The gradient also makes inner GCs denser. At fixed mass, their stars should meet more than twice as often as those in GCs ten times farther out, which favors the formation of X-ray binaries and may favor black hole mergers. This work demonstrates that Euclid can measure the size gradient of GCs at 20 Mpc. Euclid can now follow it far beyond the Hubble fields, provided that its sizes are not calibrated on the published catalogs.",
+ "read_depth": "full text",
+ "triage_score": 9.0,
+ "currency": 0.5,
+ "triage_reason": "Measurement error hid known tidal size gradient; large re-measurement of 8300 clusters.",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "Globular clusters deep inside a galaxy should be squeezed smaller by the galaxy's tides than clusters far out, and the Milky Way shows this clearly, but the widely used Hubble catalogs of the Fornax and Virgo clusters showed almost no such trend. Bhattacharya and Bhattacharyya re-fitted structural models to more than 8300 globular clusters in 71 galaxies using the original Hubble exposures, with a point-spread function (PSF) corrected and checked against real stars, and recovered a size gradient of r_h ∝ R_gal^0.15 — about twice as steep as the catalogs and the same in both clusters. The catalogs' sizes are too large near galaxy centers by roughly 0.4 arcsec-scale amounts (about 0.4 pc for clusters whose true radius there is 2–2.5 pc), which flattens the gradient. New Euclid images of 1879 Fornax clusters reproduce the trend independently, so Fornax is not an exception and the host galaxy's tide can explain cluster sizes in both environments.",
+ "why_it_matters": "Cluster size sets how densely stars are packed, and packing controls how often stars meet: the corrected gradient implies inner clusters should form about twice as many low-mass X-ray binaries as equal-mass clusters ten times farther out, which is relevant to anyone modelling compact binaries and black hole mergers in galaxies. It also means published Fornax and Virgo cluster sizes, and any result built on their radial trends, need re-checking. Finally, it shows Euclid can measure cluster sizes at 20 Mpc, opening a much larger survey area — provided Euclid sizes are not calibrated against the flawed catalogs.",
+ "research_question": "Why do globular clusters in the Fornax cluster show almost no increase in size with distance from their galaxy's center, unlike the Milky Way, and is that a real astrophysical difference or a measurement artifact?",
+ "method": "The authors took published globular cluster candidates (probability p_GC ≥ 0.9, R_gal > 5″, z_850 < 23) — 2788 in 38 Fornax galaxies and 5538 in 33 Virgo galaxies — and fitted King (1962) models with concentration c = 30 directly to individual HST F850LP exposures (565/560 s, programs GO-10217 and GO-9401) using a detector-varying empirical PSF, a free local background and a 0.35″ half-width window. They repeated the fits on Euclid DR1 VIS images for 1879 clusters in 17 Fornax galaxies (PSF from ~200 stars per tile, 0.6″ window), assumed distances of 20.0 and 16.5 Mpc, and tested residual PSF error by fitting real stars with a PSF built from other galaxies.",
+ "findings": [
+  "Across 43 galaxies with at least 40 clusters, the new Hubble measurement gives a mean slope b = 0.149 ± 0.009, versus 0.073 ± 0.008 from the published catalogs.",
+  "The gradient is recovered in both clusters: Fornax 0.144 ± 0.014 (catalog 0.057 ± 0.011, 15 galaxies) and Virgo 0.152 ± 0.012 (catalog 0.082 ± 0.010, 28 galaxies), with 0.13–0.19 for other cluster structural models.",
+  "Euclid DR1 sizes for 1879 clusters in 17 Fornax galaxies give b = 0.164 ± 0.030 (9 galaxies), agreeing with the Hubble sizes near galaxy centers but running larger beyond about 5 kpc, partly because of the wider 0.6″ fitting window.",
+  "The catalog error is radial rather than a constant offset: within 15″ the catalog sizes are too large by 0.0041″ in Fornax and 0.0045″ in Virgo (about 0.4 pc for clusters whose true radius there is 2–2.5 pc), falling below 0.0015″ beyond 50″.",
+  "The ratio of new to catalog size rises outward in all 15 Fornax galaxies and 27 of 28 Virgo galaxies, and most of the effect survives subtracting each galaxy's median offset (e.g. 0.074 ± 0.004 versus 0.066 ± 0.004 for the combined sample)."
+ ],
+ "evidence": {
+  "type": "observational",
+  "strength": "moderate",
+  "rationale": "The claim rests on re-fitting 8326 clusters in the archival Hubble data plus an independent Euclid check, with per-galaxy error bars, a star-based test of residual PSF error and consistency across two clusters, but it is a submitted preprint and the specific step in the catalog pipeline that…"
+ },
+ "limitations": [
+  "The independent Euclid confirmation covers only Fornax (17 galaxies, 1879 clusters), and Euclid sizes are larger than the Hubble sizes beyond about 5 kpc, partly because of the wider fitting window.",
+  "Even the corrected slope of ~0.15 is well below the 0.4–0.5 expected in projection for clusters that fill their tidal limit, so the host-galaxy tide does not by itself account for the sizes; the authors invoke more radial orbits and less tidal filling at large radii.",
+  "Five Fornax dwarf galaxies were excluded because their astrometry cannot be tied to Gaia, and the analysis code, figures and text were produced with an AI assistant under the authors' direction."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It overturns a specific, widely used result (Fornax as an exception to the tidal size gradient) by re-measuring archival data and independently confirming it with new Euclid imaging, which also demonstrates a new capability at 20 Mpc.",
+ "key_claims": [
+  "Globular cluster half-light radius grows with projected galactocentric radius as r_h ∝ R_gal^0.15, about twice as steeply as the published catalogs and with the same slope in Fornax and Virgo.",
+  "The published catalog sizes are overestimated by about 0.4 pc near galaxy centers, where clusters are smallest.",
+  "Euclid imaging of 1879 Fornax clusters independently recovers the gradient and agrees with the Hubble sizes near galaxy centers.",
+  "The corrected gradient implies inner clusters have stellar encounter rates about 2.4 times higher than equal-mass clusters ten times farther out."
+ ],
+ "concepts": [
+  "globular clusters",
+  "half-light radius",
+  "tidal radius",
+  "size gradient",
+  "galaxy clusters",
+  "low-mass x-ray binaries",
+  "point-spread function"
+ ],
+ "techniques": [
+  "king model fitting",
+  "psf photometry",
+  "hubble space telescope imaging",
+  "euclid vis imaging"
+ ],
+ "fields": [
+  "astronomy",
+  "astrophysics",
+  "observational astronomy"
+ ],
+ "places": [],
+ "eli5": "Star clusters orbiting inside a galaxy get squashed smaller the closer they sit to the crowded center. Astronomers using old Hubble pictures thought this wasn't happening in one big cluster of galaxies, but when the pictures were re-measured more carefully, the growth showed up — the old measurements had made the inner clusters look too big.",
+ "questions": [
+  "What exactly in the catalog measurement pipeline produced the radially growing size overestimate, and how many other published cluster sizes are affected?",
+  "Why is the observed slope of about 0.15 so much shallower than the 0.4–0.5 expected for clusters that fill their tidal limit?",
+  "Can Euclid measure the gradient well beyond 20 Mpc, and does the predicted factor-of-two excess of X-ray binaries in inner clusters appear in larger samples?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-30T01:42:49+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 46,
+  "found": 46,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-30T01:42:49+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "The half-light radius of GCs grows with projected radius as $r_h\\propto R_{\\rm gal}^{0.15}$ (the index is 0.13-0.19 for other GC models), twice as steeply as in the catalogs and with the same slope in both galaxy clusters.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Within 15 ′′ of the center, the catalog sizes are too large by 0.0041 ′′ in Fornax and 0.0045 ′′ in Virgo, or about 0.4 pc for GCs whose true radius there is 2–2.5 pc.",
+    "found": true,
+    "section": "Why the gradient was missed"
+   },
+   {
+    "quote": "New Euclid images of 1879 of the Fornax GCs confirm the trend independently, and near galaxy centers their sizes agree with our Hubble sizes.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "At fixed mass, $b=0.149$ lowers $\\Gamma_{h}$ by a factor of 2.4 (2.1–2.9 for the range of models) for every factor of ten in $R_{\\rm gal}$ ; the published Fornax slope gives only 1.2.",
+    "found": true,
+    "section": "What it means"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-30T02:14:01+00:00",
+ "authority": {
+  "found": false,
+  "source": "OpenAlex",
+  "checked": "2026-12-30"
+ }
+}

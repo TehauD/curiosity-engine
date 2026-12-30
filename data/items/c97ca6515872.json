@@ -1,0 +1,147 @@
+{
+ "id": "c97ca6515872",
+ "slug": "a-standard-candle-two-billion-years-after-the-big-c97ca6",
+ "url": "https://arxiv.org/abs/2612.45302",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-28",
+ "added": "2026-12-30T02:14:01+00:00",
+ "date": "2026-12-30",
+ "topic": "cosmos",
+ "found_via": {
+  "query": "arxiv:astro-ph.EP+astro-ph.GA+astro-ph.CO",
+  "question": null
+ },
+ "title": "A standard candle two billion years after the Big Bang",
+ "original_title": "A standard candle two billion years after the Big Bang",
+ "biblio": {
+  "authors": [
+   "Ming-Yang Zhuang",
+   "Lei Hu",
+   "Yue Shen",
+   "Zhiwei Pan",
+   "Justin D. R. Pierel",
+   "Lifan Wang",
+   "Michael Engesser",
+   "Matthew Siebert",
+   "Zachary Stone",
+   "Feige Wang",
+   "Qiaoya Wu"
+  ],
+  "arxiv_id": "2612.45302",
+  "primary_category": "astro-ph.CO",
+  "categories": [
+   "astro-ph.CO",
+   "astro-ph.HE"
+  ],
+  "comment": "29 pages, 3 main figures, 5 Extended Data figures, 4 Extended Data tables",
+  "pdf": "https://arxiv.org/pdf/2612.45302v1",
+  "updated": "2026-12-28"
+ },
+ "abstract": "Type Ia supernovae serve as standardizable candles through an empirical relation between peak luminosity, light-curve width and color calibrated in the nearby Universe. Whether this relation holds in the younger, more metal-poor stellar populations of the early Universe remains uncertain. Here we report SN 2026afyl, an unlensed Type Ia supernova at redshift $z=3.057$ discovered with the James Webb Space Telescope. Its projected separation of 2.1 kiloparsecs from the center of the compact, metal-poor host galaxy allowed us to obtain a rest-frame optical spectrum with little host contamination. The spectrum shows the silicon and calcium absorption features of a normal Type Ia supernova. A joint fit to the spectrum and three epochs of imaging places both its light-curve width and color within the ranges commonly used for cosmology. Applying the local luminosity calibration yields a distance modulus that differs from the prediction of a spatially flat $Λ$ cold dark matter cosmology by $-0.01\\pm0.18$ magnitudes. This agreement suggests that the luminosity relation used to standardize nearby Type Ia supernovae already held two billion years after the Big Bang.",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Tests supernova standard-candle calibration at early cosmic time",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "Researchers discovered SN 2026afyl, a Type Ia supernova at redshift z=3.057, corresponding to about 2 billion years after the Big Bang. Its light‑curve width and color match the local calibration used for cosmology, and its distance modulus agrees with the flat ΛCDM prediction within 0.01 ± 0.18 mag. This shows that the standard candle relation was valid in the early universe.",
+ "why_it_matters": "It matters because it tests whether the empirical relation that makes Type Ia supernovae reliable distance markers works in the early universe, affecting how we measure cosmic expansion. If the relation holds, cosmological parameters derived from such supernovae remain trustworthy across billions of years.",
+ "research_question": "Does the empirical luminosity relation that standardizes nearby Type Ia supernovae remain valid for supernovae that exploded roughly two billion years after the Big Bang?",
+ "method": "Researchers discovered SN 2026afyl with JWST imaging and obtained a NIRSpec PRISM spectrum, then jointly fitted the photometry and spectrum using the SALT3‑NIR model while fixing the host redshift. The analysis assumes a spatially flat ΛCDM cosmology with H₀=70 km s⁻¹ Mpc⁻¹ and no evolution of the standard candle calibration.",
+ "findings": [
+  "The distance modulus of SN 2026afyl differs from the flat ΛCDM prediction by -0.01 ± 0.18 mag.",
+  "Its light‑curve width and color are within the ranges normally used for cosmological analyses.",
+  "The host galaxy has an oxygen abundance of 12+log(O/H)=8.01+0.12−0.14, about one‑fifth solar.",
+  "SN 2026afyl exploded when the Universe was 2.02 Gyr old, i.e., about two billion years after the Big Bang."
+ ],
+ "evidence": {
+  "type": "observational",
+  "strength": "moderate",
+  "rationale": "The result is based on a well‑characterized spectrum and photometry of a single high‑z Type Ia supernova, but it relies on one object and assumes the local calibration holds."
+ },
+ "limitations": [
+  "Only one of three NIRCam visits detected the supernova in both filters, limiting the photometric constraints.",
+  "Host light contamination, though small (~3‑4%), is not zero and could bias the spectrum.",
+  "The analysis assumes the local luminosity calibration is unchanged at z≈3, which has not been independently verified."
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "It presents the first high‑z Type Ia supernova with a full spectroscopic and photometric analysis, testing the standard candle relation rather than introducing a new method.",
+ "key_claims": [
+  "The distance modulus of SN 2026afyl differs from the flat ΛCDM prediction by -0.01 ± 0.18 mag.",
+  "Its light‑curve width and color are within the ranges used for cosmology.",
+  "The host galaxy has an oxygen abundance of 12+log(O/H)=8.01+0.12−0.14, about one‑fifth solar.",
+  "SN 2026afyl exploded when the Universe was 2.02 Gyr old (≈2 billion years after the Big Bang)."
+ ],
+ "concepts": [
+  "type ia supernova",
+  "standard candle",
+  "early universe",
+  "luminosity relation",
+  "distance modulus",
+  "host galaxy"
+ ],
+ "techniques": [
+  "joint spectral‑photometric fitting",
+  "nirspec prism spectroscopy",
+  "salt3‑nir model",
+  "bayesn"
+ ],
+ "fields": [
+  "astronomy",
+  "cosmology"
+ ],
+ "places": [],
+ "eli5": "Researchers used the James Webb Space Telescope to see a star explode when the universe was only about two billion years old. They found its brightness matched the rule we use to measure cosmic distances, showing that this rule works far back in time.",
+ "questions": [
+  "Will the same luminosity relation hold for supernovae that exploded even earlier than 2 billion years after the Big Bang?",
+  "How do host galaxy properties such as metallicity and dust affect the standardization of Type Ia supernovae at high redshift?",
+  "Can other standard candles, like certain supernova types or gravitational wave events, be calibrated with similar precision at high redshift?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-30T02:14:01+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 17,
+  "found": 17,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-30T02:14:01+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "The distance modulus that differs from the prediction of a spatially flat Λ cold dark matter cosmology by -0.01±0.18 magnitudes.",
+    "found": false
+   },
+   {
+    "quote": "A joint fit to the spectrum and three epochs of imaging places both its light-curve width and color within the ranges commonly used for cosmology.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Its nebular lines give an oxygen abundance of 12+log(O/H)=8.01+0.12−0.14, about one-fifth of the solar value.",
+    "found": false
+   },
+   {
+    "quote": "The age of the Universe at the explosion, 2.02 Gyr in our reference cosmology, is an upper limit on the delay between the formation of the progenitor system...",
+    "found": true,
+    "section": "Progenitors in the early Universe"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-30T02:14:01+00:00",
+ "authority": {
+  "found": false,
+  "source": "OpenAlex",
+  "checked": "2026-12-30"
+ }
+}

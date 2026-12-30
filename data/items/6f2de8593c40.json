@@ -1,0 +1,194 @@
+{
+ "id": "6f2de8593c40",
+ "slug": "audio-ai-hub-a-curated-index-of-129-audio-ai-paper-6f2de8",
+ "url": "https://github.com/BinWang28/audio-ai-hub",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2024-06-15",
+ "added": "2026-12-30T01:44:14+00:00",
+ "date": "2026-12-30",
+ "topic": "sound",
+ "found_via": {
+  "query": "acoustic latent disentanglement",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "audio-ai-hub: a curated index of 129 audio AI papers, models, benchmarks and datasets",
+ "original_title": "BinWang28/audio-ai-hub: The hub for audio AI research: papers, open models, benchmarks & datasets across audio LLMs, speech recognition, TTS, music & audio generation.",
+ "biblio": {
+  "github": "BinWang28/audio-ai-hub",
+  "owner": "BinWang28",
+  "owner_type": "User",
+  "description": "The hub for audio AI research: papers, open models, benchmarks & datasets across audio LLMs, speech recognition, TTS, music & audio generation.",
+  "stars": 970,
+  "forks": 57,
+  "open_issues": 199,
+  "default_branch": "main",
+  "language": "Python",
+  "topics": [
+   "audio-ai",
+   "audio-generation",
+   "audio-llm",
+   "music-generation",
+   "paper-list",
+   "speech-recognition",
+   "tts"
+  ],
+  "created": "2024-06-15",
+  "pushed": "2026-12-28",
+  "homepage": "https://binwang28.github.io/audio-ai-hub",
+  "authors": [
+   "BinWang28",
+   "zwenyu",
+   "Liu-Tianchi",
+   "Yuan-ManX",
+   "hbwu-ntu"
+  ],
+  "papers": {
+   "arxiv": [
+    "2212.04356",
+    "2606.06928",
+    "2305.13516"
+   ]
+  },
+  "observed_revision": "7f1a36b78b046790fb18491c8914614a9e0cd6af",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "BinWang28",
+    "type": "User",
+    "role": "owner",
+    "host": "github"
+   },
+   {
+    "login": "zwenyu",
+    "type": "User",
+    "role": "contributor",
+    "commits": 18,
+    "host": "github"
+   },
+   {
+    "login": "Liu-Tianchi",
+    "type": "User",
+    "role": "contributor",
+    "commits": 4,
+    "host": "github"
+   },
+   {
+    "login": "Yuan-ManX",
+    "type": "User",
+    "role": "contributor",
+    "commits": 2,
+    "host": "github"
+   },
+   {
+    "login": "hbwu-ntu",
+    "type": "User",
+    "role": "contributor",
+    "commits": 2,
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 9.0,
+ "currency": -0.88,
+ "triage_reason": "Comprehensive open hub for audio AI research resources",
+ "taste_p": null,
+ "arm": "sound|acoustic latent disentanglement",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "audio-ai-hub is a curated index rather than an experiment: it gathers 129 entries — papers, open models, benchmarks and datasets — into 11 categories spanning audio language models, speech recognition, speech synthesis, and music and audio generation. The README's own table shows the mix: 60 entries are models and methods, 19 are benchmarks, 13 speech synthesis, 9 audio generation, 6 speech recognition, 6 multimodal, 4 surveys, and 3 each of datasets, studies, safety and chatbots. A featured table ranks the eight most-starred projects, led by Whisper (116k+ stars), then VoxCPM2 (45k+), MMS (32k+), MiniCPM-o (27k+), IndexTTS, CosyVoice 3 and CosyVoice 2 (25k+ each) and MusicGen (24k+), with star counts refreshed weekly by an automated workflow. The README is explicitly a snapshot; search, category filtering and sorting live on a separate interactive site. It reports no evaluations of its own, so its value is as a maintained map of the field, not as evidence about any system.",
+ "why_it_matters": "Audio AI is scattered across arXiv, GitHub and vendor releases, and a maintained, categorised index lowers the search cost for researchers, engineers and students entering the area. Its category counts are themselves a small signal about the field: 60 model-and-method entries against 3 dataset resources and 3 studies suggests attention is concentrated on building systems rather than on data and evaluation. The ranking it foregrounds, however, is by GitHub stars, so it surfaces popularity rather than measured quality.",
+ "research_question": "How can the scattered literature and tooling of audio AI — audio language models, speech recognition, speech synthesis, and music and audio generation — be collected into one browsable, categorised index?",
+ "method": "A curated bibliography plus light tooling: entries are hand-collected into 11 categories and published both as a README snapshot and as an interactive site with search, category filters and sorting by stars or date. A GitHub Actions workflow (.github/workflows/refresh-stars.yml) re-counts GitHub stars weekly to keep the featured table current. No experiments, benchmarks or head-to-head evaluations of the listed systems are run here; each entry's description is a summary of the upstream work.",
+ "findings": [
+  "The hub holds 129 entries across 11 categories, with the most recent additions dated 2026-06.",
+  "Coverage is uneven: 60 entries are 'Model and Methods' and 19 are benchmarks, versus 6 speech recognition, 3 dataset resources, 3 studies, 3 safety and 3 chatbot entries.",
+  "The featured ranking is led by Whisper at 116k+ GitHub stars, followed by VoxCPM2 (45k+), MMS (32k+), MiniCPM-o (27k+), IndexTTS, CosyVoice 3 and CosyVoice 2 (25k+ each) and MusicGen (24k+).",
+  "Star counts are refreshed weekly by an automated workflow, so the featured table tracks popularity rather than any measured performance.",
+  "Recent additions are dominated by speech generation — VoxCPM2 and dots.tts are each described as 2B-parameter models — alongside speech recognition, cross-lingual voice cloning and probes of audio language models."
+ ],
+ "evidence": {
+  "type": "reference",
+  "strength": "anecdotal",
+  "rationale": "It is a curated index that runs no evaluation of its own; the only self-verifiable content is its entry counts and star tallies, while all descriptions of listed systems are copied from upstream sources and unverified here."
+ },
+ "limitations": [
+  "No inclusion criteria, review process or quality assessment is described, so completeness and bias in the 129 entries cannot be judged from the text.",
+  "The featured ranking uses GitHub stars, a popularity proxy that says nothing about accuracy, robustness or suitability for a given task.",
+  "The README is a truncated snapshot with abbreviated descriptions and points to a separate live site, so the full contents and any curation metadata are not visible in this source."
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "It aggregates and organises existing work with automated star tracking rather than introducing a new method, model, dataset or result.",
+ "key_claims": [
+  "The hub indexes 129 entries in 11 categories covering audio LLMs, speech recognition, speech synthesis, and music and audio generation.",
+  "The featured list is ranked by GitHub stars and updated weekly by an automated workflow.",
+  "Whisper is the most-starred listed project and is described as trained on 680K hours of multilingual web speech data.",
+  "The README is only a snapshot; search, filtering and sorting are handled by a separate live site."
+ ],
+ "concepts": [
+  "curated index",
+  "audio language models",
+  "speech recognition",
+  "text-to-speech",
+  "music generation",
+  "benchmarks",
+  "open-source models"
+ ],
+ "techniques": [
+  "github actions",
+  "star ranking",
+  "category filtering"
+ ],
+ "fields": [
+  "audio signal processing",
+  "speech technology",
+  "music technology"
+ ],
+ "places": [],
+ "eli5": "Someone has made a big, sorted list of the research papers and free tools that teach computers to understand and create sound — voice assistants, speech generators and music makers — so you can see what's popular and what's brand new in one place.",
+ "questions": [
+  "What criteria decide which papers and models get included, and who checks them?",
+  "Does ranking by GitHub stars mislead, since it measures popularity rather than accuracy or usefulness?",
+  "With 60 model-and-method entries but only 3 dataset and 3 study entries, is the field genuinely under-publishing data and evaluation, or is the index under-covering them?"
+ ],
+ "kind": "reference",
+ "claim_check": {
+  "checked": "2026-12-30T01:44:15+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 14,
+  "found": 14,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-30T01:44:15+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "The hub for audio AI research. Curated papers, open models, benchmarks and datasets across audio LLMs · speech recognition · speech synthesis · music & audio generation. 129 entries · 11 categories · latest: 2026-06",
+    "found": true
+   },
+   {
+    "quote": "Top 8 by GitHub stars — refreshed weekly by .github/workflows/refresh-stars.yml.",
+    "found": true
+   },
+   {
+    "quote": "Whisper is OpenAI's open-source speech recognition model trained on 680K hours of multilingual and multitask supervised data from the web.",
+    "found": true
+   },
+   {
+    "quote": "The page below is a quick snapshot. For search, filtering by category and sorting by stars or date, the live site is much faster than scrolling this README.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-30T02:14:01+00:00"
+}

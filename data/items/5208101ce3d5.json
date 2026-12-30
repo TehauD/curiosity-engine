@@ -1,0 +1,137 @@
+{
+ "id": "5208101ce3d5",
+ "slug": "classical-shadows-from-untrusted-quantum-devices-520810",
+ "url": "https://arxiv.org/abs/2612.45182",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-28",
+ "added": "2026-12-30T02:12:23+00:00",
+ "date": "2026-12-30",
+ "topic": "quantum",
+ "found_via": {
+  "query": "arxiv:quant-ph",
+  "question": null
+ },
+ "title": "Classical Shadows from Untrusted Quantum Devices",
+ "original_title": "Classical shadows from untrusted devices",
+ "biblio": {
+  "authors": [
+   "Sudip Chakrabarty"
+  ],
+  "arxiv_id": "2612.45182",
+  "primary_category": "quant-ph",
+  "categories": [
+   "quant-ph"
+  ],
+  "comment": "17 pages, 5 figures",
+  "pdf": "https://arxiv.org/pdf/2612.45182v1",
+  "updated": "2026-12-28"
+ },
+ "abstract": "Classical shadows are compact records of random Pauli measurements, from which many properties of a many-qubit state can be predicted with a number of copies that grows only logarithmically with the number of properties. They have become a standard tool for reading out quantum processors, yet every shadow protocol rests on a hidden assumption, namely that the measuring device is trusted. This cannot be granted when a skeptical party has to be convinced, and what a shadow proves without it has not been determined. We show that an untrusted shadow is merely the record of a Bell experiment, so that classical devices fake the shadow test of multipartite entanglement for Greenberger-Horne-Zeilinger states of any size. The remedy must therefore change the experiment itself. Teleporting every share into self-tested measurement stations makes the record the honest shadow of the source after local operations and local transpositions, whatever the devices do. Every separability criterion, chosen after the data are taken, then becomes a device-independent entanglement test, with explicit robustness bounds for linear witnesses. A classical shadow can thus certify entanglement even when nothing about the measuring devices is trusted.",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Weakens core trust assumption in shadow tomography; substantive theory",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "Learning the quantum state of many qubits is expensive, but classical shadows let you predict many properties with only a few copies. However, these shadows assume the measuring devices are trustworthy, which may not hold when a skeptical party must be convinced. The paper shows that untrusted shadow data are just records of Bell experiments and can be faked by classical devices for GHZ states. By teleporting each share into self‑tested stations, the same record becomes a device‑independent entanglement certificate, allowing any separability criterion to verify entanglement without trusting the hardware.",
+ "why_it_matters": "It changes how we verify quantum hardware when we cannot trust the measurement devices, enabling remote clients to certify entanglement without trusting the lab. This is crucial for cloud quantum computing, third‑party processor verification, and scalable device‑independent protocols.",
+ "research_question": "How can classical shadow protocols be made device‑independent to certify quantum properties when the measuring devices are untrusted?",
+ "method": "The work provides a theoretical analysis and large‑scale numerical simulations of the shadow protocol, showing that untrusted data correspond to a Bell experiment and that adding self‑tested stations yields device‑independent certification, as demonstrated on a 10‑spin Heisenberg chain with 3% noise and 0.98 visibility.",
+ "findings": [
+  "For the n -qubit GHZ state the largest shadow fidelity that an LHV device can produce is \\displaystyle F_{\\rm LHV}(n)=\\frac{1}{2}+2^{\\lfloor n/2\\rfloor-n}, which exceeds the GME threshold 1/2 for every n .",
+  "In the map of Fig. 2 (c), which reveals the bond alternation induced by the open boundaries, seven bonds are certified assuming exact station observables, the five strong bonds survive the end-to-end bound ( 9 ), and no other pair is declared entangled.",
+  "For a 14 -qubit ring it certifies all nearest-neighbor bonds while testing all 91 pairs with 83 times fewer shadow rounds and 13 times fewer test rounds than one dedicated experiment per pair, see Fig. 4 (b), and no false positive occurred in our"
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "strong",
+  "rationale": "The paper supplies a formal proof of device‑independent certification and validates it with extensive simulations that include concrete parameters and quantitative success rates."
+ },
+ "limitations": [
+  "The analysis assumes ideal self‑tested stations and perfect reference pairs, which may not hold in real devices with lower visibility or additional noise.",
+  "Certification relies on CHSH self‑testing and transposition of observables; if stations do not reach maximal CHSH values the derived robustness bounds may be invalid.",
+  "Simulations consider specific models (Heisenberg chain, white noise) and may not generalize to other quantum hardware or higher‑dimensional systems."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It introduces device‑independent classical shadows, showing that untrusted measurement records can be turned into certified entanglement witnesses, a previously unrecognized connection.",
+ "key_claims": [
+  "An untrusted classical shadow is merely the record of a Bell experiment, so that classical devices fake the shadow test of multipartite entanglement for Greenberger-Horne-Zeilinger states of any size.",
+  "Teleporting every share into self‑tested measurement stations makes the record the honest shadow of the source after local operations and local transpositions, whatever the devices do.",
+  "Every separability criterion, chosen after the data are taken, then becomes a device‑independent entanglement test, with explicit robustness bounds for linear witnesses.",
+  "A classical shadow can thus certify entanglement even when nothing about the measuring devices is trusted."
+ ],
+ "concepts": [
+  "classical shadows",
+  "device-independent",
+  "self-tested stations",
+  "bell experiment",
+  "ghz states",
+  "entanglement certification"
+ ],
+ "techniques": [
+  "self-testing",
+  "reduction theorem",
+  "linear witness",
+  "chsh expressions"
+ ],
+ "fields": [
+  "quantum",
+  "reality"
+ ],
+ "places": [],
+ "eli5": "Classical shadows are secret notes that tell you about a quantum state without measuring it directly. Even if you don't trust the devices that make the notes, you can still use them to prove that the quantum state is entangled.",
+ "questions": [
+  "How can the device‑independent shadow protocol be implemented experimentally with real hardware that has limited visibility and noise?",
+  "Can the method be extended to certify other quantum properties beyond entanglement, such as quantum Fisher information or magic?",
+  "What are the practical overheads (number of rounds, classical communication) when adding self‑tested stations to existing shadow protocols?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-30T02:12:23+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 4,
+  "found": 4,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-30T02:12:23+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "We show that an untrusted shadow is merely the record of a Bell experiment, so that classical devices fake the shadow test of multipartite entanglement for Greenberger-Horne-Zeilinger states of any size.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Teleporting every share into self-tested measurement stations makes the record the honest shadow of the source after local operations and local transpositions, whatever the devices do.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Every separability criterion, chosen after the data are taken, then becomes a device-independent entanglement test, with explicit robustness bounds for linear witnesses.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "A classical shadow can thus certify entanglement even when nothing about the measuring devices is trusted.",
+    "found": true,
+    "section": "abstract"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-30T02:14:01+00:00",
+ "authority": {
+  "found": false,
+  "source": "OpenAlex",
+  "checked": "2026-12-30"
+ }
+}
