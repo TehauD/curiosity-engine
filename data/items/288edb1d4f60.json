@@ -1,0 +1,273 @@
+{
+ "id": "288edb1d4f60",
+ "slug": "designing-oscillator-based-neural-network-circuits-288edb",
+ "url": "https://doi.org/10.3389/fnins.2024.1307525",
+ "discussion": null,
+ "source": "OpenAlex",
+ "published": "2024-03-04",
+ "added": "2026-12-30T21:44:13+00:00",
+ "date": "2026-12-30",
+ "topic": "latent",
+ "found_via": {
+  "query": "E-I recurrent network trained beat synchronization develops self-sustaining oscillator three-variable rate model",
+  "question": "q-3c6acde1",
+  "service": "OpenAlex search"
+ },
+ "title": "Designing oscillator-based neural network circuits with backpropagation through time",
+ "original_title": "Design of oscillatory neural networks by machine learning",
+ "biblio": {
+  "authors": [
+   "Tamás Rudner",
+   "Wolfgang Porod",
+   "György Csaba"
+  ],
+  "doi": "10.3389/fnins.2024.1307525",
+  "arxiv_id": "2309.02532",
+  "venue": "Frontiers in Neuroscience",
+  "year": 2024,
+  "cited_by": 16,
+  "openalex": "https://openalex.org/W4392371785"
+ },
+ "abstract": "",
+ "read_depth": "full text",
+ "triage_score": 7.0,
+ "currency": 0.0,
+ "triage_reason": "ML-designed ring oscillators via BPTT; directly relevant to oscillatory architecture.",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W4392371785",
+  "matched_by": "search",
+  "checked": "2026-12-30",
+  "type": "article",
+  "year": 2024,
+  "status": "published",
+  "venue": "Frontiers in Neuroscience",
+  "venue_type": "journal",
+  "publisher": "Frontiers Media",
+  "published_doi": "https://doi.org/10.3389/fnins.2024.1307525",
+  "cited_by": 16,
+  "fwci": 1.2508,
+  "percentile": 0.76547209,
+  "top1": false,
+  "top10": false,
+  "references": 38,
+  "retracted": false,
+  "oa_status": "gold",
+  "oa_url": "https://www.frontiersin.org/journals/neuroscience/articles/10.3389/fnins.2024.1307525/pdf",
+  "institutions": [
+   "Pázmány Péter Catholic University",
+   "University of Notre Dame"
+  ],
+  "authors": [
+   {
+    "name": "Tamás Rudner",
+    "openalex": "A5092828965",
+    "orcid": null,
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Pázmány Péter Catholic University",
+      "openalex": "I31882830",
+      "ror": "https://ror.org/05v9kya57",
+      "country": "HU"
+     }
+    ]
+   },
+   {
+    "name": "Wolfgang Porod",
+    "openalex": "A5060524108",
+    "orcid": "https://orcid.org/0000-0002-9854-6540",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of Notre Dame",
+      "openalex": "I107639228",
+      "ror": "https://ror.org/00mkhxb43",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "György Csaba",
+    "openalex": "A5003599203",
+    "orcid": "https://orcid.org/0000-0001-7592-0256",
+    "position": "last",
+    "corresponding": true,
+    "institutions": [
+     {
+      "name": "Pázmány Péter Catholic University",
+      "openalex": "I31882830",
+      "ror": "https://ror.org/05v9kya57",
+      "country": "HU"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "HU",
+   "US"
+  ],
+  "field": "Engineering",
+  "topic_fields": [
+   {
+    "name": "Engineering",
+    "id": "22"
+   },
+   {
+    "name": "Computer Science",
+    "id": "17"
+   }
+  ],
+  "subfield": "Electrical and Electronic Engineering",
+  "topic": "Advanced Memory and Neural Computing",
+  "citations_by_year": [
+   [
+    2023,
+    1
+   ],
+   [
+    2024,
+    2
+   ],
+   [
+    2025,
+    6
+   ],
+   [
+    2026,
+    7
+   ]
+  ]
+ },
+ "schema": 2,
+ "summary": "The authors design oscillatory neural networks (ONNs) — chips made of coupled ring oscillators whose relative phases encode information — by training them in simulation rather than by hand-picking a learning rule. They build an ordinary-differential-equation model of resistively coupled seven-inverter ring oscillators and use backpropagation through time (BPTT, in PyTorch with the torchdiffeq package) to find the coupling resistances that make a network perform a chosen task. On MNIST digits downsampled to 7x7, the BPTT-designed associative memory reached a mean-squared error of 0.020 against 0.068 for the classic Hebbian design, and a version wired only to nearest neighbours still beat the fully connected Hebbian network. Multi-layer oscillator networks were also built: a winner-take-all ten-digit classifier reached about 70% accuracy, and adding a small trained output layer raised this to 96.7% with roughly 20,000 parameters. All results are simulation-only; no fabricated device is measured.",
+ "why_it_matters": "ONN designs so far have been constrained by simple, closed-form rules like Hebbian learning, which force all-to-all wiring that is impractical to build (a 728-oscillator fully connected array would need almost 620,000 resistors). Showing that gradient-based training can produce sparse, better-performing circuits gives hardware designers a way to explore what this class of analog computer can actually do. It matters to neuromorphic engineers and to anyone betting on analog hardware for low-power edge inference.",
+ "research_question": "Can machine learning (specifically backpropagation through time on a circuit model) design oscillatory neural networks that outperform hand-derived designs such as Hebbian learning, and can it produce simpler, sparser circuit topologies?",
+ "method": "The authors write an ODE model in which each inverter is a tanh nonlinearity feeding an RC delay element, so a seven-inverter ring oscillator becomes seven first-order nonlinear ODEs, with resistors as couplings and inputs entering through a connector matrix. They unfold this system in time and apply BPTT (PyTorch autograd plus the torchdiffeq differentiable ODE solver, using the adjoint method for constant-memory backpropagation) to optimise coupling resistances and input amplitudes against a task-specific loss. Testing uses MNIST digits downsampled by average pooling to 14x14 or 7x7, compared against a Hebbian-learning baseline and against small software neural networks of similar parameter count.",
+ "findings": [
+  "On 7x7 downsampled MNIST, the BPTT-trained fully connected associative memory reached a mean-squared error of 0.020 versus 0.068 for the Hebbian design, which the authors describe as more than three times better.",
+  "A BPTT-designed network with only nearest-neighbour connections outperformed the fully connected Hebbian network while using far fewer learnable parameters (about 8n).",
+  "A ten-digit winner-take-all classifier built from one-vs-rest oscillator subnetworks reached accuracy around 70%, which the authors note is far better than random but that individual subnetworks often assign high likelihood to the wrong class.",
+  "Replacing the winner-take-all stage with a small trained perceptron on the oscillator outputs reached 96.7% accuracy with about 20,000 parameters, which the authors say a similarly sized software network on the same data reached only 93-95%.",
+  "An all-to-all coupled 728-oscillator system would require almost 620,000 resistors, which the authors cite as the practical motivation for the sparse topologies BPTT produces."
+ ],
+ "evidence": {
+  "type": "simulation",
+  "strength": "moderate",
+  "rationale": "The paper reports concrete quantitative comparisons against a named baseline on a standard dataset, but everything is simulated with an idealised tanh/RC inverter model, no hardware is built or measured, and the software-baseline comparison is described only qualitatively."
+ },
+ "limitations": [
+  "All results are in-silico: the behavioural tanh-plus-RC inverter model ignores device noise, mismatch and fabrication variation, so the claims about physical realizability and 'significantly higher power efficiency' are asserted rather than measured.",
+  "The classification task is MNIST downsampled to 7x7 or 14x14, a problem the authors themselves call trivially solvable; 96.7% is far below state of the art, and the best result relies on a conventional trained neural network layer attached to the oscillator outputs.",
+  "The comparison table and several results are only partly reported in the available text, and the claim that the ONN beats a same-parameter-count feed-forward network rests on a small number of configurations."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Applying BPTT directly to a circuit-level model of coupled ring oscillators, and using it to derive sparse topologies and multi-layer oscillator networks (which the authors note are rare in the literature), is a genuine step beyond closed-form ONN design rules, though the machine-learning…",
+ "key_claims": [
+  "A BPTT-trained oscillator network associates distorted MNIST digits more accurately than a Hebbian-trained one (MSE 0.020 vs 0.068).",
+  "Gradient-based training allows sparsely wired oscillator circuits that beat fully connected Hebbian designs.",
+  "Stacking a small trained output layer on oscillator outputs lifts ten-digit accuracy to 96.7% with about 20,000 parameters.",
+  "The oscillator network is claimed to run at significantly higher power efficiency than an equivalent digital or software implementation."
+ ],
+ "concepts": [
+  "oscillatory neural networks",
+  "phase synchronization",
+  "associative memory",
+  "ring oscillators",
+  "neuromorphic hardware",
+  "coupling resistance"
+ ],
+ "techniques": [
+  "backpropagation through time",
+  "differentiable ode solvers",
+  "hebbian learning rule",
+  "circuit simulation"
+ ],
+ "fields": [
+  "neuromorphic engineering",
+  "machine learning",
+  "electronics"
+ ],
+ "places": [],
+ "eli5": "Some experimental computers use tiny electronic circuits that tick back and forth like pendulums, and the pattern of their ticks stands for an answer. This team taught a computer program to figure out which wires should link those ticking circuits so the whole thing could recognise handwritten digits, and found the program's designs worked better and needed far fewer wires than the old hand-made…",
+ "questions": [
+  "Would coupling resistances found in simulation still produce the right phase patterns on a real chip, given device mismatch, noise and temperature drift?",
+  "How much energy would a fabricated version of these networks actually consume, and how does that compare with digital accelerators on the same task?",
+  "Does the advantage of BPTT-designed sparse topologies hold on harder problems than downsampled MNIST, or with larger oscillator counts?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-30T21:44:13+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 17,
+  "found": 17,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-30T21:44:13+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "we calculated the mean-squared errors for the set, and for the proposed network, it was 0.020, meanwhile for the Hebbian it was 0.068, so our solution was more than 3 times better.",
+    "found": true,
+    "section": "ONN-based associative memories designed with machine learning"
+   },
+   {
+    "quote": "Most importantly, the BPTT-based design allows the design of sparsely interconnected circuit topologies.",
+    "found": true,
+    "section": "ONN-based associative memories designed with machine learning"
+   },
+   {
+    "quote": "Using the outputs of the competitive networks as inputs to this small neural network we managed to reach 96.7% predictive accuracy",
+    "found": true,
+    "section": "10-digit classifier using using a trained second layer"
+   },
+   {
+    "quote": "the ONN-based network outperforms a standard FFNN with the same parameters - and it does its job with a significantly higher power efficiency than the equaivalent digital of software implementation.",
+    "found": true,
+    "section": "Comparison of ONN classifier architectures"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-30T22:11:32+00:00",
+ "notices": {
+  "checked": "2026-12-30",
+  "source": "Crossref",
+  "items": []
+ },
+ "cited": {
+  "found": true,
+  "checked": "2026-12-30",
+  "source": "Semantic Scholar",
+  "n": 11,
+  "capped": false,
+  "influential": 1,
+  "intents": {
+   "background": 0,
+   "methodology": 0,
+   "result": 0
+  },
+  "notable": [
+   {
+    "title": "Oscillator-Based Processing Unit for Formant Recognition",
+    "year": 2025,
+    "url": "https://arxiv.org/abs/2608.25191",
+    "influential": true,
+    "intents": [],
+    "context": "They are built from an odd number of inverters connected in a ring [8]."
+   }
+  ]
+ }
+}

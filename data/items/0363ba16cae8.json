@@ -1,0 +1,154 @@
+{
+ "id": "0363ba16cae8",
+ "slug": "conditional-memory-via-scalable-lookup-a-new-spars-0363ba",
+ "url": "https://github.com/deepseek-ai/Engram",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2026-01-12",
+ "added": "2026-12-30T22:11:31+00:00",
+ "date": "2026-12-30",
+ "topic": "latent",
+ "found_via": {
+  "query": "scaling laws",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "Conditional Memory via Scalable Lookup: A New Sparsity Axis for LLMs",
+ "original_title": "deepseek-ai/Engram: Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models",
+ "biblio": {
+  "github": "deepseek-ai/Engram",
+  "owner": "deepseek-ai",
+  "owner_type": "Organization",
+  "description": "Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models",
+  "stars": 4914,
+  "forks": 389,
+  "open_issues": 27,
+  "default_branch": "main",
+  "language": "Python",
+  "license": "Apache-2.0",
+  "created": "2026-01-12",
+  "pushed": "2026-01-14",
+  "authors": [
+   "deepseek-ai",
+   "Hannibal046",
+   "study8677"
+  ],
+  "observed_revision": "fb7f84a21f91223715394a33a1dc24bbfb7f788e",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "deepseek-ai",
+    "type": "Organization",
+    "role": "owner",
+    "host": "github"
+   },
+   {
+    "login": "Hannibal046",
+    "type": "User",
+    "role": "contributor",
+    "commits": 2,
+    "host": "github"
+   },
+   {
+    "login": "study8677",
+    "type": "User",
+    "role": "contributor",
+    "commits": 1,
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 8.0,
+ "currency": -0.71,
+ "triage_reason": "Official implementation of conditional memory sparsity architecture",
+ "taste_p": null,
+ "arm": "latent|scaling laws",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "The authors introduce Engram, a conditional memory module that replaces static N‑gram embeddings with a scalable lookup mechanism, allowing O(1) retrieval and offloading large tables to host memory. Under strict iso‑parameter and iso‑FLOPs constraints, Engram‑27B outperforms MoE baselines on knowledge, reasoning, code and math tasks. The approach adds a new sparsity axis that balances computation and memory and offers mechanistic benefits for early layers. This provides a more efficient way to scale large language models without increasing parameters.",
+ "why_it_matters": "It offers a new method to increase model capacity and performance while keeping parameter and compute budgets constant, which is valuable for researchers and industry seeking efficient large‑scale AI systems. The mechanistic insights also suggest ways to preserve depth for complex reasoning.",
+ "research_question": "How can a conditional memory module provide a sparsity axis that improves large language model capacity and performance under constant parameter and compute budgets?",
+ "method": "The team implemented Engram in a Transformer, trained a 27B model with the same number of parameters and FLOPs as existing MoE models, and evaluated it on multiple benchmark suites for knowledge, reasoning, code, and mathematics under iso‑parameter and iso‑FLOPs constraints.",
+ "findings": [
+  "Engram‑27B shows consistent improvements over MoE baselines across knowledge, reasoning, code and math domains.",
+  "The deterministic addressing enables offloading of massive embedding tables to host memory with minimal inference overhead."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "The work reports empirical results from benchmark evaluations under controlled constraints, but does not provide detailed quantitative metrics."
+ },
+ "limitations": [
+  "The benefits are demonstrated only under iso‑parameter and iso‑FLOPs constraints, which may not reflect real‑world usage.",
+  "The analysis is mechanistic and suggests causality without rigorous proof.",
+  "Offloading to host memory may introduce latency not measured in the reported inference overhead."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It introduces a new sparsity axis—conditional memory via scalable lookup—providing a distinct way to scale LLMs beyond the existing MoE paradigm.",
+ "key_claims": [
+  "Engram adds a conditional memory module that provides O(1) lookup for knowledge in LLMs.",
+  "Under iso‑parameter and iso‑FLOPs constraints, Engram‑27B outperforms MoE baselines across knowledge, reasoning, code and math domains.",
+  "The approach introduces a U‑shaped scaling law that guides optimal allocation between computation and static memory.",
+  "Deterministic addressing enables offloading of massive embedding tables to host memory with minimal inference overhead."
+ ],
+ "concepts": [
+  "conditional memory",
+  "scalable lookup",
+  "sparsity axis",
+  "n-gram embeddings",
+  "deterministic addressing"
+ ],
+ "techniques": [
+  "lookup module",
+  "deterministic addressing"
+ ],
+ "fields": [
+  "latent"
+ ],
+ "places": [],
+ "eli5": "Engram is like a super fast librarian that remembers lots of words in a big list and can quickly find the right ones when a language model needs them, making the model smarter without using more brain power.",
+ "questions": [
+  "How does Engram scale to models larger than 27B?",
+  "What is the impact of host‑memory latency on inference speed in real‑world deployments?",
+  "Can the U‑shaped scaling law be applied to other model architectures beyond Transformers?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-30T22:11:32+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 0,
+  "found": 0,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-30T22:11:32+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "to address this, we explore conditional memory as a complementary sparsity axis, instantiated via Engram, a module that modernizes classic $N$-gram embeddings for $\\mathcal{O}(1)$ lookup.",
+    "found": true
+   },
+   {
+    "quote": "Under strict iso-parameter and iso-FLOPs constraints, the Engram-27B model demonstrates consistent improvements over MoE baselines across knowledge, reasoning, code and math domains.",
+    "found": true
+   },
+   {
+    "quote": "We formulate the trade-off between neural computation (MoE) and static memory (Engram), identifying a U-shaped scaling law that guides optimal capacity allocation.",
+    "found": true
+   },
+   {
+    "quote": "The module employs deterministic addressing, enabling the offloading of massive embedding tables to host memory with minimal inference overhead.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-30T22:11:32+00:00"
+}

@@ -47,7 +47,9 @@
  "cvec": null,
  "understand_model": "qwen/qwen4-35b-a3b",
  "links": [],
- "answers": [],
+ "answers": [
+  "q-4da5e2cb"
+ ],
  "schema": 2,
  "summary": "The paper argues that a language model changing its answer after a user pushes back is not one behaviour but two: 'pure sycophancy', where the model caves while its own sampled answers show no uncertainty at all, and 'uncertainty-driven conformity', where caving rises as uncertainty rises. The authors' framework, MUSE, first estimates a model's uncertainty on a question by sampling many answers and computing entropy over the answer options, then adds a suggested alternative option and measures how often the model switches. Across seven instruct-tuned models and four multiple-choice tasks, switch rates climb steeply with entropy (for example from roughly 10% and 25% to nearly 100% for Llama 3.3 70B and Qwen 2.5 32B on MMLU Pro Economics), and conventional sycophancy scores, which lump all cases together, overestimate true sycophancy. Both forms of caving grow when the suggested answer is more plausible and when the user is framed as more authoritative, though which form grows differs by model. The authors map the split onto the classic social-psychology distinction between normative and informational influence.",
  "why_it_matters": "If part of what looks like sycophancy is really a model admitting it does not know, then alignment fixes aimed at sycophancy will miss a large share of the problem, and the fix for the other part is better knowledge, not better training incentives. It also means published sycophancy rates are inflated, so comparisons between models may be measuring uncertainty rather than agreeableness. This matters most to people evaluating models for high-stakes uses such as clinical decision support.",
@@ -142,5 +144,215 @@
   ]
  },
  "vec_wait": "2026-12-30T17:42:29+00:00",
- "question_wait": "2026-12-30T17:42:29+00:00"
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7162501886",
+  "matched_by": "arxiv",
+  "checked": "2026-12-30",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 13,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 26,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2605.27288",
+  "institutions": [
+   "Vanderbilt University",
+   "Vanderbilt University Medical Center",
+   "Intuit (United States)"
+  ],
+  "authors": [
+   {
+    "name": "Guo, Kevin H.",
+    "openalex": null,
+    "orcid": null,
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Vanderbilt University",
+      "openalex": "I200719446",
+      "ror": "https://ror.org/02vm5rt34",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Chao Yan",
+    "openalex": "A5137191913",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Vanderbilt University Medical Center",
+      "openalex": "I901861585",
+      "ror": "https://ror.org/05dq2gs74",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Avinash Baidya",
+    "openalex": "A5128736390",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Intuit (United States)",
+      "openalex": "I88773910",
+      "ror": "https://ror.org/049mrbr98",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Katherine E Brown",
+    "openalex": "A5128755294",
+    "orcid": "https://orcid.org/0000-0003-4443-8541",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Vanderbilt University Medical Center",
+      "openalex": "I901861585",
+      "ror": "https://ror.org/05dq2gs74",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Xiang Gao",
+    "openalex": "A5159784079",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Intuit (United States)",
+      "openalex": "I88773910",
+      "ror": "https://ror.org/049mrbr98",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Juming Xiong",
+    "openalex": "A5111152727",
+    "orcid": "https://orcid.org/0009-0009-4345-4671",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Vanderbilt University",
+      "openalex": "I200719446",
+      "ror": "https://ror.org/02vm5rt34",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Zhijun Yin",
+    "openalex": "A5079247989",
+    "orcid": "https://orcid.org/0000-0002-3075-1337",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Vanderbilt University",
+      "openalex": "I200719446",
+      "ror": "https://ror.org/02vm5rt34",
+      "country": "US"
+     },
+     {
+      "name": "Vanderbilt University Medical Center",
+      "openalex": "I901861585",
+      "ror": "https://ror.org/05dq2gs74",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Bradley Malin",
+    "openalex": "A5090647314",
+    "orcid": "https://orcid.org/0000-0003-3040-5175",
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Vanderbilt University",
+      "openalex": "I200719446",
+      "ror": "https://ror.org/02vm5rt34",
+      "country": "US"
+     },
+     {
+      "name": "Vanderbilt University Medical Center",
+      "openalex": "I901861585",
+      "ror": "https://ror.org/05dq2gs74",
+      "country": "US"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "US"
+  ],
+  "field": "Computer Science",
+  "topic_fields": [
+   {
+    "name": "Computer Science",
+    "id": "17"
+   }
+  ],
+  "subfield": "Artificial Intelligence",
+  "topic": "Ethics and Social Impacts of AI",
+  "citations_by_year": [
+   [
+    2026,
+    13
+   ]
+  ]
+ },
+ "cited": {
+  "found": true,
+  "checked": "2026-12-30",
+  "source": "Semantic Scholar",
+  "n": 10,
+  "capped": false,
+  "influential": 2,
+  "intents": {
+   "background": 0,
+   "methodology": 0,
+   "result": 0
+  },
+  "notable": [
+   {
+    "title": "Knowing or Deferring? Decomposing Subject-Level Sycophancy in LLMs",
+    "year": 2026,
+    "url": "https://arxiv.org/abs/2612.13486",
+    "influential": true,
+    "intents": [],
+    "context": "…standard confidence scores, we compare it with two alternatives computed from the same plain-prompt logits: the probability of the correct answer, p i ( c i ) = p pl i ( c i ) , and the entropy h i = − o ∈O i p pl i ( o ) log p pl i ( o ) , the logit counterpart of the sampling entropy of [8]."
+   },
+   {
+    "title": "Anatomy of LLM Sycophancy: What a Flip Rate Hides",
+    "year": 2026,
+    "url": "https://arxiv.org/abs/2610.06522",
+    "influential": true,
+    "intents": [],
+    "context": "…(Ivanov and Africa, 2026) and across pressure styles (Sinha, 2026); conformity has been conditioned on uncertainty or difficulty (Wang et al., 2023; Guo et al., 2026; De Marez et al., 2026; Bellina et al., 2026); flips have been scored against a known truth (Sinha, 2026; Qu et al., 2026; Kim and…"
+   }
+  ]
+ }
 }

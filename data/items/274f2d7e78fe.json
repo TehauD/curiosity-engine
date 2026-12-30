@@ -1,0 +1,139 @@
+{
+ "id": "274f2d7e78fe",
+ "slug": "one-circuit-for-rotation-and-decay-optimal-query-c-274f2d",
+ "url": "https://arxiv.org/abs/2612.47144",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-29",
+ "added": "2026-12-30T21:42:45+00:00",
+ "date": "2026-12-30",
+ "topic": "quantum",
+ "found_via": {
+  "query": "arxiv:quant-ph",
+  "question": null
+ },
+ "title": "One circuit for rotation and decay: optimal query costs for non-unitary simulation",
+ "original_title": "Query-Optimal Simulation of Non-Unitary Dynamics with Noncommuting Transport and Dissipation via Passive Quantum Feedback",
+ "biblio": {
+  "authors": [
+   "Xiantao Li"
+  ],
+  "arxiv_id": "2612.47144",
+  "primary_category": "quant-ph",
+  "categories": [
+   "quant-ph"
+  ],
+  "pdf": "https://arxiv.org/pdf/2612.47144v1",
+  "updated": "2026-12-29"
+ },
+ "abstract": "Real-time evolution $e^{-iHT}$ and imaginary-time evolution $e^{-KT}$ each admit efficient quantum algorithms. Can a single circuit simulate $e^{-(iH+K)T}$ while retaining their individual query complexities when $H$ and $K$ do not commute? Low and Somma [arXiv:2508.19238] posed whether a linear combination of Hamiltonian simulations can achieve a square-root dependence on the dissipation scale given square-root access to $K$. Using passive quantum feedback, we attain their proposed query bound and sharpen its precision dependence, even for time-dependent generators. For Hermitian $H(t)$ with $\\|H(t)\\|\\leα$ and $0\\preceq K(t)\\preceqβI$, we block encode the propagator of $-iH(t)-K(t)$ with unit normalization and error $\\varepsilon$. At fixed accuracy, our circuit uses $O(1+αT)$ queries to $H/α$ and $O(1+\\sqrt{βT})$ queries to $I-K/β$ or $C/\\sqrtβ$ with $K=C^\\dagger C$. Both bounds are individually optimal for scales of at least one. For standard advection-diffusion discretizations, both costs grow at most linearly with the inverse mesh spacing. We also prove the bounded polynomial approximation degree $Θ(βT\\log(1/\\varepsilon))$ predicted by Low and Somma, establishing the optimal total query complexity $Θ(αT+βT\\log(1/\\varepsilon))$ for ordinary $K/β$ access at normalization two when $βT\\ge1$. Finally, for coupling to a sector with prescribed decay $Γ=γI$, we characterize the crossover between coherent and dissipative query costs.",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Answers open question on non-unitary simulation query complexity",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "This theory paper asks whether a single quantum circuit can simulate combined coherent and dissipative evolution, e^{-(iH+K)T}, when the Hamiltonian H and the dissipation operator K do not commute, without paying more than the two processes cost separately. Using passive quantum feedback (Low's multivariate quantum signal processing), moment-matching unitary dilations, and a finite quantum clock, the author constructs a block encoding of the propagator of -iH(t)-K(t) with unit normalization and error ε. At fixed accuracy it needs O(1+αT) queries to H/α and O(1+√(βT)) queries to I-K/β (or to C/√β where K = C†C), and each of these is claimed individually optimal once the scale αT or βT is at least one. With ordinary access to K/β instead, the total cost is Θ(αT + βT log(1/ε)), and the paper proves the bounded polynomial approximation degree Θ(βT log(1/ε)) that Low and Somma had predicted. For standard advection-diffusion discretizations both costs grow at most linearly in the inverse mesh spacing.",
+ "why_it_matters": "Dissipation shows up everywhere in physics and engineering — open quantum systems, absorbing boundary conditions, diffusion in PDEs — and until now the best algorithms for transport plus decay either needed special access or carried extra factors. If the query costs are truly optimal, then simulating reversible and irreversible dynamics together costs no more than simulating each alone, which sets a clean target for future quantum algorithms for partial differential equations and open-system dynamics. It also settles two open questions raised by Low and Somma.",
+ "research_question": "Can one quantum circuit simulate the non-unitary propagator e^{-(iH+K)T} to accuracy ε while keeping the separate query complexities of Hamiltonian simulation and of imaginary-time/dissipative evolution, even when H and K do not commute?",
+ "method": "Purely theoretical: the author builds an extended 'open' system with passive feedback ports, discretizes it with the midpoint rule, and tracks oracle calls with a generating variable z to obtain a transfer function G_τ(z). The construction is lifted to a quantum circuit via a truncated-shift clock register implementing delayed feedback, and query counts follow from growth estimates on the closed generator plus analytic continuation of G_τ(z) from inside to the boundary of the unit disk. Results are stated as theorems (3.1, 1.3–1.5) with explicit query bounds; no numerical simulation or hardware run is reported.",
+ "findings": [
+  "For time-dependent Hermitian H(t) with ‖H(t)‖ ≤ α and 0 ⪯ K(t) ⪯ βI, a block encoding of the propagator of -iH(t)-K(t) is achieved with unit normalization and error ε using O(1+αT) queries to H/α and O(1+√(βT)) queries to I-K/β or C/√β (K = C†C).",
+  "Both query bounds are stated to be individually optimal for scales of at least one (i.e. when αT ≥ 1 or βT ≥ 1).",
+  "The bounded polynomial approximation degree Θ(βT log(1/ε)) predicted by Low and Somma is proven, giving total query complexity Θ(αT + βT log(1/ε)) for ordinary K/β access at normalization two when βT ≥ 1.",
+  "For standard advection-diffusion discretizations, both the transport and the dissipative costs grow at most linearly with the inverse mesh spacing.",
+  "The raw circuit has normalization at most √2, which is reduced to unit normalization by retaining the amplitudes emitted through dissipation; for coupling to a decaying sector with prescribed decay Γ = γI the paper characterizes the crossover between coherent and dissipative query costs."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "moderate",
+  "rationale": "The claims are formal theorems with explicit query counts and a stated proof strategy, but the supplied text is a set of selected sections rather than complete proofs, and there is no numerical or hardware validation of the circuit costs."
+ },
+ "limitations": [
+  "The favorable √(βT) dissipative cost requires square-root access to K (or a factorization K = C†C); with ordinary access to K/β the cost rises to βT log(1/ε).",
+  "Optimality is claimed only 'individually' for scales of at least one, so a joint lower bound for the combined transport-plus-dissipation problem under square-root access is not established here.",
+  "The analysis assumes exact block encodings with unit normalization and coherent access to the time index, and reports asymptotic query counts rather than full gate counts, state-preparation or readout overheads; no concrete problem is simulated."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It answers open questions posed by Low and Somma and sharpens the precision dependence for time-dependent generators, but it builds directly on the author's own prior moment-matching work and on Low's multivariate quantum signal processing, within an active line of non-unitary simulation algorithms.",
+ "key_claims": [
+  "A single circuit block-encodes the propagator of -iH(t)-K(t) with unit normalization and error ε for time-dependent generators.",
+  "At fixed accuracy it uses O(1+αT) queries to H/α and O(1+√(βT)) queries to I-K/β or C/√β.",
+  "Both bounds are individually optimal for scales of at least one.",
+  "With ordinary K/β access the total query complexity is Θ(αT + βT log(1/ε)) at normalization two when βT ≥ 1."
+ ],
+ "concepts": [
+  "quantum simulation",
+  "query complexity",
+  "block encoding",
+  "dissipative dynamics",
+  "quantum signal processing",
+  "advection-diffusion",
+  "open quantum systems"
+ ],
+ "techniques": [
+  "multivariate quantum signal processing",
+  "passive feedback ports",
+  "moment-matching unitary dilation",
+  "midpoint rule discretization"
+ ],
+ "fields": [
+  "quantum computing",
+  "quantum algorithms",
+  "mathematical physics"
+ ],
+ "places": [],
+ "eli5": "Quantum computers handle two kinds of change well: smooth rotations, like a spinning top, and fading away, like a sound dying out. This paper shows you can do both at the same time in one circuit, and works out exactly how many times you have to 'ask' the machine about each part — the fading part costs about the square root of how fast it fades.",
+ "questions": [
+  "Is there a matching joint lower bound for the total cost of simulating noncommuting transport and dissipation under square-root access, not just separate optimality?",
+  "How do these query counts translate into actual gate counts, clock-register size and state-readout overhead for a concrete PDE?",
+  "Does the passive-feedback construction extend beyond Hermitian H and positive semi-definite K, for example to non-passive or non-Hermitian generators?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-30T21:42:45+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 0,
+  "found": 0,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-30T21:42:45+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "For Hermitian $H(t)$ with $\\|H(t)\\|\\leα$ and $0\\preceq K(t)\\preceqβI$, we block encode the propagator of $-iH(t)-K(t)$ with unit normalization and error $\\varepsilon$.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "At fixed accuracy, our circuit uses $O(1+αT)$ queries to $H/α$ and $O(1+\\sqrt{βT})$ queries to $I-K/β$ or $C/\\sqrtβ$ with $K=C^\\dagger C$.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Both bounds are individually optimal for scales of at least one.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "We also prove the bounded polynomial approximation degree $\\Theta(\\beta T\\log(1/\\varepsilon))$ predicted by Low and Somma, establishing the optimal total query complexity $\\Theta(\\alpha T+\\beta T\\log(1/\\varepsilon))$ for ordinary $K/\\beta$ access at normalization two when $\\beta T\\ge1$.",
+    "found": false
+   }
+  ]
+ },
+ "vec_wait": "2026-12-30T22:11:32+00:00",
+ "authority": {
+  "found": false,
+  "source": "OpenAlex",
+  "checked": "2026-12-30"
+ }
+}
