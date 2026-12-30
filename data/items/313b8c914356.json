@@ -1,0 +1,137 @@
+{
+ "id": "313b8c914356",
+ "slug": "2d-quantum-memory-can-t-match-good-qldpc-codes-the-313b8c",
+ "url": "https://arxiv.org/abs/2612.44978",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-28",
+ "added": "2026-12-30T01:14:22+00:00",
+ "date": "2026-12-30",
+ "topic": "quantum",
+ "found_via": {
+  "query": "quantum error correction",
+  "question": null
+ },
+ "title": "2D quantum memory can't match good qLDPC codes: the bound kd² ≤ Cn",
+ "original_title": "Fundamental Limits on Quantum Information Storage in Two-Dimensional Gapped Systems",
+ "biblio": {
+  "authors": [
+   "Caisheng Cheng",
+   "Chenxu Li"
+  ],
+  "arxiv_id": "2612.44978",
+  "primary_category": "quant-ph",
+  "categories": [
+   "quant-ph"
+  ],
+  "comment": "10 figures, 61 pages (8 main text, 53 Supplemental Material). Comments are welcome. To help readers verify our proofs, we have made the Lean code for all of them available on…",
+  "pdf": "https://arxiv.org/pdf/2612.44978v1",
+  "updated": "2026-12-28"
+ },
+ "abstract": "Quantum error correction has been remarkably successful in protecting quantum information from noise. Of particular interest are quantum low-density parity-check (qLDPC) codes, for which each check acts on a bounded number of qubits. In asymptotically good qLDPC codes, both the number $k$ of logical qubits and the code distance $d$ grow linearly with the block length $m$. How much space would a two-dimensional quantum memory need to achieve the same capacity and code distance? For codes defined by commuting local projectors, Bravyi, Poulin, and Terhal [Phys. Rev. Lett. 104, 050503 (2010)] showed that the average number of sites required per logical qubit grows at least quadratically with $d$. In this work, we prove that $kd^2\\leq Cn$ for the entire ground space of any uniformly gapped local Hamiltonian on a two-dimensional square lattice of $n$ sites. Our result holds even for frustrated Hamiltonians with noncommuting interactions. To match the capacity and distance of an asymptotically good qLDPC code of length $m$, we therefore need $Ω(m^3)$ sites. We also show that any local circuit encoding these logical qubits requires depth $Ω(m)$. Both bounds can be attained simultaneously up to constant factors.",
+ "read_depth": "abstract",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Fundamental limits on storage in 2D gapped systems",
+ "taste_p": null,
+ "arm": "quantum|quantum error correction",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "This theory paper asks how much physical space a two-dimensional quantum memory would need to store logical qubits as efficiently as the best-known quantum low-density parity-check (qLDPC) codes, which pack a number of logical qubits and a code distance that both grow linearly with block length. The authors prove that for any uniformly gapped local Hamiltonian on a 2D square lattice of n sites, the product of the number of logical qubits k and the squared distance d obeys kd² ≤ Cn across the entire ground space, not just for codes built from commuting projectors. Because a good qLDPC code of length m has k and d both scaling like m, matching its capacity and distance in two dimensions requires Ω(m³) sites, a cubic rather than linear overhead. They also prove that any local circuit encoding these logical qubits must have depth Ω(m), and show that both bounds can be reached at the same time up to constant factors. The result generalises a 2010 bound of Bravyi, Poulin and Terhal, which applied only to codes defined by commuting local projectors, to frustrated Hamiltonians with noncommuting interactions.",
+ "why_it_matters": "It puts a hard, geometry-based price on two-dimensional quantum memories: if you want the strong protection that good qLDPC codes promise, a planar chip cannot deliver it cheaply. That matters for anyone designing quantum hardware or error-correction architectures, since it sharpens the case for moving beyond two-dimensional layouts, and for theorists who want to know which overheads are fundamental rather than artefacts of a particular code.",
+ "research_question": "How many physical sites does a two-dimensional gapped quantum memory need in order to store k logical qubits at code distance d, and how does that compare with the efficiency of asymptotically good qLDPC codes?",
+ "method": "A mathematical proof paper: the authors derive asymptotic upper and lower bounds on k and d for ground spaces of uniformly gapped local Hamiltonians on a two-dimensional square lattice, then compare them with the parameters of asymptotically good qLDPC codes. The abstract states the proofs have been formalised in the Lean proof assistant so readers can check them.",
+ "findings": [
+  "For any uniformly gapped local Hamiltonian on a two-dimensional square lattice of n sites, the whole ground space satisfies kd² ≤ Cn, i.e. the number of logical qubits times the squared distance grows at most linearly in the number of sites.",
+  "The bound holds even for frustrated Hamiltonians with noncommuting interactions, whereas the earlier Bravyi–Poulin–Terhal result covered only codes defined by commuting local projectors, where the average number of sites per logical qubit grows at least quadratically with d.",
+  "Matching the capacity and code distance of an asymptotically good qLDPC code of block length m therefore requires Ω(m³) sites in two dimensions.",
+  "Any local circuit that encodes these logical qubits must have depth Ω(m).",
+  "Both the Ω(m³) space bound and the Ω(m) depth bound can be attained simultaneously up to constant factors."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "moderate",
+  "rationale": "The claims are theorems with machine-checkable Lean proofs, which is strong in principle, but only the abstract is available here, so the assumptions, the constant C and the tightness of the bounds cannot be independently assessed."
+ },
+ "limitations": [
+  "Only the abstract is available: the statements of the assumptions, the value or size of the constant C, and the proof techniques cannot be checked from this text.",
+  "The bounds are asymptotic and hold up to constant factors, and are stated for uniformly gapped local Hamiltonians on a two-dimensional square lattice, so they do not directly quantify overheads for a specific finite-size device or for other lattices.",
+  "No experiment, simulation or hardware demonstration is reported; the Ω(m³) figure is a comparison with idealised asymptotically good qLDPC codes rather than a measured memory cost."
+ ],
+ "novelty_level": "significant",
+ "novelty_rationale": "It extends a well-known 2010 two-dimensional bound from commuting-projector codes to the entire ground space of any uniformly gapped local Hamiltonian, including frustrated noncommuting ones, and adds a matching circuit-depth bound.",
+ "key_claims": [
+  "For any uniformly gapped local Hamiltonian on a 2D square lattice of n sites, kd² ≤ Cn holds over the entire ground space.",
+  "The bound applies even to frustrated Hamiltonians with noncommuting interactions.",
+  "Matching an asymptotically good qLDPC code of length m in two dimensions requires Ω(m³) sites.",
+  "Any local circuit encoding these logical qubits requires depth Ω(m)."
+ ],
+ "concepts": [
+  "quantum error correction",
+  "qldpc codes",
+  "code distance",
+  "ground space",
+  "local hamiltonian",
+  "circuit depth",
+  "quantum memory"
+ ],
+ "techniques": [
+  "mathematical proof",
+  "asymptotic bounds",
+  "lean formalisation"
+ ],
+ "fields": [
+  "quantum information theory",
+  "quantum error correction",
+  "mathematical physics"
+ ],
+ "places": [],
+ "eli5": "Quantum computers store fragile information spread over many physical bits so errors can be fixed. Some clever codes pack that protection into a flat, two-dimensional chip very efficiently, but this work shows a flat chip has a hard limit: to get the same protection you would need far more bits, growing like the cube of the block size, and any machine that sets the information up would need a…",
+ "questions": [
+  "What is the constant C in kd² ≤ Cn, and is the bound tight for physically realisable gapped Hamiltonians?",
+  "Do analogous polynomial overheads appear in three dimensions, or can 3D geometries match qLDPC scaling?",
+  "How does the Ω(m) depth bound constrain concrete architectures and compilation strategies for planar quantum processors?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-30T01:14:22+00:00",
+  "v": 3,
+  "against": "abstract",
+  "numbers": 1,
+  "found": 1,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-30T01:14:22+00:00",
+  "v": 1,
+  "against": "abstract",
+  "items": [
+   {
+    "quote": "In this work, we prove that $kd^2\\leq Cn$ for the entire ground space of any uniformly gapped local Hamiltonian on a two-dimensional square lattice of $n$ sites.",
+    "found": true
+   },
+   {
+    "quote": "Our result holds even for frustrated Hamiltonians with noncommuting interactions.",
+    "found": true
+   },
+   {
+    "quote": "To match the capacity and distance of an asymptotically good qLDPC code of length $m$, we therefore need $Ω(m^3)$ sites.",
+    "found": true
+   },
+   {
+    "quote": "We also show that any local circuit encoding these logical qubits requires depth $Ω(m)$.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-30T01:14:22+00:00",
+ "authority": {
+  "found": false,
+  "source": "OpenAlex",
+  "checked": "2026-12-30"
+ }
+}

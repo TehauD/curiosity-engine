@@ -1,0 +1,218 @@
+{
+ "id": "5e6b749d5adc",
+ "slug": "gaba-neurons-form-both-tight-local-clusters-and-th-5e6b74",
+ "url": "https://doi.org/10.21203/rs.3.rs-8950784/v1",
+ "discussion": null,
+ "source": "Semantic Scholar",
+ "published": "",
+ "added": "2026-12-30T00:58:51+00:00",
+ "date": "2026-12-30",
+ "topic": "emergence",
+ "found_via": {
+  "query": "like the best of Complex systems",
+  "question": null,
+  "service": "Semantic Scholar recommendations"
+ },
+ "title": "GABA neurons form both tight local clusters and the top hubs in the fly connectome",
+ "original_title": "Neurotransmitter-Specific Clustering Reveals Distinct Topological Roles in the Drosophila Brain Connectome",
+ "biblio": {
+  "authors": [
+   "John Knight"
+  ],
+  "doi": "10.21203/rs.3.rs-8950784/v1",
+  "venue": "Research Square",
+  "year": 2026,
+  "cited_by": 0
+ },
+ "abstract": "",
+ "read_depth": "summary",
+ "triage_score": 9.0,
+ "currency": 0.0,
+ "triage_reason": "Large-scale connectome analysis with neurotransmitter-specific clustering",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "A network analysis of the FlyWire adult fruit fly connectome asks whether the chemical messenger a neuron uses (here GABA versus acetylcholine) predicts where it sits in the brain's wiring. Splitting the connectome into neurotransmitter-specific subnetworks of 180,799 reciprocal synaptic pairs among 77,607 neurons, the author finds that GABA-to-GABA connections are far more tightly clustered than GABA-to-acetylcholine ones (transitivity 0.396 versus 0.0005, roughly 714-fold). The overall degree distribution is heavy-tailed (power-law exponent α = 2.37), and all 20 of the highest-degree hub neurons are GABAergic, a 6.2-fold enrichment over the baseline GABAergic share. The author reads this as inhibitory neurons playing two roles at once: dense local processing modules and the global connective backbone, a pattern said to echo inhibitory circuits in mammalian cortex.",
+ "why_it_matters": "If inhibitory neurons really are both the tightest local clusters and the dominant hubs, then the brain's 'braking' system is not just local inhibition but also a structural backbone, which changes how circuit models assign roles to neuron classes. It gives network neuroscientists a concrete, testable claim about how chemical identity maps onto network position, and a comparison point for whether similar organisation exists in other animals, including mammals.",
+ "research_question": "Does the neurotransmitter a neuron uses shape its topological role in the whole-brain wiring diagram of the adult Drosophila?",
+ "method": "The author analysed neurotransmitter-specific subnetworks extracted from the FlyWire adult Drosophila connectome, restricted to 180,799 reciprocal synaptic pairs among 77,607 neurons. Metrics were transitivity/clustering, degree distribution and hub rank, compared against degree-matched random graphs and against the baseline GABAergic fraction, with a per-mutation permutation test (n = 1,000) and a binomial test. Only the abstract of this preprint is available, so the full analytic pipeline is not described.",
+ "findings": [
+  "GABA–GABA transitivity is 0.396 versus 0.0005 for cross-transmitter GABA–ACh connections, a ratio of about 714-fold (95% CI 607–883; per-mutation test p < 0.001, n = 1,000).",
+  "The connectome's degree distribution is heavy-tailed, with a power-law exponent α = 2.37.",
+  "All 20 of the highest-degree hub neurons are GABAergic, a 6.2-fold enrichment over the baseline GABAergic fraction (p < 10^-9, binomial test).",
+  "The network shows small-world properties, with clustering 125 times higher than in degree-matched random graphs.",
+  "The analysis covers 180,799 reciprocal synaptic pairs among 77,607 neurons in the FlyWire adult Drosophila connectome."
+ ],
+ "evidence": {
+  "type": "observational",
+  "strength": "preliminary",
+  "rationale": "This is a single-dataset network analysis reported only as an abstract of an unreviewed preprint, with no independent replication, no functional or behavioural test, and a permutation test run once (n = 1,000)."
+ },
+ "limitations": [
+  "Only the abstract is available, so methods, error handling and the treatment of reconstruction uncertainty in the connectome cannot be checked.",
+  "The headline 714-fold contrast is against one specific cross-transmitter pair (GABA–ACh), not against all transmitter combinations, and the hub result concerns a single small set (the top 20 neurons).",
+  "The claim of conservation across 600 million years is an analogy to mammalian inhibitory interneuron networks; no mammalian data are presented in this text, and the analysis is restricted to reciprocal synaptic pairs, which may bias which neurons appear as hubs."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Splitting a whole-brain connectome by neurotransmitter and comparing topological roles is a fresh framing on existing FlyWire data, though the network metrics themselves (clustering, degree distribution, null models) are standard.",
+ "key_claims": [
+  "GABAergic neurons form highly clustered local modules, with GABA–GABA transitivity of 0.396 versus 0.0005 for GABA–ACh.",
+  "All 20 of the highest-degree hub neurons in the connectome are GABAergic, a 6.2-fold enrichment.",
+  "The connectome has a heavy-tailed degree distribution with power-law exponent α = 2.37.",
+  "The network is small-world, with clustering 125 times higher than degree-matched random graphs."
+ ],
+ "concepts": [
+  "connectome",
+  "network topology",
+  "hub neurons",
+  "small-world networks",
+  "heavy-tailed degree distribution",
+  "inhibitory circuits"
+ ],
+ "techniques": [
+  "network analysis",
+  "degree-matched random graph null model",
+  "permutation test",
+  "binomial test"
+ ],
+ "fields": [
+  "neuroscience",
+  "network science",
+  "computational biology"
+ ],
+ "places": [],
+ "eli5": "Scientists made a complete map of the wires in a fruit fly's brain and sorted the wires by which chemical signal each nerve cell uses. The cells that use GABA — the brain's 'brakes' — do two jobs at once: they form tight local groups, and they are also the big busy junctions that link distant parts of the brain together.",
+ "questions": [
+  "Does the same double role (tight local clustering plus hub dominance) show up for inhibitory neurons in other species, including mammalian cortex?",
+  "Is neurotransmitter identity what places a neuron at a hub, or is it a byproduct of cell type, size and developmental origin?",
+  "How sensitive are the hub rankings to connectome reconstruction errors and to the restriction to reciprocal synaptic pairs?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-30T00:58:51+00:00",
+  "v": 3,
+  "against": "summary",
+  "numbers": 28,
+  "found": 24,
+  "missing": [
+   {
+    "field": "key_claims",
+    "i": 2,
+    "numbers": [
+     "2.37"
+    ]
+   },
+   {
+    "field": "findings",
+    "i": 0,
+    "numbers": [
+     "0.001"
+    ]
+   },
+   {
+    "field": "findings",
+    "i": 1,
+    "numbers": [
+     "2.37"
+    ]
+   },
+   {
+    "field": "summary",
+    "i": 0,
+    "numbers": [
+     "2.37"
+    ]
+   }
+  ]
+ },
+ "claim_support": {
+  "checked": "2026-12-30T00:58:51+00:00",
+  "v": 1,
+  "against": "summary",
+  "items": [
+   {
+    "quote": "(1) GABAergic neurons form highly clustered local modules, with GABA–GABA transitivity (0.396) exceeding cross-transmitter GABA–ACh transitivity (0.0005) by ∼ 714 -fold",
+    "found": true
+   },
+   {
+    "quote": "(3) most strikingly, 100% of the 20 highest-degree hub neurons are GABAergic, representing a 6.2-fold enrichment over the baseline GABAergic fraction ( p < 10 − 9 , binomial test).",
+    "found": true
+   },
+   {
+    "quote": "(2) the network exhibits a heavy-tailed degree distribution (power-law exponent α = 2 . 37 );",
+    "found": true
+   },
+   {
+    "quote": "The network shows small-world properties with 125 × higher clustering than degree-matched random graphs.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-30T01:14:22+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7131354876",
+  "matched_by": "doi",
+  "checked": "2026-12-30",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 0,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 19,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://www.researchsquare.com/article/rs-8950784/latest.pdf",
+  "institutions": [
+   "University of North Dakota"
+  ],
+  "authors": [
+   {
+    "name": "John Knight",
+    "openalex": "A5125771440",
+    "orcid": "https://orcid.org/0000-0002-0737-1766",
+    "position": "first",
+    "corresponding": true,
+    "institutions": [
+     {
+      "name": "University of North Dakota",
+      "openalex": "I24571045",
+      "ror": "https://ror.org/04a5szx83",
+      "country": "US"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "US"
+  ],
+  "field": "Neuroscience",
+  "topic_fields": [
+   {
+    "name": "Neuroscience",
+    "id": "28"
+   }
+  ],
+  "subfield": "Cellular and Molecular Neuroscience",
+  "topic": "Neurobiology and Insect Physiology Research",
+  "citations_by_year": []
+ },
+ "notices": {
+  "checked": "2026-12-30",
+  "source": "Crossref",
+  "items": []
+ }
+}
