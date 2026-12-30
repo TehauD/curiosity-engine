@@ -1,0 +1,184 @@
+{
+ "id": "e7c38e03d575",
+ "slug": "atlas-lean-mapping-and-formalizing-mathematics-wit-e7c38e",
+ "url": "https://github.com/facebookresearch/atlas-lean",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2026-05-26",
+ "added": "2026-12-30T10:03:44+00:00",
+ "date": "2026-12-30",
+ "topic": "math",
+ "found_via": {
+  "query": "automated conjecture discovery benchmark",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "ATLAS-Lean: mapping and formalizing mathematics with AI agents",
+ "original_title": "facebookresearch/atlas-lean: Mapping and formalizing mathematics to accelerate scientific discovery",
+ "biblio": {
+  "github": "facebookresearch/atlas-lean",
+  "owner": "facebookresearch",
+  "owner_type": "Organization",
+  "description": "Mapping and formalizing mathematics to accelerate scientific discovery",
+  "stars": 410,
+  "forks": 92,
+  "open_issues": 22864,
+  "default_branch": "main",
+  "created": "2026-05-26",
+  "pushed": "2026-12-29",
+  "homepage": "https://facebookresearch.github.io/atlas-lean",
+  "authors": [
+   "facebookresearch",
+   "akiezun",
+   "VivienCabannes",
+   "CharlesArnal",
+   "neelsomani"
+  ],
+  "observed_revision": "59c15124e53acaaffcf98f9888fad4b827fa182e",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "facebookresearch",
+    "type": "Organization",
+    "role": "owner",
+    "host": "github"
+   },
+   {
+    "login": "akiezun",
+    "type": "User",
+    "role": "contributor",
+    "commits": 48124,
+    "host": "github"
+   },
+   {
+    "login": "VivienCabannes",
+    "type": "User",
+    "role": "contributor",
+    "commits": 36458,
+    "host": "github"
+   },
+   {
+    "login": "CharlesArnal",
+    "type": "User",
+    "role": "contributor",
+    "commits": 16930,
+    "host": "github"
+   },
+   {
+    "login": "neelsomani",
+    "type": "User",
+    "role": "contributor",
+    "commits": 13191,
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 8.0,
+ "currency": 0.0,
+ "triage_reason": "Substantial Lean formalization infrastructure for mathematics, active",
+ "taste_p": null,
+ "arm": "math|automated conjecture discovery benchmark",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "thinkingmachines/inkling-2-small",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "ATLAS is a GitHub project from facebookresearch that maps mathematics as a dependency graph and formalizes results in Lean, aiming to make important problems checkable by compilation. It is built and maintained largely by AI agents using git, pull requests and continuous integration, with people setting priorities and reviewing what Lean cannot check. The README describes libraries extending Mathlib, CSLib and Physlib, proved domain models, and a WantedExt library of target statements and open problems, but reports no benchmark or completed-proof counts.",
+ "why_it_matters": "If it works, it could make formal mathematics easier to find, verify and build on, and give AI agents a quantitative foundation for science and engineering research. It also tests whether many agents can be organized around a long foundational effort, with lessons for other formal-language projects.",
+ "research_question": "Can a large, agent-maintained Lean dependency graph organize and formalize mathematics from foundations to the research frontier while keeping proofs machine-checked and statements human-reviewed?",
+ "method": "This is a software project README, not an experiment: it describes a Lean-based dependency graph, repository layout, agent workflow, review rules and related libraries. The text gives process details such as task stages, pull requests, continuous integration and review, but no controlled evaluation, benchmark or quantitative outcome.",
+ "findings": [
+  "The repository is reported as facebookresearch/atlas-lean with 410 stars, created 2026-05-26 and last updated 2026-12-29.",
+  "ATLAS is built around a dependency graph whose nodes are results such as definitions or theorems, grouped by topic, field and subject and readable from foundations to the research frontier.",
+  "Node stages run from 'To break down' and 'Waiting' through 'Ready to state' and 'Ready to prove' to 'Proved', with open problems held as targets.",
+  "The layout includes library/MathlibExt, library/CSLibExt, library/PhyslibExt, library/Domains, library/WantedExt, publications/, verified-software/, graph/, web/, autoform/, docs/ and scripts/.",
+  "The license is Apache License 2.0 with a notice that the codebase is not intended for training, fine-tuning, distilling, evaluating or otherwise developing ML models, and earlier ATLAS v1 files are kept at revision 618041f2."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "anecdotal",
+  "rationale": "The text is a README describing design and workflow; it reports no benchmark, evaluation or measured mathematical output, so quality and acceleration claims remain anecdotal."
+ },
+ "limitations": [
+  "The README reports no benchmark, evaluation, count of proved nodes, agent throughput or comparison against alternatives, so claims about acceleration are unverified.",
+  "The website is described as under construction and the graph's completeness, correctness of priorities and coverage of the research frontier are not quantified.",
+  "The license notice bars use to develop ML models, and v1/ docstring references point to an earlier revision, which may confuse reuse."
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "It combines existing Lean libraries and agent workflows into one large graph, but the provided text shows no new theorem, benchmark or measured result.",
+ "key_claims": [
+  "ATLAS organizes mathematics as a dependency graph of results with sources and dependencies.",
+  "Open problems are included as target statements on the graph.",
+  "Every pull request is reviewed before merge.",
+  "Lean checks proofs while reviewers check whether statements match sources."
+ ],
+ "concepts": [
+  "formal proof",
+  "dependency graph",
+  "proof assistant",
+  "ai agents",
+  "open problems",
+  "mathematical formalization"
+ ],
+ "techniques": [
+  "lean",
+  "git",
+  "continuous integration"
+ ],
+ "fields": [
+  "mathematics",
+  "computer science"
+ ],
+ "places": [],
+ "eli5": "It is a big map of math ideas where each idea links to the ideas it needs, and computer programs check the proofs. AI helpers do much of the work, while people choose what matters and review the results.",
+ "questions": [
+  "How many nodes and proofs has ATLAS completed, and at what rate?",
+  "Does the agent-built graph measurably accelerate discovery, or mainly organize existing knowledge?",
+  "How are statement fidelity, priorities and coverage validated at scale?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-30T10:03:44+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 4,
+  "found": 1,
+  "missing": [
+   {
+    "field": "findings",
+    "i": 0,
+    "numbers": [
+     "410",
+     "2026"
+    ]
+   }
+  ]
+ },
+ "claim_support": {
+  "checked": "2026-12-30T10:03:44+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "Each node is a result, such as a definition or a theorem, with a page that states it, credits its source and links the results it depends on.",
+    "found": true
+   },
+   {
+    "quote": "Open problems sit on the graph too, as statements held as targets for anyone to take.",
+    "found": true
+   },
+   {
+    "quote": "Every pull request is reviewed before it merges.",
+    "found": true
+   },
+   {
+    "quote": "Lean checks the proofs; reviewers check what Lean cannot, such as whether each Lean statement says what its source says.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-30T10:03:44+00:00"
+}

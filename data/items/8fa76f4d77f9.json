@@ -1,0 +1,159 @@
+{
+ "id": "8fa76f4d77f9",
+ "slug": "weathernext-2-google-deepmind-s-global-6-hour-weat-8fa76f",
+ "url": "https://huggingface.co/weathernext-community/weathernext2",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2026-08-10",
+ "added": "2026-12-30T10:02:36+00:00",
+ "date": "2026-12-30",
+ "topic": "earth",
+ "found_via": {
+  "query": "weather forecasting model",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "WeatherNext 2: Google DeepMind's global 6-hour weather forecasting model",
+ "original_title": "weathernext-community/weathernext2: WeatherNext 2 is a global medium-range weather forecasting model from Google DeepMind and Google Research. One forward pass advances the state of the atmosphere by 6 hours on a 0.25° latitude/longitude grid, predicting 13 pressure levels of temperature,…",
+ "biblio": {
+  "hf": "weathernext-community/weathernext2",
+  "hf_kind": "model",
+  "owner": "weathernext-community",
+  "likes": 13,
+  "downloads": 812,
+  "pipeline": "other",
+  "library": "transformers",
+  "license": "cc-by-4.0",
+  "created": "2026-08-10",
+  "pushed": "2026-12-04",
+  "topics": [
+   "weathernext2",
+   "weather",
+   "forecasting",
+   "climate",
+   "graph-neural-network",
+   "other"
+  ],
+  "papers": {
+   "arxiv": [
+    "2506.10772"
+   ]
+  },
+  "authors": [
+   "weathernext-community"
+  ],
+  "makers": [
+   {
+    "login": "weathernext-community",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "observed_revision": "893e00ae7795dd960573dd2e42a43b0ffbf5f9b0",
+  "revision_kind": "Hub listing revision",
+  "access": "not gated (Hub metadata)",
+  "description": "WeatherNext 2 is a global medium-range weather forecasting model from Google DeepMind and Google Research. One forward pass advances the state of the atmosphere by 6 hours on a 0.25° latitude/longitude grid, predicting 13 pressure levels of temperature, geopotential, wind and humidity together…"
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 7.0,
+ "currency": 0.0,
+ "triage_reason": "Serious global forecasting model, publicly available instrument",
+ "taste_p": null,
+ "arm": "earth|weather forecasting model",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "thinkingmachines/inkling-2-small",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "WeatherNext 2 is a global medium-range weather forecasting model from Google DeepMind and Google Research, released as a Hugging Face model card rather than a paper. One forward pass advances the atmosphere by 6 hours on a 0.25° latitude/longitude grid, predicting 13 pressure levels of temperature, geopotential, wind and humidity together with surface fields, precipitation, 100m winds and tropical-cyclone diagnostics. It uses a Functional Generative Network in which each ensemble member draws a 32-dimensional noise vector that modulates normalization layers, so an ensemble is several draws along the batch dimension. The card says the weights were trained on ERA5 through 2024 and fine-tuned for initialization from operational ECMWF HRES analysis, and it points to the technical report and WeatherBench 2 for scorecards rather than reporting them.",
+ "why_it_matters": "If its forecasts are skillful, a fast global ensemble model could widen access to medium-range prediction for weather-sensitive decisions such as energy, agriculture, transport and disaster preparedness. The card makes the architecture and usage concrete but does not itself demonstrate accuracy, so its practical value depends on external evaluations it does not reproduce.",
+ "research_question": "How can a machine-learning model generate global medium-range ensemble weather forecasts from HRES initial conditions, and how is it built and run?",
+ "method": "This is a model card for software, not an experiment: it describes an encode-process-decode graph network that encodes the lat/lon grid, projects it onto an icosahedral mesh refined 6 times (40,962 nodes), processes it with a 24-layer transformer restricted to a 32-hop mesh neighbourhood, then projects back and decodes. Inputs are two chronological HRES analysis frames six hours apart plus static fields and calendar forcings; generation is autoregressive in 6-hour steps, with fresh noise sampled at each step. Ensembles are made by independent noise draws, and four independently trained checkpoints (model1-model4) can be pooled.",
+ "findings": [
+  "The card specifies one forward pass advances the atmosphere by 6 hours on a 0.25° (721×1440) grid and predicts 13 pressure levels plus surface fields, precipitation, 100m winds and tropical-cyclone diagnostics.",
+  "The WeatherNext2 variant lists 183.8M parameters, 40,962 mesh nodes and 100m winds, while WeatherNextCyclones lists the same resolution, mesh nodes and parameter count but no 100m winds.",
+  "The architecture is an encode-process-decode graph network with a 24-layer transformer (hidden size 768, 6 heads, feed-forward 3072) whose attention is restricted to a 32-hop neighbourhood on an icosahedral mesh refined 6 times.",
+  "The card reports structural verification of weight conversion: all 488 parameter arrays mapped, 183.8M parameters, no missing or unexpected keys; end-to-end verification used the sibling WeatherNextCyclones checkpoint because published sample datasets lack 100m winds.",
+  "The four independently trained checkpoints are model1 (default), model2, model3 and model4, and the card says independent noise draws from each run can be pooled into a multi-model ensemble."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "anecdotal",
+  "rationale": "The card gives architecture, usage and structural or end-to-end verification but no benchmark scores or accuracy comparisons; it only points to external scorecards."
+ },
+ "limitations": [
+  "It is explicitly a research model, not an operational warning system, and does not replace official alerts from national meteorological agencies.",
+  "It was trained on ERA5 and fine-tuned on HRES analysis, and is designed to be initialized from HRES initial conditions rather than reanalysis.",
+  "The card reports no benchmark numbers, and this variant requires 100m wind inputs absent from the published sample datasets, so end-to-end verification used the sibling WeatherNextCyclones checkpoint."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "The Functional Generative Network noise-modulation design and pooled multi-checkpoint ensemble are distinctive as described, but the card provides no comparative results to establish impact.",
+ "key_claims": [
+  "One forward pass advances the atmosphere by 6 hours on a 0.25° grid while predicting 13 pressure levels.",
+  "It is a Functional Generative Network using a 32-dimensional noise vector per ensemble member to modulate normalization layers.",
+  "The four independently trained checkpoints are model1 (default), model2, model3, model4.",
+  "The card points to the technical report and WeatherBench 2 for scorecards."
+ ],
+ "concepts": [
+  "ensemble forecasting",
+  "functional generative networks",
+  "graph neural networks",
+  "icosahedral mesh",
+  "autoregressive rollout",
+  "medium-range forecasting"
+ ],
+ "techniques": [
+  "graph neural network",
+  "transformer",
+  "functional generative network",
+  "autoregressive rollout"
+ ],
+ "fields": [
+  "atmospheric science",
+  "machine learning",
+  "numerical weather prediction"
+ ],
+ "places": [],
+ "eli5": "This is a computer program that learns from past weather to guess what the sky will do next, six hours at a time, all over the world. It can make many slightly different guesses to show how sure it is, but this card doesn't prove how accurate those guesses are.",
+ "questions": [
+  "How accurate is WeatherNext 2 against operational HRES/ECMWF and other machine-learning forecasts on WeatherBench 2?",
+  "How well does it handle extremes such as tropical cyclones and 100m winds, given the published sample datasets lack those inputs?",
+  "How much does performance change across lead times and when initialized from reanalysis rather than HRES?"
+ ],
+ "kind": "model",
+ "claim_check": {
+  "checked": "2026-12-30T10:02:36+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 16,
+  "found": 16,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-30T10:02:36+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "One forward pass advances the state of the atmosphere by 6 hours on a 0.25° latitude/longitude grid, predicting 13 pressure levels of temperature, geopotential, wind and humidity together",
+    "found": true
+   },
+   {
+    "quote": "It is a Functional Generative Network (FGN): rather than injecting a noise field into the input or running a diffusion sampler, the model draws a single 32-dimensional noise vector per ensemble member and uses it to modulate the scale and offset of every normalization layer.",
+    "found": false
+   },
+   {
+    "quote": "The four independently trained checkpoints are model1 (default), model2, model3, model4.",
+    "found": true
+   },
+   {
+    "quote": "For scorecards see the technical report and WeatherBench 2.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-30T10:03:44+00:00"
+}

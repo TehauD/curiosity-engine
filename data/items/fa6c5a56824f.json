@@ -1,0 +1,186 @@
+{
+ "id": "fa6c5a56824f",
+ "slug": "decoherence-as-collisions-kinetic-transport-on-a-s-fa6c5a",
+ "url": "https://arxiv.org/abs/2612.45360",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-28",
+ "added": "2026-12-30T09:43:24+00:00",
+ "date": "2026-12-30",
+ "topic": "quantum",
+ "found_via": {
+  "query": "qubit hardware",
+  "question": null
+ },
+ "title": "Decoherence as collisions: kinetic transport on a superconducting qubit",
+ "original_title": "Emergence of Programmable Hydrodynamics from Qubit Decoherence",
+ "biblio": {
+  "authors": [
+   "Xiantao Li"
+  ],
+  "arxiv_id": "2612.45360",
+  "primary_category": "quant-ph",
+  "categories": [
+   "quant-ph"
+  ],
+  "pdf": "https://arxiv.org/pdf/2612.45360v1",
+  "updated": "2026-12-28"
+ },
+ "abstract": "In simulating dissipative flows on a quantum computer, one may expend considerable effort suppressing dissipation in the processor only to reproduce it through unitary gates and postselection. We show how kinetic transport emerges naturally in a superconducting qubit, with the hardware itself supplying the required dissipation. Experiments on IBM Chicago, together with an analysis of the underlying Lindblad dynamics, reveal a family of discrete-velocity kinetic equations in which coherent rotations implement streaming and decoherence supplies the collisions. Remarkably, the coherence that survives each collision makes the resulting transport properties programmable. Measurements of shear-wave decay and momentum flux support a predicted variation in viscosity exceeding an order of magnitude at fixed hardware relaxation rates.",
+ "read_depth": "abstract",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Turns qubit decoherence into a resource for simulating dissipative flows; hardware-native hydrodynamics, genuinely novel",
+ "taste_p": null,
+ "arm": "quantum|qubit hardware",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "Simulating fluid-like, dissipative motion on a quantum computer normally means fighting to keep a processor free of noise and then re-injecting dissipation artificially through gates and postselection. This work takes the opposite route: it uses the unavoidable noise of a superconducting qubit as the collision process in a kinetic model, with coherent qubit rotations playing the role of particle streaming. Experiments run on the IBM Chicago processor, read together with an analysis of the underlying Lindblad (open-system) dynamics, are said to yield a family of discrete-velocity kinetic equations. The author reports that the coherence surviving each decoherence event sets the transport behaviour, so viscosity can be tuned rather than merely measured. Measurements of shear-wave decay and momentum flux are reported to support a predicted viscosity change of more than an order of magnitude at fixed hardware relaxation rates.",
+ "why_it_matters": "If hardware decoherence can be turned into a controlled collision term, quantum processors could simulate dissipative transport without the overhead of engineering dissipation in by hand, which is a costly part of current quantum fluid-dynamics proposals. It also reframes noise, usually the main obstacle on today's devices, as a tunable physical resource. The main audience is quantum simulation and quantum hardware groups, plus kinetic theory researchers who study discrete-velocity models.",
+ "research_question": "Can the intrinsic decoherence of a superconducting qubit serve directly as the collision mechanism in a kinetic description of transport, instead of being suppressed and then re-imposed by gates and postselection?",
+ "method": "A mix of small-scale experiment and theory: circuits were run on IBM's Chicago superconducting processor and the results compared with an analysis of the Lindblad master equation governing the qubit's open dynamics. The observables reported are shear-wave decay and momentum flux, used to test a predicted change in effective viscosity. The abstract gives no details of circuit design, calibration, shot counts, error mitigation or statistical uncertainty.",
+ "findings": [
+  "Kinetic transport is reported to emerge in a superconducting qubit with the hardware itself supplying the dissipation, rather than dissipation being added by unitary gates and postselection.",
+  "The combined experiment and Lindblad analysis is said to reveal a family of discrete-velocity kinetic equations in which coherent rotations implement streaming and decoherence supplies the collisions.",
+  "The coherence that survives each collision is claimed to make the resulting transport properties programmable.",
+  "Measurements of shear-wave decay and momentum flux are reported to support a predicted variation in viscosity exceeding an order of magnitude at fixed hardware relaxation rates."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "preliminary",
+  "rationale": "Only an abstract is available: it names the platform (IBM Chicago) and the observables but gives no circuit details, sample sizes, error rates, calibration control or uncertainty estimates, so the reported order-of-magnitude viscosity variation cannot be assessed."
+ },
+ "limitations": [
+  "The abstract reports no quantitative details — number of qubits, shots, gate error rates, calibration drift or error bars — so the size and reliability of the effect cannot be judged from the material provided.",
+  "Results come from a single superconducting processor, and the interpretation depends on the hardware's relaxation and coherence behaviour being stable and well characterised, which is a known practical difficulty on noisy devices.",
+  "It is not stated whether the discrete-velocity kinetic equations are derived analytically from the Lindblad dynamics or inferred by fitting the measured data, nor how alternative explanations (residual gate error, measurement noise) are excluded."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Treating decoherence as the collision term in a kinetic equation, and coherence as a knob for viscosity, is a genuine inversion of the usual quantum-simulation strategy, though the abstract does not establish how broadly it generalises.",
+ "key_claims": [
+  "Kinetic transport arises in a superconducting qubit with the hardware providing the dissipation.",
+  "Coherent rotations act as streaming and decoherence acts as collisions in discrete-velocity kinetic equations.",
+  "The coherence surviving each collision makes transport properties programmable.",
+  "Measured shear-wave decay and momentum flux support a viscosity variation exceeding an order of magnitude at fixed relaxation rates."
+ ],
+ "concepts": [
+  "decoherence",
+  "kinetic transport",
+  "quantum simulation",
+  "viscosity",
+  "discrete-velocity models",
+  "open quantum systems",
+  "dissipative flow"
+ ],
+ "techniques": [
+  "superconducting qubits",
+  "lindblad master equation",
+  "shear-wave decay measurement",
+  "momentum flux measurement"
+ ],
+ "fields": [
+  "quantum information",
+  "quantum simulation",
+  "kinetic theory"
+ ],
+ "places": [],
+ "eli5": "Quantum bits are usually so fragile that engineers spend all their effort stopping them from 'leaking' information to the outside world. This work says: what if the leak is useful? The random jostling from the environment acts like the collisions in a flowing gas, while the deliberate pulses act like particles flying between collisions — so a tiny quantum chip can imitate how a fluid spreads…",
+ "questions": [
+  "Does the same decoherence-as-collisions mapping extend to more qubits, higher dimensions, or genuinely multi-particle hydrodynamics?",
+  "How sensitive is the inferred viscosity to drift in the hardware's relaxation and coherence times over the course of an experiment?",
+  "Can the approach be compared against gate-based or postselected dissipative simulations on the same problem to see whether it offers any real advantage?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-30T09:43:24+00:00",
+  "v": 3,
+  "against": "abstract",
+  "numbers": 0,
+  "found": 0,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-30T09:43:24+00:00",
+  "v": 1,
+  "against": "abstract",
+  "items": [
+   {
+    "quote": "We show how kinetic transport emerges naturally in a superconducting qubit, with the hardware itself supplying the required dissipation.",
+    "found": true
+   },
+   {
+    "quote": "reveal a family of discrete-velocity kinetic equations in which coherent rotations implement streaming and decoherence supplies the collisions",
+    "found": true
+   },
+   {
+    "quote": "Remarkably, the coherence that survives each collision makes the resulting transport properties programmable.",
+    "found": true
+   },
+   {
+    "quote": "Measurements of shear-wave decay and momentum flux support a predicted variation in viscosity exceeding an order of magnitude at fixed hardware relaxation rates.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-30T10:03:44+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7255100193",
+  "matched_by": "arxiv",
+  "checked": "2026-12-30",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 0,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 44,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2612.45360",
+  "institutions": [
+   "Pennsylvania State University"
+  ],
+  "authors": [
+   {
+    "name": "Xiantao Li",
+    "openalex": "A5171123448",
+    "orcid": null,
+    "position": "first",
+    "corresponding": true,
+    "institutions": [
+     {
+      "name": "Pennsylvania State University",
+      "openalex": "I130769515",
+      "ror": "https://ror.org/04p491231",
+      "country": "US"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "US"
+  ],
+  "field": "Physics and Astronomy",
+  "topic_fields": [
+   {
+    "name": "Physics and Astronomy",
+    "id": "31"
+   }
+  ],
+  "subfield": "Atomic and Molecular Physics, and Optics",
+  "topic": "Quantum Computing Algorithms and Architecture",
+  "citations_by_year": []
+ }
+}

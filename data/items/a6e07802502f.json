@@ -1,0 +1,263 @@
+{
+ "id": "a6e07802502f",
+ "slug": "benchmarking-llms-at-refuting-open-mathematical-co-a6e078",
+ "url": "https://arxiv.org/abs/2612.38824",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-23",
+ "added": "2026-12-30T09:59:39+00:00",
+ "date": "2026-12-30",
+ "topic": "math",
+ "found_via": {
+  "query": "machine learning mathematical discovery",
+  "question": "q-e41a1e4a"
+ },
+ "title": "Benchmarking LLMs at refuting open mathematical conjectures",
+ "original_title": "OpenProblemBench: Counterexample Benchmarking LLMs on Constructing Refutations for Frontier Mathematical Conjectures",
+ "biblio": {
+  "authors": [
+   "Tianning Xiao",
+   "Zhiyi Li",
+   "Sihan Hu",
+   "Ruisi Wang",
+   "Youjin Deng",
+   "Kun Chen"
+  ],
+  "arxiv_id": "2612.38824",
+  "primary_category": "cs.AI",
+  "categories": [
+   "cs.AI",
+   "cs.LG"
+  ],
+  "pdf": "https://arxiv.org/pdf/2612.38824v1",
+  "updated": "2026-12-23"
+ },
+ "abstract": "Evaluating large language models (LLMs) on frontier scientific research requires moving beyond known-answer tests without prohibitive specialist review costs. Refuting open mathematical conjectures with counterexamples lets evaluation check specification, admissibility, and violation of the claimed conclusion once a witness and proof are supplied. We introduce OpenProblemBench: Counterexample (OPB-CE), with two splits. OPB-CE-Open evaluates counterexample discovery across 86 open conjectures associated with Fields Medalists and 100 randomly sampled open conjectures. Under single-attempt evaluation, GPT-6.1 Sol discovers 12 accepted counterexamples (14.0%) on the Fields-Medalist set; Qwen 4 Max, DeepSeek-V4.1-Flash-1017, and GLM-5.3 find 4 to 5 (4.7%-5.8%), all strict subsets of Sol's 12. On the sampled set Sol finds 31 (31.0%) versus 24 to 25 (24.0%-25.0%) for the other models (32 distinct conjectures combined). OPB-CE-30 provides a compact training metric with 12 Hard tasks from the Fields-Medalist set and 18 Medium tasks from the sampled set, across algebra, geometry, analysis, mathematical physics, and number theory. Over four independent attempts per task, GPT-6.1 Sol reaches 89.17% Avg@1 and 96.67% Best@4, while GLM-5.3, Qwen 4 Max, and DeepSeek-V4.1-Flash-1017 span 45.00%-55.83% Avg@1 and 70.00%-76.67% Best@4. Rejection fine-tuning on verified DeepSeek-V4.1-Flash-1017 trajectories from other open conjectures yields Gewu-W, lifting Hard-tier Best@4 from 58.33% to 83.33% and overall Best@4 from 70.00% to 86.67%. It generalizes out-of-domain to MathArena APEX 2025 (+10.42 pp Avg@1, 100% Best@4) and SciCode-Verified (+5.47 pp Avg@1).",
+ "read_depth": "full text",
+ "triage_score": 7.0,
+ "currency": 0.5,
+ "triage_reason": "Novel refutation benchmark; directly probes machine-discovered mathematical knowledge",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "thinkingmachines/inkling-2-small",
+ "links": [],
+ "answers": [
+  "q-e41a1e4a"
+ ],
+ "schema": 2,
+ "summary": "This paper introduces OpenProblemBench: Counterexample (OPB-CE), a benchmark for whether LLMs can refute open mathematical conjectures by constructing explicit counterexamples rather than proving them. On 86 Fields-Medalist-associated open conjectures, GPT-6.1 Sol finds 12 accepted counterexamples (14.0%), versus 4-5 for Qwen 4 Max, DeepSeek-V4.1-Flash-1017 and GLM-5.3; on 100 randomly sampled open conjectures it finds 31 (31.0%) versus 24-25 for the others. A compact 30-task split shows the same ordering and large multi-attempt headroom, and rejection fine-tuning on verified counterexample trajectories (Gewu-W) improves DeepSeek's Hard-tier Best@4 from 58.33% to 83.33% and overall Best@4 from 70.00% to 86.67%. The authors argue counterexample construction is a scalable way to evaluate frontier math research because verification reduces to checking a witness, admissibility and violation of the claimed conclusion.",
+ "why_it_matters": "If these results hold up, they give mathematicians a way to test conjectures and focus human checking on concrete witnesses, and give AI labs a research-level metric that is harder to saturate than known-answer tests. It also suggests post-training on verified refutation trajectories can improve reasoning that transfers beyond the benchmark. The caveat is that accepted counterexamples still need independent and ideally formal verification before being treated as mathematical fact.",
+ "research_question": "Can large language models autonomously construct valid counterexamples to open mathematical conjectures, and can verified refutation trajectories be used to train models that do this better?",
+ "method": "The authors built OPB-CE, a two-split benchmark packaged in Harbor: OPB-CE-Open tests single-attempt counterexample discovery on 86 Fields-Medalist-associated and 100 randomly sampled open conjectures; OPB-CE-30 is a 30-task multi-attempt metric with 12 Hard and 18 Medium tasks across five domains. They evaluated four base models plus Gewu-W, DeepSeek-V4.1-Flash-1017 after rejection fine-tuning on verified trajectories from other open conjectures, using Avg@1 over four attempts and Best@4, and checked transfer to MathArena APEX 2025 and SciCode-Verified.",
+ "findings": [
+  "On the 86 Fields-Medalist-associated open conjectures, GPT-6.1 Sol found 12 accepted counterexamples (14.0%), while Qwen 4 Max found 5 (5.8%), DeepSeek-V4.1-Flash-1017 found 4 (4.7%), and GLM-5.3 found 4 (4.7%), all strict subsets of Sol's 12.",
+  "On 100 randomly sampled open conjectures, GPT-6.1 Sol found 31 counterexamples (31.0%) versus 24 to 25 (24.0%-25.0%) for the other three models, covering 32 distinct conjectures combined.",
+  "OPB-CE-30 contains 12 Hard tasks from the Fields-Medalist set and 18 Medium tasks from the sampled set across algebra, geometry, analysis, mathematical physics, and number theory; GPT-6.1 Sol scored 89.17% Avg@1 and 96.67% Best@4 (29/30, solving all 12 Hard tasks).",
+  "The other three base models spanned 45.00%-55.83% Avg@1 and 70.00%-76.67% Best@4 on OPB-CE-30.",
+  "Gewu-W improved Hard-tier Best@4 from 58.33% to 83.33% (10/12), overall Best@4 from 70.00% to 86.67% (26/30), and transferred out-of-domain to MathArena APEX 2025 (+10.42 pp Avg@1, 100% Best@4) and SciCode-Verified (+5.47 pp Avg@1)."
+ ],
+ "evidence": {
+  "type": "benchmark",
+  "strength": "moderate",
+  "rationale": "The full text reports concrete multi-model benchmark numbers and explicit limitations, but the results are self-reported by the benchmark authors, open conjectures lack known truth values, and formal certification or independent replication is not shown."
+ },
+ "limitations": [
+  "Unsolved conjectures may be true statements or simply beyond current LLM capability, so discovery rates are lower bounds on the true fraction of false conjectures; OPB-CE-30 also has thin coverage in NTL and Hard-tier PHY and ANA and costly multi-attempt evaluation.",
+  "Solvers may consult public literature, so acceptance measures end-to-end refutation and verification competence on the stated formulation rather than training-data independence or historical priority.",
+  "The text flags reference-free judging versus formal certification as a limitation, so accepted counterexamples still require independent checking before mathematical use."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It appears to standardize autonomous multi-model counterexample discovery on open conjectures and pair it with rejection fine-tuning, but the evidence is self-reported and not yet independently replicated.",
+ "key_claims": [
+  "GPT-6.1 Sol found 12 accepted counterexamples on the 86 Fields-Medalist-associated open conjectures.",
+  "On 100 randomly sampled open conjectures, GPT-6.1 Sol found 31 counterexamples, versus 24-25 for the other base models.",
+  "On OPB-CE-30, GPT-6.1 Sol reached 89.17% Avg@1 and 96.67% Best@4 over four attempts per task.",
+  "Rejection fine-tuning produced Gewu-W and raised DeepSeek-V4.1-Flash-1017's Hard-tier Best@4 from 58.33% to 83.33%."
+ ],
+ "concepts": [
+  "counterexample construction",
+  "open conjectures",
+  "rejection fine-tuning",
+  "multi-attempt evaluation",
+  "quadratic modules",
+  "knot invariants"
+ ],
+ "techniques": [
+  "rejection fine-tuning",
+  "python/sympy verification",
+  "kauffman bracket",
+  "sum-of-squares certificates"
+ ],
+ "fields": [
+  "mathematics",
+  "artificial intelligence"
+ ],
+ "places": [],
+ "eli5": "Scientists gave AI models hard math guesses that nobody has proved or disproved yet, and asked them to find one example that breaks the guess. The best model found several accepted counterexamples, and training on checked examples made a weaker model better at this.",
+ "questions": [
+  "How many accepted counterexamples survive independent formal verification, and do any change the status of the underlying conjectures?",
+  "Do the gains from rejection fine-tuning persist on newly collected open conjectures rather than the benchmark's refuted tasks?",
+  "Can reference-free judging be replaced by scalable formal certification without losing coverage?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-30T09:59:39+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 42,
+  "found": 42,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-30T09:59:39+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "GPT-6.1 Sol discovers 12 accepted counterexamples (14.0%) on the Fields-Medalist set; Qwen 4 Max, DeepSeek-V4.1-Flash-1017, and GLM-5.3 find 4 to 5 (4.7%-5.8%), all strict subsets of Sol's 12.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "On the sampled set Sol finds 31 (31.0%) versus 24 to 25 (24.0%-25.0%) for the other models (32 distinct conjectures combined).",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Over four independent attempts per task, GPT-6.1 Sol reaches 89.17% Avg@1 and 96.67% Best@4, while GLM-5.3, Qwen 4 Max, and DeepSeek-V4.1-Flash-1017 span 45.00%-55.83% Avg@1 and 70.00%-76.67% Best@4.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Rejection fine-tuning on verified DeepSeek-V4.1-Flash-1017 trajectories from other open conjectures yields Gewu-W, lifting Hard-tier Best@4 from 58.33% to 83.33% and overall Best@4 from 70.00% to 86.67%.",
+    "found": true,
+    "section": "abstract"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-30T10:03:44+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7254307265",
+  "matched_by": "arxiv",
+  "checked": "2026-12-30",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 1,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 33,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2612.38824",
+  "institutions": [
+   "Chinese Academy of Sciences",
+   "Institute of Physics",
+   "Institute of Theoretical Physics"
+  ],
+  "authors": [
+   {
+    "name": "Tianning Xiao",
+    "openalex": "A5111151406",
+    "orcid": "https://orcid.org/0009-0006-3297-7993",
+    "position": "first",
+    "corresponding": false,
+    "institutions": []
+   },
+   {
+    "name": "Zhiyi Li",
+    "openalex": "A5170803527",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": []
+   },
+   {
+    "name": "Sihan Hu",
+    "openalex": "A5124100732",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": []
+   },
+   {
+    "name": "Ruisi Wang",
+    "openalex": "A5157780356",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Chinese Academy of Sciences",
+      "openalex": "I19820366",
+      "ror": "https://ror.org/034t30j35",
+      "country": "CN"
+     },
+     {
+      "name": "Institute of Physics",
+      "openalex": "I4210159876",
+      "ror": "https://ror.org/05cvf7v30",
+      "country": "CN"
+     }
+    ]
+   },
+   {
+    "name": "Youjin Deng",
+    "openalex": "A5047149764",
+    "orcid": "https://orcid.org/0000-0001-9743-4013",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": []
+   },
+   {
+    "name": "Kun Chen",
+    "openalex": "A5170813323",
+    "orcid": null,
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Chinese Academy of Sciences",
+      "openalex": "I19820366",
+      "ror": "https://ror.org/034t30j35",
+      "country": "CN"
+     },
+     {
+      "name": "Institute of Theoretical Physics",
+      "openalex": "I4210125404",
+      "ror": "https://ror.org/02xtbq882",
+      "country": "CN"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "CN"
+  ],
+  "field": "Computer Science",
+  "topic_fields": [
+   {
+    "name": "Computer Science",
+    "id": "17"
+   }
+  ],
+  "subfield": "Artificial Intelligence",
+  "topic": "Topic Modeling",
+  "citations_by_year": [
+   [
+    2026,
+    1
+   ]
+  ]
+ }
+}
