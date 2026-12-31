@@ -96,17 +96,18 @@ for (const dir of ["d", "people", "topics"]) {
     }
 
     // Accessibility: the map is a labelled picture, with the same content as text first in the page; a discovery
-    // opened from the keyboard moves focus to the inspector's heading.
+    // opened from the keyboard opens in the feed and moves focus to its headline (or to the card's heading).
     const a11y = await p.evaluate(() => ({ role: document.getElementById("mind").getAttribute("role"), h1: document.querySelector("#mapText h1")?.textContent || "",
       links: document.querySelectorAll("#mapText ol a").length }));
     if (a11y.role !== "img" || !a11y.h1 || a11y.links < 1) fail(`map: text alternative ${JSON.stringify(a11y)}`);
     await p.focus("#find"); await p.keyboard.type(await p.evaluate(() => CEmap.items().length ? document.querySelector("#mapText ol a").textContent.slice(0, 12) : ""));
     await p.keyboard.press("Enter"); await p.waitForTimeout(400);
-    const focused = await p.evaluate(() => document.activeElement?.closest("#inspector") ? document.activeElement.tagName : document.activeElement?.id || document.activeElement?.tagName);
-    if (focused !== "H2") fail(`map: keyboard selection left focus on ${focused}, not the inspector heading`);
+    const focused = await p.evaluate(() => { const a = document.activeElement;
+      return a?.closest("#inspector") ? a.tagName : a?.matches(".fc.open .fc-main") ? "FEED" : a?.id || a?.tagName; });
+    if (focused !== "H2" && focused !== "FEED") fail(`map: keyboard selection left focus on ${focused}, not the opened discovery`);
     await p.keyboard.press("Escape"); await p.waitForTimeout(200);
     const back = await p.evaluate(() => document.activeElement?.id || document.activeElement?.tagName);
-    if (back !== "find") fail(`map: closing the inspector left focus on ${back}, not the search box`);
+    if (back !== "find") fail(`map: closing the discovery left focus on ${back}, not the search box`);
 
     // The home page shows its poster before any script, and the first-visit intro grows the map to today.
     if (!(await p.evaluate(() => !document.getElementById("poster")))) fail("map: the poster did not hand over to the 3D map");
@@ -149,9 +150,9 @@ for (const dir of ["d", "people", "topics"]) {
     await p.click('#legend [data-id^="topic:"]'); await p.waitForTimeout(300);
     if (!String(await p.evaluate(() => CEmap.sel())).startsWith("topic:")) fail("map: a domain in the key does not pick it out");
     await p.click('#inspector [data-step="first"]'); await p.waitForTimeout(300);
-    const s1 = await p.evaluate(() => document.querySelector("#inspector .stream .sq")?.textContent || "");
+    const s1 = await p.evaluate(() => document.querySelector("#inspector:not([hidden]) .stream .sq, #today .fc.open .stream .sq")?.textContent || "");
     await p.keyboard.press("ArrowRight"); await p.waitForTimeout(300);
-    const s2 = await p.evaluate(() => document.querySelector("#inspector .stream .sq")?.textContent || "");
+    const s2 = await p.evaluate(() => document.querySelector("#inspector:not([hidden]) .stream .sq, #today .fc.open .stream .sq")?.textContent || "");
     if (!/^1 of \d+/.test(s1) || !/^2 of \d+/.test(s2)) fail(`map: stepping through a domain went "${s1}" → "${s2}"`);
     await p.keyboard.press("Escape");
     for (const id of ["set:stream", "set:links", "set:concepts", "set:questions", ...(await p.$('#ticker [data-id="set:rising"]') ? ["set:rising"] : [])]) {
@@ -160,7 +161,7 @@ for (const dir of ["d", "people", "topics"]) {
     }
     await p.keyboard.press("Escape");
     await p.click(".timeline [data-sample]"); await p.waitForTimeout(300);
-    if (!(await p.evaluate(() => CEmap.seq() && document.querySelector("#inspector .stream")))) fail("map: Sample did not open a discovery to step from");
+    if (!(await p.evaluate(() => CEmap.seq() && document.querySelector("#inspector:not([hidden]) .stream, #today .fc.open .stream")))) fail("map: Sample did not open a discovery to step from");
     // The slicers: choosing a value narrows the map to its count, the stream steps through only those, and Clear all undoes it.
     await p.keyboard.press("Escape");
     const slicer = await p.evaluate(() => ["src", "fv", "st", "kd", "dom"].find(k => document.querySelector(`#filters [data-pop="${k}"]`)));
@@ -197,25 +198,41 @@ for (const dir of ["d", "people", "topics"]) {
       // The line is drawn only while the dot is on screen (an earlier step may have flown the camera in close).
       const pk = await p.evaluate(id => { const d = CEmap.dots().find(x => x[0] === id)?.[1];
         return { on: !document.getElementById("peekLine").classList.contains("off"), id: CEmap.peeked(), sel: CEmap.sel(),
-          onScreen: !!d && d[0] >= 0 && d[1] >= 0 && d[0] <= innerWidth && d[1] <= innerHeight }; }, f0.ids[1]);
+          onScreen: !!d && d[0] >= 0 && d[1] >= 0 && d[0] <= innerWidth && d[1] <= innerHeight && !(r => d[0] > r.left - 6 && d[0] < r.right + 6 && d[1] > r.top - 6 && d[1] < r.bottom + 6)(document.getElementById("today").getBoundingClientRect()) }; }, f0.ids[1]);
       if ((pk.onScreen && !pk.on) || pk.id !== f0.ids[1] || pk.sel) fail(`map feed: pointing at a card did not draw its line, or chose it (${JSON.stringify(pk)})`);
       await p.click(`#today .fc-main[data-fid="${f0.ids[2]}"]`); await p.waitForTimeout(600);
-      const f1 = await p.evaluate(() => ({ sel: CEmap.sel(), card: !document.getElementById("inspector").hidden, on: document.querySelector("#today .fc.on")?.dataset.fid }));
-      if (f1.sel !== f0.ids[2] || !f1.card || f1.on !== f0.ids[2]) fail(`map feed: choosing a card did not open it on the map (${JSON.stringify(f1)})`);
+      await p.waitForFunction(() => !document.querySelector("#today .fc.open .fc-read[aria-busy]"), null, { timeout: 8000 }).catch(() => {});
+      const f1 = await p.evaluate(() => { const o = document.querySelector("#today .fc.open");
+        return { sel: CEmap.sel(), left: !document.getElementById("inspector").hidden, on: document.querySelector("#today .fc.on")?.dataset.fid, open: o?.dataset.fid,
+          exp: o?.querySelector(".fc-main").getAttribute("aria-expanded"), dossier: !!o?.querySelector('.fc-acts a[href^="/"]'), full: !!o?.querySelector(".fc-rq, .fc-list, .fc-facts dd") }; });
+      if (f1.sel !== f0.ids[2] || f1.left || f1.on !== f0.ids[2] || f1.open !== f0.ids[2] || f1.exp !== "true" || !f1.dossier || !f1.full)
+        fail(`map feed: choosing a card did not open it in place with its record (${JSON.stringify(f1)})`);
+      // Its headline closes it again; then it opens once more for the steps below.
+      await p.click(`#today .fc-main[data-fid="${f0.ids[2]}"]`); await p.waitForTimeout(300);
+      if (await p.evaluate(() => document.querySelector("#today .fc.open") || CEmap.sel())) fail("map feed: the open card's headline did not close it");
+      await p.click(`#today .fc-main[data-fid="${f0.ids[2]}"]`); await p.waitForTimeout(400);
       await p.mouse.move(700, 450);
       for (let k = 0; k < 8; k++) { await p.keyboard.press("ArrowRight"); await p.waitForTimeout(120); }
       await p.waitForTimeout(900);
       const f2 = await p.evaluate(() => { const c = document.querySelector("#today .fc.on"), pn = document.querySelector('#today [data-pane="latest"]').getBoundingClientRect(), r = c?.getBoundingClientRect();
-        return { sel: CEmap.sel(), on: c?.dataset.fid, seen: !!r && r.top >= pn.top - 1 && r.bottom <= pn.bottom + 1 }; });
+        // An open card can be taller than the feed: its headline must be in view.
+        const h = c?.querySelector(".fc-main").getBoundingClientRect();
+        return { sel: CEmap.sel(), on: c?.dataset.fid, seen: !!h && h.top >= pn.top - 1 && h.bottom <= pn.bottom + 1 }; });
       if (f2.sel !== f2.on || !f2.seen) fail(`map feed: stepping did not keep the chosen card in view (${JSON.stringify(f2)})`);
       await p.keyboard.press("Escape");
-      if (await p.evaluate(() => document.querySelector("#today .fc.on"))) fail("map feed: closing the card left one marked in the feed");
+      if (await p.evaluate(() => document.querySelector("#today .fc.on, #today .fc.open"))) fail("map feed: closing the card left one marked or open in the feed");
+      // With the feed folded away, a discovery opens in the card on the left as before.
+      await p.click("#todayToggle"); await p.waitForTimeout(300);
+      await p.click('#ticker [data-id="set:stream"]'); await p.waitForTimeout(300); await p.click('#inspector [data-step="first"]'); await p.waitForTimeout(400);
+      const f3 = await p.evaluate(() => ({ sel: CEmap.sel(), left: !document.getElementById("inspector").hidden && !!document.querySelector("#inspector h2") }));
+      if (!f3.sel || String(f3.sel).includes(":") || !f3.left) fail(`map feed: with the feed folded, a discovery did not open on the left (${JSON.stringify(f3)})`);
+      await p.keyboard.press("Escape"); await p.click("#todayToggle"); await p.waitForTimeout(300);
     }
     // A discovery's card names its people, and each opens their work as a set on the map.
     const withPeople = await p.evaluate(async () => (await (await fetch("/mind.json")).json()).nodes.find(n => n.k === "i" && (n.pp || []).length)?.id);
     if (withPeople) {
       await p.goto(base + "/?focus=" + withPeople); await p.waitForFunction(id => window.CEmap && CEmap.sel && CEmap.sel() === id, withPeople, { timeout: 20000 });
-      await p.click('#inspector [data-id^="au:"]'); await p.waitForTimeout(300);
+      await p.click('#inspector:not([hidden]) [data-id^="au:"], #today .fc.open [data-id^="au:"]'); await p.waitForTimeout(300);
       if (!String(await p.evaluate(() => CEmap.sel())).startsWith("au:")) fail("map: a person on a discovery's card does not open their work");
     }
     // Links from other pages open their card on the map, in the default form too: a discovery, a domain, a person (People) and a rising field (Horizon).
@@ -517,7 +534,7 @@ for (const dir of ["d", "people", "topics"]) {
         const ds = CEmap.dots().filter(d => ok(d[1][0], d[1][1]));
         return ds.length ? { d: ds[Math.floor(ds.length / 2)], all: ds } : null;
       });
-      const closeCard = () => tp.evaluate(() => { const i = document.getElementById("inspector"); if (i && !i.hidden) i.querySelector(".x")?.click(); });
+      const closeCard = () => tp.evaluate(() => { const i = document.getElementById("inspector"); if (i && !i.hidden) i.querySelector(".x")?.click(); document.querySelector("#today .fc.open [data-fc-close]")?.click(); });
       let good = 0, tried = 0;
       for (let k = 0; k < 4; k++) {
         await closeCard(); await tp.waitForTimeout(1500);

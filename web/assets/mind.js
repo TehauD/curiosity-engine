@@ -188,13 +188,15 @@
     // Without the 3D map the cards still list and open the discovery's page.
     function feed() {
       const pane = $('#todayInner [data-pane="latest"]'), svg = $("#peekLine");
-      if (!pane) return { render() {}, sel() {}, draw() {}, live() {} };
+      if (!pane) return { render() {}, sel() {}, draw() {}, live() {}, canRead: () => false, read() {}, holds: () => false, peeked: () => null };
       const seenAt = (() => { try { return localStorage.getItem("ce:mapSeen"); } catch { return null; } })();
       const lab = (opts, v) => opts.find(o => o[0] === v)?.[1] || "";
       const topicName = n => D.topics.find(t => t.id === n.tp)?.name || n.tp || "";
       const iso = t => new Date(t).toISOString().slice(0, 10);
       const day0 = iso(Date.now()), day1 = iso(Date.now() - 864e5);
-      const dayName = d => d === day0 ? "Today" : d === day1 ? "Yesterday" : nice(d);
+      const yr = day0.slice(0, 4);
+      const longDay = d => { try { return new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", ...(d.slice(0, 4) !== yr ? { year: "numeric" } : {}), timeZone: "UTC" }); } catch { return nice(d); } };
+      const dayName = d => (d === day0 ? "Today · " : d === day1 ? "Yesterday · " : "") + longDay(d);
       const STEP = 40;
       let list = [], shown = STEP, key = "", lastDay = "", perDay = new Map(), selId = null, mapOn = false, timer = 0;
       let peekN = null, peekEl = null, hideAt = 0, hovering = false, quietUntil = 0;
@@ -203,7 +205,7 @@
         const meta = [esc(n.src || "web"), kd && esc(kd), st && (n.ec === "ret" ? `<span class="st-ret">${esc(st)}</span>` : esc(st)), via && esc(via),
           n.deg ? `${n.deg} link${n.deg === 1 ? "" : "s"}` : ""].filter(Boolean);
         return `<article class="fc${n.id === selId ? " on" : ""}" data-fid="${esc(n.id)}" style="--c:var(--t${(n.g || 0) % 12})" aria-posinset="${i + 1}" aria-setsize="${list.length}">`
-          + `<button class="fc-main" type="button" data-fid="${esc(n.id)}"${n.id === selId ? ' aria-current="true"' : ""}>`
+          + `<button class="fc-main" type="button" data-fid="${esc(n.id)}" aria-expanded="false"${n.id === selId ? ' aria-current="true"' : ""}>`
           + `<span class="fc-top"><i class="dot" aria-hidden="true"></i>${esc(topicName(n))}${seenAt && n.d > seenAt ? `<b class="fc-new">New</b>` : ""}</span>`
           + `<span class="fc-t">${esc(n.t)}</span>${n.s ? `<span class="fc-s">${esc(clip(n.s, 200))}</span>` : ""}`
           + `<span class="fc-meta">${meta.map(x => `<span>${x}</span>`).join("")}</span></button>`
@@ -213,7 +215,7 @@
         let h = "";
         for (let i = from; i < to; i++) {
           const n = list[i];
-          if (n.d !== lastDay) { lastDay = n.d; h += `<h3 class="feed-day">${esc(dayName(n.d))}<span>${perDay.get(n.d)}</span></h3>`; }
+          if (n.d !== lastDay) { lastDay = n.d; const c = perDay.get(n.d); h += `<h3 class="feed-day">${esc(dayName(n.d))}<span>${c} ${c === 1 ? "discovery" : "discoveries"}</span></h3>`; }
           h += card(n, i);
         }
         return h;
@@ -236,7 +238,7 @@
           + (list.length ? `<div class="feed-list">${chunk(0, shown)}</div>${moreBtn()}`
             : `<p class="feed-none">No discovery matches these filters${cut ? " by this date" : ""}. Clear a filter in the bar below, or move the timeline on.</p>`);
         if (changed) { pane.scrollTop = 0; unpeek(); }
-        if (at >= 0) reveal(selId, false);
+        if (at >= 0) { if (openX) { const n = byId.get(selId), k0 = kbd; kbd = false; read(n, openX, true); kbd = k0; } reveal(selId, false); }
       }
       function more() {
         if (shown >= list.length) return;
@@ -258,14 +260,66 @@
       function sel(n) {
         const id = n && n.k === "i" ? n.id : null;
         if (id === selId) return;
-        if (selId) { const c = cardOf(selId); c?.classList.remove("on"); c?.querySelector(".fc-main")?.removeAttribute("aria-current"); }
+        if (selId) {
+          const c = cardOf(selId), inside = c?.contains(document.activeElement);
+          c?.classList.remove("on", "open"); c?.querySelector(".fc-body")?.remove();
+          const m = c?.querySelector(".fc-main"); m?.removeAttribute("aria-current"); m?.setAttribute("aria-expanded", "false");
+          if (inside && !id) m?.focus({ preventScroll: true });
+          openX = null;
+          if (peekN?.id === selId) unpeek();
+        }
         selId = id; if (!id) return;
         const at = list.findIndex(m => m.id === id); if (at < 0) return;
         while (shown <= at) more();
         const c = cardOf(id); if (!c) return;
         c.classList.add("on"); c.querySelector(".fc-main").setAttribute("aria-current", "true");
         reveal(id);
+        if (!hovering) peek(id, true);
       }
+      // Reading a discovery in place: its card opens under its headline with the full record, fetched once.
+      const STAND_WHY = Object.fromEntries(STAND.map(o => [o[0], o[2]])), VIA_WHY = Object.fromEntries(VIA.map(o => [o[0], o[2]]));
+      const DEPTH = { "full text": "the full text", abstract: "the abstract only", readme: "its README", card: "its model or dataset card" };
+      const recs = new Map();
+      const record = id => { if (!recs.has(id)) recs.set(id, fetch(`/api/v1/discoveries/${encodeURIComponent(id)}.json`).then(r => r.ok ? r.json() : null).then(j => j && j.data).catch(() => null)); return recs.get(id); };
+      const li = xs => xs.map(x => `<li>${esc(x)}</li>`).join("");
+      function reading(n, r) {
+        const f = (r && r.findings) || [], lim = (r && r.limitations) || [], ev = (r && r.evidence) || {};
+        let h = r && r.research_question ? `<p class="fc-rq"><span class="fc-k">The question</span> ${esc(r.research_question)}</p>` : "";
+        h += `<p class="fc-lede">${esc((r && r.summary) || n.s)}</p>`;
+        const why = (r && r.why_it_matters) || n.w;
+        if (why) h += `<h4 class="fc-k">Why it matters</h4><p class="fc-p">${esc(why)}</p>`;
+        if (f.length) h += `<h4 class="fc-k">What it found</h4><ul class="fc-list">${li(f.slice(0, 3))}</ul>${f.length > 3 ? `<p class="fc-more">${f.length - 3} more in the dossier</p>` : ""}`;
+        if (lim.length) h += `<h4 class="fc-k">Limits</h4><ul class="fc-list">${li(lim.slice(0, 2))}</ul>`;
+        const facts = [
+          n.ec && [`Standing · ${lab(STAND, n.ec)}`, STAND_WHY[n.ec]],
+          ev.strength && [`Evidence · ${ev.strength}${ev.type ? ` ${ev.type}` : ""}`, ev.rationale ? clip(ev.rationale, 220) : ""],
+          r && r.read_depth && ["Read from", DEPTH[r.read_depth] || r.read_depth],
+          [`Found by · ${lab(VIA, n.fv || "s")}`, VIA_WHY[n.fv || "s"]],
+          [n.src || "web", r && r.published && r.published !== n.d ? `Published ${nice(r.published)}; read here ${nice(n.d)}` : `Read here ${nice(n.d)}`],
+        ].filter(Boolean);
+        return h + `<dl class="fc-facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v || "")}</dd></div>`).join("")}</dl>`;
+      }
+      let openX = null, openedAt = 0;
+      function read(n, x, again) {
+        openX = x;
+        sel(n);
+        const c = cardOf(n.id); if (!c) return;
+        c.querySelector(".fc-body")?.remove();
+        c.classList.add("open"); c.querySelector(".fc-main").setAttribute("aria-expanded", "true");
+        const body = document.createElement("div");
+        body.className = "fc-body"; body.setAttribute("role", "region"); body.setAttribute("aria-label", `About: ${clip(n.t, 80)}`);
+        body.innerHTML = `<div class="fc-read" aria-busy="true">${reading(n, null)}</div>`
+          + `<div class="fc-acts"><a class="btn" href="${esc(n.u)}">Read the full dossier →</a><button class="linkish" type="button" data-fc-show>Show on the map</button><button class="linkish" type="button" data-fc-close>Close</button></div>`
+          + (x.more ? `<div class="fc-more-box">${x.more}</div>` : "") + x.stream;
+        c.appendChild(body);
+        reveal(n.id);
+        openedAt = performance.now();
+        // From the keyboard, focus goes to its headline once the key that opened it is done (else Enter would land there and shut it).
+        if (kbd && !again) { if (!pane.contains(document.activeElement)) from = document.activeElement; setTimeout(() => { const t = cardOf(n.id)?.querySelector(".fc-main"); if (t && selId === n.id) t.focus({ preventScroll: true }); }, 0); }
+        record(n.id).then(r => { if (!r || !body.isConnected) { body.querySelector(".fc-read")?.removeAttribute("aria-busy"); return; } const rd = body.querySelector(".fc-read"); rd.innerHTML = reading(n, r); rd.removeAttribute("aria-busy"); });
+      }
+      const canRead = n => !!n && n.k === "i" && mapOn && !pane.hidden && !$("#today").classList.contains("closed") && getComputedStyle($("#today")).display !== "none" && list.some(m => m.id === n.id);
+      const holds = el => !!el && pane.contains(el) && !!el.closest(".fc.open");
       // The line from a card to its dot.
       function peek(id, hold) {
         const n = byId.get(id), c = cardOf(id); if (!n || !c) return;
@@ -286,22 +340,29 @@
         requestAnimationFrame(() => { ticking = false; const c = topCard(); if (c) peek(c.dataset.fid); });
       }, { passive: true });
       pane.addEventListener("pointerover", e => { if (e.pointerType === "touch") return; const c = e.target.closest(".fc"); if (c) { hovering = true; peek(c.dataset.fid, true); } });
-      pane.addEventListener("pointerleave", () => { hovering = false; if (peekN) hideAt = performance.now() + 1200; });
+      const backToSel = () => { if (selId && cardOf(selId)) peek(selId, true); else if (peekN) hideAt = performance.now() + 1200; };
+      pane.addEventListener("pointerleave", () => { hovering = false; backToSel(); });
       pane.addEventListener("focusin", e => { const c = e.target.closest(".fc"); if (c) peek(c.dataset.fid, true); });
-      pane.addEventListener("focusout", e => { if (!pane.contains(e.relatedTarget) && !hovering && peekN) hideAt = performance.now() + 1200; });
+      pane.addEventListener("focusout", e => { if (!pane.contains(e.relatedTarget) && !hovering) backToSel(); });
       pane.addEventListener("click", e => {
         if (e.target.closest(".feed-more")) { e.preventDefault(); const k = shown; more(); pane.querySelectorAll(".fc")[k]?.querySelector(".fc-main")?.focus(); return; }
+        if (e.target.closest("[data-fc-close]")) { e.preventDefault(); clearFocus(); return; }
+        if (e.target.closest("[data-fc-show]")) { e.preventDefault(); const n = byId.get(e.target.closest(".fc")?.dataset.fid); if (n) focus(n); return; }
         const b = e.target.closest(".fc-main"); if (!b) return;
         const n = byId.get(b.dataset.fid); if (!n) return;
         if (!mapOn) { location.href = n.u; return; }
-        state.seq = streamSeq(); focus(n); sel(n);
+        if (b.getAttribute("aria-expanded") === "true") { if (performance.now() - openedAt > 350) clearFocus(); return; }
+        if (!(state.seq && state.seq.ids.includes(n.id))) state.seq = streamSeq();
+        focus(n);
       });
       function draw() {
         if (!svg) return;
         if (!peekN || !mapOn || pane.hidden || $("#today").classList.contains("closed") || performance.now() > hideAt) { if (peekN && performance.now() > hideAt) unpeek(); else svg.classList.add("off"); return; }
         const pr = pane.getBoundingClientRect(), r = peekEl.getBoundingClientRect();
         const p = peekN.x !== undefined && nodeVisible(peekN) ? screenOf(peekN) : null;
-        if (!p || r.bottom < pr.top || r.top > pr.bottom || p[0] < 0 || p[1] < 0 || p[0] > innerWidth || p[1] > innerHeight) { svg.classList.add("off"); return; }
+        // A dot under the feed itself (on a phone the feed covers most of the map) has no line: it would cross the text.
+        const fr = $("#today").getBoundingClientRect(), under = p && p[0] > fr.left - 6 && p[0] < fr.right + 6 && p[1] > fr.top - 6 && p[1] < fr.bottom + 6;
+        if (!p || under || r.bottom < pr.top || r.top > pr.bottom || p[0] < 0 || p[1] < 0 || p[0] > innerWidth || p[1] > innerHeight) { svg.classList.add("off"); return; }
         const right = r.left > p[0], sx = right ? r.left - 2 : r.right + 2, sy = Math.max(pr.top + 8, Math.min(pr.bottom - 8, r.top + Math.min(r.height / 2, 28)));
         const mx = (sx + p[0]) / 2, [path, ring, pulse] = svg.children;
         path.setAttribute("d", `M${sx.toFixed(1)} ${sy.toFixed(1)}C${mx.toFixed(1)} ${sy.toFixed(1)} ${mx.toFixed(1)} ${p[1].toFixed(1)} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`);
@@ -310,7 +371,7 @@
         svg.classList.remove("off");
       }
       render(true);
-      return { render: queue, now: () => render(), sel, draw, live: () => { mapOn = true; }, peek: id => peek(id), peeked: () => peekN?.id || null };
+      return { render: queue, now: () => render(), sel, draw, read, canRead, holds, live: () => { mapOn = true; }, peek: id => peek(id), peeked: () => peekN?.id || null };
     }
 
     // The row of slicers, each opening a menu of its values with counts; a bar of what is active; the address bar.
@@ -2092,8 +2153,8 @@
     function clearFocus() {
       if (!state.sel) return;
       state.sel = null; state.seq = null; state.hl.clear(); state.hlLinks.clear();
+      const back = (insp && insp.contains(document.activeElement)) || FEED.holds(document.activeElement) ? from : null;
       applyHighlight(); FEED.sel(null);
-      const back = insp && insp.contains(document.activeElement) ? from : null;
       $("#inspector").hidden = true;
       if (back?.isConnected) back.focus({ preventScroll: true });
       from = null;
@@ -2115,16 +2176,18 @@
       if (n.k === "i") {
         const rels = nb.filter(a => a.l.r in D.relations).sort((a, b) => relRank(a.l.r) - relRank(b.l.r));
         const concepts = nb.filter(a => a.l.r === "concept"), qs = nb.filter(a => a.l.r === "evidence");
-        h += `<div class="kicker" style="color:${topicColor(n.g)}">${esc(D.topics[n.g]?.name || "Discovery")}</div>
+        const head = `<div class="kicker" style="color:${topicColor(n.g)}">${esc(D.topics[n.g]?.name || "Discovery")}</div>
           <h2>${esc(n.t)}</h2><div class="meta mono"><span>${esc(n.src)}</span><span>${nice(n.d)}</span><span>${rels.length} synapse${rels.length === 1 ? "" : "s"}</span></div>
           <p>${esc(n.s)}</p>${n.w ? `<p class="why">${esc(n.w)}</p>` : ""}`;
+        const top = h; h = "";
         // The people behind it and any rising field it belongs to: each opens its own set on the map.
         const pp = (n.pp || []).filter(k => D.who?.[k]);
         if (pp.length) h += `<div class="kicker">People</div><div class="tags">${pp.map(k => `<button class="tag" data-id="au:${esc(k)}" title="Their discoveries on the map">${esc(D.who[k][0])}${D.who[k][1].length > 1 ? `<b>${D.who[k][1].length}</b>` : ""}</button>`).join(" ")}${n.np > pp.length ? ` <span class="muted small">and ${n.np - pp.length} more</span>` : ""}</div>`;
         if (n.geo) h += `<div class="kicker">On Earth</div><p class="small"><a href="${esc(n.geo[4])}">${esc(n.geo[3])}</a> <span class="muted">${n.geo[2] === "a" ? "the place it studied" : "where its authors worked"}</span><br><span class="muted">${esc(GEO_HOW[n.geo[5]] || "")}</span>${state.form !== "earth" ? ` · <button class="linkish" data-form-go="earth">see it on Earth</button>` : ""}</p>`;
         if ((n.hz || []).length) h += `<div class="kicker">On the horizon</div><div class="tags">${n.hz.map(k => D.rising[k]).filter(Boolean).map(r => `<button class="tag" data-id="rise:${esc(r.key)}" title="A rising field: its share of ${esc(r.field === "all" ? "all published research" : r.field + " papers")} grew ${pctOf(r.g1)} in ${r.year}">↗ ${esc(r.term)} <b>${pctOf(r.g1)}</b></button>`).join(" ")}</div>`;
-        // Where discoveries crowd together, list the others under the pointer so each one can still be reached.
-        h += alsoHere;
+        // Where discoveries crowd together, list the others under the pointer so each one can still be reached
+        // (in the card on the left only: the feed already lists them all).
+        const atNear = h.length;
         if (rels.length) h += `<div class="kicker">Synapses</div><ul class="syn">${rels.map(a => `<li style="--r:var(--r-${D.relations[a.l.r]?.fam || "context"})"><span class="rel mono">${esc(relLabel(a.l.r))}</span>${nodeBtn(a.id)}${a.l.n ? `<div class="note">${esc(a.l.n)}</div>` : ""}</li>`).join("")}</ul>`;
         if (qs.length) h += `<div class="kicker">Evidence for</div>${qs.map(a => nodeBtn(a.id)).join("")}`;
         const kin = nb.filter(a => a.l.r === "kin").sort((a, b) => (b.l.w || 0) - (a.l.w || 0));
@@ -2132,6 +2195,9 @@
         const args = nb.filter(a => a.l.r === "arg");
         if (args.length) h += `<div class="kicker">Bears on the thesis</div><ul class="syn">${args.map(a => `<li style="--r:${stanceColor(a.l.st)}"><span class="rel mono">${esc(a.l.st)}</span>${nodeBtn(a.id)}${a.l.n ? `<div class="note">${esc(a.l.n)}</div>` : ""}</li>`).join("")}</ul>`;
         if (concepts.length) h += `<div class="kicker">Bridges</div><div class="tags">${concepts.map(a => `<button class="tag" data-id="${esc(a.id)}">${esc(byId.get(a.id).t)}</button>`).join(" ")}</div>`;
+        // With the feed open, the discovery opens there, in place, as one reads down a page: no second card.
+        if (FEED.canRead(n)) { box.hidden = true; box.innerHTML = ""; FEED.read(n, { more: h, stream: streamBar(n), rels: rels.length }); return; }
+        h = top + head + h.slice(0, atNear) + alsoHere + h.slice(atNear);
       } else if (n.k === "c") {
         const its = nb.map(a => byId.get(a.id)).filter(Boolean);
         h += `<div class="kicker">Bridge concept</div><h2>${esc(n.t)}</h2>
@@ -2586,7 +2652,7 @@
     find.addEventListener("keydown", e => { if (e.key === "Enter") res.querySelector("[data-id]")?.click(); });
     addEventListener("keydown", e => {
       if (e.key === "/" && document.activeElement !== find) { e.preventDefault(); find.focus(); }
-      if (e.key === "Escape") { const inInsp = insp?.contains(document.activeElement); clearFocus(); if (!inInsp) find.blur(); res.innerHTML = ""; }
+      if (e.key === "Escape") { const inInsp = insp?.contains(document.activeElement) || FEED.holds(document.activeElement); clearFocus(); if (!inInsp) find.blur(); res.innerHTML = ""; }
     });
 
     // ── filters + timeline ───────────────────────────────────
