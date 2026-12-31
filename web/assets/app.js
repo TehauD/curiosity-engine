@@ -420,6 +420,11 @@
     $("#prefsReset")?.addEventListener("click", () => { if (confirm("Reset all display settings to defaults?")) { prefs = { ...DEFAULTS }; store(KEY, prefs); apply(); syncControls(); formatDates(); toast("Settings reset"); dispatchEvent(new CustomEvent("ce:prefs", { detail: { key: "*", prefs } })); } });
     $("#clearSaved")?.addEventListener("click", () => { if (confirm("Remove every saved discovery?")) { store(SAVED, {}); syncStars(); toast("Saved list cleared"); } });
     $("#clearRead")?.addEventListener("click", () => { store(READ, {}); syncStars(); toast("Reading history cleared"); });
+    // The map's panels: back to the standard layout, with nothing moved, resized or folded.
+    $("#layoutReset")?.addEventListener("click", () => {
+      try { localStorage.removeItem("ce:mapLayout"); const L = JSON.parse(localStorage.getItem("ce:mapLens") || "null"); if (L) { delete L.panels; localStorage.setItem("ce:mapLens", JSON.stringify(L)); } } catch {}
+      toast("Map layout reset");
+    });
   }
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", wire) : wire();
   const pagers = () => { $$("[data-pager]").forEach(b => pager(b)); pagerReveal(); };

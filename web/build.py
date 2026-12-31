@@ -28,6 +28,7 @@ import share as SHARE  # noqa: E402
 import world as WORLD  # noqa: E402
 from engine import inquiry as IQ  # noqa: E402
 from engine import linkcheck as LC  # noqa: E402
+from engine import prompts as PR  # noqa: E402
 from engine.project import project_signals  # noqa: E402
 E = html.escape
 
@@ -95,6 +96,15 @@ def rj(path, default=None):
 
 def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-") or "x"
+
+
+def title_case(s):
+    """A concept or theme name as a title: "quantum entanglement · bell nonlocality" becomes "Quantum entanglement · Bell
+    nonlocality". Only a part that starts with a plain lowercase word is touched, so "mRNA", "qLDPC" and "LLM" stay."""
+    def one(p):
+        m = re.match(r"(\s*)([a-z]+)(\b.*)", p, re.S)
+        return m.group(1) + m.group(2)[0].upper() + m.group(2)[1:] + m.group(3) if m and not re.match(r"[a-z]+[A-Z0-9]", p.strip()) else p
+    return " · ".join(one(p) for p in str(s).split(" · "))
 
 
 def ordinal(x):
@@ -426,6 +436,13 @@ class Site:
         self.sched_json = jdump(self.run_summary())
         self.digests = sorted((d for d in (rj(p) for p in sorted(glob.glob(os.path.join(data, "digests", "*.json")))) if d),
                               key=lambda d: d["date"], reverse=True)
+        # A day whose saved headline is the prompt's placeholder ("max 80 chars, ...") reads as the engine would title it
+        # without one; the next run that writes that day's digest replaces it for good.
+        for d in self.digests:
+            if PR.echoes_template(d.get("headline", "")):
+                its = [self.items[i] for i in d.get("items", []) if i in self.items]
+                tops = Counter(it["topic"] for it in its).most_common(2)
+                d["headline"] = f"{len(its)} discoveries, mostly in {' and '.join(self.tmap.get(t, {}).get('name', t) for t, _ in tops)}" if tops else "The day's discoveries"
         self.reflections = sorted((r for r in (rj(p) for p in sorted(glob.glob(os.path.join(data, "reflections", "*.json")))) if r),
                                   key=lambda r: r["date"], reverse=True)
         self.A = rj(os.path.join(data, "analysis.json"), {}) or {}
@@ -1829,9 +1846,10 @@ class Site:
     <div class="search-wrap"><input id="find" type="search" placeholder="Find in the map…  ( / )" autocomplete="off"><div id="findResults" class="find-results"></div></div>
     <div class="filters" id="filters" role="toolbar" aria-label="Filter the map"></div>
     <div class="slicebar" id="sliceBar" hidden></div>
-    <div class="timeline"><button id="play" title="Replay how the map grew, day by day">▶ Replay</button><button data-sample title="Jump to a random discovery (R)">⤨ Sample</button><div class="tlr"><canvas id="timeRib" aria-hidden="true"></canvas><input id="time" type="range" min="0" max="0" value="0" aria-label="Timeline: how far into the map's history to show"></div><span id="timeLabel"></span></div>
+    <div class="timeline"><button id="play" title="Replay how the map grew, day by day">▶ Replay</button><button data-sample title="Jump to a random discovery (R)">⤨ Sample</button><button id="layoutBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="layoutPop" title="Arrange the panels: presets, and Reset">▦ Layout</button><div class="tlr"><canvas id="timeRib" aria-hidden="true"></canvas><input id="time" type="range" min="0" max="0" value="0" aria-label="Timeline: how far into the map's history to show"></div><span id="timeLabel"></span></div>
   </div>
   <div class="slicepop glass" id="slicePop" role="group" hidden></div>
+  <div class="layoutpop glass" id="layoutPop" role="dialog" aria-label="Layout of the map's panels" hidden></div>
   <div class="maplegend glass" id="mapLegend">
     <button class="collapse" id="legendToggle" type="button" aria-expanded="true" aria-controls="legendInner">Shape and key ▾</button>
     <div class="lens" id="legendInner">
@@ -3206,7 +3224,7 @@ class Site:
             s = st[c]
             spans = sorted(s["topics"], key=lambda t: -s["topics"][t])
             rel = " ".join(f'<a class="tag" href="/concepts/{slug(o)}/">{E(o)}<b>{n}</b></a>' for o, n in co[c].most_common(16))
-            body = (f'<div class="pagehead"><div class="crumbs"><a href="/concepts/">Concepts</a></div><h1>{E(c)}</h1>'
+            body = (f'<div class="pagehead"><div class="crumbs"><a href="/concepts/">Concepts</a></div><h1>{E(title_case(c))}</h1>'
                     f'<div class="stats"><span><b>{s["n"]}</b> discoveries</span><span>first seen {tm(s["first"])}</span><span><b>{len(spans)}</b> topic{"s" if len(spans) != 1 else ""}</span></div>'
                     f'<p>{" ".join(self.chip(t) for t in spans)}</p><p class="small"><a href="/explore/#e={quote_url("c:" + c, safe="")}">Explore from here →</a></p></div>'
                     f'<div class="cols2"><section><h2>Mentions per week</h2><div class="chart" id="cw"></div></section>'
@@ -3229,7 +3247,7 @@ class Site:
         for c in self.clusters:
             its = [self.items[i] for i in c["items"] if i in self.items]
             mix = "".join(f'<i style="--c:{self.tvar(t)};flex:{n}" title="{E(self.tmap.get(t, {}).get("name", t))}: {n}"></i>' for t, n in sorted(c["topics"].items(), key=lambda kv: -kv[1]))
-            body = (f'<div class="pagehead"><div class="crumbs"><a href="/analysis/#themes">Themes</a></div><div class="kicker">Theme {c["id"][1:]}</div><h1>{E(c["label"])}</h1>'
+            body = (f'<div class="pagehead"><div class="crumbs"><a href="/analysis/#themes">Themes</a></div><div class="kicker">Theme {c["id"][1:]}</div><h1>{E(title_case(c["label"]))}</h1>'
                     f'<div class="stats"><span><b>{c["size"]}</b> discoveries</span><span>cohesion <b>{c["cohesion"]:.2f}</b></span><span><b>{len(c["topics"])}</b> topics</span></div>'
                     f'<div class="mix" style="height:8px">{mix}</div><p class="tags">{" ".join(f"<a class=tag href=/concepts/{slug(x)}/>{E(x)}</a>" for x in c["concepts"])}</p>'
                     f'<p class="note">A theme is a group of discoveries that sit close together in meaning (k-means on text embeddings), named by the concepts most distinctive to it. '
@@ -3850,9 +3868,14 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
         if h.get("ok"):
             return (f'<div class="health ok" role="status"><span class="hmark" aria-hidden="true">✓</span><div><b>Engine health: all clear</b>'
                     f'<span class="muted small"> · checked {when} over the last {h.get("runs_seen", 0)} runs</span></div></div>')
-        items = "".join(f'<li><b>{E(p["title"])}.</b> {E(p["detail"])}</li>' for p in h.get("problems") or [])
+        # What needs attention reads as a short list; the log lines behind each (model errors, ids) fold away beneath it.
+        probs = h.get("problems") or []
+        items = "".join(f'<li>{E(p["title"])}</li>' for p in probs)
+        detail = "".join(f'<li><b>{E(p["title"])}.</b> {E(p["detail"])}</li>' for p in probs if p.get("detail"))
         return (f'<div class="health warn" role="status"><span class="hmark" aria-hidden="true">!</span><div><b>Engine health: needs attention</b>'
-                f'<span class="muted small"> · checked {when}</span><ul>{items}</ul></div></div>')
+                f'<span class="muted small"> · {len(probs)} {"thing" if len(probs) == 1 else "things"} · checked {when}</span><ul>{items}</ul>'
+                + (f'<details class="hdetail"><summary>What the run logs say</summary><ul class="small">{detail}</ul></details>' if detail else "")
+                + '</div></div>')
 
     def recovery_panel(self):
         run = self.state.get("last_run") or {}
@@ -4676,6 +4699,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 {row("Signal particles", "Pulses travelling along connections.", sw("particles"))}
 {row("Auto-rotate", "Slow orbit when idle.", sw("orbit"))}
 {row("Labels", "A few at a time, the most important first, each held long enough to read and swapped while you are not using the map; or every label that has room; or none. Pointing at anything still names it.", seg("labels", [("hubs", "A few at a time"), ("all", "All that fit"), ("none", "None")]))}
+{row("Panel layout", "On the map, the Layout button offers a few arrangements, and any panel can be dragged by its title bar or resized from its corner. This puts every panel back in its standard place, unfolded.", '<button class="btn ghost sm ctl" id="layoutReset" type="button">Reset</button>')}
 {row("Node size", "Scale every node.", '<input class="ctl" type="range" min="0.6" max="1.8" step="0.1" data-pref="nodeScale" aria-label="Node size">')}
 </fieldset>
 <fieldset><legend>Your data</legend>

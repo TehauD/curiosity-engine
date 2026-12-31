@@ -2257,3 +2257,20 @@ def test_front_page_lead_and_desk_spread():
     assert S.front_score(site, it("x", "ai", read_depth="full text")) > S.front_score(site, it("y", "ai"))
     linked = it("z", "ai", links=[{"id": "q"}, {"id": "r", "back": True}])
     assert abs(S.front_score(site, linked) - S.front_score(site, it("w", "ai")) - 0.4) < 1e-9
+
+
+def test_template_placeholder_is_not_a_headline():
+    """A model that echoes the digest template's placeholder must not title a day with it."""
+    from engine import prompts as P
+    assert P.echoes_template("max 80 chars, specific not clickbait")
+    assert P.echoes_template("Max 80 chars — specific, not clickbait")
+    assert not P.echoes_template("Shared geometry across brains, LLMs and image-text models")
+    assert not P.echoes_template("")
+
+
+def test_title_case_keeps_acronyms():
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web"))
+    import build
+    assert build.title_case("quantum entanglement · bell nonlocality") == "Quantum entanglement · Bell nonlocality"
+    assert build.title_case("mRNA vaccines") == "mRNA vaccines"
+    assert build.title_case("qLDPC codes") == "qLDPC codes"

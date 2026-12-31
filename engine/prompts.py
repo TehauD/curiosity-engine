@@ -1,4 +1,5 @@
 """Prompts for each stage. Every stage asks for a single JSON object."""
+import re
 
 VOICE = (
     "You work for a curiosity engine that builds a public corpus of discovery. "
@@ -464,3 +465,17 @@ authors' names or the topic alone.
 {notes}
 
 Return JSON: {{"places": {{"1": [{{"name": "Lake Turkana, Kenya", "lat": 3.6, "lon": 36.1}}], "2": [], ...}}}}"""
+
+
+def _norm(t):
+    return re.sub(r"[^a-z0-9]+", " ", str(t).lower()).strip()
+
+
+def echoes_template(text, template=None):
+    """True when a model returned a JSON template's placeholder (e.g. "max 80 chars, specific not clickbait") as if it
+    were the answer. The placeholders are read from the template itself, so a new field is covered without a list."""
+    t = _norm(text)
+    if not t:
+        return False
+    vals = [_norm(v) for v in re.findall(r'"[a-z_]+":\s*"([^"]+)"', template if template is not None else DIGEST_USER)]
+    return any(t == v or (len(t) >= 12 and (t in v or v in t)) for v in vals if v)

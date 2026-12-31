@@ -84,6 +84,28 @@ for (const dir of ["d", "people", "topics"]) {
     const hb = await p.evaluate(() => { if (!window.CEhubs || !CEhubs.n) return null; const full = CEhubs.drawn(), overlaps = CEhubs.overlaps(), shown = CEhubs.labels().filter(l => l.show).length; CEtime.set(2); const early = CEhubs.drawn();
       CEtime.set(CEmap.items().length); CEhubs.focus(0); return { full, early, sel: CEhubs.sel(), overlaps, shown }; });
     if (hb && !(hb.full > 0 && hb.early < hb.full && hb.sel === 0 && hb.overlaps === 0 && hb.shown > 0)) fail(`map: hubs ${JSON.stringify(hb)}`);
+    // Layout: a preset moves the panels, a panel dragged by its title bar stays where it was dropped (and after a
+    // reload), it is not folded by the drag, and Reset puts everything back.
+    {
+      const rect = q => p.evaluate(q => { const r = document.querySelector(q).getBoundingClientRect(); return { l: r.left, t: r.top, w: r.width, h: r.height }; }, q);
+      await p.evaluate(() => document.querySelector("#inspector:not([hidden]) .x")?.click());   // an open card hides the key
+      const f0 = await rect("#today");
+      await p.click("#layoutBtn"); await p.click('[data-lay="mirror"]');
+      const fm = await rect("#today"), km = await rect("#mapLegend");
+      if (!(fm.l < 100 && km.l > 900)) fail(`map: the mirrored layout did not swap the panels (${JSON.stringify({ fm, km })})`);
+      await p.click('[data-lay="standard"]'); await p.keyboard.press("Escape");
+      if (!(await p.evaluate(() => document.getElementById("layoutPop").hidden))) fail("map: Escape did not close the layout menu");
+      const tg = await rect("#todayToggle");
+      await p.mouse.move(tg.l + 30, tg.t + tg.h / 2); await p.mouse.down(); await p.mouse.move(tg.l - 170, tg.t + 40, { steps: 6 }); await p.mouse.up();
+      const fd = await rect("#today"), shut = await p.evaluate(() => document.getElementById("today").classList.contains("closed"));
+      if (!(Math.abs(fd.l - (f0.l - 200)) < 12) || shut) fail(`map: dragging the feed ${JSON.stringify({ f0, fd, shut })}`);
+      await p.reload(); await p.waitForFunction(() => window.CEmap, null, { timeout: 20000 });
+      const fr = await rect("#today");
+      if (Math.abs(fr.l - fd.l) > 2 || Math.abs(fr.t - fd.t) > 2) fail(`map: a moved panel was not kept (${JSON.stringify({ fd, fr })})`);
+      await p.click("#layoutBtn"); await p.click("[data-lay-reset]");
+      const fz = await rect("#today"), lay = await p.evaluate(() => CElayout.get());
+      if (Math.abs(fz.l - f0.l) > 2 || Object.keys(lay.p).length || lay.preset !== "standard") fail(`map: Reset left ${JSON.stringify({ fz, lay })}`);
+    }
     // Labels a few at a time: no more than the budget, none overlapping, and a swap names something else.
     await p.keyboard.press("Escape"); await p.waitForTimeout(300);
     const lb = await p.evaluate(() => { const a = CEmap.labels(), b = CEmap.rotate(), c = CEmap.labels(); return { a, b, c }; });

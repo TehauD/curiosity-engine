@@ -30,8 +30,157 @@
       try { const L = JSON.parse(localStorage.getItem("ce:mapLens")) || {}; L.panels = PANELS; localStorage.setItem("ce:mapLens", JSON.stringify(L)); } catch {}
     };
     fold(phone ? key === "today" : PANELS[key] === "closed");
-    tog.addEventListener("click", () => fold(!panel.classList.contains("closed"), true));
+    tog.addEventListener("click", () => { if (LAY.dragged) return; fold(!panel.classList.contains("closed"), true); LAY.changed(); });
+    FOLDS[key] = closed => { fold(closed, true); LAY.changed(); };
+    LAY.apply();
   }
+  const FOLDS = {};
+
+  // ── layout: a few presets, and panels moved or resized by hand ──
+  // A preset places the panels (the key, the feed and the card that opens for a hub, a day or a person); any panel can
+  // then be dragged by its title bar and resized from its lower corner. Each is kept against the edges it is nearest,
+  // so it stays in place when the window changes size. Choosing a preset, or Reset, puts every panel back. Kept in
+  // this browser only; on a phone the panels keep their fixed places.
+  const LAYOUT_KEY = "ce:mapLayout";
+  const PRESETS = [
+    ["standard", "Standard", "Key on the left, discoveries on the right"],
+    ["reading", "Reading", "A wider feed for reading; the key folded"],
+    ["mirror", "Mirrored", "Discoveries on the left, key and cards on the right"],
+    ["map", "Map first", "Both panels folded to tabs, the map in full"],
+  ];
+  const LAY = (() => {
+    let L; try { L = JSON.parse(localStorage.getItem(LAYOUT_KEY)) || {}; } catch { L = {}; }
+    if (!PRESETS.some(p => p[0] === L.preset)) L.preset = "standard";
+    L.p = L.p && typeof L.p === "object" ? L.p : {};
+    const PAN = { today: "#today", key: "#mapLegend", card: "#inspector" };
+    const phone = () => matchMedia("(max-width: 760px)").matches;
+    const save = () => { try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(L)); } catch {} };
+    const hud = () => document.getElementById("hud");
+    const TOP = 60, M = 8;   // the header's height, and the least margin kept from the window's edges
+    // panels stay above the dock (search, filters and the timeline), so its controls and their own corners stay in reach
+    const foot = () => { const d = document.querySelector(".dock"); const r = d && d.getBoundingClientRect(); return r && r.height ? Math.max(M, innerHeight - r.top + M) : M; };
+    const place = (el, q) => {
+      const st = el.style;
+      if (!q || phone()) { for (const k of ["left", "right", "top", "bottom", "width", "height", "maxHeight"]) st[k] = ""; el.classList.remove("moved"); return; }
+      const W = innerWidth, H = innerHeight, w = Math.max(200, Math.min(q.w || el.offsetWidth, W - 2 * M));
+      const h = q.h ? Math.max(120, Math.min(q.h, H - TOP - M)) : 0;
+      const F = foot(), x = Math.max(M, Math.min(q.x, W - w - M)), y = q.ay === "t" ? Math.max(TOP, Math.min(q.y, H - F - 48)) : Math.max(F, Math.min(q.y, H - TOP - 48));
+      el.classList.add("moved");
+      // never taller than the room between the header and the dock, on the side it is kept against
+      const room = q.ay === "t" ? H - y - F : H - TOP - y;
+      st.width = w + "px"; st.height = h ? Math.min(h, room) + "px" : ""; st.maxHeight = h ? "none" : room + "px";
+      if (q.ax === "r") { st.right = x + "px"; st.left = "auto"; } else { st.left = x + "px"; st.right = "auto"; }
+      if (q.ay === "b") { st.bottom = y + "px"; st.top = "auto"; } else { st.top = y + "px"; st.bottom = "auto"; }
+    };
+    const api = {
+      dragged: false,
+      get: () => JSON.parse(JSON.stringify(L)),
+      apply() {
+        const h = hud(); if (!h) return;
+        for (const [k] of PRESETS) h.classList.toggle("lay-" + k, L.preset === k);
+        for (const [k, q] of Object.entries(PAN)) { const el = document.querySelector(q); if (el) place(el, L.p[k]); }
+      },
+      changed() { dispatchEvent(new Event("ce:layout")); },
+      preset(k, fromUser = true) {
+        L.preset = k; L.p = {}; save(); api.apply();
+        if (fromUser) {
+          const fold = { standard: [false, false], reading: [false, true], mirror: [false, false], map: [true, true] }[k];
+          FOLDS.today?.(fold[0]); FOLDS.key?.(fold[1]);
+        }
+        api.changed(); syncLayoutPop();
+      },
+      reset() { api.preset("standard"); },
+      // where a panel now stands, kept against its nearer edges
+      keep(key, el, sized) {
+        const r = el.getBoundingClientRect(), W = innerWidth, H = innerHeight, q = L.p[key] || {};
+        q.ax = r.left + r.width / 2 > W / 2 ? "r" : "l"; q.x = Math.round(q.ax === "r" ? W - r.right : r.left);
+        q.ay = r.top + r.height / 2 > (H + TOP) / 2 ? "b" : "t"; q.y = Math.round(q.ay === "b" ? H - r.bottom : r.top);
+        q.w = Math.round(r.width); if (sized) q.h = Math.round(r.height);
+        L.p[key] = q; save(); place(el, q); api.changed(); syncLayoutPop();
+      },
+    };
+    // Dragging: from the title bar (the fold button, or the card's top strip), or the lower corner to resize.
+    const GRIP = 18;
+    const INTERACTIVE = "a,input,select,textarea,label,summary,[contenteditable],.x,[data-fc-close],[role=tab],.ptabs button";
+    const mode = (el, key, e) => {
+      if (phone() || el.classList.contains("closed")) return null;
+      const r = el.getBoundingClientRect();
+      if (e.clientX > r.right - GRIP && e.clientY > r.bottom - GRIP) return "size";
+      if (e.target.closest(".collapse")?.parentElement === el) return "move";
+      if (key === "card" && e.clientY < r.top + 30 && !e.target.closest(INTERACTIVE + ",button")) return "move";
+      return null;
+    };
+    addEventListener("pointerdown", e => {
+      if (e.button !== 0) return;
+      for (const [key, q] of Object.entries(PAN)) {
+        const el = document.querySelector(q); if (!el || el.hidden || !el.contains(e.target)) continue;
+        const m = mode(el, key, e); if (!m) return;
+        const r0 = el.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY, F = foot();
+        let on = false;
+        const move = ev => {
+          const dx = ev.clientX - x0, dy = ev.clientY - y0;
+          if (!on) { if (Math.hypot(dx, dy) < 5) return; on = true; api.dragged = true; el.classList.add("dragging"); document.body.classList.add("laying"); }
+          ev.preventDefault();
+          const st = el.style; st.right = st.bottom = "auto"; el.classList.add("moved");
+          if (m === "move") {
+            st.left = Math.max(M, Math.min(innerWidth - r0.width - M, r0.left + dx)) + "px";
+            st.top = Math.max(TOP, Math.min(innerHeight - F - Math.min(r0.height, innerHeight - F - TOP), r0.top + dy)) + "px";
+            st.width = r0.width + "px"; st.height = r0.height + "px"; st.maxHeight = "none";
+          } else {
+            st.left = r0.left + "px"; st.top = r0.top + "px";
+            st.width = Math.max(220, Math.min(innerWidth - r0.left - M, r0.width + dx)) + "px";
+            st.height = Math.max(140, Math.min(innerHeight - r0.top - F, r0.height + dy)) + "px"; st.maxHeight = "none";
+          }
+        };
+        const up = () => {
+          removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up);
+          el.classList.remove("dragging"); document.body.classList.remove("laying");
+          // the feed and the key keep the height they were dropped with; the card fits what it shows unless resized
+          if (on) { api.keep(key, el, key !== "card" || m === "size" || !!(L.p[key] && L.p[key].h)); setTimeout(() => (api.dragged = false), 0); }
+        };
+        addEventListener("pointermove", move, { passive: false }); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+        return;
+      }
+    }, true);
+    addEventListener("pointermove", e => {   // the resize cursor over a panel's lower corner
+      if (e.buttons || phone()) return;
+      for (const [key, q] of Object.entries(PAN)) {
+        const el = document.querySelector(q); if (!el || el.hidden) continue;
+        const m = el.contains(e.target) ? mode(el, key, e) : null;
+        el.classList.toggle("resize-at", m === "size");
+      }
+    }, { passive: true });
+    let rz = 0; addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => api.apply()); });
+    return api;
+  })();
+  // The layout menu, next to Replay: the presets as a choice of one, with a note on dragging and a Reset.
+  function syncLayoutPop() {
+    const pop = document.getElementById("layoutPop"); if (!pop) return;
+    const L = LAY.get(), custom = Object.keys(L.p).length > 0;
+    pop.querySelectorAll("[data-lay]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.lay === L.preset)));
+    const st = pop.querySelector(".lay-state"); if (st) st.textContent = custom ? "You have moved or resized a panel: choosing a layout, or Reset, puts it back." : "Drag a panel by its title bar to move it; drag its lower right corner to resize it.";
+  }
+  function layoutMenu() {
+    const btn = document.getElementById("layoutBtn"), pop = document.getElementById("layoutPop");
+    if (!btn || !pop) return;
+    pop.innerHTML = `<div class="lay-h">Layout</div><div role="radiogroup" aria-label="Layout of the panels" class="lay-list">`
+      + PRESETS.map(([k, l, d]) => `<button type="button" role="radio" data-lay="${k}" aria-checked="false"><b>${l}</b><small>${d}</small></button>`).join("")
+      + `</div><p class="lay-state small"></p><button type="button" class="btn ghost sm" data-lay-reset>Reset layout</button>`;
+    const open = on => { pop.hidden = !on; btn.setAttribute("aria-expanded", String(on)); if (on) { syncLayoutPop(); (pop.querySelector('[aria-checked="true"]') || pop.querySelector("[data-lay]")).focus(); } };
+    btn.addEventListener("click", () => open(pop.hidden));
+    pop.addEventListener("click", e => {
+      const b = e.target.closest("[data-lay]"); if (b) { LAY.preset(b.dataset.lay); return; }
+      if (e.target.closest("[data-lay-reset]")) { LAY.reset(); btn.focus(); open(false); }
+    });
+    pop.addEventListener("keydown", e => {
+      if (e.key === "Escape") { e.stopPropagation(); open(false); btn.focus(); return; }
+      const bs = [...pop.querySelectorAll("[data-lay]")], i = bs.indexOf(document.activeElement);
+      if (i >= 0 && /Arrow(Down|Up|Left|Right)/.test(e.key)) { e.preventDefault(); bs[(i + (/Down|Right/.test(e.key) ? 1 : bs.length - 1)) % bs.length].focus(); }
+    });
+    addEventListener("pointerdown", e => { if (!pop.hidden && !pop.contains(e.target) && !btn.contains(e.target)) open(false); }, true);
+    window.CElayout = { get: LAY.get, preset: k => LAY.preset(k), reset: () => LAY.reset() };
+  }
+  layoutMenu();
 
   const ITEM_PARTICLES = { contradicts: 4, extends: 2, supports: 1, analogy: 1, applies: 1, context: 0, evidence: 1, concept: 0 };
 
@@ -2948,6 +3097,7 @@
     addEventListener("ce:prefs", retheme);
 
     addEventListener("resize", () => { G.width(innerWidth).height(innerHeight); bloom.setSize(innerWidth, innerHeight); aimView(); stepView(true); });
+    addEventListener("ce:layout", () => { if (state.form === "earth") aimView(); });
   }
 
   // ── HUD panels (no WebGL needed) ───────────────────────────

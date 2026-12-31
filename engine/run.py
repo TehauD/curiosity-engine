@@ -2103,6 +2103,11 @@ class Engine:
         except ValueError as e:
             print(f"  digest: {e}; keeping a plain digest")
             res = {}
+        if P.echoes_template(res.get("headline", "")):   # the template's placeholder, not a headline
+            print("  digest: the model returned the template's placeholder as the headline; using a plain one")
+            res.pop("headline", None)
+        if P.echoes_template(d.get("headline", "")):
+            d["headline"] = ""
         if res.get("headline") or not d["headline"]:
             tops = Counter(it["topic"] for it in items).most_common(2)
             names = {t["id"]: t["name"] for t in self.cfg.get("topics", [])}
