@@ -1702,3 +1702,13 @@ body.laying .resize-at, body.laying .resize-at * { cursor: nwse-resize !importan
 /* Paragraphs keep a readable line (about 75 characters) even on the wide pages; a cap only ever narrows. */
 main p, main .prose li { max-width: 75ch; }
 main .hud p, main .card p, main td p, main figure p { max-width: none; }
+/* "How this is counted": a page's method, one click away instead of in front of its content. Also the health log. */
+details.howc, details.hdetail { margin: .4rem 0 1rem; }
+details.howc > summary, details.hdetail > summary { font-size: .8125rem; color: var(--ink-3); width: fit-content; }
+details.howc > summary:hover, details.hdetail > summary:hover { color: var(--ink-2); }
+details.howc[open] { border-left: 2px solid var(--line); padding-left: .8rem; }
+details.howc p { color: var(--ink-2); }
+/* People: the best-connected list. Names are underlined, so they never rely on colour alone beside their counts. */
+.bestconn { padding-left: 1.4rem; }
+.bestconn li { margin: .2rem 0; }
+.bestconn a { text-decoration: underline; text-underline-offset: .15em; text-decoration-thickness: from-font; }

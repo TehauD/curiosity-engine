@@ -27,7 +27,17 @@
   if (cd && window.Charts) Charts.bars("#cw", { cats: cd.weeks, catFmt: wk, series: [{ name: "Discoveries", color: T => T.accent, values: cd.counts }], height: 180 });
 
   const cf = $("#cfilter");
-  if (cf) cf.addEventListener("input", () => { const q = cf.value.toLowerCase(); $$("#ctable tbody tr").forEach(r => (r.hidden = q && !r.cells[0].textContent.toLowerCase().includes(q))); });
+  if (cf) {   // the 100 most frequent concepts show until a filter, a sort or "Show all" reaches the rest
+    const crows = $$("#ctable tbody tr"), call = document.getElementById("call");
+    let full = false;
+    const show = () => { const q = cf.value.trim().toLowerCase();
+      crows.forEach(r => (r.hidden = q ? !r.cells[0].textContent.toLowerCase().includes(q) : !full && r.hasAttribute("data-x")));
+      if (call) call.hidden = full || !!q; };
+    cf.addEventListener("input", show);
+    call?.addEventListener("click", () => { full = true; show(); });
+    document.querySelector("#ctable thead")?.addEventListener("click", () => { full = true; show(); });
+    show();
+  }
 
   // Saved page
   const sl = $("#savedList");

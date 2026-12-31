@@ -583,7 +583,7 @@ class People:
 <p class="lede">Every discovery here began as someone's research or someone's project. These are the {len(P) - nmk:,} people who wrote the work the engine has read, from {len(self.inst):,} institutions in {len(self.countries)} countries{f", and the {nmk:,} makers behind the software, models and datasets it read" if nmk else ""}.</p>
 <div class="stats"><span><b>{len(P) - nmk:,}</b> researchers</span>{f"<span><b>{nmk:,}</b> makers on GitHub and Hugging Face</span>" if nmk else ""}<span><b>{orc:,}</b> with an ORCID iD</span><span><b>{len(self.inst):,}</b> institutions</span><span><b>{len(self.countries)}</b> countries</span></div>
 {S.lenses("/people/")}</div>
-{f'<h2 class="nethead">How they connect</h2>' + self.net_block(' <a href="/people/network/">The whole network: circles, bridges and every tie →</a>') if self.circ or self.ties else ""}
+{self.connected_block()}
 <p class="actions"><a class="btn ghost sm" href="/people/following/">Following</a></p>
 <p class="note">Names and affiliations are as printed on each paper, via <a href="https://openalex.org" rel="external">OpenAlex</a>. People are told apart by their OpenAlex identity, not by name. Makers are told apart by their GitHub or Hugging Face login, with only their public counts there. Nothing beyond public scholarly, GitHub and Hugging Face metadata is collected.</p>
 <div id="followNew"></div>
@@ -598,7 +598,7 @@ class People:
 <div class="tw" tabindex="0"><table class="sortable" id="ptable"><thead><tr><th data-sort="text">Name</th><th>Affiliation</th><th class="n" data-sort="num">Here</th><th data-sort="num">Territories</th><th data-sort="text">First seen</th></tr></thead><tbody>{rows}</tbody></table></div>
 {f'<p class="center"><button class="btn ghost sm" id="pall">Show all {len(P):,}</button></p>' if len(P) > 60 else ""}</section>"""
         S.page("people/index.html", "People", body, active="/people/", desc="The researchers behind the work the Discover engine reads: who they are, where they work, who they work with.",
-               scripts='<script src="/assets/pages.js" defer></script><script src="/assets/people-net.js" defer></script><script src="/assets/follow.js" defer></script>')
+               scripts='<script src="/assets/pages.js" defer></script><script src="/assets/follow.js" defer></script>')
 
     def rising_block(self):
         """The people behind the fields Horizon sees rising: where the people and the horizon meet."""
@@ -617,13 +617,27 @@ class People:
         drawn = self._drawn
         return any(i in drawn and p["key"] in self.anchors(i) for i in p["items"])
 
+    def connected_block(self):
+        """The best-connected people, as a short list. The network itself is drawn once, on its own page."""
+        if not (self.circ or self.ties):
+            return ""
+        # Ties beyond co-authorship: a long author list on one paper makes many co-authors, not a bridge between fields.
+        far = lambda k: sum(1 for t in self.adj[k].values() if t["k"] != 1)
+        top = sorted((k for k in self.adj if k in self.P and far(k)), key=lambda k: (-far(k), -len(self.P[k]["items"]), self.P[k]["name"]))[:10]
+        li = "".join(f'<li><a class="t" href="{self.P[k]["url"]}">{E(self.P[k]["name"])}</a> <span class="small muted">{far(k)} ties · '
+                     f'{len(self.P[k]["items"])} discover{"ies" if len(self.P[k]["items"]) != 1 else "y"} · '
+                     f'<a href="/people/network/#p={E(k)}">in the network</a></span></li>' for k in top)
+        return (f'<section class="block"><div class="sechead"><h2>Best connected</h2><a class="small" href="/people/network/">The whole network: circles, bridges and every tie →</a></div>'
+                f'<p class="note">The people whose work links most often to the work of others: through linked papers, shared ideas, close meaning and shared institutions, not co-authorship alone.</p>'
+                f'<ol class="plain bestconn">{li}</ol></section>' if li else "")
+
     def circle_teaser(self):
         if not self.circ:
             return ""
         cs = "".join(f'<li id="circle-{c["n"]}" class="circle"><a href="/people/network/#circle-{c["n"]}" data-circle="{c["n"]}"><b>{E(self.circle_name(c))}</b></a> <span class="small muted">{len(c["members"])} people · {len(c["items"])} discoveries</span> '
                      f'{" ".join(self.S.chip(t) for t, _ in c["topics"].most_common(2))}</li>' for c in self.circ[:8])
         return (f'<section class="block"><div class="sechead"><h2>Circles forming</h2><a class="small" href="/people/network/">The whole network →</a></div>'
-                f'<p class="note">Groups of people whose work keeps meeting, through co-authorship, linked papers, shared ideas and close meaning. Select one to light it up in the network above.</p><ul class="plain circles">{cs}</ul></section>')
+                f'<p class="note">Groups of people whose work keeps meeting, through co-authorship, linked papers, shared ideas and close meaning. Select one to see it in the network.</p><ul class="plain circles">{cs}</ul></section>')
 
     # ── for the search index and the open graph ──
     def search_entries(self):

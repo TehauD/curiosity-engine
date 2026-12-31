@@ -1465,14 +1465,17 @@ class Site:
                     + (f'<div class="answer"><div class="kicker">Published since it was proposed</div><ul class="plain small">{later}</ul></div>' if later else "")
                     + f'<p class="small muted">Found between <a href="{self.url(a)}">{E(clip(a["title"], 80))}</a> and <a href="{self.url(b)}">{E(clip(b["title"], 80))}</a>.</p></article>')
         head = (f'<div class="pagehead"><div class="kicker">Literature-based discovery</div><h1>Uncharted connections</h1>'
-                f'<p class="lede">Connections between fields that, as far as the published record shows, nobody has studied. {E(name)} looks for two discoveries '
+                f'<p class="lede">Connections between fields that, as far as the published record shows, nobody has studied: two ideas that each have a '
+                f'literature of their own, yet almost never appear together.</p>'
+                '<details class="howc"><summary>How this is counted</summary>'
+                f'<p class="small">{E(name)} looks for two discoveries '
                 f'from different domains that share a mechanism or structure, names a specific idea from each side, and proposes how they might connect. '
                 f'OpenAlex (about 250 million works) then counts the papers that mention both. A connection is kept only if each idea has a real literature of its own '
                 f'yet the two almost never appear together.</p>'
-                f'<p class="muted small">This is the method Don Swanson used in the 1980s to spot, from two literatures that never cited each other, that fish oil '
+                f'<p class="small">This is the method Don Swanson used in the 1980s to spot, from two literatures that never cited each other, that fish oil '
                 f'might help Raynaud\'s disease; a clinical trial later found it did. Most proposals here will turn out to be wrong or already known under another '
                 f'name: each says how it could be tested and why it might fail. {E(name)} re-checks each one weekly; when papers published after the proposal '
-                f'study the pair, it is marked as explored by others.</p></div>')
+                f'study the pair, it is marked as explored by others.</p></details></div>')
         body = head
         for title, st in (("Uncharted", "open"), ("Explored by others since", "explored")):
             xs = [l for l in L if l["status"] == st]
@@ -1716,7 +1719,9 @@ class Site:
         body = (f'<div class="pagehead"><div class="kicker">Forecasting</div><h1>Horizon</h1>'
                 f'<p class="lede">What may be coming: research areas from {E(name)}\'s reading whose share of everything published is growing fastest, '
                 f'and the dated predictions {E(name)} makes, graded against the wider literature, with its track record kept in the open.</p>{self.lenses("/horizon/")}</div>')
-        body += ('<h2>Rising fields</h2><p class="muted small">Each idea is looked up in OpenAlex by year, counted only among papers in the fields of the '
+        body += ('<h2>Rising fields</h2><p class="muted small">Ideas whose share of the papers in their own field grew at least 25% in the last complete '
+                 f'year{f" ({yr})" if yr else ""}, by OpenAlex counts. Treat them as leads.</p>'
+                 '<details class="howc"><summary>How this is counted</summary><p class="small">Each idea is looked up in OpenAlex by year, counted only among papers in the fields of the '
                  'discovery it came from (OpenAlex files each paper under up to three topics, each in one of 26 fields), and taken as a share of all papers in those fields that year, because OpenAlex keeps adding sources and raw counts rise '
                  'for everything. The field matters because one word can name different things: “spatial coherence” is mostly optics and signal processing, '
                  'and only about a tenth of its papers are in the Earth sciences. Rising means its share grew at least 25% in the last complete '
@@ -1724,7 +1729,7 @@ class Site:
                  'two years\' paper counts (treated as Poisson counts), so a jump from a handful of papers is marked as possibly chance; the interval '
                  'covers counting noise only, not changes in what OpenAlex indexes. Each lists the discoveries here from the same field that '
                  'mention it or sit closest in meaning to where it was found, and the people who wrote them. A field can still hold more than one sense of a '
-                 'phrase, so treat these as leads. <a href="/methods/#words">How words are told apart</a>.</p>')
+                 'phrase, so treat these as leads. <a href="/methods/#words">How words are told apart</a>.</p></details>')
         if rising:
             body += '<div class="risegrid">' + "".join(card(t) for t in rising) + "</div>"
         else:
@@ -3233,14 +3238,17 @@ class Site:
                     f'<script type="application/json" id="cdata">{jdump({"weeks": weeks, "counts": s["weeks"]})}</script>')
             self.page(f"concepts/{slug(c)}/index.html", c, body, active="/topics/", pack=True,
                       head='<script src="/assets/charts.js" defer></script>', scripts='<script src="/assets/pages.js" defer></script>')
-        rows = "".join(f'<tr><td><a class="t" href="/concepts/{slug(c)}/">{E(c)}</a></td><td class="n">{st[c]["n"]}</td><td class="n">{len(st[c]["topics"])}</td>'
+        TOP = 100   # the most frequent show first; the filter and "Show all" reach the rest
+        rows = "".join(f'<tr{" data-x" if k >= TOP else ""}><td><a class="t" href="/concepts/{slug(c)}/">{E(c)}</a></td><td class="n">{st[c]["n"]}</td><td class="n">{len(st[c]["topics"])}</td>'
                        f'<td data-v="{st[c]["first"]}">{tm(st[c]["first"])}</td><td data-spark="{",".join(map(str, st[c]["weeks"][-12:]))}" style="--c:var(--q5)"></td></tr>'
-                       for c in sorted(st, key=lambda c: (-st[c]["n"], c)))
+                       for k, c in enumerate(sorted(st, key=lambda c: (-st[c]["n"], c))))
         self.page("concepts/index.html", "Concepts", f'<div class="pagehead"><div class="crumbs"><a href="/topics/">Topics</a></div><h1>Concepts</h1>'
-                  f'<p class="lede">Every concept the engine has tagged, with how often it appears, how many topics it bridges, and its recent trend.</p></div>'
+                  f'<p class="lede">Every concept the engine has tagged, with how often it appears, how many topics it bridges, and its recent trend.</p>'
+                  f'<p class="small muted">The {min(TOP, len(st))} most frequent of {len(st):,} are shown; filter to find any of them.</p></div>'
                   f'<div class="toolbar"><input type="search" id="cfilter" placeholder="Filter concepts…" class="grow"><button class="btn ghost sm" data-csv="ctable">Download CSV</button></div>'
                   f'<div class="tw" tabindex="0"><table class="sortable" id="ctable"><thead><tr><th data-sort="text">Concept</th><th class="n" data-sort="num">Discoveries</th><th class="n" data-sort="num">Topics</th>'
-                  f'<th data-sort="text">First seen</th><th>Last 12 weeks</th></tr></thead><tbody>{rows}</tbody></table></div>',
+                  f'<th data-sort="text">First seen</th><th>Last 12 weeks</th></tr></thead><tbody>{rows}</tbody></table></div>'
+                  + (f'<p class="center"><button class="btn ghost sm" id="call">Show all {len(st):,}</button></p>' if len(st) > TOP else ""),
                   active="/topics/", head='<script src="/assets/charts.js" defer></script>', scripts='<script src="/assets/pages.js" defer></script>')
 
     def cluster_pages(self):
@@ -3363,8 +3371,14 @@ class Site:
             ("Predictions", len(P), f"{ps.get('hit', 0)} came true · {ps.get('miss', 0)} didn't · {ps.get('unclear', 0)} unclear · {ps.get('pending', 0)} waiting ({nxt})"),
             ("Reflections", len(self.reflections), (f"latest {nice_date(last_r['date'])}: {self.trigger_label(last_r.get('trigger'))}" if last_r else "the first comes once there is enough to reflect on")),
         ]
-        return ('<section class="block"><h2>Totals</h2><div class="tiles">' + "".join(
-            f'<div class="tile"><div class="k">{E(k)}</div><b>{v:,}</b><span>{E(n)}</span></div>' for k, v, n in tiles) + "</div></section>")
+        # One sentence on the work behind the questions; every total is one click away beneath it.
+        line = (f'{len(notes) + rejected:,} pieces of evidence checked, {len(notes):,} kept'
+                f' · {sum(q.get("searches", 0) for q in Q):,} searches'
+                + ((lambda g: f' · {len(P)} prediction{"s" if len(P) != 1 else ""}, '
+                    + (f'{ps.get("hit", 0)} of {g} graded came true' if g else "none due yet"))(ps.get("hit", 0) + ps.get("miss", 0) + ps.get("unclear", 0)) if P else "")
+                + f' · {len(self.reflections)} reflection{"s" if len(self.reflections) != 1 else ""}')
+        return (f'<p class="muted small qtotals">{E(line)}.</p><details class="howc"><summary>All the totals</summary><div class="tiles">' + "".join(
+            f'<div class="tile"><div class="k">{E(k)}</div><b>{v:,}</b><span>{E(n)}</span></div>' for k, v, n in tiles) + "</div></details>")
 
     @staticmethod
     def trigger_label(t):
@@ -3841,6 +3855,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <p class="lede">The engine runs on GitHub Actions {when}. Each run gathers candidates, reads the best, links them into the corpus and learns from what happened. Here is what each run did, how long it took, its log, and when the next one is due.</p></div>
 <section class="block" id="next"><div class="runstatus" id="runStatus"><p class="muted">Loading…</p></div></section>
 <section class="block" id="overview"><div class="tiles" id="runTiles"></div></section>
+{self.recovery_panel()}
 <section class="block" id="self"><h2>How it manages itself</h2>
 <p class="note">No extra model calls: each run measures what every kind of optional work produced per call, and splits the next run's call budget so the best-paying work is funded first. Light runs bank calls they don't need for the next full run. A few thresholds tune themselves from labels the engine produces anyway, each within fixed bounds.</p>
 <div class="grid2"><div><h3>Budget by value per call</h3><div id="selfPlan"></div></div><div><h3>Self-tuned settings</h3><div id="selfTune"></div></div></div>
@@ -3915,7 +3930,6 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <p class="lede">The language models are frozen; what learns is the engine's judgment: where it looks, what it keeps, and what it expects. These charts show whether that judgment is improving.</p>
 <p class="small"><a href="/runs/">Run history, logs and the next scheduled run →</a></p></div>
 {self.health_panel()}
-{self.recovery_panel()}
 <div class="tiles">{tiles}</div>
 
 <section class="obs" id="timelapse-sec"><h2>Time-lapse</h2>

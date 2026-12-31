@@ -34,7 +34,7 @@ for (const dir of ["d", "people", "topics"]) {
         const r = await p.goto(base + u, { waitUntil: "load" });
         if (!r || r.status() !== 200) fail(`${theme} ${u}: HTTP ${r && r.status()}`);
         await p.waitForTimeout(u === "/" ? 4000 : 600);
-        if (u === "/people/network/" || u === "/people/") await p.waitForFunction(() => window.CEnet && CEnet.settled, null, { timeout: 75000 }).catch(() => fail(`${theme} ${u}: the layout did not settle`));   // a slow runner draws far fewer frames
+        if (u === "/people/network/") await p.waitForFunction(() => window.CEnet && CEnet.settled, null, { timeout: 75000 }).catch(() => fail(`${theme} ${u}: the layout did not settle`));   // a slow runner draws far fewer frames
         if (errs.length) fail(`${theme} ${u}: ${errs.slice(0, 3).join(" | ")}`);
       }
       await ctx.close();
@@ -501,6 +501,36 @@ for (const dir of ["d", "people", "topics"]) {
       await Promise.all([p.waitForNavigation(), p.locator(".byline a.who").first().click()]);
       if (!/\/people\//.test(p.url()) || !(await p.locator("h2:text-is('Their work here')").count())) fail(`people: byline link went to ${p.url()}`);
     }
+
+    // The People page lists its best-connected people instead of drawing the network twice; the network is drawn on its own page.
+    await p.goto(base + "/people/");
+    const pc = await p.evaluate(() => ({ best: document.querySelectorAll(".bestconn li a.t").length, canvas: document.querySelectorAll("canvas").length }));
+    if (pc.canvas || (pc.best && pc.best > 10)) fail(`people: the page draws a network or lists too many (${JSON.stringify(pc)})`);
+
+    // Concepts: the most frequent 100 show; the filter and "Show all" reach the rest.
+    await p.goto(base + "/concepts/");
+    const vis = () => p.evaluate(() => [...document.querySelectorAll("#ctable tbody tr")].filter(r => !r.hidden).length);
+    const ctot = await p.evaluate(() => document.querySelectorAll("#ctable tbody tr").length);
+    const c0 = await vis();
+    if (c0 !== Math.min(100, ctot)) fail(`concepts: ${c0} of ${ctot} shown at first`);
+    if (ctot > 100) {
+      const deep = await p.evaluate(() => document.querySelectorAll("#ctable tbody tr")[document.querySelectorAll("#ctable tbody tr").length - 1].cells[0].textContent.trim());
+      await p.fill("#cfilter", deep);
+      if (!(await p.evaluate(t => [...document.querySelectorAll("#ctable tbody tr")].some(r => !r.hidden && r.cells[0].textContent.trim() === t), deep))) fail(`concepts: the filter did not reach "${deep}"`);
+      await p.fill("#cfilter", ""); await p.click("#call");
+      if ((await vis()) !== ctot) fail("concepts: Show all did not show every concept");
+    }
+
+    // A page's method is one click away: Horizon and Uncharted fold it, Questions folds its totals, Runs holds the backlog.
+    for (const u of ["/horizon/", "/uncharted/", "/questions/"]) {
+      await p.goto(base + u);
+      const d = await p.evaluate(() => { const x = document.querySelector("details.howc"); return x ? { open: x.open, words: x.textContent.split(/\s+/).length } : null; });
+      if (!d || d.open || d.words < 20) fail(`${u}: the folded method is missing or open (${JSON.stringify(d)})`);
+    }
+    await p.goto(base + "/observatory/");
+    if (await p.locator("h2:text-is('Research recovery & replication')").count()) fail("observatory: the backlog block is still here");
+    await p.goto(base + "/runs/");
+    if (!(await p.locator("h2:text-is('Research recovery & replication')").count())) fail("runs: the backlog block is missing");
 
     // The people network lays itself out, focuses a person, and following someone shows them on the Following page.
     await p.goto(base + "/people/network/");
