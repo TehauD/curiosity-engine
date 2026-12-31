@@ -1,0 +1,208 @@
+{
+ "id": "e82ad6860806",
+ "slug": "counterexample-to-competitive-exclusion-in-a-two-s-e82ad6",
+ "url": "https://arxiv.org/abs/2612.45542",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-28",
+ "added": "2026-12-31T21:48:27+00:00",
+ "date": "2026-12-31",
+ "topic": "life",
+ "found_via": {
+  "query": "arxiv:q-bio.PE+q-bio.GN",
+  "question": null
+ },
+ "title": "Counterexample to competitive exclusion in a two-species chemostat",
+ "original_title": "A Counterexample to Competitive Exclusion in a Chemostat with Unequal Removal Rates",
+ "biblio": {
+  "authors": [
+   "Junping Shi",
+   "Yixiang Wu"
+  ],
+  "arxiv_id": "2612.45542",
+  "primary_category": "q-bio.PE",
+  "categories": [
+   "q-bio.PE"
+  ],
+  "comment": "23 pages, 2 figures",
+  "pdf": "https://arxiv.org/pdf/2612.45542v1",
+  "updated": "2026-12-28"
+ },
+ "abstract": "In a constant-yield chemostat, several microbial species compete for a single limiting nutrient. A long-standing conjecture asserts that, for strictly increasing growth functions and arbitrary species-dependent removal rates, the species with the lowest break-even concentration excludes all the others, provided that this concentration is unique and below the input concentration. We disprove the conjecture for two species. We construct strictly increasing $C^1$ growth functions with $0<λ_1<λ_2<S_{in}$ and removal rates $d_1=2d_2$ for which the substrate and both populations remain strictly positive along a nonconstant periodic solution. A singular rescaling yields a conservative nonlinear oscillator in the limit. A positive covariance along its small periodic orbits allows the second species to offset the energy lost to dilution and consumption by the first species. We use the implicit function theorem to determine the return time and to solve the two remaining return conditions. Numerical computations suggest that the resulting orbits are of saddle type. Their existence alone disproves the conjectured convergence for all positive initial data.",
+ "read_depth": "full text",
+ "triage_score": 7.0,
+ "currency": 0.5,
+ "triage_reason": "New counterexample to a long-standing competitive-exclusion conjecture in microbial ecology.",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "thinkingmachines/inkling-2-small",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "A constant-yield chemostat model lets several microbial species compete for one limiting nutrient while fresh medium flows in and culture flows out. A long-standing conjecture said that, with strictly increasing growth functions and species-dependent removal rates, the species with the lowest break-even concentration should exclude the others. The authors disprove this for two species by constructing strictly increasing C^1 growth functions with 0<λ1<λ2<Sin and removal rates d1=2d2, yielding a nonconstant periodic solution where substrate and both populations stay strictly positive. The mechanism is a small-amplitude conservative oscillator whose positive covariance lets species 2 offset losses to dilution and consumption by species 1.",
+ "why_it_matters": "It matters to theoretical ecology and mathematical biology because it shows competitive exclusion is not a universal consequence of a single limiting nutrient once removal rates differ and growth is convex. If taken seriously, models and experiments cannot assume the lowest break-even species always wins; they must account for fluctuations and nonlinear growth. It does not by itself show that this happens in natural communities.",
+ "research_question": "Does the species with the lowest break-even concentration always exclude competitors in a constant-yield chemostat with unequal removal rates?",
+ "method": "This is a mathematical construction and proof, supported by independent numerical checks. The authors rescale the two-species chemostat near a limiting Hamiltonian oscillator, use an energy balance and the implicit function theorem to persist a periodic orbit, and extend the growth functions to all S≥0. Numerical integration uses classical fourth-order Runge-Kutta with step size h=10^-3 and Newton solves for periodic solutions.",
+ "findings": [
+  "For two species, the authors construct strictly increasing C^1 growth functions with 0<λ1<λ2<Sin and removal rates d1=2d2 for which substrate and both populations remain strictly positive along a nonconstant periodic solution.",
+  "In the singular limit the substrate-species 1 equations reduce to the conservative system u_dot=1-e^v, v_dot=u, with conserved energy E=u^2/2+e^v-v-1 and only equilibrium (0,0).",
+  "Species 2 is prescribed near S=1 by net growth η(u+u^2-μ); its biomass returns after one period when μ=<u^2>, so substrate variance lets it persist even though its break-even concentration exceeds the mean substrate λ1=1.",
+  "The embedding sets D=εκ, Sin=1+1/(εκ), d1=1/(εα), d2=1/(εβ)=1/(2εα)=d1/2; for small ε, S stays near 1, x1 is order ε, x2 is order ε^2, and λ2=1+(√(1+4μ)-1)/2 lies in (1,5/4) while Sin→∞.",
+  "Numerical computations suggest the resulting periodic orbits are of saddle type, and the authors state that existence alone disproves conjectured convergence for all positive initial data."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "strong",
+  "rationale": "A full proof is given for the counterexample, while numerical work only suggests saddle stability and biological realism is not tested."
+ },
+ "limitations": [
+  "The counterexample lives in an extreme asymptotic regime: slow dilution, very high input concentration and high removal rates nearly balanced by growth, with d_i/D→∞ as ε→0.",
+  "The constructed f2 is convex along the orbit (f2''=2η>0), unlike strictly concave Monod growth, so the result does not refute exclusion for Monod-type functions.",
+  "Stability is only suggested numerically as saddle type, and no laboratory or field validation is reported."
+ ],
+ "novelty_level": "significant",
+ "novelty_rationale": "It overturns a long-standing conjecture with an explicit counterexample, though the mechanism is narrow and model-specific.",
+ "key_claims": [
+  "The competitive exclusion conjecture is false for two species in this chemostat model.",
+  "A positive covariance lets species 2 offset energy lost to dilution and consumption by species 1.",
+  "Substrate fluctuations can let species 2 persist despite a higher break-even concentration than the mean substrate level.",
+  "The constructed periodic orbits appear numerically to be saddle type, and their existence alone defeats universal convergence."
+ ],
+ "concepts": [
+  "competitive exclusion",
+  "chemostat",
+  "periodic coexistence",
+  "break-even concentration",
+  "conservative oscillator",
+  "covariance"
+ ],
+ "techniques": [
+  "implicit function theorem",
+  "singular rescaling",
+  "runge-kutta",
+  "newton's method"
+ ],
+ "fields": [
+  "mathematical biology",
+  "theoretical ecology",
+  "dynamical systems"
+ ],
+ "places": [],
+ "eli5": "Imagine two kinds of microbes sharing one food in a tank. The math shows a special case where the weaker competitor can keep living with the stronger one because the food level keeps wobbling.",
+ "questions": [
+  "Does the same coexistence mechanism occur for concave or Monod growth functions?",
+  "Are the periodic orbits stable or saddle-like, and what does that imply for long-term coexistence?",
+  "Can the effect be reproduced in laboratory chemostats or natural microbial communities?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-31T21:48:27+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 0,
+  "found": 0,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-31T21:48:27+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "We disprove the conjecture for two species. We construct strictly increasing $C^1$ growth functions with $0<λ_1<λ_2<S_{in}$ and removal rates $d_1=2d_2$",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "A positive covariance along its small periodic orbits allows the second species to offset the energy lost to dilution and consumption by the first species.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Thus fluctuations in substrate concentration allow species 2 to persist even though its break-even concentration exceeds the mean substrate concentration",
+    "found": true,
+    "section": "Step 3. The role of species 2."
+   },
+   {
+    "quote": "Numerical computations suggest that the resulting orbits are of saddle type. Their existence alone disproves the conjectured convergence for all positive initial data.",
+    "found": true,
+    "section": "abstract"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-31T21:56:25+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7255101935",
+  "matched_by": "arxiv",
+  "checked": "2026-12-31",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 0,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 13,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2612.45542",
+  "institutions": [
+   "William & Mary",
+   "Middle Tennessee State University"
+  ],
+  "authors": [
+   {
+    "name": "Junping Shi",
+    "openalex": "A5062462839",
+    "orcid": "https://orcid.org/0000-0003-2521-9378",
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "William & Mary",
+      "openalex": "I16285277",
+      "ror": "https://ror.org/03hsf0573",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Yixiang Wu",
+    "openalex": "A5171193602",
+    "orcid": null,
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Middle Tennessee State University",
+      "openalex": "I169615421",
+      "ror": "https://ror.org/02n1hzn07",
+      "country": "US"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "US"
+  ],
+  "field": "Mathematics",
+  "topic_fields": [
+   {
+    "name": "Mathematics",
+    "id": "26"
+   }
+  ],
+  "subfield": "Applied Mathematics",
+  "topic": "Mathematical and Theoretical Epidemiology and Ecology Models",
+  "citations_by_year": []
+ }
+}

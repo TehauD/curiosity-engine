@@ -1,60 +1,72 @@
 {
- "runs": 164,
+ "runs": 165,
  "models": {
   "triage": "poolside/laguna-xs-2.1",
-  "understand": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+  "understand": "thinkingmachines/inkling-2-small",
   "reflect": "qwen/qwen4-35b-a3b",
   "embed": "nvidia/nemotron-3.5-embed-8b",
   "second": "poolside/laguna-xs-2.1"
  },
  "last_run": {
-  "at": "2026-12-31T18:22:46+00:00",
+  "at": "2026-12-31T22:17:15+00:00",
   "mode": "light",
   "cap": 60,
   "added": 4,
-  "calls": 40,
+  "calls": 47,
   "owner_replies": 0,
   "link_reviews": 0,
-  "read_full_text": 4,
-  "read_summary": 2,
-  "secondary_indexed": 597,
-  "evidence_judged_yes": 3,
-  "evidence_judged_no": 1,
+  "read_summary": 7,
+  "read_full_text": 3,
+  "secondary_indexed": 601,
+  "adversarial_opened": 1,
   "question_searches": 3,
   "questions_watched": 1,
-  "candidates": 34,
+  "candidates": 42,
   "read_unembedded": 1,
   "dup_corpus": 0,
   "dup_batch": 0,
   "triage_unscored": 0,
   "triage_rescored": 8,
-  "triage_flipped": 2,
-  "currency_mean": -0.45,
-  "currency_lowered": 18,
-  "gated_off": 15,
-  "gated_on": 23,
-  "question_reads": 0,
+  "triage_flipped": 4,
+  "currency_mean": -0.54,
+  "currency_lowered": 21,
+  "gated_off": 17,
+  "gated_on": 21,
+  "question_reads": 1,
   "build_slot": 0,
-  "passed_triage": 6,
-  "read_abstract": 1,
+  "passed_triage": 3,
+  "evidence_judged_yes": 1,
   "negatives_checked": 6,
-  "trace_evidence_first": 4,
-  "investigations_framed": 0,
-  "investigations_checked": 0,
+  "authority_checked": 10,
+  "authority_found": 6,
+  "people_checked": 47,
+  "people_found": 47,
+  "makers_checked": 0,
+  "makers_found": 0,
+  "places_asked": 0,
+  "places_found": 5,
+  "notices_checked": 8,
+  "notices_found": 0,
+  "citations_checked": 4,
+  "trace_evidence_first": 7,
+  "investigations_framed": 3,
+  "investigations_checked": 3,
   "vec_waiting": 4,
   "vec_waiting_recovered": 0,
-  "started": "2026-12-31T17:41:37+00:00",
-  "retries": 0,
-  "budget_hit": true,
+  "started": "2026-12-31T21:41:17+00:00",
+  "retries": 1,
+  "budget_hit": false,
   "sources": {
-   "GitHub": 17,
-   "Hugging Face": 4,
-   "arXiv": 8,
-   "OpenAlex": 5
+   "OpenAlex": 14,
+   "GitHub": 20,
+   "arXiv": 3,
+   "Hugging Face": 5
   },
   "skipped": {
    "migrate": "EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b is unavailable this run",
-   "policy": "EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b did not answer earlier this run"
+   "policy": "EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b did not answer earlier this run",
+   "grade": "EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b did not answer earlier this run",
+   "thesis": "EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b did not answer earlier this run"
   },
   "stage_status": {
    "domains": {
@@ -74,9 +86,6 @@
     "status": "completed"
    },
    "secondary_index": {
-    "status": "completed"
-   },
-   "recover_question_matches": {
     "status": "completed"
    },
    "challenge": {
@@ -107,8 +116,36 @@
     "status": "completed"
    },
    "deepen": {
+    "status": "completed"
+   },
+   "authority": {
+    "status": "completed"
+   },
+   "people": {
+    "status": "completed"
+   },
+   "places": {
+    "status": "completed"
+   },
+   "scrutiny": {
+    "status": "completed"
+   },
+   "leaps": {
+    "status": "completed"
+   },
+   "rising": {
+    "status": "completed"
+   },
+   "resolve": {
+    "status": "completed"
+   },
+   "grade": {
     "status": "deferred",
-    "reason": "budget exhausted"
+    "reason": "EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b did not answer earlier this run"
+   },
+   "thesis": {
+    "status": "deferred",
+    "reason": "EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b did not answer earlier this run"
    },
    "trace": {
     "status": "completed"
@@ -125,7 +162,7 @@
   },
   "models": {
    "triage": "poolside/laguna-xs-2.1",
-   "understand": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+   "understand": "thinkingmachines/inkling-2-small",
    "reflect": "qwen/qwen4-35b-a3b",
    "embed": "nvidia/nemotron-3.5-embed-8b",
    "second": "poolside/laguna-xs-2.1"
@@ -133,7 +170,7 @@
   "retired": {
    "nvidia/nemotron-3.5-embed-8b": {
     "down_since": "2026-12-19T17:57:47+00:00",
-    "last_down": "2026-12-31T17:41:37+00:00",
+    "last_down": "2026-12-31T21:41:17+00:00",
     "reason": "NIM 400: {\"status\":400,\"title\":\"Bad Request\",\"detail\":\"Function id '74e6ba8f-affb-4847-80e5-1d0a79d3b834': DEGRADED function cannot be invoked\"}"
    },
    "nvidia/nemotron-3.5-embed-1b": {
@@ -157,188 +194,74 @@
     "reason": "NIM 404: {\"status\":404,\"title\":\"Not Found\",\"detail\":\"Function '1528a0ad-205a-46ac-a783-94e2372586a9': Not found for account '•••"
    }
   },
-  "corpus": 597,
+  "corpus": 601,
   "trigger": "schedule",
   "via": "timer",
-  "gh_run": 53010307567,
-  "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/53010307567",
+  "gh_run": 53042761086,
+  "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/53042761086",
   "attempt": 1,
+  "banked": 13,
   "bank_used": 0,
   "spent": {
    "read": 7,
    "deepen": 6
   },
   "value": {
-   "read": 0.5
+   "read": 0.5,
+   "deepen": 1.4
   },
   "alloc": {
    "read": 2,
    "deepen": 6,
    "judge": 12
   },
-  "tuning": [
-   "question_match 0.31 → 0.29: the model kept 64% of proposed evidence; propose more"
-  ],
-  "vec_backlog": 241,
+  "tuning": [],
+  "vec_backlog": 245,
   "recovery": {
-   "pending": 4,
+   "pending": 2,
    "needs_review": 0,
-   "due": 4
+   "due": 2
   },
   "question_backlog": 0,
   "stages": {
    "domains": 0.0,
    "meaning": 0.0,
-   "migrate": 0.0,
+   "migrate": 0.1,
    "listen": 0.7,
-   "recover_notes": 456.1,
-   "secondary_index": 0.4,
-   "recover_question_matches": 66.5,
+   "recover_notes": 429.3,
+   "secondary_index": 0.3,
    "challenge": 0.0,
    "adversarial": 0.0,
-   "claims": 0.0,
+   "claims": 1.1,
    "confirm_waiting": 0.0,
    "ingenuity": 0.0,
    "plan": 0.0,
-   "gather": 272.2,
-   "triage": 269.8,
-   "read": 211.6,
-   "connect": 10.0,
-   "digest": 118.8,
+   "gather": 236.1,
+   "triage": 102.2,
+   "read": 137.9,
+   "connect": 14.4,
+   "digest": 39.5,
    "relink": 0.0,
    "bridge": 0.0,
-   "confirm": 4.3,
-   "deepen": 689.4,
-   "trace": 193.3,
-   "investigate": 176.0,
-   "learn": 6.2,
+   "confirm": 2.3,
+   "deepen": 422.1,
+   "authority": 0.5,
+   "people": 0.6,
+   "places": 0.2,
+   "scrutiny": 95.0,
+   "leaps": 0.0,
+   "rising": 0.0,
+   "resolve": 0.0,
+   "grade": 0.0,
+   "thesis": 0.0,
+   "trace": 365.2,
+   "investigate": 309.8,
+   "learn": 5.5,
    "secondary_index_save": 0.4
   },
-  "secs": 2476
+  "secs": 2163
  },
  "history": [
-  {
-   "at": "2026-12-18T17:15:39+00:00",
-   "mode": "light",
-   "cap": 60,
-   "added": 2,
-   "calls": 57,
-   "owner_replies": 0,
-   "link_reviews": 0,
-   "evidence_judged_yes": 5,
-   "evidence_judged_no": 1,
-   "question_searches": 3,
-   "candidates": 83,
-   "dup_corpus": 0,
-   "dup_batch": 0,
-   "triage_unscored": 0,
-   "currency_mean": -0.43,
-   "currency_lowered": 41,
-   "gated_off": 19,
-   "gated_on": 16,
-   "passed_triage": 28,
-   "read_full_text": 1,
-   "read_summary": 1,
-   "links": 1,
-   "link_pairs": 18,
-   "links_disputed": 1,
-   "second_judged": 1,
-   "judges_disagreed": 1,
-   "found_by_second": 1,
-   "bridge_links": 0,
-   "negatives_checked": 6,
-   "authority_checked": 1,
-   "authority_found": 0,
-   "people_checked": 2,
-   "people_found": 2,
-   "makers_checked": 0,
-   "makers_found": 0,
-   "places_asked": 0,
-   "places_found": 1,
-   "notices_checked": 1,
-   "notices_found": 0,
-   "citations_checked": 1,
-   "resolved": 1,
-   "investigations_framed": 0,
-   "investigations_checked": 0,
-   "started": "2026-12-18T16:55:07+00:00",
-   "retries": 1,
-   "budget_hit": false,
-   "sources": {
-    "GitHub": 19,
-    "Hugging Face": 10,
-    "arXiv": 23,
-    "OpenAlex": 31
-   },
-   "skipped": {},
-   "models": {
-    "triage": "nvidia/nemotron-3.5-bolt-e4b",
-    "understand": "nvidia/nemotron-3.5-bolt-e4b",
-    "reflect": "nvidia/nemotron-3-ultra-550b-a55b",
-    "embed": "nvidia/nemotron-3.5-embed-8b",
-    "second": "minimaxai/minimax-m3.1-flash"
-   },
-   "retired": {},
-   "corpus": 341,
-   "trigger": "schedule",
-   "gh_run": 50343331606,
-   "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/50343331606",
-   "attempt": 1,
-   "policy_events": 992,
-   "banked": 3,
-   "bank_used": 0,
-   "spent": {
-    "read": 9,
-    "relink": 2,
-    "judge": 1
-   },
-   "value": {
-    "read": 1.49,
-    "judge": 3
-   },
-   "alloc": {
-    "read": 2,
-    "deepen": 6,
-    "relink": 0,
-    "judge": 12
-   },
-   "tuning": [
-    "question_match 0.33 → 0.31: the model kept 63% of proposed evidence; propose more"
-   ],
-   "stages": {
-    "meaning": 0.0,
-    "migrate": 0.0,
-    "listen": 0.9,
-    "judge": 7.8,
-    "challenge": 0.0,
-    "claims": 0.0,
-    "confirm_waiting": 0.0,
-    "ingenuity": 0.0,
-    "plan": 10.4,
-    "gather": 238.5,
-    "triage": 83.3,
-    "read": 20.2,
-    "connect": 129.9,
-    "digest": 4.5,
-    "relink": 0.0,
-    "bridge": 12.2,
-    "confirm": 61.9,
-    "deepen": 0.0,
-    "authority": 0.4,
-    "people": 0.4,
-    "places": 0.2,
-    "scrutiny": 6.1,
-    "leaps": 0.0,
-    "rising": 0.0,
-    "resolve": 5.4,
-    "grade": 0.0,
-    "thesis": 35.2,
-    "trace": 614.5,
-    "investigate": 0.0,
-    "learn": 18.1
-   },
-   "secs": 1250
-  },
   {
    "at": "2026-12-18T21:55:53+00:00",
    "mode": "light",
@@ -16411,6 +16334,260 @@
     "secondary_index_save": 0.4
    },
    "secs": 2476
+  },
+  {
+   "at": "2026-12-31T22:17:15+00:00",
+   "mode": "light",
+   "cap": 60,
+   "added": 4,
+   "calls": 47,
+   "owner_replies": 0,
+   "link_reviews": 0,
+   "read_summary": 7,
+   "read_full_text": 3,
+   "secondary_indexed": 601,
+   "adversarial_opened": 1,
+   "question_searches": 3,
+   "questions_watched": 1,
+   "candidates": 42,
+   "read_unembedded": 1,
+   "dup_corpus": 0,
+   "dup_batch": 0,
+   "triage_unscored": 0,
+   "triage_rescored": 8,
+   "triage_flipped": 4,
+   "currency_mean": -0.54,
+   "currency_lowered": 21,
+   "gated_off": 17,
+   "gated_on": 21,
+   "question_reads": 1,
+   "build_slot": 0,
+   "passed_triage": 3,
+   "evidence_judged_yes": 1,
+   "negatives_checked": 6,
+   "authority_checked": 10,
+   "authority_found": 6,
+   "people_checked": 47,
+   "people_found": 47,
+   "makers_checked": 0,
+   "makers_found": 0,
+   "places_asked": 0,
+   "places_found": 5,
+   "notices_checked": 8,
+   "notices_found": 0,
+   "citations_checked": 4,
+   "trace_evidence_first": 7,
+   "investigations_framed": 3,
+   "investigations_checked": 3,
+   "vec_waiting": 4,
+   "vec_waiting_recovered": 0,
+   "started": "2026-12-31T21:41:17+00:00",
+   "retries": 1,
+   "budget_hit": false,
+   "sources": {
+    "OpenAlex": 14,
+    "GitHub": 20,
+    "arXiv": 3,
+    "Hugging Face": 5
+   },
+   "skipped": {
+    "migrate": "EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b is unavailable this run",
+    "policy": "EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b did not answer earlier this run",
+    "grade": "EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b did not answer earlier this run",
+    "thesis": "EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b did not answer earlier this run"
+   },
+   "stage_status": {
+    "domains": {
+     "status": "completed"
+    },
+    "meaning": {
+     "status": "completed"
+    },
+    "migrate": {
+     "status": "deferred",
+     "reason": "EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b is unavailable this run"
+    },
+    "listen": {
+     "status": "completed"
+    },
+    "recover_notes": {
+     "status": "completed"
+    },
+    "secondary_index": {
+     "status": "completed"
+    },
+    "challenge": {
+     "status": "completed"
+    },
+    "adversarial": {
+     "status": "completed"
+    },
+    "claims": {
+     "status": "completed"
+    },
+    "confirm_waiting": {
+     "status": "completed"
+    },
+    "ingenuity": {
+     "status": "completed"
+    },
+    "digest": {
+     "status": "completed"
+    },
+    "relink": {
+     "status": "completed"
+    },
+    "bridge": {
+     "status": "completed"
+    },
+    "confirm": {
+     "status": "completed"
+    },
+    "deepen": {
+     "status": "completed"
+    },
+    "authority": {
+     "status": "completed"
+    },
+    "people": {
+     "status": "completed"
+    },
+    "places": {
+     "status": "completed"
+    },
+    "scrutiny": {
+     "status": "completed"
+    },
+    "leaps": {
+     "status": "completed"
+    },
+    "rising": {
+     "status": "completed"
+    },
+    "resolve": {
+     "status": "completed"
+    },
+    "grade": {
+     "status": "deferred",
+     "reason": "EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b did not answer earlier this run"
+    },
+    "thesis": {
+     "status": "deferred",
+     "reason": "EmbeddingDown: NIM embed: nvidia/nemotron-3.5-embed-8b did not answer earlier this run"
+    },
+    "trace": {
+     "status": "completed"
+    },
+    "investigate": {
+     "status": "completed"
+    },
+    "learn": {
+     "status": "completed"
+    },
+    "secondary_index_save": {
+     "status": "completed"
+    }
+   },
+   "models": {
+    "triage": "poolside/laguna-xs-2.1",
+    "understand": "thinkingmachines/inkling-2-small",
+    "reflect": "qwen/qwen4-35b-a3b",
+    "embed": "nvidia/nemotron-3.5-embed-8b",
+    "second": "poolside/laguna-xs-2.1"
+   },
+   "retired": {
+    "nvidia/nemotron-3.5-embed-8b": {
+     "down_since": "2026-12-19T17:57:47+00:00",
+     "last_down": "2026-12-31T21:41:17+00:00",
+     "reason": "NIM 400: {\"status\":400,\"title\":\"Bad Request\",\"detail\":\"Function id '74e6ba8f-affb-4847-80e5-1d0a79d3b834': DEGRADED function cannot be invoked\"}"
+    },
+    "nvidia/nemotron-3.5-embed-1b": {
+     "down_since": "2026-12-19T17:57:49+00:00",
+     "last_down": "2026-12-19T17:57:49+00:00",
+     "reason": "NIM 400: {\"status\":400,\"title\":\"Bad Request\",\"detail\":\"Function id 'df5396b2-ecdb-45f0-9a79-d1cc9a18d769': DEGRADED function cannot be invoked\"}"
+    },
+    "nvidia/llama-3.2-nv-embedqa-1b-v1": {
+     "down_since": "2026-12-19T17:57:51+00:00",
+     "last_down": "2026-12-19T17:57:51+00:00",
+     "reason": "NIM 404: {\"status\":404,\"title\":\"Not Found\",\"detail\":\"Function 'b51e8011-e772-4c9a-8b02-618e99ae4467': Not found for account '•••"
+    },
+    "nvidia/nv-embedqa-mistral-7b-v2": {
+     "down_since": "2026-12-19T17:57:53+00:00",
+     "last_down": "2026-12-19T17:57:53+00:00",
+     "reason": "NIM 404: {\"status\":404,\"title\":\"Not Found\",\"detail\":\"Function '6caf65cf-1c3a-4823-89a5-21b821640d99': Not found for account '•••"
+    },
+    "snowflake/arctic-embed-l": {
+     "down_since": "2026-12-19T17:57:55+00:00",
+     "last_down": "2026-12-19T18:01:22+00:00",
+     "reason": "NIM 404: {\"status\":404,\"title\":\"Not Found\",\"detail\":\"Function '1528a0ad-205a-46ac-a783-94e2372586a9': Not found for account '•••"
+    }
+   },
+   "corpus": 601,
+   "trigger": "schedule",
+   "via": "timer",
+   "gh_run": 53042761086,
+   "gh_url": "https://github.com/TehauD/curiosity-engine/actions/runs/53042761086",
+   "attempt": 1,
+   "banked": 13,
+   "bank_used": 0,
+   "spent": {
+    "read": 7,
+    "deepen": 6
+   },
+   "value": {
+    "read": 0.5,
+    "deepen": 1.4
+   },
+   "alloc": {
+    "read": 2,
+    "deepen": 6,
+    "judge": 12
+   },
+   "tuning": [],
+   "vec_backlog": 245,
+   "recovery": {
+    "pending": 2,
+    "needs_review": 0,
+    "due": 2
+   },
+   "question_backlog": 0,
+   "stages": {
+    "domains": 0.0,
+    "meaning": 0.0,
+    "migrate": 0.1,
+    "listen": 0.7,
+    "recover_notes": 429.3,
+    "secondary_index": 0.3,
+    "challenge": 0.0,
+    "adversarial": 0.0,
+    "claims": 1.1,
+    "confirm_waiting": 0.0,
+    "ingenuity": 0.0,
+    "plan": 0.0,
+    "gather": 236.1,
+    "triage": 102.2,
+    "read": 137.9,
+    "connect": 14.4,
+    "digest": 39.5,
+    "relink": 0.0,
+    "bridge": 0.0,
+    "confirm": 2.3,
+    "deepen": 422.1,
+    "authority": 0.5,
+    "people": 0.6,
+    "places": 0.2,
+    "scrutiny": 95.0,
+    "leaps": 0.0,
+    "rising": 0.0,
+    "resolve": 0.0,
+    "grade": 0.0,
+    "thesis": 0.0,
+    "trace": 365.2,
+    "investigate": 309.8,
+    "learn": 5.5,
+    "secondary_index_save": 0.4
+   },
+   "secs": 2163
   }
  ],
  "last_reflection": "2026-12-31T14:04:29+00:00",
@@ -16439,7 +16616,7 @@
   ],
   "sound|hn": [
    0.0,
-   17.767
+   18.234
   ],
   "terrain|hn": [
    0.0,
@@ -16463,11 +16640,11 @@
   ],
   "cosmos|hn": [
    0.0,
-   17.286
+   17.767
   ],
   "earth|hn": [
    0.0,
-   18.687
+   19.126
   ],
   "latent|wiki": [
    0.0,
@@ -16494,24 +16671,24 @@
    4.709
   ],
   "ancient|gh": [
-   5.433,
-   24.182
+   5.27,
+   24.457
   ],
   "cosmos|gh": [
-   9.548,
-   20.065
+   9.262,
+   20.463
   ],
   "earth|gh": [
-   6.369,
-   22.36
+   6.178,
+   22.689
   ],
   "math|gh": [
    6.154,
    23.571
   ],
   "sound|gh": [
-   8.843,
-   20.416
+   8.578,
+   20.804
   ],
   "terrain|gh": [
    1.772,
@@ -16522,68 +16699,68 @@
    23.592
   ],
   "latent|gh": [
-   13.997,
-   15.616
+   13.577,
+   16.148
   ],
   "mind|gh": [
-   7.992,
-   21.509
+   7.752,
+   21.864
   ],
   "reality|gh": [
-   4.7,
-   24.434
+   4.559,
+   24.701
   ],
   "wonder|gh": [
-   8.473,
-   21.145
+   8.219,
+   21.511
   ],
   "ancient|hf": [
    0.517,
    25.767
   ],
   "cosmos|hf": [
-   1.06,
-   22.113
+   1.028,
+   22.45
   ],
   "emergence|hf": [
-   1.367,
-   24.698
+   1.326,
+   24.957
   ],
   "latent|hf": [
-   7.626,
-   21.243
+   7.397,
+   21.606
   ],
   "math|hf": [
-   3.016,
-   22.355
+   2.926,
+   22.684
   ],
   "mind|hf": [
-   3.025,
-   24.436
+   2.934,
+   24.703
   ],
   "sound|hf": [
-   6.617,
-   21.823
+   6.418,
+   22.168
   ],
   "terrain|hf": [
    0.0,
    2.911
   ],
   "wonder|hf": [
-   3.159,
-   21.448
+   3.064,
+   21.805
   ],
   "earth|hf": [
-   2.523,
-   23.085
+   2.447,
+   23.392
   ],
   "reality|hf": [
    0.335,
    24.534
   ],
   "life|gh": [
-   4.714,
-   23.095
+   4.573,
+   23.402
   ],
   "life|hf": [
    2.101,
@@ -16594,8 +16771,8 @@
    15.207
   ],
   "quantum|gh": [
-   2.186,
-   25.273
+   2.12,
+   25.515
   ],
   "quantum|hf": [
    2.522,
@@ -16797,38 +16974,6 @@
    }
   ],
   "triage_pairs": [
-   [
-    7.55,
-    5.55
-   ],
-   [
-    7.19,
-    4.19
-   ],
-   [
-    7.05,
-    4.05
-   ],
-   [
-    9.5,
-    6.5
-   ],
-   [
-    8.5,
-    5.5
-   ],
-   [
-    8.5,
-    3.5
-   ],
-   [
-    8.0,
-    6.0
-   ],
-   [
-    8.0,
-    7.0
-   ],
    [
     8.0,
     4.0
@@ -17756,20 +17901,52 @@
    [
     5.7,
     1.7
+   ],
+   [
+    9.0,
+    6.0
+   ],
+   [
+    8.5,
+    7.5
+   ],
+   [
+    8.0,
+    1.0
+   ],
+   [
+    8.0,
+    6.0
+   ],
+   [
+    7.5,
+    7.5
+   ],
+   [
+    7.19,
+    3.19
+   ],
+   [
+    7.0,
+    9.0
+   ],
+   [
+    6.66,
+    3.66
    ]
   ],
   "rates": {
    "link_accept": 0.06763363833302861,
-   "triage_flip": 0.4,
+   "triage_flip": 0.433,
    "evidence_accept": 0.6417345996824819
   }
  },
  "planner": {
   "acts": {
    "read": {
-    "yield": 0.0463,
-    "cost": 1.962,
-    "n": 138,
+    "yield": 0.0551,
+    "cost": 1.888,
+    "n": 139,
     "last": {
      "calls": 7,
      "value": 0.5,
@@ -17777,13 +17954,13 @@
     }
    },
    "deepen": {
-    "yield": 0.1449,
-    "cost": 1.004,
-    "n": 55,
+    "yield": 0.1759,
+    "cost": 1.003,
+    "n": 56,
     "last": {
      "calls": 6,
-     "value": 0,
-     "units": 0
+     "value": 1.4,
+     "units": 6
     }
    },
    "relink": {
@@ -17807,8 +17984,8 @@
     }
    }
   },
-  "bank": 13,
-  "overhead": 29.3
+  "bank": 26,
+  "overhead": 30.9
  },
  "selfman": {
   "tuning": {
@@ -17844,7 +18021,7 @@
    },
    "rates": {
     "link_accept": 0.06763363833302861,
-    "triage_flip": 0.4,
+    "triage_flip": 0.433,
     "evidence_accept": 0.6417345996824819
    },
    "history": [
@@ -17993,28 +18170,28 @@
   "planner": {
    "acts": {
     "read": {
-     "yield": 0.0463,
-     "cost": 1.962,
-     "n": 138,
+     "yield": 0.0551,
+     "cost": 1.888,
+     "n": 139,
      "last": {
       "calls": 7,
       "value": 0.5,
       "units": 4
      },
-     "yield_now": 0.0499,
-     "cost_now": 1.962
+     "yield_now": 0.0586,
+     "cost_now": 1.888
     },
     "deepen": {
-     "yield": 0.1449,
-     "cost": 1.004,
-     "n": 55,
+     "yield": 0.1759,
+     "cost": 1.003,
+     "n": 56,
      "last": {
       "calls": 6,
-      "value": 0,
-      "units": 0
+      "value": 1.4,
+      "units": 6
      },
-     "yield_now": 0.1486,
-     "cost_now": 1.004
+     "yield_now": 0.1785,
+     "cost_now": 1.003
     },
     "relink": {
      "yield": 0.0416,
@@ -18041,11 +18218,11 @@
      "cost_now": 0.985
     }
    },
-   "bank": 13,
-   "overhead": 29.3,
+   "bank": 26,
+   "overhead": 30.9,
    "enabled": true
   },
-  "at": "2026-12-31T18:22:46+00:00"
+  "at": "2026-12-31T22:17:15+00:00"
  },
  "owner_issues_read": [],
  "question_kinds_reviewed": true,
@@ -18348,10 +18525,10 @@
   },
   "nvidia/nemotron-3.5-embed-8b": {
    "down_since": "2026-12-19T17:57:47+00:00",
-   "last_down": "2026-12-31T17:41:37+00:00",
+   "last_down": "2026-12-31T21:41:17+00:00",
    "reason": "NIM 400: {\"status\":400,\"title\":\"Bad Request\",\"detail\":\"Function id '74e6ba8f-affb-4847-80e5-1d0a79d3b834': DEGRADED function cannot be invoked\"}",
-   "fails": 72,
-   "last_probe": "2026-12-31T17:41:36+00:00"
+   "fails": 73,
+   "last_probe": "2026-12-31T21:41:17+00:00"
   },
   "nvidia/nemotron-3.5-embed-1b": {
    "down_since": "2026-12-19T17:57:49+00:00",
@@ -18385,7 +18562,7 @@
   "cross_q": 0.85,
   "cross": 0.24,
   "pairs": 63190,
-  "at": "2026-12-31T18:05:03+00:00"
+  "at": "2026-12-31T21:57:19+00:00"
  },
  "link_log": [
   [
@@ -32983,12 +33160,42 @@
    "dae3d0acf291",
    "a315083a6796",
    ""
+  ],
+  [
+   "b54859a4e6c9",
+   "84c5721db8a0",
+   ""
+  ],
+  [
+   "cccb89671b63",
+   "7b424473bc2e",
+   ""
+  ],
+  [
+   "0afd0b65c758",
+   "cdb7b668cec0",
+   ""
+  ],
+  [
+   "2977959c2920",
+   "91191233e432",
+   ""
+  ],
+  [
+   "cb6d65934fd3",
+   "71cba3dd1e35",
+   ""
+  ],
+  [
+   "9b91e2427406",
+   "facecd6204e1",
+   ""
   ]
  ],
  "source_gate_reset": 2,
  "role_health": {
   "second": {
-   "last_answer": "2026-12-31T18:22:46+00:00"
+   "last_answer": "2026-12-31T22:17:15+00:00"
   },
   "reflect": {
    "last_answer": "2026-12-31T14:10:51+00:00"

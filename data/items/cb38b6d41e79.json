@@ -1,0 +1,145 @@
+{
+ "id": "cb38b6d41e79",
+ "slug": "learning-task-rubrics-at-deployment-to-adapt-llm-a-cb38b6",
+ "url": "https://arxiv.org/abs/2612.49083",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-30",
+ "added": "2026-12-31T21:56:25+00:00",
+ "date": "2026-12-31",
+ "topic": "latent",
+ "found_via": {
+  "query": "reinforcement learning agents",
+  "question": null
+ },
+ "title": "Learning task rubrics at deployment to adapt LLM agents",
+ "original_title": "Meta-Rubrics: Learning to Discover Rubrics at Deployment for Efficient Task Adaptation",
+ "biblio": {
+  "authors": [
+   "Anikait Singh",
+   "Chelsea Finn",
+   "Aviral Kumar",
+   "Rémi Munos"
+  ],
+  "arxiv_id": "2612.49083",
+  "primary_category": "cs.LG",
+  "categories": [
+   "cs.LG",
+   "cs.AI",
+   "cs.CL",
+   "cs.MA"
+  ],
+  "comment": "Accepted to ICLR 2027",
+  "pdf": "https://arxiv.org/pdf/2612.49083v1",
+  "updated": "2026-12-30"
+ },
+ "abstract": "Large language model (LLM) agents are increasingly deployed in open-ended environments where task objectives are under-specified and no task-specific evaluator is available. Reinforcement learning (RL) and inference-time search have driven major gains in verifiable domains such as math and coding, but these gains rely on a verification-generation (VG) gap: checking a solution is easier than producing one. In open-ended tasks, however, this gap cannot be assumed, because a verifier must first infer what constitutes success. This raises a central question: can an agent construct or widen such a gap at deployment time from a small amount of environment interaction and use this gap to aid policy adaptation? We formulate this as a reward discovery setting and propose a framework, Meta-Rubrics, which infers a reward function, represented as a natural-language rubric, which can accurately assign credit to guide policy behavior at deployment time. In this framework, a rubric generator infers task-specific evaluation criteria, and an LLM judge applies these criteria to produce scalar scores and criterion-level feedback for candidate trajectories. The generator and judge are jointly optimized with RL over branched rollouts so that induced scores recover oracle reward orderings on held-out trajectories. At deployment time, this inferred reward can rank candidate responses or supply a signal for lightweight policy optimization with RL. We evaluate Meta-Rubrics on user simulation in Human-LM and curating data for a language model for an unseen task with a fixed fine-tuning budget. In both settings, Meta-Rubrics outperforms the highest non-oracle adaptation approaches such as in-context learning, evolutionary search, and rubric-based fine-tuning baselines.",
+ "read_depth": "full text",
+ "triage_score": 7.0,
+ "currency": 0.5,
+ "triage_reason": "Deployment-time rubric discovery for under-specified LLM agents",
+ "taste_p": null,
+ "arm": "latent|reinforcement learning agents",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "thinkingmachines/inkling-2-small",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "The paper studies open-ended deployment tasks where no task-specific evaluator exists and asks whether an agent can infer what success means from a small amount of environment interaction. It proposes Meta-Rubrics, which learns a natural-language rubric generator and an LLM judge that scores candidate trajectories, jointly optimized with reinforcement learning over branched rollouts. It is evaluated on HumanLM-style user simulation for book reviews, expanded to 2,160 users, and on data curation for an unseen downstream task under fixed token budgets. The text reports the highest non-oracle scores among evaluated methods in both settings, but the provided sections do not give numeric effect sizes.",
+ "why_it_matters": "If reliable, this would let LLM agents adapt to under-specified real-world tasks without a hand-built verifier, using only a small support set of examples. It matters to agent builders, evaluators and alignment researchers because it turns reward inference itself into a learned deployment-time capability rather than assuming a checker already exists.",
+ "research_question": "Can an agent construct or widen a verification-generation gap at deployment time from limited environment interaction, and use that gap to adapt its policy to an unseen open-ended task?",
+ "method": "Empirical machine-learning study with two adaptation domains: HumanLM-derived user simulation for writing product reviews, and data curation from the Nemotron Cascade mid-training corpus to fine-tune a target model such as SmolLM2 for an unseen downstream benchmark. Meta-Rubrics jointly optimizes a rubric generator and rubric-conditioned LLM judge with reinforcement learning over branched rollouts, uses candidate augmentation to broaden quality and failure modes, and applies the inferred reward through Best-of-N selection or regularized RL fine-tuning.",
+ "findings": [
+  "Meta-Rubrics reports the highest non-oracle scores among the methods evaluated on two adaptation settings: user simulation and data curation.",
+  "In the HumanLM-derived review domain, the dataset contains 2,160 users (2,000 train, 60 val, 100 test), with both the user and product unseen during training.",
+  "In DataCuration, the model selects or processes examples from the Nemotron Cascade mid-training corpus under variable token budgets of 32k/64k/128k to fine-tune a target model such as SmolLM2 for an unseen downstream domain or benchmark.",
+  "The abstract states that in both settings Meta-Rubrics outperforms the highest non-oracle adaptation approaches such as in-context learning, evolutionary search, and rubric-based fine-tuning baselines."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "The text describes controlled comparisons against policy-only, evaluator-based and oracle upper-bound baselines in two domains, but the provided sections report no numeric deltas and rely partly on an LLM-judge proxy for review similarity."
+ },
+ "limitations": [
+  "The authors state that inferred rewards may become unreliable as policy optimization produces responses beyond the support distribution.",
+  "Primary policy-optimization experiments treat the inferred rubric and judge as fixed to isolate the learning problem and mitigate reward overoptimization, leaving dynamic co-adaptation untested.",
+  "The review-domain evaluation validates adaptation using similarity with an LLM judge proxy to the unseen target review, and the provided text gives no quantitative effect sizes or confidence intervals."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It reframes deployment-time adaptation as reward discovery with jointly learned rubric generation and judging, though it builds on established RL, LLM-as-a-judge and Best-of-N machinery.",
+ "key_claims": [
+  "Meta-Rubrics infers a natural-language rubric reward from limited deployment interaction.",
+  "The rubric generator and judge are jointly optimized with RL over branched rollouts.",
+  "Meta-Rubrics outperforms the highest non-oracle adaptation approaches in both reported settings.",
+  "Inferred rewards may become unreliable beyond the support distribution."
+ ],
+ "concepts": [
+  "reward discovery",
+  "verification-generation gap",
+  "rubric learning",
+  "test-time adaptation",
+  "credit assignment",
+  "reward generalization"
+ ],
+ "techniques": [
+  "reinforcement learning",
+  "branched rollouts",
+  "best-of-n search",
+  "llm-as-a-judge"
+ ],
+ "fields": [
+  "machine learning",
+  "artificial intelligence",
+  "natural language processing"
+ ],
+ "places": [],
+ "eli5": "Imagine a robot has to do a new job but nobody tells it the rules. It studies a few examples, writes its own checklist for what good work looks like, and uses that checklist to choose or practice better answers.",
+ "questions": [
+  "How well do inferred rubrics hold up when the policy moves far beyond the support distribution?",
+  "Can the rubric generator, judge and policy be co-adapted during RL without reward overoptimization?",
+  "Do the gains transfer beyond user simulation and data curation to other open-ended deployment tasks?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-31T21:56:25+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 5,
+  "found": 5,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-31T21:56:25+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "We formulate this as a reward discovery setting and propose a framework, Meta-Rubrics, which infers a reward function, represented as a natural-language rubric, which can accurately assign credit to guide policy behavior at deployment time.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "The generator and judge are jointly optimized with RL over branched rollouts so that induced scores recover oracle reward orderings on held-out trajectories.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "In both settings, Meta-Rubrics outperforms the highest non-oracle adaptation approaches such as in-context learning, evolutionary search, and rubric-based fine-tuning baselines.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "A limitation of this work is that the inferred rewards may become unreliable as policy optimization produces responses beyond the support distribution.",
+    "found": true,
+    "section": "Discussion, Limitations, and Future Work"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-31T21:56:25+00:00",
+ "authority": {
+  "found": false,
+  "source": "OpenAlex",
+  "checked": "2026-12-31"
+ }
+}
