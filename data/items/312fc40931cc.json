@@ -1,0 +1,138 @@
+{
+ "id": "312fc40931cc",
+ "slug": "euclid-dr1-machine-learning-search-finds-4-432-fai-312fc4",
+ "url": "https://arxiv.org/abs/2612.10219",
+ "discussion": null,
+ "source": "Semantic Scholar",
+ "published": "2026-12-07",
+ "added": "2026-12-31T17:47:31+00:00",
+ "date": "2026-12-31",
+ "topic": "cosmos",
+ "found_via": {
+  "query": "like the best of Wildcard",
+  "question": null,
+  "service": "Semantic Scholar recommendations"
+ },
+ "title": "Euclid DR1 machine-learning search finds 4,432 faint strong-lens candidates",
+ "original_title": "Strong Gravitational Lensing at Faint Magnitudes in Euclid DR1 using a Multi-Stage Machine-Learning Search",
+ "biblio": {
+  "authors": [
+   "Rui Li",
+   "Xu-Jiao Huang",
+   "Hui Li",
+   "Xiao-Yue Cao",
+   "Ran Li",
+   "Li-Qing Chen",
+   "Xiang-Hao Ma",
+   "Zheng Fang",
+   "Ding-Feng Huang",
+   "Yun-Long Yin",
+   "Liang Gao"
+  ],
+  "arxiv_id": "2612.10219",
+  "year": 2026,
+  "cited_by": 0
+ },
+ "abstract": "",
+ "read_depth": "full text",
+ "triage_score": 7.0,
+ "currency": 0.5,
+ "triage_reason": "New Euclid DR1 catalogue of 4,432 faint strong lenses via ML search; extends observable regime.",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "thinkingmachines/inkling-2-small",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "A three-stage machine-learning search of Euclid Data Release 1 image and catalogue data found 4,432 galaxy-scale strong-lens candidates: 980 probable and 3,452 possible. The search extended beyond the main ECLIPSE selection to VIS detections with I_E<=25, inspecting 46,824 cutouts after excluding known ECLIPSE grade-A or grade-B systems within 5 arcsec. The method recovered 93.86% of ECLIPSE grade-A reference systems among the first 20,000 ranked positions. The probable candidates are fainter and have higher median catalogue photometric redshift than ECLIPSE grade-A references.",
+ "why_it_matters": "Strong lenses let astronomers measure projected mass, study dark matter subhaloes, probe how galaxy inner mass profiles change as galaxies grow, and use time delays to constrain the Hubble constant. A larger faint and distant candidate sample could extend these measurements beyond the z<1 regime that earlier studies mainly addressed, if the candidates are confirmed.",
+ "research_question": "Can a multi-stage machine-learning search find galaxy-scale strong lenses in Euclid DR1 fainter than the main ECLIPSE selection, and what are the properties of the resulting candidates?",
+ "method": "The work is an observational survey search using Euclid DR1 wide-survey imaging and MERge catalogues. It screens MER photometry and morphology with 35 features, ranks VIS cutouts with residual convolutional networks, refines the ranking with VIS and near-infrared Y_E, J_E and H_E images, then sends selected cutouts to three visual reviewers. The search was applied to 320,672,816 MER detections in three VIS magnitude ranges, with 46,824 cutouts inspected after exclusions.",
+ "findings": [
+  "After searching 320,672,816 MER detections and excluding cutouts centred within 5 arcsec of known ECLIPSE grade-A or grade-B candidates, reviewers inspected 46,824 cutouts and the final catalogue contains 4,432 candidates: 980 probable and 3,452 possible.",
+  "Among the first 20,000 ranked positions, the method recovers 93.86% of the ECLIPSE grade-A reference systems; compared with the published ECLIPSE ranking, it recovered 433 more grade-A and 394 more grade-B reference candidates and required 53.19% fewer inspections to reach 90% grade-A recovery.",
+  "Among candidates with measured VIS magnitudes, 62.7% of the probable candidates and 4.6% of the ECLIPSE grade-A reference systems have I_E>23.",
+  "The two fainter intervals, spanning 23<I_E<=25, contribute 2,585 candidates, or 58.3% of the final catalogue.",
+  "The median catalogue photometric redshift is 1.11 for the probable sample and 0.65 for the ECLIPSE grade-A reference sample; 513 of 894 probable candidates with usable estimates, or 57.4%, have z_phot>1."
+ ],
+ "evidence": {
+  "type": "observational",
+  "strength": "moderate",
+  "rationale": "The study uses a very large survey sample and quantitative recovery tests against ECLIPSE expert grades, but the final objects are visually graded probable or possible candidates rather than spectroscopically confirmed lenses."
+ },
+ "limitations": [
+  "The candidates are not confirmed lenses; the paper itself notes that spectroscopy is needed to determine which foreground galaxies lie beyond z=1 because a single MER detection can include light from both the foreground galaxy and the lensed source.",
+  "The selection reflects both the brighter training examples and visual grading, and the fraction of inspected cutouts retained as probable or possible lenses declined towards fainter magnitudes.",
+  "Photometric redshifts and VIS magnitudes are catalogue estimates, so the claimed faintness and distance advantages depend on those measurements and on the ECLIPSE grades used as labels and references."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It substantially extends an existing Euclid lens search to fainter magnitudes with a large inspected catalogue and quantitative recovery comparison, but it does not by itself confirm the new lenses.",
+ "key_claims": [
+  "The search produced a catalogue of 4,432 galaxy-scale strong-lens candidates in Euclid DR1.",
+  "The final catalogue contains 980 probable and 3,452 possible strong-lens candidates.",
+  "Among the first 20,000 ranked positions, the method recovers 93.86% of ECLIPSE grade-A reference systems.",
+  "The probable sample has a higher median catalogue photometric redshift than ECLIPSE grade-A references."
+ ],
+ "concepts": [
+  "strong gravitational lensing",
+  "photometric redshift",
+  "machine learning",
+  "dark matter",
+  "galaxy evolution"
+ ],
+ "techniques": [
+  "residual convolutional networks",
+  "multi-stage ranking",
+  "visual inspection",
+  "photometric redshift estimation"
+ ],
+ "fields": [
+  "astrophysics",
+  "cosmology"
+ ],
+ "places": [],
+ "eli5": "Astronomers used computers to spot galaxies whose gravity bends light from objects behind them, like a cosmic magnifying glass. They found thousands of new faint candidates, many farther away than before, but telescopes still need to confirm them.",
+ "questions": [
+  "How many of the 4,432 candidates are true strong lenses after spectroscopic follow-up?",
+  "What do confirmed faint lenses reveal about dark matter subhaloes and the inner mass profiles of distant galaxies?",
+  "Can candidate Einstein crosses in the catalogue yield time-delay measurements that constrain the Hubble constant?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-31T17:47:31+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 35,
+  "found": 35,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-31T17:47:31+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "We present a catalogue of 4,432 galaxy-scale strong-lens candidates in Euclid Data Release 1.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "our reviewers inspect 46,824 cutouts, yielding 980 probable and 3,452 possible strong-lens candidates in the final catalogue",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Among the first 20,000 ranked positions, our method recovers 93.86% of the ECLIPSE grade-A reference systems.",
+    "found": false
+   },
+   {
+    "quote": "The median catalogue photometric redshift of the associated MER detections is 1.11 for our probable sample and 0.65 for the ECLIPSE grade-A reference sample.",
+    "found": true,
+    "section": "abstract"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-31T18:02:54+00:00"
+}

@@ -1,0 +1,130 @@
+{
+ "id": "b77dfb92715f",
+ "slug": "proof-no-superconducting-order-in-half-filled-t-j-b77dfb",
+ "url": "https://arxiv.org/abs/2612.48203",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-30",
+ "added": "2026-12-31T18:02:54+00:00",
+ "date": "2026-12-31",
+ "topic": "math",
+ "found_via": {
+  "query": "formal proof theorem proving",
+  "question": null
+ },
+ "title": "Proof: no superconducting order in half-filled t-J-U model",
+ "original_title": "Absence of superconductivity in the half-filled $t$-$J$-$U$ model",
+ "biblio": {
+  "authors": [
+   "Benedikt Fauseweh"
+  ],
+  "arxiv_id": "2612.48203",
+  "primary_category": "cond-mat.str-el",
+  "categories": [
+   "cond-mat.str-el",
+   "cond-mat.supr-con",
+   "math-ph"
+  ],
+  "comment": "5 pages",
+  "pdf": "https://arxiv.org/pdf/2612.48203v1",
+  "updated": "2026-12-30"
+ },
+ "abstract": "We prove that the ground states of the $t$-$J$-$U$ model, the Hubbard model with on-site repulsion $U>0$ and an additional antiferromagnetic exchange $J\\ge0$ between neighboring sites, at half filling do not exhibit superconducting off-diagonal long-range order. For every connected bipartite graph with maximum degree at most $Δ$ and for $JΔ\\le4U$, the largest eigenvalue of the two-particle reduced density matrix is $o(V)$ in the number of sites $V$. On the square lattice this excludes the $d$-wave gossamer superconductivity that various theoretical calculations have predicted for the half-filled model, including its coexistence with antiferromagnetism. The proof extends our recent result for the Hubbard model, and we focus on the required changes in the proof technique. The results of this paper have been formally verified in the Lean theorem prover.",
+ "read_depth": "abstract",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Rigorous no-go theorem for superconductivity in t-J-U model",
+ "taste_p": null,
+ "arm": "math|formal proof theorem proving",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "thinkingmachines/inkling-2-small",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "The paper proves that the half-filled t-J-U model, a Hubbard model with on-site repulsion U>0 plus antiferromagnetic neighbor exchange J≥0, does not have superconducting off-diagonal long-range order in its ground states. It states a general bound for connected bipartite graphs with maximum degree at most Δ when JΔ≤4U: the largest eigenvalue of the two-particle reduced density matrix is o(V) in the number of sites V. On the square lattice, this rules out the predicted d-wave gossamer superconductivity, including coexistence with antiferromagnetism. The work extends a recent Hubbard-model result and reports formal verification in the Lean theorem prover.",
+ "why_it_matters": "It matters to condensed matter theorists and mathematical physicists because it removes a predicted superconducting phase for a specific half-filled model under stated conditions. If the proof holds, theoretical calculations predicting d-wave gossamer superconductivity there, including coexistence with antiferromagnetism, are inconsistent with the theorem; the Lean verification also raises the reliability bar for such claims.",
+ "research_question": "Can the half-filled t-J-U model support superconducting off-diagonal long-range order, and under what graph and parameter conditions can that possibility be ruled out?",
+ "method": "The text describes a mathematical proof rather than an experiment or simulation. It extends a recent result for the Hubbard model and focuses on the required changes in proof technique, covering connected bipartite graphs with maximum degree at most Δ and JΔ≤4U. The authors also report that the results were formally verified in the Lean theorem prover.",
+ "findings": [
+  "The ground states of the half-filled t-J-U model do not exhibit superconducting off-diagonal long-range order.",
+  "For every connected bipartite graph with maximum degree at most Δ and for JΔ≤4U, the largest eigenvalue of the two-particle reduced density matrix is o(V) in the number of sites V.",
+  "On the square lattice, the result excludes the d-wave gossamer superconductivity predicted by various theoretical calculations for the half-filled model, including its coexistence with antiferromagnetism.",
+  "The proof extends the authors' recent result for the Hubbard model and focuses on the required changes in proof technique.",
+  "The results of the paper have been formally verified in the Lean theorem prover."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "moderate",
+  "rationale": "The abstract reports a proof and Lean verification, but the full proof, assumptions, and verification scope are not shown here, so the claim cannot be independently assessed beyond the stated conditions."
+ },
+ "limitations": [
+  "The stated bound applies to half filling, connected bipartite graphs with maximum degree at most Δ, and JΔ≤4U; it does not by itself settle other fillings, non-bipartite or frustrated lattices, or larger JΔ.",
+  "The abstract gives no proof details, constants, or error analysis, so the strength of the o(V) bound cannot be judged from the text alone.",
+  "The Lean verification is asserted but its exact formalization scope is not described in the provided text."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It extends a recent Hubbard-model no-go result to the t-J-U model and adds formal verification, but the abstract presents it as an extension of prior work rather than a wholly new framework.",
+ "key_claims": [
+  "Half-filled t-J-U ground states lack superconducting off-diagonal long-range order.",
+  "On connected bipartite graphs with maximum degree at most Δ and JΔ≤4U, the two-particle reduced density matrix has largest eigenvalue o(V).",
+  "Square-lattice half-filled d-wave gossamer superconductivity, including coexistence with antiferromagnetism, is excluded.",
+  "The results have been formally verified in Lean."
+ ],
+ "concepts": [
+  "off-diagonal long-range order",
+  "reduced density matrix",
+  "bipartite graphs",
+  "half filling",
+  "formal verification",
+  "antiferromagnetic exchange"
+ ],
+ "techniques": [
+  "mathematical proof",
+  "lean theorem prover"
+ ],
+ "fields": [
+  "mathematical physics",
+  "condensed matter physics"
+ ],
+ "places": [],
+ "eli5": "Scientists proved that a simplified model of electrons in a crystal, at a special filling, cannot settle into a superconducting state. They also say the proof was checked with a computer theorem prover.",
+ "questions": [
+  "What happens away from half filling, on non-bipartite or frustrated lattices, or when JΔ>4U?",
+  "How should numerical and theoretical predictions of d-wave gossamer superconductivity be reconciled with this no-go result?",
+  "What exactly was formalized in Lean, and does the formal proof cover the full theorem statement?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-31T18:02:54+00:00",
+  "v": 3,
+  "against": "abstract",
+  "numbers": 0,
+  "found": 0,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-31T18:02:54+00:00",
+  "v": 1,
+  "against": "abstract",
+  "items": [
+   {
+    "quote": "We prove that the ground states of the $t$-$J$-$U$ model, the Hubbard model with on-site repulsion $U>0$ and an additional antiferromagnetic exchange $J\\ge0$ between neighboring sites, at half filling do not exhibit superconducting off-diagonal long-range order.",
+    "found": true
+   },
+   {
+    "quote": "For every connected bipartite graph with maximum degree at most $Δ$ and for $JΔ\\le4U$, the largest eigenvalue of the two-particle reduced density matrix is $o(V)$ in the number of sites $V$.",
+    "found": true
+   },
+   {
+    "quote": "On the square lattice this excludes the $d$-wave gossamer superconductivity that various theoretical calculations have predicted for the half-filled model, including its coexistence with antiferromagnetism.",
+    "found": true
+   },
+   {
+    "quote": "The results of this paper have been formally verified in the Lean theorem prover.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-31T18:02:54+00:00"
+}
