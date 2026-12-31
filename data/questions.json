@@ -1230,7 +1230,10 @@
     }
    ],
    "second_model": "minimaxai/minimax-m3.1-flash"
-  }
+  },
+  "rejected": [
+   "eb4c49a4aad0"
+  ]
  },
  {
   "id": "q-2301bdeb",
@@ -2190,7 +2193,7 @@
    "representational convergence neural networks",
    "language model world models"
   ],
-  "status": "answered",
+  "status": "explored",
   "created": "2026-12-09T03:32:59+00:00",
   "origin": {
    "asked": "2026-12-09"
@@ -2200,23 +2203,32 @@
    "353b7a4ebd53",
    "16c46645a769",
    "fc33e24e7cca",
-   "fcd9493266d3"
+   "fcd9493266d3",
+   "cb48faec20ac"
   ],
-  "last_searched": "2026-12-29T13:46:38+00:00",
+  "last_searched": "2026-12-31T13:34:36+00:00",
   "answer": {
-   "text": "The evidence does not support a simple yes or no. Across the studies provided, whether models converge on the same internal picture depends heavily on what \"different data\" means and on the training dynamics themselves. In vision, the training diet — the specific images and labels — is the dominant factor shaping internal representations; models fed different visual diets end up with measurably different representations even when they achieve similar brain predictivity [353b7a4ebd53]. This suggests that for open-ended, naturalistic data, different datasets can lead to genuinely different world pictures.\n\nBy contrast, when diverse language models are all fine-tuned on the same closed, rule-governed task (Othello move sequences), their internal board-state representations align with 70–97% cosine similarity, nearly matching across architectures [16c46645a769]. Here the data is not just similar but identical, and the underlying world (the game rules) has a rigid, finite structure. The convergence appears to reflect that shared structure.\n\nEven when the data distribution is held constant, the order in which a model encounters it can leave a lasting representational fingerprint. Convolutional networks trained on MNIST in opposite task orders (0–4 then 5–9 vs. 5–9 then 0–4) reached the same test accuracy but retained distinct internal representations after 50,000 shared optimizer updates [efcb39938575]. This shows that behavioral convergence does not guarantee representational convergence, and that the learning trajectory itself shapes the final picture.\n\nAs for whether any converged picture corresponds to \"the world's own structure,\" the Othello result is suggestive: the shared latent geometry mirrors the game's explicit rules. But the vision findings caution that multiple, mechanistically distinct representations can achieve equivalent external benchmarks (brain predictivity), and we have no independent access to the world's structure to verify which, if any, is the \"true\" one. The question remains open and likely depends on the domain, the data, and the learning process.",
+   "text": "The evidence splits, and the split is informative. Where models are pushed toward the same input-output function on a domain with a compact correct description, convergence is strong. Seven language models from different families — GPT-2, T5, BART, Flan-T5, LLaMA-2, Mistral, Qwen2.5 — were fine-tuned to predict Othello moves from move sequences; all reached near-perfect move prediction, and their internal board-state representations matched across models at 70–97% cosine similarity, with unsupervised alignment nearly as good as supervised [16c46645a769]. I want to be precise about what that shows: these models differ in architecture and pretraining, but they were fine-tuned on the same task. That is convergence toward a shared function, not convergence from different data.\n\nThe stronger case for convergence across genuinely different training data comes from two places. A three-step affine map — subtract the donor's mean, rotate, rescale, add the recipient's mean — lets one frozen model consume another's hidden states, retaining a median 72.5% of within-model patching accuracy across 12 base models and 132 directed pairs, composing across model triples at 97.9% of direct transfer, and recovering facts a recipient stored but could not answer zero-shot at 24.5% versus 9.2% for the strongest control [fc33e24e7cca]. Separately, vec2vec translates text embeddings between models with different architectures, sizes and training datasets without paired examples, well enough to support attribute inference [cb48faec20ac]. Together these suggest independently trained models do share a geometry for holding facts — but note two limits: the match is up to a linear transformation, not identity, and the facts in question are facts about a shared corpus of human text.\n\nAgainst that, two results matter. Pairs of convolutional networks trained on MNIST in opposite task orders reached nearly the same test accuracy while keeping measurably different internal representations; 16 of 20 pairs met a strict behavioral-matching criterion yet retained a representation-history score of 0.139 and about 3.1% prediction disagreement, and 50,000 further shared updates did not erase the difference (score 0.190) [efcb39938575]. Behavioral convergence is not representational convergence. And in a comparison of 224 vision models, the visual training diet — not architecture or training objective — was the largest and most consistent predictor of how well a model predicted brain activity; many models reached similarly high brain predictivity despite different internal representations, which the authors read as a sign that current alignment metrics may be too flexible to distinguish mechanistically distinct representations [353b7a4ebd53]. That is a direct warning aimed at the methods used to claim convergence. A third study, on LLMs as world models for text agents, does not test convergence but shows the learned dynamics are coverage-bound: multi-step rollouts stayed executable in structured environments (96%, 91%, 92%) but fell below 80% in open-ended WebShop, and degraded when the acting agent differed from the training distribution [fcd9493266d3].\n\nOn the second half of the question — whether the shared picture is the world's own structure — none of this material can adjudicate. Othello has a rulebook; converging on the rules is what you would expect and does not require the models to have found anything about the world. The fact-geometry results are equally consistent with models absorbing a common statistical regularity of text rather than the structure of what the text is about. The one place an external referent enters this evidence, brain activity, points the other way: diet dominates, and the similarity measures may be too permissive [353b7a4ebd53]. My honest reading is that models converge more than they diverge when the task and the underlying regularities are shared and compact, diverge when the data diet differs, and that the resemblance to the world's own structure is currently an interpretation, not a measurement.",
    "confidence": "medium",
-   "date": "2026-12-12",
-   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "date": "2026-12-31",
+   "model": "qwen/qwen4-35b-a3b",
    "evidence": [
     "efcb39938575",
     "353b7a4ebd53",
-    "16c46645a769"
+    "16c46645a769",
+    "fc33e24e7cca",
+    "fcd9493266d3",
+    "cb48faec20ac"
    ],
+   "n_evidence": 6,
+   "basis": "revised",
    "cited": [
     "efcb39938575",
     "353b7a4ebd53",
-    "16c46645a769"
+    "16c46645a769",
+    "fc33e24e7cca",
+    "fcd9493266d3",
+    "cb48faec20ac"
    ]
   },
   "pinned": true,
@@ -2230,7 +2242,7 @@
   ],
   "vec": "6qV8phIepiilGMacWRyJqDsi9KL9pKEhPJu2pYCcG6TEh6IlsaTYIkQqPKNlHz6rGB0MoUqhUiU1KM8ZoySWpLqgJanDpOgm2SYuIBecfZ59JCcg9SVTpkAmcxuootEdaaQnHjilKh7SpaYifaIVpfSkcR8THsAYlClOpEWlV6VYIFgl7h7EFtChmKEoINwkyqNDn1YnJyHBmdGk4p61I3IcQB0Aq/WdsyRAJpoluaYEJPYm6qbZpmQihaQnIVMnYqRfGQ4jiqUPpO6rvqfVJA2hByOGJqikCil2JjYkGScroRalkCQrIWUceKcdH4QXC6emHgsanhVlpfkcGicso/SkwKAPH0YnSSItldOityeuJNcjZaBmJ+wlkKHwHf4cYKi6pFKm3CDnngeiU5oCKhioT6GOIw6hQpDDGDukJRoKnN6gGBieFQWmfqiJngypv6cjpU0m0qBXGvmWghUpFDgghigLJHOckyPPJ5gchSFaHAoPiJ4lpPYdBRIppu8gu6JRJEWh7x7GH+KmjylnHkSgHKfgn7aVQCS5Hbqm3aCqprAli6J0IASUSyBwqOQkRRmPJgWcKaUxIjok4Ce2KbckIxzlJUMfOJ5KIrgZcaG4G64mLakcIl+f856XnXMgfySOp50lTRiwJH6haKjhoXcYmCdyIX4mFp/vJPycl6Cpmsqp7KTFpyadaCEzq2QjFaVMJOEfrIWKm8ylpCRjkxOkiaNFBpYZWBEpJLSjDid7JSOYpCXlIIOXTh4inb2cl5tAInIhJqeJogWlESQEF1Ih2SkgKrWgbCHWoxwkjB5THI+l8wyToRGnDSK2JcQeTiK8nfYcShnHpr8bpZ+RpuelcKNHojYnbAgllF4gRaZBmqgiO6aKhbIljhycJe4iMSQRpVCVNKKboqIchCKWJRamXyR3J+QoLiWGGpIk1KTmk3+gmyC8pO0hOSG2kKAm1hz6pu8oVaEQJl4inxWEGoUd5RgPoF0kgCLtIcYgcqM2n1mdlZ/2qFsi0aTeot+mFCHWqHynKSI/llwkyKhdmWqk7aAwo0WcpZTTpDScIKAbpD0c8CRZqFidZYwBp4IgKyAHJJOlDCPZpCqmdiYyDRulMyMRov4Z+6X6nCMjjSJGnRokfKS+HfcesyhwoqqZGysonlGgUh47pbAbkiDWJmam/qhEm/CgLSRgK4wiup3KHseh3BxfpcmiqZAMJXqhw6aLmE0llh/npJeg2iQ6o++beCICIXajrSQ2Ijmi06gPmGkfsB19qIWibaSxlmkizaMBoCelLZD4pZYQ9pq9JKWgix/WHzWgWiObpMwfWSCIpBom9qOxpc4k6ycio2enZSXSoHMbJyIdJtchhhkTJ6ab+B4DIIqimaP0oBYgnZpnI40igZ4CJx8lTJQzIBQYlCSnmBYd5RlZHICctJ9YIFwkiB4zpAQcGw5fKaCfYRyPpD6nXSeWnR6kSB/YG1UYi6SCKI0gz6b6gnEiVCTTnY+leKW/Hpecyqa/CPufFSi0nqokOZqEIHQg+6OVpSWoLCjxojUkf6jpJLEjlx24KAGazyVmHAYigqLMHA+lZaR9obShU6DSJe2nDpo0qCAfWh91KIGh2yFvnyKAGCZwHsMkrKMEIR2UJRi3kSyWdx36pNMheJ6opYwcxR8+ncaeOhWREOufoiZclg0nY6BAGUOdEiFHomglfp2JpvOiSZ6enFUfOKiPI6wkmBSIKJmgkCZUnFon8CHBjqMn4p1xItolPiEfIyIeOqUBGBilxRm4nXMfV5mbIp2myiC2pliiPB2UIMAkNyQuoHOfaZAhmaQjgZqMJTykfyN4pBKlopSsohMhvaTVHTShp52pIBihqqUomDii4ByWJMWl2KBSoQMlZCNuGhohASFtnFoohaUBIWmlWR1Mo9+lnyMEIgAkU6H0mZulVh24H8OlEyBoIkqmkB89oBug1x+co0gm3CVfHWieHaRNkp2mUiYjqEifySH3Hm0dcqUhp38gqKMQFa0gpCEmHJucDqVao2+kdqZ2qFsm3x5UJkuku6Rwkkyk45RHHJKiHyDrIXygUyApIpwcZSS/HTAjcKGYoV8kriTiJGaoYSSTJP4hiiXCm3WiUCYdJgMgeh1IpBOiqaFompmmzaRsnb2nXCTHKVanHaUrF0shvyIjouAXNCC8HvqjCKeFm1ETiqDSpmSk6CHEFU4k1SUjpMAk2KOdJ/aWMBpGEtOR2hUmn/8hWSN7oT+nuaS8ILGarpJAoxeijweyojyoSiXAHIybDgirmjmkyZyaGD8etBygDk6edaBCKAmXdaA4HiGnNqT7pciYKyEyIxgX8pm2ILglZKUII4uf9SITH1yerSPvmCGSFZAnGoAdexjRoWMnSB9nDoknUaXlm3+c+iC3oa6mlpbCJYYlYKfPp5IeICSLo/4nnB5WnTkdXST1CvWm0J67ouedLicaH2adfBK2GAgotKUFoFEYNSEOGV6dUyGdpDkmyxBhGaqfh5pLJVwhP6cKnoanXyWGniOj9qP5ItIA9SJQGKGmOaSQIHcoBaEFp4Uko6MhmqsnAJ/spTAjNyGAI9wogaBhn9GW6SBklGYQzKWenDEZCSMKHcwmz59HHwumOCW2HDIkTKjaHWsiDBgyKLKgHyTuIWCgeiVHIGKbTqFopLOYISj4IGgh6yL4oUGmbqGQHH+iH6PfGvwkniChlcOgCSXPHYqZqqfdI0gouyesHPsghqIVo8eibhwYnWkcdKMJIj2BrRFsHGQh55/Ro3kn+KOoJzufMp8rIFWbH5gsHTGa65zRJgwh0yQJoqAj65YpHvUmaCkbJT+lKqKEnpUhchHkJIKbmJs7IuKmRCmkGbCcCCObIiSjrJ2TH2AfuCbEofCcfCN4oCincZGJo2qi6yUYFZ2laBw8mrchHKJxoqShHh0HpMYghRYbGakZO58MH6kdH6icJR8o+aRCI+Ui0iGBJYmmsBpXHGwn7qNhHTIg4iKpJW6hZB9iIfSeVCRVJDGhhJyuIp+ldhxkmJKh9CDAnX0l8iDMpQIh3KR4oF0igh6VIWwgHg2Pks8gfaH9mp4fSicaJOkkE6JXHW4k+CQviSwo/ZzDmAkfBJajoWKjIahUo4ylsx9+qCYhsih2JqEk36QnJPOe1yNFlhMeyKP6nFWlLZjMHSMj9RQPp5gkSaTKJI+kwqGinx2iP6L9p7INCCBLIPYi4KObJZQcw5qmGnsigZ6FJq4hQB1upf0icCbNlmyg6CT1nFWeahwrpGshfygXpdymR6G2qcYgq6MOpAgiKSQpJo6m4qG3nTIlOaJjmz0mtRgKIDaZYZw3iKilCaXspHycESUgJLSdYiGYpFWlgCG2JzAZahghIruU5yILoByk2Cc2JsWjvaTpJVyhV5siodOe8iAdomwUUCG6n+oc2SAiqHwg2SHSocaZZyHyILGVyJSKEOkmZqPyGLOgw6JaHpKiLp46oPChFaQHJHigJqXiIKkUyySjqJioqxiaKP0d9Ry3IPkePpSiJjKgaBRZJWci0R3Ym1EYoqQhHtYd5hqyJZ2Q9CJXIMomTBgfqC2gkiSdod6gpaiFHCgkASRSIOmgqhu1JxmlESQNokgmKyH+Gx2nESfqpuinB6OqoSemj6LOJJiUYCCdIzOf1p4Rp1mgladUFzedhiIxCbYmuSckmqCg/aIjlUIkaCLInbijqBhtIGyi4iWimYwAWKI4paohUyTFnxcikx/jIBWkQqICmtCl9iRxICskFineo3Ygc6BoqNCi/wqqJwylqpJvn+0eraKTIHSfeZ3YG2olQwyHI3kZy5gSJfQkZh7QpYahfqVEpgwmER5eqHYpGaVwInyeLpb5IfakVJ88Jf6k1qCwqEOZ2aWEmnUYDpNaouWldw0omOKimyWlitGNaCZ2paqkwCCSHcqicZkdJmMicZqlowQiC5k+k8ueYaXAoz6dW5XwILCgIx4ZHL2inBONoKkfsijZpGeioR0YHlUdYxs+Iz+bl6bKEsklLyFWJbcoSJ/8ph6lWR0MGgyl2qVeJZwgxJOfoi2l75lLINkkr5sRIRAe9yCnnXKd+hxymlqf+JqlJTOhWiehJTefcpoNn1Sj9ht3nW8kcyQBocAo5ynfJMGlBaMbJEylWqR0o3wg8iK1p8sbTgnoIroh6qBXkvgCuJlOmV6co5jwH/Gg1wWDIVeD26YlqTmc+aR0n6QgLyKCpKAkOqUTEtCj6BpTIT4pMhyzHqqklpq1HeqiQiRjJI+a2pIMg1AiwZDRHykbFaXVo3+aiByxj3Shz5qsnPmM3B0wmOWbMyE0IPKTMaA0pVAaf558IUSf9qDhoh0gsyNAoDacjannHX6mziXxoxknH6SUo/CmKyIuJekhkpSloJocA6YIohYfbpgYJUegyBI2pSyl+ChuJj0kUKVknX6Y76apJKgjwaW7pQWjFSO+onKhSyQWpOckriWFoH2mNqAuIkQgABFUoeWXuqW0H1CkFh5/jPEoGR4fI+6fmw0RHE4dvhukoZ2VDRxBHVcY0CO0qTMZwSQACY8Vex6/HOyk+qBEIX+kXKUyG3oiQCDCoqojfCXFmdmF4SBsJKGkqCOkIpsk2KEWJOSiQKOfkXmf16G9pgWkraXxIu6eNaV4oOMluJ7iHBqa2qQWncidLRnFF7snrREAo9SkA6Z5l0AjTKjYoCcl1J18pMMhMB1SiHwkchH3KYQcmKIyoXWcZ6DdnjYkjRDDJXkoPhnaJvygGCCpJTQcKyjhGmikC5+DprygyaYDJzImCqXRmqAmERiRH2ilrpW5Jd6gORA8oYydhySGo+aec58XpIIppJlQInMU+KMumu0gZiQ3JMkmVYisH0Io7SSVoM+h9CE5JMqU4RvRptaikKfPnZYleJzBJHcawRJSHKshQBhWo+MSZKUnHKem/RnXHBicKyIBKJAlGp+5oGCS4J5jIuKltqBgICKbnaBGmTKdKJd5pImjaB8xG3EjBqRqnNmlDx/oI2ylLSNPI8+eABzGHL6bgCK9pHkbDByqn0WkMyS0p5ecgSSkHOkgW6dannakWyA0EYUkziYUIOUhR6UdoTQgXpv3ogUdRJZ9IsAjtCP0pCel5pwxpssf/6Laod4YfJsXJUQcXqP9lBGfh4clm2Cb9yJRFXKmjJwfJCWku6Q6JO4hxJzEHfMhmKAkHTokBaapoLOitBugGY2bKCMvmQEc9aTnouWUdaCGo8whXRbnpP6opZadICwiuZh3GmidVxxxJE2hYx0PKIilaRwmpWCiRBhFqfEkMBfKnhchdSB0m0Gm4qQmnPYh0pn6JMigxyHGG9EmiaT2ndOZdJwNpDSg0SHcItkc1CAXKB0WmAGuoDShICbKnG8kRBEtJuClLJyrKVym3iVWBFokpKWyG68ZzqJhmL4hFKAzIwciRCFgoC0knKQWInKcGh4UopWnUiHxJbkiARgVG3wjniNEn1SnMCX3lNghC6XzJvybCqDHmrmmwKNGliAiNKRuodwlfiGYFYmetB0Qpdafxpqgonwh2aU5EK8NDimJo04jVSJOqOybvZzIqAkZmhzWoU0blKcZIJSh8KAIGu6i7R/fIS4c1qASH6AjrqYFpQkllqUcl5yjJyaQoBuYQp8pIgwgRpypmVYmCyZIo1wbFSCoH+whqaXPpL2l3KSVIKsSZps5n5ckyaF8oO6UPR1cpv8mUSRopZ2hvh6poNOaHhwNpAslYqIEoMcc1yG9KT0i1aDYGkqhI6TLKWUedyQAGvqieKUlHhIi05qToE+h8CTIlOAdR45BDZIcdyWuGIkma6H0pXGp/6A/ETWfdKEtpkMjGCihoT0lB6BTnHEnGx84nCOiSaRKJJuispZkHtAeYih7IyugaqNDmWydBZyjnDGVviLrHgEbJCQrn/cdNZdsHg2T/5RAJGAgiiHVpd6ZZqFvpJEgLiBbpHgML6D6pHYaySRxDSEgySEnIdOhhZ44JJ2Xc6alofIfBx+tJGmdsZyZozukGqSuHt4XTKWjnnKEZiH5F/igBSKDI+ye7Sh+maahgw/LHA6pKx7ImymkXqf6JDGi65z7HD0hlJBbp+uhuyJfpoGmm6JpEX0i8yW8IE+i+KJLoo+kqSW8ImaokyQjKUeiaSSBoKGJw6R4J9qdzqFFIDskzqHLn8Qk6pPeJF6joaEGqW4l7qJQpSSkLaF3J5+kgBrRJVEQUqAJmMQleqWaIXeVyZtzKZ8Z0SI7KOgeXBy0HoamJBykm0ofMyAHJLKARhzgJV0liyIuoBYZl6EeIH4mtib/JUUmehBjGUcf2ZIVnVGcQp51ne0bMaRhitojJp7iI1OoS6WBJyMeCKKloW6XvBz1JIAgHCWREzweTBmjHMYVt6CaIQkhZ6ZOo10inSK5p2+i7qUiHC0cJqJWHkgRXR8+qDqeXhk6pbgYQiSjoC+dDBOCoBGj353KJD2hd52tIS8gLpw5l3sg5SBxpOIkAyZ0IoYlL5mxn6IhzyEoJq+acaCzFqyHaBwhIiCicSPipBMeEJ7cpUQlt6A5qAWhRZsBpHSlNReTJcOfIqRCnf2T4SA+GZ6X6x2pGUKdfB1Ij+eexp0VoI6jmJ1gnfEfeaWuojilpCKyF1eNwhK3IT+cAaVHJBoikaIdHM+kjh6op6sgwBk/nekcTqYZmZ4hSCJ/npEhESQ6oI4ivhyQIDCeHgrCqMug2yI4qFuXxCFrotOVdZGWnHqRiiUMqDOhJiG4KD8f9qXtHCSmaiXFnvogwyRnHNgaFiB4J5ykHRtoHgqmfag/o4AlIKFKkpUkvBKMHlyiSKe5oI+lDyS3pOgZ+CGkmN8fDBrxoJGkTZ7EHSEUu6MFHg0icqO7JNSbbBojJhElXySOn0kcz5gYpUudUadyJ8intye3oVMlyyCPJR+WkqJMpw6klqMUqGCmFyUYna4kRKQwpzohd5wGjSCa/5RZIMocdpnDGJGc2SWcI3kgO6DynXufjxRHJouoEqSvqGqmwI4iJUUYMxZWHQypv6B4IsYSO51EIqaVM5h5HtGVlqOooKCaqhQIGJQkY5cjovylySXyooKlBKHpGkskfySPnxekWBBYII6mEZAtEfahsidtJV8k/phGpLcjFSQYHjslyaQtJnmfGpdfIOYhNCQzHjCkbqB6piYNRiHjim+m1CESoPMhP6TUpMio/SA6pAqoqaJjo6chWiI5I6wMlSAzHD2kdaTQoSyoNpgJlfqlPyhxoauZfB9hJKCjNiCXIZ2fqaGCnFYQcR7EkgcfSSRsCN0UjyF1pKWjaKTNI/qmGyEDlJie0qeBoQwkj6QhHFChuyE0m0ycMCBXGyklPqihoW+kTx8PIL4aJiNtHbujraNipGale6W0ohwhq5+fIp6g+aU+JA6d66OEl6whOyTqp78hJRzsIYwSNSHtpAmi7R2apoqkUyMspHud+Kd+oqodk50bI5GkzJ0RprogyZ5+on+kCKbQI0KiP6MYHhajIhuxoH2e+qMZJrkaQx3xJZGoTZSsjVGgDiTDIvybuR9BnrWdZpreIe4STaGzpDkiWaWAHisiqKYZlFkknpA5pNgk+yFakOSfn6Pbl3ol4aCfIbKZPSn2JQOgL6SWnh8fhiekoKUXsKb8I10oOhAvJFah3Jm3IvekGSBIjOql+JvOoFCmNKUIqNAj/BtNpb8g1iIBIlsgvB8UpTUfVZCaHVGlpySek1wctqBfKS4WLx3tGUsifhwwoNehVhqUGMckVxndHhijFyF8JB8cESiZnAagXKOUnCMcV6DZKNOft5VwIX6VlqO0nTShaKHgG90NGSIIIEaYjptVIhkd7qByonyfR6QQIB4kn6RuI90kOR+JHpCjtCCjgsykwgfMjf4doiXgFCEngSOhJVSn8xY6Gesh7Z1rptShc6B+o24i15+pGsOUj5tbl9ubyZ5hn0qhVyLOpQ+hlx0zpBml3Q5AoWYcTo2rpHAf9J9xpLGUoqZ5o1OkwSEJGxKmIZ+HhsqX1SQvnjcg7aF9pE0KTqjoIr6blqUJpYIkLJZ/IReh0yIDosskpyHKpeKeVxxInICoBqY7leaiJib9l86U1Bu+odImlqQRnOyZAh7epmijyB9TIyUe1qSKG1Okv6UUoi+U6iM4Ikygq6QpHTccuJ87INskLCERJFMcDSIDpzaOfCIbJBQfOqHPJoinyh8WkE+d0igLJfAmyCBqpZGlMB3yonGib6VrIJMkqCRCJLQnsKLIlxYhxpRGJSGYBZehJMqgUZBDngwkTxgroGkRnyV4Kaokjp+oJWmRfCBeHqakO5tOICkmEqWZniEgWBp+oegkmZ2BG4GgmCIqJCMkGiMtnbelCZ67pWWZHxSpIlygNKUuIYIiqyb8ItScoJxTmEKh9yaeIzWiQKNaHXMhHqlgoA2kOyLUJJAjshy5JK0g/6bGjB4SpiPuHREiPKEuoUKjP5kVpcYlvqKKJp6h8SRwHfogYiDjopWfY6WhHWud2xqWpOEXLh5IHY2cTxlxJKIhcqeyIY+l8KUaGl+YOBygnjih5SJ5oAcepqGcoewZFZ5in94YHKHkJCIkgSSGnmOedZ1mFDmfz5+vlRulU5+cn08UdKDvIw0AM6I5GbEm7iVtJFWkD50FoHWciaOXI4ilcyEYF2elhSJbqP8esaCappMVWqF/pAaZFaJAKHckHB8opoAhKJNBIrQkX6A2H6ajyqG4oEAg4anaJRegLKbjpC2ntqNYkeIhnJoSnVyfwKLZpAilxB9AnmikG6Fuoy2UHx66HHKd9yhyH4egGyC0GdmavhTQnhGVQCQ8G7ikBKE2oBegciSLH0MiViRfobCg8CaWJbShHaAbnJUgIiYDqsAk2p2SoDWp0pWlopciJyCYne6hmyJbJYsG5gkGDhCjXB0lqRSeKiNQEEIgzyRQITAmXqKaIk+iLJxaneUiYiWoJvWhN6SjIzWdiKBIniGkDhT9mv8l65HEHnmYyZ6MHCwgT5yJph8ZGibAHfyX5KYCpI6hyKSuIYqkkiOfGWQmASZRpK+m5B/rJS+kmB6bKGOkbyCpIiggrJ/2kx+fqyBdIe8YXp09ongigR0OIE6dgxlTFxyImyJcIeUlAaeYoc6cB6iyJfEkl6Gro76bKR6+ojwk/CJrlbwmIh1MDQYjNqXsoyQjYZ5lo44fKCc+n8kkN6grqOshoiATIigUFp8vF4ef3pstIZOofhABHRYeDZR1I7UeuB8mmUcibR32IHUb8CRDI7GgUKImHh6g+iYeIQygZ6RSkxme7qFaJCwj15oloOuabBkCJaCkOqFSIpGmCR2cIZmm5BunpDYigx2IKgOdaSKDIhsglRCGoGalURcmISEhV4dMHMWZnZ/6pXiRPBz5F1GkCiIDkE8gCiLPnRYlTaYMH04W8aCenuMh0aFPIUGhup3iFZSj3qP4INgdVSEvGpEY8iMNpWqiZRxZIQcoxCFeJRYh2x5lkS4dM5qPoZgiEh2DoQ+nyqUHo6+j4qKnJYQksKA6on4keaHoooqmgBwsosGX8SBvnEYicyAbo2umYp+umIKY3hnalFMfRh2wkKAcrpyhICghdiSCn8Snr6GtIuYcv55voOgZ3iPppIYdBRcLI70OPiLLG5ulvaKilx4Y5CblIG8dQZb9o/ygBBZUoVolHiWHoSWjhiFPnyUgZp/6nImbP6UKofIjOh2nFOMW7B3ymmQfeqSKlvGaz6BQmDaccaeaIcacfB5BnYeieqHDnvUiYCRMHrWjth6SnC+ceaD2lYGkiCQPmwmkLQzkn+GOKyJypsCkCqGepsGiTiBsJe+ZoKDYnE2l7J85m4wiLR0fFxkjgSitJOekCB0qJGqae5lDGqqpkhqdoQQolgmenZAaRaU0ILYheyTIJXISjaiOH3YisKNsJDGeTRt9oG8grZ0pJGci2KGzJVSlzCaDnjOioqAsInqjwZ7wIQgmRiUGmkKdGB/Iil2ceyNIpGYjKKPdHI8iC6RJKHSkX5otj8gYTSGcnw2ZVZ6HnqOTLoJbGwGlsqVqoY8klaWajDgjeqfKIyYevSKTjDClUah/I5qg0x2fFhskaiU4IqskmKAIoTqpaqn7mn0gVx91IWyhKKQGnACUE5rNoyMiVyGXpVkeQya8khgIxp1wIGAi5ygpI/+gY6XPHDenXRw7HoAcliLYnUYJepIFHCiYDqDQIv+ekKQDInOoGBlmKYmDCyaZIAieXqE7ICIiOKQ6ox+h2p3SIhknGiG8FgQiKJb5IDMfRSSGHu2aTSUzobUogSS0Jxwohp4mHJ0Xj5uCIcwgoKMmJZWaOCNrJXAaHKRKoOWlgp8CEX6cFSOCGDggX6RVkRmlviaqGrIlsyH9mgwgvKDwoyaklKUoofeiIyuioGugXCQREyYdsJxTpOqjWyA/pTQSVSKgI5IhvaTYGyqiyqRGGZUgGyffpf6iQhi9ndEX25wMJV2oOw2tppGQL5xDIlejdhwqp38iuplcnY+ijZRZJU8Y2KI9lWckPqVpn1wkX52AqU2hRyZWD4skNqBxIcWhDSGIpCSYDpgWpZCh5Z6TGwqoqSC+qYGkhp0+HBWSF6bFk8siD6UwIhYMFaduJwsnySFmGxeY4JEGn6MX0aYDGDCWIaSio6ufNSCmHiklXiQ2J64mdZbUmFkjkheTmbGgoJ31KDYexZkdoMIgQSYkID+dyqR0nO2l8aRoIKebYiD+JPoYhiMLpCUahaTAIIcfBRjSoxEUqhBGoaKlJaUOI80g4SOMjQuj6BsAJ1yg86HNJF8e9qUnFsKkSKUHIoSlX6OroNyaqafrnC8mSKDYpvsitCQyp+Ghyh1UmwAlQqT8IAGjv56KmZmlyCTQoFEgqSFop0QiehmknSei1yO0mgMZx5/HIVAiFyTUn5Yk8KDfJM6k651Pm9GV7ZrjpXGZ+ZbbGFEbBaQ=",
   "embed_model": "nvidia/nemotron-3.5-embed-8b",
-  "searches": 9,
+  "searches": 10,
   "candidates": [],
   "rejected": [
    "7f1c8f63ed20",
@@ -2260,17 +2272,23 @@
     "stance": "partial",
     "note": "Shows fine-tuned LLMs can predict text-environment dynamics unevenly and distribution-dependently; it does not test convergence across different training data or whether learned structure is the world's own.",
     "judge": "thinkingmachines/inkling-2-small"
+   },
+   "cb48faec20ac": {
+    "stance": "partial",
+    "note": "vec2vec aligns embeddings across models without paired data with high retrieval accuracy, supporting shared representational structure, but not that this structure is the world's own or independent of data overlap.",
+    "judge": "thinkingmachines/inkling-2-small"
    }
   },
-  "answered_at": "2026-12-12T03:02:08+00:00",
-  "evidence_search": 9,
+  "answered_at": "2026-12-31T13:58:44+00:00",
+  "evidence_search": 10,
   "investigation": {
-   "v": 2,
-   "framed": "2026-12-30T22:20:27+00:00",
-   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "v": 3,
+   "framed": "2026-12-31T14:09:02+00:00",
+   "model": "thinkingmachines/inkling-2-small",
    "evidence_seen": [
     "16c46645a769",
     "353b7a4ebd53",
+    "cb48faec20ac",
     "efcb39938575",
     "fc33e24e7cca",
     "fcd9493266d3"
@@ -2279,25 +2297,25 @@
     {
      "id": "h1",
      "text": "As AI models scale and receive diverse training data, their internal representations converge toward a shared geometry that reflects genuine structure of the world, not just task-specific heuristics.",
-     "predicts": "Cross-model representational similarity (measured by alignment metrics on held-out, out-of-distribution world-structure probes) increases monotonically with model scale and data diversity, and the shared geometry predicts real-world relational structure better than any single model's idiosyncratic representation.",
+     "predicts": "Across modalities and independently collected data, cross-model representational similarity after alignment should rise with scale and data diversity, and the shared representation should predict held-out real-world structure better than chance and better than task-performance-matched controls.",
      "since": "2026-12-26T10:18:57+00:00"
     },
     {
      "id": "h2",
      "text": "AI models trained on different data maintain distinct internal representations regardless of scale; behavioral similarity does not imply representational convergence, and no single world picture emerges across models.",
-     "predicts": "Even at maximal scale and data diversity, independently trained models show low cross-model representational alignment on neutral probes, and any alignment that appears is explained by shared architectural inductive biases or token-level statistics rather than shared world structure.",
+     "predicts": "Even large models trained on different data should remain model-specific after alignment attempts, match on behavior while differing internally, and fail to predict held-out real-world structure above chance from a shared geometry.",
      "since": "2026-12-26T10:18:57+00:00"
     },
     {
      "id": "h3",
      "text": "Representational convergence across models occurs only when training objectives and data types align with specific structural regularities of the world; there is no universal convergence, but task-specific alignment happens under favorable conditions.",
-     "predicts": "Cross-model alignment is high for representations of structures explicitly present in all training distributions (e.g., board topology in Othello, syntactic trees in code) but low for structures only implicitly or partially covered, and alignment does not generalize to novel world structures not reflected in the training objectives.",
+     "predicts": "Convergence should be strong in domains with stable regularities and consistent objectives, such as formal games or similar visual diets, and weak or absent when objectives, data types, or regularities mismatch, with alignment tracking fit to structure rather than scale alone.",
      "since": "2026-12-26T10:18:57+00:00"
     },
     {
      "id": "h4",
-     "text": "Models converge on representations that are optimal for their shared training objectives, which may approximate world structure only where the objective provides a consistent learning signal; the apparent 'world picture' is a byproduct of loss minimization, not structural isomorphism.",
-     "predicts": "Cross-model alignment correlates with the degree to which a world structure is uniquely determined by the training objective (e.g., next-token prediction forces syntactic convergence but not semantic ontology), and interventions that change the objective without changing the data break alignment even for the same world structure.",
+     "text": "Models converge on representations that are optimal for their shared training objectives, which may approximate world structure only where the objective provides a consistent learning signal; the apparent world picture is a byproduct of loss minimization, not structural isomorphism.",
+     "predicts": "Cross-model similarity should be explained by shared objectives, data overlap, and consistent loss signals; changing the objective while holding the world fixed should change the geometry, and real-world prediction should appear only where the objective supplies a consistent signal.",
      "since": "2026-12-30T22:20:27+00:00"
     }
    ],
@@ -2306,156 +2324,205 @@
      "e": "efcb39938575",
      "h": "h1",
      "bears": "against",
-     "why": "Shows different training histories yield distinct representations despite identical behavior and shared data distribution, contradicting monotonic convergence with shared experience.",
+     "why": "Matched behavior and the same distribution and label set still left distinct internal representations, so scale and diversity are not shown to erase representational differences.",
      "second": "against"
     },
     {
      "e": "efcb39938575",
      "h": "h2",
      "bears": "for",
-     "why": "Directly demonstrates persistent representational divergence under controlled conditions where only training history differs, supporting distinct representations regardless of behavioral convergence.",
+     "why": "It directly shows different training histories producing distinct internal representations despite identical test accuracy.",
      "second": "for"
     },
     {
      "e": "efcb39938575",
      "h": "h3",
-     "bears": "for",
-     "why": "Shows convergence fails even with identical data and labels when training history differs, implying alignment requires more than shared data regularities — it requires shared optimization trajectory.",
+     "bears": "neutral",
+     "why": "It shows aligned data and objective are not sufficient for convergence, but h3 claims necessity rather than sufficiency.",
      "second": "neutral"
     },
     {
      "e": "efcb39938575",
-     "h": "h4",
-     "bears": "for",
-     "why": "Training history differences alter the optimization path, leading to different loss-minimizing representations that are functionally equivalent but geometrically distinct, consistent with objective-driven rather than structure-driven convergence.",
-     "second": "neutral"
-    },
-    {
-     "e": "353b7a4ebd53",
-     "h": "h1",
-     "bears": "against",
-     "why": "Training data dominates brain predictivity across architectures and objectives, showing data differences prevent convergence to a universal representation even at scale.",
-     "second": "neutral"
-    },
-    {
-     "e": "353b7a4ebd53",
-     "h": "h2",
-     "bears": "for",
-     "why": "Visual training diet is the largest predictor of representational similarity to brains, implying different data yields different representations regardless of architecture or objective.",
-     "second": "neutral"
-    },
-    {
-     "e": "353b7a4ebd53",
-     "h": "h3",
-     "bears": "for",
-     "why": "Convergence (brain predictivity) only occurs when training data matches the structural regularities of the target domain (visual cortex), supporting conditional alignment.",
-     "second": "neutral"
-    },
-    {
-     "e": "353b7a4ebd53",
      "h": "h4",
      "bears": "neutral",
-     "why": "Does not distinguish whether brain-predictive representations reflect world structure or objective-specific optima; both hypotheses predict data dominance.",
+     "why": "Multiple equally optimal solutions can coexist, so distinct representations do not by themselves refute objective-optimality.",
+     "second": "neutral"
+    },
+    {
+     "e": "353b7a4ebd53",
+     "h": "h1",
+     "bears": "against",
+     "why": "Visual training diet was the largest and most consistent predictor of brain predictivity, and different data did not converge on the same representations.",
+     "second": "neutral"
+    },
+    {
+     "e": "353b7a4ebd53",
+     "h": "h2",
+     "bears": "for",
+     "why": "It supports the claim that different training data yield different representations rather than one common picture.",
+     "second": "neutral"
+    },
+    {
+     "e": "353b7a4ebd53",
+     "h": "h3",
+     "bears": "for",
+     "why": "Alignment tracked training diet and regularities more than architecture or objective, matching conditional rather than universal convergence.",
+     "second": "for"
+    },
+    {
+     "e": "353b7a4ebd53",
+     "h": "h4",
+     "bears": "against",
+     "why": "Training objective did not determine brain predictivity when other factors were controlled, so loss minimization alone is not the main driver.",
      "second": "neutral"
     },
     {
      "e": "16c46645a769",
      "h": "h1",
      "bears": "for",
-     "why": "Seven architecturally diverse models converge on near-identical board-state representations (70–97% cosine similarity) when fine-tuned on the same task, showing cross-model representational convergence is possible.",
+     "why": "Seven architecturally diverse language models converged on near-identical Othello board-state representations up to isomorphism.",
      "second": "for"
     },
     {
      "e": "16c46645a769",
      "h": "h2",
      "bears": "against",
-     "why": "Demonstrates high representational alignment across diverse architectures, contradicting the claim that distinct representations persist regardless of conditions.",
+     "why": "Observed cross-model convergence contradicts the claim that no single picture emerges across models.",
      "second": "against"
     },
     {
      "e": "16c46645a769",
      "h": "h3",
      "bears": "for",
-     "why": "Convergence occurs specifically for Othello board topology — a structure explicitly and exhaustively encoded in the fine-tuning data — supporting conditional, task-specific alignment.",
+     "why": "A formal domain with strong regularities and a consistent objective produced task-specific convergence.",
      "second": "for"
     },
     {
      "e": "16c46645a769",
      "h": "h4",
-     "bears": "for",
-     "why": "The shared next-move prediction objective uniquely determines the board-state representation; convergence reflects loss-minimization equivalence, not necessarily world-structure isomorphism.",
+     "bears": "neutral",
+     "why": "A shared move-prediction objective could explain the convergence, and the result does not test whether the geometry is the world's own beyond Othello.",
      "second": "neutral"
     },
     {
      "e": "fc33e24e7cca",
      "h": "h1",
      "bears": "for",
-     "why": "A simple affine map transfers factual representations between frozen LLMs with 72.5% accuracy retention, suggesting a shared latent geometry across independently trained models.",
+     "why": "Independently trained frozen LLMs were affinely interoperable, implying a shared representational geometry, though data overlap was not ruled out.",
      "second": "for"
     },
     {
      "e": "fc33e24e7cca",
      "h": "h2",
      "bears": "against",
-     "why": "Cross-model transfer via linear map implies representational similarity up to isomorphism, contradicting the claim of fundamentally distinct geometries.",
+     "why": "One frozen model could consume another model's hidden states, contrary to persistent unalignable distinctness.",
      "second": "against"
     },
     {
      "e": "fc33e24e7cca",
-     "h": "h4",
+     "h": "h3",
      "bears": "for",
-     "why": "The affine map aligns representations that serve the same predictive function (fact retrieval), consistent with convergence on objective-optimal geometries rather than world structure per se.",
+     "why": "The effect is shown in LLMs, a favorable same-modality and similar-objective regime, not as a universal law.",
+     "second": "neutral"
+    },
+    {
+     "e": "fc33e24e7cca",
+     "h": "h4",
+     "bears": "neutral",
+     "why": "Compatibility is consistent with shared objectives and loss signals but does not show whether the geometry is structural or merely optimal.",
      "second": "neutral"
     },
     {
      "e": "fcd9493266d3",
      "h": "h1",
-     "bears": "neutral",
-     "why": "Tests a single model's world-modeling capacity, not cross-model convergence; does not bear on whether different models converge.",
+     "bears": "against",
+     "why": "Scaling saturated in structured environments and world-model consistency depended on the training distribution, so scale and diversity did not guarantee a genuine world picture.",
      "second": "neutral"
     },
     {
      "e": "fcd9493266d3",
      "h": "h2",
      "bears": "neutral",
-     "why": "Does not compare representations across models; no evidence for or against persistent distinctness.",
+     "why": "It does not compare internal representations across independently trained models.",
+     "second": "neutral"
+    },
+    {
+     "e": "fcd9493266d3",
+     "h": "h3",
+     "bears": "for",
+     "why": "Success depended on how closely the interacting agent's behavior matched the training distribution and environment regularities.",
+     "second": "for"
+    },
+    {
+     "e": "fcd9493266d3",
+     "h": "h4",
+     "bears": "for",
+     "why": "Models behaved world-like where the objective and data provided a consistent signal and not elsewhere, fitting a loss-signal account.",
+     "second": "neutral"
+    },
+    {
+     "e": "cb48faec20ac",
+     "h": "h1",
+     "bears": "for",
+     "why": "Unpaired cross-model embedding translation supports shared text geometry, though data overlap and world-structure status remain untested.",
+     "second": "for"
+    },
+    {
+     "e": "cb48faec20ac",
+     "h": "h2",
+     "bears": "against",
+     "why": "High-accuracy translation without paired data contradicts persistent unalignable distinctness.",
+     "second": "against"
+    },
+    {
+     "e": "cb48faec20ac",
+     "h": "h3",
+     "bears": "for",
+     "why": "Text is a favorable same-modality regime, and the result does not establish universal convergence across all data types.",
+     "second": "neutral"
+    },
+    {
+     "e": "cb48faec20ac",
+     "h": "h4",
+     "bears": "neutral",
+     "why": "Shared geometry could arise from shared objectives, data overlap, or world structure; the evidence does not separate the cause.",
      "second": "neutral"
     }
    ],
    "experiments": [
     {
-     "text": "Train multiple architecturally diverse models (CNN, Transformer, MLP, SSM) on the same large-scale, multi-modal dataset (text, images, video, sensorimotor) with the same self-supervised objective (e.g., masked prediction), then measure cross-model representational alignment on a battery of probes: (a) explicit world structures in the data (object permanence, spatial topology, causal relations), (b) implicit structures not directly supervised (intuitive physics, folk psychology), (c) novel struct",
-     "measure": "Cross-model representational similarity (CKA, Procrustes, affine transfer accuracy) on each probe category; predictive accuracy of consensus vs. individual representations on real-world structure prediction tasks (e.g., physical reasoning benchmarks, causal discovery tasks).",
+     "text": "Train or collect models across vision, language, and audio with independently collected but equally diverse data, scale them, align representations with unsupervised maps, and test prediction of held-out real-world structure such as spatial, temporal, causal, and physical relations.",
+     "measure": "Cross-model representational similarity after alignment, prediction accuracy for held-out real-world structure, and controls for task performance, objective, and data overlap.",
      "expect": {
-      "h1": "Alignment increases with scale on all probe categories; consensus representation outperforms individual models on real-world prediction, especially for implicit/novel structures.",
-      "h2": "Alignment remains low on all probe categories regardless of scale; consensus provides no predictive advantage.",
-      "h3": "High alignment on (a), moderate on (b), low on (c); consensus helps only for structures well-covered by training data.",
-      "h4": "High alignment on (a) and (b) where the objective provides consistent signal; low on (c); consensus matches best individual model but does not exceed it, indicating objective-limited convergence."
+      "h1": "Similarity rises with scale and data diversity across modalities, and the shared representation predicts held-out real-world structure above chance.",
+      "h2": "Similarity remains low or model-specific, and no shared representation predicts held-out real-world structure above chance.",
+      "h3": "Similarity and real-world prediction rise only in domains with strong regularities and aligned objectives, not uniformly with scale.",
+      "h4": "Similarity tracks objective and data overlap, while held-out real-world prediction appears only where the objective supplies a consistent signal."
      }
     },
     {
-     "text": "Take pairs of models pretrained on different data distributions (e.g., text-only vs. text+images vs. text+code) but same architecture and objective. Fine-tune both on a downstream task requiring a specific world structure (e.g., 3D spatial reasoning from 2D projections). Measure whether their internal representations of that structure converge during fine-tuning, and whether the converged representation matches ground-truth 3D geometry (using synthetic data with known ground truth). Vary the amo",
-     "measure": "Representational alignment (CKA, linear probe transfer) between the two models' hidden states on the target structure before and after fine-tuning; geometric fidelity of the representation to ground-truth 3D structure (e.g., metric preservation, topological consistency).",
+     "text": "Hold the world fixed and swap objectives, then hold the objective fixed and swap data diets, using both formal worlds with known ground truth and real-world tasks with held-out structure.",
+     "measure": "Change in internal geometry under objective swaps versus data swaps, and whether geometry predicts the fixed world's structure better than chance.",
      "expect": {
-      "h1": "Pretrained representations partially align; fine-tuning drives full convergence to ground-truth geometry even with little data, as diverse priors complement each other.",
-      "h2": "Representations remain distinct throughout fine-tuning; neither matches ground-truth geometry well.",
-      "h3": "Convergence and geometric fidelity occur only with sufficient fine-tuning data that explicitly covers the 3D structure; pretrained priors alone do not align.",
-      "h4": "Convergence occurs to the fine-tuning objective's optimal representation, which matches ground-truth geometry only where the objective (e.g., view prediction) uniquely determines it; otherwise converges to a task-optimal but geometrically distorted representation."
+      "h1": "Geometry converges toward the same world-aligned structure despite objective and data differences as scale increases.",
+      "h2": "Geometry remains distinct under both swaps, with behavior possibly matching while internal structure does not.",
+      "h3": "Geometry converges only when the objective and data align with the world's regularities, and diverges otherwise.",
+      "h4": "Geometry follows the objective even when the world is fixed, and world prediction is only as good as the objective's consistent signal."
      }
     },
     {
-     "text": "Train models with identical architecture and data but different objectives: next-token prediction, contrastive (image-text), masked autoencoding, and causal prediction (next-frame). Evaluate cross-objective representational alignment on a structured probe suite (syntax, semantics, spatial layout, causal graphs). Then intervene: for each objective, ablate the loss component most responsible for a specific structure (e.g., remove syntactic supervision from next-token prediction via syntactic noise",
-     "measure": "Cross-objective representational similarity per structure type; change in alignment after targeted loss ablation; downstream task performance on structure-dependent tasks.",
+     "text": "Train matched models on disjoint corpora and disjoint modalities with matched objectives, then apply affine or vec2vec-style alignment and test transfer to synthetic ground-truth worlds and to held-out real-world structure.",
+     "measure": "Alignment accuracy without paired data, transfer of factual or relational structure, and prediction of known ground-truth structure versus chance.",
      "expect": {
-      "h1": "Objectives converge on shared representations for all world structures present in data; ablation degrades all objectives similarly, revealing a common structural core.",
-      "h2": "Objectives yield distinct representations for all structures; ablation effects are objective-specific with no common pattern.",
-      "h3": "Alignment occurs only for structures explicitly targeted by multiple objectives (e.g., semantics in both contrastive and masked prediction); ablation breaks alignment only for structures dependent on the ablated signal.",
-      "h4": "Alignment mirrors the intersection of structures uniquely determined by each objective; ablation breaks alignment precisely for structures that the ablated component uniquely determined, confirming objective-driven convergence."
+      "h1": "Disjoint-data models still converge and predict known ground-truth structure above chance.",
+      "h2": "Disjoint-data models do not align reliably and do not predict ground-truth structure above chance.",
+      "h3": "Alignment succeeds in formal or highly regular worlds and fails or weakens in open-ended real-world settings.",
+      "h4": "Alignment succeeds only where the shared objective gives a consistent learning signal, not because of structural isomorphism."
      }
     }
    ],
-   "summary": "Evidence shows representational convergence is real but conditional: it occurs for structures explicitly and consistently encoded in training data and objectives (Othello board states, factual knowledge), but training history and data differences can maintain divergence even at scale. No evidence yet shows convergence on implicit or novel world structures, nor that any shared geometry predicts real-world structure better than chance across domains. The critical missing test is whether diverse models trained on diverse data with diverse objectives converge on a common representation of structur",
-   "checked": "2026-12-30T22:20:49+00:00",
+   "summary": "The evidence is mixed: narrow formal, text, and LLM settings show striking cross-model alignment, while vision, training-history, and world-model results show strong dependence on data, objective, and distribution. What is missing is a decisive scale-controlled test showing that models trained on genuinely different data and senses converge on a shared representation that predicts held-out real-world structure better than chance, with objective and data overlap ruled out.",
+   "checked": "2026-12-31T14:09:39+00:00",
    "history": [
     {
      "at": "2026-12-26T10:21:09+00:00",
@@ -2498,10 +2565,52 @@
        0
       ]
      }
+    },
+    {
+     "at": "2026-12-31T14:09:39+00:00",
+     "v": 3,
+     "n": 6,
+     "s": {
+      "h1": [
+       3,
+       1
+      ],
+      "h2": [
+       1,
+       3
+      ],
+      "h3": [
+       3,
+       0
+      ],
+      "h4": [
+       0,
+       0
+      ]
+     }
     }
    ],
    "second_model": "poolside/laguna-xs-2.1"
-  }
+  },
+  "earlier_answers": [
+   {
+    "text": "The evidence does not support a simple yes or no. Across the studies provided, whether models converge on the same internal picture depends heavily on what \"different data\" means and on the training dynamics themselves. In vision, the training diet — the specific images and labels — is the dominant factor shaping internal representations; models fed different visual diets end up with measurably different representations even when they achieve similar brain predictivity [353b7a4ebd53]. This suggests that for open-ended, naturalistic data, different datasets can lead to genuinely different world pictures.\n\nBy contrast, when diverse language models are all fine-tuned on the same closed, rule-governed task (Othello move sequences), their internal board-state representations align with 70–97% cosine similarity, nearly matching across architectures [16c46645a769]. Here the data is not just similar but identical, and the underlying world (the game rules) has a rigid, finite structure. The convergence appears to reflect that shared structure.\n\nEven when the data distribution is held constant, the order in which a model encounters it can leave a lasting representational fingerprint. Convolutional networks trained on MNIST in opposite task orders (0–4 then 5–9 vs. 5–9 then 0–4) reached the same test accuracy but retained distinct internal representations after 50,000 shared optimizer updates [efcb39938575]. This shows that behavioral convergence does not guarantee representational convergence, and that the learning trajectory itself shapes the final picture.\n\nAs for whether any converged picture corresponds to \"the world's own structure,\" the Othello result is suggestive: the shared latent geometry mirrors the game's explicit rules. But the vision findings caution that multiple, mechanistically distinct representations can achieve equivalent external benchmarks (brain predictivity), and we have no independent access to the world's structure to verify which, if any, is the \"true\" one. The question remains open and likely depends on the domain, the data, and the learning process.",
+    "confidence": "medium",
+    "date": "2026-12-12",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b",
+    "evidence": [
+     "efcb39938575",
+     "353b7a4ebd53",
+     "16c46645a769"
+    ],
+    "cited": [
+     "efcb39938575",
+     "353b7a4ebd53",
+     "16c46645a769"
+    ],
+    "status": "answered"
+   }
+  ]
  },
  {
   "id": "q-4da5e2cb",
@@ -9915,12 +10024,12 @@
    "8385d1159e9c",
    "b22a888b36c3"
   ],
-  "last_searched": "2026-12-31T09:45:38+00:00",
+  "last_searched": "2026-12-31T13:34:36+00:00",
   "answer": null,
   "challenge": "p2",
   "kind": "challenge",
   "topic": "latent",
-  "searches": 88,
+  "searches": 89,
   "vec": "epEbp1Se+CdupUupDKN+qCEjXqYYpNacjiWNpKqcSKWpJf0lOKT1JJIpt6JImXiqWpcVocOjqI24JucSZxripOUZo6tYnO8kHCakIQ4pICZvGokc1B96ntMm0CAmpYMe7Zp7JAcUj6UHqaQkSSEyJ/2g3iAvJ7ScQia5EQSVLqYUJrQoLCOJoBakax2dpRUgtKJSoXUqySLzpHAhsaebIiUlmoApHCATmqIsItAiMiEBJnKgJpwUJCiY+Ba9EREnMKI9KOom66XWoMimWKZGpH+iJiG+J14mOSYBLJ+i+CLGnZ+g1yI0oEKkL5zfIN8mbyXMJBAhJan9Gl6m1yRcEGmieaV1HVgpKyGmpkOp6iBenjQl6iJNFpumxKf/G0ems6aQow+o1ic0IIugKx0IpOCkLiAuGwKZHaLUpVqg0aApoQWhPB3pGAKbDZonpLal1ZxhHyAhn6GBlF2g/yERJo8fUaCpnVkfUCNXlfIkTyVIIxOeJR06KBmNoKaiqKwjxpmloRijwiK0naai+CGeJaMlY6OMITkhnqUql8Go1qWBnCmdYqYlIC4OaZnZnYak1aNuoMMa96HZJM8hjCruIisokRoOIR6ouKRRhKCmxJ+/HdMliKd9nCWkdRRHmM0ePp1amGcm4Jg1Kbcm+aS1pn+NdiYAIDghOCFIE3ghVZjIFcmlJ5ljDMSaIyBlqY4WuCM0poijaCEgJQOkWCIAJ3EmWKWco/Uk5BwblcchQKI2EyyhmyZLFnAg2x+sI8sfGR3RJhUhg6JhpCahMR8DJicj1SKJJR6oaR7YnQEkpiC3otulhyScJEkU+iKZGWmiLiNEnBufTiOoo+aYx6aunsypHZkwI+8lwKUVI2MWGKeGKVAoOpsao2kjTyizJQkiyhmkHWinrKKUqCQQa6YaJjKhCCaaHWglAyS6JvQkQaCcIE6lAieuHduhYibRJ4QlmKSmlkIoZaVxncUceyfbpRIdJCFPJkAlxybEKLAZypHAlhapVBrmpdiijZ8VnUIeM5hppYCmeSeuJncnT6xjJVAZq6RGHPaipCX1IlCd9Zu3n60l2SYHn/EgqiGWHGmiC5+IHUqmHiGSGdibCBlrFPgd5iB0JG2lgqe6pkenKqdHHW+kKaDfJBCgPCUdH6elBCnvDz2jFBhlFDamBaJhIEUjJCgOoqGdF6DAKEIlNSPLJD6eahp7nrcShodOnYehuKSUotQoqxwIny2dTxitoZkhOCfHJiWibKEdJgah8Z9aHC8eNKR3HWsk9qQfnf+Y4ZS7IPGeyqK/oKooyJ5eJRWbbiV7mxojlBEsorIi9RwLolkdCaOYpa0nHSRGHA2fcCQwIl2c8aR2HG8gDRw4DjidiqWyIQ2h8iOuo9+MiyH2IyGjnKSUGhckpJvLndmewCQ/ITklPaNIn2sjMKTloWIkOJxUEZgn4pNDnFQdcSXFom8YtKQ+IoCaGSEznemjkKV2oOifiKmFGDmXS6SSIDuihKRZG1+owRf1lPaZyhlEpAQd1KUuFBKb8ZQrpCchB6Cro9kdTKHvGi6l6h7No7EkOiVSIYwj3BOsIZsVkx9UGV6SZA8KFUSHNII/pMkbvqYemIkbHSPUIaaePSPoIVSZRKehJIgj6aHqlsefAhFClw4kfCGcJ6WfFqgBGQOiDCTGnIQW9B9yBdkd057QoLIYfiSUoWGd6aOtpkglUaRWIbilqR2GKS2klZ4kJJgktyJFJjokEpmPoAol5p7voJAfHBXAJF8olqVdJZ+gaRzjIP8hrSalICgkbSa4pCsntiC2ndQWURNlmCIlt6CaIy8opKPHJlAhoiLGptGh75wUpJUcQ6VMG3GilRj3oFKkk6FaJ2MV7pzvn6OcsiboIEoiTaM/GE0fJR4ek9ghOaB8HImkYyDqo9mnshhbngQcwBzmHzqiWJMCIsMeTZSYn5IYq6BMmhsWmqH4opwkMyHVJMShj6AlowGekZ4+mboQgZyYHRiYDyGAocMJCKY3mAamE5t4je2iR6Dap6Uc8ByJorQdqB1iIMWhF5gvHhycfZlCJLql1ZlEIcemVJlCJdij0SMilFyg9JkNFFcfiZvAIxirNKIWoxEapyTxGQikziBcKVYhlxLgpaulZQSxpeeepKOqH+2ljCj3JJwkCSQlJfwcLpWboD4dNqHfpKKdqqViJpMjAaKilEul9iilpC2keJnSlEkbGqKRm9QkzxtQoZ2dJKHroZwcf6TonS8g7Z1lHP2h9h9HpPekUZaNoGOmT5g6Jn2nKqASix+lLZULJ3AVcRblFswfqxF5KNYhiaTIJEehTp9to9Mg0h3HHD6c1JHgl7QifRvMo5IhrB6Co1SbDSexn7SeqCQIKKuhkyEPHEcmgygfKHYm7SCApr2mvp74opelBZNgIf0jCJmAqPad+JjlmBMetB/Kn2iZehwAJSyl4J3Bok0gYiXlG6OhtZ1iKCoh1ai6oACgHaGmpHgkxJsjp6cmXqCoIkylUamWIIyi/KXnIIWYmJltnrWcfpaLJXAk9yK1FSKoNCILDQ0iRCHLpreSMx7pHekgupnFpRYb+Z5oJgAhbJxcnTGh4aRZpGEQyqVepW2bIyHZp38lCRTukw+ojRacnQYiT6auHL2d+aESpRGk2iaDKMIeahmNo7MZQaQhI2Ag+KQeIWenGCCSlX2hBKQEIX6o1CDgmsIcFCI9oPAc3ifEHvOXf5spjzglvR9EnFukmqUXnYQjHCO0jpmkhJtRnjkaBRZPKDwgyZ6GpLKiyCKhKWeOFCRRJ56iQpyZJFeg5gEnIVgghCCZHdkjgRoGEBYmOSgbmrqkpCK1nDChSpg0IYOg6CMVKIqg6SQNH8mjvSGZIQefRiDFJbKi4aEQqAQg84tMHwGhlx4NEwAZpR++G56hdKVmoo+cMaBnoRchKSTTniImiKAzodAepJwWoaukDp0FG5oR5RdhII2kloAsHhGdNigqJ4MliZsjp4ofLSkAoJaic6MyJd+cU5uTol0l+RkElmynlhcwKCSlUozmHv0MWigHoyud4J7nJPAd/Bw7lxwe76R5HU0evaEvotCnXCjMHTYRFqRhJpia1SZgkt8pi6a0oIkc8iQWIzCcmpz8pWsfj6Gopy0aEyhdHcagTJgXKcegZ5/LmCITL6XhH/ugvSLjH48pTZbfI0OYoaTTJP4fPZunGbyiEAoDnxqg7SSIImAiFqhfIV8b/xl8IBSZHaTbGD8ZDyHSpu0OVpkKKZik5iSepQCl5KJppuIV2yWAp14kyJQwpvmhSqGtIJwcxqZgEmEl16gtmuUdoCZvoMkO5ZzoFUybliabp+2f3qOQHLen1CFNITwm/xvXHKWPGyOtITCm7pwDlWekGxxCIK4kFZ0qFWqnk6RlJjWk4aSsnJcUuBQTJlcdyBsCIM8lrJzqplAkGxp4JYMUYZQkJaOeuaU5o5WdRJ09pIueeBkrI02gSCMspMGjEJ2NJKaayCFbIp2mF5gunDCoT55+JZ2mCKHiHtQhmqc0HU+gpKY/GIQbvIjWpWoMACSDHEUZZiLFHcEmcSELJMQmlR1MqPSnOKTwnO6h5qiHnNQhKR8aohcXB6HuHkGf/KVBowspLCNjpmUYPyOWnhWXZp0EpwilkaIfk0ig8abYIkEknaHmoJ+kF6WpoyMd4h8dJDOgkJ9mnfIkqRm6JeokYqHmJvMjz5j/FdcinyciIUOc1aA5oPoiwaG3GcmjHyOHpbsmLKZumQQh+R4sHCigPB9PozqaDaU8HzOkMSGZJo+jG5kllaOS0qUWnTMZ2B0IEdgYJ56BGrwl/J+dJQeZqyCQmrei0alqpcQmPKWsGMkkXKXwIUKlVSAnoRKhEyPzI+ii56WtoVAgWKLvInKeaZginSKX2iBio1akxRomolOluCMJosCl5KJ9pGihqSGbIQ2kFqU8kj4liZkSIOajZaEQpyMkvZFtoR2Ia6CHHCEk5aMrpYwfpycdowSiSZ8oJIYeQaiTCrOkm5g6JcYlXRXZpKcivKWboiSfqScsmpyhJ6PTKFghxiCxoJ0UDAoMHywjP5tsoZecrB1JpyujUCiBoFqm6KSXJUagR6APIfan8p5pplaiHqPkGBge9BliIYYozSN3IW6kMx/gpbenbaQpmUOchCfQpNukq6FYBf4jy5uJlsUnbxdQmkcnsaYBHQAcABtTpRCi0aClqAWcKqIVJCccuyM1JDQW2qDHnwkfX50iHhQhG5zhJFagOaSSHZUgqAq0H5+ghaFPHEInkqCnpGAlDZ9AoGygE5+bmXgeloVvpI6j+hsZmSOeRBuSlUwk56QsoLWWyKT2IGOcwB1xIwcbE5Ido70ieaEwKOWQOiV2o2mhX6fKoeKlFiA9iKoiuxhpH04jkafcm5KZByHanACjKaFoIF2cBilxJd8jVSBCkxYfWKq2IiaWO6BdGgGcAaFaGfeZ/xw8plSZRyDMJCykm5puJK4d7iPGouudDp2iISQh0SXbpAQmTyQ7nZUjSJtqpSohQZhSpP+aYyKMmlCdXSEVphMdbCSfmlAi6SPzJNqczKikH9Gbsw2cG4WhuhVfohMlPKH2ip4mh6FcIB+Y8ab2HC6ehKkvnGyggxSpplCghqdmJnCaCiWrIyYo5pd2ocecQCU9l56lgZ5qnmgiTKIhFaUgwR84o0+ep5xAqWoaoRQupJOZaZiKnjwgiZyfI8sneyKlID0lHZ65JJWXVqEPFg+cwxGAma2NHKRKktqn5J23HIceNSADHRycQiFKplyh96VnKAYgA5S4pGEihaVoIYEjGKA/BpGj9qbgoB4jHSPUpFIbhqJpnY8jWAYzJEugxqFZnaIjwiBZHHwhdx+ZpO6T2aEwJa4c6pyNnN4ioiRmIEKmOqMXpMUj1x3QJFwdTij5JZ4o2qBLpSag7aHTIoOktiCEJD+i75+BHtMj+Z9dJBmlrx/Ll+2fWaWOoe2gGqJonyQlByMQpNimk5zzDR2j0qTCnMkk2ySlmLShPCMTEdag4RyFJKqg2KJykz0cRZvJGQybIxzTodqoHB7slJ8gxZ+loLuhTCpSno8hdJ4mG+ITZBeoJPwlR6JPG6WlTibNH2gi2BXmEnYjfRqkokopYSFHHLej+p+jow+khaReoocfJKTZqImd0hqTp6+mJKNKmyOZcJh4oBEeEBr4nfYjxxSaINegJqZmIfchVKUxokOQAh9BJ7ehAiS9nZSYGpq8pQIW/x8jo8uhUBQxINsgBSAVGn4iBKQGoKScICWqodamYYT9qBchWSKqpkwgt6UIopslbBolKLKn2KYPp/YUSCBTIQMOxxx+mbmd26Aqp2WhFR1DI/wemiUCJRKmYii4GcagXCaKmVecYiDhIZwjJ6aUIkag4R+2Kr+gLSHHlWwciaLpG7Mlt6LHHpSVdiR2HxqQfqBwoeqlYaPHFyamxaedo0eXxCXblwwiYxpzm7wk+xzuiGQbGyitJs8YGxwxH1khk6TMolIf2SSsDSMkU53cn/kj0B47IB+g/xwWoYuhAqdImsekdyJZIMshWBxomcgeKh4GpB+cx55aJa8jTSR3GeAYQqe4oXgU+Bv+pTCJKiS5oYWZy4f7mMejSqAlpWca6RotpRCkYhxClwym0JVaoTooZZ68n3ehgYnWI4okiSNiIXUbJRXMoB6mMJ9CHKukRoGjJJ0cFSiLIDUl3KLeI6wgABwZpKml1CNjFwAjOpqWqBCejaFJqHWWzyDSI/MdxKDTJUKi459poKoooyj/HnGWvxyVoxYVop61oHaTahUWImUk8aJ0pWYcEiKqElQmt6KaoIakFCiQm0GoG6Tkn5QeUChTJOokeCOGloueVaeVIZQUPKGeJvMiOSRAoS6hHiSlm8UdPJ1nJpsYbBIzJASVzCf0GkUhAISdm9qmJp2Xnj0lbRxvnA6kaqUepFigp6CyozGAYh6bonAiYRYLJ7qYrSPiH8IiS6EplCulOCGZKNSWo6L/nL8kDB4fm82XSJoCHBKoQp8jkDkmfqewpSuj4SR4DA+fFAwQqCmfYiEDHeummJx1HXIRpiPWFOKmFJlMIYWa0ibkI92kMSebJZSgDCgzmjYiwxkWg/Yf1ZaUFwOpWiHtIYgadxxMIeOjQBwzlGae0B9XG5yepaBgJoIjMZuAILAkMSKAqH4kzaYLnUwgbCceqHIjsaGVlnmli6BnHLGn7JhUJj+YgyDBoseeY6FFnbigECSnJR+hviYJKpAclCJSJMCnwx8toSQlcKDRpkGZXSQAJ1ckaR24pAUfKx2rnJYdvSL7JLUi958lHbGCDZ4uo3QeJZs1oJicrqSTlcCfKSKHnNkhj6G/KPIeEKiaoVmnPJ9OJJecGB5iF3EdbKDzlvwoziH7ID+hJKERpQOfBB5xqtalpRVQI36lJhB3mH+jSiB6ppIhBB5spvCjaiSqIseUX54kpuEZ/4/xoi6hsSHSIW4jfaWPEjOhSputn6KctCHUHZ4oLaTQGROl+CRoo1KixaTtInWgA51PIQKnw5sfpF+kMqDDnZwkrqioHI0eQ5QlJj0f8pFynHigDZmPpKUWsh/3IzolPZo+pEMaw4/iItye16BcpJmmShTynHiJCIx0JBGn0piaqEAjDZ4+JYUZm6FFH4EiOCEtpe0hhqB4AU6gGaGGJHobJJyHo/AmnaD5GHmhmiAAKDMIdSdDJNof9B5apNginxgrp+slYKFFoAIl25iFIEUkbh9CqJCfOJ9gI3slZ6LmoAmj9ho1pTYhcRyzJVCfdCA5oRyaIKWeotGl/qd3Iw0luaCrIfUm2Ja0HDUbSKEnJYWjLyQSoh+ajRz1l1IUVyHlpFae/SHKIe+afql5pFUcRaTlJgAanpy4JCCjhyCYj9SdTKhBJBelo6GoJG+fZp7gHx8lR6RNIScktiXVoxsk36FaHcMceSZ8mf6gnqChqRYcFpivDgKjEhiip4sjHx4NoOiUMiYGoDQkBR3Al/ukBJyKJmaoq6VPkPmgFKaAma4bL6T/nwODYZsKJB8fuiTYJ0OfLiBqpXOnYCNeHIUkIaLapZmc3SBwpoal5yLjGn2lNiJJpqUeZibVJYqgRKQlliKmcaJkn0IYBideGNMkhCMPpmgdb6gvGYkgWajkIrOfq6E4E62h8iPoIGiob6IIIEke4ZQ9JGufzx8cH1GbwJ4qpMCgAiiLlBAdEArmndCgbiekmsKjZSFbof0iP6fkpPWeaSJqCo8d+R7opDmcXiUyGmIh7Zs5JNmlDKh+pTYkzBgXJcGjS53SJEudHCPbFmofgpsEKayiRaZPojUiwKF+Ft6mEqBfpEgk5aPGI0ShTB3iHVai5qLCJkElzyhaHogUvyjSHkioo5+xmb2jmJwrFyAl9KM4KLqmkCN5nOol/yBaIT4lgCRlpgMoFKMVoVkgHCgkJf2FBSIRoXGdFBQFJCofyp0moaIdeSV9HpUhdZkgpZadwxszofGkJKK9l64UtJl2pf8dZaE1pS6fSiE3JD0mBiVSJ6Uh95zBG3IkB57fGaOlaJpupXmf1aI4ofuQ/JnyogAkMaIZnPkgKZ6pJrWeQRBPojQa8Jx6IMghcJ9lptcbwaO8Ik8Yhh28JcwdxaGqJDgkmiCfG3UeX6WaiWMiSqUqG5Wnmpwjmm2juqUjIoaDBKDgDt6ZvJkqp28ZWiWno9MiQqVBHwQKHCH3oGkaPiNiH2qhfSQnJioihKSRJh0kUhe2HO2cXqhTGxyl36IjnVoigaG7GJIZPiaJpMSdDhBOkl8ltpoyo8+SH6nqJfoeC6UammccPKAFJASem6PDm9yjQSbWI54lhaP+mWeUU6VSHjihfSGsIyygjqXBGCslzKT/o4WoTif4GZMZdZ4xpOeitiKfkX6ZjhvDKFcoHicgJTqfbZpeoLuipCEmowwc8iROHr2m1KIilqydm4eqISWgFSMmoHmfaafBHhwjiiM7IBKkHyVdoJulNKSnHwkYD6VgG4ucrSR8ps6o1R6GJNucWyZ+pKUZaCRnnEghFKF5oWcfGhXCqF+gx5wrpcEb7yZ5msco/qRgolCeS6BHo3uqUJzhpAmbph9eJTahDJIkHhokvKZCo1yleqXgmcScG4VqHBIlRqQ9Ii+kyBI+ptGYS6anjWAgC6d4pUuXCyTRFRuan5pQHTUjUZoDqIGh5iM7mpUjfZ0mJHQmtCIXFbycGpWzoBkkbKLwpI2kxqFxHNKj3aSqqAMXb5xFoLEo6ZmQokymGRhmH+qj4Rj5JK+agKD0pFMqmh1apPklMyelJA4kuRxblEGirKUfm6OYUCBOpJgjaJ1VpF0ZtxW0pTGZX6JNJIegtx3ypoIb9KNbHy4gphlko52kVxxCjwel06Z1HdoieqHkEW0kpJ0coESghpz9In+gg5ldn4mS6KGcHSWkXiLTFU8j/KHhIh4ZlCbIn0uVE521pBklwiYAJJMki6E0HEQkNqI7JY8ZBCUGFtQY4SXpnYeeB51BI6IoBx4AlJSbCqQ1H0ClYSJyGPMn3qTRpc8gfpsTGWOY+gAAGOgj+SV8oLMgw6CfnECm/iIHo5gcvCM0I6slEiNJmRCibiOIIhqhkhkYnzylbSFPKHIeLKP5I2qabxrrJ1qjJRA2lzGV5KTypAIm+ad6F4kkqKSxm7Wh6Z+JprEkhJ+9nI2gD5B9pq0jRCLcIzmkESVmqBolvSaTpA4OYaQ4IvWkJZ5PoH+k9KUvJsWc5aFXmNcj35MlIBoko6S7ohIdwqcbJEKkkBh0hY8kXSfdlEqfARjyJrSLsSj3nXqkCB7IHCkhP5QakIWjCpQhFXigpKbMpFGgNCRJIVyYcSVAoPiiqifKjDif4hvMoLomGyJIqv2kjBxomlicxqU5pUkkOJ5coNWe4CJ4IqYg6CbKoMUf4xxyo1AjHhvlj22fYyYinTwp25zTCNCjUSMvHH2kUSPAJ0Cj4aPEGzSlpKDVH9Ki4JylkIckFyRJJAGjb6KtpdAcrBIiqBcj7SQnpoua3qgwoWKg2CLCk36fzR/JoZSbPxlHJTCh4ChHKSWh3h6LGvCjFCS1pHUfH5x1oIcQOaFLnJAfM6IJnkqg6hxvpB0nPyUTlD8jMR3jI9aaZptjmNWOjaWyH7EkA5nWHGml8J53oJEeRY69l94lUqAJou2hECAjJPGZp6IbmOEjsiLQJp0hDp9MFOAghRzElw0e1B6inpSluKIFJP+b/KBwoVecVB5/J70cOCDvnr+M3hsMlk+jaB6wJFucf6cxoWue1SDAHwAJYhuMnMoh0ZZ1IhcnZaBPJQCmMqHAJV8cMCAgJQgasZ4WjRQcvJQuEpain535JpacMaVCpx4Z2B0soh2m7x1jmmenNSFmHjWAmCV7qNGhRZ78IyWkdB0+nXqUSCPxGPYkQKLGIPMd45xBJ3IgpB4PpPyfRKTSo66emCE6o64gPSGHoSMfWyLfnfOn4BtnJhsfKZUVKCUcIhGJnXwdbh29ImYljyN5opSnmqjknrubpZuJIp+esiHoHnydD5q2owykZxVdHbIgVh6XpXEfe6FIHoyl85o1npoVkKBTo1Yl/p5TorOhy5XTo5qUByS1nPOTXBylguacwygSos0iu58cJOme5SO4GUqlyqBOGySpLaP0JpWgYyJNIZ4d9hq1oa2kHJPIl40dBKGEjwgeFqN9JsSnnZ2rIaIpJKSsIOkjJSRslBYV2YMTh5efVKe7laUifKMFmgamEJPDIRmdgaF2HbqnrZhtoZkg4ZpCIASiPChnoGceeKT3oe6muB6tI/YhRB7pHNOhpp95nOMOkB7NonaicqVFJLadi6kBFQyoGxy6Fx8ZFhrWHTwigCDfJV8iiY70JgunGSH2pPWfmSOop2IdnqRmA5AhhKFbpMyj0xZxJTCVTZtSJOIgkKeIJcYkPhphnv0bHpnSJNSR7h4dIgUh6SDqn+iPMoqwkckhGKL4JWMUB6ERlrWfyiSnIiammiW4oPoiABS6I5eYPafvIV+m4R7bp9MmGqEDJ2mk+Jc6pbekmR3tICwc5SMfGJggHqMnonsgkCHUJUUfSiXKnNojW5xAoficNaP9Fa6gOJhipGom0qaepkqV9x+kJCIdHhuInyWmOaVJJ1ge46D6mb4aBSRqoBIklyZWnIyc6SYPId4VxJzwk/UNeh1VJAKkfiILHVWgh584ImmlxqS5HGok5CE6IdYgEiSpIPqm5BrnJlmg3ySTJzik9aMdJpyZEyQhoxUORRmcGxgamySjHQCa5Z5RIQ2luBxSJRykJKW9pNUlFh7/Jm4ijyP2KFwYgR8uGLMohRGGJYml3JlaJASjfpgloyMSDptTIlCnRZ/wJP8hrqNUEhyhBiEEn7smmCA3oHyjuKFEh3aZMCRIFjGjXyGEJWGZWSQ2GOKiF6CNpTsXmKHBmvmOox9eIOSj3qHtC9ikb6FDoeEdxCPzoQgb5yKdnNIheJ58IXKhJJ5ynNQk/Bk2JlSa4qZCCOGkqKECkeqieCg+IVKkARNnFZKZDKRdJAsYGKYPgk6nG6LUGAMhhKK0Jmikfhm7pbodeJvsGFynHiTJpCClS6Sbof2kuRQ6o5CaeIOLF2skf6AjGj8b96NOJIQeRR1SIdqVGyEyooaVySRkF/mTtiHPJvQluCJKIICjyKQEKCAdipgOKewkwSGdmZchGqDVIRmRFKcbFB8eVRt6ptkiyqRfJKkeeKdRJCekDqj4oZuVvSABpDcgDhv6nlIeE6BSoZKd651tpV6poiDaIDggYxwCo/CmM6aeJucl/o4fHLcjwpq6oTuk66ESo/KdtpkGIHGX3qJXHYSkyCRIqJ4ieqBlpRsg2R0AlJcd9CSHIeajYRRUmwKoRSPHoAGjYSUApH2iiSeVpAeiiCOBojoLrpYLF5YhRJEvoZUkniSxpLigp5q5IlghQBj3pOqUoxr9oJgjyKI=",
   "embed_model": "nvidia/nemotron-3.5-embed-8b",
   "candidates": [],
@@ -11267,31 +11376,38 @@
    }
   },
   "investigation": {
-   "v": 1,
-   "framed": "2026-12-31T06:22:22+00:00",
-   "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+   "v": 2,
+   "framed": "2026-12-31T14:10:28+00:00",
+   "model": "thinkingmachines/inkling-2-small",
    "evidence_seen": [
     "070154c528a2",
-    "21dfb76a699e"
+    "21dfb76a699e",
+    "617f164ac581"
    ],
    "hypotheses": [
     {
      "id": "h1",
      "text": "FactorTopy can explicitly map network features to brain voxels across space, layer, scale, and channel dimensions in independent tests.",
-     "predicts": "Independent replication will show statistically reliable voxel‑feature correspondences across all four dimensions with accuracy significantly above chance.",
+     "predicts": "In held-out subjects, models, and datasets, FactorTopy recovers stable voxel-feature assignments across all four dimensions and beats shuffled-label and generic-alignment baselines.",
      "since": "2026-12-31T06:22:22+00:00"
     },
     {
      "id": "h2",
-     "text": "FactorTopy’s explicit mapping does not hold; independent tests will fail to find reliable voxel‑feature correspondences across the dimensions.",
-     "predicts": "Replication will reveal mappings at chance level, indicating no above‑chance correspondence.",
+     "text": "FactorTopy’s explicit mapping does not hold; independent tests will fail to find reliable voxel-feature correspondences across the dimensions.",
+     "predicts": "In independent data, FactorTopy’s voxel-feature assignments are at or near chance, unstable across subjects or models, or disappear under ablation and held-out testing.",
      "since": "2026-12-31T06:22:22+00:00"
     },
     {
      "id": "h3",
      "text": "The reported finding reflects a general geometric similarity between brain and AI representations, not a specific capability of FactorTopy.",
-     "predicts": "Independent tests will show similar patterns of shared geometry without the explicit multi‑dimensional mapping, and any mapping will be inconsistent across dimensions.",
+     "predicts": "Generic alignment methods such as RSA, CCA, Procrustes, or NRF-style encoding recover comparable correspondences, and FactorTopy’s advantage vanishes once shared geometry is controlled.",
      "since": "2026-12-31T06:22:22+00:00"
+    },
+    {
+     "id": "h4",
+     "text": "Neither: the apparent mapping is an artifact of shared stimulus statistics, overfitting, or multiple comparisons rather than a true voxel-feature correspondence.",
+     "predicts": "The mapping collapses under permutation of stimulus labels, noise or synthetic controls, strict held-out tasks, and correction for multiple comparisons.",
+     "since": "2026-12-31T14:10:28+00:00"
     }
    ],
    "weighs": [
@@ -11299,67 +11415,115 @@
      "e": "070154c528a2",
      "h": "h1",
      "bears": "neutral",
-     "why": "Shows spatial continuity but does not directly test FactorTopy’s multi‑dimensional explicit mapping.",
+     "why": "It shows continuous spatial response functions and spatial smoothness matter for brain encoding, but it does not test FactorTopy or layer, scale, and channel mapping.",
      "second": "neutral"
     },
     {
      "e": "070154c528a2",
      "h": "h2",
      "bears": "neutral",
-     "why": "Provides no evidence against the mapping; it merely demonstrates that spatial information aids prediction.",
+     "why": "It does not show that FactorTopy fails; it only supports the plausibility of spatially continuous brain encoding.",
      "second": "neutral"
     },
     {
      "e": "070154c528a2",
      "h": "h3",
-     "bears": "for",
-     "why": "Supports the idea of spatial/geometric similarity that underlies h3.",
+     "bears": "neutral",
+     "why": "It compares brain responses with spatial coordinates rather than brain and AI representational geometry, so it does not bear on FactorTopy specificity.",
+     "second": "neutral"
+    },
+    {
+     "e": "070154c528a2",
+     "h": "h4",
+     "bears": "neutral",
+     "why": "Its shuffling result argues against pure noise for NRF-style encoding, but it is not an artifact control for FactorTopy.",
      "second": "neutral"
     },
     {
      "e": "21dfb76a699e",
      "h": "h1",
      "bears": "neutral",
-     "why": "Demonstrates shared geometry but does not validate FactorTopy’s explicit voxel‑feature mapping.",
+     "why": "It demonstrates shared brain-AI embedding geometry, but not explicit FactorTopy mapping across space, layer, scale, and channel.",
      "second": "neutral"
     },
     {
      "e": "21dfb76a699e",
      "h": "h2",
-     "bears": "neutral",
-     "why": "Again shows similarity without addressing FactorTopy’s mapping capability.",
+     "bears": "against",
+     "why": "It finds reliable brain-AI correspondences in independent language data, though not FactorTopy-specific voxel-feature mapping.",
      "second": "neutral"
     },
     {
      "e": "21dfb76a699e",
      "h": "h3",
      "bears": "for",
-     "why": "Provides direct evidence of shared geometric patterns consistent with h3.",
+     "why": "It directly supports the existence of general geometric patterns shared by brain and AI embeddings.",
      "second": "for"
+    },
+    {
+     "e": "21dfb76a699e",
+     "h": "h4",
+     "bears": "neutral",
+     "why": "Shared geometry could still reflect task statistics, and the evidence does not include FactorTopy-specific artifact controls.",
+     "second": "neutral"
+    },
+    {
+     "e": "617f164ac581",
+     "h": "h1",
+     "bears": "for",
+     "why": "An independent frequency-tagging probe mapped LLM syntactic features to brain activity across layers and regions, supporting explicit cross-dimensional mapping feasibility, though not FactorTopy itself.",
+     "second": "neutral"
+    },
+    {
+     "e": "617f164ac581",
+     "h": "h2",
+     "bears": "against",
+     "why": "It reports reliable model-brain correspondences and model-specific differences, contrary to a blanket failure of independent mapping tests.",
+     "second": "neutral"
+    },
+    {
+     "e": "617f164ac581",
+     "h": "h3",
+     "bears": "for",
+     "why": "It is consistent with general brain-AI representational alignment, but it does not compare FactorTopy with generic alignment baselines.",
+     "second": "for"
+    },
+    {
+     "e": "617f164ac581",
+     "h": "h4",
+     "bears": "against",
+     "why": "Systematic hemisphere, layer, and model-ordering effects are difficult to explain as pure artifact, though they do not rule out task-statistic confounds.",
+     "second": "neutral"
     }
    ],
    "experiments": [
     {
-     "text": "Cross‑dataset replication of voxel‑feature mapping",
-     "measure": "Classification or correlation accuracy of voxel‑feature pairs across space, layer, scale, and channel dimensions using a separate neuroimaging dataset and a separate AI embedding model.",
+     "text": "Run a preregistered independent replication of FactorTopy on held-out subjects, models, and datasets, with shuffled voxel coordinates, shuffled layer/scale/channel labels, and random-feature controls.",
+     "measure": "Voxel-feature assignment stability, prediction accuracy for held-out brain data, and performance drop under each shuffle or ablation.",
      "expect": {
-      "h1": "High, statistically significant accuracy above chance across all dimensions.",
-      "h2": "Accuracy at chance level, indicating no reliable mapping.",
-      "h3": "Moderate accuracy reflecting shared geometry but not specific to FactorTopy."
+      "h1": "FactorTopy generalizes across held-out subjects and models and remains above shuffled and random controls across space, layer, scale, and channel.",
+      "h2": "FactorTopy is at or near chance, unstable across held-out splits, or loses its advantage under ablation."
      }
     },
     {
-     "text": "Dimension‑specific ablation of FactorTopy",
-     "measure": "Change in mapping accuracy when one dimension (e.g., channel) is removed from the model.",
+     "text": "Compare FactorTopy head-to-head with generic geometric alignment methods such as RSA, CCA, Procrustes, and NRF-style encoding on the same features and brain data.",
+     "measure": "Incremental variance explained or prediction accuracy over generic baselines, plus explicit voxel-feature assignment agreement across methods.",
      "expect": {
-      "h1": "Noticeable drop in accuracy for the removed dimension, showing dependence on all four dimensions.",
-      "h2": "No significant change in accuracy, indicating the mapping is not dimension‑specific.",
-      "h3": "Little or no systematic change, as the pattern is driven by overall geometric similarity."
+      "h1": "FactorTopy adds reliable, stable explicit mappings beyond what generic geometry recovers.",
+      "h2": "FactorTopy does not outperform generic baselines, or its explicit assignments are inconsistent across runs and datasets."
+     }
+    },
+    {
+     "text": "Apply artifact controls: permute stimulus labels, match low-level stimulus statistics, train on noise or synthetic data, and test on a held-out task with multiple-comparison correction.",
+     "measure": "False-positive rate, survival of mappings under permutation and noise controls, and cross-task generalization after correction.",
+     "expect": {
+      "h1": "Mappings survive permutation, noise, held-out-task, and correction controls and remain specific to real brain-model pairs.",
+      "h2": "Apparent mappings vanish under controls or fail to generalize, indicating no reliable explicit correspondence."
      }
     }
    ],
-   "summary": "The current evidence shows spatial and geometric similarities but does not directly test FactorTopy’s explicit multi‑dimensional voxel mapping. Independent replication and dimension‑specific manipulations are required to confirm or refute the claim.",
-   "checked": "2026-12-31T06:22:35+00:00",
+   "summary": "The provided evidence supports brain-AI representational alignment and the plausibility of spatial brain encoding, but it contains no direct independent replication of FactorTopy’s explicit mapping across space, layer, scale, and channel. What is missing is a preregistered head-to-head test against generic alignment baselines and artifact controls on held-out subjects, models, and tasks.",
+   "checked": "2026-12-31T14:10:51+00:00",
    "history": [
     {
      "at": "2026-12-31T06:22:35+00:00",
@@ -11376,6 +11540,29 @@
       ],
       "h3": [
        1,
+       0
+      ]
+     }
+    },
+    {
+     "at": "2026-12-31T14:10:51+00:00",
+     "v": 2,
+     "n": 3,
+     "s": {
+      "h1": [
+       0,
+       0
+      ],
+      "h2": [
+       0,
+       0
+      ],
+      "h3": [
+       2,
+       0
+      ],
+      "h4": [
+       0,
        0
       ]
      }
@@ -11399,9 +11586,10 @@
    "question": "q-9e160842"
   },
   "evidence": [],
-  "last_searched": null,
+  "last_searched": "2026-12-31T13:34:36+00:00",
   "answer": null,
-  "topic": "latent"
+  "topic": "latent",
+  "searches": 1
  },
  {
   "id": "q-fbb00fc2",

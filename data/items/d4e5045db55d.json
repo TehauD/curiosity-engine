@@ -1,0 +1,158 @@
+{
+ "id": "d4e5045db55d",
+ "slug": "exact-certificates-bounding-quantum-error-detectin-d4e504",
+ "url": "https://huggingface.co/datasets/ahrazzle/quantum-error-detection-certificates",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2026-12-30",
+ "added": "2026-12-31T13:47:31+00:00",
+ "date": "2026-12-31",
+ "topic": "quantum",
+ "found_via": {
+  "query": "quantum error correction",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "Exact certificates bounding quantum error-detecting code sizes",
+ "original_title": "ahrazzle/quantum-error-detection-certificates: Fourteen exact-rational certificates prove upper bounds on the dimension $K$ of binary quantum error-detecting codes $((n,K,2))_2$ at odd lengths $n=9$ to $25$, plus five exact controls. Every bound holds for all codes, including impure, inhomogeneous…",
+ "biblio": {
+  "hf": "ahrazzle/quantum-error-detection-certificates",
+  "hf_kind": "dataset",
+  "owner": "ahrazzle",
+  "likes": 1,
+  "downloads": 0,
+  "license": "apache-2.0",
+  "created": "2026-12-30",
+  "pushed": "2026-12-30",
+  "topics": [
+   "mathematics",
+   "quantum-error-detection",
+   "quantum-codes",
+   "exact-rational-arithmetic",
+   "certificates",
+   "verification",
+   "upper-bounds"
+  ],
+  "papers": {
+   "arxiv": [
+    "2612.03867",
+    "2603.19901"
+   ]
+  },
+  "authors": [
+   "ahrazzle"
+  ],
+  "makers": [
+   {
+    "login": "ahrazzle",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "observed_revision": "2e2d5c756d3823595c70b78f3d4b41c8b2d66ab7",
+  "revision_kind": "Hub listing revision",
+  "access": "not gated (Hub metadata)",
+  "description": "Fourteen exact-rational certificates prove upper bounds on the dimension $K$ of binary quantum error-detecting codes $((n,K,2))_2$ at odd lengths $n=9$ to $25$, plus five exact controls. Every bound holds for all codes, including impure, inhomogeneous and nonadditive ones. A checker, an…"
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Machine-checkable certificates for quantum code bounds",
+ "taste_p": null,
+ "arm": "quantum|quantum error correction",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "thinkingmachines/inkling-2-small",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "This Hugging Face dataset reports exact-rational certificates for upper bounds on the dimension K of binary quantum error-detecting codes ((n,K,2))_2 at odd lengths n=9 to 25, plus five controls. It states the bounds apply to all codes, including impure, inhomogeneous and nonadditive ones, and adds a v2 suite of 23 higher-distance exclusion certificates. Reported replay checks pass 14/14 for the main suite and 23/23 for v2, with mutation and boundary tests also reported clean. The claimed novelty is narrow: 11 N0 rows, three provisional N2 improvements at n=21, 23 and 25, and no priority claimed for v2.",
+ "why_it_matters": "For quantum error correction, upper bounds say when a search for larger codes is hopeless and help certify nonexistence results. If the certificates hold up, they tighten the known landscape for binary error-detecting codes and AME states; the provisional N2 gains are small and need independent confirmation.",
+ "research_question": "What upper bounds can be proved on the dimension K of binary quantum error-detecting codes at odd lengths, and can higher-distance quantum codes be excluded, using exact certificates?",
+ "method": "This is a dataset and proof-certificate release rather than an experiment: it packages certificates, a checker, an independent recheck, mutation and boundary tests, and explicit-matrix stress tests, using Python standard-library exact rational arithmetic. The main bounds use a biased-complement positive operator R together with a low-weight projector moment reduction; the v2 suite uses 20 linear-programming Farkas contradictions and 3 exact semidefinite duals over Terwilliger algebra blocks. The reported environment is CPython 3.14.8, CPU only, requiring Python 3.10 or later.",
+ "findings": [
+  "Proven general upper bounds are K_max(n,2)_2 at most 108, 449, 1835, 7453, 30159 and 121737 for n=9, 11, 13, 15, 17 and 19, and at most 490511, 1973833 and 7934974 for n=21, 23 and 25.",
+  "Controls reported are code05 at most 6, code10 at most 24 and nonexistence of AME(4,2), AME(8,3) and AME(12,4).",
+  "The main-suite replay reports 14/14 certificates PASS with 212 PSD blocks, an independent zero-shared-code recheck at 14/14, 3,645/3,645 mutants killed, 62/62 boundary tests and 2,640 explicit matrix checks at n=3 and n=5 with 0 failures.",
+  "The v2 suite reports 23/23 certificates PASS, covering 16 binary codes with d=3, 4 or 5 and 7 qutrit codes with d=2, 3 or 4, with 302/302 mutants killed, 35/35 adversarial probes rejected and all 23 results tagged N0.",
+  "The priority tally is 3 N2, 0 N1 and 11 N0; the provisional N2 bounds are 490,511 (260 lower), 1,973,833 (885 lower) and 7,934,974 (3057 lower) than the strongest located prior general bounds attributed to Xiang."
+ ],
+ "evidence": {
+  "type": "dataset",
+  "strength": "moderate",
+  "rationale": "Exact-rational certificates plus reported replay, mutation, boundary and zero-shared-code checks are substantial internal evidence, but the card is not a peer-reviewed paper and the key improvements are provisional."
+ },
+ "limitations": [
+  "Only the dataset card is provided, not the full certificates or linked arXiv papers, so the proofs cannot be independently checked here.",
+  "The three N2 improvements are explicitly provisional and depend on an external prior-art audit and unrefereed or aiXiv prior claims; v2 claims no novelty.",
+  "The Terwilliger SDP scans at ((7,3,3))_2, ((9,13,3))_2 and ((11,7,4))_2 were inconclusive, qutrit SDP was not attempted, and upper bounds do not construct codes."
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "Most rows are N0 independent proofs or reproductions; only three provisional N2 rows claim small strict improvements, so the advance is incremental rather than landmark.",
+ "key_claims": [
+  "Fourteen exact-rational certificates prove upper bounds for binary quantum error-detecting codes at odd lengths n=9 to 25, plus five controls.",
+  "The bounds hold for all codes, including impure, inhomogeneous and nonadditive ones.",
+  "The main-suite full replay passes 14/14 with 212 PSD blocks and a fully killed mutation suite.",
+  "Three N2 rows are provisional strict improvements over the strongest located prior general bounds attributed to Xiang."
+ ],
+ "concepts": [
+  "quantum error correction",
+  "exact certificates",
+  "semidefinite programming",
+  "linear programming",
+  "weight enumerators",
+  "ame states"
+ ],
+ "techniques": [
+  "exact rational arithmetic",
+  "semidefinite programming",
+  "linear programming",
+  "terwilliger algebra"
+ ],
+ "fields": [
+  "quantum information",
+  "coding theory"
+ ],
+ "places": [],
+ "eli5": "Quantum computers need special codes to protect fragile information. This dataset contains exact, computer-checkable proofs that certain quantum codes cannot be larger than stated, even if they are unusual.",
+ "questions": [
+  "Do the three provisional N2 improvements survive peer review and a fuller prior-art audit?",
+  "Can exact semidefinite methods settle the inconclusive points ((7,3,3))_2, ((9,13,3))_2 and ((11,7,4))_2?",
+  "Can the same exact-certificate approach extend to even lengths, other distances, or qutrit Terwilliger SDP regimes?"
+ ],
+ "kind": "dataset",
+ "claim_check": {
+  "checked": "2026-12-31T13:47:31+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 44,
+  "found": 44,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-31T13:47:31+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "Fourteen exact-rational certificates prove upper bounds on the dimension $K$ of binary quantum error-detecting codes $((n,K,2))_2$ at odd lengths $n=9$ to $25$, plus five exact controls.",
+    "found": true
+   },
+   {
+    "quote": "Every bound holds for all codes, including impure, inhomogeneous and nonadditive ones.",
+    "found": true
+   },
+   {
+    "quote": "The full replay gives 14/14 certificates PASS with 212 PSD blocks, an independent zero-shared-code recheck at 14/14, a mutation suite at 3,645/3,645 killed with 0 survivors",
+    "found": true
+   },
+   {
+    "quote": "The three N2 rows are provisional strict improvements over the strongest located prior general bounds, due to Xiang (Theorem 2 and Table 2, aiXiv 2612.03867 v2).",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-31T13:48:51+00:00"
+}

@@ -1,0 +1,160 @@
+{
+ "id": "27ca2c94488b",
+ "slug": "code-for-aligning-image-and-text-model-embeddings-27ca2c",
+ "url": "https://github.com/dominik-schnaus/unpaired-rosetta",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2026-10-07",
+ "added": "2026-12-31T13:34:35+00:00",
+ "date": "2026-12-31",
+ "topic": "latent",
+ "found_via": {
+  "query": "brain predictivity data ablation",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "Code for aligning image and text model embeddings without any paired examples",
+ "original_title": "dominik-schnaus/unpaired-rosetta: Official repository for “Shared Geometry As A Rosetta Stone: Cross-Modal Alignment Without Paired Data”",
+ "biblio": {
+  "github": "dominik-schnaus/unpaired-rosetta",
+  "owner": "dominik-schnaus",
+  "owner_type": "User",
+  "description": "Official repository for “Shared Geometry As A Rosetta Stone: Cross-Modal Alignment Without Paired Data”",
+  "stars": 146,
+  "forks": 9,
+  "open_issues": 0,
+  "default_branch": "main",
+  "language": "Python",
+  "license": "MIT",
+  "created": "2026-10-07",
+  "pushed": "2026-10-08",
+  "homepage": "https://dominik-schnaus.github.io/unpaired-rosetta",
+  "authors": [
+   "dominik-schnaus"
+  ],
+  "papers": {
+   "arxiv": [
+    "2610.09411"
+   ]
+  },
+  "observed_revision": "fdfad84ea488f29702a61a455be71622c4ff5d49",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "dominik-schnaus",
+    "type": "User",
+    "role": "owner",
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 8.0,
+ "currency": 0.0,
+ "triage_reason": "cross-modal alignment without paired data",
+ "taste_p": null,
+ "arm": "latent|brain predictivity data ablation",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "This is the official MIT-licensed Python repository for the paper \"Shared Geometry as a Rosetta Stone: Cross-Modal Alignment Without Paired Data\" (arXiv:2610.09411), which argues that image and text models trained separately share enough geometry to be coarsely aligned without a single paired example. The core method, called Wasserstein Procrustes, estimates one orthogonal map between two disjoint embedding sets after a coarse geometric initialisation, and the README states that parallel runs return exactly the same map as a sequential run. The repo ships a Colab-runnable notebook, one script per paper experiment (each naming the figures and tables it produces), and a coverage check that every figure and table has both a script and a PNG. The described experiments cover 7 vision and 3 language models on MS COCO, Stanford Paragraph Captioning, DCI and DOCCI, plus text encoders on Natural Questions, single-cell PBMC assays, NSD brain responses and 11 further modality pairs, with baselines vec2vec, mini-vec2vec, ASIF, LocalCKA, SUE, STRUCTURE and SOTAlign. The README itself reports no accuracy numbers; every performance statement comes from the abstract of the linked paper.",
+ "why_it_matters": "Cross-modal alignment normally depends on large paired image-text corpora, so a method that needs no pairs would let researchers reuse embeddings from independently trained models and would give a practical test of the Platonic Representation Hypothesis. For people who study what models represent, it also offers a cheap way to map features from one model onto another. If the claims hold, alignment becomes a question of geometric similarity between representation spaces rather than of labelled pairing.",
+ "research_question": "Can two independently trained models for different modalities be aligned in their embedding spaces without any paired training examples?",
+ "method": "This is a software artifact rather than a new study: a Python package plus per-experiment scripts, configuration through environment variables, optional SLURM job sharding, and separate pixi environments (vllm, mlip, msms, cellxgene, platonic-brain, text2image, t2i-metrics, scale-rae) for encoders and generation steps that need older or special dependencies. Embeddings are either downloaded from Hugging Face or recomputed by per-modality scripts; the README specifies Python 3.14 and PyTorch 2.14, 96 GB of memory per job for most vision-language experiments, and a GPU with at least 24 GB for scoring. Validation is built in: tests check that the notebook and the library return the same map for the same seed, and that every baseline and metric matches its official code, cloned at a fixed…",
+ "findings": [
+  "The repository implements a Wasserstein Procrustes aligner that estimates a single orthogonal map between two disjoint embedding sets with no paired examples, and the README states that its parallel version gives exactly the same map as a sequential run.",
+  "The unpaired-alignment experiments cover 7 vision models and 3 language models on MS COCO, Stanford Paragraph Captioning, DCI and DOCCI, compared against vec2vec and mini-vec2vec, and include a cross-dataset setting where images and captions come from two different datasets.",
+  "The few-pair experiment compares the method against linear, orthogonal, ASIF, LocalCKA, SUE, STRUCTURE and SOTAlign using between 0 and 1000 known pairs.",
+  "A separate analysis computes CKA, mutual k-NN, TSI and QSI between every pair of models and compares those scores with the achieved alignment quality, testing whether geometry predicts whether unpaired alignment can work.",
+  "Beyond vision-language, the scripts align text encoders on Natural Questions, the two PBMC single-cell assays, brain responses of different NSD subjects, and 11 further modality pairs; the README reports no scores for any of these."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "preliminary",
+  "rationale": "The README documents a complete, tested implementation and a full reproduction pipeline, but it contains no results, so the paper's accuracy and comparison claims are unverified in this source and rest on the abstract alone."
+ },
+ "limitations": [
+  "No quantitative results appear in the README: statements such as \"substantially outperforms existing ones\" and \"consistently align\" come from the abstract of arXiv:2610.09411, which is not part of this source, and no effect sizes, metrics or sample counts are given.",
+  "Reproduction is heavy and environment-dependent: several pixi environments, 96 GB RAM per job, SLURM settings, Hugging Face downloads or recomputation of embeddings, and a GPU with at least 24 GB for the text-to-image scoring.",
+  "Baseline comparisons depend on third-party code cloned at fixed commits, and some published runs in the ablation figure are reused from another paper (Schnaus et al., 2025) rather than rerun."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "A deliberately simple recipe - one orthogonal map from a Wasserstein Procrustes fit with coarse geometric initialisation - is offered as a challenge to the assumption that cross-modal alignment needs paired data, though the README alone cannot show how well it works.",
+ "key_claims": [
+  "Two disjoint embedding sets from independently trained models can be aligned by estimating a single orthogonal map without seeing any pairs.",
+  "Standard geometric alignment metrics predict when unpaired alignment is possible.",
+  "In the very few-pair regime the method outperforms existing methods and stays competitive with pair-based methods given more pairs.",
+  "The resulting alignment can be used to drive text-to-image generation without paired examples."
+ ],
+ "concepts": [
+  "representation alignment",
+  "shared geometry",
+  "platonic representation hypothesis",
+  "orthogonal map",
+  "paired training data",
+  "embedding similarity"
+ ],
+ "techniques": [
+  "wasserstein procrustes",
+  "cka",
+  "mutual k-nearest neighbours",
+  "diffusion model"
+ ],
+ "fields": [
+  "machine learning",
+  "computer vision",
+  "computational neuroscience"
+ ],
+ "places": [],
+ "eli5": "A picture model and a word model each turn what they see into lists of numbers. This project shows you can line those two lists up - so a sentence can point at a matching picture - even if you never show the computer a single picture-and-caption pair, as long as the two lists have a similar overall shape.",
+ "questions": [
+  "The abstract says the alignment is \"coarse\": how fine-grained can the correspondence get before it breaks down?",
+  "Do CKA, mutual k-NN, TSI and QSI actually flag failures in advance, and is there a measurable threshold?",
+  "What happens when two models were trained on genuinely different data distributions, so their geometries do not converge?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-31T13:34:35+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 4,
+  "found": 3,
+  "missing": [
+   {
+    "field": "summary",
+    "i": 0,
+    "numbers": [
+     "2610.09411"
+    ]
+   }
+  ]
+ },
+ "claim_support": {
+  "checked": "2026-12-31T13:34:35+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "Our simple Wasserstein Procrustes method with a coarse geometric initialization aligns two disjoint embedding sets by estimating a single orthogonal map without seeing any pairs.",
+    "found": true
+   },
+   {
+    "quote": "Across datasets, modalities, and unimodal models, we show that we can consistently align independently trained representations without pairs, and standard geometric alignment metrics accurately predict when this is possible.",
+    "found": true
+   },
+   {
+    "quote": "In the very few-pair regime, our method substantially outperforms existing ones, while staying competitive with pair-based methods with more added examples.",
+    "found": true
+   },
+   {
+    "quote": "Finally, we demonstrate that the resulting alignments can enable text-to-image generation without paired examples.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-31T13:48:51+00:00"
+}

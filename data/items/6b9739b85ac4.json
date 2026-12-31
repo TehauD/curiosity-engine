@@ -1,0 +1,156 @@
+{
+ "id": "6b9739b85ac4",
+ "slug": "ca1-spiking-model-gamma-band-peak-requires-the-ei-6b9739",
+ "url": "https://github.com/Larryzpl123/CA1-simplification",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2025-08-19",
+ "added": "2026-12-31T13:48:51+00:00",
+ "date": "2026-12-31",
+ "topic": "mind",
+ "found_via": {
+  "query": "interbrain synchrony gamma",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "CA1 spiking model: gamma-band peak requires the E→I pathway",
+ "original_title": "Larryzpl123/CA1-simplification: A theta-driven CA1 spiking model in which the standard gamma statistic reports the drive's harmonic comb rather than the rhythm, and no screen recovers it. Code, run logs and figures for the preprint.",
+ "biblio": {
+  "github": "Larryzpl123/CA1-simplification",
+  "owner": "Larryzpl123",
+  "owner_type": "User",
+  "description": "A theta-driven CA1 spiking model in which the standard gamma statistic reports the drive's harmonic comb rather than the rhythm, and no screen recovers it. Code, run logs and figures for the preprint.",
+  "stars": 5,
+  "forks": 2,
+  "open_issues": 0,
+  "default_branch": "main",
+  "language": "Python",
+  "topics": [
+   "brian2",
+   "computational-neuroscience",
+   "gamma-oscillations",
+   "hippocampus",
+   "neural-oscillations",
+   "ping",
+   "preregistration",
+   "reproducible-research"
+  ],
+  "license": "MIT",
+  "created": "2025-08-19",
+  "pushed": "2026-12-30",
+  "homepage": "https://doi.org/10.5281/zenodo.21272958",
+  "authors": [
+   "Larryzpl123"
+  ],
+  "observed_revision": "4b5716c9aade1eb2c328ff53cedb061e52c40635",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "Larryzpl123",
+    "type": "User",
+    "role": "owner",
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 8.0,
+ "currency": 0.0,
+ "triage_reason": "Methodological finding on gamma analysis, reproducible code",
+ "taste_p": null,
+ "arm": "mind|interbrain synchrony gamma",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "thinkingmachines/inkling-2-small",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "A reduced spiking model of the CA1 hippocampal microcircuit (320 pyramidal cells, 80 interneurons, driven at 6 Hz) shows a 20–90 Hz peak in the summed pyramidal firing-rate spectrum, and Version 6 of the accompanying preprint asks which pathway that peak requires. Tested against jitter and shift null models across 8 GABA decay times and seeds 400–404, the peak survives both nulls only with the excitatory-to-inhibitory (E→I) pathway intact (8/8 under each), consistent with a PING mechanism; removing E→I leaves 7/8 under jitter but only 2/8 under shift, and restoring interneuron rate does not bring the peak back (0–1 of 8). The README also documents that the standard gamma statistic, applied to theta-driven networks, reports the drive's harmonic comb rather than any true rhythm (5.62 ± 0.61 dB prominence on rhythm-free data; a real 40/55/68 Hz rhythm reported at 30.0 Hz in every case). Version 6 withdraws two Version 5 conclusions. The work is a single-author, self-reported simulation codebase for an unpublished preprint.",
+ "why_it_matters": "Gamma-band rhythms are widely used as markers of hippocampal circuit computation, and this work shows a common statistic can manufacture them from a theta drive's harmonics. If the findings hold, reduced-model studies of gamma need harmonic-notched statistics and proper null models, and the E→I (PING) requirement gives a concrete, testable circuit prediction. It matters most to computational and systems neuroscientists who build or interpret reduced CA1 models.",
+ "research_question": "Which synaptic pathway does the 20–90 Hz spectral peak in a reduced theta-driven CA1 spiking network require, and does the standard gamma statistic measure that rhythm or the drive's harmonics?",
+ "method": "Computational simulation of a reduced CA1 microcircuit (320 pyramidal cells, 80 interneurons, 6 Hz theta drive), analyzed with a harmonic-notched spectral prominence statistic against two nulls — per-spike jitter (up to 25 ms) and whole-train shift — across 8 GABA decay times and seeds 400–404, under three pre-registrations frozen on the author's computer (no public registry), plus exploratory analyses and a synthetic-train validation of the shift null.",
+ "findings": [
+  "Intact network: significant peak at 8 of 8 GABA decay times under both jitter and shift nulls, with pyramidal firing rates of 8.4 to 3.3 Hz.",
+  "E→I removed: 7 of 8 decay times significant under jitter but only 2 of 8 under shift, with pyramidal rate raised to 30.9 to 19.3 Hz.",
+  "E→I removed with interneuron rate restored (Poisson input): 1 of 8 under both nulls; with raised current: 0 of 8 under both — restoring rate does not restore the peak.",
+  "The standard statistic shows 5.62 ± 0.61 dB prominence on data with no rhythm at all, and reports a real 40/55/68 Hz rhythm at 30.0 Hz in every case under tight locking.",
+  "Version 6 withdraws Version 5's slope-based PING claim (the slope stays positive after E→I removal) and its 2-of-5-configurations claim (all 5 show a peak with new seeds and combined p values)."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "preliminary",
+  "rationale": "Single-author simulation codebase accompanying an unpublished preprint; results are self-reported, the pre-registrations are not in a public registry, the manuscript audit tool was not run on Version 6, and no independent replication or peer review is shown."
+ },
+ "limitations": [
+  "Pre-registrations were frozen on the author's computer with no public registry (PREREG1 is partly in Chinese), and one comparison (null disagreement vs pyramidal rate) was made after the registered analysis.",
+  "The statistic-artifact demonstrations used the 30–80 Hz band and have not been repeated for 20–90 Hz; the I→I removal was not rate-controlled, so nothing is concluded about it.",
+  "Single-author, unpublished preprint; results are specific to a reduced network with an imposed 6 Hz drive, so they do not directly establish the mechanism in real hippocampus."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It documents a reproducible artifact in a widely used gamma statistic and a pathway-specific requirement in a reduced CA1 model, with unusually transparent self-correction, but remains a single-author preprint without independent replication.",
+ "key_claims": [
+  "The 20–90 Hz peak in the reduced CA1 model requires the E→I pathway, consistent with a PING mechanism.",
+  "Restoring interneuron firing rate after E→I removal does not restore the peak.",
+  "The standard gamma statistic on theta-driven networks reports the drive's harmonics rather than the rhythm.",
+  "All 5 configurations show a peak once new seeds are combined, withdrawing the earlier 2-of-5 claim."
+ ],
+ "concepts": [
+  "gamma rhythm",
+  "ping mechanism",
+  "theta drive",
+  "spiking network",
+  "null model",
+  "harmonic comb"
+ ],
+ "techniques": [
+  "spiking neural network simulation",
+  "spectral prominence analysis",
+  "surrogate null testing",
+  "pre-registration"
+ ],
+ "fields": [
+  "computational neuroscience",
+  "systems neuroscience"
+ ],
+ "places": [],
+ "eli5": "Scientists built a computer model of a tiny brain circuit and found that its fast rhythm needs a specific link between two kinds of nerve cells — and that a common measuring tool can be fooled by the slower beat that drives the circuit.",
+ "questions": [
+  "Does the E→I requirement for the 20–90 Hz peak hold in larger or more detailed CA1 models and in experimental recordings?",
+  "Do the harmonic-comb artifacts demonstrated in the 30–80 Hz band also appear in the 20–90 Hz band used for the Version 6 claims?",
+  "How large is the shift null's false-positive rate in the current band, and does it explain the 7/8 vs 2/8 jitter–shift discrepancy after E→I removal?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-31T13:48:51+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 18,
+  "found": 18,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-31T13:48:51+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "In this model the peak requires E→I, which is consistent with PING.",
+    "found": true
+   },
+   {
+    "quote": "Restoring the interneuron rate does not bring it back at most decay times.",
+    "found": true
+   },
+   {
+    "quote": "If the population locks tightly to it, the drive's harmonics enter the gamma band and become the largest peak",
+    "found": true
+   },
+   {
+    "quote": "With new seeds and p values combined across seeds, all 5 do.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-31T13:48:51+00:00"
+}

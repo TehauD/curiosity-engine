@@ -1,0 +1,317 @@
+{
+ "id": "cb48faec20ac",
+ "slug": "translating-text-embeddings-between-models-without-cb48fa",
+ "url": "https://doi.org/10.52202/085713-1530",
+ "discussion": null,
+ "source": "OpenAlex",
+ "published": "2025-01-01",
+ "added": "2026-12-31T13:46:09+00:00",
+ "date": "2026-12-31",
+ "topic": "latent",
+ "found_via": {
+  "query": "platonic representation hypothesis",
+  "question": "q-b39ddf9f",
+  "service": "OpenAlex search"
+ },
+ "title": "Translating text embeddings between models without paired data",
+ "original_title": "Harnessing the Universal Geometry of Embeddings",
+ "biblio": {
+  "authors": [
+   "Rishi Jha",
+   "Collin Zhang",
+   "Vitaly Shmatikov",
+   "John X. Morris"
+  ],
+  "doi": "10.52202/085713-1530",
+  "arxiv_id": "2505.12540",
+  "venue": "neural information processing systems",
+  "year": 2025,
+  "cited_by": 143,
+  "openalex": "https://openalex.org/W4417301036"
+ },
+ "abstract": "",
+ "read_depth": "full text",
+ "triage_score": 9.0,
+ "currency": 0.0,
+ "triage_reason": "Directly tests cross-model representational convergence; novel unsupervised method",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "thinkingmachines/inkling-2-small",
+ "links": [],
+ "answers": [
+  "q-b39ddf9f"
+ ],
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W4417301036",
+  "matched_by": "search",
+  "checked": "2026-12-31",
+  "type": "conference-paper",
+  "year": 2025,
+  "status": "published",
+  "venue": "neural information processing systems",
+  "venue_type": "conference",
+  "publisher": "Neural Information Processing Systems Foundation",
+  "published_doi": "https://doi.org/10.52202/085713-1530",
+  "cited_by": 143,
+  "fwci": 17.316,
+  "percentile": 0.99321317,
+  "top1": true,
+  "top10": true,
+  "references": 67,
+  "retracted": false,
+  "oa_status": "diamond",
+  "oa_url": "https://proceedings.neurips.cc/paper_files/paper/2025/file/4175dee33d6145cb8f0323703d138a53-Paper-Conference.pdf",
+  "institutions": [
+   "Cornell University"
+  ],
+  "authors": [
+   {
+    "name": "Rishi Jha",
+    "openalex": "A5025074367",
+    "orcid": null,
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Cornell University",
+      "openalex": "I205783295",
+      "ror": "https://ror.org/05bnh6r87",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Collin Zhang",
+    "openalex": "A5104314492",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Cornell University",
+      "openalex": "I205783295",
+      "ror": "https://ror.org/05bnh6r87",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Vitaly Shmatikov",
+    "openalex": "A5038206174",
+    "orcid": "https://orcid.org/0009-0002-1336-5714",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Cornell University",
+      "openalex": "I205783295",
+      "ror": "https://ror.org/05bnh6r87",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "John X. Morris",
+    "openalex": "A5113290359",
+    "orcid": "https://orcid.org/0000-0002-0206-5006",
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Cornell University",
+      "openalex": "I205783295",
+      "ror": "https://ror.org/05bnh6r87",
+      "country": "US"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "US"
+  ],
+  "field": "Computer Science",
+  "topic_fields": [
+   {
+    "name": "Computer Science",
+    "id": "17"
+   }
+  ],
+  "subfield": "Artificial Intelligence",
+  "topic": "Topic Modeling",
+  "citations_by_year": [
+   [
+    2025,
+    31
+   ],
+   [
+    2026,
+    112
+   ]
+  ]
+ },
+ "schema": 2,
+ "summary": "The paper introduces vec2vec, an unsupervised method that translates text embeddings from one model's vector space into another's without paired examples, encoders, or predefined matches. It does this by learning a shared latent representation and reports high cosine similarity and top-1 retrieval across model pairs with different architectures, parameter counts, and training datasets. The authors argue this supports a constructive Strong Platonic Representation Hypothesis for text and show that translated embeddings can enable attribute inference and partial text recovery from embeddings alone. They frame this as a serious security risk for vector databases.",
+ "why_it_matters": "If embeddings from different models can be translated without access to the original documents, then storing or sharing embeddings is closer to storing recoverable information than to storing anonymous vectors. This matters to teams building retrieval, RAG, classification, and clustering systems, and to security teams deciding whether embeddings can be exposed. It also changes how researchers should think about representation convergence across models.",
+ "research_question": "Can text embeddings from different models be translated into one another without paired data or encoders, and can the translated embeddings reveal information about the hidden documents?",
+ "method": "This is an empirical machine-learning study. The authors train a modular translator with space-specific input and output adapters, a shared backbone, cycle-consistency constraints, and adversarial discriminators at latent and output levels. They evaluate translation on Natural Questions-style embedding dumps using mean cosine similarity, top-1 accuracy, and mean rank, then test semantic leakage with zero-shot attribute inference on TweetTopic and MIMIC and with embedding inversion judged by GPT-4o; they also run component ablations and training-data scaling experiments.",
+ "findings": [
+  "In the gte-to-gtr ablation setting trained on NQ and evaluated on a 65536-text NQ subset, vec2vec reports 0.75 cosine similarity, 0.91 top-1 accuracy and 2.64 mean rank, versus 0.04 cosine similarity, 0.00 top-1 and 4084.15 mean rank for the naive baseline.",
+  "Shown NQ tables include vec2vec results of 0.87 cosine similarity with 0.95 top-1 accuracy and 1.18 mean rank, and 0.87 cosine similarity with 0.93 top-1 accuracy and 2.31 mean rank.",
+  "Training-data scaling is sharp: 10,000 examples give 0.57 cosine similarity and 0.01 top-1, whereas 50,000, 100,000, 500,000 and 1,000,000 examples give about 0.74-0.75 cosine similarity and 0.81-0.92 top-1.",
+  "Removing individual components collapses performance: without VSP loss 0.58 cosine similarity and 0.00 top-1, without CC loss 0.50 and 0.00, without latent GAN 0.49 and 0.00, and without VSP and CC 0.47 and 0.00.",
+  "The authors report extracting sensitive disease information from patient records and partial content from corporate emails using only document embeddings, with no access to the encoder that produced them."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "Full-text results include controlled translation metrics, ablations and data-scaling curves across several model pairs, but the security and universality claims are demonstrated only on selected datasets and remain partly preliminary."
+ },
+ "limitations": [
+  "It assumes access to a queryable target encoder and high-level distributional knowledge such as modality and language, so it is not a black-box attack on an isolated embedding with no reference model.",
+  "Results are shown for particular text embedding families and datasets such as NQ, TweetTopic and MIMIC; the text does not establish universal leakage across all domains, languages, modalities or deployment settings.",
+  "Some evaluation relies on zero-shot attribute inference and LLM-judge accuracy, which can be approximate, and the discussion describes parts of the evidence as preliminary."
+ ],
+ "novelty_level": "significant",
+ "novelty_rationale": "It is presented as the first unsupervised embedding-translation method without paired data or encoders and turns a representation-convergence conjecture into a constructive tool and attack, though broader replication is still needed.",
+ "key_claims": [
+  "vec2vec can translate text embeddings between different models without paired data or encoders.",
+  "The translations preserve enough semantics to support attribute inference.",
+  "Embeddings alone can reveal sensitive information about underlying documents.",
+  "The results support a strong, constructive form of the Platonic Representation Hypothesis for text."
+ ],
+ "concepts": [
+  "embedding translation",
+  "universal representation",
+  "platonic representation hypothesis",
+  "vector database security",
+  "attribute inference",
+  "cycle consistency"
+ ],
+ "techniques": [
+  "vec2vec",
+  "cycle consistency",
+  "adversarial training",
+  "embedding inversion"
+ ],
+ "fields": [
+  "machine learning",
+  "natural language processing",
+  "cybersecurity"
+ ],
+ "places": [],
+ "eli5": "Different AI models turn the same sentence into different lists of numbers. This paper shows a way to convert one model's list into another model's list without seeing the original sentence, and warns that those lists can leak private details.",
+ "questions": [
+  "How well does vec2vec generalize to unseen domains, languages, modalities and embedding models not represented in training?",
+  "What defenses, such as noise, access control or embedding perturbation, can prevent translation and inversion without destroying retrieval utility?",
+  "Does the Strong Platonic Representation Hypothesis hold for larger, multimodal models and under strong distribution shift?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-31T13:46:09+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 30,
+  "found": 30,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-31T13:46:09+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "We introduce the first method for translating text embeddings from one vector space to another without any paired data, encoders, or predefined sets of matches.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "In Section 6 , we showed that vec2vec translations preserve sufficient input semantics to enable attribute inference.",
+    "found": true,
+    "section": "Discussion and Future Work"
+   },
+   {
+    "quote": "An adversary with access only to embedding vectors can extract sensitive information about the underlying documents, sufficient for classification and attribute inference.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "We assert the Strong Platonic Representation Hypothesis: the latent universal representation can be learned and harnessed to translate between representation spaces without any encoders or paired data.",
+    "found": true,
+    "section": "Discussion and Future Work"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-31T13:48:51+00:00",
+ "notices": {
+  "checked": "2026-12-31",
+  "source": "Crossref",
+  "items": []
+ },
+ "cited": {
+  "found": true,
+  "checked": "2026-12-31",
+  "source": "Semantic Scholar",
+  "n": 102,
+  "capped": false,
+  "influential": 12,
+  "intents": {
+   "background": 0,
+   "methodology": 0,
+   "result": 0
+  },
+  "notable": [
+   {
+    "title": "TransLatent: A Unified Coordinate Frame for the Shared Geometry of Residual Layer Activations in Language Models",
+    "year": 2026,
+    "url": "https://arxiv.org/abs/2612.09098",
+    "influential": true,
+    "intents": [],
+    "context": "…autoregressive objective to represent context useful for next-token prediction, and a rapidly growing body of work reports that their representations of matched inputs are similar (Li et al., 2016; Kornblith et al., 2019; Huh et al., 2024; Jha et al., 2025; Lan et al., 2025; Wang et al., 2024)."
+   },
+   {
+    "title": "What Matters for Cross-Modal Alignment",
+    "year": 2026,
+    "url": "https://arxiv.org/abs/2611.20000",
+    "influential": true,
+    "intents": [],
+    "context": "[77] (FOSCTTM 0.440–0.536), and mini-vec2vec [18] fails on every encoder (Table S4)."
+   },
+   {
+    "title": "Identifiable alignment of unpaired representations",
+    "year": 2026,
+    "url": "https://arxiv.org/abs/2611.11460",
+    "influential": true,
+    "intents": [],
+    "context": "We do not report vec2vec [Jha et al., 2025]."
+   },
+   {
+    "title": "Shared Geometry As A Rosetta Stone: Cross-Modal Alignment Without Paired Data",
+    "year": 2026,
+    "url": "https://arxiv.org/abs/2610.09411",
+    "influential": true,
+    "intents": [],
+    "context": "These ideas have since been extended beyond word embeddings to whole-text representations, including the adversarial vec2vec (Jha et al., 2026) and optimization-based mini-vec2vec (Dar, 2025) methods, as well as to applications in bioinformatics (Demetci et al., 2022; Baker et al., 2026) and…"
+   },
+   {
+    "title": "Do Models Share Safety Representations? Cross-Model Steering for Safe Visual Generation",
+    "year": 2026,
+    "url": "https://arxiv.org/abs/2606.05290",
+    "influential": true,
+    "intents": [],
+    "context": "Recent work suggests that models trained on similar modalities can exhibit partially aligned representation geometry [24]."
+   },
+   {
+    "title": "Platonic Representations in the Human Brain: Unsupervised Recovery of Universal Geometry",
+    "year": 2026,
+    "url": "https://arxiv.org/abs/2605.20496",
+    "influential": true,
+    "intents": [],
+    "context": "The Strong Platonic Representation Hypothesis [6] posits that the universal latent structure of representations not only exists but can be harnessed to translate representations from one space to another without any paired data or model access."
+   }
+  ]
+ }
+}
