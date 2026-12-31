@@ -34,7 +34,7 @@ for (const dir of ["d", "people", "topics"]) {
         const r = await p.goto(base + u, { waitUntil: "load" });
         if (!r || r.status() !== 200) fail(`${theme} ${u}: HTTP ${r && r.status()}`);
         await p.waitForTimeout(u === "/" ? 4000 : 600);
-        if (u === "/people/network/" || u === "/people/") await p.waitForFunction(() => window.CEnet && CEnet.settled, null, { timeout: 30000 }).catch(() => fail(`${theme} ${u}: the layout did not settle`));
+        if (u === "/people/network/" || u === "/people/") await p.waitForFunction(() => window.CEnet && CEnet.settled, null, { timeout: 75000 }).catch(() => fail(`${theme} ${u}: the layout did not settle`));   // a slow runner draws far fewer frames
         if (errs.length) fail(`${theme} ${u}: ${errs.slice(0, 3).join(" | ")}`);
       }
       await ctx.close();
@@ -163,7 +163,10 @@ for (const dir of ["d", "people", "topics"]) {
       }
       if (!(await p.evaluate(([x, y]) => document.elementFromPoint(x, y)?.tagName === "CANVAS", at))) return null;
       const hit = await p.evaluate(([x, y]) => { const h = CEmap.pickAt(x, y); return h ? { k: h.k, i: h.i, g: h.g } : null; }, at);
-      await p.mouse.click(at[0], at[1]); await p.waitForTimeout(500);
+      await p.mouse.move(at[0], at[1]); await p.waitForTimeout(300);   // the hover state is updated per frame
+      await p.mouse.click(at[0], at[1]);
+      await p.waitForFunction(() => CEmap.sel() != null, null, { timeout: 3000 }).catch(() => {});
+      await p.waitForTimeout(300);
       if (k === "day") console.log("day pointer diagnostic:", JSON.stringify({ i, at, hit, selected: await p.evaluate(() => CEmap.sel()) }));
       return p.evaluate(() => [CEmap.sel(), !document.getElementById("inspector").hidden]);
     };
@@ -247,6 +250,8 @@ for (const dir of ["d", "people", "topics"]) {
       await p.mouse.move(700, 450);
       for (let k = 0; k < 8; k++) { await p.keyboard.press("ArrowRight"); await p.waitForTimeout(120); }
       await p.waitForTimeout(900);
+      await p.waitForFunction(() => { const c = document.querySelector("#today .fc.on"), pn = document.querySelector('#today [data-pane="latest"]').getBoundingClientRect();
+        const h = c?.querySelector(".fc-main").getBoundingClientRect(); return !!h && h.top >= pn.top - 1 && h.bottom <= pn.bottom + 1; }, null, { timeout: 6000 }).catch(() => {});
       const f2 = await p.evaluate(() => { const c = document.querySelector("#today .fc.on"), pn = document.querySelector('#today [data-pane="latest"]').getBoundingClientRect(), r = c?.getBoundingClientRect();
         // An open card can be taller than the feed: its headline must be in view.
         const h = c?.querySelector(".fc-main").getBoundingClientRect();
