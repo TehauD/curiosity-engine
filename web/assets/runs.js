@@ -41,17 +41,23 @@
   const timed = runs.filter(r => r.secs), medSecs = timed.length ? timed.map(r => r.secs).sort((a, b) => a - b)[timed.length >> 1] : null;
   const candT = runs.reduce((a, r) => a + n(r.candidates), 0), addT = runs.reduce((a, r) => a + n(r.added), 0);
   const tot = k => runs.reduce((a, r) => a + n(r[k]), 0);
-  $("#runTiles").innerHTML = [
-    ["Runs recorded", runs.length.toLocaleString(), runs.length ? `since ${CE.fmtDate(runs[0].at)} · ${runs.filter(r => r.mode === "full").length} full · ${runs.filter(r => r.mode === "light").length} light` : ""],
-    ["Discoveries added", addT.toLocaleString(), `${avg("added").toFixed(1)} per run · from ${candT.toLocaleString()} candidates found`],
+  // Four figures up front; the rest of the totals fold beneath them.
+  const tile = ([k, b, s]) => `<div class="tile"><div class="k">${k}</div><b>${b}</b><span>${esc(s)}</span></div>`;
+  const yieldPct = candT ? `${Math.round((addT / candT) * 100)}%` : "–";
+  const lead = [
+    ["Discoveries added", addT.toLocaleString(), `${yieldPct} of ${candT.toLocaleString()} candidates found · ${avg("added").toFixed(1)} per run`],
     ["Connections made", tot("links").toLocaleString(), `from ${tot("link_pairs").toLocaleString()} pairs checked${tot("links_dropped") ? ` · ${tot("links_dropped")} older ones dropped` : ""}`],
+    ["Typical duration", mins(medSecs), timed.length ? `median of ${timed.length} timed runs` : "timed from the next run"],
+    ["Runs with warnings", runs.filter(warned).length.toString(), `of ${runs.length.toLocaleString()} · a stage skipped or the call budget hit`],
+  ];
+  const rest = [
+    ["Runs recorded", runs.length.toLocaleString(), runs.length ? `since ${CE.fmtDate(runs[0].at)} · ${runs.filter(r => r.mode === "full").length} full · ${runs.filter(r => r.mode === "light").length} light` : ""],
     ["Evidence for questions", tot("evidence_judged_yes").toLocaleString(), `kept · ${tot("evidence_judged_no").toLocaleString()} rejected · ${tot("question_searches").toLocaleString()} question searches`],
     ["Read from full text", tot("read_full_text").toLocaleString(), `${tot("read_abstract").toLocaleString()} from the abstract only`],
     ["Model calls", tot("calls").toLocaleString(), `${avg("calls").toFixed(0)} per run · cap ${D.cap}`],
-    ["Typical duration", mins(medSecs), timed.length ? `median of ${timed.length} timed runs` : "timed from the next run"],
-    ["Yield", candT ? `${Math.round((addT / candT) * 100)}%` : "–", "of candidates found were added"],
-    ["Runs with warnings", runs.filter(warned).length.toString(), "a stage skipped or the call budget hit"],
-  ].map(([k, b, s]) => `<div class="tile"><div class="k">${k}</div><b>${b}</b><span>${esc(s)}</span></div>`).join("");
+  ];
+  $("#runTiles").innerHTML = lead.map(tile).join("");
+  $("#runTiles").insertAdjacentHTML("afterend", `<details class="howc runmore"><summary>All the totals</summary><div class="tiles">${rest.map(tile).join("")}</div></details>`);
 
   // ── self-management: budget by value per call, self-tuned settings ──
   const ACT = { read: ["Reading new papers", "paper", "papers"], deepen: ["Re-reading older notes from full text", "note", "notes"], relink: ["Re-checking links of older discoveries", "discovery", "discoveries"], judge: ["Judging evidence for questions", "pair", "pairs"] };
@@ -141,8 +147,9 @@
     const l = logs.find(x => x.at === box.dataset.log);
     box.innerHTML = l ? `<div class="toolbar" style="margin:.4rem 0"><span class="small muted grow">${l.lines.length} lines · times are minutes:seconds into the run</span><button class="btn ghost sm" data-copylog>Copy</button></div>${logHTML(l.lines)}` : `<p class="small muted">Log not found.</p>`;
   }
+  let upto = 20;   // the newest 20 runs show; "Show more" adds 20 at a time
   function list() {
-    const rows = rev.filter(r => filter === "all" || (filter === "warn" ? warned(r) : r.trigger === filter));
+    const all = rev.filter(r => filter === "all" || (filter === "warn" ? warned(r) : r.trigger === filter)), rows = all.slice(0, upto);
     $("#runList").innerHTML = rows.length ? rows.map(r => `<details class="run" data-at="${esc(r.at)}"><summary>
       <span class="r-when"><time datetime="${esc(r.at)}" data-f="datetime"></time></span>
       <span class="badge">${trig(r)}</span>
@@ -151,15 +158,17 @@
       ${warned(r) ? `<span class="badge st bad">Warnings</span>` : ""}
       ${r.gh_url ? `<a class="small" href="${esc(r.gh_url)}" rel="external nofollow noopener">GitHub ↗</a>` : ""}</summary>${detail(r)}</details>`).join("")
       : `<p class="muted">No runs match.</p>`;
+    if (all.length > rows.length) $("#runList").insertAdjacentHTML("beforeend", `<p class="center"><button class="btn ghost sm" data-runmore>Show ${Math.min(20, all.length - rows.length)} more of ${(all.length - rows.length).toLocaleString()}</button></p>`);
     CE.formatDates($("#runList"));
   }
   list();
   $("#runList").addEventListener("toggle", e => { const box = e.target.querySelector?.(".logbox:not([data-done])"); if (e.target.open && box) { box.dataset.done = 1; loadLog(box); } }, true);
   $("#runList").addEventListener("click", e => {
+    if (e.target.closest("[data-runmore]")) { upto += 20; list(); return; }
     const b = e.target.closest("[data-copylog]"); if (!b) return;
     CE.copy(b.closest(".logbox").querySelector("pre").innerText);
   });
-  $("#runFilter").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; filter = b.dataset.v; $$("#runFilter button").forEach(x => x.setAttribute("aria-pressed", x === b)); list(); });
+  $("#runFilter").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; filter = b.dataset.v; upto = 20; $$("#runFilter button").forEach(x => x.setAttribute("aria-pressed", x === b)); list(); });
   $("#runCsv").addEventListener("click", () => {
     const head = ["finished", "started", "seconds", "trigger", "added", "candidates", "passed_triage", "links", "calls", "retries", "budget_hit", "openalex_checked", "openalex_found", "warnings", "github"];
     const q = v => { let t = String(v ?? ""); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; };

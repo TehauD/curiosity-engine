@@ -532,6 +532,41 @@ for (const dir of ["d", "people", "topics"]) {
     await p.goto(base + "/runs/");
     if (!(await p.locator("h2:text-is('Research recovery & replication')").count())) fail("runs: the backlog block is missing");
 
+    // Runs: four figures up front, the newest 20 runs, and "Show more" adds the next ones.
+    await p.goto(base + "/runs/");
+    await p.waitForSelector("#runTiles .tile", { timeout: 8000 }).catch(() => {});
+    const rr = await p.evaluate(() => ({ tiles: document.querySelectorAll("#runTiles .tile").length, more: document.querySelectorAll(".runmore .tile").length,
+      runs: document.querySelectorAll("#runList details.run").length, btn: !!document.querySelector("[data-runmore]") }));
+    if (rr.tiles !== 4 || rr.more < 1 || rr.runs < 1 || rr.runs > 20 || (rr.btn && rr.runs !== 20)) fail(`runs: tiles or list wrong (${JSON.stringify(rr)})`);
+    if (rr.btn) {
+      await p.click("[data-runmore]");
+      const r2 = await p.evaluate(() => document.querySelectorAll("#runList details.run").length);
+      if (!(r2 > rr.runs && r2 <= 40)) fail(`runs: Show more went from ${rr.runs} to ${r2}`);
+    }
+    await p.goto(base + "/analysis/");
+    const aTiles = await p.locator("#overview .tile").count();
+    if (aTiles !== 3) fail(`analysis: ${aTiles} overview tiles, expected 3`);
+    // Investigations read in sentence case; People shows at most two topic pills per person.
+    await p.goto(base + "/investigations/");
+    if (await p.locator(".invcard .kicker").count()) fail("investigations: a card's status is still set in capitals");
+    await p.goto(base + "/people/");
+    const pills = await p.evaluate(() => Math.max(0, ...[...document.querySelectorAll(".pcard, #ptable tbody tr")].map(e => e.querySelectorAll(".chip").length)));
+    if (pills > 2) fail(`people: a person shows ${pills} topic pills`);
+    const folk = await p.evaluate(() => [...document.querySelectorAll("#ptable a.t")].slice(0, 2).map(a => a.getAttribute("href")));
+    // One label above a title: a breadcrumb or a kicker, never both stacked.
+    const twin = [];
+    for (const u of ["/people/network/", "/people/following/", "/clusters/k0/", ...folk]) {
+      await p.goto(base + u);
+      if (await p.evaluate(() => !!document.querySelector(".pagehead .crumbs + .kicker"))) twin.push(u);
+    }
+    if (twin.length) fail(`double kicker on ${twin.join(", ")}`);
+    // A discovery's headline stands alone: the source's own title and note fold into "From the source".
+    await p.goto(base + href);
+    const dh = await p.evaluate(() => { const sum = document.querySelector(".dossier .summary"), head = [...document.querySelectorAll(".dossier > *")];
+      const before = head.slice(0, head.indexOf(sum)).map(e => e.textContent).join(" ");
+      return { orig: /Original title:/.test(before), fold: !!document.querySelector("#abstract details, section#abstract details") || !document.getElementById("abstract") }; });
+    if (dh.orig || !dh.fold) fail(`dossier: the source's own title still stands under the headline (${JSON.stringify(dh)})`);
+
     // The people network lays itself out, focuses a person, and following someone shows them on the Following page.
     await p.goto(base + "/people/network/");
     await p.waitForFunction(() => window.CEnet, null, { timeout: 20000 }).catch(async () => fail(`network: the layout never finished (${await p.evaluate(() => window.CEnetStage + " · hidden " + document.hidden + " · " + document.readyState).catch(e => e.message)})`));

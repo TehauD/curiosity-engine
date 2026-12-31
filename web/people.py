@@ -337,7 +337,7 @@ class People:
     def card(self, p, why=""):
         S = self.S
         n, t = len(p["items"]), len(p["topics"])
-        chips = " ".join(S.chip(x) for x, _ in p["topics"].most_common(4))
+        chips = " ".join(S.chip(x) for x, _ in p["topics"].most_common(2))   # the count beside them says how many there are
         return (f'<article class="pcard"><h3><a href="{p["url"]}">{E(p["name"])}</a>{self.orcid_badge(p)}</h3>'
                 f'<p class="small muted">{self.affiliation(p) or "&nbsp;"}</p>'
                 f'<p class="small">{n} discover{"ies" if n != 1 else "y"} here · {t} territor{"ies" if t != 1 else "y"}{(" · " + E(why)) if why else ""}</p><p class="chips">{chips}</p></article>')
@@ -409,7 +409,7 @@ class People:
                 f'and <a href="https://openalex.org" rel="external">OpenAlex</a>; nothing else is collected. Something wrong, or two people merged into one? Author records are corrected at '
                 f'<a href="https://help.openalex.org/hc/en-us/articles/24397762024087" rel="external">OpenAlex</a>, and changes appear here within a few weeks.')
         circle = self.person_circle(p)
-        body = (f'<div class="pagehead"><div class="crumbs"><a href="/people/">People</a></div><div class="kicker">{kicker}</div>'
+        body = (f'<div class="pagehead"><div class="crumbs"><a href="/people/">People</a> · {kicker}</div>'
                 f'<h1>{E(p["name"])}{self.orcid_badge(p)}</h1>'
                 f'<p class="lede">{did} the engine has read, in {" ".join(S.chip(t) for t, _ in p["topics"].most_common())}.</p>'
                 f'<p class="actions"><button class="btn sm follow" data-follow="{E(p["key"])}" data-name="{E(p["name"])}" data-url="{p["url"]}" aria-pressed="false">Follow</button>{"".join(links)}</p></div>'
@@ -504,7 +504,7 @@ class People:
                         f'<td class="small">{"; ".join(dict.fromkeys(self.why(*w) for w in t["why"][:2]))}</td><td class="n">{t["w"]:.1f}</td></tr>'
                         for (a, b), t in sorted(((pr, t) for pr, t in self.ties.items() if t["k"] != 1), key=lambda x: -x[1]["w"])[:60])
         n_cross = sum(1 for t in self.ties.values() if t["k"] != 1)
-        body = f"""<div class="pagehead"><div class="crumbs"><a href="/people/">People</a></div><div class="kicker">The invisible colleges</div><h1>How the people connect</h1>
+        body = f"""<div class="pagehead"><div class="crumbs"><a href="/people/">People</a></div><h1>How the people connect</h1>
 <p class="lede">Research is a conversation between people who have often never met. Each dot is a researcher; each line, a reason their work belongs together. Groups that form are circles: people working, knowingly or not, on the same questions.</p>
 <div class="stats"><span><b>{len(self.P):,}</b> people</span><span><b>{n_cross:,}</b> ties beyond co-authorship</span><span><b>{len(self.circ)}</b> circles</span><span><b>{sum(1 for p in self.P.values() if p["reach"] >= 2)}</b> bridges between circles</span></div></div>
 {self.net_block()}
@@ -537,7 +537,7 @@ class People:
                           "i": [[i, S.items[i]["title"], S.url(S.items[i]), S.items[i].get("added") or S.items[i]["date"], S.items[i]["topic"]] for i in p["items"]]}
                for p in self.P.values()}
         S.write("people/index.json", json.dumps(idx, ensure_ascii=False, separators=(",", ":")))
-        body = ('<div class="pagehead"><div class="crumbs"><a href="/people/">People</a></div><div class="kicker">Yours alone</div><h1>Following</h1>'
+        body = ('<div class="pagehead"><div class="crumbs"><a href="/people/">People</a></div><h1>Following</h1>'
                 '<p class="lede">Researchers and makers you follow: what the engine has read from them, what is new since you last looked, and, when you ask, their latest papers or projects anywhere. '
                 'Your list is kept in this browser only.</p></div>'
                 '<div id="followApp"><noscript><p class="muted">Following needs JavaScript.</p></noscript><p class="muted">Loading…</p></div>')
@@ -574,7 +574,7 @@ class People:
         crow = "".join(f'<li>{cc(c)}<span class="cbar"><i style="width:{n / cmax * 100:.0f}%"></i></span><span class="n">{n}</span></li>'
                        for c, n in self.countries.most_common(24))
         rows = "".join(f'<tr{" data-x" if k >= 60 else ""} data-q="{E((p["name"] + " " + " ".join(a["name"] for a in p["aff"].values())).lower())}"><td data-v="{E(p["name"])}"><a class="t" href="{p["url"]}">{E(p["name"])}</a>{self.orcid_badge(p)}</td>'
-                       f'<td class="small">{self.affiliation(p)}</td><td class="n">{len(p["items"])}</td><td class="n" data-v="{len(p["topics"])}">{" ".join(S.chip(t) for t, _ in p["topics"].most_common(3))}</td>'
+                       f'<td class="small">{self.affiliation(p)}</td><td class="n">{len(p["items"])}</td><td class="n" data-v="{len(p["topics"])}">{" ".join(S.chip(t) for t, _ in p["topics"].most_common(2))}</td>'
                        f'<td class="nowrap" data-v="{p["first"]}">{S_tm(p["first"])}</td></tr>'
                        for k, p in enumerate(sorted(P, key=lambda p: (-len(p["items"]), -len(p["topics"]), p["name"]))))
         orc = sum(1 for p in P if p.get("orcid"))

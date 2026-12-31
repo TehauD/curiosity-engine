@@ -1712,3 +1712,7 @@ details.howc p { color: var(--ink-2); }
 .bestconn { padding-left: 1.4rem; }
 .bestconn li { margin: .2rem 0; }
 .bestconn a { text-decoration: underline; text-underline-offset: .15em; text-decoration-thickness: from-font; }
+/* An investigation's standing reads as a sentence, not a label in capitals. */
+.invstat { margin: 0 0 .1rem; }
+/* Breadcrumb links are underlined, so a label beside them ("People · Researcher") never leaves them to colour alone. */
+.crumbs a { text-decoration: underline; text-underline-offset: .15em; text-decoration-thickness: from-font; }

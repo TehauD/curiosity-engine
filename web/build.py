@@ -2704,8 +2704,6 @@ class Site:
             biblio_bits.append(f'<span>DOI <a href="https://doi.org/{E(quote(str(b["doi"]), safe="/:;()._-"))}" rel="external nofollow noopener">{E(b["doi"])}</a></span>')
         if b.get("journal_ref"):
             biblio_bits.append(f'<span>{E(b["journal_ref"])}</span>')
-        if b.get("comment"):
-            biblio_bits.append(f'<span>{E(b["comment"])}</span>')
         if b.get("points") is not None:
             biblio_bits.append(f'<span>{b["points"]} points · {b.get("comments", 0)} comments on HN</span>')
         if b.get("github"):
@@ -2755,8 +2753,14 @@ class Site:
             sec.append(("fallback-retrieval", "Related reading (offline retrieval)",
                         '<p class="note">Lexical matches from a separate local index while semantic embeddings are pending. These are places to look, not research connections.</p><ul>' +
                         "".join(f'<li><a href="{self.url(o)}">{E(o["title"])}</a></li>' for o, _ in suggestions) + '</ul>'))
-        if it.get("abstract"):
-            sec.append(("abstract", "Source abstract", f'<details><summary class="small muted">Show the original abstract (arXiv metadata)</summary><p class="abstract">{E(it["abstract"])}</p></details>'))
+        # The source's own words (its title, the authors' note on the paper, its abstract) fold together, out of the way of the headline.
+        own_t = it.get("original_title") if it.get("original_title") and it["original_title"].strip().lower() != it["title"].strip().lower() else ""
+        if it.get("abstract") or own_t or b.get("comment"):
+            what = [w for w, on in (("title", own_t), ("authors' note", b.get("comment")), ("abstract", it.get("abstract"))) if on]
+            sec.append(("abstract", "From the source", f'<details><summary class="small muted">The source\'s own {", ".join(what[:-1]) + " and " + what[-1] if len(what) > 1 else what[0]}</summary>'
+                        + (f'<p class="small"><b>Original title:</b> {E(own_t)}</p>' if own_t else "")
+                        + (f'<p class="small"><b>Authors\' note:</b> {E(b["comment"])}</p>' if b.get("comment") else "")
+                        + (f'<p class="abstract">{E(it["abstract"])}</p>' if it.get("abstract") else "") + '</details>'))
         cons = self.constellation(it)
         if cons:
             sec.append(("constellation", "Constellation", f'<div class="figure">{cons}</div><p class="note">Line colour = relation family (blue agreement, orange tension, teal cross-field, grey context); dashes and dots separate members of a family. Gold diamonds are questions this feeds; outlined squares are concepts.</p>'))
@@ -2837,7 +2841,6 @@ class Site:
 <div class="crumbs"><a href="/library/">Library</a> / <a href="/topics/{E(it['topic'])}/">{E(self.tmap.get(it['topic'], {}).get('name', it['topic']))}</a></div>
 <h1>{E(it['title'])}</h1>
 {'<div class="callout warn" role="alert"><b>Retracted.</b> OpenAlex flags this paper as retracted. See <a href="#standing">Publication &amp; standing</a>.</div>' if (self.auth(it) or {}).get("retracted") else ''}
-{f'<p class="muted small" style="margin-top:-.4rem">Original title: {E(it["original_title"])}</p>' if it.get('original_title') and it['original_title'].strip().lower() != it['title'].strip().lower() else ''}
 {byline}<div class="biblio">{"".join(biblio_bits)}</div>
 <p class="actions">{f'<a class="btn" href="{E(safe_url(it["url"]))}" rel="external nofollow noopener">Read the source ↗</a>' if safe_url(it["url"]) else ''}{pdf}{disc}
 <button class="btn ghost" data-cite-open>Cite</button><button class="btn ghost star" data-id="{it['id']}" aria-pressed="false" style="font-size:.86rem">☆</button>
@@ -3255,7 +3258,7 @@ class Site:
         for c in self.clusters:
             its = [self.items[i] for i in c["items"] if i in self.items]
             mix = "".join(f'<i style="--c:{self.tvar(t)};flex:{n}" title="{E(self.tmap.get(t, {}).get("name", t))}: {n}"></i>' for t, n in sorted(c["topics"].items(), key=lambda kv: -kv[1]))
-            body = (f'<div class="pagehead"><div class="crumbs"><a href="/analysis/#themes">Themes</a></div><div class="kicker">Theme {c["id"][1:]}</div><h1>{E(title_case(c["label"]))}</h1>'
+            body = (f'<div class="pagehead"><div class="crumbs"><a href="/analysis/#themes">Themes</a></div><h1>{E(title_case(c["label"]))}</h1>'
                     f'<div class="stats"><span><b>{c["size"]}</b> discoveries</span><span>cohesion <b>{c["cohesion"]:.2f}</b></span><span><b>{len(c["topics"])}</b> topics</span></div>'
                     f'<div class="mix" style="height:8px">{mix}</div><p class="tags">{" ".join(f"<a class=tag href=/concepts/{slug(x)}/>{E(x)}</a>" for x in c["concepts"])}</p>'
                     f'<p class="note">A theme is a group of discoveries that sit close together in meaning (k-means on text embeddings), named by the concepts most distinctive to it. '
@@ -3410,7 +3413,7 @@ class Site:
             nq = r.get("new_queries") or []
             nqh = ", ".join(E(a.split("|", 1)[-1] if isinstance(a, str) else str(a)) for a in nq)
             self.page(f"reflections/{r['date']}/index.html", r["title"],
-                      f'<article class="wrap"><div class="pagehead"><div class="crumbs"><a href="/reflections/">Reflections</a></div><div class="kicker accent">{nice_date(r["date"])}</div><h1>{E(r["title"])}</h1>'
+                      f'<article class="wrap"><div class="pagehead"><div class="crumbs"><a href="/reflections/">Reflections</a> · {nice_date(r["date"])}</div><h1>{E(r["title"])}</h1>'
                       f'<p class="muted">Written {E(self.trigger_label(r.get("trigger")))}.{(" " + E(r["trigger"])) if r.get("trigger") and r["trigger"] not in ("scheduled", "first reflection") and not str(r["trigger"]).startswith("scheduled") else ""}</p></div>'
                       f'<div class="prose">{self.paras(r.get("essay", ""))}</div>{f"<h2>From here on</h2>{sn}" if sn else ""}{f"<h2>Themes</h2>{themes}" if themes else ""}'
                       f'{f"<h2>New questions</h2><ul class=plain>{qs}</ul>" if qs else ""}{f"<h2>Predictions</h2><ul class=plain>{preds}</ul>" if preds else ""}'
@@ -3633,12 +3636,9 @@ class Site:
 <p class="small muted">Recomputed every engine run{f" (last {tm(upd, 'datetime')})" if upd else ""}. Every chart has a table view; <a href="/analysis.json">download the data</a>. Jump to: {toc}</p></div>
 
 <section class="block" id="overview"><div class="tiles">
-<div class="tile"><div class="k">Discoveries</div><b>{d['n']:,}</b><span>from {d['n_sources']} sources</span></div>
-<div class="tile"><div class="k">Concepts</div><b>{d['n_concepts']:,}</b><span>{sum(1 for v in self.concepts.values() if len(v) >= 2)} shared</span></div>
-<div class="tile"><div class="k">Themes</div><b>{len(self.clusters)}</b><span>meaning clusters</span></div>
-<div class="tile"><div class="k">Connections</div><b>{(g.get('edges') or 0):,}</b><span>mean degree {g.get('mean_degree') or 0}</span></div>
-<div class="tile"><div class="k">Largest web</div><b>{(g.get('giant') or 0):,}</b><span>of {g.get('nodes') or 0} in {g.get('components') or 0} component{'s' if (g.get('components') or 0) != 1 else ''}</span></div>
-<div class="tile"><div class="k">Authors</div><b>{d['n_authors']:,}</b><span>across papers</span></div>
+<div class="tile"><div class="k">Discoveries</div><b>{d['n']:,}</b><span>from {d['n_sources']} sources · {d['n_authors']:,} authors</span></div>
+<div class="tile"><div class="k">Themes</div><b>{len(self.clusters)}</b><span>meaning clusters · {d['n_concepts']:,} concepts, {sum(1 for v in self.concepts.values() if len(v) >= 2):,} shared</span></div>
+<div class="tile"><div class="k">Connections</div><b>{(g.get('edges') or 0):,}</b><span>the largest web holds {(g.get('giant') or 0):,} of {g.get('nodes') or 0} · mean degree {g.get('mean_degree') or 0}</span></div>
 </div></section>
 
 <section class="block" id="composition"><h2>Composition</h2>
@@ -4508,7 +4508,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
         order = {"leads": 0, "undecided": 1, "unchecked": 2}
         self.inv_follow = follow   # For you reads it too, to say which followed investigations moved
         cards.sort(key=lambda c: (order[c[0]], -len(c[1]["investigation"].get("evidence_seen") or [])))
-        lis = "".join(f'<li class="panel pad invcard"><div class="kicker">{self.STANDING[st][0]}{": " + ld.upper() if ld else ""} · {len(hs)} hypotheses · '
+        lis = "".join(f'<li class="panel pad invcard"><div class="invstat small muted">{self.STANDING[st][0]}{": " + ld.upper() if ld else ""} · {len(hs)} hypotheses · '
                       f'{len(q["investigation"].get("evidence_seen") or [])} pieces of evidence</div><h3><a href="/investigations/{q["id"]}/">{E(q["text"])}</a></h3>'
                       f'{self.forest(q["investigation"], ld)}</li>' for st, q, ld, S, hs in cards)
         body = (f'<div class="wrap"><div class="pagehead"><div class="kicker">Inquiry</div><h1>Investigations</h1><p class="lede">Each question with evidence becomes an '
