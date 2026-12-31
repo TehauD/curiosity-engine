@@ -1,0 +1,251 @@
+{
+ "id": "f88cfacdaee3",
+ "slug": "measuring-and-controlling-solution-degeneracy-acro-f88cfa",
+ "url": "https://doi.org/10.52202/085713-3517",
+ "discussion": null,
+ "source": "OpenAlex",
+ "published": "2025-01-01",
+ "added": "2026-12-31T02:13:09+00:00",
+ "date": "2026-12-31",
+ "topic": "latent",
+ "found_via": {
+  "query": "limit cycle dynamics trained recurrent network",
+  "question": "q-3c6acde1",
+  "service": "OpenAlex search"
+ },
+ "title": "Measuring and Controlling Solution Degeneracy across Task-Trained Recurrent Neural Networks",
+ "original_title": "Measuring and Controlling Solution Degeneracy across Task-Trained Recurrent Neural Networks",
+ "biblio": {
+  "authors": [
+   "Ann Huang",
+   "Satpreet Harcharan Singh",
+   "Flavio Martinelli",
+   "Kanaka Rajan"
+  ],
+  "doi": "10.52202/085713-3517",
+  "arxiv_id": "2410.03972",
+  "venue": "neural information processing systems",
+  "year": 2025,
+  "cited_by": 33,
+  "openalex": "https://openalex.org/W4403929257"
+ },
+ "abstract": "",
+ "read_depth": "full text",
+ "triage_score": 7.0,
+ "currency": 0.0,
+ "triage_reason": "Relates RNN degeneracy to trained dynamical regimes",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+ "links": [],
+ "answers": [],
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W4403929257",
+  "matched_by": "search",
+  "checked": "2026-12-31",
+  "type": "conference-paper",
+  "year": 2025,
+  "status": "published",
+  "venue": "neural information processing systems",
+  "venue_type": "conference",
+  "publisher": "Neural Information Processing Systems Foundation",
+  "published_doi": "https://doi.org/10.52202/085713-3517",
+  "cited_by": 33,
+  "fwci": 3.996,
+  "percentile": 0.95392473,
+  "top1": false,
+  "top10": true,
+  "references": 92,
+  "retracted": false,
+  "oa_status": "diamond",
+  "oa_url": "https://proceedings.neurips.cc/paper_files/paper/2025/file/979d5a0ecc2cc3653928c5b793fc416b-Paper-Conference.pdf",
+  "institutions": [
+   "Harvard University",
+   "École Polytechnique Fédérale de Lausanne",
+   "Icahn School of Medicine at Mount Sinai"
+  ],
+  "authors": [
+   {
+    "name": "Ann Huang",
+    "openalex": null,
+    "orcid": null,
+    "position": "first",
+    "corresponding": true,
+    "institutions": [
+     {
+      "name": "Harvard University",
+      "openalex": "I136199984",
+      "ror": "https://ror.org/03vek6s52",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Satpreet Harcharan Singh",
+    "openalex": null,
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Harvard University",
+      "openalex": "I136199984",
+      "ror": "https://ror.org/03vek6s52",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Flavio Martinelli",
+    "openalex": "A5089319205",
+    "orcid": "https://orcid.org/0009-0007-1514-0718",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "École Polytechnique Fédérale de Lausanne",
+      "openalex": "I5124864",
+      "ror": "https://ror.org/02s376052",
+      "country": "CH"
+     }
+    ]
+   },
+   {
+    "name": "Kanaka Rajan",
+    "openalex": "A5070167718",
+    "orcid": "https://orcid.org/0000-0003-2749-2917",
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Icahn School of Medicine at Mount Sinai",
+      "openalex": "I98704320",
+      "ror": "https://ror.org/04a9tmd77",
+      "country": "US"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "US",
+   "CH"
+  ],
+  "field": "Computer Science",
+  "topic_fields": [
+   {
+    "name": "Computer Science",
+    "id": "17"
+   },
+   {
+    "name": "Neuroscience",
+    "id": "28"
+   }
+  ],
+  "subfield": "Artificial Intelligence",
+  "topic": "Neural Networks and Applications",
+  "citations_by_year": [
+   [
+    2025,
+    3
+   ],
+   [
+    2026,
+    30
+   ]
+  ]
+ },
+ "schema": 2,
+ "summary": "The authors developed a unified framework to quantify and control solution degeneracy in task-trained recurrent neural networks across behavior, neural dynamics, and weight space. They trained 3,400 RNNs on four neuroscience-relevant tasks while varying task complexity, learning regime, network size, and structural regularization. Key results show that higher task complexity and stronger feature learning reduce dynamical degeneracy but increase weight degeneracy, whereas larger networks and structural regularization reduce degeneracy at all three levels. The findings empirically validate the Contravariance Principle and provide guidance for tuning solution variability.",
+ "why_it_matters": "The framework gives researchers a principled way to manipulate variability in RNN solutions, enabling the discovery of shared neural mechanisms or the modeling of individual biological variability. It informs the design of more interpretable and biologically grounded models of neural computation. If the observed contravariant effects generalize, they could reshape how we think about the trade-offs between task performance and solution diversity.",
+ "research_question": "How do task complexity, feature learning, network size, and structural regularization shape solution degeneracy in task-trained recurrent neural networks?",
+ "method": "The study conducted a large-scale simulation experiment training 3,400 recurrent neural networks on four tasks (flip‑flop memory, sine‑wave generation, delayed discrimination, path integration) while systematically varying task complexity, learning regime, network width, and structural regularization. A unified framework quantified degeneracy at behavioral, dynamical, and weight levels using out‑of‑distribution loss, Dynamical Similarity Analysis, and permutation‑invariant Frobenius distance.",
+ "findings": [
+  "Across 3,400 RNNs trained on four tasks, higher task complexity reduced dynamical degeneracy while increasing weight degeneracy, with mixed effects on behavior.",
+  "Stronger feature learning, indexed by the maximum update parameterization γ, reduced dynamical degeneracy but increased weight degeneracy across the trained networks.",
+  "Larger network width reduced degeneracy at all three levels (dynamics, weights, behavior) across the 3,400 networks.",
+  "Low‑rank and sparsity regularization reduced solution degeneracy at all three levels on the Delayed Discrimination task."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "The study systematically varied many factors across a large number of trained RNNs, providing empirical evidence, but results are based on simulated networks rather than biological data."
+ },
+ "limitations": [
+  "Findings may not extend to recurrent networks with other architectures, activation functions, or optimization algorithms.",
+  "The tasks are simplified computational models; real neural data may exhibit additional sources of variability.",
+  "Regularization effects were tested on a single task (Delayed Discrimination); their generality across tasks remains to be explored."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It introduces a unified quantification framework and empirically demonstrates contravariant relationships between task complexity/feature learning and degeneracy across solution levels.",
+ "key_claims": [
+  "Higher task complexity reduces dynamical degeneracy but increases weight degeneracy.",
+  "Stronger feature learning reduces dynamical degeneracy but increases weight degeneracy.",
+  "Larger network size reduces degeneracy at all three levels (dynamics, weights, behavior).",
+  "Structural regularization (low‑rank and sparsity) reduces degeneracy at all three levels."
+ ],
+ "concepts": [
+  "solution degeneracy",
+  "task complexity",
+  "feature learning",
+  "contravariance",
+  "structural regularization"
+ ],
+ "techniques": [
+  "dynamical similarity analysis",
+  "multidimensional scaling",
+  "backpropagation through time",
+  "maximum update parameterization"
+ ],
+ "fields": [
+  "latent",
+  "mind"
+ ],
+ "places": [],
+ "eli5": "The study trains many tiny brain‑like computer networks on simple tasks and finds that making the tasks harder makes the networks’ internal patterns more similar, but makes their connection patterns more different; making the networks bigger or adding rules makes all their patterns more similar. The work gives scientists a new way to measure and control how different these networks can be.",
+ "questions": [
+  "How do these degeneracy patterns generalize to other neural network architectures and real brain data?",
+  "What mechanisms cause the contravariant trade‑off between dynamical and weight variability?",
+  "Can structural regularization be used to shape solution diversity in other machine learning models?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-31T02:13:09+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 3,
+  "found": 3,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-31T02:13:09+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "Higher task complexity and stronger feature learning reduce degeneracy in neural dynamics but increase it in weight space, with mixed effects on behavior.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Higher task complexity and stronger feature learning reduce degeneracy in neural dynamics but increase it in weight space, with mixed effects on behavior.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Larger networks reduce degeneracy across weight, dynamics, and behavior.",
+    "found": true,
+    "section": "Larger networks yield more consistent solutions across levels"
+   },
+   {
+    "quote": "Low-rank and sparsity regularization reduce solution degeneracy across all levels.",
+    "found": true,
+    "section": "Structural regularization reduces solution degeneracy"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-31T02:15:18+00:00"
+}

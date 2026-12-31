@@ -1,0 +1,136 @@
+{
+ "id": "7f200a1f30e2",
+ "slug": "lowrank-learning-geometry-near-recurrentnetwork-bi-7f200a",
+ "url": "https://arxiv.org/abs/2605.12763",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-05-12",
+ "added": "2026-12-31T02:11:49+00:00",
+ "date": "2026-12-31",
+ "topic": "latent",
+ "found_via": {
+  "query": "Neimark-Sacker bifurcation recurrent neural network",
+  "question": "q-fbc3ebdb"
+ },
+ "title": "Low‑rank learning geometry near recurrent‑network bifurcations",
+ "original_title": "Center-Manifold Reduction of Learning at Bifurcations: Interference and Rich Learning in Recurrent Neural Networks",
+ "biblio": {
+  "authors": [
+   "James Hazelden",
+   "Eric Shea-Brown"
+  ],
+  "arxiv_id": "2605.12763",
+  "primary_category": "cs.LG",
+  "categories": [
+   "cs.LG",
+   "math.DS",
+   "math.OC",
+   "q-bio.NC"
+  ],
+  "pdf": "https://arxiv.org/pdf/2605.12763v2",
+  "updated": "2026-08-18"
+ },
+ "abstract": "Rich learning in recurrent neural networks often proceeds through sudden transitions in latent dynamics, but there is little theory predicting how gradient descent behaves during these events. We study the local learning geometry near codimension-one bifurcations through the global empirical Neural Tangent Kernel (GeNTK). Under local center-manifold conditions, and when bifurcation-related sensitivity dominates bounded residual terms, we show that the global parameter-to-state Jacobian \\(D_θh\\) is approximated by a low-rank normal-form operator. The induced GeNTK and Fisher information matrix therefore become strongly amplified and anisotropic, concentrating toward a rank-one channel for the four scalar codimension-one bifurcations and a rank-two real channel for a Neimark--Sacker bifurcation. Controlled high-dimensional RNN experiments validate this operator reduction. In learned RNNs, the same low-rank concentration coincides with abrupt loss changes and subtask interference, while a local projection predicts the sign of these effects near isolated events. Finally, in an input-driven 15-task LeakyRNN, GeNTK amplification aligns with continuation-detected changes in the MemoryPro dynamics. These results suggest a tractable operator-level description of learning near dynamical transitions, together with scalable diagnostics for amplified low-dimensional learning geometry.",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": -0.12,
+ "triage_reason": "Studies learning geometry at recurrent bifurcations",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "The study investigates how gradient‑descent learning geometry changes near dynamical bifurcations in recurrent neural networks. Using the global empirical Neural Tangent Kernel (GeNTK), the authors show that the parameter‑to‑state Jacobian becomes approximated by a low‑rank normal‑form operator when bifurcation‑related sensitivity dominates. This approximation predicts that GeNTK and Fisher information concentrate toward a rank‑one channel for four codimension‑one bifurcations and a rank‑two real channel for a Neimark–Sacker bifurcation. Controlled high‑dimensional RNN experiments and a 15‑task LeakyRNN validation confirm the operator reduction and link low‑rank concentration to abrupt loss changes and subtask interference.",
+ "why_it_matters": "If learning geometry near bifurcations can be described by a few dominant directions, then training dynamics become more predictable and diagnosable. The results suggest that practitioners could detect impending loss drops or interference by monitoring GeNTK rank, potentially improving multitask RNN training. Moreover, the operator‑level view may inspire regularisation or correction methods that target the critical subspace rather than the full parameter space.",
+ "research_question": "How does gradient‑descent learning geometry reorganize near bifurcations in recurrent neural networks, and can it be captured by a low‑rank operator?",
+ "method": "The authors combine centre‑manifold reduction theory with the global empirical Neural Tangent Kernel (GeNTK) to approximate the parameter‑to‑state Jacobian. They validate the reduction in controlled high‑dimensional RNN simulations that isolate each of the five codimension‑one bifurcations using a 32‑dimensional tanh network. Additional experiments on a joint fixed‑point–orbit task and a 15‑task input‑driven LeakyRNN test the predicted signatures of loss change and subtask interference.",
+ "findings": [
+  "In controlled 32‑dimensional tanh RNNs, the GeNTK effective rank collapses toward one as the bifurcation is approached, confirming the low‑rank normal‑form approximation.",
+  "For four scalar codimension‑one bifurcations the dominant GeNTK channel has rank one, while a Neimark–Sacker bifurcation yields a rank‑two real channel.",
+  "In a joint fixed‑point–orbit task, the fixed‑point loss drops abruptly near step 8.8k training, accompanied by a GeNTK rank collapse and a qualitative reorganization of readout trajectories.",
+  "Sub‑task interference occurs when a bifurcation helps one objective (fixed‑point loss drops) while harming another (orbit loss increases) because the dominant gradient field is aligned with the first objective.",
+  "In a 15‑task input‑driven LeakyRNN, the largest GeNTK peaks occur in the interpolation range where continuation detects marginal and stability‑changing fixed‑point branches, aligning GeNTK amplification with MemoryPro dynamics changes."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "The study reports specific benchmark results in controlled RNN settings, but generalisation to other architectures is not demonstrated."
+ },
+ "limitations": [
+  "The centre‑manifold reduction assumes local dominance of bifurcation‑related sensitivity, which may not hold far from the bifurcation or for other parameterizations.",
+  "Experiments use a 32‑dimensional tanh RNN; results may not transfer to larger or differently activated networks.",
+  "The 15‑task LeakyRNN employs a specific input interpolation; other multitask setups could yield different GeNTK patterns."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It provides a general operator‑level framework linking bifurcation theory to deep learning geometry, with concrete low‑rank predictions verified in RNN simulations.",
+ "key_claims": [
+  "The GeNTK effective rank approaches one near codimension‑one bifurcations when bifurcation‑related sensitivity dominates.",
+  "For a Neimark–Sacker bifurcation the dominant GeNTK channel has real state‑space rank two.",
+  "In the joint fixed‑point–orbit task, abrupt loss drops coincide with GeNTK rank collapse near step 8.8k.",
+  "In a 15‑task LeakyRNN, GeNTK amplification aligns with continuation‑detected changes in MemoryPro dynamics."
+ ],
+ "concepts": [
+  "bifurcation",
+  "low-rank",
+  "geometric",
+  "neimark-sacker",
+  "subtask interference",
+  "effective rank"
+ ],
+ "techniques": [
+  "geometric neural tangent kernel",
+  "center-manifold reduction",
+  "stochastic trace estimation",
+  "matrix-free power iteration"
+ ],
+ "fields": [
+  "machine learning",
+  "applied mathematics",
+  "complex systems"
+ ],
+ "places": [],
+ "eli5": "The paper explains that when a recurrent neural network learns, sudden changes in its internal dynamics can make the learning focus on just a few directions. This helps explain why loss can drop sharply and why different tasks can interfere with each other.",
+ "questions": [
+  "Does the low‑rank geometry near bifurcations generalize to deeper or differently parameterized networks?",
+  "How can practitioners detect and control the dominant learning channel in real training?",
+  "What other bifurcation types beyond the five codimension‑one cases produce similar rank concentration?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-31T02:11:49+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 4,
+  "found": 4,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-31T02:11:49+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "As the bifurcation channel dominates, the norm of D_θh is amplified and its effective rank approaches one.",
+    "found": false
+   },
+   {
+    "quote": "For a Neimark–Sacker bifurcation, the corresponding real state-space rank is at most two.",
+    "found": true,
+    "section": "Testable Operator-Level Signatures of Bifurcations"
+   },
+   {
+    "quote": "The first fixed-point bifurcations coincide with an abrupt decrease in L_FP, a collapse in NTK effective rank, and a qualitative reorganization of the readout trajectories (Figure 4 B–E).",
+    "found": false
+   },
+   {
+    "quote": "In an input-driven 15-task LeakyRNN, GeNTK amplification aligns with continuation-detected changes in the MemoryPro dynamics.",
+    "found": true,
+    "section": "abstract"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-31T02:15:18+00:00"
+}
