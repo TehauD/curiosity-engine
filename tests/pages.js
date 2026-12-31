@@ -68,6 +68,17 @@ for (const dir of ["d", "people", "topics"]) {
     if (!(t.top > t.bottom)) fail(`map: the now disc does not rise with time (${t.bottom} → ${t.top})`);
     if (t.days < 1 || t.upto !== t.n) fail(`map: timeline days ${t.days}, upto ${t.upto}/${t.n}`);
     if (!t.rib) fail("map: the timeline ribbon was not drawn");
+    // Stretched time: height only ever rises with rank; each of the recent days has more room than an older one, the older
+    // days together stay within about two fifths of the spiral, and every recent day and every older week is labelled.
+    const st = await p.evaluate(() => { const n = CEmap.items().length, B = CEtime.bands(), k = CEtime.recent(), old = B.length - k;
+      let mono = true; for (let r = 1; r < n; r++) if (CEtime.band(r) < CEtime.band(r - 1) - 1e-9) mono = false;
+      const h = B.map(b => b[1] - b[0]), m = CEtime.marks();
+      return { mono, k, old, minRecent: Math.min(...h.slice(old)), maxOld: old ? Math.max(...h.slice(0, old)) : 0, oldShare: old ? B[old][0] : 0,
+        dayLabels: m.filter(x => !/–/.test(x.t)).length, weekLabels: m.filter(x => /–/.test(x.t)).length, top: B[B.length - 1][1] }; });
+    if (!st.mono) fail("map: the time spiral's height does not rise with time");
+    if (st.old && !(st.minRecent > st.maxOld)) fail(`map: a recent day has no more room than an older one ${JSON.stringify(st)}`);
+    if (st.old && !(st.oldShare <= 0.45)) fail(`map: the older days take ${Math.round(st.oldShare * 100)}% of the spiral`);
+    if (Math.abs(st.top - 1) > 1e-9 || st.dayLabels < st.k || (st.old >= 7 && st.weekLabels < Math.floor(st.old / 7))) fail(`map: spiral labels ${JSON.stringify(st)}`);
     // Emerging hubs: drawn on the spiral, fewer early in the timeline, and one can be focused from the panel.
     await p.waitForFunction(() => !window.CEhubs || !CEhubs.n || CEhubs.labels().some(l => l.show), null, { timeout: 15000 }).catch(() => {});
     const hb = await p.evaluate(() => { if (!window.CEhubs || !CEhubs.n) return null; const full = CEhubs.drawn(), overlaps = CEhubs.overlaps(), shown = CEhubs.labels().filter(l => l.show).length; CEtime.set(2); const early = CEhubs.drawn();

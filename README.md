@@ -11,7 +11,7 @@ The research belongs to its authors. What the engine adds is a lens: which work 
 
 ![The time spiral: every discovery placed by when it arrived, each domain winding up its own strand, with emerging hubs rising beside it](docs/images/map.webp)
 
-<sub>The map's default view, the time spiral, in dark mode: time rises from the first discovery to now, each domain winds up its own strand, and emerging hubs (ideas, circles of researchers, people) rise beside it as they gather discoveries.</sub>
+<sub>The map's default view, the time spiral, in dark mode: time rises from the first discovery to now, the last ten days stretched to fill most of the height and older weeks squeezed below, each domain winds up its own strand (wider on its busier days), and emerging hubs (ideas, circles of researchers, people) rise beside it as they gather discoveries.</sub>
 
 ---
 

@@ -813,14 +813,14 @@
       constellation: "Connections pull related discoveries together; each domain keeps its own territory.",
       torus: "Each domain is a slice of the ring, with time running around its slice. Each theme sits at its own angle around the tube, so a theme shared by several domains shows as a stripe. Links between domains arc through the hole; concepts gather there, nearer the axis the more domains they join.",
       sphere: "Every discovery lies on the surface: domain sets the longitude, time the latitude (oldest at the south). Concepts and questions sit inside, at the average of what they connect, so one that joins distant domains sinks toward the centre.",
-      spiral: "Time rises from the first discovery at the bottom to the latest at the top; each domain winds up its own strand, and each ring is a day, labelled with how many arrived. The bright disc is the moment you are looking at: drag the timeline or press Replay to watch the map grow. Long links reach back in time; questions ride the axis at the moment they were asked. Outside the strands, emerging hubs rise: ideas, circles and people that keep gathering discoveries, thickening as each one joins.",
+      spiral: "Time rises from the first discovery at the bottom to the latest at the top, and each domain winds up its own strand, wider on the days it was busier. The last ten days have the most room: each is a ring of its own, labelled with how many arrived, and a busier day gets a taller band. Earlier days are squeezed into thin rings, grouped by week, with one label each, so the newest research stays readable however long the history grows. The bright disc is the moment you are looking at: drag the timeline or press Replay to watch the map grow. Long links reach back in time; questions ride near the axis, at the average height of their evidence. Outside the strands, emerging hubs rise: ideas, circles and people that keep gathering discoveries, thickening as each one joins.",
       argument: "The working thesis at the top, the pillars it rests on around it, and the discoveries that bear on each pillar: support fans out beyond it (blue), qualifications hang below (grey), challenges press inward (orange). Pulses run from the evidence into the claim. Discoveries not yet tied to the thesis wait, dimmed, on the disc below.",
       field: "Placed by meaning alone: discoveries that read alike sit together, whatever their domain (a 2D map of the text embeddings). Height is when each arrived. Concepts and questions float above what they connect. Near means alike; long distances and directions across the map carry little meaning.",
       earth: "On the globe: each discovery stands on a pin over the place it studied (a lake, a desert, a sea, a dig) or, if it names none, where its authors worked. A solid pin is located (on Wikipedia, or at the institution's coordinates from OpenAlex); a dashed pin is only approximate or country-level. A dotted ring on the ground round an approximate pin shows roughly how far off it may be (wider when only the country is known). Pin height is when it arrived: read it off the dated rings round the globe's edge, where pins stand side-on against them; the accent ring is the moment the timeline points to, and moves with it. Written connections follow great circles, arching higher the farther apart, and fade as they pass round the far side. The busiest places are named on the ground, more of them as you zoom in; choosing one shows what was found there. Drag to turn the globe; choosing a discovery turns it into view. Discoveries with no place yet hang in the ring below the South Pole. Questions, bridge concepts and kinship threads are hidden here (their lines reach everywhere, wherever the work was done); the key brings them back. Counts by country and region are on the World page.",
     };
     // One line to say what a form shows; the full reading is under "How to read it".
     const FORM_SHORT = {
-      spiral: "Time rises from the first discovery to the latest; each domain winds up its own strand, and each ring is a day.",
+      spiral: "Time rises to the latest at the top; each domain winds up its own strand. The last ten days have the most room; earlier weeks are squeezed below.",
       constellation: "Connections pull related discoveries together; each domain keeps its own territory.",
       torus: "Each domain is a slice of the ring; links between domains arc through the hole.",
       sphere: "Domain sets the longitude and time the latitude; concepts that join distant domains sink toward the centre.",
@@ -846,6 +846,29 @@
       x.to = n.rank; x.n++; x.by[n.g] = (x.by[n.g] || 0) + 1;
     }
     const dayOf = r => DAYS.find(x => r >= x.from && r <= x.to) || DAYS[DAYS.length - 1];
+    // Time on the spiral is stretched: each of the last RECENT days has a band of its own, taller on a busier day, and the
+    // older days are squeezed into thin ribbons that together take about two fifths of the height, so the
+    // newest research reads clearly however long the history grows. wfrac(rank) is how far up the spiral a rank sits.
+    const RECENT = 10;
+    const DI = new Int32Array(items.length);
+    DAYS.forEach((x, i) => { for (let r = x.from; r <= x.to; r++) DI[r] = i; });
+    const WARP = (() => {
+      const k = DAYS.length, r0 = Math.max(0, k - RECENT), big = Math.max(1, ...DAYS.map(x => x.n));
+      const busy = x => Math.sqrt(x.n / big);
+      const rs = DAYS.reduce((t, x, i) => t + (i >= r0 ? 1 + 0.7 * busy(x) : 0), 0);
+      const ow = r0 ? Math.min(0.6, (rs * 0.67) / r0) : 0;
+      const w = DAYS.map((x, i) => (i >= r0 ? 1 + 0.7 * busy(x) : ow * (0.6 + 0.4 * busy(x))));
+      const sum = w.reduce((a, b) => a + b, 0) || 1;
+      let at = 0;
+      return { r0, bands: w.map(v => { const b = [at / sum, (at + v) / sum]; at += v; return b; }) };
+    })();
+    const wfrac = r => {
+      if (!DAYS.length) return 0;
+      const rr = Math.max(0, Math.min(items.length - 1, Math.round(r))), i = DI[rr], x = DAYS[i], b = WARP.bands[i];
+      return b[0] + (b[1] - b[0]) * (x.n > 1 ? (rr - x.from + 0.5) / x.n : 0.5);
+    };
+    // Where a day's band starts, and which day a height falls in (for the strands' width).
+    const dayAtF = f => { let lo = 0, hi = DAYS.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (WARP.bands[m][0] <= f) lo = m; else hi = m - 1; } return lo; };
     const multiYear = DAYS.length && DAYS[0].d.slice(0, 4) !== DAYS[DAYS.length - 1].d.slice(0, 4);
     const short = d => { try { return new Date(d + "T00:00:00Z").toLocaleDateString(undefined, { day: "numeric", month: "short", ...(multiYear ? { year: "2-digit" } : {}), timeZone: "UTC" }); } catch { return d; } };
     // Domains as sectors: width grows with the number of discoveries, so small domains stay visible.
@@ -908,10 +931,10 @@
         return P;
       },
       spiral() {
-        const H = 260 + Math.sqrt(items.length) * 24, Rc = 110 + Math.sqrt(items.length) * 5, TW = Math.PI * 1.1, P = new Map(), A = new Map();
+        const H = 260 + Math.sqrt(Math.min(items.length, 1600)) * 24, Rc = 110 + Math.sqrt(Math.min(items.length, 1600)) * 5, TW = Math.PI * 1.1, P = new Map(), A = new Map();
         LP = { H, Rc, TW };
         for (const n of items) {
-          const s = sectors[n.g] || sectors[0], tf = tfrac(n), f = 0.15 + 0.7 * h01(n.id + "f");
+          const s = sectors[n.g] || sectors[0], tf = wfrac(n.rank ?? 0), f = 0.15 + 0.7 * h01(n.id + "f");
           const a = s.a0 + (s.a1 - s.a0) * f + TW * tf, rad = Rc * (0.82 + 0.36 * h01(n.id + "r"));
           A.set(n.id, a);
           P.set(n.id, { x: rad * Math.cos(a), y: -H / 2 + tf * H, z: rad * Math.sin(a) });
@@ -922,9 +945,12 @@
           if (n.k === "c" && its.length) {
             const a = circMean(its.map(m => A.get(m.id))), y = its.reduce((t, m) => t + P.get(m.id).y, 0) / its.length, rad = Rc * 0.55 / Math.sqrt(n.span || 1);
             P.set(n.id, { x: rad * Math.cos(a), y, z: rad * Math.sin(a) });
+          } else if (n.k === "q" && its.length) {   // a question rises with its evidence, near the axis, not in one knot at the base
+            const a = TAU * h01(n.id), rad = Rc * 0.18, y = its.reduce((t, m) => t + P.get(m.id).y, 0) / its.length;
+            P.set(n.id, { x: rad * Math.cos(a), y, z: rad * Math.sin(a) });
           } else {
             const a = TAU * h01(n.id), rad = Rc * 0.12;
-            P.set(n.id, { x: rad * Math.cos(a), y: -H / 2 + tfrac(n) * H, z: rad * Math.sin(a) });
+            P.set(n.id, { x: rad * Math.cos(a), y: -H / 2 + wfrac(n.rank ?? 0) * H, z: rad * Math.sin(a) });
           }
         }
         HUBP = P;
@@ -1294,11 +1320,12 @@
     const edgeAlpha = l => {
       const on = state.hlLinks.has(l), d = dark();
       if (state.sel && !on) return d ? 0.03 : 0.045;
-      if (l.r === "concept") return on ? 0.7 : d ? 0.14 : 0.17;
-      if (l.r === "evidence") return on ? 0.95 : 0.45;
+      const sp = state.form === "spiral" ? 0.45 : 1;   // on the time spiral the written links carry the picture
+      if (l.r === "concept") return on ? 0.7 : (d ? 0.14 : 0.17) * sp;
+      if (l.r === "evidence") return on ? 0.95 : 0.45 * (sp < 1 ? (d ? 0.4 : 0.6) : 1);
       if (l.r === "arg") return on ? 1 : l.st === "qualifies" ? 0.5 : 0.75;
       if (l.r === "pillar") return on ? 0.9 : 0.5;
-      if (l.r === "kin") return on ? 0.6 : (crossing(l) ? 1.5 : 1) * (d ? 0.11 : 0.12) * (0.4 + (l.w || 0.4));
+      if (l.r === "kin") return on ? 0.6 : (crossing(l) ? 1.5 : 1) * (d ? 0.11 : 0.12) * (0.4 + (l.w || 0.4)) * sp;
       return on ? 1 : (d ? 0.6 : 0.7) * 0.8;
     };
     const tmpC = new THREE.Color(), tmpD = new THREE.Color();
@@ -1356,7 +1383,10 @@
         }
         case "spiral":
           if (plain) return m;
-          return cross ? { x: m.x * 0.3, y: m.y, z: m.z * 0.3 } : { x: m.x * 1.15, y: m.y, z: m.z * 1.15 };
+          if (r === "kin") return cross ? { x: m.x * 0.3, y: m.y, z: m.z * 0.3 } : { x: m.x * 1.15, y: m.y, z: m.z * 1.15 };
+          // a written link arcs outward off the strands, the longer the higher, so the few real ones stand apart
+          { const L = Math.hypot(m.x, m.z) || 1, out = (LP.Rc * 1.25 + Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) * 0.35) / L;
+            return { x: m.x * out, y: m.y, z: m.z * out }; }
         case "argument":
           return e.l.r === "arg" ? { x: m.x, y: m.y + 18, z: m.z } : m;
         case "field":
@@ -1430,8 +1460,9 @@
         guides.add(new THREE.Line(axis, new THREE.LineBasicMaterial({ color: T.ink3, transparent: true, opacity: 0.35 })));
         sectors.forEach((s, i) => {
           if (!live(i)) return;
-          const pts = []; for (let q = 0; q <= 80; q++) { const f = q / 80, a = s.mid + LP.TW * f; pts.push(new THREE.Vector3(LP.Rc * Math.cos(a), -LP.H / 2 + f * LP.H, LP.Rc * Math.sin(a))); }
+          const Q = 160, pts = []; for (let q = 0; q <= Q; q++) { const f = q / Q, a = s.mid + LP.TW * f; pts.push(new THREE.Vector3(LP.Rc * Math.cos(a), -LP.H / 2 + f * LP.H, LP.Rc * Math.sin(a))); }
           guides.add(pickTag(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: topicColor(i), transparent: true, opacity: dark() ? 0.35 : 0.5 })), { k: "topic", g: i }));
+          guides.add(strandTube(i, pts));
         });
         dayRings();
       } else if (state.form === "argument") {
@@ -1655,18 +1686,55 @@
         const txt = `${clip(c.name, 24)} · ${cnt[i]}`; if (on && c.lab.text !== txt) c.lab.text = txt;
       });
     }
-    const yAt = r => -LP.H / 2 + Math.max(0, Math.min(1, r / nRank)) * LP.H;
+    const yAt = r => -LP.H / 2 + wfrac(r) * LP.H;
+    // A strand is as wide as its domain was busy that day, so what is prevalent shows at a glance. Drawn faint and
+    // behind the dots, and not picked: the thin line along its middle is what a click on the strand finds.
+    const STRAND_BIG = Math.max(1, ...DAYS.flatMap(x => Object.values(x.by)));
+    function strandTube(g, pts) {
+      const Q = pts.length - 1, RS = 8, curve = new THREE.CatmullRomCurve3(pts);
+      const geo = new THREE.TubeGeometry(curve, Q, 1, RS, false), pos = geo.attributes.position, rmax = LP.Rc * 0.075, rmin = 0.5;
+      const c = new THREE.Vector3(), v = new THREE.Vector3();
+      for (let j = 0; j <= Q; j++) {
+        const f = j / Q, x = DAYS[dayAtF(f)], k = Math.sqrt((x?.by[g] || 0) / STRAND_BIG), r = x?.by[g] ? rmin + (rmax - rmin) * k : 0.15;
+        curve.getPointAt(f, c);
+        for (let q = 0; q <= RS; q++) { const o = j * (RS + 1) + q; v.fromBufferAttribute(pos, o).sub(c).multiplyScalar(r).add(c); pos.setXYZ(o, v.x, v.y, v.z); }
+      }
+      pos.needsUpdate = true; geo.computeBoundingSphere();
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: topicColor(g), transparent: true, opacity: dark() ? 0.16 : 0.2, depthWrite: false }));
+      m.renderOrder = -3; m.userData.strand = g; return m;
+    }
+    // Each day is a ring where its band starts. The recent days are each labelled with their count; the older,
+    // squeezed days are grouped into weeks, labelled once each, with a faint ribbon across the week.
+    const dateSpan = (a, b) => { if (a === b) return short(a);
+      try { return new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", ...(multiYear ? { year: "2-digit" } : {}), timeZone: "UTC" })
+        .formatRange(new Date(a + "T00:00:00Z"), new Date(b + "T00:00:00Z")).replace(/\s*[–-]\s*/, "–"); } catch { return `${short(a)}–${short(b)}`; } };
     function dayRings() {
-      const R = LP.Rc * 1.45, step = Math.max(1, Math.ceil(DAYS.length / 16)), big = Math.max(...DAYS.map(x => x.n), 1), half = LP.H / nRank / 2;
-      DAYS.forEach((x, i) => {
-        const y = x.from ? yAt(x.from) - half : yAt(0) - half;
+      const R = LP.Rc * 1.45, big = Math.max(...DAYS.map(x => x.n), 1), lh = Math.max(4, LP.H / 50);
+      const ring = (y, op, pick) => {
         const pts = []; for (let q = 0; q <= 96; q++) { const a = (q / 96) * TAU; pts.push(new THREE.Vector3(R * Math.cos(a), y, R * Math.sin(a))); }
-        guides.add(pickTag(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
-          new THREE.LineBasicMaterial({ color: T.ink3, transparent: true, opacity: (dark() ? 0.12 : 0.18) + 0.25 * (x.n / big), depthWrite: false })), { k: "day", i }));
-        if (i % step && i !== DAYS.length - 1) return;
-        const s = new SpriteText(`${short(x.d)}  ·  ${x.n}`, Math.max(4, LP.H / 50), T.ink2);
-        s.fontFace = "ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, monospace"; s.material.depthWrite = false; s.material.opacity = 0.85;
-        s.position.set(R + LP.H / 9, y + 3, 0); guides.add(pickTag(s, { k: "day", i }));
+        return pickTag(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: T.ink3, transparent: true, opacity: op, depthWrite: false })), pick);
+      };
+      const label = (txt, y, pick, op = 0.85, h = lh) => {
+        const s = new SpriteText(txt, h, T.ink2); s.fontFace = "ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, monospace"; s.material.depthWrite = false; s.material.opacity = op;
+        s.position.set(R + LP.H / 9, y + 3, 0); guides.add(pickTag(s, pick)); return s;
+      };
+      const yb = i => -LP.H / 2 + WARP.bands[i][0] * LP.H;
+      DAYS.forEach((x, i) => {
+        const old = i < WARP.r0, y = yb(i);
+        guides.add(ring(y, old ? (dark() ? 0.06 : 0.09) + 0.1 * (x.n / big) : (dark() ? 0.12 : 0.18) + 0.25 * (x.n / big), { k: "day", i }));
+        if (!old) label(`${short(x.d)}  ·  ${x.n}`, y, { k: "day", i });
+      });
+      // the older weeks: a ribbon from the week's first day to the next week, and one label for the week; a stub of
+      // fewer than three days left at the end joins the week before it
+      const weeks = []; for (let i0 = 0; i0 < WARP.r0; i0 += 7) weeks.push([i0, Math.min(WARP.r0, i0 + 7)]);
+      if (weeks.length > 1 && weeks[weeks.length - 1][1] - weeks[weeks.length - 1][0] < 3) weeks[weeks.length - 2][1] = weeks.pop()[1];
+      weeks.forEach(([i0, i1], w) => {
+        const y0 = yb(i0), y1 = i1 < DAYS.length ? yb(i1) : LP.H / 2, n = DAYS.slice(i0, i1).reduce((t, x) => t + x.n, 0);
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(R, R, Math.max(0.5, y1 - y0), 72, 1, true),
+          new THREE.MeshBasicMaterial({ color: T.ink3, transparent: true, opacity: w % 2 ? 0 : dark() ? 0.03 : 0.035, side: THREE.DoubleSide, depthWrite: false }));
+        band.position.y = (y0 + y1) / 2; band.renderOrder = -4; guides.add(band);
+        guides.add(ring(y0, dark() ? 0.22 : 0.3, { k: "day", i: i0 }));
+        label(`${dateSpan(DAYS[i0].d, DAYS[i1 - 1].d)}  ·  ${n}`, y0, { k: "day", i: i0 }, 0.7, lh * 0.85);
       });
     }
     // The present moment on the spiral: a disc at the height the timeline points to, with its date.
@@ -2828,7 +2896,12 @@
     requestAnimationFrame(() => requestAnimationFrame(posterOff));
 
     window.CEintro = { on: () => introOn };
-    window.CEtime = { days: () => DAYS.map(x => ({ d: x.d, n: x.n })), upto: () => state.upto, nowY: () => nowG.visible ? nowG.position.y : null, set: k => { time.value = k; scrub(); } };
+    window.CEtime = { days: () => DAYS.map(x => ({ d: x.d, n: x.n })), upto: () => state.upto,
+      // the spiral's ring labels as drawn: text, height in the world, and where they fall on screen
+      marks: () => guides.children.filter(o => typeof o.text === "string" && o.userData.pick?.k === "day").map(o => {
+        const v = o.getWorldPosition(new THREE.Vector3()).project(G.camera());
+        return { t: o.text, shown: o.material.opacity > 0.05 && o.scale.y > 0.01, y: o.position.y, sx: Math.round((v.x + 1) / 2 * innerWidth), sy: Math.round((1 - v.y) / 2 * innerHeight) }; }),
+      band: r => wfrac(r), bands: () => WARP.bands, recent: () => DAYS.length - WARP.r0, nowY: () => nowG.visible ? nowG.position.y : null, set: k => { time.value = k; scrub(); } };
 
     // ── animation: fresh discoveries pulse, questions turn ───
     let frame = 0;
