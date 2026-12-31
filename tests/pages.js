@@ -178,9 +178,38 @@ for (const dir of ["d", "people", "topics"]) {
       if (!(await p.evaluate(() => document.querySelector("#slicePop").hidden && document.activeElement?.dataset.pop))) fail("map: Escape did not close a slicer's menu and return to its button");
       await p.click('#ticker [data-id="set:stream"]'); await p.waitForTimeout(300);
       if ((await p.evaluate(() => CEmap.seq()?.n)) !== want) fail(`map: with a slicer on, the stream does not step through only what passes (${await p.evaluate(() => CEmap.seq()?.n)} of ${want})`);
+      // The feed of discoveries shows what the slicers leave, newest first.
+      const fd = await p.evaluate(() => ({ n: +(document.querySelector("#today .feed-sum b")?.textContent || "-1") }));
+      if (fd.n !== want) fail(`map feed: with a slicer on, the feed lists ${fd.n}, not the ${want} that pass`);
       await p.click('#sliceBar [data-sclear="*"]'); await p.waitForTimeout(300);
       if (!(await p.evaluate(() => document.querySelector("#sliceBar").hidden && !/[?&](source|via|standing|pub|kind|domain)=/.test(location.search)))) fail("map: Clear all left a filter on");
       await p.keyboard.press("Escape");
+    }
+    // The feed: every discovery, newest first and by day. Pointing at a card draws a line to its dot and chooses
+    // nothing; choosing a card opens it on the map; stepping with the arrows keeps the chosen card in the feed's view.
+    {
+      await p.waitForTimeout(300);
+      const f0 = await p.evaluate(() => { const its = CEmap.items(), cards = [...document.querySelectorAll("#today .fc")];
+        return { n: +document.querySelector("#today .feed-sum b").textContent, all: its.length, ids: cards.slice(0, 5).map(c => c.dataset.fid), newest: its.slice().sort((a, b) => b.rank - a.rank).slice(0, 5).map(x => x.id) }; });
+      if (f0.n !== f0.all || JSON.stringify(f0.ids) !== JSON.stringify(f0.newest)) fail(`map feed: not every discovery newest first (${JSON.stringify(f0)})`);
+      await p.goto(base + "/"); await p.waitForFunction(() => window.CEmap && CEmap.at, null, { timeout: 20000 }); await p.waitForTimeout(1500);
+      await p.hover("#today .fc:nth-of-type(2)"); await p.waitForTimeout(400);
+      // The line is drawn only while the dot is on screen (an earlier step may have flown the camera in close).
+      const pk = await p.evaluate(id => { const d = CEmap.dots().find(x => x[0] === id)?.[1];
+        return { on: !document.getElementById("peekLine").classList.contains("off"), id: CEmap.peeked(), sel: CEmap.sel(),
+          onScreen: !!d && d[0] >= 0 && d[1] >= 0 && d[0] <= innerWidth && d[1] <= innerHeight }; }, f0.ids[1]);
+      if ((pk.onScreen && !pk.on) || pk.id !== f0.ids[1] || pk.sel) fail(`map feed: pointing at a card did not draw its line, or chose it (${JSON.stringify(pk)})`);
+      await p.click(`#today .fc-main[data-fid="${f0.ids[2]}"]`); await p.waitForTimeout(600);
+      const f1 = await p.evaluate(() => ({ sel: CEmap.sel(), card: !document.getElementById("inspector").hidden, on: document.querySelector("#today .fc.on")?.dataset.fid }));
+      if (f1.sel !== f0.ids[2] || !f1.card || f1.on !== f0.ids[2]) fail(`map feed: choosing a card did not open it on the map (${JSON.stringify(f1)})`);
+      await p.mouse.move(700, 450);
+      for (let k = 0; k < 8; k++) { await p.keyboard.press("ArrowRight"); await p.waitForTimeout(120); }
+      await p.waitForTimeout(900);
+      const f2 = await p.evaluate(() => { const c = document.querySelector("#today .fc.on"), pn = document.querySelector('#today [data-pane="latest"]').getBoundingClientRect(), r = c?.getBoundingClientRect();
+        return { sel: CEmap.sel(), on: c?.dataset.fid, seen: !!r && r.top >= pn.top - 1 && r.bottom <= pn.bottom + 1 }; });
+      if (f2.sel !== f2.on || !f2.seen) fail(`map feed: stepping did not keep the chosen card in view (${JSON.stringify(f2)})`);
+      await p.keyboard.press("Escape");
+      if (await p.evaluate(() => document.querySelector("#today .fc.on"))) fail("map feed: closing the card left one marked in the feed");
     }
     // A discovery's card names its people, and each opens their work as a set on the map.
     const withPeople = await p.evaluate(async () => (await (await fetch("/mind.json")).json()).nodes.find(n => n.k === "i" && (n.pp || []).length)?.id);

@@ -181,6 +181,138 @@
     const passes = n => !PASS || PASS.has(n.id) || n.k === "t" || n.k === "p";
     recompute();
 
+    // ── the feed: every discovery as a card, newest first and by day ─────────────────────────────────────────────
+    // It shows what the map shows: the slicers, the timeline and hidden domains all apply. Scrolling it, or pointing at
+    // a card, draws a line from the card to its dot on the map without moving the camera; choosing a card opens it on
+    // the map as a click on its dot would; choosing a dot (or stepping with the arrows) brings its card into view.
+    // Without the 3D map the cards still list and open the discovery's page.
+    function feed() {
+      const pane = $('#todayInner [data-pane="latest"]'), svg = $("#peekLine");
+      if (!pane) return { render() {}, sel() {}, draw() {}, live() {} };
+      const seenAt = (() => { try { return localStorage.getItem("ce:mapSeen"); } catch { return null; } })();
+      const lab = (opts, v) => opts.find(o => o[0] === v)?.[1] || "";
+      const topicName = n => D.topics.find(t => t.id === n.tp)?.name || n.tp || "";
+      const iso = t => new Date(t).toISOString().slice(0, 10);
+      const day0 = iso(Date.now()), day1 = iso(Date.now() - 864e5);
+      const dayName = d => d === day0 ? "Today" : d === day1 ? "Yesterday" : nice(d);
+      const STEP = 40;
+      let list = [], shown = STEP, key = "", lastDay = "", perDay = new Map(), selId = null, mapOn = false, timer = 0;
+      let peekN = null, peekEl = null, hideAt = 0, hovering = false, quietUntil = 0;
+      const card = (n, i) => {
+        const kd = KINDS.has(n.kd) && n.kd !== "paper" ? lab(KIND, n.kd) : "", st = n.ec ? lab(STAND, n.ec) : "", via = n.fv && n.fv !== "s" ? lab(VIA, n.fv) : "";
+        const meta = [esc(n.src || "web"), kd && esc(kd), st && (n.ec === "ret" ? `<span class="st-ret">${esc(st)}</span>` : esc(st)), via && esc(via),
+          n.deg ? `${n.deg} link${n.deg === 1 ? "" : "s"}` : ""].filter(Boolean);
+        return `<article class="fc${n.id === selId ? " on" : ""}" data-fid="${esc(n.id)}" style="--c:var(--t${(n.g || 0) % 12})" aria-posinset="${i + 1}" aria-setsize="${list.length}">`
+          + `<button class="fc-main" type="button" data-fid="${esc(n.id)}"${n.id === selId ? ' aria-current="true"' : ""}>`
+          + `<span class="fc-top"><i class="dot" aria-hidden="true"></i>${esc(topicName(n))}${seenAt && n.d > seenAt ? `<b class="fc-new">New</b>` : ""}</span>`
+          + `<span class="fc-t">${esc(n.t)}</span>${n.s ? `<span class="fc-s">${esc(clip(n.s, 200))}</span>` : ""}`
+          + `<span class="fc-meta">${meta.map(x => `<span>${x}</span>`).join("")}</span></button>`
+          + `<a class="fc-go" href="${esc(n.u)}" title="Read the full page" aria-label="Read the page: ${esc(clip(n.t, 70))}">→</a></article>`;
+      };
+      const chunk = (from, to) => {
+        let h = "";
+        for (let i = from; i < to; i++) {
+          const n = list[i];
+          if (n.d !== lastDay) { lastDay = n.d; h += `<h3 class="feed-day">${esc(dayName(n.d))}<span>${perDay.get(n.d)}</span></h3>`; }
+          h += card(n, i);
+        }
+        return h;
+      };
+      const moreBtn = () => shown < list.length ? `<button class="feed-more" type="button">Show ${Math.min(STEP, list.length - shown)} more of ${list.length - shown}</button>` : "";
+      function render(force) {
+        const pool = items.filter(n => base(n) && passes(n));
+        const k = pool.map(n => n.id).join();
+        if (k === key && !force) return;
+        const changed = k !== key; key = k;
+        list = pool.reverse(); perDay = new Map();
+        for (const n of list) perDay.set(n.d, (perDay.get(n.d) || 0) + 1);
+        if (changed) shown = STEP;
+        const at = selId ? list.findIndex(n => n.id === selId) : -1;
+        if (at >= shown) shown = at + 10;
+        shown = Math.min(shown, list.length);
+        const all = items.length, cut = state.upto < all ? items[state.upto - 1] : null, sl = sliced() || state.hidden.size;
+        lastDay = "";
+        pane.innerHTML = `<p class="feed-sum" role="status"><b>${list.length}</b> of ${all} discoveries${sl ? " · filtered" : ""}${cut ? ` · up to ${esc(nice(cut.d))}` : ""} · newest first</p>`
+          + (list.length ? `<div class="feed-list">${chunk(0, shown)}</div>${moreBtn()}`
+            : `<p class="feed-none">No discovery matches these filters${cut ? " by this date" : ""}. Clear a filter in the bar below, or move the timeline on.</p>`);
+        if (changed) { pane.scrollTop = 0; unpeek(); }
+        if (at >= 0) reveal(selId, false);
+      }
+      function more() {
+        if (shown >= list.length) return;
+        const to = Math.min(list.length, shown + STEP), h = chunk(shown, to); shown = to;
+        pane.querySelector(".feed-more")?.remove();
+        pane.querySelector(".feed-list").insertAdjacentHTML("beforeend", h);
+        pane.insertAdjacentHTML("beforeend", moreBtn());
+      }
+      const queue = () => { clearTimeout(timer); timer = setTimeout(() => render(), 120); };
+      const cardOf = id => pane.querySelector(`.fc[data-fid="${CSS.escape(id)}"]`);
+      // Bring a card into view inside the feed, never scrolling the page around it.
+      function reveal(id, smooth = true) {
+        const c = cardOf(id); if (!c || pane.hidden || $("#today").classList.contains("closed")) return;
+        const pr = pane.getBoundingClientRect(), r = c.getBoundingClientRect(), pad = 36;
+        if (r.top >= pr.top + pad && r.bottom <= pr.bottom - 4) return;
+        quietUntil = performance.now() + 900;
+        pane.scrollTo({ top: pane.scrollTop + r.top - pr.top - pad, behavior: smooth && !reduce ? "smooth" : "auto" });
+      }
+      function sel(n) {
+        const id = n && n.k === "i" ? n.id : null;
+        if (id === selId) return;
+        if (selId) { const c = cardOf(selId); c?.classList.remove("on"); c?.querySelector(".fc-main")?.removeAttribute("aria-current"); }
+        selId = id; if (!id) return;
+        const at = list.findIndex(m => m.id === id); if (at < 0) return;
+        while (shown <= at) more();
+        const c = cardOf(id); if (!c) return;
+        c.classList.add("on"); c.querySelector(".fc-main").setAttribute("aria-current", "true");
+        reveal(id);
+      }
+      // The line from a card to its dot.
+      function peek(id, hold) {
+        const n = byId.get(id), c = cardOf(id); if (!n || !c) return;
+        if (peekEl !== c) { peekEl?.classList.remove("peek"); c.classList.add("peek"); }
+        peekN = n; peekEl = c; hideAt = hold ? Infinity : performance.now() + 2600;
+      }
+      function unpeek() { peekEl?.classList.remove("peek"); peekN = peekEl = null; svg?.classList.add("off"); }
+      // The card nearest the top of the feed's window is the one in view.
+      function topCard() {
+        const pr = pane.getBoundingClientRect(), line = pr.top + Math.min(90, pr.height * 0.3);
+        for (const c of pane.querySelectorAll(".fc")) { const r = c.getBoundingClientRect(); if (r.bottom > line) return r.top < pr.bottom ? c : null; }
+        return null;
+      }
+      let ticking = false;
+      pane.addEventListener("scroll", () => {
+        if (pane.scrollTop + pane.clientHeight > pane.scrollHeight - 320) more();
+        if (ticking || performance.now() < quietUntil || hovering) return; ticking = true;
+        requestAnimationFrame(() => { ticking = false; const c = topCard(); if (c) peek(c.dataset.fid); });
+      }, { passive: true });
+      pane.addEventListener("pointerover", e => { if (e.pointerType === "touch") return; const c = e.target.closest(".fc"); if (c) { hovering = true; peek(c.dataset.fid, true); } });
+      pane.addEventListener("pointerleave", () => { hovering = false; if (peekN) hideAt = performance.now() + 1200; });
+      pane.addEventListener("focusin", e => { const c = e.target.closest(".fc"); if (c) peek(c.dataset.fid, true); });
+      pane.addEventListener("focusout", e => { if (!pane.contains(e.relatedTarget) && !hovering && peekN) hideAt = performance.now() + 1200; });
+      pane.addEventListener("click", e => {
+        if (e.target.closest(".feed-more")) { e.preventDefault(); const k = shown; more(); pane.querySelectorAll(".fc")[k]?.querySelector(".fc-main")?.focus(); return; }
+        const b = e.target.closest(".fc-main"); if (!b) return;
+        const n = byId.get(b.dataset.fid); if (!n) return;
+        if (!mapOn) { location.href = n.u; return; }
+        state.seq = streamSeq(); focus(n); sel(n);
+      });
+      function draw() {
+        if (!svg) return;
+        if (!peekN || !mapOn || pane.hidden || $("#today").classList.contains("closed") || performance.now() > hideAt) { if (peekN && performance.now() > hideAt) unpeek(); else svg.classList.add("off"); return; }
+        const pr = pane.getBoundingClientRect(), r = peekEl.getBoundingClientRect();
+        const p = peekN.x !== undefined && nodeVisible(peekN) ? screenOf(peekN) : null;
+        if (!p || r.bottom < pr.top || r.top > pr.bottom || p[0] < 0 || p[1] < 0 || p[0] > innerWidth || p[1] > innerHeight) { svg.classList.add("off"); return; }
+        const right = r.left > p[0], sx = right ? r.left - 2 : r.right + 2, sy = Math.max(pr.top + 8, Math.min(pr.bottom - 8, r.top + Math.min(r.height / 2, 28)));
+        const mx = (sx + p[0]) / 2, [path, ring, pulse] = svg.children;
+        path.setAttribute("d", `M${sx.toFixed(1)} ${sy.toFixed(1)}C${mx.toFixed(1)} ${sy.toFixed(1)} ${mx.toFixed(1)} ${p[1].toFixed(1)} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`);
+        for (const c of [ring, pulse]) { c.setAttribute("cx", p[0].toFixed(1)); c.setAttribute("cy", p[1].toFixed(1)); }
+        svg.classList.toggle("far", behindGlobe(peekN));
+        svg.classList.remove("off");
+      }
+      render(true);
+      return { render: queue, now: () => render(), sel, draw, live: () => { mapOn = true; }, peek: id => peek(id), peeked: () => peekN?.id || null };
+    }
+
     // The row of slicers, each opening a menu of its values with counts; a bar of what is active; the address bar.
     let afterSlice = () => {}, openPop = null, lastFocus = null;
     const optLabel = (k, v) => FACET[k].opts.find(o => o[0] === v)?.[1] || v;
@@ -362,6 +494,7 @@
     const lensCtx = { themes, themeColor: i => themeColor(i), t0: items[0]?.d, t1: items.at(-1)?.d, STRN };
 
     renderToday(D);
+    const FEED = feed();
     foldable($("#mapLegend"), $("#legendToggle"), "key");
     renderLegend(D, state.color, lensCtx);
     if (!items.length) return message("The mind is still forming. The engine publishes its first discoveries within a few hours.");
@@ -1002,7 +1135,7 @@
       if (!p || !tg || PANELS.today || matchMedia("(max-width: 760px)").matches) return;
       if (on && !p.classList.contains("closed")) {
         const L = $("#mapLegend")?.getBoundingClientRect(), Tp = p.getBoundingClientRect();
-        if (L && L.width && L.left - Tp.right < 520) { p.classList.add("closed"); tg.setAttribute("aria-expanded", "false"); autoFolded = true; }
+        if (L && L.width && Math.max(L.left - Tp.right, Tp.left - L.right) < 520) { p.classList.add("closed"); tg.setAttribute("aria-expanded", "false"); autoFolded = true; }
       } else if (!on && autoFolded) { autoFolded = false; if (p.classList.contains("closed")) { p.classList.remove("closed"); tg.setAttribute("aria-expanded", "true"); } }
     }
     function aimView() {
@@ -1028,7 +1161,7 @@
       } else if (VO.set) { cam.clearViewOffset(); VO.set = false; }
     }
     // A read-only view for the automated page tests: where each form puts things, and the timeline's ranks.
-    window.CEmap = { form: () => state.form, setForm: f => setForm(f), items: () => items.map(n => ({ id: n.id, rank: n.rank, x: n.x, y: n.y, z: n.z })),
+    window.CEmap = { peeked: () => FEED.peeked(), form: () => state.form, setForm: f => setForm(f), items: () => items.map(n => ({ id: n.id, rank: n.rank, x: n.x, y: n.y, z: n.z })),
                      targets: f => { const keep = LP, P = LAYOUT[f](); LP = keep; return items.map(n => P.get(n.id)); },
                      labels: () => { declutterLabels(); return { ...LABSTAT, keys: [...ROT.on.keys()] }; },
                      rotate: () => { ROT.force = true; stillUntil = 0; declutterLabels(); return [...ROT.on.keys()]; },
@@ -1888,6 +2021,7 @@
       }
       applyHighlight();
       inspect(n);
+      FEED.sel(n);
       pauseOrbit();
       if (fly && n.x !== undefined && state.form === "earth" && LP.R) faceGlobe(state.hl, n);
       else if (fly && n.x !== undefined && state.form === "constellation") {
@@ -1958,7 +2092,7 @@
     function clearFocus() {
       if (!state.sel) return;
       state.sel = null; state.seq = null; state.hl.clear(); state.hlLinks.clear();
-      applyHighlight();
+      applyHighlight(); FEED.sel(null);
       const back = insp && insp.contains(document.activeElement) ? from : null;
       $("#inspector").hidden = true;
       if (back?.isConnected) back.focus({ preventScroll: true });
@@ -2477,7 +2611,7 @@
     afterSlice = () => {
       recompute();
       G.nodeVisibility(G.nodeVisibility()); applyHighlight(); placeNow(); drawRibbon();
-      refreshSel(); renderSlicers(); setQS(lastFocus);
+      refreshSel(); renderSlicers(); setQS(lastFocus); FEED.render();
     };
     const onSlice = e => {
       const b = e.target.closest("button"); if (!b) return;
@@ -2564,7 +2698,7 @@
         c.fillStyle = x.from <= k - 1 ? T.ink2 : T.ink3; c.fillText(t, px + 3, H - 1); last = px;
       }
     }
-    const scrub = () => { state.upto = +time.value; showTime(); recompute(); refresh(); placeNow(); drawRibbon(); if (PASS || openPop) renderSlicers(); };
+    const scrub = () => { state.upto = +time.value; showTime(); recompute(); refresh(); placeNow(); drawRibbon(); if (PASS || openPop) renderSlicers(); FEED.render(); };
     showTime(); requestAnimationFrame(drawRibbon);
     addEventListener("resize", drawRibbon);
     time.addEventListener("input", scrub);
@@ -2632,8 +2766,10 @@
 
     // ── animation: fresh discoveries pulse, questions turn ───
     let frame = 0;
+    FEED.live();
     (function tick() {
       const t = performance.now() / 1000;
+      FEED.draw();
       for (const n of D.nodes) {
         if (n.__fresh && n.__glow && !reduce && !anim) n.__glow.scale.setScalar(n.__r * 4.2 * (1 + 0.35 * Math.sin(t * 2.4 + n.__phase)));
         if (n.k === "q" && n.__core && !reduce) n.__core.rotation.y += n.st === "open" ? 0.006 : 0.002;
@@ -2652,7 +2788,7 @@
 
     // ── preferences: theme, glow, labels, motion, node size, hidden topics ──
     function retheme() {
-      T = CE.tokens(); reduce = reduceNow(); state.hidden = hiddenTopics(); recolorNow(); drawHubs(); requestAnimationFrame(drawRibbon);
+      T = CE.tokens(); reduce = reduceNow(); state.hidden = hiddenTopics(); FEED.render(); recolorNow(); drawHubs(); requestAnimationFrame(drawRibbon);
       G.backgroundColor(T.mapbg); stars.visible = dark(); setBloom();
       for (const n of D.nodes) {
         if (!n.__core) continue;
@@ -2694,9 +2830,9 @@
     // Asked of the site's owner; anyone can read it, and the owner answers from the Conversation page.
     if (me.ask && !me.ask.replied) head += `<div class="askmini"><div class="kicker gold">${esc(name || "The engine")} wonders</div><p>${esc(me.ask.text)}</p>
       <p class="links mono"><a href="/conversation/">Conversation →</a></p></div>`;
-    const tabs = [["today", "Today"], ["hubs", "Hubs"], ["horizon", "Horizon"], ["notice", "What I notice"], ["themes", "Themes"]]
+    const tabs = [["latest", "Latest"], ["today", name || "Today"], ["hubs", "Hubs"], ["horizon", "Horizon"], ["notice", "Noticed"], ["themes", "Themes"]]
       .filter(([k]) => (k !== "themes" || (D.themes || []).length) && (k !== "hubs" || (D.hubs || []).length) && (k !== "horizon" || (D.rising || []).length));
-    head += `<div class="ptabs" role="tablist">${tabs.map(([k, l], i) => `<button role="tab" data-tab="${k}" aria-selected="${i === 0}">${l}</button>`).join("")}</div>`;
+    const tabsRow = `<div class="ptabs" role="tablist">${tabs.map(([k, l], i) => `<button role="tab" data-tab="${k}" aria-selected="${i === 0}">${esc(l)}</button>`).join("")}</div>`;
 
     let notice = (D.insights || []).map(x => `<button class="insight" data-id="${esc(x.focus)}"><i class="k-${x.kind}" aria-hidden="true">${KIND[x.kind] || "·"}</i><span>${esc(x.text)}</span></button>`).join("");
     if (me.note) notice += `<div class="kicker">From my last reflection</div><p class="pnote">${esc(me.note)}</p>`;
@@ -2712,7 +2848,7 @@
     const horizonPane = (D.rising || []).map(r => `<button class="theme-row" data-id="rise:${esc(r.key)}"><i class="glyph" aria-hidden="true">↗</i><span><b>${esc(r.term)}</b><small>${pctOf(r.g1)} as a share of ${esc(r.field || "all")} papers in ${r.year} · ${(D.nodes.filter(n => (n.hz || []).includes(D.rising.indexOf(r)))).length} here</small></span></button>`).join("")
       + `<p class="muted small">Ideas from ${esc(name || "the engine")}'s reading growing fastest within their own field. Choose one to see the discoveries and people behind it. <a href="/horizon/">Horizon →</a></p>`;
 
-    let h = "";
+    let h = head;
     if (t) {
       const first = (t.narrative || "").split(/\n\s*\n/)[0];
       h += `<div class="kicker">${nice(t.date)}</div><h1>${esc(t.headline || "The day in discovery")}</h1><p class="lede">${esc(clip(first, 360))}</p>
@@ -2722,14 +2858,13 @@
     }
     if (D.chasing.length) h += `<div class="kicker gold">Chasing</div><div class="list">${D.chasing.map(btn).join("")}</div>`;
     h += `<p class="links mono"><a href="/today/">Full digest →</a>${D.reflection ? ` <a href="${esc(D.reflection.u)}">Latest reflection →</a>` : ""}</p>`;
-    box.innerHTML = head + `<div class="pane" data-pane="today">${h}</div><div class="pane" data-pane="notice" hidden>${notice}</div><div class="pane" data-pane="hubs" hidden>${hubsPane}</div><div class="pane" data-pane="horizon" hidden>${horizonPane}</div><div class="pane" data-pane="themes" hidden>${themesPane}</div>`;
+    box.innerHTML = tabsRow + `<div class="pane feed" data-pane="latest" aria-label="Discoveries, newest first"></div><div class="pane" data-pane="today" hidden>${h}</div><div class="pane" data-pane="notice" hidden>${notice}</div><div class="pane" data-pane="hubs" hidden>${hubsPane}</div><div class="pane" data-pane="horizon" hidden>${horizonPane}</div><div class="pane" data-pane="themes" hidden>${themesPane}</div>`;
     box.querySelector(".ptabs").addEventListener("click", e => {
       const b = e.target.closest("[data-tab]"); if (!b) return;
       box.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", String(x === b)));
       box.querySelectorAll("[data-pane]").forEach(p => (p.hidden = p.dataset.pane !== b.dataset.tab));
     });
     const tog = $("#todayToggle"), panel = $("#today");
-    if (name) tog.textContent = `${name} ▾`;
     foldable(panel, tog, "today");
   }
 

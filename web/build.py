@@ -1822,8 +1822,9 @@ class Site:
     <button data-id="set:concepts" disabled title="Show the concepts that join discoveries"><b>{s['concepts']}</b> shared concepts</button><button data-id="set:questions" disabled title="Show the open questions"><b>{s['open']}</b> open questions</button>{self.rising_ticker()}
     {f'<span class="live"><i></i>last cycle {tm(s["last"], "datetime")}</span>' if s['last'] else ''}
   </div>
-  <section class="hpanel left glass" id="today"><button class="collapse" id="todayToggle" aria-expanded="true">Today ▾</button><div class="inner" id="todayInner"></div></section>
-  <section class="hpanel right glass" id="inspector" role="region" aria-label="Selected on the map" hidden></section>
+  <section class="hpanel feedp glass" id="today" aria-label="Latest discoveries"><button class="collapse" id="todayToggle" aria-expanded="true">Discoveries ▾</button><div class="inner" id="todayInner"></div></section>
+  <section class="hpanel cardp glass" id="inspector" role="region" aria-label="Selected on the map" hidden></section>
+  <svg class="peekline" id="peekLine" aria-hidden="true"><path d=""/><circle class="pk-ring" r="9"/><circle class="pk-pulse" r="9"/></svg>
   <div class="dock glass">
     <div class="search-wrap"><input id="find" type="search" placeholder="Find in the map…  ( / )" autocomplete="off"><div id="findResults" class="find-results"></div></div>
     <div class="filters" id="filters" role="toolbar" aria-label="Filter the map"></div>
