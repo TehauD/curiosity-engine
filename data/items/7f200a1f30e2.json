@@ -41,7 +41,9 @@
  "cvec": null,
  "understand_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
  "links": [],
- "answers": [],
+ "answers": [
+  "q-fbc3ebdb"
+ ],
  "schema": 2,
  "summary": "The study investigates how gradient‑descent learning geometry changes near dynamical bifurcations in recurrent neural networks. Using the global empirical Neural Tangent Kernel (GeNTK), the authors show that the parameter‑to‑state Jacobian becomes approximated by a low‑rank normal‑form operator when bifurcation‑related sensitivity dominates. This approximation predicts that GeNTK and Fisher information concentrate toward a rank‑one channel for four codimension‑one bifurcations and a rank‑two real channel for a Neimark–Sacker bifurcation. Controlled high‑dimensional RNN experiments and a 15‑task LeakyRNN validation confirm the operator reduction and link low‑rank concentration to abrupt loss changes and subtask interference.",
  "why_it_matters": "If learning geometry near bifurcations can be described by a few dominant directions, then training dynamics become more predictable and diagnosable. The results suggest that practitioners could detect impending loss drops or interference by monitoring GeNTK rank, potentially improving multitask RNN training. Moreover, the operator‑level view may inspire regularisation or correction methods that target the critical subspace rather than the full parameter space.",
@@ -132,5 +134,94 @@
    }
   ]
  },
- "vec_wait": "2026-12-31T02:15:18+00:00"
+ "vec_wait": "2026-12-31T02:15:18+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7161161635",
+  "matched_by": "arxiv",
+  "checked": "2026-12-31",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 0,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 8,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2605.12763",
+  "institutions": [
+   "University of Washington"
+  ],
+  "authors": [
+   {
+    "name": "James Hazelden",
+    "openalex": "A5092674084",
+    "orcid": "https://orcid.org/0000-0002-5155-3858",
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of Washington",
+      "openalex": "I201448701",
+      "ror": "https://ror.org/00cvxb145",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Eric Shea‐Brown",
+    "openalex": "A5046602924",
+    "orcid": "https://orcid.org/0000-0002-9012-1396",
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of Washington",
+      "openalex": "I201448701",
+      "ror": "https://ror.org/00cvxb145",
+      "country": "US"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "US"
+  ],
+  "field": "Computer Science",
+  "topic_fields": [
+   {
+    "name": "Computer Science",
+    "id": "17"
+   },
+   {
+    "name": "Physics and Astronomy",
+    "id": "31"
+   }
+  ],
+  "subfield": "Artificial Intelligence",
+  "topic": "Neural Networks and Applications",
+  "citations_by_year": []
+ },
+ "cited": {
+  "found": true,
+  "checked": "2026-12-31",
+  "source": "Semantic Scholar",
+  "n": 0,
+  "capped": false,
+  "influential": 0,
+  "intents": {
+   "background": 0,
+   "methodology": 0,
+   "result": 0
+  },
+  "notable": []
+ }
 }

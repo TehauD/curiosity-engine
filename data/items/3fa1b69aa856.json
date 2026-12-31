@@ -1,0 +1,155 @@
+{
+ "id": "3fa1b69aa856",
+ "slug": "kymata-soto-meg-eeg-recordings-of-english-and-russ-3fa1b6",
+ "url": "https://huggingface.co/datasets/neukym/kymata-soto",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2026-04-03",
+ "added": "2026-12-31T05:53:30+00:00",
+ "date": "2026-12-31",
+ "topic": "sound",
+ "found_via": {
+  "query": "speech perception",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "Kymata SOTO: MEG/EEG recordings of English and Russian speakers listening to native podcasts",
+ "original_title": "neukym/kymata-soto: This dataset is comprised of magnetoencephalography and electroencephalography recordings of English and Russian speakers listening to podcasts of their native languages. Details of the dataset can be found here: https://doi.org/10.1038/s41597-026-06579-8",
+ "biblio": {
+  "hf": "neukym/kymata-soto",
+  "hf_kind": "dataset",
+  "owner": "neukym",
+  "likes": 1,
+  "downloads": 3358,
+  "license": "cc-by-4.0",
+  "created": "2026-04-03",
+  "pushed": "2026-04-04",
+  "topics": [
+   "biology",
+   "medical",
+   "neuroscience",
+   "eeg",
+   "meg",
+   "natural-speech"
+  ],
+  "authors": [
+   "neukym"
+  ],
+  "makers": [
+   {
+    "login": "neukym",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "observed_revision": "dd4cc9199e6cbfc8b1011e8f49e8f44d364cf9fd",
+  "revision_kind": "Hub listing revision",
+  "access": "not gated (Hub metadata)",
+  "description": "This dataset is comprised of magnetoencephalography and electroencephalography recordings of English and Russian speakers listening to podcasts of their native languages. Details of the dataset can be found here: https://doi.org/10.1038/s41597-026-06579-8"
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 9.0,
+ "currency": -0.4,
+ "triage_reason": "MEG/EEG dataset for auditory neuroscience research",
+ "taste_p": null,
+ "arm": "sound|speech perception",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "The Kymata SOTO dataset contains raw magnetoencephalography (MEG) and electroencephalography (EEG) recordings from 15 native Russian speakers and 20 native English speakers. Each participant listened to about seven minutes of conversational speech in their native language, with the same audio played multiple times. The data include Whisper transcriptions and Montreal Forced Aligner timestamps for every word and phoneme, organized in BIDS format.",
+ "why_it_matters": "This resource lets researchers compare how the brain processes natural speech across languages, advancing understanding of linguistic neural mechanisms. It also provides a foundation for developing models that decode speech from brain activity.",
+ "research_question": "How do brain responses to continuous native-language speech differ between English and Russian listeners?",
+ "method": "The dataset was created by recording simultaneous MEG (306‑channel) and EEG (70‑electrode) signals while participants listened to podcasts through earpieces at 1,000 Hz. Recordings were stored in BIDS‑compliant folders, and transcriptions with word‑ and phoneme‑level timestamps were generated using Whisper and the Montreal Forced Aligner.",
+ "findings": [
+  "The dataset comprises MEG and EEG recordings from 15 native Russian speakers and 20 native English speakers.",
+  "Each participant heard approximately seven minutes of conversational speech in their native language, with the same stimulus repeated multiple times.",
+  "The recordings are accompanied by Whisper‑generated transcriptions and Montreal Forced Aligner timestamps for every word and phoneme."
+ ],
+ "evidence": {
+  "type": "dataset",
+  "strength": "moderate",
+  "rationale": "It offers curated, BIDS‑organized brain data for naturalistic speech, though the data are raw and require preprocessing."
+ },
+ "limitations": [
+  "The Russian participants' structural MRI files are not shared, limiting cortical localisation analyses.",
+  "MEG data are provided raw and must be cleaned with signal‑space separation or maxwell filtering before use.",
+  "The sample consists of young adults (18‑30 for Russian, 18‑35 for English), which may limit generalisation to other age groups."
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "It is the first large‑scale MEG/EEG dataset that captures continuous native‑language speech in two languages, enabling cross‑language brain‑language comparisons.",
+ "key_claims": [
+  "The dataset is comprised of magnetoencephalography and electroencephalography recordings of English and Russian speakers listening to podcasts of their native languages.",
+  "The Kymata Soto Language Dataset comprises raw electroencephalographic (EEG) and magnetoencephalographic (MEG) recordings from 15 native Russian speakers and 20 native English speakers as they listened to approximately seven minutes of conversational speech in their respective native languages",
+  "The dataset includes transcriptions of the recordings, along with timestamp annotations for each phoneme and word",
+  "The MEG dataset is shared raw (not preprocessed); users will need to pass the data through Signal-Space Separation (SSS) and/or maxwell filtering to remove environmental artefacts."
+ ],
+ "concepts": [
+  "naturalistic speech",
+  "cross-language",
+  "meg eeg",
+  "phoneme timestamps",
+  "bids"
+ ],
+ "techniques": [
+  "magnetoencephalography",
+  "electroencephalography",
+  "signal-space separation",
+  "maxwell filtering"
+ ],
+ "fields": [
+  "neuroscience",
+  "linguistics",
+  "brain imaging"
+ ],
+ "places": [
+  {
+   "name": "Cambridge, United Kingdom",
+   "lat": 52.2,
+   "lon": -0.11
+  }
+ ],
+ "eli5": "The Kymata SOTO dataset is a collection of brain scans (MEG and EEG) from people listening to short talks in their own language, with notes that match each word they heard.",
+ "questions": [
+  "How do brain responses to continuous native-language speech differ between English and Russian listeners?",
+  "What preprocessing pipelines best remove artefacts from raw MEG data for naturalistic speech?",
+  "Can these recordings be used to decode spoken words in real time?"
+ ],
+ "kind": "dataset",
+ "claim_check": {
+  "checked": "2026-12-31T05:53:30+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 6,
+  "found": 6,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-31T05:53:30+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "This dataset is comprised of magnetoencephalography and electroencephalography recordings of English and Russian speakers listening to podcasts of their native languages.",
+    "found": true
+   },
+   {
+    "quote": "The Kymata Soto Language Dataset comprises raw electroencephalographic (EEG) and magnetoencephalographic (MEG) recordings from 15 native Russian speakers and 20 native English speakers as they listened to approximately seven minutes of conversational speech in their respective native languages",
+    "found": true
+   },
+   {
+    "quote": "The dataset includes transcriptions of the recordings, along with timestamp annotations for each phoneme and word",
+    "found": true
+   },
+   {
+    "quote": "The MEG dataset is shared raw (not preprocessed); users will need to pass the data through Signal-Space Separation (SSS) and/or maxwell filtering to remove environmental artefacts.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-31T06:06:50+00:00"
+}

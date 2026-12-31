@@ -1,0 +1,147 @@
+{
+ "id": "30626aac8377",
+ "slug": "cesnet-time-series-24-benchmark-with-injected-anom-30626a",
+ "url": "https://huggingface.co/datasets/Regulus-forteen/cesnet-tsad-injected-benchmark",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2026-12-29",
+ "added": "2026-12-31T06:06:50+00:00",
+ "date": "2026-12-31",
+ "topic": "wonder",
+ "found_via": {
+  "query": "anomaly detection scientific discovery",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "CESNET Time Series 24 benchmark with injected anomalies for network traffic",
+ "original_title": "Regulus-forteen/cesnet-tsad-injected-benchmark: license: cc-by-4.0 language: - en - zh tags: - time-series - anomaly-detection - network-traffic - benchmark - tabular size_categories: - 1M Koumar, J., Hynek, K., Čejka, T., Šiška, P. *CESNET-TimeSeries24: Time series dataset for network traffic…",
+ "biblio": {
+  "hf": "Regulus-forteen/cesnet-tsad-injected-benchmark",
+  "hf_kind": "dataset",
+  "owner": "Regulus-forteen",
+  "likes": 1,
+  "downloads": 30,
+  "license": "cc-by-4.0",
+  "created": "2026-12-29",
+  "pushed": "2026-12-31",
+  "topics": [
+   "time-series",
+   "anomaly-detection",
+   "network-traffic",
+   "benchmark",
+   "tabular"
+  ],
+  "authors": [
+   "Regulus-forteen"
+  ],
+  "makers": [
+   {
+    "login": "Regulus-forteen",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "observed_revision": "de2763b3e70b05920234441da33bcb801b01a542",
+  "revision_kind": "Hub listing revision",
+  "access": "not gated (Hub metadata)",
+  "description": "license: cc-by-4.0 language: - en - zh tags: - time-series - anomaly-detection - network-traffic - benchmark - tabular size_categories: - 1M Koumar, J., Hynek, K., Čejka, T., Šiška, P. *CESNET-TimeSeries24: Time series dataset for network traffic anomaly detection and forecasting.* Scientific Data…"
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "New time-series network anomaly detection dataset",
+ "taste_p": null,
+ "arm": "wonder|anomaly detection scientific discovery",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "Regulus-forteen released the CESNET Time Series 24 benchmark, which contains two versions of network traffic time series data with artificially injected anomalies. The sample version covers 1000 IP addresses and is sparse, with about 38% of cells observed and 83% gaps, while the institutions version covers 283 institutions and is nearly dense with 95% coverage. Evaluation results show that anomaly detection methods achieve higher recall on the dense institutions data (0.1815) than on the sparse sample data (0.1337), and anomaly prevalence is higher in the sample (0.187% filtered) than in the institutions (0.0892% filtered).",
+ "why_it_matters": "This benchmark provides a standardized testbed for comparing anomaly detection algorithms on network traffic data with controlled injections, enabling reproducible research. It highlights the challenge of evaluating methods on sparse, gapped data versus dense continuous series, informing future dataset design and evaluation practices.",
+ "research_question": "What question does the CESNET Time Series 24 benchmark aim to answer regarding the performance of anomaly detection methods on network traffic time series with injected anomalies?",
+ "method": "The work constructs a benchmark dataset by injecting point, collective, and trend anomalies into network traffic time series according to a defined protocol, and evaluates baseline methods using precision, recall, and F1 metrics on filtered and raw data splits.",
+ "findings": [
+  "The sample release contains 5,690,725 filtered rows and 6,144,946 raw rows, with anomaly prevalence of 0.187% filtered and 0.233% raw.",
+  "The institutions release contains 10,386,137 filtered rows and 10,396,342 raw rows, with anomaly prevalence of 0.0892% filtered and 0.1202% raw.",
+  "Filtered overall recall is 0.1337 for the sample and 0.1815 for the institutions, indicating higher detection rates on denser data.",
+  "The sample coverage is 37.76% filtered while institutions coverage is 95.46% filtered, showing contrasting sparsity regimes."
+ ],
+ "evidence": {
+  "type": "dataset",
+  "strength": "moderate",
+  "rationale": "It reports quantitative results from a benchmark dataset with a defined evaluation protocol, not a controlled experiment."
+ },
+ "limitations": [
+  "Institutions release has 82–89 events in validation/test, below the empirical threshold of 100, making statistics less stable.",
+  "Effective evaluation space is about 17% of all cells, limiting generalizability.",
+  "Cooldown and gaps are excluded from evaluation by default, potentially biasing performance."
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "It adds a controlled injection benchmark to existing time series datasets, enabling reproducible comparison but does not introduce fundamentally new scientific insight.",
+ "key_claims": [
+  "Sample coverage is 37.76% filtered, institutions coverage is 95.46% filtered.",
+  "The dataset includes injection protocols specifying window size, magnitude, duration, and cooldown constraints.",
+  "Sample anomaly prevalence (eval) is 0.187% filtered.",
+  "Filtered overall recall is 0.1337 for sample and 0.1815 for institutions."
+ ],
+ "concepts": [
+  "time series",
+  "anomaly injection",
+  "sparsity",
+  "coverage",
+  "evaluation metrics",
+  "window constraint",
+  "cooldown"
+ ],
+ "techniques": [
+  "benchmark dataset",
+  "injection protocol"
+ ],
+ "fields": [
+  "latent"
+ ],
+ "places": [],
+ "eli5": "The dataset is like a video of internet traffic that has some parts marked as weird, and it shows how good computer programs are at spotting those weird parts.",
+ "questions": [
+  "How will future methods handle even more sparse data with longer gaps?",
+  "Can the injection protocol be adapted to other types of time series beyond network traffic?",
+  "Will the benchmark remain useful as newer anomaly detection models are developed?"
+ ],
+ "kind": "dataset",
+ "claim_check": {
+  "checked": "2026-12-31T06:06:50+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 23,
+  "found": 23,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-31T06:06:50+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "Coverage (rows / cells) 37.76% | ≈91% and 95.46% | 95.20%",
+    "found": false
+   },
+   {
+    "quote": "Continuity: window W = 30 steps; an injection stays inside a continuously observed window with a 1-step margin",
+    "found": true
+   },
+   {
+    "quote": "Anomaly prevalence (eval) 0.187% filtered / 0.233% raw",
+    "found": false
+   },
+   {
+    "quote": "filtered overall recall 0.1337 (sample) vs 0.1815 (institutions)",
+    "found": false
+   }
+  ]
+ },
+ "vec_wait": "2026-12-31T06:06:50+00:00"
+}
