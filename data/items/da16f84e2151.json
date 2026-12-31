@@ -1,0 +1,183 @@
+{
+ "id": "da16f84e2151",
+ "slug": "omnivoice-multilingual-voice-cloning-text-to-speec-da16f8",
+ "url": "https://github.com/k2-fsa/OmniVoice",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2026-03-31",
+ "added": "2026-12-31T10:03:20+00:00",
+ "date": "2026-12-31",
+ "topic": "sound",
+ "found_via": {
+  "query": "zero-shot audio synthesis",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "OmniVoice: multilingual voice-cloning text-to-speech software",
+ "original_title": "k2-fsa/OmniVoice: High-Quality Voice Cloning TTS for 600+ Languages",
+ "biblio": {
+  "github": "k2-fsa/OmniVoice",
+  "owner": "k2-fsa",
+  "owner_type": "Organization",
+  "description": "High-Quality Voice Cloning TTS for 600+ Languages",
+  "stars": 18946,
+  "forks": 2794,
+  "open_issues": 84,
+  "default_branch": "master",
+  "language": "Python",
+  "license": "Apache-2.0",
+  "created": "2026-03-31",
+  "pushed": "2026-12-21",
+  "authors": [
+   "k2-fsa",
+   "zhu-han",
+   "HenryVarro666",
+   "pkufool",
+   "Pastells"
+  ],
+  "papers": {
+   "arxiv": [
+    "2604.00688"
+   ]
+  },
+  "observed_revision": "e3c7218c3b4ed7271d712a47f88085bda802bada",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "k2-fsa",
+    "type": "Organization",
+    "role": "owner",
+    "host": "github"
+   },
+   {
+    "login": "zhu-han",
+    "type": "User",
+    "role": "contributor",
+    "commits": 38,
+    "host": "github"
+   },
+   {
+    "login": "HenryVarro666",
+    "type": "User",
+    "role": "contributor",
+    "commits": 4,
+    "host": "github"
+   },
+   {
+    "login": "pkufool",
+    "type": "User",
+    "role": "contributor",
+    "commits": 4,
+    "host": "github"
+   },
+   {
+    "login": "Pastells",
+    "type": "User",
+    "role": "contributor",
+    "commits": 2,
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 8.0,
+ "currency": 0.0,
+ "triage_reason": "Open multilingual TTS model, novel architecture, widely used",
+ "taste_p": null,
+ "arm": "sound|zero-shot audio synthesis",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "thinkingmachines/inkling-2-small",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "OmniVoice is a Python text-to-speech project claiming zero-shot voice cloning across 600+ languages, built around a diffusion language model-style architecture. It offers voice cloning, voice design, automatic voice selection, inline non-verbal and pronunciation controls, Python and command-line interfaces, and batch inference. The README reports very low real-time factors and a FlashInfer acceleration benchmark, but the provided text does not independently verify cloning quality, language coverage, or state-of-the-art status.",
+ "why_it_matters": "If the claims hold, a single fast model covering 600+ languages could make speech synthesis and voice interfaces cheaper and more accessible across many language communities. It also raises clear misuse risks around unauthorized cloning and impersonation, so the practical value depends on both technical quality and deployment safeguards.",
+ "research_question": "Can one zero-shot text-to-speech model clone and design voices across 600+ languages with high quality and fast inference?",
+ "method": "This is a software/model release documented by a README rather than a full paper in the provided text. It describes installation, Python and CLI APIs, generation modes, training and evaluation examples, and points to arXiv:2604.00688. The only reported benchmark is for FlashInfer acceleration on the seed-tts zh testset: 2020 samples / 3.3h audio, voice cloning, single H100, fp16, num_step=32, measuring average RTF with ASR-verified lossless outputs.",
+ "findings": [
+  "The README reports RTF as low as 0.025, described as 40x faster than real-time.",
+  "The FlashInfer benchmark on seed-tts zh reports average RTF dropping from 0.0899 to 0.0430 at batch 1, 0.0480 to 0.0245 at batch 2, 0.0331 to 0.0152 at batch 4, and 0.0298 to 0.0115 at batch 8.",
+  "The same table reports batch 1 with CUDA graphs at RTF 0.0367 and 2.4x speedup, while the text claims ~2-2.9x lossless acceleration and the table shows 2.0x-2.6x speedups.",
+  "The README states that voice design is trained on Chinese and English data only and may produce unstable results for some low-resource languages or edge cases.",
+  "The README states that the model is primarily trained on the voice cloning task, so voice cloning is the most stable mode."
+ ],
+ "evidence": {
+  "type": "benchmark",
+  "strength": "preliminary",
+  "rationale": "Only a README-reported, self-run speed benchmark on one testset and one GPU is shown, with no independent quality or language-coverage evaluation in the provided text."
+ },
+ "limitations": [
+  "The provided text is a README, not the full paper it points to, so quality, coverage and state-of-the-art claims are not verified here.",
+  "The only reported benchmark is narrow: seed-tts zh voice cloning on a single H100 in fp16 with num_step=32, measuring average RTF with ASR-verified lossless outputs rather than broad perceptual quality.",
+  "Voice design is trained on Chinese and English only and may be unstable for low-resource languages or edge cases; cross-lingual cloning carries the reference language's accent."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "If the 600+ language zero-shot cloning and speed claims hold, it would be a notable practical advance, but the provided evidence is too thin to call it landmark.",
+ "key_claims": [
+  "OmniVoice supports over 600 languages.",
+  "Voice cloning uses a short 3-10 second reference clip.",
+  "FlashInfer acceleration is described as lossless and roughly 2x or more.",
+  "Voice design is trained on Chinese and English data only."
+ ],
+ "concepts": [
+  "text-to-speech",
+  "voice cloning",
+  "voice design",
+  "zero-shot learning",
+  "diffusion models",
+  "real-time factor"
+ ],
+ "techniques": [
+  "diffusion language model",
+  "flashinfer",
+  "cuda graphs",
+  "sdpa"
+ ],
+ "fields": [
+  "speech synthesis",
+  "audio signal processing",
+  "machine learning"
+ ],
+ "places": [],
+ "eli5": "It is a computer program that can read text aloud in many languages and imitate a voice from a short sample. The README says it is fast, but the provided text does not prove how good the imitation sounds.",
+ "questions": [
+  "How does OmniVoice compare with other zero-shot TTS systems on independent quality and language-coverage benchmarks?",
+  "How stable is voice design for low-resource languages and edge cases outside Chinese and English?",
+  "What safeguards prevent unauthorized voice cloning and impersonation in real deployments?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2026-12-31T10:03:20+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 12,
+  "found": 12,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-31T10:03:20+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "OmniVoice is a state-of-the-art massively multilingual zero-shot text-to-speech (TTS) model supporting over 600 languages.",
+    "found": true
+   },
+   {
+    "quote": "Use a 3–10 seconds reference audio clip.",
+    "found": true
+   },
+   {
+    "quote": "Inference can be accelerated ~2-2.9x losslessly with FlashInfer kernels",
+    "found": true
+   },
+   {
+    "quote": "Voice design is trained on Chinese and English data only.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-31T10:03:50+00:00"
+}

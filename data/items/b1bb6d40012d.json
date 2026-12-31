@@ -292,5 +292,31 @@
    "result": 0
   },
   "notable": []
+ },
+ "claim_support": {
+  "checked": "2026-12-31T10:13:01+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "RSInfer commits 1-GPU code and configuration edits in 1.00-2.22 s (32x-99x faster than warm vLLM/SGLang restarts) and 4-GPU graph reloads in a 5.18 s median.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Across 4-12 h autonomous campaigns on three 27B-1.0T models (1-4 GPUs), it blocks 12 silent-corrupting kernels, reverts regressions with zero HBM residue, and catches a warm-masked cold-start bug.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "All three evolved engines outperform SGLang and prefix-cached DeepInfer, reaching 19.0%-31.8% higher output throughput on unseen 256K AgentX traces and 1.74x higher peak throughput on colocated 1.0T MoE traffic.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "",
+    "found": false
+   }
+  ]
  }
 }

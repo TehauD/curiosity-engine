@@ -1,0 +1,151 @@
+{
+ "id": "b22a888b36c3",
+ "slug": "photos-chosen-to-split-ai-models-reveal-hidden-gap-b22a88",
+ "url": "https://arxiv.org/abs/2612.48753",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-30",
+ "added": "2026-12-31T09:57:35+00:00",
+ "date": "2026-12-31",
+ "topic": "latent",
+ "found_via": {
+  "query": "human neural chess representation fMRI",
+  "question": "q-4b46daf7"
+ },
+ "title": "Photos chosen to split AI models reveal hidden gaps in how well they match vision cortex",
+ "original_title": "Discrimination-guided experiments reveal hidden differences among competing models of human visual cortex",
+ "biblio": {
+  "authors": [
+   "Johannes Roth",
+   "Josefine Zerbe",
+   "Heiko H. Schütt",
+   "Colin Conwell",
+   "Nikolaus Kriegeskorte",
+   "Martin N. Hebart",
+   "Tal Golan"
+  ],
+  "arxiv_id": "2612.48753",
+  "primary_category": "q-bio.NC",
+  "categories": [
+   "q-bio.NC",
+   "cs.CV",
+   "cs.LG"
+  ],
+  "comment": "52 pages, including supplementary information",
+  "pdf": "https://arxiv.org/pdf/2612.48753v1",
+  "updated": "2026-12-30"
+ },
+ "abstract": "Deep neural networks have emerged as powerful models of human cortical representation, and comparing their predictions with brain responses promises to reveal the computational principles underlying neural processing. However, even vastly different networks have been shown to predict brain responses similarly well, sometimes approaching the noise ceiling of predictive performance. Here we show that discrimination-guided experiments can overcome this apparent convergence, revealing both substantial differences among models and shared limitations in predicting brain responses. We developed a computational framework that searches millions of natural photographs for image sets on which competing models make distinct predictions about representations in human visual cortex. In simulations, these \"controversial\" image sets substantially improved model identification under realistic levels of noise. To test these predictions in vivo, we measured brain responses to these images using ultrahigh-field functional MRI. Models performing similarly on conventional images differed markedly in their alignment with visual cortex on controversial images. At the same time, overall model--brain alignment decreased substantially, leaving considerable reliable structure in cortical responses unexplained. These findings establish discrimination-guided experiments as a principled path beyond the apparent saturation of model--brain comparisons, enabling targeted brain measurements to guide the development of better computational theories of brain function.",
+ "read_depth": "full text",
+ "triage_score": 7.0,
+ "currency": 0.5,
+ "triage_reason": "Method to distinguish competing brain-alignment models; directly relevant",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [
+  "q-4b46daf7"
+ ],
+ "schema": 2,
+ "summary": "Deep neural networks that model human visual cortex usually predict brain responses about equally well on ordinary images, which makes them hard to tell apart. Roth and colleagues built a search procedure that scans millions of natural photographs for sets of 100 images on which competing models predict clearly different cortical representations, then tested those sets in people with 7T fMRI. In simulations with realistic noise, model identification accuracy rose from 38.4% with random images to 62.5% with the selected 'controversial' images, and average similarity between models' representations fell from a correlation of 0.843 to 0.348. In the brain data, models that had looked interchangeable on conventional images diverged sharply: some kept much of their alignment with visual cortex, others lost most of it, and overall alignment dropped for every model, including models not used to pick the stimuli. The authors read this as evidence that current models leave a large, previously hidden portion of cortical responses unexplained, and as a recipe for using targeted brain measurements to drive better theories.",
+ "why_it_matters": "It shows that apparently saturated benchmarks can hide real differences between models, and that deliberately choosing test cases where models disagree is a way to recover discriminating power. For computational neuroscience this changes how model comparisons should be run; for AI evaluation more broadly it is an argument that test-set design, not just average accuracy, determines what a benchmark can tell you.",
+ "research_question": "When different deep neural networks predict human visual-cortex responses about equally well on ordinary images, do those predictions actually differ, and can targeted stimulus selection expose the difference?",
+ "method": "The authors fitted linear encoding models mapping each network's activations to voxel responses in high-level visual cortex using the 7T LAION-fMRI dataset, then used mixed representational similarity analysis (RSA) to search millions of natural photographs for sets of 100 images whose predicted representational geometries (RDMs) diverge between competing models while remaining recoverable under fMRI-level noise. They built five such sets: three controlled comparisons isolating architecture, training objective and training data across five candidate models each, one comparing six high-performing models, and one spanning all 21 models. Simulations with independently fitted encodings and calibrated noise levels were compared against size-matched random image sets, and the selected sets…",
+ "findings": [
+  "At the noise level calibrated to 7T fMRI of higher visual cortex, mean model-recovery accuracy rose from 38.4% with random images to 62.5% with controversial images (+24.1 percentage points, 95% CI 22.7–25.5), with gains across the five comparisons ranging from 13.6 to 45.3 percentage points.",
+  "The selected images made models look far less alike: average model-to-model Pearson correlation of RDMs dropped from 0.843 for random images to 0.348 for controversial images (decrease of 0.494, 95% CI 0.464–0.524).",
+  "In vivo, models that performed similarly on conventional images differed markedly in their alignment with visual cortex on the controversial images, with some retaining much of their alignment and others losing most of it.",
+  "Alignment with brain responses fell for every evaluated model, including models that played no part in selecting the stimuli, leaving considerable reliable structure in cortical responses unexplained.",
+  "The controversial images were brighter, higher in contrast, had less pronounced edges and less fine-scale detail, and received lower log probability under density models fitted to the encoding-training images, yet measured stimulus properties and response reliability did not account for the alignment drop."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "The work combines controlled simulations with confidence intervals and an in vivo 7T fMRI test with size-matched random baselines, but the human sample is five participants and the in vivo result is a correlational comparison across a limited set of models."
+ },
+ "limitations": [
+  "Only five participants were scanned, and the analysis targets high-level visual cortex using RDM-based measures, so generalisation to other regions, species or behavioural readouts is not established.",
+  "The controversial images differ from random images in low-level statistics (brightness, contrast, edge strength, fine detail) and are less typical of the images the encoding models were trained on, so part of the alignment drop could reflect out-of-distribution stimuli rather than model disagreement, despite the authors' checks with matched natural controls.",
+  "The model-to-brain mappings were fitted on the LAION-fMRI dataset, so encoding models may not generalise to the new stimuli, and the simulation-based recovery gains depend on the assumed noise model and independently fitted encodings."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Stimuli that make models disagree had been used before, but this work adds a principled search over millions of natural images that targets cortical representational geometry under noise, and uses it to overturn a strong version of the 'shared components explain everything' account.",
+ "key_claims": [
+  "Discrimination-guided image sets substantially improve simulated identification of which model generated noisy brain-like data.",
+  "The selected images greatly reduce the apparent similarity between competing models' representations.",
+  "Models that look equally good on conventional images diverge in alignment with visual cortex on controversial images.",
+  "Model–brain alignment drops for all models on controversial stimuli, indicating a larger unexplained gap than conventional evaluation suggests."
+ ],
+ "concepts": [
+  "model-brain alignment",
+  "representational geometry",
+  "stimulus selection",
+  "noise ceiling",
+  "benchmark saturation",
+  "out-of-distribution stimuli",
+  "platonic representation hypothesis"
+ ],
+ "techniques": [
+  "mixed representational similarity analys",
+  "linear encoding models",
+  "ultra-high-field fmri",
+  "natural image search"
+ ],
+ "fields": [
+  "computational neuroscience",
+  "machine learning",
+  "computer vision"
+ ],
+ "places": [],
+ "eli5": "Several AI systems claim to copy how the human visual brain recognises pictures, and on ordinary photos they all score about the same. Researchers hunted through millions of photos for pictures that make these systems give very different answers, then scanned people's brains while they looked at them — and the systems turned out to disagree a lot, with none of them explaining the brain's…",
+ "questions": [
+  "Which model properties (architecture, training objective, training data) predict which models keep their alignment on controversial stimuli?",
+  "Would future, more capable models converge on controversial stimuli too, as the Platonic Representation Hypothesis would suggest?",
+  "Can the same discrimination-guided selection be applied outside high-level visual cortex, or to behavioural and other-species data, to separate models that brain RDMs cannot?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-31T09:57:35+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 19,
+  "found": 19,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-31T09:57:35+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "At the empirically calibrated fMRI noise level, mean recovery accuracy increased from $38.4\\%$ with random images to $62.5\\%$ with controversial images (increase of $24.1$ percentage points, 95% CI: $22.7$ – $25.5$ )",
+    "found": true,
+    "section": "Controversial stimuli improve in silico model recoverability"
+   },
+   {
+    "quote": "This improved recoverability was accompanied by a substantial reduction in the similarity of model RDMs (Supplementary Fig. S5 a,b), yielding a drop in average model-to-model Pearson correlation from $0.843$ for random images to $0.348$ for controversial images",
+    "found": true,
+    "section": "Controversial stimuli improve in silico model recoverability"
+   },
+   {
+    "quote": "Models performing similarly on conventional images differed markedly in their alignment with visual cortex on controversial images.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "At the same time, model–brain alignment decreased across all evaluated models, including those not used for stimulus selection.",
+    "found": true,
+    "section": "Discussion"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-31T10:03:50+00:00",
+ "authority": {
+  "found": false,
+  "source": "OpenAlex",
+  "checked": "2026-12-31"
+ }
+}

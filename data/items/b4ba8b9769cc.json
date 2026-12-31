@@ -1,0 +1,153 @@
+{
+ "id": "b4ba8b9769cc",
+ "slug": "token-level-loss-trajectories-across-llm-scaling-a-b4ba8b",
+ "url": "https://huggingface.co/datasets/applewpj/stepwise-token-learning",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2026-06-29",
+ "added": "2026-12-31T10:03:50+00:00",
+ "date": "2026-12-31",
+ "topic": "latent",
+ "found_via": {
+  "query": "scaling laws",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "Token-level loss trajectories across LLM scaling axes",
+ "original_title": "applewpj/stepwise-token-learning: Per-token validation-loss trajectories for one million contextualized tokens along each of three scaling axes of LLM pre-training (training steps *T*, data scale *D*, model scale *M*), plus a synthetic arithmetic example. They are the inputs to the analysis in…",
+ "biblio": {
+  "hf": "applewpj/stepwise-token-learning",
+  "hf_kind": "dataset",
+  "owner": "applewpj",
+  "likes": 1,
+  "downloads": 270,
+  "license": "mit",
+  "created": "2026-06-29",
+  "pushed": "2026-11-07",
+  "topics": [
+   "scaling-laws",
+   "learning-dynamics",
+   "training-dynamics",
+   "token-loss",
+   "loss-curves",
+   "language-modeling",
+   "interpretability",
+   "neurips-2026"
+  ],
+  "authors": [
+   "applewpj"
+  ],
+  "makers": [
+   {
+    "login": "applewpj",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "observed_revision": "b3a631f5913f639c2dbd47e6290e7e72b00b5b81",
+  "revision_kind": "Hub listing revision",
+  "access": "not gated (Hub metadata)",
+  "description": "Per-token validation-loss trajectories for one million contextualized tokens along each of three scaling axes of LLM pre-training (training steps *T*, data scale *D*, model scale *M*), plus a synthetic arithmetic example. They are the inputs to the analysis in Smooth Scaling Laws Hide Stepwise…"
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 7.0,
+ "currency": 0.0,
+ "triage_reason": "Dataset for LLM scaling analysis",
+ "taste_p": null,
+ "arm": "latent|scaling laws",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "thinkingmachines/inkling-2-small",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "This Hugging Face dataset releases per-token validation-loss trajectories for one million contextualized tokens along three LLM pre-training scaling axes: training steps, data scale and model scale, plus a synthetic arithmetic example. Each row is the same token across checkpoints or runs, so researchers can watch individual tokens move from high to low loss rather than only the average curve. The card says rows drop in localized, sigmoid-like steps and describes a one-learning-event-per-token fit whose averaged slope is a smoothed learning-time spectrum. It is presented as the input to the NeurIPS 2026 Spotlight paper \"Smooth Scaling Laws Hide Stepwise Token Learning,\" not as a standalone results paper.",
+ "why_it_matters": "If token learning really happens in discrete events hidden by smooth average curves, scaling-law practice may need to account for when and which tokens are learned, not just aggregate loss. The dataset gives others a way to test estimators and reproduce the analysis, but its value depends on the accompanying paper and on validation beyond the released artifacts.",
+ "research_question": "How do individual contextualized tokens' validation losses change across training steps, data scale and model scale during LLM pre-training, and can those trajectories reveal stepwise learning hidden by smooth scaling laws?",
+ "method": "The work is a dataset release built from pre-training runs and validation scoring, not a new model. The step axis uses a 1.5B dense model trained on 300B tokens with 54 checkpoints; the data axis uses a 290M MoE 50-run sweep over 1B-35B token budgets; the model axis uses a 60-run sweep from 0.42 to 5.00 GFLOPs/token (about 400M-6B parameters), each trained on 10B tokens; the synthetic example uses the Mano arithmetic pipeline adapted from PhysicsLM4 with 10,000 validation samples at 80 checkpoints. Losses are stored as aligned matrices in losses.npz with Parquet previews and an axes config; T/D/M losses are held-out validation measurements.",
+ "findings": [
+  "The dataset contains per-token validation-loss trajectories for one million contextualized tokens along three scaling axes, plus a synthetic arithmetic example.",
+  "The step axis comes from a 1.5B dense model trained on 300B tokens with 54 checkpoints; the data axis comes from a 290M MoE 50-run sweep from 1B to 35B tokens; the model axis comes from a 60-run sweep from 0.42 to 5.00 GFLOPs/token (about 400M-6B parameters), each trained on 10B tokens.",
+  "The synthetic example uses the public Mano arithmetic pipeline adapted from PhysicsLM4, with 10,000 validation samples scored at 80 checkpoints.",
+  "The card reports that individual token rows drop in localized, sigmoid-like steps and that the paper fits one learning event per token with parameters tau, lambda and Delta.",
+  "The T/D/M losses are measured on held-out validation tokens, and for the step axis the validation set is sampled from the same distribution as the training corpus."
+ ],
+ "evidence": {
+  "type": "dataset",
+  "strength": "preliminary",
+  "rationale": "The card gives detailed provenance and structure but reports no independent benchmark or full paper results, so the scientific claims are only as strong as the described inputs and the linked analysis."
+ },
+ "limitations": [
+  "These are loss measurements, not a language-model training corpus, and T/D/M rows cannot be mapped back to token strings or text.",
+  "The matrices are sanitized analysis artifacts that omit model architectures, weights, tokenizers, validation text, training-data composition, experiment registries and checkpoint paths.",
+  "Per-token trajectories are noisy; sigmoid fits describe the dominant transition, not every fluctuation, and the step-axis validation set is sampled from the same distribution as the training corpus."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Aligned token-level trajectories across three scaling axes are a rare, reusable resource, but the card alone does not establish the scientific claim.",
+ "key_claims": [
+  "The dataset holds per-token validation-loss trajectories for one million contextualized tokens along T, D and M, plus a synthetic arithmetic example.",
+  "Rows are aligned so the same contextualized token is tracked at every axis point.",
+  "Individual rows drop in localized, sigmoid-like steps fitted as one learning event per token.",
+  "T/D/M losses are held-out validation measurements, with the step-axis validation set drawn from the training distribution."
+ ],
+ "concepts": [
+  "token-level learning",
+  "scaling laws",
+  "learning-time spectrum",
+  "sigmoid fits",
+  "loss trajectories"
+ ],
+ "techniques": [
+  "sigmoid fitting",
+  "npz matrices",
+  "parquet previews",
+  "mixture-of-experts"
+ ],
+ "fields": [
+  "machine learning",
+  "artificial intelligence",
+  "natural language processing"
+ ],
+ "places": [],
+ "eli5": "This dataset tracks how hard a model finds each of a million example tokens at many points while it is being trained. It lets researchers see that learning happens in little jumps for individual tokens even when the overall curve looks smooth.",
+ "questions": [
+  "Do token-level learning events generalize across architectures, corpora and model families?",
+  "Can learning-time spectra predict downstream capabilities, failures or data-mixture effects?",
+  "How robust are the sigmoid fits and learning-time estimators to noisy per-token trajectories?"
+ ],
+ "kind": "dataset",
+ "claim_check": {
+  "checked": "2026-12-31T10:03:50+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 8,
+  "found": 8,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-31T10:03:50+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "Per-token validation-loss trajectories for one million contextualized tokens along each of three scaling axes of LLM pre-training (training steps *T*, data scale *D*, model scale *M*), plus a synthetic arithmetic example.",
+    "found": true
+   },
+   {
+    "quote": "Rows are aligned: loss_matrix[i, j] is the same contextualized token at every axis point j, which is what makes token-level trajectories meaningful.",
+    "found": true
+   },
+   {
+    "quote": "Individual rows drop in localized, sigmoid-like steps, which the paper fits with one learning event per token",
+    "found": true
+   },
+   {
+    "quote": "The T/D/M losses are measured on held-out validation tokens; for the step axis, the validation set is sampled from the same distribution as the training corpus.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2026-12-31T10:03:50+00:00"
+}
