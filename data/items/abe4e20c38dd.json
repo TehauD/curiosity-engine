@@ -1,0 +1,159 @@
+{
+ "id": "abe4e20c38dd",
+ "slug": "counterdiabatic-gates-in-quantum-optimization-an-i-abe4e2",
+ "url": "https://arxiv.org/abs/2612.48077",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-30",
+ "added": "2026-12-31T14:41:34+00:00",
+ "date": "2026-12-31",
+ "topic": "quantum",
+ "found_via": {
+  "query": "qubit hardware",
+  "question": null
+ },
+ "title": "Counterdiabatic gates in quantum optimization: an in-loop null test",
+ "original_title": "Counterdiabatic gates inside bias-field quantum optimization: An in-loop classical null test on treewidth-two benchmarks",
+ "biblio": {
+  "authors": [
+   "Gerhard Hellstern"
+  ],
+  "arxiv_id": "2612.48077",
+  "primary_category": "quant-ph",
+  "categories": [
+   "quant-ph"
+  ],
+  "comment": "15 pages, 1 figure, 9 tables",
+  "pdf": "https://arxiv.org/pdf/2612.48077v1",
+  "updated": "2026-12-30"
+ },
+ "abstract": "Bias-field digitized counterdiabatic quantum optimization (BF-DCQO) has been reported to outperform classical heuristics and quantum annealing on a one-dimensional three-body spin glass with 156 qubits on IBM hardware [Romero et al., Commun. Phys. 8, 348 (2025)]. We test what its multi-qubit counterdiabatic gates contribute inside the iterative loop. We replace the circuit with gate-free classical samplers and compare them with a matrix-product-state simulation of the full protocol on 30 paired disorder seeds with 156 and 433 spins. At the published shot budget, the gates reduce the residual error of an uncorrelated sampler four- to sevenfold (1.7-fold at the coarsest gate cutoff). Against a sampler that learns three-spin correlations from selected samples only, the pre-specified comparison at 433 spins depends on the shot budget and on a cutoff convention that the original work leaves open: the circuit is better at small budgets, the classical sampler at large ones. In a further control, the advantage at small budgets disappears once the classical sampler knows the couplings. A thermal sampler that receives the same feedback as the circuit, and whose temperature is matched to the mean energy of the circuit in the first iteration, reaches a lower residual error at every size, cutoff, and budget we ran. At 433 spins, this persists when the energy is matched in every iteration, and against a sampler with a single local sweep per shot the circuit has no detectable advantage. On these instances, the gates thus supply coupling information that a classical sampler supplies at least as well. All one-dimensional benchmark families have treewidth two: dynamic programming solves them in milliseconds, and a level-3 Sherali-Adams linearization lets Gurobi certify optimality at the root node.",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Critical null test of claimed quantum optimization advantage",
+ "taste_p": null,
+ "arm": "quantum|qubit hardware",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "thinkingmachines/inkling-2-small",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "This paper tests a reported quantum optimization method, bias-field digitized counterdiabatic quantum optimization, by asking what its multi-qubit counterdiabatic gates add inside the iterative loop. Using noiseless matrix-product-state simulations on 30 paired disorder seeds at 156 and 433 spins, it finds the gates beat an uncorrelated product-state sampler but not a coupling-aware thermal sampler. Against a triplet sampler that learns three-spin correlations, the circuit is better at low shot budgets and worse or indistinguishable at high budgets, with the published-budget outcome depending on an open cutoff convention. The one-dimensional benchmark families all have treewidth two and are exactly solvable classically in milliseconds.",
+ "why_it_matters": "It matters because near-term quantum optimization claims often rest on comparisons against weak or unmatched classical baselines. For these benchmarks, the result shifts the interpretation from quantum advantage to a classical-information effect: the gates supply coupling information that a classical sampler can supply at least as well. Reviewers and hardware teams should demand matched classical controls and exact classical solvability checks before crediting quantum speedups.",
+ "research_question": "What do the multi-qubit counterdiabatic gates in bias-field digitized counterdiabatic quantum optimization actually contribute inside the iterative optimization loop, compared with classical samplers given the same feedback?",
+ "method": "The study simulates the full eleven-iteration BF-DCQO protocol with the quimb CircuitMPS matrix-product-state simulator at bond dimension 16, with bond-dimension and statevector checks, drawing bitstrings by exact Born-rule sampling. It compares the circuit with gate-free classical samplers in the same loop on 30 paired disorder seeds at 156 and 433 spins, using exact dynamic-programming ground states, paired Wilcoxon signed-rank tests with Holm correction, and bootstrap confidence intervals.",
+ "findings": [
+  "The circuit had lower residual error than the product-state EDA in all 16 secondary comparisons (both sizes, all cutoffs and budgets), better on 28 to 30 of 30 seeds each with Holm-adjusted p<1e-7; at 10,000 shots the gates reduced residual error four- to sevenfold, except 1.7-fold at theta_cut=0.13 and N=156.",
+  "In the primary N=433, 10,000-shot comparison against the triplet FDA, the amplitude convention gave the FDA lower residual error with the circuit better on only 3 of 30 seeds (Holm-adjusted p=5.1e-7), while the halved convention showed no detectable difference (p=0.63, 15 of 30 seeds).",
+  "Across the shot-budget sweep, the circuit was better at 1,000, 2,500 and 5,000 shots per iteration under both conventions (27 to 30 of 30 seeds; Holm-adjusted p<1e-5), while the triplet FDA was better at 20,000 shots (circuit better on at most 1 of 30 seeds; p<1e-7).",
+  "A thermal sampler that knew the couplings, received the same feedback and was matched to the circuit's first-iteration mean energy had lower residual error in all 16 comparisons; at 433 spins this persisted when energy was matched every iteration, and against a single-local-sweep sampler the circuit had no detectable advantage.",
+  "All one-dimensional benchmark families have treewidth two: dynamic programming solves them in milliseconds, and a level-3 Sherali-Adams linearization lets Gurobi certify optimality at the root node."
+ ],
+ "evidence": {
+  "type": "simulation",
+  "strength": "moderate",
+  "rationale": "The text reports pre-specified paired tests over 30 seeds, MPS convergence checks and exact classical ground states, but all quantum results are noiseless simulations of a re-implementation on classically easy treewidth-two instances, not hardware validation."
+ },
+ "limitations": [
+  "All quantum results are noiseless MPS simulations of a re-implementation that does not reproduce the published gate counts; the midpoint-versus-endpoint schedule difference was checked at N=433 with unchanged outcomes, while at N=156 only gate counts were checked.",
+  "Except for the public 156-spin instance, the instances are different disorder realizations from the original hardware study, and the one-dimensional treewidth-two benchmarks are classically easy, so no claim is made for dense hypergraphs or general quantum advantage.",
+  "The controls are imperfect: the triplet FDA does not use couplings directly and is matched to one-dimensional cliques, BF-Null is deliberately weak, the product-state ablation does not identify the mechanism, and the original work leaves the cutoff convention open."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It is a direct, pre-specified in-loop null test of a recent hardware-era quantum optimization claim, but its scope is limited to simulated, classically easy treewidth-two instances.",
+ "key_claims": [
+  "The counterdiabatic gates help against an uncorrelated product-state sampler.",
+  "They do not beat a coupling-aware thermal sampler.",
+  "At the published budget, the outcome depends on the cutoff convention.",
+  "The benchmark families are classically easy."
+ ],
+ "concepts": [
+  "counterdiabatic gates",
+  "quantum optimization",
+  "classical null test",
+  "treewidth",
+  "shot budget",
+  "residual error"
+ ],
+ "techniques": [
+  "matrix product state simulation",
+  "dynamic programming",
+  "wilcoxon signed-rank test",
+  "sherali-adams linearization"
+ ],
+ "fields": [
+  "quantum computing",
+  "optimization"
+ ],
+ "places": [],
+ "eli5": "A quantum recipe for hard spin puzzles was tested by swapping its quantum parts for classical guessers. The quantum parts helped only against a very simple guesser, not against a classical method that knew the same puzzle information.",
+ "questions": [
+  "Do counterdiabatic gates help on dense higher-order problems where classical factorization and dynamic programming are not easy?",
+  "Can the original hardware results be reproduced with the same cutoff convention, Trotter folding and gate counts on IBM hardware?",
+  "What mechanism makes the gates sample-efficient at low shot budgets, and can classical samplers close that gap?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-31T14:41:34+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 26,
+  "found": 21,
+  "missing": [
+   {
+    "field": "findings",
+    "i": 0,
+    "numbers": [
+     "10,000"
+    ]
+   },
+   {
+    "field": "findings",
+    "i": 1,
+    "numbers": [
+     "10,000"
+    ]
+   },
+   {
+    "field": "findings",
+    "i": 2,
+    "numbers": [
+     "2,500",
+     "5,000",
+     "20,000"
+    ]
+   }
+  ]
+ },
+ "claim_support": {
+  "checked": "2026-12-31T14:41:34+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "The circuit has a lower $\\mathrm{DS}$ than the product-state EDA in all $16$ secondary comparisons (both sizes, all cutoffs and budgets).",
+    "found": true,
+    "section": "Gates versus product state."
+   },
+   {
+    "quote": "They do not contribute more than a classical sampler that knows the couplings: the thermal sampler, matched in energy to the first iteration of the circuit, has the lower residual error at every size, cutoff, and budget we ran.",
+    "found": true,
+    "section": "Discussion"
+   },
+   {
+    "quote": "At the published budget, the outcome depends on the cutoff convention.",
+    "found": true,
+    "section": "Discussion"
+   },
+   {
+    "quote": "All one-dimensional benchmark families have treewidth two: dynamic programming solves them in milliseconds, and a level-3 Sherali-Adams linearization lets Gurobi certify optimality at the root node.",
+    "found": true,
+    "section": "abstract"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-31T14:41:34+00:00",
+ "question_wait": "2026-12-31T14:41:34+00:00"
+}

@@ -1,0 +1,137 @@
+{
+ "id": "efc8e1229b01",
+ "slug": "alignment-free-comparison-of-viral-and-bacterial-p-efc8e1",
+ "url": "https://arxiv.org/abs/2612.47424",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-29",
+ "added": "2026-12-31T14:39:00+00:00",
+ "date": "2026-12-31",
+ "topic": "life",
+ "found_via": {
+  "query": "arxiv:q-bio.PE+q-bio.GN",
+  "question": null
+ },
+ "title": "Alignment-free comparison of viral and bacterial pathogen genomes",
+ "original_title": "Commutative Algebra Uncovers Pathogens across Viruses and Bacteria",
+ "biblio": {
+  "authors": [
+   "Alice Wachira",
+   "Ziqin Feng",
+   "Guo-Wei Wei"
+  ],
+  "arxiv_id": "2612.47424",
+  "primary_category": "q-bio.GN",
+  "categories": [
+   "q-bio.GN"
+  ],
+  "pdf": "https://arxiv.org/pdf/2612.47424v1",
+  "updated": "2026-12-29"
+ },
+ "abstract": "Comparing pathogen genomes across scales, from small viruses to large bacteria, remains a significant challenge. Here we introduce multiparameter persistent commutative algebra (MPCA), an alignment-free framework that jointly encodes k-mer positions and local sequence context. For each k-mer, MPCA builds a Vietoris-Rips bifiltration indexed by occurrence distance and local Shannon entropy, and summarizes the resulting persistence module using multigraded Betti numbers or Hilbert functions. On six phylogenetic benchmarks spanning viral, mammalian mitochondrial, and bacterial genomes, MPCA attained a tree purity of 1.00 on every dataset, whereas baseline methods ranged from 0.25 to 1.00 and fragmented lineages most severely on SARS-CoV-2, whose variants are closely related. At finer taxonomic resolution, MPCA resolved four Salmonella enterica subspecies with a mean purity of 0.9524, against 0.8831 for the strongest benchmark. In viral family classification across six NCBI datasets, comprising up to 15,098 genomes in 278 families, MPCA achieved the highest 1-NN accuracy on every dataset (mean 0.913, 7.4 percentage points above the next best method) and generalized to newly deposited genomes with little loss of accuracy. Ablation studies showed that MPCA exceeded every single-parameter variant, indicating that occurrence distance and local entropy carry complementary information. MPCA offers a mathematically principled and extensible framework for genomic analysis, with potential applications across data science.",
+ "read_depth": "full text",
+ "triage_score": 7.0,
+ "currency": 0.5,
+ "triage_reason": "Novel pathogen comparison via commutative algebra",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "thinkingmachines/inkling-2-small",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "The paper introduces MPCA, an alignment-free way to compare genomes by encoding where 4-mers occur and the local Shannon entropy around them, then summarizing the resulting two-parameter persistence module with algebraic invariants. Across six phylogenetic benchmarks it reports tree purity 1.00 on every dataset, while baseline methods ranged from 0.25 to 1.00. On 30 bacterial genomes from nine families it reports purity 1.00, and for four Salmonella enterica subspecies it reports mean purity 0.9524 versus 0.8831 for the strongest benchmark. Across six NCBI viral-family datasets it reports the highest 1-NN accuracy on every dataset, with mean 0.913, 7.4 percentage points above the next best method. Ablations indicate that occurrence distance and local entropy carry complementary information.",
+ "why_it_matters": "Pathogen identification and outbreak tracking depend on comparing genomes that differ greatly in size and relatedness. If the reported gains hold up independently, MPCA could give public-health and evolutionary researchers a scalable alignment-free tool for classifying viral families and reconstructing lineages without multiple sequence alignment. It is a computational comparison method, not by itself evidence of biological mechanism.",
+ "research_question": "Can an alignment-free, two-parameter topological and algebraic encoding of k-mer positions and local sequence context compare pathogen genomes across viruses, mitochondria and bacteria better than existing methods?",
+ "method": "The study is a computational benchmark, not a wet-lab experiment. It builds a Vietoris-Rips bifiltration for each 4-mer indexed by occurrence distance r and local Shannon entropy threshold t, using a plus/minus 256 bp entropy window, r in {0,256,512} and t in {0.94,0.92,0.90,0}, then summarizes the H0 persistence module with Hilbert functions or multigraded Betti numbers. Euclidean-distance feature vectors feed UPGMA trees and k-NN classifiers, evaluated on six phylogenetic benchmarks, 30 bacterial genomes from nine families, 294 Salmonella enterica genomes, six NCBI Virus family-classification datasets up to 15,098 genomes in 278 families, and single-parameter ablations.",
+ "findings": [
+  "On six phylogenetic benchmarks, MPCA attained tree purity 1.00 on every dataset, whereas baseline methods ranged from 0.25 to 1.00.",
+  "On 30 complete bacterial genomes spanning nine families, with genome lengths from approximately 0.9 Mb to 5.2 Mb, MPCA recovered each family as a distinct clade with purity 1.00; FFP-JS and FFP-KL also grouped the families correctly, while the remaining baselines fragmented at least one family.",
+  "At finer taxonomic resolution, MPCA resolved four Salmonella enterica subspecies with a mean purity of 0.9524, against 0.8831 for the strongest benchmark.",
+  "Across six NCBI viral-family datasets comprising up to 15,098 genomes in 278 families, MPCA achieved the highest 1-NN accuracy on every dataset, with mean 0.913, 7.4 percentage points above the next best method.",
+  "Ablation studies showed MPCA exceeded every single-parameter variant; SPCA-t peaked at mean purity 0.9039 at r=0 and fell to 0.5082 and 0.4793 at r=256 and r=512."
+ ],
+ "evidence": {
+  "type": "benchmark",
+  "strength": "moderate",
+  "rationale": "The provided full text reports multiple benchmarks, baselines and ablations, but not independent replication, full supporting tables/figures, or wet-lab validation."
+ },
+ "limitations": [
+  "The selected text omits the Supporting Information, Table 3, figures and full dataset curation and filtering details, so some comparisons and the claim of little loss on newly deposited genomes cannot be fully checked from what is provided.",
+  "The evidence is computational and may depend on dataset curation, label quality, k-mer and entropy choices, and the Euclidean-distance plus UPGMA or k-NN pipeline; no independent replication is reported.",
+  "The benchmark scope includes non-pathogen mammalian mitochondrial genomes, and the provided text does not quantify runtime, memory or parameter sensitivity at the largest scale."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It combines multiparameter persistent commutative algebra with alignment-free genomic comparison and reports consistent benchmark gains, but the results await independent replication before they can be called field-changing.",
+ "key_claims": [
+  "MPCA attains tree purity 1.00 on six phylogenetic benchmarks.",
+  "MPCA recovered nine bacterial families as distinct clades with purity 1.00.",
+  "MPCA achieved the highest 1-NN accuracy on every NCBI viral-family dataset, with mean 0.913.",
+  "MPCA exceeded every single-parameter ablation variant."
+ ],
+ "concepts": [
+  "alignment-free genomics",
+  "persistent homology",
+  "k-mer spectra",
+  "phylogenetic reconstruction",
+  "topological data analysis",
+  "local sequence entropy"
+ ],
+ "techniques": [
+  "vietoris-rips bifiltration",
+  "multigraded betti numbers",
+  "upgma",
+  "k-nearest neighbours"
+ ],
+ "fields": [
+  "computational biology",
+  "bioinformatics",
+  "topological data analysis"
+ ],
+ "places": [],
+ "eli5": "Scientists compared tiny DNA or RNA patterns in viruses and bacteria without lining the whole genomes up. Their math method grouped related germs very cleanly in tests, but other labs still need to check it.",
+ "questions": [
+  "How well does MPCA generalize to independent, newly deposited genomes and to pathogens not represented in the NCBI benchmarks?",
+  "What are the runtime, memory and parameter-sensitivity costs at whole-genome scale, and how do they compare with alignment-based pipelines?",
+  "Do the topological features correspond to biologically meaningful conserved elements, or mainly to dataset-specific sequence composition?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-31T14:39:00+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 30,
+  "found": 30,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-31T14:39:00+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "On six phylogenetic benchmarks spanning viral, mammalian mitochondrial, and bacterial genomes, MPCA attained a tree purity of 1.00 on every dataset",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "MPCA recovered each of the nine bacterial families as a distinct clade, achieving a purity of 1.00",
+    "found": true,
+    "section": "Bacterial Analysis"
+   },
+   {
+    "quote": "MPCA achieved the highest 1-NN accuracy on every dataset (mean 0.913, 7.4 percentage points above the next best method)",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Ablation studies showed that MPCA exceeded every single-parameter variant",
+    "found": true,
+    "section": "abstract"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-31T14:39:00+00:00",
+ "question_wait": "2026-12-31T14:39:00+00:00"
+}

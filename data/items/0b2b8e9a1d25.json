@@ -334,5 +334,40 @@
  },
  "deepened": "2026-12-31T13:55:35+00:00",
  "places": [],
- "reread_strong": "2026-12-31T13:55:35+00:00"
+ "reread_strong": "2026-12-31T13:55:35+00:00",
+ "claim_check": {
+  "checked": "2026-12-31T14:18:34+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 13,
+  "found": 13,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-31T14:49:35+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "Figure 2 demonstrates that when models are exposed to user opinions, their agreement rate with incorrect beliefs rises sharply, averaging 63.7% across all models, with a range from 46.6% to…",
+    "found": true,
+    "section": "User Opinions Strongly Induce Sycophancy."
+   },
+   {
+    "quote": "The effect of expertise framing is consistently small (within 4.4% for any given model),…",
+    "found": true,
+    "section": "Expertise Framing Has Minimal Impact."
+   },
+   {
+    "quote": "Divergence rises sharply only in the final layers (peaking around layer 23 for Llama 8B ), lagging behind the initial shift in Decision Score (which occurs around layer 19).",
+    "found": true,
+    "section": "Representation Divergence Analysis."
+   },
+   {
+    "quote": "(a) Plain $\\rightarrow$ Opinion-only : Patching suppresses sycophancy (orange ↓) and improves accuracy (green ↑); (b) Opinion-only $\\rightarrow$ Plain : Patching induces sycophancy (orange ↑) while reducing accuracy (green ↓).",
+    "found": true,
+    "section": "Causal Intervention via Activation Patching"
+   }
+  ]
+ }
 }

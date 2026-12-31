@@ -1,0 +1,261 @@
+{
+ "id": "cd946c9e739e",
+ "slug": "optimal-random-weights-for-reservoir-computing-app-cd946c",
+ "url": "https://doi.org/10.1109/jstsp.2024.3387274",
+ "discussion": null,
+ "source": "OpenAlex",
+ "published": "2024-03-01",
+ "added": "2026-12-31T14:31:01+00:00",
+ "date": "2026-12-31",
+ "topic": "latent",
+ "found_via": {
+  "query": "Jacobian eigenvalue spectrum trained RNN dynamics",
+  "question": "q-fbc3ebdb",
+  "service": "OpenAlex search"
+ },
+ "title": "Optimal random weights for reservoir computing approximating LTI systems",
+ "original_title": "Universal Approximation of Linear Time-Invariant (LTI) Systems Through RNNs: Power of Randomness in Reservoir Computing",
+ "biblio": {
+  "authors": [
+   "Shashank Jere",
+   "Lizhong Zheng",
+   "Karim A. Said",
+   "Lingjia Liu"
+  ],
+  "doi": "10.1109/jstsp.2024.3387274",
+  "arxiv_id": "2308.02464",
+  "venue": "IEEE Journal of Selected Topics in Signal Processing",
+  "year": 2024,
+  "cited_by": 15,
+  "openalex": "https://openalex.org/W4395029143"
+ },
+ "abstract": "",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.0,
+ "triage_reason": "RNN universal approximation, reservoir computing",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "thinkingmachines/inkling-2-small",
+ "links": [],
+ "answers": [],
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W4395029143",
+  "matched_by": "search",
+  "checked": "2026-12-31",
+  "type": "article",
+  "year": 2024,
+  "status": "published",
+  "venue": "IEEE Journal of Selected Topics in Signal Processing",
+  "venue_type": "journal",
+  "publisher": "Institute of Electrical and Electronics Engineers",
+  "published_doi": "https://doi.org/10.1109/jstsp.2024.3387274",
+  "cited_by": 15,
+  "fwci": 1.0261,
+  "percentile": 0.77401239,
+  "top1": false,
+  "top10": false,
+  "references": 55,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2308.02464",
+  "institutions": [
+   "Virginia Tech",
+   "Massachusetts Institute of Technology"
+  ],
+  "authors": [
+   {
+    "name": "Shashank Jere",
+    "openalex": "A5077715225",
+    "orcid": "https://orcid.org/0000-0001-6451-253X",
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Virginia Tech",
+      "openalex": "I859038795",
+      "ror": "https://ror.org/02smfhw86",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Lizhong Zheng",
+    "openalex": "A5112425882",
+    "orcid": "https://orcid.org/0000-0002-6108-0222",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Massachusetts Institute of Technology",
+      "openalex": "I63966007",
+      "ror": "https://ror.org/042nb2s44",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Karim A. Said",
+    "openalex": "A5035015685",
+    "orcid": "https://orcid.org/0000-0001-8694-7999",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Virginia Tech",
+      "openalex": "I859038795",
+      "ror": "https://ror.org/02smfhw86",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Lingjia Liu",
+    "openalex": "A5027237940",
+    "orcid": "https://orcid.org/0000-0003-1915-1784",
+    "position": "last",
+    "corresponding": true,
+    "institutions": [
+     {
+      "name": "Virginia Tech",
+      "openalex": "I859038795",
+      "ror": "https://ror.org/02smfhw86",
+      "country": "US"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "US"
+  ],
+  "field": "Computer Science",
+  "topic_fields": [
+   {
+    "name": "Computer Science",
+    "id": "17"
+   },
+   {
+    "name": "Engineering",
+    "id": "22"
+   }
+  ],
+  "subfield": "Artificial Intelligence",
+  "topic": "Neural Networks and Reservoir Computing",
+  "citations_by_year": [
+   [
+    2023,
+    1
+   ],
+   [
+    2024,
+    1
+   ],
+   [
+    2025,
+    5
+   ],
+   [
+    2026,
+    8
+   ]
+  ]
+ },
+ "schema": 2,
+ "summary": "Reservoir computing uses a recurrent neural network whose recurrent weights are randomized and left untrained, then trains only the output layer. This paper gives a signal-processing interpretation of that setup and derives an optimum probability density for configuring the reservoir weights so the network approximates a general linear time-invariant system. It proves an approximation-error scaling law for a first-order infinite-impulse-response target and extends the result to linear combinations of first-order poles and to non-uniform priors. Numerical simulations support the derived distribution over uniform random weights, including under very limited training data, but the analysis is centered on linear reservoirs and LTI targets.",
+ "why_it_matters": "Reservoir computing is attractive when labeled sequence data are scarce because it avoids training the recurrent part of the network. If the random weights can be chosen from a principled optimum distribution rather than an arbitrary one, practitioners get a clearer explanation of why randomness works and a concrete way to inject domain knowledge into an otherwise black-box model.",
+ "research_question": "How should the untrained recurrent weights of a reservoir computer be distributed so it best approximates a general linear time-invariant system?",
+ "method": "The work combines analytical derivation with numerical simulation. It formulates approximation of a first-order IIR impulse response as an orthogonal projection problem, derives an error bound and scaling law, and obtains an optimum reservoir-pole distribution, with a corollary for non-uniform priors and extensions to higher-order LTI systems. It then checks the theory with Monte-Carlo simulations, limited-data training of a linear echo state network, sparse interconnected reservoirs, a changed prior, and a 5th-order system.",
+ "findings": [
+  "For a first-order IIR target, the ESN approximation error is treated as an orthogonal projection problem and Theorem 1 gives an upper bound/scaling law in terms of the two nearest ESN poles and reservoir size M.",
+  "Projection error was simulated over 10^5 Monte-Carlo runs with alpha drawn from U(-0.95, 0.95) for a non-interconnected reservoir; the empirical error-versus-M curve was used to check the scaling law.",
+  "With one training sequence of length 500 and 10 test sequences of the same length, configuring reservoir weights from the derived optimum PDF gave a similar scaling trend versus M and improved training/test losses compared with uniform random weights.",
+  "The optimum-PDF result was extended to a changed prior alpha ~ N(0.7, 10^-2) via Corollary 1.1 and to a 5th-order LTI system with K=5 built as a linear combination of first-order poles.",
+  "Sparse interconnected reservoirs were tested with sparsity kappa as the probability an element is zero and spectral radius set to 0.95, consistent with the claimed equivalence to a non-interconnected reservoir with modified input and output weights."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "moderate",
+  "rationale": "The claims rest on explicit derivations plus numerical simulations, but the validation is narrow: linear ESNs, LTI targets, and limited simulation settings rather than broad real-world benchmarks."
+ },
+ "limitations": [
+  "The analysis centers on linear echo state networks with linear activation approximating LTI systems, not nonlinear dynamics or standard nonlinear reservoir computing.",
+  "The optimum distribution depends on the assumed prior over the unknown system pole; the main derivation assumes a uniform prior and adjusts it only through a corollary.",
+  "Numerical validation is simulation-based and limited in scope, for example one 500-sample training sequence, 10 test sequences, and spectral radius 0.95, with no broad real-world task benchmark."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It provides a complete analytical characterization of an optimum reservoir-weight PDF for LTI approximation, which is a meaningful step for explainable reservoir computing, though the scope remains narrow.",
+ "key_claims": [
+  "Reservoir computing can universally approximate a general linear time-invariant system.",
+  "Theorem 1 yields a scaling law for projection error as a function of reservoir size.",
+  "The paper analytically characterizes the optimum PDF for configuring the RC recurrent weights.",
+  "Reservoir interconnections are equivalent to a non-interconnected reservoir with modified input and output weights."
+ ],
+ "concepts": [
+  "reservoir computing",
+  "echo state network",
+  "linear time-invariant systems",
+  "universal approximation",
+  "orthogonal projection",
+  "explainable machine learning",
+  "random features"
+ ],
+ "techniques": [
+  "echo state network",
+  "orthogonal projection",
+  "monte-carlo simulation",
+  "von neumann rejection sampling"
+ ],
+ "fields": [
+  "machine learning",
+  "signal processing"
+ ],
+ "places": [],
+ "eli5": "A reservoir computer is like a big jar of random ripples that can copy a simple repeating system. The paper works out the best way to choose the random ripples so the copy is as close as possible.",
+ "questions": [
+  "Does the optimum distribution remain useful for nonlinear systems and nonlinear activations?",
+  "How sensitive is performance to mismatch between the assumed prior and the true distribution of system poles?",
+  "Do the gains hold on real sequential tasks with limited data, not only LTI simulations?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2026-12-31T14:31:01+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 6,
+  "found": 6,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2026-12-31T14:31:01+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "we show that RC can universally approximate a general linear time-invariant (LTI) system.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "The main result of Theorem 1 is a scaling law for the projection error as a function of the reservoir size in neurons.",
+    "found": true,
+    "section": "Projection Error Scaling Law from Theorem 1"
+   },
+   {
+    "quote": "we analytically characterize the optimum probability density function for configuring (instead of training and/or randomly generating) the recurrent weights of the underlying RNN of the RC.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "interconnections between neurons in the reservoir is equivalent to a non-interconnected reservoir with modified input and output weights matrices",
+    "found": true,
+    "section": "Interconnected Linear Activation Reservoir"
+   }
+  ]
+ },
+ "vec_wait": "2026-12-31T14:31:01+00:00",
+ "question_wait": "2026-12-31T14:31:01+00:00"
+}
