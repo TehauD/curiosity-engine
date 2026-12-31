@@ -322,6 +322,30 @@ for (const dir of ["d", "people", "topics"]) {
       }
     }  // (none until the engine has named some: the site's own data may not have them yet)
 
+    // The front page: an edition line, the pulse's four figures, a lead story that leads to its dossier, stories under it
+    // from other desks, every desk with a section, and a Latest rail newest first that matches the library.
+    {
+      await p.goto(base + "/today/");
+      const fp = await p.evaluate(async () => {
+        const q = s => document.querySelector(s), qa = s => [...document.querySelectorAll(s)];
+        const lead = q(".fp-lead h2 a")?.getAttribute("href") || "";
+        const secs = qa(".fp-sec .fp-desk").map(e => e.textContent), leadDesk = q(".fp-lead .fp-desk")?.textContent;
+        const anchors = qa(".fp-desks a").map(a => a.getAttribute("href"));
+        const latest = qa(".fp-latest time").map(t => t.getAttribute("datetime"));
+        const corpus = (await (await fetch("/mind.json")).json()).nodes.filter(n => n.k === "i").length;
+        return { edition: /Edition \d+/.test(q(".fp-line")?.textContent || ""), tiles: qa(".fp-tile").length, big: +(q(".fp-big")?.textContent || "0").replace(/\D/g, ""), corpus,
+          lead, secs, leadDesk, deskOk: anchors.length > 0 && anchors.every(h => document.getElementById(decodeURIComponent(h.slice(1)))),
+          sorted: latest.length >= 8 && latest.every((d, i) => !i || latest[i - 1] >= d), stack: qa(".fp-stack i").length,
+          how: !!q(".fp-how") && /rule/.test(q(".fp-how").textContent), over: document.documentElement.scrollWidth > innerWidth };
+      });
+      if (!fp.edition || fp.tiles < 3 || fp.big !== fp.corpus) fail(`front page: masthead or pulse wrong (${JSON.stringify(fp)})`);
+      if (!/^\/d\//.test(fp.lead)) fail(`front page: the lead does not lead to a dossier (${fp.lead})`);
+      // No desk has a second story before every desk in the pool has one, so the four under the lead are not all from its desk.
+      if (fp.secs.length < 2 || fp.secs.every(x => x === fp.leadDesk)) fail(`front page: the stories under the lead are all from one desk (${fp.secs})`);
+      if (!fp.deskOk || !fp.sorted || fp.stack < 2 || !fp.how || fp.over) fail(`front page: desks, Latest, standing or layout wrong (${JSON.stringify(fp)})`);
+      const r = await p.request.get(base + fp.lead); if (r.status() !== 200) fail(`front page: the lead's dossier answered ${r.status()}`);
+    }
+
     // The Ingenuity page's timeline and filter.
     await p.goto(base + "/ingenuity/");
     const dots = await p.locator(".itl .lm").count(), cards = await p.locator(".cap").count();

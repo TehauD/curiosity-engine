@@ -52,7 +52,7 @@ STRENGTH_HELP = {
 # The header: the map on its own, then every page in five groups, each a menu on wide screens and a section of the menu on
 # narrow ones. Every page in NAV is in a group; a page's own group is marked while it is open.
 NAV_GROUPS = [
-    ("Discover", "What is arriving and where it leads", [("/", "Map"), ("/atlas/", "Atlas"), ("/for-you/", "For you"), ("/explore/", "Explore"), ("/today/", "Today"),
+    ("Discover", "What is arriving and where it leads", [("/", "Map"), ("/today/", "Front page"), ("/atlas/", "Atlas"), ("/for-you/", "For you"), ("/explore/", "Explore"),
                                                        ("/horizon/", "Horizon"), ("/world/", "World"), ("/uncharted/", "Uncharted")]),
     ("Library", "Everything read, and what it supports", [("/library/", "Library"), ("/evidence/", "Evidence"), ("/questions/", "Questions"),
                                                           ("/investigations/", "Investigations"), ("/topics/", "Topics"), ("/trail/", "Your trail")]),
@@ -61,7 +61,7 @@ NAV_GROUPS = [
                                           ("/ingenuity/", "Ingenuity"), ("/observatory/", "Observatory"), ("/simulate/", "Simulate")]),
     ("About", "How it works, and its data", [("/methods/", "Methods"), ("/review/", "Review links"), ("/runs/", "Runs"), ("/data/", "Data"), ("/api/", "API")]),
 ]
-NAV = [("/", "Map"), ("/for-you/", "For you"), ("/explore/", "Explore"), ("/people/", "People"), ("/horizon/", "Horizon"), ("/today/", "Today"), ("/thesis/", "Thesis"), ("/library/", "Library"), ("/evidence/", "Evidence"), ("/questions/", "Questions"),
+NAV = [("/", "Map"), ("/for-you/", "For you"), ("/explore/", "Explore"), ("/people/", "People"), ("/horizon/", "Horizon"), ("/today/", "Front page"), ("/thesis/", "Thesis"), ("/library/", "Library"), ("/evidence/", "Evidence"), ("/questions/", "Questions"),
        ("/world/", "World"), ("/conversation/", "Conversation"), ("/ingenuity/", "Ingenuity"), ("/uncharted/", "Uncharted"), ("/topics/", "Topics"), ("/analysis/", "Analysis"),
        ("/reflections/", "Reflections"), ("/trail/", "Your trail"), ("/observatory/", "Observatory"), ("/simulate/", "Simulate"), ("/investigations/", "Investigations"), ("/review/", "Review links"), ("/methods/", "Methods"), ("/atlas/", "Atlas")]
 ICONS = {
@@ -1861,7 +1861,7 @@ class Site:
     <div id="legend"></div>
   </div>
 </div>
-<noscript><p class="nojs">The map needs JavaScript. <a href="/today/">Read today's discoveries</a> or browse the <a href="/library/">library</a>.</p></noscript>"""
+<noscript><p class="nojs">The map needs JavaScript. <a href="/today/">Read the front page</a> or browse the <a href="/library/">library</a>.</p></noscript>"""
         # The 3D library is not in the page: mind.js loads it after the first paint (or on a tap, on slow connections),
         # so the poster and the map's data arrive first.
         self.page("index.html", "", body, active="/", body_class="mind",
@@ -1878,7 +1878,7 @@ class Site:
         return (f'<section class="maptext" id="mapText" aria-labelledby="mapTextH"><h1 id="mapTextH">{E(self.site["title"])}: a living map of discovery</h1>'
                 f'<p>{s["nodes"]:,} discoveries, {s["links"]:,} connections between them, {s["concepts"]} shared concepts and {s["open"]} open questions. '
                 f'The 3D map shows them over time; everything in it is also here as text.</p>'
-                f'<ul class="plain"><li><a href="/today/">Today\'s discoveries and digest</a></li><li><a href="/library/">The whole library, as a table</a></li>'
+                f'<ul class="plain"><li><a href="/today/">The front page: the latest discoveries and the day\'s digest</a></li><li><a href="/library/">The whole library, as a table</a></li>'
                 f'<li><a href="/questions/">Questions under investigation</a></li><li><a href="/people/network/">How the researchers connect</a></li><li><a href="/world/">Where the research was done and what places it studied</a></li><li><a href="/topics/">Topics and how they relate</a></li></ul>'
                 f'<h2>Latest discoveries</h2><ol class="plain">{latest}</ol>'
                 + (f'<h2>Open questions</h2><ul class="plain">{qs}</ul>' if qs else "")
@@ -1953,13 +1953,144 @@ class Site:
                 f'<div class="dayhero"><div class="dmain"><div class="prose lede">{self.paras(d.get("narrative", ""))}</div>{self.voice(d.get("thought"))}</div>{side}</div>'
                 f'<h2 class="dayall">All {len(items)} discoveries</h2><div class="cards grid">{"".join(self.card(it) for it in items)}</div>')
 
+    # ── the front page: what has arrived, set like a newspaper ────────────────────────────
+    NOV_W = {"landmark": 3, "significant": 2, "notable": 1, "incremental": 0}
+    EV_W = {"strong": 2, "moderate": 1.2, "preliminary": 0.5, "anecdotal": 0}
+    FRONT_DAYS = 3
+
+    def front_score(self, it):
+        """How strongly a recent discovery leads the front page: how novel it is, how strong its evidence, whether it
+        was read in full, its confirmed connections and its triage score. Published on the page and in Methods."""
+        ev = (it.get("evidence") or {}).get("strength")
+        links = sum(1 for l in it.get("links", []) if not l.get("back"))
+        return (self.NOV_W.get(it.get("novelty_level"), 1) + self.EV_W.get(ev, 0.5) + (0.5 if it.get("read_depth") == "full text" else 0)
+                + 0.4 * min(links, 2) + (it.get("triage_score") or 7) / 10)
+
+    def front_picks(self, pool, n):
+        """The strongest first, then the strongest of each further domain before a second from the same one."""
+        out, seen = [], Counter()
+        rest = sorted(pool, key=lambda it: (-self.front_score(it), -int(it["date"].replace("-", "")), it["id"]))
+        while rest and len(out) < n:
+            best = min(range(len(rest)), key=lambda k: (seen[rest[k]["topic"]], k))
+            it = rest.pop(best); out.append(it); seen[it["topic"]] += 1
+        return out
+
+    @staticmethod
+    def per_day(items):
+        ds = sorted(it["date"] for it in items)
+        span = (datetime.strptime(ds[-1], "%Y-%m-%d") - datetime.strptime(ds[0], "%Y-%m-%d")).days + 1 if ds else 1
+        return round(len(items) / max(1, span))
+
+    def front_byline(self, it, n=3):
+        au = self.authors(it, n)
+        return " · ".join(x for x in [E(au) if au else "", E(it["source"]), tm(it.get("added") or it["date"])] if x)
+
+    def front_kicker(self, it):
+        lab = self.ev_class(it)[0]
+        return (f'<div class="fp-kick"><span class="fp-desk" style="--c:{self.tvar(it["topic"])}">{E(self.tmap.get(it["topic"], {}).get("name", it["topic"]))}</span>'
+                f'<span class="fp-stand{" bad" if lab == "Retracted" else ""}">{E(lab)}</span></div>')
+
+    def pulse(self, items, dates, week):
+        """Four figures across the top: how much, this week by desk, the fields rising fastest, and how the evidence stands."""
+        N, first = len(items), min(dates)
+        linked = {it["id"] for it in items for l in it.get("links", []) if not l.get("back")} | {l["id"] for it in items for l in it.get("links", []) if not l.get("back")}
+        share = len(linked & {it["id"] for it in items}) / N if N else 0
+        one_in = round(1 / share) if share else 0
+        tiles = [f'<section class="fp-tile"><h2 class="fp-tk">By the numbers</h2><p class="fp-big">{N:,}</p>'
+                 f'<p class="fp-note">discoveries since {nice_date(first)}, about {self.per_day(items)} a day.'
+                 + (f' {"About 1 in " + str(one_in) if one_in > 1 else "Every one"} has a connection to another confirmed by two model families.' if share else "")
+                 + "</p></section>"]
+        wk = Counter(it["topic"] for it in week)
+        if wk:
+            top = max(wk.values())
+            rows = "".join(f'<li><a href="#desk-{E(t)}">{E(self.tmap.get(t, {}).get("name", t))}</a><span class="fp-bar"><i style="--c:{self.tvar(t)};width:{max(4, round(100 * c / top))}%"></i></span><b>{c}</b></li>'
+                           for t, c in wk.most_common(8))
+            tiles.append(f'<section class="fp-tile"><h2 class="fp-tk">The last 7 days, by desk</h2><ol class="fp-bars">{rows}</ol>'
+                         f'<p class="fp-note">{len(week)} discoveries in {len(wk)} desks{f"; the other {len(wk) - 8} are under The desks" if len(wk) > 8 else ""}.</p></section>')
+        rise = sorted(self.rising()[:8], key=lambda r: -abs((r.get("m") or {}).get("g1", 1) - 1))[:4]
+        if rise:
+            li = "".join(f'<li><a href="/?focus=rise:{E(r["key"])}">{E(r["term"])}</a><b>+{round(abs((r.get("m") or {}).get("g1", 1) - 1) * 100):,}%</b>'
+                         f'<span>{E(r.get("field") if r.get("field") and r.get("field") != "all" else "all research")}{", " + str(r["year"]) if r.get("year") else ""}</span></li>' for r in rise)
+            tiles.append(f'<section class="fp-tile"><h2 class="fp-tk">Rising fastest</h2><ol class="fp-rise">{li}</ol>'
+                         f'<p class="fp-note">Growth in a phrase’s share of its field’s papers, from OpenAlex. <a href="/horizon/">The horizon</a></p></section>')
+        order = ["Established", "Supported", "Preliminary", "Hypothesis"]
+        ec = Counter(self.ev_class(it)[0] for it in items)
+        parts = [(k, ec.get(k, 0)) for k in order] + [("Other", sum(v for k, v in ec.items() if k not in order))]
+        parts = [(k, v) for k, v in parts if v]
+        bar = "".join(f'<i class="st-{E(k.lower())}" style="flex:{v}" title="{E(k)}: {v}"></i>' for k, v in parts)
+        leg = "".join(f'<li><i class="st-{E(k.lower())}"></i>{E(k)} <b>{v}</b></li>' for k, v in parts)
+        tiles.append(f'<section class="fp-tile"><h2 class="fp-tk">How it stands</h2><div class="fp-stack" role="img" aria-label="'
+                     + E(", ".join(f"{k} {v}" for k, v in parts)) + f'">{bar}</div><ul class="fp-leg">{leg}</ul>'
+                     f'<p class="fp-note">Standing is the strength of the evidence, not importance. <a href="/methods/#appraisal">How it is graded</a></p></section>')
+        return f'<div class="fp-pulse" aria-label="The pulse">{"".join(tiles)}</div>'
+
     def today(self):
-        if self.digests:
-            nav = f'<p class="actions"><a class="btn" href="/">Explore the map</a><a class="btn ghost" href="/days/">All days</a><a class="btn ghost" href="/library/">Library</a></p>'
-            body = self.stats_line() + self.digest_block(self.digests[0]) + nav
-        else:
+        items = list(self.items.values())
+        if not items:
             body = '<section class="pagehead"><h1>Warming up</h1><p>The engine hasn\'t published its first discoveries yet. Check back in a few hours.</p></section>'
-        self.page("today/index.html", "Today", body, active="/today/")
+            return self.page("today/index.html", "Front page", body, active="/today/")
+        name = self.persona_name()
+        dates = sorted({it["date"] for it in items})
+        last = dates[-1]
+        recent = set(dates[-self.FRONT_DAYS:])
+        week0 = (datetime.strptime(last, "%Y-%m-%d") - timedelta(days=6)).strftime("%Y-%m-%d")
+        week = [it for it in items if it["date"] >= week0]
+        pool = [it for it in items if it["date"] in recent and self.ev_class(it)[0] != "Retracted"]
+        picks = self.front_picks(pool, 5)
+        lr = (self.state.get("last_run") or {})
+        when = lr.get("at", "")
+        cycle = (f'{lr.get("added", 0)} new this cycle · last cycle {tm(when, "datetime")}' if when else "")
+        head = (f'<header class="fp-mast"><div class="fp-line"><span>{datetime.strptime(last, "%Y-%m-%d").strftime("%A %-d %B %Y")}</span>'
+                f'<span title="The {ordinal(len(dates))} day with new discoveries">Edition {len(dates)}</span><span>{cycle}</span></div>'
+                f'<h1 class="fp-name">{E(self.site["title"])}</h1>'
+                f'<p class="fp-tag">What {E(name)} has read in open research: {len(items):,} discoveries in {len(self.topics)} domains, each with its evidence graded and its sources linked.</p>'
+                f'<nav class="fp-desks" aria-label="Desks">' + "".join(f'<a href="#desk-{E(t["id"])}">{E(t["name"])}</a>' for t in self.topics) + "</nav></header>")
+        body = head + self.pulse(items, dates, week)
+        main = ""
+        if picks:
+            L = picks[0]
+            summ = self.paras(L.get("summary") or "")
+            main += (f'<article class="fp-lead">{self.front_kicker(L)}<h2><a href="{self.url(L)}">{E(L["title"])}</a></h2>'
+                     + (f'<p class="fp-stand-first">{E(L["why_it_matters"])}</p>' if L.get("why_it_matters") else "")
+                     + f'<p class="fp-by">{self.front_byline(L)}</p><div class="fp-cols">{summ}</div>'
+                     f'<p class="fp-more"><a href="{self.url(L)}">Read the dossier →</a><a href="/?focus={E(L["id"])}">See it on the map</a></p></article>')
+        if len(picks) > 1:
+            main += '<div class="fp-seconds">' + "".join(
+                f'<article class="fp-sec">{self.front_kicker(it)}<h3><a href="{self.url(it)}">{E(it["title"])}</a></h3>'
+                f'<p>{E(clip(it.get("why_it_matters") or it.get("summary") or "", 230))}</p><p class="fp-by">{self.front_byline(it, 2)}</p></article>' for it in picks[1:]) + "</div>"
+        d = self.digests[0] if self.digests else None
+        if d and (d.get("narrative") or d.get("headline")):
+            main += (f'<section class="fp-note-wren"><h2 class="fp-tk">From {E(name)}’s notebook · {nice_date(d["date"])}</h2>'
+                     f'<h3>{E(d.get("headline") or "")}</h3><div class="prose">{self.paras(d.get("narrative", ""))}</div>{self.voice(d.get("thought"))}'
+                     f'<p class="fp-more"><a href="/days/{d["date"]}/">The day in full: all {len(d["items"])} discoveries →</a><a href="/days/">Every day so far</a></p></section>')
+        # The desks: every domain, with how many arrived this week and its strongest of the last fortnight.
+        f0 = (datetime.strptime(last, "%Y-%m-%d") - timedelta(days=13)).strftime("%Y-%m-%d")
+        shown = {it["id"] for it in picks}
+        desks = ""
+        for t in self.topics:
+            its = [it for it in items if it["topic"] == t["id"]]
+            if not its:
+                continue
+            fresh = sorted((it for it in its if it["date"] >= f0 and it["id"] not in shown), key=lambda it: (-self.front_score(it), it["date"]))[:3]
+            fresh = fresh or sorted(its, key=lambda it: it["date"], reverse=True)[:2]
+            nw = sum(1 for it in its if it["date"] >= week0)
+            li = "".join(f'<li><a href="{self.url(it)}">{E(it["title"])}</a><span>{E(self.ev_class(it)[0])} · {nice_date(it["date"])}</span></li>' for it in fresh)
+            desks += (f'<section class="fp-desk-box" id="desk-{E(t["id"])}" style="--c:{self.tvar(t["id"])}"><h3><a href="/topics/{E(t["id"])}/">{E(t["name"])}</a></h3>'
+                      f'<p class="fp-dn">{nw} this week · {len(its)} in all</p><ul>{li}</ul></section>')
+        main += f'<section class="fp-desks-all" aria-label="The desks"><h2 class="fp-tk fp-rule">The desks</h2><div class="fp-desk-grid">{desks}</div></section>'
+        newest = sorted(items, key=lambda it: (it["date"], it.get("added", "")), reverse=True)[:12]
+        rail = "".join(f'<li><span class="fp-when">{tm(it.get("added") or it["date"])}</span><a href="{self.url(it)}">{E(it["title"])}</a>'
+                       f'<span class="fp-desk" style="--c:{self.tvar(it["topic"])}">{E(self.tmap.get(it["topic"], {}).get("name", it["topic"]))}</span></li>' for it in newest)
+        aside = (f'<aside class="fp-rail"><section><h2 class="fp-tk fp-rule">Latest</h2><ol class="fp-latest">{rail}</ol>'
+                 f'<p class="fp-more"><a href="/">All {len(items):,} on the map →</a></p></section>'
+                 f'<section class="fp-how"><h2 class="fp-tk">How to read this page</h2>'
+                 f'<p>{E(name)} reads open research around the clock, about {self.per_day(items)} discoveries a day, across {len(self.topics)} domains, and grades each one’s evidence.</p>'
+                 f'<p>The lead and the stories under it are the strongest of the last {self.FRONT_DAYS} days with new discoveries: the most novel and best-evidenced, read in full where it could be, with confirmed connections counting for more; no domain gets a second story before every other has had one. It is a <a href="/methods/#front">published rule</a>, not an editor’s judgement.</p>'
+                 f'<p>Standing is the strength of the evidence, not importance. The counts describe what was read here, not whole fields.</p>'
+                 f'<p><a href="/methods/">Methods</a> · <a href="/runs/">Runs</a> · <a href="/data/">Data</a></p></section></aside>')
+        body += f'<div class="fp-grid"><div class="fp-main">{main}</div>{aside}</div>'
+        desc = f'{len(items):,} discoveries in open research, with their evidence graded. Leading: {picks[0]["title"]}' if picks else ""
+        self.page("today/index.html", "Front page", f'<div class="front">{body}</div>', desc=desc, active="/today/")
 
     def days(self):
         rows = "".join(f'<li><span class="d">{nice_date(d["date"])}</span><a href="/days/{d["date"]}/">{E(d.get("headline", ""))}</a> '
@@ -3877,6 +4008,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <li><b>Rising fields are counted within the source's own fields.</b> An idea is counted only among papers whose main topic is in one of the OpenAlex fields of the discovery it came from (OpenAlex files each paper under up to three topics, each in one of 26 fields; if it has none, the commonest field in the discovery's domain), and only discoveries from those fields are listed with it. A paper on brain-to-brain synchrony filed under Psychology and Neuroscience is counted in both; optics stays out of a climate paper's count.</li></ul>
 <p>What this does not catch: two families agreeing is not proof, since they learnt from overlapping text and can share a mistake, and a connection both miss is never found; and one field can hold more than one sense of a phrase (spatial coherence of ground motion in seismology and of climate change across regions are both Earth sciences).</p>
 {self.link_evidence()}</section>
+<section id="front"><h2>The front page</h2><p>The <a href="/today/">front page</a> leads with the strongest discovery of the last {self.FRONT_DAYS} days with new ones, by a fixed rule rather than an editor: novelty (landmark 3, significant 2, notable 1, incremental 0) plus the strength of its evidence (strong 2, moderate 1.2, preliminary 0.5, anecdotal 0), half a point for being read in full text, 0.4 for each confirmed connection (up to two), and its triage score out of 10, divided by 10. Retracted work never leads. The four stories under the lead are the next strongest, taken so that no domain has a second story before every domain in the pool has one; ties go to the newest. A discovery's value (below) would be the better measure, but it is only settled five days after arrival, so the newest have none yet. The pulse counts what was read here: the share with a connection counts discoveries at either end of a confirmed link, and "rising fastest" is the growth of a phrase's share of its field's papers, from OpenAlex, as on the <a href="/horizon/">Horizon</a>.</p></section>
 <section id="value"><h2>Value & learning</h2><p>Five days after arriving, a discovery is scored by what happened next: <code>{E(reward)}</code>. Uptake is how the wider research community has taken the work up, judged against work of its own field and year (OpenAlex's citation percentile, plus a little for each influential citation; stars or likes for projects, models and datasets); work under a year old has had no time to be cited and is never scored below neutral for it. It is there so that the engine's own questions (evidence and answers) are not the only judge of what mattered. Values train three things: the search bandit (Beta posteriors per query; weak queries rest after {ln.get('rest_after_pulls', 12)} searches), a logistic-regression taste model on candidate embeddings (time-based 75/25 holdout, blended in only when its AUC beats chance), and prediction calibration (Brier score). See the <a href="/observatory/">Observatory</a>.</p>
 <p><b>Search policy.</b> Queries are chosen by linear Thompson sampling over query features (a fixed 24-dimensional random projection of the query embedding, topic, origin, local corpus density, log tries), ridge prior 1, posterior scale {E(str((self.params.get('learning') or {}).get('exploration', 0.35)))}. Each run the fast model proposes up to two variants per topic (topics below 12 live queries); arms confidently worse than their topic's best (mean + 2 sd below, after 4 tries) are retired. A decision's reward is the soft-or of its discoveries' rewards, each blended from a calibrated proxy (triage score, novelty, early links; linear fit on mature items) to its settled value over the maturity window, plus an intrinsic bonus × {E(str((self.params.get('learning') or {}).get('intrinsic_weight', 0.25)))}: half count-style (1 − density of the queried region), half learning progress (fall in the reward model's absolute error per topic). Every choice logs its Thompson probability (300 posterior samples); alternative policies are scored prequentially with self-normalised importance sampling (weights clipped at 20) and 200-sample bootstrap intervals. Feed items (arXiv categories) are outside the policy and earn it nothing.</p>
 <p><b>Cost controls.</b> Before triage every candidate is embedded once and dropped if its cosine similarity to an existing discovery is at least {E(str(self.cfg_budget().get('dup_corpus', 0.93)))} or to another candidate in the run at least {E(str(self.cfg_budget().get('dup_batch', 0.95)))}. Hacker News, GitHub, Hugging Face and Wikipedia are searched for a topic only when a Thompson sample from its Beta(1 + hits, 1 + misses) belief (a hit is a search that yields a candidate passing triage; evidence decays ×{E(str(self.cfg_budget().get('source_gate_decay', 0.97)))} per run) is at least {E(str(self.cfg_budget().get('source_gate_min', 0.2)))}, or otherwise with probability {E(str(self.cfg_budget().get('source_gate_floor', 0.12)))}; arXiv is always searched. Links are judged three new discoveries per call. Full runs, after arXiv's daily announcement, also read the arXiv category feeds; light runs only search.</p></section>
@@ -3933,7 +4065,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 <li>A word can mean different things in different fields. Links and rising fields are guarded against this (see <a href="#words">Same word, different meaning</a>), but the guard is a model\'s judgement and a field classification, not a check of what each paper means by the word.</li>
 <li>Places are named by a model and can be missed, too broad or wrong; affiliations say where authors worked, not where research happened. The sources read are mostly English-language and arXiv-heavy, so some regions are under-represented.</li>
 <li>Arxiv abstracts are stored as openly licensed metadata; other source text is not republished.</li></ul></section>
-</article><aside><nav class="panel pad toc"><div class="kicker">On this page</div><a href="#pipeline">Pipeline</a><a href="#models">Models</a><a href="#appraisal">Appraisal</a><a href="#relations">Relationships</a><a href="#value">Value & learning</a><a href="#integrity">Evidence integrity</a><a href="#analysis">Analysis methods</a><a href="#authority">Authority metadata</a><a href="#world">Places</a><a href="#params">Parameters</a><a href="#runs">Run log</a><a href="#caveats">Limitations</a></nav>
+</article><aside><nav class="panel pad toc"><div class="kicker">On this page</div><a href="#pipeline">Pipeline</a><a href="#models">Models</a><a href="#appraisal">Appraisal</a><a href="#relations">Relationships</a><a href="#front">The front page</a><a href="#value">Value & learning</a><a href="#integrity">Evidence integrity</a><a href="#analysis">Analysis methods</a><a href="#authority">Authority metadata</a><a href="#world">Places</a><a href="#params">Parameters</a><a href="#runs">Run log</a><a href="#caveats">Limitations</a></nav>
 <div class="panel pad small"><div class="kicker">Data</div><p style="margin:.3rem 0">The whole corpus is downloadable as JSON, CSV, BibTeX and GraphML.</p><a href="/data/">Downloads →</a></div></aside></div>"""
         self.page("methods/index.html", "Methods", body, active="/methods/")
 
@@ -4502,7 +4634,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
         body = ('<div class="pagehead"><div class="kicker">Yours alone</div><h1>For you</h1><p class="lede">What is new for you since your last visit: in the domains you keep, '
                 'from the people and investigations you follow, and where you left off. It is put together in this browser from what you chose here; nothing is sent anywhere.</p></div>'
                 '<div id="fyApp"><p class="muted">Loading…</p></div>'
-                '<noscript><p>This page is put together in your browser, so it needs JavaScript. <a href="/today/">Today</a> lists what arrived.</p></noscript>')
+                '<noscript><p>This page is put together in your browser, so it needs JavaScript. <a href="/today/">The front page</a> lists what arrived.</p></noscript>')
         self.page("for-you/index.html", "For you", body, active="/for-you/", desc="What is new for you: your domains, the people and investigations you follow, and what you saved.",
                   scripts='<script src="/assets/follow.js" defer></script><script src="/assets/foryou.js" defer></script>')
 
@@ -4532,7 +4664,7 @@ alternative strategies can be scored on the same history (<b>off-policy evaluati
 </fieldset>
 <fieldset><legend>Content</legend>
 {row("Topics", "Hide topics you are not interested in from lists, cards, the library and the map.", '<div class="ctl" style="justify-self:start;grid-column:1/-1;grid-row:auto">' + topics + '</div>')}
-{row("Start page", "What opens when you visit the home page.", seg("home", [("map", "3D map"), ("today", "Today"), ("foryou", "For you")]))}
+{row("Start page", "What opens when you visit the home page.", seg("home", [("map", "3D map"), ("today", "Front page"), ("foryou", "For you")]))}
 {row("Dates", "Show absolute dates or how long ago.", seg("dates", [("absolute", "Absolute"), ("relative", "Relative")]))}
 {row("Time zone", "Times in your local zone or UTC.", seg("tz", [("local", "Local"), ("utc", "UTC")]))}
 {row("Library page size", "Rows per page in the Library, and rows shown at a time in the Evidence table.", seg("perPage", [(25, "25"), (50, "50"), (100, "100"), (250, "250")]))}

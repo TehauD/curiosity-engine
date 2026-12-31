@@ -2238,3 +2238,22 @@ def test_packed_pages_keep_every_byte_header_and_redirect(tmp_path):
     assert {f.name: f.read_bytes() for f in (site / "_pack").iterdir()} == first, "the same pages packed into different bundles"
     with pytest.raises(ValueError):
         PACK.pack(str(site), ["people/index.html"], "discover.the-daily.studio")
+
+
+def test_front_page_lead_and_desk_spread():
+    import build
+    S = build.Site
+    site = SimpleNamespace(NOV_W=S.NOV_W, EV_W=S.EV_W)
+    site.front_score = lambda it: S.front_score(site, it)
+    it = lambda i, t, nov="notable", ev="moderate", **k: {"id": i, "topic": t, "date": "2026-12-30", "novelty_level": nov,
+                                                         "evidence": {"strength": ev}, "triage_score": 8, **k}
+    pool = [it("a1", "ai", "landmark", "strong", read_depth="full text"), it("a2", "ai", "significant", "strong"),
+            it("a3", "ai", "significant", "strong"), it("m1", "math"), it("s1", "space", "incremental", "preliminary")]
+    picks = [x["id"] for x in S.front_picks(site, pool, 4)]
+    assert picks[0] == "a1"                                   # the strongest leads
+    assert set(picks[1:3]) == {"m1", "s1"}                    # every other desk has a story before a second from AI
+    assert picks[3] == "a2"
+    # read in full and confirmed links count for more; a back-link (the other end's copy) does not count twice
+    assert S.front_score(site, it("x", "ai", read_depth="full text")) > S.front_score(site, it("y", "ai"))
+    linked = it("z", "ai", links=[{"id": "q"}, {"id": "r", "back": True}])
+    assert abs(S.front_score(site, linked) - S.front_score(site, it("w", "ai")) - 0.4) < 1e-9

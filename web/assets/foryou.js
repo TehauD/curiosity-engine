@@ -116,7 +116,7 @@
         + `<p class="small"><a href="/investigations/">All investigations →</a></p></div>` : "")
       + `<div class="fystep" role="group" aria-labelledby="fyS3"><p class="fyst" id="fyS3"><span class="fyn">${Object.keys(D.inv).length ? 4 : 3}</span> Start page</p>`
       + `<p class="small muted">What opens when you come back to the home page.</p>`
-      + `<div class="seg" role="group" aria-labelledby="fyS3" data-pref="home">${[["map", "3D map"], ["today", "Today"], ["foryou", "For you"]].map(([v, l]) => `<button type="button" data-v="${v}" data-k="h:${v}" aria-pressed="${(P.home || "map") === v}">${l}</button>`).join("")}</div>`
+      + `<div class="seg" role="group" aria-labelledby="fyS3" data-pref="home">${[["map", "3D map"], ["today", "Front page"], ["foryou", "For you"]].map(([v, l]) => `<button type="button" data-v="${v}" data-k="h:${v}" aria-pressed="${(P.home || "map") === v}">${l}</button>`).join("")}</div>`
       + `<p class="small muted">Export it all from <a href="/settings/#prefsExport">Settings</a> to take For you to another browser.</p></div>`
       + `</div><p class="fydone"><button type="button" class="btn sm" data-a="done" data-k="done">Done</button></p></details>`;
 
@@ -135,12 +135,12 @@
     let sNew = `<section class="block" id="fy-new" aria-labelledby="fyH1"><div class="sechead"><h2 id="fyH1">${first ? "This week in your domains" : "New in your domains"}</h2>`
       + `<span class="small"><a href="/">See them on the map →</a></span></div>`;
     if (!kept.length) sNew += `<p class="muted">You have hidden every domain. Keep some in <a href="#fy-setup" data-a="setup">Make it yours</a>.</p>`;
-    else if (!fresh.length) sNew += `<p class="muted">Nothing new in your domains since your last visit. <a href="/today/">Today</a> lists the latest run, and <a href="/explore/">Explore</a> has ways in.</p>`;
+    else if (!fresh.length) sNew += `<p class="muted">Nothing new in your domains since your last visit. <a href="/today/">The front page</a> leads with the latest, and <a href="/explore/">Explore</a> has ways in.</p>`;
     else {
       if (!first && base < oldest) sNew += `<p class="small muted">You have been away a while: these are from the newest ${D.items.length} arrivals. The <a href="/library/">Library</a> has every one.</p>`;
       if (opened) sNew += `<p class="small muted">You have already opened ${opened} of these ${fresh.length}; they come last.</p>`;
       sNew += `<div class="cards grid">${shown.map(it => card(it, T, !!read[it.id])).join("")}</div>`;
-      if (fresh.length > shown.length) sNew += `<p class="small">${fresh.length - shown.length} more: <a href="/today/">Today</a> · <a href="/library/">Library</a></p>`;
+      if (fresh.length > shown.length) sNew += `<p class="small">${fresh.length - shown.length} more: <a href="/today/">Front page</a> · <a href="/library/">Library</a></p>`;
     }
     sNew += `</section>`;
 
@@ -249,6 +249,6 @@
     BY = Object.fromEntries(D.items.map(it => [it.id, it]));
     render();
   }).catch(() => {
-    app.innerHTML = `<p class="muted">For you could not be loaded just now. <a href="/today/">Today</a> lists what arrived.</p>`;
+    app.innerHTML = `<p class="muted">For you could not be loaded just now. <a href="/today/">The front page</a> lists what arrived.</p>`;
   });
 })();
