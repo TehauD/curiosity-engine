@@ -1,0 +1,202 @@
+{
+ "id": "9f41da151558",
+ "slug": "optimizing-interferometers-for-gravity-induced-qua-9f41da",
+ "url": "https://doi.org/10.1088/1402-4896/aec054",
+ "discussion": null,
+ "source": "OpenAlex",
+ "published": "2026-11-19",
+ "added": "2027-01-01T01:58:16+00:00",
+ "date": "2027-01-01",
+ "topic": "reality",
+ "found_via": {
+  "query": "quantum entanglement massive particles",
+  "question": null,
+  "service": "OpenAlex search"
+ },
+ "title": "Optimizing interferometers for gravity-induced quantum entanglement",
+ "original_title": "Optimal interferometer for generating gravitationally induced quantum entanglement",
+ "biblio": {
+  "authors": [
+   "Alireza Maleki"
+  ],
+  "doi": "10.1088/1402-4896/aec054",
+  "arxiv_id": "2610.04471",
+  "venue": "Physica Scripta",
+  "year": 2026,
+  "cited_by": 2,
+  "openalex": "https://openalex.org/W7220726423"
+ },
+ "abstract": "",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Peer-reviewed design study for tabletop quantum gravity tests.",
+ "taste_p": null,
+ "arm": "reality|quantum entanglement massive particles",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "thinkingmachines/inkling-2-small",
+ "links": [],
+ "answers": [],
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7220726423",
+  "matched_by": "search",
+  "checked": "2027-01-01",
+  "type": "article",
+  "year": 2026,
+  "status": "published",
+  "venue": "Physica Scripta",
+  "venue_type": "journal",
+  "publisher": "IOP Publishing",
+  "published_doi": "https://doi.org/10.1088/1402-4896/aec054",
+  "cited_by": 2,
+  "fwci": 0.7779,
+  "percentile": 0.65641436,
+  "top1": false,
+  "top10": false,
+  "references": 49,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2610.04471",
+  "institutions": [],
+  "authors": [
+   {
+    "name": "Alireza Maleki",
+    "openalex": "A5102486935",
+    "orcid": "https://orcid.org/0000-0002-0305-0340",
+    "position": "first",
+    "corresponding": true,
+    "institutions": []
+   }
+  ],
+  "countries": [],
+  "field": "Physics and Astronomy",
+  "topic_fields": [
+   {
+    "name": "Physics and Astronomy",
+    "id": "31"
+   }
+  ],
+  "subfield": "Nuclear and High Energy Physics",
+  "topic": "Noncommutative and Quantum Gravity Theories",
+  "citations_by_year": [
+   [
+    2026,
+    2
+   ]
+  ]
+ },
+ "schema": 2,
+ "summary": "This theoretical paper analyzes two massive particles in identical Mach-Zehnder interferometers and derives exact gravitational phase shifts without relying only on the usual horizontal-arm approximation. It argues that full geometry, especially vertical arm length and mirror symmetry, can increase the induced phase and entanglement, with the mirror-symmetric layout helping most at small d/l. It also connects concurrence to CHSH/Bell violation, finding peak violation at a phase difference of pi and with 50:50 beam splitters. It reports no experiment; feasibility remains limited by decoherence and background forces.",
+ "why_it_matters": "The work matters to researchers trying to test whether gravity has quantum character, because gravity-mediated entanglement is one of the few proposed empirical routes to that question. If the geometric optimization holds up experimentally, interferometer design becomes a practical lever for making such tests more sensitive.",
+ "research_question": "How does the geometric configuration of a two-mass Mach-Zehnder interferometer affect the generation and detectability of gravitationally induced quantum entanglement?",
+ "method": "The study is an analytical theory calculation using a two-qubit representation of two massive particles, each traversing an identical Mach-Zehnder interferometer separated by distance d. It derives gravitational phase shifts including vertical-arm contributions, computes concurrence and Bell/CHSH parameters, and compares beam-splitter reflectivities and mirror-symmetric versus translation-symmetric geometries. No experiment or numerical benchmark is reported.",
+ "findings": [
+  "The CHSH bound is |<B>| <= 2, violation above 2 signals quantum correlations, and the text gives Bmax = 2sqrt(1+C^2) and Bmax = 2sqrt(1+16(r1r2t1t2)^2 sin^2(Delta phi/2)).",
+  "The maximum Bell violation peaks when the phase difference between the input beams, Delta phi, is set to pi.",
+  "The optimal violation is achieved when the reflectivity of both beam splitters is set to 50:50.",
+  "Neglecting the vertical arms of the interferometer can lead to significant inaccuracies, so the full geometry is needed for reliable predictions.",
+  "The mirror-symmetric Mach-Zehnder configuration yields a larger induced phase than the translation-symmetric setup, with the advantage most pronounced at small separations d/l."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "preliminary",
+  "rationale": "The full text provides analytical derivations and qualitative plots, but no experiment, independent replication, or measured data are reported."
+ },
+ "limitations": [
+  "No experiment, simulation benchmark, or measured data are reported; the results are analytical and depend on the idealized two-qubit/Mach-Zehnder model.",
+  "The text itself notes the need for an order-unity gravitational phase while gravity remains dominant, micrometer-scale separations, large yet coherent masses, suppression of electrostatic or Casimir backgrounds, and cryogenic decoherence control.",
+  "Concurrence is not directly observable, so entanglement must be inferred through Bell/CHSH-type measurements rather than measured as a standalone quantity."
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "It refines existing gravity-mediated entanglement proposals by treating full interferometer geometry and optimization rather than introducing a new experimental paradigm.",
+ "key_claims": [
+  "Geometric optimization can substantially enhance the gravitationally induced phase shift.",
+  "Neglecting vertical arms can lead to significant inaccuracies.",
+  "Mirror-symmetric Mach-Zehnder geometry yields a larger induced phase than translation-symmetric geometry.",
+  "Optimal Bell-inequality violation occurs with 50:50 beam splitters."
+ ],
+ "concepts": [
+  "quantum gravity",
+  "gravitationally induced entanglement",
+  "mach-zehnder interferometry",
+  "bell inequality",
+  "concurrence",
+  "decoherence"
+ ],
+ "techniques": [
+  "mach-zehnder interferometry",
+  "two-qubit model",
+  "chsh inequality",
+  "concurrence"
+ ],
+ "fields": [
+  "quantum gravity",
+  "quantum foundations"
+ ],
+ "places": [],
+ "eli5": "Scientists want to know if gravity is quantum by seeing whether two tiny masses can become linked just by pulling on each other. This paper calculates how to shape the paths in an interferometer so that tiny gravitational tug creates the biggest possible quantum link, but it does not build the experiment.",
+ "questions": [
+  "Can mirror-symmetric geometry be realized at micrometer-scale separations while suppressing electrostatic and Casimir backgrounds?",
+  "What mass, coherence time, and decoherence limits are required to reach an order-unity gravitational phase?",
+  "How much do vertical-arm corrections change the predicted feasibility of proposed gravity-mediated entanglement experiments?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2027-01-01T01:58:16+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 7,
+  "found": 7,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2027-01-01T01:58:16+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "Our analysis reveals that geometric optimization can substantially enhance the gravitationally induced phase shift, thereby improving the prospects for experimental detection of gravity-mediated entanglement.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Our analysis showed that neglecting the vertical arms of the interferometer can lead to significant inaccuracies.",
+    "found": true,
+    "section": "Summary and Conclusion"
+   },
+   {
+    "quote": "the mirror-symmetric Mach–Zehnder configuration yields a larger induced phase",
+    "found": true,
+    "section": "Summary and Conclusion"
+   },
+   {
+    "quote": "the optimal violation is achieved when the reflectivity of both beam splitters is set to 50:50.",
+    "found": true,
+    "section": "Measurement of the Entanglement in Experiment"
+   }
+  ]
+ },
+ "vec_wait": "2027-01-01T01:58:16+00:00",
+ "notices": {
+  "checked": "2027-01-01",
+  "source": "Crossref",
+  "items": []
+ },
+ "cited": {
+  "found": true,
+  "checked": "2027-01-01",
+  "source": "Semantic Scholar",
+  "n": 0,
+  "capped": false,
+  "influential": 0,
+  "intents": {
+   "background": 0,
+   "methodology": 0,
+   "result": 0
+  },
+  "notable": []
+ }
+}

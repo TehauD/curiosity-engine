@@ -1,0 +1,168 @@
+{
+ "id": "4f3b61a5efa8",
+ "slug": "jwst-water-spectra-reveal-fast-inner-disk-gas-moti-4f3b61",
+ "url": "https://arxiv.org/abs/2612.48938",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-30",
+ "added": "2027-01-01T01:56:21+00:00",
+ "date": "2027-01-01",
+ "topic": "cosmos",
+ "found_via": {
+  "query": "arxiv:astro-ph.EP+astro-ph.GA+astro-ph.CO",
+  "question": null
+ },
+ "title": "JWST water spectra reveal fast inner-disk gas motions",
+ "original_title": "Water in Protoplanetary Disks with JWST-MIRI: Supersonic Velocities at $< 1$ au, Consistent with High Turbulence",
+ "biblio": {
+  "authors": [
+   "John McCaskill",
+   "Andrea Banzatti",
+   "Sebastiaan Krijt",
+   "Giovanni Rosotti",
+   "Colette Salyk",
+   "Benoît Tabone",
+   "Ke Zhang",
+   "Klaus M. Pontoppidan",
+   "Till Kaeufer",
+   "Paola Pinilla",
+   "Jenny K. Calahan",
+   "Edwin A. Bergin",
+   "María José Colmenares",
+   "Geoffrey A. Blake",
+   "the JDISCS Collaboration"
+  ],
+  "arxiv_id": "2612.48938",
+  "primary_category": "astro-ph.EP",
+  "categories": [
+   "astro-ph.EP"
+  ],
+  "comment": "Submitted on October 30, 2026. Accepted for publication in ApJ Letters",
+  "pdf": "https://arxiv.org/pdf/2612.48938v1",
+  "updated": "2026-12-30"
+ },
+ "abstract": "Gas dynamics play a fundamental role in disk evolution and planet formation, and obtaining measurements in inner disks is today a priority. In this work, we show that water spectra observed with JWST-MIRI now provide the opportunity to measure line broadening from the local velocity dispersion, down to 1-$10\\%$ of MIRI's resolving power, from the mutual saturation of partly overlapping transitions. We use a water spectrum from the JDISC Survey observed from the disk of CI Tau and perform a multicomponent slab retrieval that simultaneously fits for: 1) the decoupled excitation of multiple water bands, 2) the disk-rotation Keplerian broadening, and 3) the local-motion line broadening. A significant supra-thermal velocity is clearly favored in the hotter inner disk reservoir (1000-1400 K), indicating a velocity dispersion with $σ\\sim 4$-5 km/s. This is up to a factor of 7 larger than thermal broadening ($\\sim 0.75$ km/s), demonstrating that the disk surface is highly dynamic. We introduce an empirical diagnostic for local line broadening and find that CI Tau is consistent with several T Tauri disks, suggesting that Mach velocities of $\\sim 2$-2.5 are common at $< 1$ au. If attributed to turbulence, this implies $α\\gtrsim 1$ in the disk surface at $< 0.5$ au, consistent with an MRI-active region. Measuring the local velocity dispersion from MIRI spectra has far-reaching implications for our understanding of disk dynamics, chemistry, and planet formation, including the processes that govern accretion, dust and pebbles, and water abundance in the terrestrial-planet region.",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Surprising JWST measurement: supersonic turbulence in inner disks",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "thinkingmachines/inkling-2-small",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "JWST-MIRI spectra of water in the CI Tau protoplanetary disk show that partly overlapping lines are broadened by local motions, not just Keplerian rotation. The hot inner reservoir (1000-1400 K, about 0.1-0.2 au) favors a velocity dispersion of about 4-5 km/s, up to seven times the roughly 0.75 km/s thermal width. The broadening falls to about 1 km/s near 440 K at about 0.6 au. An empirical line-ratio diagnostic suggests similar Mach 2-2.5 broadening in several other T Tauri disks.",
+ "why_it_matters": "Inner-disk turbulence controls accretion, dust growth, pebble drift, gap opening and how water reaches rocky planets. If the broadening is turbulence, the disk surface inside about 0.5 au is MRI-active with alpha >=1, and earlier slab fits may have underestimated water column densities by factors of at least 2-5.",
+ "research_question": "Can JWST-MIRI water spectra measure the local velocity dispersion in inner protoplanetary disks, and how large is it?",
+ "method": "This is an observational spectroscopy study of the JDISC Survey water spectrum of CI Tau, fitted with a multicomponent slab model (iSLAT, JAX-based) that decouples vibrational excitation of water bands, fits Keplerian broadening, and leaves local line broadening as a free parameter. The authors also built an empirical diagnostic from partly separated versus exactly overlapping O-P water line pairs near 16.725 and 16.984 μm (Eu ~6000 K) and applied it to other disks.",
+ "findings": [
+  "A significant supra-thermal velocity is favored in the hotter inner disk reservoir (1000-1400 K), with velocity dispersion sigma ~4-5 km/s.",
+  "That broadening is up to a factor of 7 larger than thermal broadening (~0.75 km/s), and decreases to ~1 km/s at T~440 K and ~0.6 au (2 times thermal).",
+  "The implied Mach velocities are ~2-2.5 at <1 au; if attributed to turbulence, this implies alpha >=1 in the disk surface at <0.5 au, consistent with an MRI-active region.",
+  "The new empirical diagnostic finds CI Tau consistent with several T Tauri disks, suggesting Mach velocities of ~2-2.5 are common at <1 au.",
+  "The authors state that previously published slab fits underestimate slab column density by factors of at least 2-5 depending on the assumed local broadening."
+ ],
+ "evidence": {
+  "type": "observational",
+  "strength": "moderate",
+  "rationale": "The result uses high-quality JWST-MIRI spectra and a detailed retrieval, but the detailed case is one disk and the broader claim rests on an empirical diagnostic with model-dependent interpretation."
+ },
+ "limitations": [
+  "The detailed retrieval is for one disk (CI Tau); the wider claim rests on an empirical diagnostic rather than full fits of many disks.",
+  "The supra-thermal width could come from random motion, line-of-sight velocity shear, transonic accretion or disk winds, or a combination; pressure broadening is argued unlikely but the wind/shear contribution is unresolved.",
+  "Slab fits have a column-density/broadening degeneracy and the work calls for 2D/3D radiative transfer, non-LTE excitation and thermo-chemical velocity models; emission comes from a surface layer (z/R ~0.2), not necessarily the midplane."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It adds a new opacity-overlap diagnostic and simultaneous fit that isolate local broadening, but the physical interpretation remains model-dependent and is demonstrated in detail mainly for CI Tau.",
+ "key_claims": [
+  "CI Tau's hot inner water reservoir has supra-thermal local broadening of about 4-5 km/s.",
+  "That broadening is up to seven times the thermal width.",
+  "If turbulent, it implies alpha >=1 in the disk surface inside 0.5 au.",
+  "Similar broadening may be common in T Tauri disks inside 1 au."
+ ],
+ "concepts": [
+  "protoplanetary disks",
+  "line broadening",
+  "turbulence",
+  "opacity overlap",
+  "magneto-rotational instability",
+  "water spectroscopy"
+ ],
+ "techniques": [
+  "jwst-miri spectroscopy",
+  "multicomponent slab retrieval",
+  "islat",
+  "line ratio diagnostic"
+ ],
+ "fields": [
+  "astrophysics",
+  "planetary science"
+ ],
+ "places": [],
+ "eli5": "A young star is surrounded by a disk of gas and dust where planets form. JWST saw water vapor there moving much faster than heat alone can explain, so the disk's surface is probably very stirred up.",
+ "questions": [
+  "Is the broadening mainly turbulence, a disk wind, or line-of-sight shear?",
+  "Does the high turbulence reach the midplane where planets form, or only the surface layer?",
+  "How common is this across T Tauri disks when modeled with 2D/3D non-LTE radiative transfer?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2027-01-01T01:56:21+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 9,
+  "found": 7,
+  "missing": [
+   {
+    "field": "findings",
+    "i": 1,
+    "numbers": [
+     "440 K"
+    ]
+   },
+   {
+    "field": "summary",
+    "i": 0,
+    "numbers": [
+     "440 K"
+    ]
+   }
+  ]
+ },
+ "claim_support": {
+  "checked": "2027-01-01T01:56:21+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "A significant supra-thermal velocity is clearly favored in the hotter inner disk reservoir (1000-1400 K), indicating a velocity dispersion with $σ\\sim 4$-5 km/s.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "This is up to a factor of 7 larger than thermal broadening ($\\sim 0.75$ km/s), demonstrating that the disk surface is highly dynamic.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "If attributed to turbulence, this implies $α\\gtrsim 1$ in the disk surface at $< 0.5$ au, consistent with an MRI-active region.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "We introduce an empirical diagnostic for local line broadening and find that CI Tau is consistent with several T Tauri disks, suggesting that Mach velocities of $\\sim 2$-2.5 are common at $< 1$ au.",
+    "found": true,
+    "section": "abstract"
+   }
+  ]
+ },
+ "vec_wait": "2027-01-01T01:58:16+00:00",
+ "authority": {
+  "found": false,
+  "source": "OpenAlex",
+  "checked": "2027-01-01"
+ }
+}
