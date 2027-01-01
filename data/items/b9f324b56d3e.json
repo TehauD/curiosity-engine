@@ -1,0 +1,154 @@
+{
+ "id": "b9f324b56d3e",
+ "slug": "equinox-one-fixed-measurement-gives-all-fermionic-b9f324",
+ "url": "https://arxiv.org/abs/2612.51129",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-31",
+ "added": "2027-01-01T14:05:34+00:00",
+ "date": "2027-01-01",
+ "topic": "quantum",
+ "found_via": {
+  "query": "quantum algorithm",
+  "question": null
+ },
+ "title": "Equinox: one fixed measurement gives all fermionic overlaps without entangling gates",
+ "original_title": "Optimal fermionic overlap estimation without classical shadows",
+ "biblio": {
+  "authors": [
+   "Aaron Fitzpatrick",
+   "Gerardo Adesso",
+   "Aaron Miller",
+   "Guillermo García-Pérez"
+  ],
+  "arxiv_id": "2612.51129",
+  "primary_category": "quant-ph",
+  "categories": [
+   "quant-ph"
+  ],
+  "pdf": "https://arxiv.org/pdf/2612.51129v1",
+  "updated": "2026-12-31"
+ },
+ "abstract": "Many quantum algorithms for chemistry and materials need only the overlaps of a trial state, prepared on a quantum computer, with many classically known Slater determinants, often chosen only after the experiment. Most approaches to overlap estimation rely on some classical shadow variant. We introduce \\textit{Equinox}, a protocol that computes these overlaps from a single measurement setting where each qubit is measured in the equatorial plane of its Bloch sphere, thus requiring no entangling gates. Each shot yields an unbiased estimator of all overlaps, computed classically through one Pfaffian. Equinox offers four advantages over shadow-based approaches: (i) entangling-gate-free measurement, versus $O(n^2)$ gates for standard fermionic shadows; (ii) optimal-on-average estimator variance that does not grow with system size; (iii) orders-of-magnitude faster, numerically stable classical post-processing, with faster quantum hardware execution; and (iv) no ancilla needed even for odd particle numbers. In exact benchmarks at half filling on $8$ to $48$ qubits, matchgate and orbital-rotation shadows require $2$ to $18$ times more shots than Equinox. We test the protocol on a superconducting device with no noise mitigation. For a $20$-qubit H$_{10}$ trial state, Equinox recovers the noiseless quantum-classical auxiliary-field quantum Monte Carlo (QC-AFQMC) and tailored coupled-cluster energies within statistical error, whereas matchgate shadows with the same number of shots cannot resolve even the largest overlaps. For a stretched $24$-qubit H$_{12}$ chain, Equinox resolves overlaps in circuits of up to $415$ two-qubit gates, and QC-AFQMC converges to $0.9\\pm2.9$ mHa below the active-space density matrix renormalisation group energy.",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "New optimal protocol for fermionic overlap estimation, quantum chemistry algorithms",
+ "taste_p": null,
+ "arm": "quantum|quantum algorithm",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "Hybrid quantum-classical algorithms for chemistry and materials (auxiliary-field quantum Monte Carlo, tailored coupled cluster) need the overlaps between a trial state prepared on a quantum computer and many classically known electron arrangements (Slater determinants), often chosen only after the run. The authors propose Equinox, which prepares the trial state in superposition with the vacuum and reads every qubit in a fixed equatorial (X) basis, so no entangling measurement gates are needed; each shot gives an unbiased estimate of all overlaps, which a classical computer extracts from a single Pfaffian. In exact benchmarks at half filling on 8 to 48 qubits, matchgate and orbital-rotation shadows need 2 to 18 times more shots than Equinox. On an IBM superconducting processor with no error mitigation, a 20-qubit H10 trial state gave six overlaps that were 3.7 to 16 standard errors from zero (though damped to 13–38% of their noiseless sizes), while matchgate estimates with the same shot count were statistically indistinguishable from zero; Equinox also used 4 s of QPU time versus 80 s. For a stretched 24-qubit H12 chain, overlaps were resolved in circuits of up to 415 two-qubit gates, and QC-AFQMC landed 0.9 ± 2.9 mHa below the active-space DMRG energy.",
+ "why_it_matters": "In hybrid algorithms the quantum device talks to the classical solver only through measurement data, so the number and variety of measurement circuits directly sets how practical a calculation is. A protocol that needs one fixed readout, no entangling gates, no ancillas and a single Pfaffian classically would cut both the quantum circuit depth and the classical post-processing cost of overlap-based methods such as QC-AFQMC and tailored coupled cluster. If it holds at larger scale, it lowers the bar for running these algorithms on today's noisy processors and on fault-tolerant machines.",
+ "research_question": "Can the overlaps between a quantum-computer trial state and many classically specified Slater determinants be estimated from a single, entangling-gate-free measurement setting, without the randomised measurement circuits used by classical-shadow methods?",
+ "method": "The authors design a protocol (prepare the trial state in superposition with the vacuum with a phase θ, read all qubits in the X basis, then compute overlaps classically from one Pfaffian), and compare it against matchgate and orbital-rotation shadows in exact numerical benchmarks at half filling on 8 to 48 qubits. They then run both methods side by side on the IBM processor ibm_phoenix with raw counts and no twirling, dynamical decoupling or readout-error mitigation, on a 20-qubit H10 chain (10e,10o active space, cc-pVDZ, median CZ error 0.14%, readout error 0.39%) with 10^4 shots each, and feed the measured overlaps into tailored coupled cluster and QC-AFQMC; a stretched 24-qubit H12 chain is also tested.",
+ "findings": [
+  "In exact benchmarks at half filling on 8 to 48 qubits, matchgate and orbital-rotation shadows require 2 to 18 times more shots than Equinox.",
+  "On ibm_phoenix with no error mitigation, Equinox's six largest overlaps for the 20-qubit H10 trial state all had the correct sign and lay 3.7 to 16 standard errors from zero, while matchgate estimates lay only 0.5 to 1.1 standard errors from zero.",
+  "Device noise damped Equinox's overlaps to 13–38% of their noiseless magnitudes: for the Hartree–Fock determinant (noiseless 0.588) Equinox gave 0.160 ± 0.010, versus (0.020 ± 0.014) + (0.0 ± 0.012)i for matchgate shadows after a global phase rotation.",
+  "Matchgate standard errors were a median 1.4 times larger than Equinox's for the same shot budget, and for 10^4 shots Equinox used 4 s of QPU time in one job against 80 s for 2,000 matchgate circuits submitted as 20 jobs.",
+  "For the stretched 24-qubit H12 chain, Equinox resolved overlaps in circuits of up to 415 two-qubit gates and QC-AFQMC converged to 0.9 ± 2.9 mHa below the active-space DMRG energy."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "The protocol's advantages are derived analytically and checked in exact benchmarks up to 48 qubits plus a real superconducting-device run, but the hardware test is a single small molecule with no error mitigation, substantial noise damping, and two of five measured ratios off by 3–4 standard errors."
+ },
+ "limitations": [
+  "Hardware results are noisy and small-scale: overlaps are damped to 13–38% of their noiseless values, and two of the five measured excitation ratios (−0.65 ± 0.07 and −0.23 ± 0.06) deviate from active-space DMRG by about 3 and 4 standard errors, so the abstract's claim that noiseless energies are recovered 'within statistical error' rests on ratios that are not all individually accurate.",
+  "The matchgate comparison depends on analysis choices: only 5 shots per random circuit, and a single global phase chosen to make the Hartree–Fock overlap real and positive (a choice the authors say favours matchgate shadows, since the largest-coefficient phase converged the coupled-cluster equations for only 35 of 200 bootstrap resamples versus 108).",
+  "The exact benchmarks are at half filling on idealised states, and the paper declares pending patent applications by companies of the Algorithmiq group, a competing interest; the 24-qubit H12 energy shift (0.9 ± 2.9 mHa) is itself consistent with zero within its error bar."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Replacing randomised shadow tomography with one fixed equatorial readout referenced to the vacuum is a genuine conceptual simplification for overlap estimation, with measured shot, depth and runtime gains, though it applies to overlaps with Slater determinants rather than to general state…",
+ "key_claims": [
+  "Equinox needs no entangling measurement gates: all shots use one setting, a single parallel layer of Hadamards.",
+  "Matchgate and orbital-rotation shadows need 2 to 18 times more shots than Equinox in exact benchmarks at half filling on 8–48 qubits.",
+  "On noisy hardware with no mitigation, Equinox resolved the six largest overlaps of a 20-qubit H10 trial state while matchgate shadows could not resolve any of them.",
+  "For the same 10^4 shots, Equinox used 4 s of QPU time in one job versus 80 s for matchgate circuits in 20 jobs."
+ ],
+ "concepts": [
+  "fermionic overlap estimation",
+  "classical shadows",
+  "shot noise",
+  "hybrid quantum-classical algorithms",
+  "quantum simulation of chemistry",
+  "measurement error"
+ ],
+ "techniques": [
+  "matchgate shadows",
+  "pfaffian computation",
+  "auxiliary-field quantum monte carlo",
+  "tailored coupled cluster"
+ ],
+ "fields": [
+  "quantum information",
+  "quantum chemistry",
+  "superconducting quantum computing"
+ ],
+ "places": [],
+ "eli5": "Chemists want to know how closely a quantum computer's guess for a molecule's electron arrangement matches a list of simpler arrangements written down on a normal computer. This new method measures every qubit in one simple, fixed way — no tricky two-qubit operations — and from those plain readings a classical computer can work out all the similarities at once, using far fewer measurements than…",
+ "questions": [
+  "Does the fixed equatorial readout stay shot-efficient once realistic noise, readout error and larger active spaces are included beyond 24 qubits?",
+  "Can the part of the noise-induced damping that varies between determinants be corrected, so that measured energies match noiseless references more closely?",
+  "How does Equinox compare with other vacuum-referenced or entangling-free schemes, and with classical sampling of determinants, at 50 qubits and above?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2027-01-01T14:05:34+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 41,
+  "found": 39,
+  "missing": [
+   {
+    "field": "findings",
+    "i": 4,
+    "numbers": [
+     "2.9"
+    ]
+   },
+   {
+    "field": "summary",
+    "i": 0,
+    "numbers": [
+     "2.9"
+    ]
+   }
+  ]
+ },
+ "claim_support": {
+  "checked": "2027-01-01T14:05:34+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "On the quantum processor, all Equinox shots use the same measurement setting: a single parallel layer of Hadamard gates, requiring zero entangling gates after the trial circuit.",
+    "found": true,
+    "section": "Performance and scaling"
+   },
+   {
+    "quote": "In exact benchmarks at half filling on 8 to 48 qubits, matchgate and orbital-rotation shadows require 2 to 18 times more shots than Equinox.",
+    "found": false
+   },
+   {
+    "quote": "The Equinox estimates all have the correct sign and lie 3.7 to 16 standard errors from zero, although device noise leaves only 13–38% of their noiseless magnitudes.",
+    "found": false
+   },
+   {
+    "quote": "Equinox used 4 s of quantum processing unit (QPU) time in a single job, against 80 s for the matchgate circuits, submitted as 20 jobs: a 20-fold difference for the same number of shots.",
+    "found": false
+   }
+  ]
+ },
+ "vec_wait": "2027-01-01T14:08:01+00:00",
+ "authority": {
+  "found": false,
+  "source": "OpenAlex",
+  "checked": "2027-01-01"
+ }
+}

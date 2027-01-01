@@ -1,0 +1,309 @@
+{
+ "id": "2eb1acee6554",
+ "slug": "can-ai-predict-chaotic-three-star-orbits-a-benchma-2eb1ac",
+ "url": "https://arxiv.org/abs/2611.08634",
+ "discussion": null,
+ "source": "Semantic Scholar",
+ "published": "2026-11-05",
+ "added": "2027-01-01T13:59:08+00:00",
+ "date": "2027-01-01",
+ "topic": "latent",
+ "found_via": {
+  "query": "like the best of Wildcard",
+  "question": null,
+  "service": "Semantic Scholar recommendations"
+ },
+ "title": "Can AI predict chaotic three-star orbits? A benchmark on triple-star stability",
+ "original_title": "Benchmarking Machine Learning for Chaotic Three-Body Dynamics in Astrophysics",
+ "biblio": {
+  "authors": [
+   "Sheng Wan",
+   "P. Vynatheya",
+   "Duo Xu",
+   "L. K. Wenliang",
+   "Ye Zhu"
+  ],
+  "arxiv_id": "2611.08634",
+  "year": 2026,
+  "cited_by": 0
+ },
+ "abstract": "",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.0,
+ "triage_reason": "ML for chaotic three-body dynamics",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "The authors simulated 160,000 triple-star systems — 5,000 base configurations chosen near the boundary between stable and unstable orbits, each varied 32 times — and used them to test how well machine-learning models predict what happens next. Given only the initial orbital parameters, learned models beat the classic Mardling–Aarseth stability criterion (accuracy 0.805 vs 0.619) but still leave long-term outcomes largely uncertain. Watching a system for a short while changes the picture: from a 512-step trajectory prefix, XGBoost on dynamical summary features reaches AUROC 0.985 for whether the system stays bound, and a pretrained time-series model (Chronos-2) gives the best multi-horizon survival estimates (MAE 0.0376, IBS 0.0416, versus 0.310 and 0.132 for a train-mean baseline). Exact long-term trajectories remain out of reach: zero-shot foundation models match supervised ones over short forecasts (PANDA MSE 0.222 vs supervised iTransformer 0.212), but errors accumulate in every model over a 512-step open-loop rollout.",
+ "why_it_matters": "It maps precisely where current machine learning can and cannot handle deterministic chaos, using a testbed where the ground truth is exact and cheap to generate in large numbers. For astrophysicists it shows learned models already outperform hand-derived stability formulas for classifying triple systems; for ML researchers it shows pretrained time-series models transfer to physics without any task-specific training, yet still break down over long horizons.",
+ "research_question": "How well can existing machine-learning methods predict the stability and detailed orbital evolution of chaotic hierarchical triple systems near the stable/unstable boundary, and how do they compare with classical astrophysical stability criteria?",
+ "method": "The team built a controlled perturbation-ensemble dataset: 5,000 base hierarchical triple systems with initial conditions near the critical stability boundary (roughly 40% predicted stable by a prior MLP model), each simulated with 32 nearby phase-space variations for 160,000 systems total, integrated with the REBOUND N-body code using the 15th-order IAS15 integrator over 10,000 outer orbits (2,001 sampled time points). Systems are described by 15 dimensionless orbital features rather than raw positions and velocities, and each 32-member ensemble is treated as the unit for data splitting and evaluation. They then benchmarked a hierarchy of tasks — binary and fraction stability prediction from initial conditions, prefix-based stability, multi-horizon survival, and 128-step and 512-step…",
+ "findings": [
+  "From initial conditions alone, XGBoost reached the best binary stability results (accuracy 0.805, F1 0.535) against 0.619 accuracy and 0.441 F1 for the Mardling–Aarseth criterion, with the Vynatheya et al. MLP giving the strongest threshold-independent discrimination (AUROC 0.909, AUPRC 0.718).",
+  "Stable-fraction regression from initial conditions stayed weak: XGBoost achieved MSE 0.088 and R² 0.444, with MAE 0.233 versus 0.218 for the Vynatheya et al. MLP.",
+  "Short trajectory prefixes are far more informative: XGBoost on dynamical summaries reached AUROC 0.965 with a 96-step prefix and 0.985 with a 512-step prefix, and Chronos-2 reached AUROC 0.979 and AUPRC 0.955 at 512 steps.",
+  "For multi-horizon survival prediction, the best Chronos-2 model achieved MAE 0.0376 and IBS 0.0416, compared with 0.310 and 0.132 for the train-mean baseline.",
+  "In trajectory forecasting, zero-shot PANDA scored MSE 0.222 against 0.212 for the supervised iTransformer and Chronos-2 gave the lowest MAE 0.228 and unit-circle error 0.227, but prediction errors accumulated consistently across all models during the 512-step open-loop rollout."
+ ],
+ "evidence": {
+  "type": "benchmark",
+  "strength": "moderate",
+  "rationale": "The claims rest on a large, controlled simulation dataset with clearly defined tasks, splits and metrics, but they cover one class of systems near one stability boundary, and the main text reports only representative numbers with the full results deferred to appendices."
+ },
+ "limitations": [
+  "The 32 variations of each base system are not independent samples (they differ only in orbital phase or slight semi-major-axis perturbations), so effective sample size is closer to 5,000 ensembles than 160,000 systems, even though the authors split at the ensemble level.",
+  "Long-horizon forecasting is not solved: errors accumulate in every model tested over the 512-step open-loop rollout, so reliable fine-grained prediction remains an open problem.",
+  "Everything is Newtonian, hierarchical and drawn from a narrow region near the critical boundary, so the ordering of task difficulty may not carry over to other chaotic configurations or to real observed stellar systems."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It does not propose a new model or new astrophysics, but it assembles a controlled 160,000-system dataset and a graded task hierarchy that quantifies, for the first time in this text, how predictability of chaotic three-body dynamics rises with observation time.",
+ "key_claims": [
+  "Initial orbital parameters carry information beyond analytical criteria but leave long-term outcomes uncertain.",
+  "Short trajectory prefixes make future stability much more predictable than initial conditions alone.",
+  "Zero-shot pretrained time-series models match supervised models on short-term trajectory forecasting.",
+  "All models accumulate error over long open-loop rollouts in chaotic dynamics."
+ ],
+ "concepts": [
+  "three-body problem",
+  "chaotic dynamics",
+  "sensitivity to initial conditions",
+  "stability prediction",
+  "trajectory forecasting",
+  "time-series foundation models",
+  "benchmark design"
+ ],
+ "techniques": [
+  "n-body simulation",
+  "gradient boosting",
+  "pretrained time-series models",
+  "survival analysis"
+ ],
+ "fields": [
+  "astrophysics",
+  "machine learning",
+  "celestial mechanics"
+ ],
+ "places": [],
+ "eli5": "Three stars orbiting each other can fly apart in ways that are almost impossible to predict far ahead. Testing AI on 160,000 computer-simulated star systems, researchers found that after watching a system for a short while the AI can guess fairly well whether it will hold together, but no model could say exactly where the stars would be much later.",
+ "questions": [
+  "Would physics-informed features or longer training close the gap on long-horizon forecasting, or does chaos set a hard limit?",
+  "Does the same ordering of task difficulty hold for other chaotic systems, such as quadruple stars or compact planetary systems?",
+  "Can the stability signals found in these simulations be detected in real observed multiple-star systems?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2027-01-01T13:59:08+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 40,
+  "found": 38,
+  "missing": [
+   {
+    "field": "summary",
+    "i": 0,
+    "numbers": [
+     "160,000",
+     "5,000"
+    ]
+   }
+  ]
+ },
+ "claim_support": {
+  "checked": "2027-01-01T13:59:08+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "Overall, these results show that initial orbital parameters contain meaningful predictive information beyond fixed analytical criteria, but still leave substantial uncertainty about long-term outcomes.",
+    "found": true,
+    "section": "Main Results and Analysis"
+   },
+   {
+    "quote": "Using dynamical summary statistics, XGBoost achieves AUROCs of 0.965 and 0.985 with 96- and 512-step prefixes, respectively, consistently outperforming models trained directly on raw sequences.",
+    "found": true,
+    "section": "Main Results and Analysis"
+   },
+   {
+    "quote": "Zero-shot foundation models already capture substantial dynamical structure in three-body trajectories, achieving performance comparable to the supervised multivariate iTransformer despite no task-specific training.",
+    "found": true,
+    "section": "Main Results and Analysis"
+   },
+   {
+    "quote": "Nevertheless, prediction errors accumulate consistently during the 512-step open-loop rollout across all models.",
+    "found": true,
+    "section": "Main Results and Analysis"
+   }
+  ]
+ },
+ "vec_wait": "2027-01-01T14:08:01+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7225633042",
+  "matched_by": "arxiv",
+  "checked": "2027-01-01",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 0,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 38,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2611.08634",
+  "institutions": [
+   "École Polytechnique",
+   "Institut Polytechnique de Paris",
+   "University of Toronto",
+   "Canadian Institute for Theoretical Astrophysics",
+   "Google DeepMind (United Kingdom)",
+   "Centre National de la Recherche Scientifique",
+   "Laboratoire d'Informatique de l'École Polytechnique"
+  ],
+  "authors": [
+   {
+    "name": "Sheng Wan",
+    "openalex": "A5101525398",
+    "orcid": "https://orcid.org/0000-0003-0228-3449",
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "École Polytechnique",
+      "openalex": "I142476485",
+      "ror": "https://ror.org/05hy3tk52",
+      "country": "FR"
+     },
+     {
+      "name": "Institut Polytechnique de Paris",
+      "openalex": "I4210145102",
+      "ror": "https://ror.org/042tfbd02",
+      "country": "FR"
+     }
+    ]
+   },
+   {
+    "name": "Pavan Vynatheya",
+    "openalex": "A5063621152",
+    "orcid": "https://orcid.org/0000-0003-3736-2059",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of Toronto",
+      "openalex": "I185261750",
+      "ror": "https://ror.org/03dbr7087",
+      "country": "CA"
+     },
+     {
+      "name": "Canadian Institute for Theoretical Astrophysics",
+      "openalex": "I4210110940",
+      "ror": "https://ror.org/0265wc016",
+      "country": "CA"
+     }
+    ]
+   },
+   {
+    "name": "Duo Xu",
+    "openalex": "A5161343330",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of Toronto",
+      "openalex": "I185261750",
+      "ror": "https://ror.org/03dbr7087",
+      "country": "CA"
+     },
+     {
+      "name": "Canadian Institute for Theoretical Astrophysics",
+      "openalex": "I4210110940",
+      "ror": "https://ror.org/0265wc016",
+      "country": "CA"
+     }
+    ]
+   },
+   {
+    "name": "Li Kevin Wenliang",
+    "openalex": "A5017305728",
+    "orcid": "https://orcid.org/0000-0001-7090-3078",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Google DeepMind (United Kingdom)",
+      "openalex": "I4210090411",
+      "ror": "https://ror.org/00971b260",
+      "country": "GB"
+     }
+    ]
+   },
+   {
+    "name": "Ye Zhu",
+    "openalex": "A5101216240",
+    "orcid": "https://orcid.org/0009-0003-5629-1302",
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Centre National de la Recherche Scientifique",
+      "openalex": "I1294671590",
+      "ror": "https://ror.org/02feahw73",
+      "country": "FR"
+     },
+     {
+      "name": "École Polytechnique",
+      "openalex": "I142476485",
+      "ror": "https://ror.org/05hy3tk52",
+      "country": "FR"
+     },
+     {
+      "name": "Laboratoire d'Informatique de l'École Polytechnique",
+      "openalex": "I4210139461",
+      "ror": "https://ror.org/04afed728",
+      "country": "FR"
+     },
+     {
+      "name": "Institut Polytechnique de Paris",
+      "openalex": "I4210145102",
+      "ror": "https://ror.org/042tfbd02",
+      "country": "FR"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "FR",
+   "CA",
+   "GB"
+  ],
+  "field": "Physics and Astronomy",
+  "topic_fields": [
+   {
+    "name": "Physics and Astronomy",
+    "id": "31"
+   },
+   {
+    "name": "Materials Science",
+    "id": "25"
+   }
+  ],
+  "subfield": "Statistical and Nonlinear Physics",
+  "topic": "Model Reduction and Neural Networks",
+  "citations_by_year": []
+ }
+}

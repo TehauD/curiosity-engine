@@ -1,0 +1,140 @@
+{
+ "id": "39f21f7dcb50",
+ "slug": "exact-spread-thresholds-in-the-si-model-on-random-39f21f",
+ "url": "https://arxiv.org/abs/2612.49779",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-31",
+ "added": "2027-01-01T14:08:01+00:00",
+ "date": "2027-01-01",
+ "topic": "emergence",
+ "found_via": {
+  "query": "arxiv:nlin.AO+physics.soc-ph",
+  "question": null
+ },
+ "title": "Exact spread thresholds in the SI model on random hypernetworks (group interactions)",
+ "original_title": "Exact analysis of phase transitions in the susceptible-infected model on random hypernetworks",
+ "biblio": {
+  "authors": [
+   "Gadi Fibich",
+   "Guy Rothmann"
+  ],
+  "arxiv_id": "2612.49779",
+  "primary_category": "physics.soc-ph",
+  "categories": [
+   "physics.soc-ph"
+  ],
+  "pdf": "https://arxiv.org/pdf/2612.49779v1",
+  "updated": "2026-12-31"
+ },
+ "abstract": "We derive an exact expression for the expected infection level in the Susceptible-Infected (SI) model on infinite configuration-model networks and hypernetworks with $N$-body interactions. This is achieved by reducing the stochastic dynamics to a first-order autonomous ordinary differential equation. We derive necessary and sufficient conditions for the final infection level to undergo a phase transition as a function of the initial infection level. Whereas on networks a phase transition can occur only at zero initial infection level, on hypernetworks one or more phase transitions can occur at positive initial infection levels. We identify five distinct steady-state scenarios on hypernetworks with at most one phase transition, compared with three scenarios on networks. For Erdős-Rényi and negative-binomial hypernetworks, we obtain explicit phase transition thresholds, which are strictly larger than the corresponding giant component thresholds. Thus, unlike on networks, the existence of a giant component is a necessary but not sufficient condition for a phase transition. We further show that structural randomness can slow down spreading on hypernetworks and establish a universal asymptotic expression for the critical initial infection level in the large-hyperdegree regime.",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Exact phase-transition conditions for SI spreading on hypernetworks",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "This is a mathematical theory paper that solves, exactly, a simple irreversible spreading process (the SI model, where an infected node stays infected forever) on random 'hypernetworks' in which infection requires all N−1 members of a group to be infected at once. The authors show the whole stochastic process collapses to a single first-order ordinary differential equation for the susceptibility probability of a node, which gives the expected infection level at every time in the infinite-network limit. From this they derive necessary and sufficient conditions for the final infection level to jump discontinuously as the initial infection level is varied, and show that unlike ordinary pairwise networks — where a jump can only happen at zero initial infection — hypernetworks can jump at positive initial infection levels, and can even jump more than once. For Erdős–Rényi and negative-binomial hypernetworks they write down explicit thresholds that are strictly larger than the giant-component thresholds, so having a giant component is necessary but not sufficient for a small seed to take over. They also prove that structural randomness slows spreading on 2-regular hypernetworks (unlike 2-regular networks, where it makes no difference), and derive a universal formula for the critical initial infection level when the mean hyperdegree is large.",
+ "why_it_matters": "Standard network epidemiology treats the existence of a giant component as the criterion for whether a small outbreak can spread widely; this work shows that criterion fails once interactions involve groups of three or more. Anyone modelling disease, information or behaviour spread through meetings, households or teams needs a different threshold, and the paper supplies exact formulas rather than simulations. It also shows that rich critical behaviour can arise in the simplest spreading model, without recovery or re-infection.",
+ "research_question": "When and where does the final infection level in an irreversible (SI) spreading process jump discontinuously as the initial infection level is varied, on random networks versus random hypernetworks with N-body interactions?",
+ "method": "Purely analytical: the authors model each node as infected or susceptible on a configuration-model N-body hypergraph, where a directed hyperedge transmits infection only if its N−1 tail nodes are all infected, and take the large-network limit M→∞. They introduce the susceptibility probability θ(t) of a hyperdegree-one node and prove (Theorem 1) that the expected infection level equals 1−(1−i⁰)Ψ(θ), with θ obeying a single autonomous ODE, so steady states are the equilibrium points of an explicit function F_N(θ; i⁰). Conditions on that function (Theorem 2, Lemma 2) are then applied to Poisson (Erdős–Rényi), negative-binomial and regular hyperdegree distributions, with proofs given in appendices; no data or simulations are used.",
+ "findings": [
+  "On pairwise networks the final infection level is continuous on (0,1] and yields exactly three steady-state scenarios, whereas on hypernetworks it is always continuous at i⁰=0 but can jump one or more times inside (0,1), giving five distinct scenarios when restricted to at most one phase transition.",
+  "Full infection is impossible for any i⁰<1 whenever the hypernetwork has isolated nodes or hyperdegree-one nodes (ρ₀+ρ₁>0), in which case the threshold i⁰_f equals 1; a genuine threshold 0<i⁰_f<1 requires ρ₀=ρ₁=0 (Lemma 2).",
+  "For λ-regular hypernetworks the critical mean hyperdegree for a phase transition is exactly λ_PT = 2 for every N≥3 (Theorem 5), and for negative-binomial hypernetworks it is λ_PT(N,r) = [r/(r+1)]·[((N−1)(r+1)+1)/((N−2)(r+1))]^{N−2} (Theorem 4).",
+  "A concrete 3-body hypernetwork with hyperdegree distribution 0.75 at d=2, 0.21 at d=3 and 0.04 at d=16 exhibits two phase transitions, while an 8-body example exhibits one, showing that multiple local maxima of the equilibrium function produce multiple jumps.",
+  "In the large-hyperdegree regime the critical initial infection level obeys i⁰_c(λ) ~ [(N−2)/(N−1)^{(N−1)/(N−2)}]·[μ₂(λ)/λ]^{−1/(N−2)}, so the jump location depends only on the first two factorial moments of the hyperdegree distribution, not on the full distribution (Theorem 7, valid under the third-moment condition (44))."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "strong",
+  "rationale": "The claims are exact theorems with explicit derivations and proofs (e.g. Appendix C) rather than fitted or simulated results, though they hold only in the M→∞ limit and are not checked against data."
+ },
+ "limitations": [
+  "All results are in the infinite-network limit; finite-size effects, stochastic extinction and fluctuations of the infection level are not addressed.",
+  "The model is deliberately minimal: a single uniform infection rate q, hyperedges of exactly N nodes, no recovery or re-infection, and configuration-model randomness — so real contact structures (bursty, overlapping, weighted groups) are outside the analysis.",
+  "The universality result requires the third-factorial-moment condition (44) and large mean hyperdegree, so it does not cover sparse or strongly over-dispersed hypernetworks; and no empirical or simulation validation is reported in the text."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It extends classical configuration-model SI theory to N-body hypernetworks and overturns the standard giant-component criterion for spreading, but within a restricted, exactly solvable model class.",
+ "key_claims": [
+  "The stochastic SI dynamics on configuration-model networks and hypernetworks reduce exactly to a single first-order autonomous ODE.",
+  "On hypernetworks phase transitions can occur at positive initial infection levels, whereas on pairwise networks they can only occur at zero.",
+  "For Erdős–Rényi and negative-binomial hypernetworks the phase-transition threshold is strictly larger than the giant-component threshold, so a giant component is necessary but not sufficient for spreading.",
+  "Structural randomness slows spreading on 2-regular hypernetworks, while it has no effect on 2-regular pairwise networks."
+ ],
+ "concepts": [
+  "higher-order interactions",
+  "phase transitions",
+  "hypernetworks",
+  "epidemic spreading",
+  "giant component",
+  "critical thresholds",
+  "configuration model"
+ ],
+ "techniques": [
+  "configuration model",
+  "probability generating functions",
+  "ode reduction",
+  "bifurcation analysis"
+ ],
+ "fields": [
+  "statistical physics",
+  "network science",
+  "applied mathematics"
+ ],
+ "places": [],
+ "eli5": "Imagine a rumour that only spreads to a person when everyone in one of their friend groups already knows it. This paper works out, exactly, how many people must know the rumour at the start before it can take over the whole population — and shows that with group interactions there can be more than one 'tipping point', not just one.",
+ "questions": [
+  "What changes in finite networks, where random fluctuations can extinguish a spreading seed before the deterministic threshold is reached?",
+  "How do these thresholds shift when recovery, re-infection or heterogeneous, group-specific infection rates are added?",
+  "Can the predicted thresholds be tested against real group-interaction data such as meeting, classroom or co-authorship records?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2027-01-01T14:08:01+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 4,
+  "found": 4,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2027-01-01T14:08:01+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "This is achieved by reducing the stochastic dynamics to a first-order autonomous ordinary differential equation.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Whereas on networks a phase transition can occur only at zero initial infection level, on hypernetworks one or more phase transitions can occur at positive initial infection levels.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Thus, unlike on networks, the existence of a giant component is a necessary but not sufficient condition for a phase transition.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "The following theorem shows that, while randomness has no effect on spreading on $2$-regular networks, it slows down spreading on $2$-regular hypernetworks.",
+    "found": false
+   }
+  ]
+ },
+ "vec_wait": "2027-01-01T14:08:01+00:00",
+ "authority": {
+  "found": false,
+  "source": "OpenAlex",
+  "checked": "2027-01-01"
+ }
+}

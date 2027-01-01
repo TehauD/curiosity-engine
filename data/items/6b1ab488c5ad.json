@@ -1,0 +1,276 @@
+{
+ "id": "6b1ab488c5ad",
+ "slug": "a-one-dimensional-encoding-that-flags-critical-tra-6b1ab4",
+ "url": "https://doi.org/10.1038/s41467-026-73182-1",
+ "discussion": null,
+ "source": "OpenAlex",
+ "published": "2026-06-01",
+ "added": "2027-01-01T13:55:52+00:00",
+ "date": "2027-01-01",
+ "topic": "emergence",
+ "found_via": {
+  "query": "Neimark-Sacker bifurcation recurrent neural network",
+  "question": "q-fbc3ebdb",
+  "service": "OpenAlex search"
+ },
+ "title": "A one-dimensional encoding that flags critical transitions and bifurcation types",
+ "original_title": "Self-supervised reservoir computing with spatial-temporal encoding for identifying critical transitions",
+ "biblio": {
+  "authors": [
+   "Na Yang",
+   "Jürgen Kurths",
+   "Rui Liu",
+   "Pei Chen"
+  ],
+  "doi": "10.1038/s41467-026-73182-1",
+  "venue": "Nature Communications",
+  "year": 2026,
+  "cited_by": 7,
+  "openalex": "https://openalex.org/W7163028655"
+ },
+ "abstract": "",
+ "read_depth": "summary",
+ "triage_score": 8.0,
+ "currency": 0.0,
+ "triage_reason": "Directly addresses bifurcation detection in dynamical systems using reservoir computing",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [
+  "q-fbc3ebdb"
+ ],
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7163028655",
+  "matched_by": "search",
+  "checked": "2027-01-01",
+  "type": "article",
+  "year": 2026,
+  "status": "published",
+  "venue": "Nature Communications",
+  "venue_type": "journal",
+  "publisher": "Nature Portfolio",
+  "published_doi": "https://doi.org/10.1038/s41467-026-73182-1",
+  "cited_by": 7,
+  "fwci": 5.4265,
+  "percentile": 0.96265614,
+  "top1": false,
+  "top10": true,
+  "references": 72,
+  "retracted": false,
+  "oa_status": "gold",
+  "oa_url": "https://www.nature.com/articles/s41467-026-73182-1.pdf",
+  "institutions": [
+   "South China University of Technology",
+   "Humboldt-Universität zu Berlin",
+   "Potsdam Institute for Climate Impact Research"
+  ],
+  "authors": [
+   {
+    "name": "Na Yang",
+    "openalex": "A5019062042",
+    "orcid": "https://orcid.org/0009-0004-0995-0149",
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "South China University of Technology",
+      "openalex": "I90610280",
+      "ror": "https://ror.org/0530pts50",
+      "country": "CN"
+     }
+    ]
+   },
+   {
+    "name": "Jürgen Kurths",
+    "openalex": "A5085207296",
+    "orcid": "https://orcid.org/0000-0002-5926-4276",
+    "position": "middle",
+    "corresponding": true,
+    "institutions": [
+     {
+      "name": "Humboldt-Universität zu Berlin",
+      "openalex": "I39343248",
+      "ror": "https://ror.org/01hcx6992",
+      "country": "DE"
+     },
+     {
+      "name": "Potsdam Institute for Climate Impact Research",
+      "openalex": "I60200437",
+      "ror": "https://ror.org/03e8s1d88",
+      "country": "DE"
+     }
+    ]
+   },
+   {
+    "name": "Rui Liu",
+    "openalex": "A5100448485",
+    "orcid": "https://orcid.org/0000-0002-4547-8695",
+    "position": "middle",
+    "corresponding": true,
+    "institutions": [
+     {
+      "name": "South China University of Technology",
+      "openalex": "I90610280",
+      "ror": "https://ror.org/0530pts50",
+      "country": "CN"
+     }
+    ]
+   },
+   {
+    "name": "Pei Chen",
+    "openalex": "A5125931598",
+    "orcid": "https://orcid.org/0000-0002-2017-576X",
+    "position": "last",
+    "corresponding": true,
+    "institutions": [
+     {
+      "name": "South China University of Technology",
+      "openalex": "I90610280",
+      "ror": "https://ror.org/0530pts50",
+      "country": "CN"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "CN",
+   "DE"
+  ],
+  "field": "Computer Science",
+  "topic_fields": [
+   {
+    "name": "Computer Science",
+    "id": "17"
+   },
+   {
+    "name": "Environmental Science",
+    "id": "23"
+   },
+   {
+    "name": "Physics and Astronomy",
+    "id": "31"
+   }
+  ],
+  "subfield": "Artificial Intelligence",
+  "topic": "Neural Networks and Reservoir Computing",
+  "citations_by_year": [
+   [
+    2026,
+    7
+   ]
+  ]
+ },
+ "schema": 2,
+ "summary": "This paper proposes 'spatial-to-temporal auto reservoir computing', a self-supervised machine-learning method for spotting when a complex system is about to flip into a different regime, and for working out what kind of bifurcation (transcritical, period-doubling, or Neimark-Sacker) is involved. Its trick is to take high-dimensional spatial measurements and compress them into the time series of a single representative variable, using a reservoir structure and Takens' embedding theorem as the justification, so that standard time-series warning signals can be applied. Robustness is added by building a neighbourhood network around each input state, following the Poincaré recurrence idea, so the method reads local phase-space structure rather than single points. The authors report validation on synthetic models and on real data from paleoclimate, ecology and physiology, with accuracy and robustness holding up across noise levels and parameter choices, though the available text gives no accuracy figures.",
+ "why_it_matters": "Early-warning signals for tipping points usually need long, clean, low-dimensional time series and labelled examples, which real systems rarely provide; a method that extracts a usable one-dimensional signal from messy high-dimensional data could widen where such warnings are possible. That matters for climate, ecosystem and physiological monitoring, and for anyone building models that must say when a system is close to a sudden change. If it works as claimed, it reduces the dependence on hand-picked indicator variables.",
+ "research_question": "Can a self-supervised reservoir-computing method turn high-dimensional spatial data into a single temporal signal that reliably reveals early warning signs of critical transitions and identifies the underlying bifurcation type?",
+ "method": "The approach is computational: a reservoir network performs a 'spatial-to-temporal' transformation, encoding high-dimensional spatial input into the dynamics of one representative variable in a self-supervised and analytical way, justified by Takens' embedding theorem. A spatial neighbourhood network centred on each input state, motivated by Poincaré recurrence, is added to capture local phase-space structure. The method is then tested on synthetic models and on real datasets from paleoclimate, ecology and physiology, with varying noise levels and parameter settings.",
+ "findings": [
+  "The method is designed to detect early warning signals of critical transitions and to classify transcritical, period-doubling and Neimark-Sacker bifurcations.",
+  "High-dimensional spatial data is reduced to an 'ultralow one-dimensional representation' — the temporal dynamics of a single variable — obtained self-supervised and analytically rather than by labelled training.",
+  "Adding a Poincaré-recurrence-based spatial neighbourhood network around each input state is reported to capture local phase-space structure and improve robustness.",
+  "Validation on synthetic models and real paleoclimate, ecology and physiology datasets is described as 'consistently achieving high accuracy and robustness under varying noise levels and parameter choices', but the available text reports no accuracy values, dataset names, or comparisons with existing early-warning indicators."
+ ],
+ "evidence": {
+  "type": "simulation",
+  "strength": "preliminary",
+  "rationale": "Only the abstract is available: it names the test domains (synthetic models plus paleoclimate, ecology, physiology data) but gives no accuracy figures, dataset details, baselines or error bars, so the performance claims cannot be checked here."
+ },
+ "limitations": [
+  "No quantitative results appear in the available text — no accuracy, no noise thresholds, no sample sizes — so 'high accuracy and robustness' is currently an unsupported assertion.",
+  "No comparison with established early-warning indicators or alternative classifiers is described, so the practical advantage over existing methods is unclear.",
+  "Only three bifurcation types are targeted, and the specific datasets, systems and noise levels used are not named in the text available."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Combining reservoir computing with a self-supervised, analytically derived spatial-to-temporal encoding and a recurrence-based neighbourhood network for bifurcation-type identification is a new combination, though it builds on well-established ideas (Takens embedding, reservoir computing,…",
+ "key_claims": [
+  "The method detects early warning signals of critical transitions and identifies transcritical, period-doubling and Neimark-Sacker bifurcations.",
+  "It compresses high-dimensional spatial data into the temporal dynamics of a single representative variable, in a self-supervised and analytical way.",
+  "The construction is grounded in Takens' embedding theorem.",
+  "A Poincaré-recurrence-based neighbourhood network around each input state is used to make the method more robust."
+ ],
+ "concepts": [
+  "critical transitions",
+  "bifurcation",
+  "early warning signals",
+  "reservoir computing",
+  "self-supervised learning",
+  "phase space",
+  "tipping points"
+ ],
+ "techniques": [
+  "reservoir computing",
+  "takens embedding",
+  "poincaré recurrence",
+  "neighbourhood network"
+ ],
+ "fields": [
+  "complex systems",
+  "nonlinear dynamics",
+  "machine learning"
+ ],
+ "places": [],
+ "eli5": "Some systems suddenly flip from one state to another — a lake turning over, an ecosystem collapsing — and scientists want to see the warning signs before the flip happens. This method takes a big pile of measurements from many places, squeezes them into one simple timeline, and looks for the wobble patterns that show a flip is coming.",
+ "questions": [
+  "How does it perform against standard early-warning indicators such as critical slowing down, rising variance, or existing machine-learning classifiers?",
+  "Does the approach extend to bifurcation types and transitions beyond the three it targets, and to genuinely non-stationary field data?",
+  "What exactly does 'self-supervised' mean here in terms of labels avoided, and how much data does the reservoir need before warnings become reliable?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2027-01-01T13:55:52+00:00",
+  "v": 3,
+  "against": "summary",
+  "numbers": 0,
+  "found": 0,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2027-01-01T13:55:52+00:00",
+  "v": 1,
+  "against": "summary",
+  "items": [
+   {
+    "quote": "we propose spatial-to-temporal auto reservoir computing, a self-supervised approach of reservoir computing designed to detect early warning signals of critical transitions and identify the corresponding bifurcation types, including transcritical, period-doubling, and Neimark-Sacker bifurcations.",
+    "found": true
+   },
+   {
+    "quote": "it performs spatial-to-temporal information transformation via a reservoir structure, by encoding high-dimensional spatial data into the temporal dynamics of a single representative variable.",
+    "found": true
+   },
+   {
+    "quote": "Grounded on Takens' embedding theorem, it performs spatial-to-temporal information transformation via a reservoir structure",
+    "found": true
+   },
+   {
+    "quote": "based on the Poincaré recurrence principle, the proposed method captures the structural information of the local phase space by constructing a spatial neighborhood network centered at each input state to enhance the robustness.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2027-01-01T14:08:01+00:00",
+ "notices": {
+  "checked": "2027-01-01",
+  "source": "Crossref",
+  "items": []
+ },
+ "cited": {
+  "found": true,
+  "checked": "2027-01-01",
+  "source": "Semantic Scholar",
+  "n": 6,
+  "capped": false,
+  "influential": 0,
+  "intents": {
+   "background": 0,
+   "methodology": 0,
+   "result": 0
+  },
+  "notable": []
+ }
+}

@@ -1,0 +1,157 @@
+{
+ "id": "07b761b0ccce",
+ "slug": "interactive-3d-workshop-for-sumerian-base-60-maths-07b761",
+ "url": "https://github.com/rakyll/sumerian-math",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2026-08-21",
+ "added": "2027-01-01T13:43:46+00:00",
+ "date": "2027-01-01",
+ "topic": "ancient",
+ "found_via": {
+  "query": "Mesopotamian mathematics tablets",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "Interactive 3D workshop for Sumerian base-60 maths, cuneiform numerals and clay tokens",
+ "original_title": "rakyll/sumerian-math: Ancient Sexagesimal Mathematics Workshop (c. 3500–1600 BCE)",
+ "biblio": {
+  "github": "rakyll/sumerian-math",
+  "owner": "rakyll",
+  "owner_type": "User",
+  "description": "Ancient Sexagesimal Mathematics Workshop (c. 3500–1600 BCE)",
+  "stars": 5,
+  "forks": 0,
+  "open_issues": 0,
+  "default_branch": "main",
+  "language": "JavaScript",
+  "license": "MIT",
+  "created": "2026-08-21",
+  "pushed": "2026-08-22",
+  "authors": [
+   "rakyll"
+  ],
+  "observed_revision": "57c1519e1ee07b5f16bf33110a436e55bbf35e6a",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "rakyll",
+    "type": "User",
+    "role": "owner",
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 7.0,
+ "currency": 0.0,
+ "triage_reason": "Interactive 3D simulation implementing ancient sexagesimal mathematics workshop",
+ "taste_p": null,
+ "arm": "ancient|mesopotamian mathematics tablets",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "This is a browser-based teaching simulation, not a research paper: a JavaScript/Three.js WebGL app that recreates aspects of Mesopotamian mathematics and scribal practice for the period c. 3500–1600 BCE. It contains five modules — a clay-tablet inscription exercise, a sexagesimal counting board spanning 60³ down to 60⁻², a 3D model of the YBC 7289 tablet with its √2 value 1;24,51,10 ≈ 1.41421296, an interactive rendering of Plimpton 322's 15 rows of triples, and a Uruk-period clay-token and bulla counting exercise. Underneath sits a dependency-free npm library, sumerian-math, that converts between decimal, sexagesimal and cuneiform wedge notation, detects numbers with terminating base-60 reciprocals, and runs the Babylonian iterative square-root method. The README cites standard scholarly literature (Friberg, Neugebauer & Sachs, Robson, Schmandt-Besserat) but reports no tests, benchmarks or user evaluation.",
+ "why_it_matters": "It puts abstract Mesopotamian arithmetic — base-60 place value, wedge numerals, the √2 approximation on YBC 7289 — into a form a student can manipulate rather than only read about, which is useful for teaching and public understanding of ancient science. The published npm package could also be reused as a small utility for handling sexagesimal notation in other software. It does not add new historical evidence, so it matters as a communication and teaching tool rather than as a research result.",
+ "research_question": "How can Mesopotamian sexagesimal arithmetic, cuneiform numeral notation and pre-writing token accounting be reconstructed as an interactive simulation that a learner can operate directly?",
+ "method": "Software construction rather than empirical study: a WebGL/Three.js application with procedural clay textures and Web Audio sound, plus a dependency-free pure-JavaScript core library (packages/sexagesimal, published as sumerian-math) providing decimal↔sexagesimal↔cuneiform conversion, 5-smooth number detection, a Babylonian reciprocal (IGI) table and an iterative square-root routine. Historical content is drawn from cited scholarship on cuneiform mathematical texts and on clay tokens before writing. No user study, benchmark or validation experiment is reported in the README.",
+ "findings": [
+  "The project ships five interactive modules: a scribe tablet exercise, a counting board with columns from 60³ (216,000) down to 60⁻² (1/3600), a YBC 7289 model, a Plimpton 322 visualiser, and an Uruk-period token-and-bulla exercise.",
+  "The core library exposes named functions for wedge splitting, integer and fractional sexagesimal conversion, parsing sexagesimal strings, detecting 5-smooth numbers with terminating base-60 reciprocals, and computing Babylonian square roots iteratively.",
+  "The README states that YBC 7289 (c. 1800–1600 BCE) gives the diagonal ratio 1;24,51,10 ≈ 1.41421296, described as accurate to within 0.0000006, with the product 42;25,35 ≈ 42.426388.",
+  "The Plimpton 322 module renders 15 rows of Pythagorean triples with sexagesimal (d/l)² values and triangle angles running from about 45° down to about 31°.",
+  "The numeral tables show that 1, 60 and 3600 are all written with a single vertical wedge, because there was no symbol for zero or for a sexagesimal point, so magnitude had to be read from context."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "anecdotal",
+  "rationale": "It is a small MIT-licensed README-only project that reports no tests, benchmarks, comparisons or user evaluation, so its accuracy and educational value are asserted rather than demonstrated."
+ },
+ "limitations": [
+  "No evaluation of any kind is reported: correctness of the wedge rendering, the conversions and the learning value are untested in the text provided.",
+  "The historical framing is contested in places — the README's own reference list includes Robson's reassessment of Plimpton 322 — yet the app presents the 'Pythagorean triples' reading without discussing alternatives.",
+  "The simulation imposes modern conventions (comma place separators, a semicolon fractional point, instant decimal validation) on numerals that ancient scribes wrote without zero or a sexagesimal point, so it models a reconstruction rather than ancient practice."
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "It packages well-established published material on Mesopotamian mathematics into an interactive browser form and a small conversion library, rather than offering new analysis or new data.",
+ "key_claims": [
+  "Mesopotamian numeration was base 60, chosen because 60 has twelve factors that make everyday fractional division exact.",
+  "YBC 7289 gives √2 as 1;24,51,10 ≈ 1.41421296, accurate to within 0.0000006.",
+  "Plimpton 322 contains 15 rows of triples with angles from about 45° down to about 31°.",
+  "Babylonian cuneiform had no symbol for zero or for a sexagesimal point, so numeral magnitude depended on context."
+ ],
+ "concepts": [
+  "sexagesimal notation",
+  "cuneiform numerals",
+  "positional place value",
+  "clay tokens",
+  "scribal education",
+  "babylonian square root"
+ ],
+ "techniques": [
+  "three.js",
+  "webgl rendering",
+  "web audio synthesis",
+  "iterative square-root algorithm"
+ ],
+ "fields": [
+  "history of mathematics",
+  "archaeology",
+  "digital humanities"
+ ],
+ "places": [
+  {
+   "name": "Uruk, Iraq",
+   "lat": 31.32,
+   "lon": 45.64
+  },
+  {
+   "name": "Mesopotamia (southern Iraq)",
+   "lat": 31.5,
+   "lon": 44.5
+  }
+ ],
+ "eli5": "It is a computer game where you press wedge shapes into digital clay to write numbers in base 60, the way scribes in ancient Iraq did more than 4,000 years ago, and it also lets you explore famous old maths tablets.",
+ "questions": [
+  "How closely do the app's wedge forms, column orders and validation rules match what the surviving tablets actually show?",
+  "Would using the simulation change how well students understand base-60 arithmetic compared with reading about it?",
+  "How does the contested interpretation of Plimpton 322 affect what the module should teach about Babylonian geometry?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2027-01-01T13:43:47+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 45,
+  "found": 45,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2027-01-01T13:43:47+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "Sixty has twelve factors (1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 60), making everyday fractional division — of barley, silver, land, or workdays — clean and exact.",
+    "found": true
+   },
+   {
+    "quote": "A 3D reproduction of the famous Yale tablet (c. 1800–1600 BCE) showing a square of side 30 with the diagonal ratio 1;24,51,10 ≈ 1.41421296 — accurate to within 0.0000006 — and the product 42;25,35 ≈ 42.426388.",
+    "found": true
+   },
+   {
+    "quote": "An interactive rendering of the Columbia University tablet (c. 1800 BCE): 15 rows of Pythagorean triples (w, l, d), their sexagesimal (d/l)² values, triangle angles from ≈45° down to ≈31°.",
+    "found": true
+   },
+   {
+    "quote": "Note that 1, 60, and 3600 are all written with a single 𒁹 — the Babylonians had no symbol for zero or a sexagesimal point, so the magnitude of a numeral had to be inferred from context.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2027-01-01T14:08:01+00:00"
+}
