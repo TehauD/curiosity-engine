@@ -1,0 +1,271 @@
+{
+ "id": "1592631eb067",
+ "slug": "unbounded-denominators-conjecture-proved-for-nonco-159263",
+ "url": "https://doi.org/10.1090/jams/1053",
+ "discussion": null,
+ "source": "OpenAlex",
+ "published": "2025-02-06",
+ "added": "2027-01-01T06:05:42+00:00",
+ "date": "2027-01-01",
+ "topic": "math",
+ "found_via": {
+  "query": "AI proves open conjecture",
+  "question": "q-e41a1e4a",
+  "service": "OpenAlex search"
+ },
+ "title": "Unbounded denominators conjecture proved for noncongruence modular forms",
+ "original_title": "The unbounded denominators conjecture",
+ "biblio": {
+  "authors": [
+   "Frank Calegari",
+   "Vesselin Dimitrov",
+   "Yunqing Tang"
+  ],
+  "doi": "10.1090/jams/1053",
+  "arxiv_id": "2109.09040",
+  "venue": "Journal of the American Mathematical Society",
+  "year": 2025,
+  "cited_by": 37,
+  "openalex": "https://openalex.org/W4286971387"
+ },
+ "abstract": "",
+ "read_depth": "full text",
+ "triage_score": 9.0,
+ "currency": 0.0,
+ "triage_reason": "Major conjecture proved in number theory, widely cited",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W4286971387",
+  "matched_by": "search",
+  "checked": "2027-01-01",
+  "type": "article",
+  "year": 2025,
+  "status": "published",
+  "venue": "Journal of the American Mathematical Society",
+  "venue_type": "journal",
+  "publisher": "American Mathematical Society",
+  "published_doi": "https://doi.org/10.1090/jams/1053",
+  "cited_by": 37,
+  "fwci": 14.2092,
+  "percentile": 0.99523071,
+  "top1": true,
+  "top10": true,
+  "references": 93,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2109.09040",
+  "institutions": [],
+  "authors": [
+   {
+    "name": "Frank Calegari",
+    "openalex": "A5080815636",
+    "orcid": "https://orcid.org/0000-0001-5542-6373",
+    "position": "first",
+    "corresponding": false,
+    "institutions": []
+   },
+   {
+    "name": "Vesselin Dimitrov",
+    "openalex": "A5057633988",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": []
+   },
+   {
+    "name": "Yunqing Tang",
+    "openalex": "A5009930650",
+    "orcid": "https://orcid.org/0000-0002-5811-4196",
+    "position": "last",
+    "corresponding": false,
+    "institutions": []
+   }
+  ],
+  "countries": [],
+  "field": "Mathematics",
+  "topic_fields": [
+   {
+    "name": "Mathematics",
+    "id": "26"
+   }
+  ],
+  "subfield": "Algebra and Number Theory",
+  "topic": "Advanced Mathematical Identities",
+  "citations_by_year": [
+   [
+    2022,
+    3
+   ],
+   [
+    2023,
+    5
+   ],
+   [
+    2024,
+    4
+   ],
+   [
+    2025,
+    1
+   ],
+   [
+    2026,
+    24
+   ]
+  ]
+ },
+ "schema": 2,
+ "summary": "Calegari, Dimitrov and Tang prove the unbounded denominators conjecture: if a function holomorphic on the upper half-plane has integer Fourier coefficients in q^{1/N} and is invariant under some finite-index subgroup of SL_2(Z), then its denominators cannot grow without bound — in effect, such a form must be congruence. The proof sits in the 'arithmetic algebraization' tradition, whose simplest ingredient is the observation that an integer power series holomorphic on a disc of radius greater than 1 must be a polynomial. The authors' new tool is a bound on 'arithmetic holonomicity' — a dimension count for families of series sharing integrality and growth properties — of a potential-theoretic character, which they combine with Nevanlinna's second main theorem, the congruence subgroup property of SL_2(Z[1/p]), and a detailed description of the Fuchsian uniformization of the Riemann surface C minus the N-th roots of unity. Comparing a dimension bound of order CN^3 log N for the space of modular functions of level 2N with the obvious ≫ N^3 supply of congruence examples forces the two spaces to coincide; the same machinery also handles Mason's vector-valued generalization, which bears on rational conformal field theory.",
+ "why_it_matters": "It settles a named open conjecture at the crossroads of number theory, complex analysis and the theory of modular forms, replacing an unproved expectation with a theorem. The new arithmetic holonomicity bound is a reusable instrument, and the paper offers three distinct proofs of its key step plus a potential-theoretic extension. It also gives physicists working on rational conformal field theory a new route to the congruence property, and answers a question André had raised about arithmetically separating algebraic from transcendental cases.",
+ "research_question": "If a holomorphic function on the upper half-plane has integer Fourier coefficients in q^{1/N} and is modular for some finite-index subgroup of SL_2(Z), must its Fourier denominators stay bounded — equivalently, must that subgroup be congruence?",
+ "method": "A pure mathematical proof, with no experiments or computation. The authors reduce to weight 0, then compare the space R_{2N} of all modular functions with the subring generated by congruence examples, and prove the two have the same dimension by bounding the dimension from above with a new arithmetic holonomicity theorem. That theorem is proved by a multivariable auxiliary construction (d variables, d → ∞) plus an extrapolation step; the paper gives three proofs of it (one via Cauchy estimates and equidistribution, one proposed by André via plurisubharmonicity and lexicographic induction, one via potential theory), and the analytic inputs come from Fuchsian uniformization and Nevanlinna value distribution theory.",
+ "findings": [
+  "Theorem 1.0.1 proves the unbounded denominators conjecture for holomorphic f(τ) in Z[[q^{1/N}]] that is modular for a finite-index subgroup of SL_2(Z).",
+  "The argument yields a dimension bound of CN^3 log N for the vector space R_{2N} of modular functions of level 2N, against an obvious ≫ N^3 lower bound coming from the congruence examples, which forces the two to agree.",
+  "The conformal-radius hypothesis is verified with the sharp constant A = ζ(3)/2 (Theorem 5.1.4), and the Nevanlinna estimate is applied at radius r = 1 − BN^{−3}.",
+  "A uniform mean growth bound m(r, F_N^N) = O(log(N/(1−r))) is established for the universal covering map F_N from the unit disc to C minus the N-th roots of unity, using Nevanlinna theory and the lemma on the logarithmic derivative.",
+  "The method also proves a vector-valued generalization conjectured by Mason, and the authors note that their choice of φ answers a question André raised in 2004 about distinguishing algebraic from transcendental cases."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "strong",
+  "rationale": "This is a complete proof of a stated theorem, assembled from separately proved inputs and published in a peer-reviewed research journal, though the excerpt shows the architecture of the argument rather than every verification step."
+ },
+ "limitations": [
+  "The potential-theoretic generalization of the holonomicity theorem is explicitly 'formulated without detailing a proof'.",
+  "Extension beyond SL_2(Z) — for instance to SL_2(F_q[t]) and Drinfeld–Goss modular forms — is described as 'much less obvious' and left open.",
+  "Part of the analytic input is not new: André pointed out that Theorem 5.1.4 and Lemma 5.2.18 already appear in work of Kraus and collaborators, and the authors themselves call the match between the conformal size and the dimension bound 'a fortuitous piece of luck' rather than something explained."
+ ],
+ "novelty_level": "significant",
+ "novelty_rationale": "It resolves a named open conjecture and introduces a new holonomicity bound with several independent proofs and generalizations, while building substantially on the existing arithmetic algebraization program and on prior analytic results.",
+ "key_claims": [
+  "The unbounded denominators conjecture is proved for holomorphic functions with integer coefficients in q^{1/N} that are modular for finite-index subgroups of SL_2(Z).",
+  "The result also covers Mason's vector-valued generalization and gives a new path to the congruence property in rational conformal field theory.",
+  "The proof produces a CN^3 log N dimension bound for the space of modular functions of level 2N against a ≫ N^3 congruence lower bound.",
+  "The conformal-radius assumption is satisfied with the sharp constant ζ(3)/2."
+ ],
+ "concepts": [
+  "modular forms",
+  "noncongruence subgroups",
+  "unbounded denominators",
+  "arithmetic holonomicity",
+  "nevanlinna theory",
+  "diophantine approximation",
+  "conformal field theory"
+ ],
+ "techniques": [
+  "arithmetic algebraization",
+  "nevanlinna second main theorem",
+  "fuchsian uniformization",
+  "ihara's lemma"
+ ],
+ "fields": [
+  "number theory",
+  "complex analysis",
+  "arithmetic geometry"
+ ],
+ "places": [],
+ "eli5": "Some infinite series that describe perfectly symmetric patterns are built from whole numbers divided by powers of N, and mathematicians suspected that these fractions could never grow arbitrarily large if the series had a certain symmetry. This paper proves that suspicion: the fractions always stay under control, which means the symmetry behind such a series is always of the simplest, most…",
+ "questions": [
+  "Can the method be carried to other arithmetic groups, such as SL_2(F_q[t]) and Drinfeld–Goss modular forms?",
+  "Does the argument settle the stronger form of Mason's conjecture, in which every component of the vector-valued form has bounded denominators?",
+  "Can the potential-theoretic generalization of the holonomicity bound be proved, and does it have applications outside this problem?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2027-01-01T06:05:42+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 1,
+  "found": 1,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2027-01-01T06:05:42+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "We prove the unbounded denominators conjecture in the theory of noncongruence modular forms for finite index subgroups of SL 2 ⁡ (Z) .",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Our result includes also Mason's generalization of the original conjecture to the setting of vector-valued modular forms, thereby supplying a new path to the congruence property in rational conformal field theory.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "This provides a $CN^{3}\\log{N}$ dimension bound for the vector space $R_{2N}$ of all modular functions against the obvious $\\gg N^{3}$ lower bound for the subring of the congruence examples…",
+    "found": true,
+    "section": "A guide to the proof of the main theorem"
+   },
+   {
+    "quote": "By Theorem 5.1.4 , assumption ( 1 ) in Proposition 3.0.1 is indeed satisfied, with the sharp constant $A:=\\zeta(3)/2>0$ .",
+    "found": true,
+    "section": "Proof of Theorem 1.0.1"
+   }
+  ]
+ },
+ "vec_wait": "2027-01-01T06:06:33+00:00",
+ "notices": {
+  "checked": "2027-01-01",
+  "source": "Crossref",
+  "items": []
+ },
+ "cited": {
+  "found": true,
+  "checked": "2027-01-01",
+  "source": "Semantic Scholar",
+  "n": 19,
+  "capped": false,
+  "influential": 4,
+  "intents": {
+   "background": 5,
+   "methodology": 1,
+   "result": 0
+  },
+  "notable": [
+   {
+    "title": "Arithmetic applications of second-order cusp forms",
+    "year": 2026,
+    "url": "https://arxiv.org/abs/2612.27704",
+    "influential": true,
+    "intents": [],
+    "context": "…result can also be viewed as a quantitative refinement, in the particular setting of second-order modular forms (which can be realised as components of vector-valued modular forms; see [28, Proposition 4.15]), of the unbounded denominators theorem of Calegari, Dimitrov and Tang [9, Theorem 7.3.3]."
+   },
+   {
+    "title": "Quantitativity in the Unbounded Denominators Conjecture",
+    "year": 2026,
+    "url": "https://arxiv.org/abs/2612.00929",
+    "influential": true,
+    "intents": [],
+    "context": "In [CDT25], Calegari, Dimitrov, and Tang prove the unbounded denominators conjecture: Theorem 1.1 (Unbounded Denominators Conjecture) ."
+   },
+   {
+    "title": "On The Manin Constant",
+    "year": 2026,
+    "url": "https://arxiv.org/abs/2610.25672",
+    "influential": true,
+    "intents": [],
+    "context": "We use the unbounded denominators theorem in the following form [CDT25, Thm. 1.0.1]."
+   },
+   {
+    "title": "Arithmetic Holonomy Bounds and Effective Diophantine Approximation",
+    "year": 2025,
+    "url": "https://arxiv.org/abs/2510.04156",
+    "influential": true,
+    "intents": [],
+    "context": "As far as the qualitative irrationality in Theorem 5.2 is concerned, the proof of ζ 2 (5) / ∈ Q neither requires the full force of the holonomy bounds in [34], nor even of their precursors in [35]."
+   }
+  ]
+ }
+}
