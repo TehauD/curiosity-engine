@@ -46,13 +46,30 @@ def check(history, failed=None, site_failed=None, now=None):
         out.append({"key": "crashed", "title": "The last run stopped early on an unexpected error",
                     "detail": f"{h[-1]['crashed']}. What it had done by then was saved; see the run's log for where it stopped."})
     if h:
+        # Every listed embedding model down: one entry, in place of one per model and one per stage that needs vectors.
+        retired = h[-1].get("retired") or {}
+        embeds = [m for m in h[-1].get("embed_list") or [] if isinstance(m, str)]
+        folded = set(embeds) if embeds and all(m in retired for m in embeds) else set()
+        if folded:
+            first = retired[embeds[0]] or {}
+            since = min(str((retired[m] or {}).get("down_since") or "?")[:10] for m in embeds)
+            out.append({"key": "embed-down", "title": f"No embedding model has answered since {since}",
+                        "detail": f"All {len(embeds)} embedding models in config/seeds.yaml are unavailable at NVIDIA (latest for {embeds[0]}: "
+                                  f"{first.get('reason') or 'no reason given'}). Discoveries are still read; the word index proposes their "
+                                  "links, which the chat models judge and confirm as usual, and each is placed beside the discoveries it is "
+                                  f"linked to. {embeds[0]} is re-checked once a day; when it answers, what waits is embedded and placed by "
+                                  "meaning, with nothing re-embedded. Stages that need vectors (taste, policy, migration) wait until then."})
         for k in sorted((h[-1].get("skipped") or {}).keys()):
             run = _run_streak(h, k)
+            why = h[-1]["skipped"][k]
+            if folded and str(why or "").startswith("EmbeddingDown"):
+                continue
             if run >= SKIP_STREAK:
-                why = h[-1]["skipped"][k]
                 out.append({"key": f"skip:{k}", "title": f"The '{k}' stage has been skipped in the last {run} runs",
                             "detail": f"Latest reason: {why}" if why else "No reason was recorded."})
-        for m, why in sorted((h[-1].get("retired") or {}).items()):
+        for m, why in sorted(retired.items()):
+            if m in folded:
+                continue
             out.append({"key": f"retired:{m}", "title": f"Model {m} has been unavailable for a week and was retired",
                         "detail": f"Unavailable since {str((why or {}).get('down_since'))[:10]}: {(why or {}).get('reason') or 'no reason given'}. "
                                   "Runs use the next model on its list and re-check this one once a day; it returns by itself if it "

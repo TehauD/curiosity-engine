@@ -861,7 +861,9 @@ class Site:
         pct = lambda v: f"{round(100 * float(v))}%"
         return (f"On the latest run it kept {pct(a['kept'])} of each discovery's {int(a.get('k', 8))} nearest neighbours in meaning "
                 f"as its nearest on the map (plain PCA keeps {pct(a.get('kept_pca', 0))}; chance would keep {pct(a.get('chance', 0))}). "
-                "So near on the map means alike, but long distances and directions across it carry little meaning.")
+                "So near on the map means alike, but long distances and directions across it carry little meaning."
+                + (f" {len(a['approx']):,} discoveries read while no embedding model answered are not placed by meaning: each sits beside the "
+                   "discoveries it has confirmed links to, or else those it shares most words with, until its embedding arrives." if a.get("approx") else ""))
 
     def counts(self):
         return {
@@ -1586,6 +1588,10 @@ class Site:
         st = self.state
         fl = st.get("link_floor") or {}
         log = [x for x in st.get("link_log") or [] if isinstance(x, list) and len(x) >= 2]
+        full_log = log
+        # Pairs the word index proposed carry its scores, on a scale of their own: the similarity table leaves them out.
+        log = [x for x in log if not (len(x) >= 5 and str(x[4]).startswith("words"))]
+        wf = st.get("word_floor") or {}
         P = lambda x: f"{x:.0%}"
         ci = lambda k, n: "{}–{}".format(*map(P, LC.wilson(k, n)))
         out = '<h3 id="link-yield">How links are found, and how far to trust them</h3>'
@@ -1623,16 +1629,17 @@ class Site:
                         f'it found a link in {bk} of {len(negs)} ({P(bk / len(negs))}, 95% interval {ci(bk, len(negs))}). That is an estimate of how many '
                         'connections one model alone would miss, or of how much more readily the second model links.')
                 if len(log) >= 50 and len(chk) >= 20 and len(negs) >= 20:
-                    p1 = sum(1 for x in log if x[1]) / len(log)
+                    p1 = sum(1 for x in full_log if x[1]) / len(full_log)
                     kap = LC.kappa(p1, anyk / len(chk), bk / len(negs))
                     if kap is not None:
                         out += (f' Weighting that sample for the share of all pairs the first model turned down, Cohen\'s kappa between the two families on '
                                 f'whether a pair is linked at all is {kap:.2f} (0 is the agreement chance would give, 1 is perfect).')
             out += '</p>'
         ways = {"near": "Nearest few above the bar", "far": "Nearest in another domain", "concept": "Shares a rare concept or technique",
-                "bridge": "Closest cross-topic pairs"}
+                "bridge": "Closest cross-topic pairs", "words": "Nearest few by shared words, with no embeddings",
+                "words-far": "Nearest in another domain by shared words", "words-concept": "Shares a rare concept, with no embeddings"}
         by = defaultdict(list)
-        for x in log:
+        for x in full_log:
             if len(x) >= 5 and x[4] in ways:
                 by[x[4]].append(x)
         if by:
@@ -1647,7 +1654,12 @@ class Site:
                              f'<td class="n">{c:,}</td></tr>')
             out += ('<p><b>Where pairs come from.</b> Three ways in, so a connection is not missed only because two summaries read unalike: '
                     'a discovery\'s nearest few by meaning, its nearest in another domain, and the discovery that shares its rarest concepts or '
-                    'techniques (named by at most a few discoveries, rarer ones weighted more), plus the closest cross-topic pairs each run.</p>'
+                    'techniques (named by at most a few discoveries, rarer ones weighted more), plus the closest cross-topic pairs each run.'
+                    + (f' While no embedding model answers, a discovery\'s nearest few and its nearest in another domain come from the words and word pairs it '
+                       f'shares with others instead, above the {ordinal(wf["q"] * 100)} and {ordinal(wf["cross_q"] * 100)} percentiles of those scores '
+                       f'({wf["value"]:.3f} and {wf["cross"]:.3f} on the latest such run). '
+                       'Only the proposing changes: the same model judges each pair, and a second family must confirm it.' if wf and any(w.startswith("words") for w in by) else "")
+                    + '</p>'
                     '<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Proposed as</th><th scope="col" class="n">Pairs asked</th>'
                     '<th scope="col" class="n">Linked</th><th scope="col" class="n">95% interval</th><th scope="col" class="n">Counted now</th></tr></thead>'
                     f'<tbody>{rows}</tbody></table></div>')
@@ -2654,7 +2666,7 @@ class Site:
                     terms = lambda x: set(x.get("concepts") or []) | set(x.get("techniques") or [])
                     shared = sorted(terms(it) & terms(o))
                     via = (f'<p class="xs muted">Proposed because both name {E(", ".join(shared[:3]))}, terms few discoveries share.</p>'
-                           if l.get("via") == "concept" and shared else "")
+                           if l.get("via") in ("concept", "words-concept") and shared else "")
                     out += (f'<li>{self.rel_mark(l["relation"])}<div><a href="{self.url(o)}">{E(o["title"])}</a> {self.chip(o["topic"])}'
                             f'<p class="note">{E(l["note"])}</p>{self.second_line(l)}{via}</div>'
                             + (f'<span class="xs muted nowrap" title="How alike the two summaries read. It only chose this pair to be asked about; it is not a measure of the link.">'
@@ -3259,10 +3271,13 @@ class Site:
             its = [self.items[i] for i in c["items"] if i in self.items]
             mix = "".join(f'<i style="--c:{self.tvar(t)};flex:{n}" title="{E(self.tmap.get(t, {}).get("name", t))}: {n}"></i>' for t, n in sorted(c["topics"].items(), key=lambda kv: -kv[1]))
             body = (f'<div class="pagehead"><div class="crumbs"><a href="/analysis/#themes">Themes</a></div><h1>{E(title_case(c["label"]))}</h1>'
-                    f'<div class="stats"><span><b>{c["size"]}</b> discoveries</span><span>cohesion <b>{c["cohesion"]:.2f}</b></span><span><b>{len(c["topics"])}</b> topics</span></div>'
+                    f'<div class="stats"><span><b>{c["size"]}</b> discoveries</span><span>cohesion <b>{c["cohesion"]:.2f}</b></span><span><b>{len(c["topics"])}</b> topics</span>'
+                    + (f'<span><b>{c["approx"]}</b> placed by links or words</span>' if c.get("approx") else "") + '</div>'
                     f'<div class="mix" style="height:8px">{mix}</div><p class="tags">{" ".join(f"<a class=tag href=/concepts/{slug(x)}/>{E(x)}</a>" for x in c["concepts"])}</p>'
                     f'<p class="note">A theme is a group of discoveries that sit close together in meaning (k-means on text embeddings), named by the concepts most distinctive to it. '
-                    f'Cohesion is the mean similarity of members to the theme centre. Members are listed from most to least central.</p></div>'
+                    f'Cohesion is the mean similarity of members to the theme centre. Members are listed from most to least central'
+                    + (f'; the last {c["approx"]} were read while no embedding model answered and joined the theme most of the discoveries they are linked to, or share most words with, are in' if c.get("approx") else "")
+                    + '.</p></div>'
                     f'<div class="cards grid">{"".join(self.card(it) for it in its)}</div>')
             self.page(f"clusters/{c['id']}/index.html", c["label"], body, active="/analysis/")
 
@@ -3651,7 +3666,7 @@ class Site:
 {self.standing_section(d)}
 
 <section class="block" id="atlas"><h2>Semantic atlas</h2>
-<p class="note">Every discovery placed by meaning: similar ideas sit close together (a 2D layout of text embeddings that preserves nearest neighbours). Colour and shape show topic; switch to colour by evidence strength or highlight a theme. Scroll or pinch to zoom, drag to pan, click a point to open it.</p>
+<p class="note">Every discovery placed by meaning: similar ideas sit close together (a 2D layout of text embeddings that preserves nearest neighbours). Colour and shape show topic; switch to colour by evidence strength or highlight a theme. Scroll or pinch to zoom, drag to pan, click a point to open it.{f" {len(self.atlas['approx']):,} discoveries read while no embedding model answered sit beside the discoveries they are linked to, or share most words with, until they can be placed by meaning." if self.atlas.get("approx") else ""}</p>
 <div class="toolbar"><div class="seg" id="atlasMode"><button data-v="topic" aria-pressed="true">Topic</button><button data-v="ev" aria-pressed="false">Evidence</button><button data-v="links" aria-pressed="false">Connectedness</button></div>
 <select id="atlasCluster" aria-label="Highlight a theme"><option value="-1">Highlight a theme…</option></select><input type="search" id="atlasFind" aria-label="Highlight titles" placeholder="Highlight titles…" class="grow"></div>
 <div class="atlas-wrap"><canvas id="atlasCv"></canvas><div class="atlas-zoom"><button class="iconbtn" id="azIn" aria-label="Zoom in">+</button><button class="iconbtn" id="azOut" aria-label="Zoom out">−</button><button class="iconbtn" id="azReset" aria-label="Reset view">⟲</button></div></div>

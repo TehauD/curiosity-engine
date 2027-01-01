@@ -2036,6 +2036,62 @@ def test_discoveries_are_read_while_embeddings_are_down_and_linked_once_they_are
             assert it.get("vec_wait") or it.get("vec"), "a newly recovered note retains its embedding lifecycle"
 
 
+def test_while_no_embedding_model_answers_the_word_index_proposes_links_and_places_discoveries(tmp_path, monkeypatch):
+    """From 19 Dec 2026 no embedding model NVIDIA lists answered this key. Discoveries read then are linked anyway: the
+    word index proposes the pairs, the chat models judge them as usual, and each is placed beside what it is linked to."""
+    from engine import run as R
+    from engine.store import Corpus
+    data = tmp_path / "data"
+    shutil.copytree(os.path.join(ROOT, "data"), data)
+    before = {p.stem for p in (data / "items").glob("*.json")}
+    monkeypatch.chdir(ROOT)
+    c = R.load_cfg()
+    c["budget"].update((c.get("modes") or {}).get("light") or {})
+    nim = _down_nim(c)
+    nim.models["embed"] = c["models"]["embed"][0]  # the corpus's own model, as on the live engine
+    eng = R.Engine(c, Corpus(str(data)), nim, mock=True, mode="light")
+    backlog = len(eng.word_queue())
+    eng.run()
+    st = json.loads((data / "state.json").read_text())
+    new = {p.stem for p in (data / "items").glob("*.json")} - before
+    assert new and not st["history"][-1].get("crashed"), st["history"][-1]
+    its = {p.stem: json.loads(p.read_text()) for p in (data / "items").glob("*.json")}
+    worded = {i for i, it in its.items() if it.get("linked_words")}
+    assert new & worded, "what is read during the outage is put to the linking model the same run"
+    assert len(worded) > len(new & worded) or not backlog, "the backlog from earlier runs is worked through too"
+    assert not any(it.get("vec") for i, it in its.items() if i in new), "no vector from any other model is mixed in"
+    asked = [x for x in st.get("link_log") or [] if len(x) >= 5 and str(x[4]).startswith("words")]
+    assert asked and {x[2] for x in asked} <= set(its), "word-proposed pairs are logged apart"
+    assert st["word_floor"]["value"] > 0 and st["word_floor"]["q"] == c["linking"]["word_quantile"]
+    for x in asked:  # each word-proposed pair is one the model was shown, never a pair already linked
+        assert x[3] in its
+    # Placed beside confirmed links or shared words; named as placed so; the map's fidelity is measured on vectors alone.
+    atlas = json.loads((data / "learn" / "atlas.json").read_text())
+    approx = atlas.get("approx") or {}
+    assert new & set(approx) and set(approx.values()) <= {"links", "words"}
+    assert all(i in atlas["pos"] for i in approx) and not any(its[i].get("vec") for i in approx if i in its)
+    an = json.loads((data / "analysis.json").read_text())
+    placed = set(an.get("approx") or {})
+    assert new & placed and all(an["item_cluster"].get(i) for i in placed)
+    assert sum(cl.get("approx", 0) for cl in an["clusters"]) == len(placed)
+    assert sum(cl["size"] for cl in an["clusters"]) == an["n"] + len(placed)
+
+
+def test_one_health_entry_when_every_embedding_model_is_down():
+    from engine import health
+    down = {"down_since": "2026-12-19T01:00:00+00:00", "reason": "NIM 400: DEGRADED function cannot be invoked"}
+    run = {"at": "2027-01-01T04:00:00+00:00", "added": 3, "embed_list": ["e/one", "e/two"],
+           "retired": {"e/one": down, "e/two": {**down, "down_since": "2026-12-20T00:00:00+00:00"}, "c/chat": down},
+           "skipped": {"policy": "EmbeddingDown: NIM embed: e/one is unavailable this run", "thesis": "ValueError: bad reply"}}
+    got = {p["key"]: p for p in health.check([run] * 4)}
+    assert "embed-down" in got and "2026-12-19" in got["embed-down"]["title"]
+    assert not any(k in got for k in ("retired:e/one", "retired:e/two", "skip:policy")), sorted(got)
+    assert "retired:c/chat" in got and "skip:thesis" in got, "other problems are still reported one by one"
+    one_up = {**run, "retired": {"e/one": down, "c/chat": down}}
+    got = {p["key"] for p in health.check([one_up] * 4)}
+    assert "embed-down" not in got and "retired:e/one" in got and "skip:policy" in got
+
+
 def test_analysis_is_kept_while_the_embedding_model_covers_fewer_discoveries(tmp_path):
     from engine.util import vec_encode
     path = tmp_path / "analysis.json"

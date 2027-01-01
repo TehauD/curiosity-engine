@@ -26,6 +26,7 @@ import yaml
 from . import authority, claims, currency as CUR, forecast as FC, geo, github, hf, inquiry as IQ, leaps as LP, linkcheck as LC, owner, people, prompts as P, runlog, scholarly, thesis as TH
 from .learn import Learner
 from .recovery import Recovery, has_note
+from . import retrieval as R
 from .retrieval import Index, MODEL as SECONDARY_MODEL
 from .policy import Policy
 from .nim import NIM, BudgetExhausted, ContentRejected, EmbeddingDown, MockNIM
@@ -962,8 +963,8 @@ class Engine:
             # run, it is still read and saved: duplicates are checked by arXiv id, DOI and title instead, and the next run
             # with embeddings gives it a vector, links it and places it (migrate_embeddings). An embedding model that is
             # down for days no longer stops the library growing (19-21 Dec 2026: 15 runs added nothing).
-            print(f"::warning::no embeddings this run ({str(e)[:80]}): reading goes on; what is read is linked and placed "
-                  "once embeddings are back")
+            print(f"::warning::no embeddings this run ({str(e)[:80]}): reading goes on; the word index proposes "
+                  "links for what is read, and it is placed by meaning once embeddings are back")
             self.stats["read_unembedded"] = 1
             cands = self.prefilter_plain(cands)
         ctx = self.score_candidates(cands, mark_seen=False)
@@ -1615,10 +1616,78 @@ class Engine:
         What this is worth to the budget planner is the links it adds that a second model family confirms."""
         lk = self.cfg["linking"]
         retry = self.relink_queue()[: int(lk.get("relink_per_run", 6))]
-        if not retry:
-            return
-        self.gain["relink"] += self.confirm_links(self.connect(retry))
-        self.units["relink"] += len(retry)
+        if retry:
+            self.gain["relink"] += self.confirm_links(self.connect(retry))
+            self.units["relink"] += len(retry)
+        # Discoveries read while no embedding model answered: the word index proposes their pairs instead.
+        words = self.word_queue()[: int(lk.get("word_link_per_run", 12))]
+        if words and self.reserve_ok(8):
+            self.gain["relink"] += self.confirm_links(self.connect_words(words))
+            self.units["relink"] += len(words)
+
+    def word_queue(self):
+        """Discoveries with a note and no vector from the current embedding model that the word index has not yet
+        proposed pairs for, newest first."""
+        model = self.nim.models["embed"]
+        return sorted((it for it in self.c.items.values() if has_note(it) and not (it.get("vec") and it.get("embed_model") == model)
+                       and not it.get("linked") and not it.get("linked_words")),
+                      key=lambda it: (it["added"], it["id"]), reverse=True)
+
+    def word_floor(self, index):
+        """connect_words' bars: the same quantiles as link_floor, over pairs scored by the word index, whose scores sit
+        on a scale of their own. Once a run."""
+        if getattr(self, "_wfloor", None) is None:
+            lk = self.cfg["linking"]
+            q, qx = float(lk.get("word_quantile", lk.get("pair_quantile", 0.93))), float(lk.get("word_cross_quantile", lk.get("cross_quantile", 0.85)))
+            keys = sorted(index.rows)
+            if len(keys) > 250:
+                keys = sorted(np.random.default_rng(7).choice(keys, 250, replace=False).tolist())
+            vs = [index.rows[k]["vector"] for k in keys]
+            s = [R.similarity(vs[a], vs[b]) for a in range(len(vs)) for b in range(a + 1, len(vs))]
+            self._wfloor = (float(np.quantile(s, q)), float(np.quantile(s, qx))) if s else (1.0, 1.0)
+            self.c.state["word_floor"] = {"q": q, "value": round(self._wfloor[0], 3), "cross_q": qx, "cross": round(self._wfloor[1], 3),
+                                          "pairs": len(s), "model": SECONDARY_MODEL, "at": iso()}
+        return self._wfloor
+
+    def connect_words(self, new_items):
+        """connect() for discoveries with no vector: while no embedding model answers, the word index (shared words
+        and word pairs, engine/retrieval.py) proposes each one's nearest few, its nearest in another domain and its
+        concept twin. Only the proposing changes. The linking model sees the pairs as it always does, shuffled and
+        without scores, and a link still counts only once a model of another family confirms it. A discovery gets
+        vector linking as well once embeddings return. Returns the links written."""
+        index = self.secondary_index()
+        rows = index.rows
+        if len(rows) < 3:
+            return []
+        floor, cross = self.word_floor(index)
+        k = int(self.cfg["linking"].get("max_links_per_item", 4))
+        terms = self.rare_terms()
+        done, plan = set(), []
+        for it in new_items:
+            if not has_note(it) or it["id"] not in rows:
+                continue
+            have = {l["id"] for l in it.get("links", [])}
+            q = rows[it["id"]]["vector"]
+            scored = sorted(((R.similarity(q, r["vector"]), oid) for oid, r in rows.items()
+                             if oid != it["id"] and oid not in have and oid in self.c.items and (oid, it["id"]) not in done),
+                            key=lambda x: (-x[0], x[1]))
+            near = [(oid, sc) for sc, oid in scored if sc >= floor][:k]
+            ids = {o for o, _ in near}
+            far = next(((oid, sc) for sc, oid in scored if sc >= cross and oid not in ids
+                        and self.c.items[oid].get("topic") != it.get("topic")), None)
+            skip = ids | ({far[0]} if far else set()) | have | {b for a, b in done if a == it["id"]} | {a for a, b in done if b == it["id"]}
+            twin = self.concept_twin(it, terms, skip, need_vec=False)
+            sc_of = {oid: sc for sc, oid in scored}
+            neigh = ([(o, sc, "words") for o, sc in near] + ([(far[0], far[1], "words-far")] if far else [])
+                     + ([(twin, sc_of.get(twin, 0.0), "words-concept")] if twin else []))
+            done.update((it["id"], o) for o, _, _ in neigh)
+            if neigh:
+                plan.append((it, neigh))
+            else:
+                it["linked_words"] = iso()  # nothing close enough to check
+                self.c.touch(it["id"])
+        self.stats["word_link_items"] += len(plan)
+        return self._link_plan(plan, mark="linked_words")
 
     def link_floor(self, M):
         """The similarity a pair needs to be asked about, as quantiles of every pair in the corpus this run: one for a
@@ -1693,7 +1762,7 @@ class Engine:
             self._df = df
         return self._df
 
-    def concept_twin(self, it, df, skip):
+    def concept_twin(self, it, df, skip, need_vec=True):
         """The discovery sharing the most informative concepts or techniques with `it` (summed inverse document
         frequency), counting only terms few discoveries name (linking.concept_max_df), or None. Ties fall to a fixed
         random order, so the choice never depends on file order."""
@@ -1704,7 +1773,7 @@ class Engine:
         n = max(2, len(self.c.items))
         best = None
         for o in self.c.items.values():
-            if o["id"] == it["id"] or o["id"] in skip or not o.get("vec"):
+            if o["id"] == it["id"] or o["id"] in skip or (not o.get("vec") if need_vec else not has_note(o)):
                 continue
             shared = mine & (set(o.get("concepts") or []) | set(o.get("techniques") or []))
             if shared:
@@ -1765,7 +1834,7 @@ class Engine:
                 continue
             for it, _ in batch:
                 if mark:
-                    it["linked"] = iso()
+                    it["linked" if mark is True else mark] = iso()
                     self.c.touch(it["id"])
             got = self._parse_links(res, len(pairs))
             for j, (rel, note) in got.items():
@@ -2647,20 +2716,39 @@ class Engine:
             print(f"prediction graded: {p['status']} ({p['confidence']:.0%}) {p['claim']!r}")
         due = [p for p in due if p.get("kind") != "count"]
         if due and self.reserve_ok(len(due) * 2 + 2):
-            qv = self.nim.embed([p["claim"] for p in due], "query")
             model = self.nim.models["embed"]
-            for p, v in zip(due, qv):
-                window = [it for it in self.c.items.values() if p["made"] <= it["added"] <= p["due"]
-                          and it.get("vec") and it.get("embed_model") == model]
-                qvec = vec_decode(vec_encode(v))
-                window.sort(key=lambda it: -float(vec_decode(it["vec"]) @ qvec))
+            try:
+                qv = [vec_decode(vec_encode(v)) for v in self.nim.embed([p["claim"] for p in due], "query")]
+            except RuntimeError as e:  # no embedding model answers: papers are ordered by the words they share with the claim
+                if not NIM.model_failed(e):
+                    raise
+                qv = [None] * len(due)
+                print("  grading orders papers by shared words: no embeddings this run")
+            by_words = lambda claim, rows, txt: [r for _, _, r in sorted(((-R.similarity(R.embed(claim), R.embed(txt(r))), n, r)
+                                                                          for n, r in enumerate(rows)), key=lambda z: z[:2])]
+            for p, qvec in zip(due, qv):
+                window = [it for it in self.c.items.values() if p["made"] <= it["added"] <= p["due"]]
+                if qvec is not None:
+                    window = [it for it in window if it.get("vec") and it.get("embed_model") == model]
+                    window.sort(key=lambda it: -float(vec_decode(it["vec"]) @ qvec))
+                else:
+                    window = by_words(p["claim"], [it for it in window if has_note(it)], R.text_of)
                 rows = [(it["id"], "corpus", it.get("published") or it["added"][:10], it["title"], clip(it.get("summary", ""), 240)) for it in window[:8]]
                 if not self.mock:
                     queries = p.get("queries") or [scholarly._key_terms(p["claim"], 4)]
                     lit = FC.literature_window(queries, p["made"][:10], p["due"][:10])
                     if lit:
-                        lv = self.nim.embed([f"{x['title']}. {x['text']}" for x in lit], "passage")
-                        lit = [x for _, x in sorted(zip((float(vec_decode(vec_encode(e)) @ qvec) for e in lv), lit), key=lambda z: -z[0])][:12]
+                        lv = None
+                        if qvec is not None:
+                            try:
+                                lv = self.nim.embed([f"{x['title']}. {x['text']}" for x in lit], "passage")
+                            except RuntimeError as e:
+                                if not NIM.model_failed(e):
+                                    raise
+                        if lv is not None:
+                            lit = [x for _, x in sorted(zip((float(vec_decode(vec_encode(e)) @ qvec) for e in lv), lit), key=lambda z: -z[0])][:12]
+                        else:
+                            lit = by_words(p["claim"], lit, lambda x: f"{x['title']}. {x['text']}")[:12]
                     p["papers_checked"] = len(lit)
                     rows += [(f"L{k}", x["source"], x["date"], x["title"], x["text"]) for k, x in enumerate(lit)]
                 else:
@@ -3076,7 +3164,7 @@ class Engine:
                                 raise
                             for it in new_items:  # saved as read; the next run with embeddings links and places them
                                 it["vec_wait"] = iso()
-                            print(f"  no embeddings this run: {len(new_items)} read or recovered notes are saved and wait to be linked")
+                            print(f"  no embeddings this run: {len(new_items)} read or recovered notes are linked by the word index; they are placed by meaning once embeddings return")
                         done = [it for it in new_items if it.get("vec") and it.get("embed_model") == self.nim.models["embed"]]
                         ids, M = self.c.vectors(self.nim.models["embed"])
                         new_ids = {it["id"] for it in new_items}
@@ -3087,6 +3175,9 @@ class Engine:
                             self.c.touch(it["id"])
                         if done:
                             self.confirm_links(self.connect(done))  # counted below only once a second family agrees
+                        unvec = [it for it in new_items if it not in done]
+                        if unvec:  # no embeddings this run: the word index proposes their pairs
+                            self.confirm_links(self.connect_words(unvec))
                         self.match_questions(new_items)
                     for it in new_items:
                         self.gain["read"] += (self.L.link_score(it) + 0.5 * bool(it.get("answers"))
@@ -3163,7 +3254,8 @@ class Engine:
             self.stats["vec_waiting_recovered"] = sum(bool(self.c.items[iid].get("vec_wait")) for iid in recovered_ids)
             run = {"at": iso(), "mode": self.mode, "cap": self.nim.max_calls, "added": len(added_ids), "calls": self.nim.calls, **self.stats,
                    "started": self.started, "retries": getattr(self.nim, "retries", 0), "budget_hit": self.budget_hit,
-                   "sources": dict(self.sources), "skipped": self.skipped, "stage_status": self.stage_status, "models": dict(self.nim.models), "retired": self.nim.retired_now() if hasattr(self.nim, "retired_now") else {}, "corpus": len(self.c.items),
+                   "sources": dict(self.sources), "skipped": self.skipped, "stage_status": self.stage_status, "models": dict(self.nim.models), "retired": self.nim.retired_now() if hasattr(self.nim, "retired_now") else {},
+                   "embed_list": list(self.cfg["models"].get("embed") or []), "corpus": len(self.c.items),
                    **({"crashed": self.crashed} if getattr(self, "crashed", None) else {}),
                    **runlog.github()}
             self._stage("learn", self.learn, run)
@@ -3505,7 +3597,13 @@ def main():
     # Roles no model answered for last run: this run tries one model for each, a different one each time.
     nim.role_health = dict(prev.get("role_health") or {})
     models = nim.resolve_models()
-    for m, h in nim.retired_now().items():
+    gone = nim.retired_now()
+    embeds = list(cfg["models"].get("embed") or [])
+    if embeds and all(m in gone for m in embeds):  # one line, not one per model
+        print(f"::warning::no embedding model has answered since {min(str(gone[m].get('down_since'))[:10] for m in embeds)} "
+              f"(all {len(embeds)} listed); links are proposed by the word index, and {embeds[0]} is re-checked once a day")
+        gone = {m: h for m, h in gone.items() if m not in embeds}
+    for m, h in gone.items():
         print(f"::warning::{m} has been unavailable since {str(h.get('down_since'))[:10]}; retired to the end of its list "
               f"and re-checked once a day. Consider removing it from config/seeds.yaml → models.")
     for role, m in models.items():

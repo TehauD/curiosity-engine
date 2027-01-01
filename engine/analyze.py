@@ -21,6 +21,52 @@ def _matrix(corpus, model):
     return ids, V
 
 
+def anchors(corpus, placed, k=3):
+    """For each discovery with a note that is not in `placed` (no vector from the current embedding model), the placed
+    discoveries to put it beside: those it has a confirmed link to, or else the k it shares most words with (the word
+    index, engine/retrieval.py). {id: (how, [placed ids])}, how being "links" or "words"."""
+    from . import retrieval as R
+    from .recovery import has_note
+    placed = [i for i in placed if i in corpus.items]
+    todo = [it for it in corpus.items.values() if it["id"] not in set(placed) and has_note(it)]
+    if not todo or not placed:
+        return {}
+    pset = set(placed)
+    wv = None
+    out = {}
+    for it in sorted(todo, key=lambda it: it["id"]):
+        linked = sorted({l["id"] for l in LC.confirmed(it)} & pset)
+        if linked:
+            out[it["id"]] = ("links", linked)
+            continue
+        if wv is None:
+            wv = {i: R.embed(R.text_of(corpus.items[i])) for i in placed}
+        q = R.embed(R.text_of(it))
+        best = sorted(((R.similarity(q, v), i) for i, v in wv.items()), key=lambda x: (-x[0], x[1]))[:k]
+        best = [i for sc, i in best if sc > 0]
+        if best:
+            out[it["id"]] = ("words", best)
+    return out
+
+
+def place_approx(corpus, cl, item_cluster, placed):
+    """A discovery with no vector joins the theme most of its anchors are in (confirmed links, else shared words). It is
+    listed after the theme's own members and counted apart, as it was not clustered by meaning. Returns {id: how}."""
+    approx = {}
+    byid = {c["id"]: c for c in cl if isinstance(c.get("items"), list)}
+    for iid, (how, near) in anchors(corpus, placed).items():
+        votes = Counter(item_cluster[i] for i in near if i in item_cluster)
+        if votes and iid not in item_cluster:
+            cid = min(votes, key=lambda c: (-votes[c], c))
+            if cid in byid:
+                item_cluster[iid] = cid
+                byid[cid]["items"].append(iid)
+                byid[cid]["approx"] = byid[cid].get("approx", 0) + 1
+                byid[cid]["size"] += 1
+                approx[iid] = how
+    return approx
+
+
 def neighbours(ids, V, k=8):
     out, n = {}, len(ids)
     kk = min(k, n - 1)
@@ -261,12 +307,27 @@ def analyse(corpus, model, path):
     ids, V = _matrix(corpus, model)
     if prev.get("n") and len(ids) < prev["n"] and (not ids or prev.get("model") != model):
         print(f"analysis: kept the last one ({prev['n']} discoveries, {prev.get('model')}); {model} covers {len(ids)}")
-        return {**prev, "kept": True}
+        cl, ic = prev.get("clusters") or [], dict(prev.get("item_cluster") or {})
+        for iid in prev.get("approx") or {}:  # last run's guesses go; they are made again below
+            cid = ic.pop(iid, None)
+            for c in cl:
+                if c["id"] == cid and iid in c.get("items", []):
+                    c["items"].remove(iid)
+                    c["size"] -= 1
+                    c["approx"] = c.get("approx", 1) - 1
+        members = [i for c in cl for i in c.get("items", []) if i in corpus.items]
+        approx = place_approx(corpus, cl, ic, members) if members else {}
+        if not approx and not prev.get("approx"):
+            return {**prev, "kept": True}   # nothing to place: the last analysis stays exactly as it was
+        kept = {**prev, "clusters": cl, "item_cluster": ic, "approx": approx}
+        write_json(path, kept)
+        return {**kept, "kept": True}
     nb = neighbours(ids, V)
     cl, item_cluster = clusters(corpus, ids, V, prev.get("clusters", []) if prev.get("model") == model else [])
+    approx = place_approx(corpus, cl, item_cluster, ids)
     out = {
         "updated": iso(), "model": model, "n": len(ids),
-        "neighbours": nb, "clusters": cl, "item_cluster": item_cluster,
+        "neighbours": nb, "clusters": cl, "item_cluster": item_cluster, "approx": approx,
         "graph": graph_metrics(corpus), "similarity": similarity(corpus, ids, V) if ids else {},
         "outliers": outliers(ids, V, nb),
         "across": across(corpus, ids, V),

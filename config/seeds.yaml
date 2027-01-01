@@ -378,6 +378,11 @@ linking:
   pair_quantile: 0.93            # a pair must be at least this similar, as a quantile of every pair in the corpus (top 7%)
   max_links_per_item: 4          # ...and among a discovery's nearest few
   cross_quantile: 0.85           # plus its nearest discovery in another domain, above this lower quantile (analogies)
+  # While no embedding model answers, the word index proposes pairs instead (engine/run.py connect_words), on its own
+  # scale. 0.95 keeps 94% of confirmed links above the bar (the same as 0.93) and drops the weakest word matches.
+  word_quantile: 0.95
+  word_cross_quantile: 0.90
+  word_link_per_run: 12          # discoveries from the no-embeddings backlog linked by words each run
   concept_pairs: 1               # plus the discovery sharing its rarest concepts or techniques, however alike the summaries read (0 = off)
   concept_max_df: 5              # ...counting only terms at most this many discoveries name (rarer terms weigh more)
   unasked_per_run: 6             # pairs just below the bar, sampled at random for a person to review: what the bar misses
@@ -488,7 +493,8 @@ models:
   embed:
     # On 21 Dec 2026 no embedding model answered this key: the two nemotron-3.5 models are DEGRADED at NVIDIA and the
     # rest are not found. The 8B, the corpus's model, stays first so nothing is re-embedded when it is back; meanwhile
-    # runs read without embeddings (budget.read_without_embeddings).
+    # runs read without embeddings (budget.read_without_embeddings) and the word index proposes links (linking.word_quantile).
+    # 1 Jan 2027: still none of the 8 embedding models NVIDIA lists for this key answers, nvidia/nvclip included.
     - nvidia/nemotron-3.5-embed-8b
     - nvidia/nemotron-3.5-embed-1b
     - nvidia/llama-3.2-nv-embedqa-1b-v1

@@ -17,6 +17,7 @@ happens around them, in four honest, measurable ways:
 
 Plus an atlas: a stable 2D semantic map of the corpus, used for the time-lapse.
 """
+import hashlib
 import math
 import os
 import random
@@ -427,6 +428,7 @@ class Learner:
                if it.get("vec") and it.get("embed_model") == model]
         prev = read_json(self._p("atlas.json"), {}) or {}
         old = prev.get("pos", {}) if prev.get("model") == model else {}
+        old = {i: p for i, p in old.items() if i not in (prev.get("approx") or {})}  # a guessed place is no warm start
         if len(ids) < 3:
             return
         n = len(ids)
@@ -491,9 +493,23 @@ class Learner:
         P = P - P.mean(0)   # the forces are blind to where the whole sits; keep it at the origin so it does not drift
         # How faithful the flat map is, for readers to judge it by: the share of each discovery's k nearest neighbours in
         # meaning that are also nearest on the map, beside what plain PCA keeps and what chance would.
+        pos = {i: [round(float(x), 4), round(float(y), 4)] for i, (x, y) in zip(ids, P)}
+        # Discoveries with no vector (read while no embedding model answered) sit beside the discoveries they have
+        # confirmed links to, or else those they share most words with, a little apart, and are named as placed so.
+        # "kept" above measures the map of meaning alone.
+        from .analyze import anchors
+        approx = {}
+        spread = float(np.median(np.abs(P - P.mean(0)))) or 0.05
+        for iid, (how, near) in anchors(self.c, ids).items():
+            c = np.mean([pos[i] for i in near], axis=0)
+            h = int(hashlib.blake2b(iid.encode(), digest_size=4).hexdigest(), 16)
+            ang = (h % 3600) / 3600 * 2 * math.pi
+            r = spread * (0.08 + 0.12 * ((h >> 12) % 100) / 100)
+            pos[iid] = [round(float(c[0] + r * math.cos(ang)), 4), round(float(c[1] + r * math.sin(ang)), 4)]
+            approx[iid] = how
         write_json(self._p("atlas.json"), {"model": model, "updated": iso(), "k": kk,
                                            "kept": round(kept(P), 3), "kept_pca": round(kept(P_pca), 3), "chance": round(kk / max(1, n - 1), 3),
-                                           "pos": {i: [round(float(x), 4), round(float(y), 4)] for i, (x, y) in zip(ids, P)}})
+                                           "pos": pos, "approx": approx})
 
     # ── per-run snapshot for the observatory ───────────────────
     def snapshot(self, run, picks):
