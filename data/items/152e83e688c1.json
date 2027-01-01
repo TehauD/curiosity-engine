@@ -182,5 +182,32 @@
     "context": "Our first report described Caesura, an English text-to-speech model built in two stages [13]: a speech language model was pretrained on conversational audio with no text, and the same model was then taught to read."
    }
   ]
+ },
+ "claim_support": {
+  "checked": "2027-01-01T09:26:33+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "With equal reading budgets, starting from the pretrained model gives a validation loss 0.19 nats lower on the first codebook and 0.86 nats lower on the acoustic codebooks than starting from scratch, and predicted naturalness (UTMOS) 0.9 higher, although single takes are not read more accurately.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Phonemes alone did not raise hard recall, but the model does read them: with phonemes zeroed at inference, recall of the normalised model drops from 0.81 to 0.74.",
+    "found": true,
+    "section": "Reading-stage ablations"
+   },
+   {
+    "quote": "A manner level from calm to lively, with guidance at inference, sets how many fillers the model adds.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "The voice prompt clearly steers the output; the other speaker's turn hardly does.",
+    "found": true,
+    "section": "What the model listens to"
+   }
+  ]
  }
 }

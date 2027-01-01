@@ -1,0 +1,153 @@
+{
+ "id": "215010fc98fa",
+ "slug": "hol-light-formalization-of-arithmetic-tensor-geome-215010",
+ "url": "https://github.com/hol-light-family/ATG",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2026-12-26",
+ "added": "2027-01-01T09:13:39+00:00",
+ "date": "2027-01-01",
+ "topic": "math",
+ "found_via": {
+  "query": "Chebotarev density theorem explicit bound computation",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "HOL Light formalization of Arithmetic Tensor Geometry and applications to major conjectures",
+ "original_title": "hol-light-family/ATG: HOL Light formalization of Arithmetic Tensor Geometry and its application to the Riemann Hypothesis, abc conjecture and more",
+ "biblio": {
+  "github": "hol-light-family/ATG",
+  "owner": "hol-light-family",
+  "owner_type": "Organization",
+  "description": "HOL Light formalization of Arithmetic Tensor Geometry and its application to the Riemann Hypothesis, abc conjecture and more",
+  "stars": 5,
+  "forks": 1,
+  "open_issues": 0,
+  "default_branch": "main",
+  "language": "Standard ML",
+  "created": "2026-12-26",
+  "pushed": "2026-12-31",
+  "homepage": "https://hol-light.github.io/benchmark-docs/ATG",
+  "authors": [
+   "hol-light-family",
+   "jrh13"
+  ],
+  "observed_revision": "b0df2a9eda4fcdb6297cfa2db4b21cfeb11d585d",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "hol-light-family",
+    "type": "Organization",
+    "role": "owner",
+    "host": "github"
+   },
+   {
+    "login": "jrh13",
+    "type": "User",
+    "role": "contributor",
+    "commits": 18,
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 7.0,
+ "currency": 0.5,
+ "triage_reason": "HOL Light formalization of major conjectures and number theory",
+ "taste_p": null,
+ "arm": "math|chebotarev density theorem explicit bound computation",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "The ATG repository formalizes Arithmetic Tensor Geometry in HOL Light and uses it to derive or formalize major number-theoretic results, including extensions of the Riemann hypothesis, the abc conjecture, Beal's conjecture, Fermat's Last Theorem without exhaustive searches, Catalan's conjecture, and Hilbert's tenth problem over the rationals. It reports specific numeric height bounds such as 2^74 and 2^132 for 4-full number sums, a verified search over 43,057 numbers, and the consequence that for every ε>0 and large n, 2^n−1 has a prime factor of at least n^(2−ε). Many results build on OpenAI's preprints and Lean 4 formalizations, adapted into HOL Light.",
+ "why_it_matters": "It provides a machine-checked foundation for deep number-theoretic conjectures, enabling verified exploration of their consequences and connecting formal proof systems (HOL Light, Lean) to long-standing open problems. This could accelerate research by giving researchers a trusted starting point for formalizing and extending these results.",
+ "research_question": "How can Arithmetic Tensor Geometry be formalized in HOL Light, and what major number-theoretic conjectures does it support?",
+ "method": "The project is a HOL Light formalization written in Standard ML. Proofs were constructed from both OpenAI's published preprints and Lean 4 formal proofs in openai/math, following the Lean proofs where HOL Light offers a shorter path, and adapting others (especially for Beal's conjecture). The repository also draws on HOL Light's existing library of number theory and elementary results.",
+ "findings": [
+  "Three pairwise coprime 4-full numbers of which one is the sum of the other two are below 2^74, as a height bound derived from the proof of Beal's conjecture.",
+  "Of two consecutive numbers, one 3-full and the other 5-full, the 5-full one is below 2^132, also taken from Beal's conjecture bounds.",
+  "A search over 43,057 numbers is checked within the HOL Light logic to establish that no two consecutive numbers are both 4-full.",
+  "For every ε > 0 and all large n, 2^n − 1 has a prime factor of at least n^(2 − ε), stated as a consequence of the abc conjecture proof."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "moderate",
+  "rationale": "The repository delivers machine-checked HOL Light formalizations of significant number-theoretic results, building on external OpenAI preprints; the evidence is concrete formal proofs but depends on the correctness of the original sources."
+ },
+ "limitations": [
+  "Proofs rely on OpenAI's preprints and Lean 4 formalizations; correctness of this formalization hinges on those external sources.",
+  "Many results are non‑effective: the proof of the abc conjecture gives no bounds or lists of solutions, since it is not effective.",
+  "Height bounds such as 2^74 and 2^132 are stated but their computational verification beyond the formal system is not described."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It presents the first large‑scale HOL Light formalization of Arithmetic Tensor Geometry and its applications to major conjectures, extending the reach of machine‑checked proof into deep number theory.",
+ "key_claims": [
+  "three pairwise coprime 4-full numbers of which one is the sum of the other two are below 2^74",
+  "of two consecutive numbers, one 3-full and the other 5-full, the 5-full one is below 2^132",
+  "a search over 43,057 numbers is checked in HOL Light logic to establish that no two consecutive numbers are both 4-full",
+  "for every ε > 0 and all large n, 2^n − 1 has a prime factor of at least n^(2 − ε)"
+ ],
+ "concepts": [
+  "arithmetic tensor geometry",
+  "riemann hypothesis",
+  "abc conjecture",
+  "beal conjecture",
+  "height bounds",
+  "squarefree numbers",
+  "catalan's conjecture"
+ ],
+ "techniques": [
+  "formal proof",
+  "height bounds",
+  "machine-checked verification"
+ ],
+ "fields": [
+  "number theory",
+  "formal methods",
+  "arithmetic geometry"
+ ],
+ "places": [],
+ "eli5": "This is a computer project that writes down really hard math proofs in a language machines can check, using a new geometry approach to connect to famous unsolved problems like the Riemann hypothesis and abc conjecture. It's like having a super-rigorous notebook that proves many big math ideas, though some parts rely on unproven guesses.",
+ "questions": [
+  "Can the formalizations in this repository be used to discover new mathematical results, or do they only verify existing proofs?",
+  "How reliable are the height bounds (2^74, 2^132) if the underlying OpenAI proofs are later found to have errors?",
+  "What does the non‑effective nature of the abc conjecture proof mean for the practical usefulness of the derived consequences?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2027-01-01T09:13:40+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 3,
+  "found": 3,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2027-01-01T09:13:40+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "three pairwise coprime 4-full numbers of which one is the sum of the other two are below 2^74",
+    "found": true
+   },
+   {
+    "quote": "of two consecutive numbers, one 3-full and the other 5-full, the 5-full one is below 2^132",
+    "found": true
+   },
+   {
+    "quote": "a search over 43,057 numbers whose every step is checked in the logic",
+    "found": true
+   },
+   {
+    "quote": "for every e > 0 and all large n the number 2^n - 1 has a prime factor of at least n^(2 - e)",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2027-01-01T09:15:35+00:00"
+}
