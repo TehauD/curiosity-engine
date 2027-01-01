@@ -40,7 +40,22 @@
  "pull": null,
  "cvec": null,
  "understand_model": "thinkingmachines/inkling-2-small",
- "links": [],
+ "links": [
+  {
+   "id": "39f21f7dcb50",
+   "relation": "extends",
+   "note": "This extends the hypergraph threshold analysis in [2] to an all-member infection rule solved exactly, beyond its triadic SIS channel.",
+   "score": 0.15,
+   "via": "words",
+   "back": true,
+   "second": {
+    "model": "poolside/laguna-xs-2.1",
+    "relation": "extends",
+    "checked": "2027-01-01",
+    "note": "This paper provides exact analytical solutions for SI spreading on hypernetworks, extending the threshold analysis of higher-order contagion models."
+   }
+  }
+ ],
  "answers": [],
  "schema": 2,
  "summary": "The paper studies contagion models where transmission depends on group interactions on hypergraphs rather than only pairwise contacts. It shows that a triadic infection channel in a closed SIS model leaves the pairwise threshold in place but creates a saddle-node curve, bistability below that threshold and a finite critical seed, all in closed form. Fractional incidence exponents are interpreted as effective scaling exponents for the number of active transmission motifs; on random hypergraphs they depart from annealed values only when infection is correlated with hyperdegree, amplified by heavy tails. Adding a recovery and immunity-loss variable produces oscillations, but simulations show the mean-field oscillatory region is only partially realized on sparse random hypergraphs and can be invisible in finite populations.",

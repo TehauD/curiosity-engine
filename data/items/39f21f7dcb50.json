@@ -37,7 +37,21 @@
  "pull": null,
  "cvec": null,
  "understand_model": "qwen/qwen4-35b-a3b",
- "links": [],
+ "links": [
+  {
+   "id": "776d84872ce2",
+   "relation": "extends",
+   "note": "This extends the hypergraph threshold analysis in [2] to an all-member infection rule solved exactly, beyond its triadic SIS channel.",
+   "score": 0.15,
+   "via": "words",
+   "second": {
+    "model": "poolside/laguna-xs-2.1",
+    "relation": "extends",
+    "checked": "2027-01-01",
+    "note": "This paper provides exact analytical solutions for SI spreading on hypernetworks, extending the threshold analysis of higher-order contagion models."
+   }
+  }
+ ],
  "answers": [],
  "schema": 2,
  "summary": "This is a mathematical theory paper that solves, exactly, a simple irreversible spreading process (the SI model, where an infected node stays infected forever) on random 'hypernetworks' in which infection requires all N−1 members of a group to be infected at once. The authors show the whole stochastic process collapses to a single first-order ordinary differential equation for the susceptibility probability of a node, which gives the expected infection level at every time in the infinite-network limit. From this they derive necessary and sufficient conditions for the final infection level to jump discontinuously as the initial infection level is varied, and show that unlike ordinary pairwise networks — where a jump can only happen at zero initial infection — hypernetworks can jump at positive initial infection levels, and can even jump more than once. For Erdős–Rényi and negative-binomial hypernetworks they write down explicit thresholds that are strictly larger than the giant-component thresholds, so having a giant component is necessary but not sufficient for a small seed to take over. They also prove that structural randomness slows spreading on 2-regular hypernetworks (unlike 2-regular networks, where it makes no difference), and derive a universal formula for the critical initial infection level when the mean hyperdegree is large.",
@@ -136,5 +150,6 @@
   "found": false,
   "source": "OpenAlex",
   "checked": "2027-01-01"
- }
+ },
+ "linked_words": "2027-01-01T16:36:01+00:00"
 }

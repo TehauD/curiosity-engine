@@ -210,5 +210,32 @@
    }
   ]
  },
- "places": []
+ "places": [],
+ "claim_support": {
+  "checked": "2027-01-01T16:47:01+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "Existing evaluations rely on cross-reconstruction quality, which cannot reliably detect leakage across partitions.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Speaker identity is effectively confined to the speech partition, with $\\Delta_{\\text{acc}}$ reaching 56.8 pp for the quantized $N\\!=\\!8$ model (83.1% vs. 26.3%), and the AT Omran Taskset reaches 86.5% vs. 45.7% speaker accuracy from the speech and acoustic partitions, respectively.",
+    "found": true,
+    "section": "Disentanglement"
+   },
+   {
+    "quote": "We trace this asymmetry to the AT objective, which induces a direct optimization signal to remove speaker information from the acoustic partition but provides no analogous signal to push room information out of the speech partition.",
+    "found": true,
+    "section": "Conclusion"
+   },
+   {
+    "quote": "The acoustic embeddings nevertheless encode physically meaningful room structure, achieving $T_{60}$ estimation with an RMSE of \\SI 0.094s within \\SI 0.02s of supervised baselines.",
+    "found": true,
+    "section": "Conclusion"
+   }
+  ]
+ }
 }
