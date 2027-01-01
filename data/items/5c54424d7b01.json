@@ -38,7 +38,22 @@
  "pull": null,
  "cvec": null,
  "understand_model": "qwen/qwen4-35b-a3b",
- "links": [],
+ "links": [
+  {
+   "id": "0c0102f371c7",
+   "relation": "extends",
+   "note": "This extends TimeLeap's delayed-erasure decoding by supplying detected loss locations, removing the unknown-timing assumption for neutral-atom surface codes.",
+   "score": 0.153,
+   "via": "words",
+   "back": true,
+   "second": {
+    "model": "poolside/laguna-xs-2.1",
+    "relation": "applies",
+    "checked": "2027-01-01",
+    "note": "This uses TimeLeap's streaming belief-propagation approach for real-time decoding of delayed atom loss."
+   }
+  }
+ ],
  "answers": [],
  "schema": 2,
  "summary": "TimeLeap is a streaming belief-propagation decoder designed for neutral-atom quantum computers, where an atom lost mid-circuit is only flagged at readout and the moment of loss is unknown (a 'delayed erasure'). It keeps a fixed decoding graph, reuses messages between sliding windows, stops as soon as the commit region is consistent, and can reopen (revoke) the most recently committed round when a proposed correction turns out to be invalid. For loss handling it shares error variables across all candidate loss times for one atom and enforces that only one of them can fire, which the authors report cuts failures by 68% on the BB144 code relative to raw loss hyperedges. Simulated on 256-round bivariate-bicycle memory circuits, a four-round window reduced failures by 34–52% and edge updates by 95–98% versus the best conventional sliding-window decoder, and a C++/CUDA implementation on an RTX 5090 sustained a 3 ms syndrome period on both BB72 and BB144 with median end-to-end latency under 18 ms.",

@@ -220,5 +220,32 @@
    "why": "AI is what it studies (arXiv category and OpenAlex subfield agree)",
    "date": "2026-12-19"
   }
- ]
+ ],
+ "claim_support": {
+  "checked": "2027-01-01T21:25:49+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "We find loss scales inversely proportional to depth in LLMs, probably due to functionally similar layers reducing error through ensemble averaging rather than compositional learning or discretizing smooth dynamics.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "We find that loss scales roughly inversely proportional to depth in LLMs, and provide a mechanistic reason by a combination of experiments and theory: the majority of layers in LLMs make similarly incremental updates when facing most of the data and reduce error by averaging.",
+    "found": true,
+    "section": "Discussion"
+   },
+   {
+    "quote": "These hidden state features agree with ensemble averaging and are similar to those in LLMs.",
+    "found": true,
+    "section": "Toy Model Analysis"
+   },
+   {
+    "quote": "Adding more layers then increases group sizes proportionally, and loss decreases primarily through ensemble averaging within each group.",
+    "found": true,
+    "section": "Discussion"
+   }
+  ]
+ }
 }

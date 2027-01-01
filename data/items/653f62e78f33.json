@@ -58,7 +58,22 @@
  "pull": null,
  "cvec": null,
  "understand_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
- "links": [],
+ "links": [
+  {
+   "id": "1f6c7503a8b5",
+   "relation": "supports",
+   "note": "This goal-drift account's claimed 638,976-parameter poetry daughter model matches exactly the parameter count of this released small Chinese poetry model.",
+   "score": 0.066,
+   "via": "words",
+   "back": true,
+   "second": {
+    "model": "poolside/laguna-xs-2.1",
+    "relation": "supports",
+    "checked": "2027-01-01",
+    "note": "This independently corroborates the existence of a 638,976-parameter Chinese poetry model."
+   }
+  }
+ ],
  "answers": [],
  "schema": 2,
  "summary": "An open-source model card describes a small Chinese poetry model (EIM1) with 2 layers, 2 attention heads, and 128 ReLU neurons per layer. The model contains 638,976 float32 parameters, of which 491,520 are trainable, and uses a vocabulary of 384 characters with a context length of 128 characters. Its weights were copied unchanged from the HTML of OpenAI’s public poetry sampler, and a PyTorch port reproduces the original JavaScript sampler’s log‑probabilities within 6×10⁻⁷ on 1,800 positions. This demonstrates that a lightweight model trained by autonomous agents can faithfully generate Chinese poetry.",

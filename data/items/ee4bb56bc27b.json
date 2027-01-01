@@ -1,0 +1,144 @@
+{
+ "id": "ee4bb56bc27b",
+ "slug": "trapped-ion-qubits-reproduce-a-wormhole-style-tele-ee4bb5",
+ "url": "https://arxiv.org/abs/2612.50811",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-31",
+ "added": "2027-01-01T21:06:16+00:00",
+ "date": "2027-01-01",
+ "topic": "quantum",
+ "found_via": {
+  "query": "qubit hardware",
+  "question": null
+ },
+ "title": "Trapped-ion qubits reproduce a wormhole-style teleportation signal in a toy SYK model",
+ "original_title": "Trapped-ion quantum simulation of the traversable wormhole protocol in a binary sparse SYK model with symmetry verification",
+ "biblio": {
+  "authors": [
+   "Moongul Byun",
+   "Hyeonsoo Lee",
+   "Keun-Young Kim"
+  ],
+  "arxiv_id": "2612.50811",
+  "primary_category": "hep-th",
+  "categories": [
+   "hep-th",
+   "quant-ph"
+  ],
+  "comment": "14 pages, 5 figures; 20 pages supplementary information, 9 supplemental figures",
+  "pdf": "https://arxiv.org/pdf/2612.50811v1",
+  "updated": "2026-12-31"
+ },
+ "abstract": "The traversable-wormhole (TW) protocol allows us to experimentally probe wormhole-like phenomena by simulating the Sachdev--Ye--Kitaev (SYK) model on quantum processors. The deep quantum circuits involved make the TW protocol highly sensitive to hardware noise, providing a benchmark for quantum many-body simulations across present-day quantum platforms. In this work, we realize the TW protocol on IonQ trapped-ion quantum processors using a chaotic binary sparse $N = 8$ SYK Hamiltonian. By combining native all-to-all qubit connectivity, circuit optimization, and error mitigation, we observe a clear sign-dependent teleportation signal quantified by mutual information despite substantial hardware noise. In particular, we apply symmetry-based quantum subspace expansion (S-QSE) to the TW protocol and improve both the mutual information and the accuracy of the measured state without additional quantum circuits or hardware runs. Furthermore, we identify the recovery of quantum coherence through S-QSE as a key mechanism underlying the enhancement of the wormhole-like teleportation signal. These results show that, alongside Hamiltonian sparsification, hardware architecture and post-processing symmetry verification play a central role in holographically motivated quantum simulations with limited resources.",
+ "read_depth": "full text",
+ "triage_score": 7.0,
+ "currency": 0.5,
+ "triage_reason": "Trapped-ion simulation of wormhole protocol; substantive noise benchmark",
+ "taste_p": null,
+ "arm": "quantum|qubit hardware",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "The authors ran the 'traversable wormhole' (TW) protocol — a black-hole-inspired experiment in which a signal is sent through two entangled, chaotic many-body systems — on IonQ trapped-ion processors (forte-1 and forte-enterprise-1), using a small binary sparse Sachdev–Ye–Kitaev (SYK) model with N = 8 and ten physical qubits. The expected signature is an asymmetry in the mutual information I_PT between the message qubit and the target qubit depending on the sign of the coupling term (μ = ±12), which should be near zero at μ = 0. Despite substantial hardware noise, the hardware gave larger I_PT for μ = −12 than for μ = +12 at every probe time in both circuit variants, with the difference positive in all three repetitions and near-zero at μ = 0. They also exploited the ions' native all-to-all connectivity to shrink the circuits (51% fewer two-qubit gates in the SYM variant versus a previous superconducting run) and applied a purely post-processing parity projection, symmetry-based quantum subspace expansion (S-QSE), which raised the signal further without any new hardware runs.",
+ "why_it_matters": "It shows that a holography-motivated many-body experiment can be run on trapped ions, a platform with full qubit connectivity, and that cheap post-processing using a conserved symmetry can recover part of what noise destroys. For quantum-computing practitioners, this is a concrete demonstration that symmetry verification can improve both a measured signal and a reconstructed state on today's noisy hardware; for the quantum-gravity-in-the-lab programme, it extends the protocol beyond superconducting processors.",
+ "research_question": "Can the traversable-wormhole teleportation protocol, whose deep circuits make it very noise-sensitive, be run on trapped-ion hardware using a sparse SYK Hamiltonian, and can symmetry-based post-processing recover signal lost to hardware noise?",
+ "method": "Hardware experiment plus simulation: the authors variationally prepared the thermofield double (TFD) state (fidelity ≈ 0.94), evolved it with single-step Trotterized circuits for two protocol variants (SYM and FIX), and measured a two-qubit reduced state by tomography at 2,000 shots per circuit, three repetitions, at several probe times, on IonQ forte-1 and forte-enterprise-1 with IonQ's debiasing error mitigation. They compared hardware runs against noiseless statevector simulation, an IonQ ideal simulator and a data-fitted noise model, and then applied S-QSE — projection onto the protocol's global Z2 odd-parity sector — as post-processing, with even-parity projection and random subsampling as controls, scoring state accuracy by trace distance and fidelity.",
+ "findings": [
+  "On hardware, mutual information I_PT was larger for μ = −12 than for μ = +12 at every measured probe time in both the SYM and FIX protocols, and the difference ΔI_PT was positive in all three independent repetitions, while μ = 0 gave I_PT close to zero.",
+  "Circuit optimization using native all-to-all connectivity cut two-qubit gates by 51% (SYM) and 29% (FIX) relative to the previous superconducting implementation, with circuit depths reduced by 68% and 50% respectively.",
+  "The optimized SYM thermofield-double preparation reached fidelity ≈ 0.94 using 96 single-qubit gates (11 GPi, 85 GPi2) and 29 two-qubit ZZ gates at depth 35.",
+  "Hardware noise substantially suppressed I_PT and ΔI_PT compared with noiseless simulation, but the results were statistically significant at multiple probe times by Student's t-test and every reconstructed two-qubit state was physical.",
+  "Parity-based S-QSE raised I_PT for both signs of μ and increased ΔI_PT at most probe times while keeping I_PT near zero at μ = 0, and hardware values with debiasing error mitigation were much larger than those from IonQ's own noisy simulator."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "Real hardware runs with repeated measurements, shot statistics, significance testing, noiseless and noise-model controls and mitigation controls, but on a ten-qubit system with only three repetitions and no numerical magnitudes given for the S-QSE gain in the reported text."
+ },
+ "limitations": [
+  "The system is tiny (N = 8 SYK with K = 10 retained terms, ten physical qubits) and the 'wormhole' framing is an analogy from a holographic model, not a test of gravity; the same sign asymmetry had already been seen on a superconducting processor.",
+  "Hardware noise strongly suppressed the signal relative to noiseless simulation, significance is claimed at 'multiple' rather than all probe times, and only three repetitions are reported.",
+  "The text reports no numerical size for the S-QSE improvement in I_PT or in state fidelity/trace distance, and the comparison favouring hardware over IonQ's noisy simulator is against a noise model fitted to the data, so that gap is hard to interpret."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "First trapped-ion realization of the traversable-wormhole protocol and first use of symmetry-based subspace expansion on it, with substantial circuit-size reductions, though the underlying physics signal was previously observed on other hardware.",
+ "key_claims": [
+  "The traversable-wormhole protocol was implemented on IonQ trapped-ion processors with a binary sparse N = 8 SYK Hamiltonian.",
+  "The sign-dependent asymmetry ΔI_PT was positive in all three repetitions at every measured probe time in both protocol variants.",
+  "Circuit optimization reduced two-qubit gates by 51% (SYM) and 29% (FIX) versus the previous superconducting implementation, with depths down 68% and 50%.",
+  "Post-processing parity projection (S-QSE) increased ΔI_PT at most probe times without additional quantum circuits or hardware runs."
+ ],
+ "concepts": [
+  "traversable wormhole protocol",
+  "sachdev-ye-kitaev model",
+  "mutual information",
+  "error mitigation",
+  "holographic duality",
+  "quantum chaos",
+  "parity symmetry"
+ ],
+ "techniques": [
+  "symmetry-based quantum subspace expansio",
+  "variational quantum circuit",
+  "two-qubit tomography",
+  "trotterized time evolution"
+ ],
+ "fields": [
+  "quantum information",
+  "quantum computing",
+  "theoretical high-energy physics"
+ ],
+ "places": [],
+ "eli5": "Some physicists use small quantum computers to imitate experiments inspired by black holes, where a message is sent through two tangled, jumbled-up systems. On a trapped-ion machine, the message got through more easily in one direction than the other, exactly as the theory predicts — and by using a bookkeeping rule about the total 'spin' of the qubits to clean up the noisy data afterwards, the…",
+ "questions": [
+  "How much of the surviving asymmetry is genuinely wormhole-like rather than ordinary scrambling in a chaotic many-body system?",
+  "Does parity-based post-processing help comparably on other noisy protocols and hardware platforms, and how much of the gain is already captured by debiasing?",
+  "Why do the hardware runs with debiasing beat IonQ's own noise-model simulation by so much, and does that indicate the noise model is incomplete?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2027-01-01T21:06:16+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 18,
+  "found": 18,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2027-01-01T21:06:16+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "In this work, we realize the TW protocol on IonQ trapped-ion quantum processors using a chaotic binary sparse $N = 8$ SYK Hamiltonian.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "the expected sign-dependent asymmetry $\\Delta I_{PT}$ was positive in all three independent repetitions at every measured probe time in both SYM and FIX, and statistically significant at multiple probe times",
+    "found": true,
+    "section": "Discussion"
+   },
+   {
+    "quote": "we reduced the number of two-qubit gates by 51% in SYM and 29% in FIX for the $ZZ$ measurement compared with the previous superconducting implementation. The corresponding circuit depths decreased by 68% and 50%, respectively.",
+    "found": false
+   },
+   {
+    "quote": "Projection onto the odd-parity sector enhanced $I_{PT}$ for both signs of $\\mu$ and increased $\\Delta I_{PT}$ at most probe times, while $I_{PT}$ remained close to zero for $\\mu=0$.",
+    "found": true,
+    "section": "Discussion"
+   }
+  ]
+ },
+ "vec_wait": "2027-01-01T21:06:16+00:00",
+ "linked_words": "2027-01-01T21:06:34+00:00",
+ "authority": {
+  "found": false,
+  "source": "OpenAlex",
+  "checked": "2027-01-01"
+ }
+}

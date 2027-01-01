@@ -38,7 +38,21 @@
  "pull": null,
  "cvec": null,
  "understand_model": "thinkingmachines/inkling-2-small",
- "links": [],
+ "links": [
+  {
+   "id": "5c54424d7b01",
+   "relation": "extends",
+   "note": "This extends TimeLeap's delayed-erasure decoding by supplying detected loss locations, removing the unknown-timing assumption for neutral-atom surface codes.",
+   "score": 0.153,
+   "via": "words",
+   "second": {
+    "model": "poolside/laguna-xs-2.1",
+    "relation": "applies",
+    "checked": "2027-01-01",
+    "note": "This uses TimeLeap's streaming belief-propagation approach for real-time decoding of delayed atom loss."
+   }
+  }
+ ],
  "answers": [],
  "authority": {
   "found": true,
@@ -336,5 +350,6 @@
     "context": "…of depolarizing error probability p d , loss probability p l , and correlation probability p c , we report the logical error probability per round [44, 60–62], defined as where n r = d is the number of rounds and ε is the total logical error probability, obtained as the fraction of shots in which…"
    }
   ]
- }
+ },
+ "linked_words": "2027-01-01T21:08:04+00:00"
 }

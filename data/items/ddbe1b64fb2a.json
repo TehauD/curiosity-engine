@@ -1,0 +1,277 @@
+{
+ "id": "ddbe1b64fb2a",
+ "slug": "a-benchmark-for-finding-contradictions-in-document-ddbe1b",
+ "url": "https://doi.org/10.18653/v1/2026.findings-acl.1675",
+ "discussion": null,
+ "source": "OpenAlex",
+ "published": "2026-01-01",
+ "added": "2027-01-01T21:05:08+00:00",
+ "date": "2027-01-01",
+ "topic": "latent",
+ "found_via": {
+  "query": "surprising scientific findings",
+  "question": null,
+  "service": "OpenAlex search"
+ },
+ "title": "A benchmark for finding contradictions in documents: models catch ~64% of planted errors, and real ones too",
+ "original_title": "On Finding Inconsistencies in Documents",
+ "biblio": {
+  "authors": [
+   "Charles Lovering",
+   "Seth Ebner",
+   "Brandon Smock",
+   "Michael Krumdick",
+   "Muhammad Saad Rabbani",
+   "Ahmed Muhammad",
+   "Varshini Reddy",
+   "Chris Tanner"
+  ],
+  "doi": "10.18653/v1/2026.findings-acl.1675",
+  "arxiv_id": "2512.18601",
+  "venue": "Findings of the Association for Computational Linguistics: ACL (Findings of ACL)",
+  "year": 2026,
+  "cited_by": 6,
+  "openalex": "https://openalex.org/W7166880668"
+ },
+ "abstract": "",
+ "read_depth": "full text",
+ "triage_score": 7.0,
+ "currency": 0.0,
+ "triage_reason": "Novel benchmark for document inconsistency detection using LMs",
+ "taste_p": null,
+ "arm": "wonder|surprising scientific findings",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7166880668",
+  "matched_by": "search",
+  "checked": "2027-01-01",
+  "type": "conference-paper",
+  "year": 2026,
+  "status": "published",
+  "venue": "Findings of the Association for Computational Linguistics: ACL (Findings of ACL)",
+  "venue_type": "conference",
+  "publisher": "Association for Computational Linguistics",
+  "published_doi": "https://doi.org/10.18653/v1/2026.findings-acl.1675",
+  "cited_by": 6,
+  "fwci": 2.2541,
+  "percentile": 0.89978673,
+  "top1": false,
+  "top10": false,
+  "references": 33,
+  "retracted": false,
+  "oa_status": "diamond",
+  "oa_url": "https://aclanthology.org/2026.findings-acl.1675.pdf",
+  "institutions": [],
+  "authors": [
+   {
+    "name": "Charles Lovering",
+    "openalex": "A5018940839",
+    "orcid": null,
+    "position": "first",
+    "corresponding": false,
+    "institutions": []
+   },
+   {
+    "name": "Seth Ebner",
+    "openalex": "A5036823356",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": []
+   },
+   {
+    "name": "Brandon Smock",
+    "openalex": "A5078308260",
+    "orcid": "https://orcid.org/0009-0002-7002-0800",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": []
+   },
+   {
+    "name": "Michael Krumdick",
+    "openalex": "A5073663407",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": []
+   },
+   {
+    "name": "Muhammad Saad Rabbani",
+    "openalex": "A5139718451",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": []
+   },
+   {
+    "name": "Ahmed Muhammad",
+    "openalex": "A5121220324",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": []
+   },
+   {
+    "name": "Varshini Reddy",
+    "openalex": "A5114127969",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": []
+   },
+   {
+    "name": "Chris Tanner",
+    "openalex": "A5136748632",
+    "orcid": null,
+    "position": "last",
+    "corresponding": false,
+    "institutions": []
+   }
+  ],
+  "countries": [],
+  "field": "Computer Science",
+  "topic_fields": [
+   {
+    "name": "Computer Science",
+    "id": "17"
+   },
+   {
+    "name": "Social Sciences",
+    "id": "33"
+   }
+  ],
+  "subfield": "Artificial Intelligence",
+  "topic": "Topic Modeling",
+  "citations_by_year": [
+   [
+    2026,
+    6
+   ]
+  ]
+ },
+ "schema": 2,
+ "summary": "Researchers built FIND, a benchmark of long, technical professional documents (US labor statistics, SEC filings, municipal bond disclosures, presale credit reports, Project Gutenberg books) into which finance experts manually inserted a known inconsistency, then asked 11 language models to find all contradictions. The best model, gpt-5, recovered 64% of the planted inconsistencies, and closed models generally beat open ones, with performance dropping as documents get longer (10k to 123k tokens). The more surprising result is that when the same model's unmatched suggestions were hand-graded, many turned out to be genuine errors the authors had missed: on 50 arXiv papers, 136 of 196 suggestions were judged legitimate inconsistencies. But recall on naturally occurring errors found in real financial reports was only 7-11% at best, so the task remains far from solved.",
+ "why_it_matters": "Auditing financial filings, contracts and scientific papers for internal contradictions is expensive, and even a low-precision automatic checker could offload part of it. If models can reliably surface contradictions inside a single document, that becomes a routine quality-control step the way spellcheckers are today. The finding that models flag real, previously unnoticed errors in published papers suggests the tool has value even before recall is high.",
+ "research_question": "Can large language models detect internal inconsistencies within long, technical documents, and do they find real errors that authors missed?",
+ "method": "The authors collected public-domain and permissioned professional documents and had a team of financial experts insert one known inconsistency per document, annotated as evidence spans plus a natural-language description; FIND contains 125 development and 375 test examples. Eleven models were prompted to return all inconsistencies in a specified XML-like format, and predictions were scored three ways: a lexical span-matching metric for evidence, BLEURT for the description, and an LLM-as-a-judge (gpt-4.1, 0.96 Cohen's kappa against humans on 200 sampled responses) for the whole answer. A separate manual study graded gpt-5's unmatched suggestions on 25 documents per source (200 total), including real-world financial reports and arXiv cs.CL papers.",
+ "findings": [
+  "The best-performing model, gpt-5, recovered 64% of the expert-inserted inconsistencies, and no model came close to saturating the benchmark.",
+  "Hand-grading gpt-5's unmatched predictions on 50 arXiv cs.CL papers, 136 of 196 suggestions were judged to be legitimate inconsistencies the original authors had missed.",
+  "On FIND itself, gpt-5's precision averaged above 50% and its 'usefulness' score averaged almost 70%, with models predicting 1.7 to 4.4 inconsistencies per response.",
+  "On real-world financial reports (MFR), where the inconsistencies were found by outside analysts, the highest recall was only 7-11%, and open-source models found 0-4%.",
+  "Closed models generally outperformed open ones (all closed models beat all open models except o3-mini), and performance fell as document length increased, from 10k tokens (BLS, easiest) to 123k tokens (EMM, hardest)."
+ ],
+ "evidence": {
+  "type": "benchmark",
+  "strength": "moderate",
+  "rationale": "It is a controlled, expert-annotated benchmark with 375 test documents, significance testing and a validated automatic judge, but the headline 'finds real errors' claim rests on manual grading of only 200 documents by the same team that built the dataset, and the code was not yet released."
+ },
+ "limitations": [
+  "Planted inconsistencies may not resemble naturally occurring ones: recall on real analyst-found errors in financial reports drops to 7-11%.",
+  "Annotation did not vary where errors were placed, so most evidence sits in the first half of documents (average position 30% through), which may flatter models that read front-loaded content.",
+  "The task deliberately excludes fact-checking against external sources, and judging whether an unmatched suggestion is a 'legitimate' inconsistency depends on expert judgment plus a subjective 'usefulness' rating; 83 of 375 test documents were also truncated for length."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Prior work looked at inconsistencies in specific document types; this provides the first expert-annotated, cross-domain benchmark for within-document contradiction detection and reports the unexpected result that models surface genuine undiscovered errors.",
+ "key_claims": [
+  "gpt-5 recovered 64% of the inconsistencies manually inserted into FIND documents.",
+  "On 50 arXiv papers, 136 of 196 of gpt-5's suggestions were judged to be real inconsistencies missed by the authors.",
+  "FIND contains 125 development and 375 test examples, each with an expert-annotated inconsistency.",
+  "Recall on naturally occurring inconsistencies in real financial reports was 7-11% at best, and 0-4% for open-source models."
+ ],
+ "concepts": [
+  "inconsistency detection",
+  "document auditing",
+  "benchmark evaluation",
+  "needle-in-a-haystack",
+  "false positives",
+  "evidence extraction",
+  "llm-as-a-judge"
+ ],
+ "techniques": [
+  "prompting",
+  "llm-as-a-judge",
+  "bleurt",
+  "bipartite span matching"
+ ],
+ "fields": [
+  "natural language processing",
+  "computational linguistics",
+  "financial document analysis"
+ ],
+ "places": [
+  {
+   "name": "United States",
+   "lat": 39.8,
+   "lon": -98.6
+  }
+ ],
+ "eli5": "Researchers hid deliberate mistakes inside long official reports and asked AI models to spot them; the best model found about two out of every three. Even more surprisingly, when the same model pointed at things that weren't planted mistakes, experts often agreed it had found a real error the writers had overlooked.",
+ "questions": [
+  "Why do models do so much worse on naturally occurring errors (7-11% recall) than on errors planted by experts?",
+  "Would a checker with over 50% precision actually reduce auditing workload, or would false positives cost more than they save?",
+  "Can the approach be extended to contradictions between documents or against external facts, which this benchmark deliberately excludes?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2027-01-01T21:05:08+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 22,
+  "found": 22,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2027-01-01T21:05:08+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "Despite the documents being long, technical, and complex, the best-performing model ('gpt-5') recovered 64% of the inserted inconsistencies.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "For example, on 50 arXiv papers, we judged 136 out of 196 of the model's suggestions to be legitimate inconsistencies missed by the original authors.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "FIND has 125 development and 375 test examples each containing an annotated inconsistency.",
+    "found": true,
+    "section": "Dataset"
+   },
+   {
+    "quote": "While the precision for the suggested errors was high ( >50% ) (see Table 5), the highest recall scores range from 7 to 11 percent, with the open source models finding only 0 to 4 percent of the errors",
+    "found": false
+   }
+  ]
+ },
+ "vec_wait": "2027-01-01T21:06:16+00:00",
+ "linked_words": "2027-01-01T21:06:34+00:00",
+ "notices": {
+  "checked": "2027-01-01",
+  "source": "Crossref",
+  "items": []
+ },
+ "cited": {
+  "found": true,
+  "checked": "2027-01-01",
+  "source": "Semantic Scholar",
+  "n": 1,
+  "capped": false,
+  "influential": 0,
+  "intents": {
+   "background": 0,
+   "methodology": 0,
+   "result": 0
+  },
+  "notable": []
+ }
+}
