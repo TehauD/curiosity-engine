@@ -1,0 +1,143 @@
+{
+ "id": "776d84872ce2",
+ "slug": "higher-order-contagion-on-hypergraphs-thresholds-a-776d84",
+ "url": "https://arxiv.org/abs/2612.47717",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-30",
+ "added": "2027-01-01T01:00:42+00:00",
+ "date": "2027-01-01",
+ "topic": "emergence",
+ "found_via": {
+  "query": "arxiv:nlin.AO+physics.soc-ph",
+  "question": null
+ },
+ "title": "Higher-order contagion on hypergraphs: thresholds and oscillations",
+ "original_title": "Multimolecular transmission kinetics on hypergraphs: thresholds, effective exponents and dynamical consequences of higher-order incidence",
+ "biblio": {
+  "authors": [
+   "Lucas Díaz Celauro",
+   "Pablo Balenzuela",
+   "Jesús Gómez-Gardeñes",
+   "Marcelo Kuperman"
+  ],
+  "arxiv_id": "2612.47717",
+  "primary_category": "nlin.AO",
+  "categories": [
+   "nlin.AO",
+   "cond-mat.stat-mech"
+  ],
+  "pdf": "https://arxiv.org/pdf/2612.47717v1",
+  "updated": "2026-12-30"
+ },
+ "abstract": "Mean-field models of contagion inherit a bilinear incidence from the law of mass action. We study multimolecular incidence, $βS^{p}I^{q}$, when its exponents originate in group interactions on hypergraphs. In the closed SIS model on a 3-uniform hypergraph, the triadic channel produces a saddle-node curve, bistability below the pairwise threshold and a finite critical seed, all in closed form. Fractional exponents are shown to be effective exponents of the number of active transmission motifs; on random hypergraphs they depart from their annealed value only when the infection is correlated with the hyperdegree structure, an effect amplified by a heavy tail, and an effective exponent below one would remove the epidemic threshold while the critical seed varies by orders of magnitude at fixed mean-field rates. With a second variable the same term produces oscillations: a trace identity shows that, in a broad class of compartmental models, they require the elasticity of the incidence to exceed one, and the Hopf locus of the higher-order SIRS model, obtained in closed form, exists only for a rate of immunity loss below $(\\sqrt5-1)/2$ times the recovery rate. Simulations show that the mean-field oscillatory region is only partially realized on sparse random hypergraphs, and that a stable mean-field cycle can be unobservable in a finite population.",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Higher-order hypergraph contagion yields thresholds and bistability.",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "thinkingmachines/inkling-2-small",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "The paper studies contagion models where transmission depends on group interactions on hypergraphs rather than only pairwise contacts. It shows that a triadic infection channel in a closed SIS model leaves the pairwise threshold in place but creates a saddle-node curve, bistability below that threshold and a finite critical seed, all in closed form. Fractional incidence exponents are interpreted as effective scaling exponents for the number of active transmission motifs; on random hypergraphs they depart from annealed values only when infection is correlated with hyperdegree, amplified by heavy tails. Adding a recovery and immunity-loss variable produces oscillations, but simulations show the mean-field oscillatory region is only partially realized on sparse random hypergraphs and can be invisible in finite populations.",
+ "why_it_matters": "It matters to epidemiologists and network scientists because group transmission can change not just outbreak size but whether a threshold exists and whether interventions must push prevalence below a critical seed. If the ordered-limit picture holds, heavy-tailed group participation could remove the usual epidemic threshold and make herd-immunity logic fail.",
+ "research_question": "How do higher-order group interactions on hypergraphs change contagion thresholds, effective transmission exponents, bistability and oscillations compared with pairwise mass-action models?",
+ "method": "The work combines analytical mean-field theory, closed-form bifurcation analysis and stochastic simulations on configuration-model hypergraphs. It studies a closed SIS model and a higher-order SIRS model on 3-uniform hypergraphs with pairwise and triadic channels, using annealed and ordered limits for the placement of infection relative to hyperdegree. Simulations use sparse substrates with <k>=10 and <h>=20, including homogeneous and heavy-tailed (γ=2.8) hypergraphs with corr(k,h)≈0, 0.97 and 0.92.",
+ "findings": [
+  "In the closed SIS model on a 3-uniform hypergraph, the triadic channel produces a saddle-node curve, bistability below the pairwise threshold and a finite critical seed, all in closed form.",
+  "Homogeneous mean field gives A(i)=3M3 i^2(1-i), i.e. q_eff=2 and p_eff=1; fractional exponents are effective exponents of the number of active transmission motifs.",
+  "In the ordered limit, q_eff<1 if and only if γ<3; for q<1 there is no epidemic threshold and growth is algebraic, i(τ)≈[(1−q) r_h τ]^{1/(1−q)}.",
+  "A trace identity shows that, in a broad class of compartmental models, oscillations require the elasticity of the incidence to exceed one; the higher-order SIRS Hopf locus exists only for immunity loss below (√5−1)/2 times the recovery rate, with saddle-node curve r_h^SN(r_p)=(1+1/ρ)(1+√(1−r_p))^2 for 0≤r_p<1 and prevalence ceiling i*≤ρ/(1+ρ), equal to 0.107 at ρ=0.12.",
+  "At (r_p,r_h)=(2,30), ρ=0.12 on the sparse substrate, all eight runs went extinct at N=10^3 and 2.5×10^3, five of eight at N=5×10^3, and none for N≥10^4; the simulated valley held about 4 infectious individuals at N=5×10^3 and 22 at N=10^4."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "moderate",
+  "rationale": "The analytical results are closed-form and checked against simulations, but the work is model-based with no empirical validation and several results are conditional or limited to sparse random hypergraphs."
+ },
+ "limitations": [
+  "Results are derived within mean-field and configuration-model assumptions for specific 3-uniform hypergraph SIS and SIRS settings, not validated against real outbreak data.",
+  "Threshold destruction for γ<3 is conditional on the ordered limit and remains untested directly; exponent measurements are limited to particular N and substrates.",
+  "Finite-size simulations show mean-field cycles can vanish, so mean-field predictions may not transfer to small populations."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It gives a microscopic interpretation of fractional incidence exponents and closed-form bifurcation structure for higher-order contagion, while building on established nonlinear-incidence and hypergraph-contagion literature.",
+ "key_claims": [
+  "The triadic channel in a closed SIS hypergraph model creates bistability and a finite critical seed below the pairwise threshold.",
+  "Fractional incidence exponents reflect counting of active transmission motifs, not fixed elementary events.",
+  "On random hypergraphs, effective exponents depart from annealed values only through infection-hyperdegree correlation, amplified by heavy tails.",
+  "On sparse random hypergraphs, mean-field oscillations are only partially realized and can be unobservable in finite populations."
+ ],
+ "concepts": [
+  "higher-order interactions",
+  "hypergraphs",
+  "epidemic threshold",
+  "bistability",
+  "hopf bifurcation",
+  "effective exponents"
+ ],
+ "techniques": [
+  "mean-field theory",
+  "bifurcation analysis",
+  "configuration model",
+  "numerical simulation"
+ ],
+ "fields": [
+  "complex systems",
+  "epidemiology",
+  "statistical physics"
+ ],
+ "places": [],
+ "eli5": "When people catch something in groups, spreading can grow faster than one-to-one contact. This paper shows that group spreading can create sudden jumps, hidden outbreaks and waves that simple models miss.",
+ "questions": [
+  "Does the γ<3 threshold destruction occur in the full finite-N model, and how does the effective threshold scale with N?",
+  "How do the measured effective exponents and closure factors change across a continuous sweep of corr(k,h) and larger N?",
+  "Can the Bautin point and the global bifurcation ending the SIRS cycles be obtained analytically?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2027-01-01T01:00:42+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 12,
+  "found": 12,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2027-01-01T01:00:42+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "In the closed SIS model on a 3-uniform hypergraph, the triadic channel produces a saddle-node curve, bistability below the pairwise threshold and a finite critical seed, all in closed form.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "It is a property of the counting of the elementary events available at a given prevalence",
+    "found": true,
+    "section": "Operational definition and the annealed limit"
+   },
+   {
+    "quote": "on random hypergraphs they depart from their annealed value only when the infection is correlated with the hyperdegree structure, an effect amplified by a heavy tail",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Simulations show that the mean-field oscillatory region is only partially realized on sparse random hypergraphs, and that a stable mean-field cycle can be unobservable in a finite population.",
+    "found": true,
+    "section": "abstract"
+   }
+  ]
+ },
+ "vec_wait": "2027-01-01T01:16:16+00:00",
+ "authority": {
+  "found": false,
+  "source": "OpenAlex",
+  "checked": "2027-01-01"
+ }
+}

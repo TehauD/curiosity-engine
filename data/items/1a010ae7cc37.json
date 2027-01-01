@@ -1,0 +1,167 @@
+{
+ "id": "1a010ae7cc37",
+ "slug": "oneforecast-graph-neural-network-global-and-region-1a010a",
+ "url": "https://github.com/YuanGao-YG/OneForecast",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2025-02-01",
+ "added": "2027-01-01T01:16:16+00:00",
+ "date": "2027-01-01",
+ "topic": "earth",
+ "found_via": {
+  "query": "4.2 ka event regional asynchrony mechanism",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "OneForecast: graph-neural-network global and regional weather forecasting",
+ "original_title": "YuanGao-YG/OneForecast: [ICML 2025] OneForecast: A Universal Framework for Global and Regional Weather Forecasting",
+ "biblio": {
+  "github": "YuanGao-YG/OneForecast",
+  "owner": "YuanGao-YG",
+  "owner_type": "User",
+  "description": "[ICML 2025] OneForecast: A Universal Framework for Global and Regional Weather Forecasting",
+  "stars": 217,
+  "forks": 37,
+  "open_issues": 0,
+  "default_branch": "main",
+  "language": "Python",
+  "license": "MIT",
+  "created": "2025-02-01",
+  "pushed": "2026-08-21",
+  "authors": [
+   "YuanGao-YG",
+   "Alexander-wu",
+   "ChiyodaMomo01"
+  ],
+  "papers": {
+   "arxiv": [
+    "2502.00338"
+   ]
+  },
+  "observed_revision": "d494e770e4a76bc3fbc95240fef916ab5ef99423",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "YuanGao-YG",
+    "type": "User",
+    "role": "owner",
+    "host": "github"
+   },
+   {
+    "login": "Alexander-wu",
+    "type": "User",
+    "role": "contributor",
+    "commits": 1,
+    "host": "github"
+   },
+   {
+    "login": "ChiyodaMomo01",
+    "type": "User",
+    "role": "contributor",
+    "commits": 1,
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 9.0,
+ "currency": -1.65,
+ "triage_reason": "ICML 2025 weather forecasting framework",
+ "taste_p": null,
+ "arm": "earth|4.2 ka event regional asynchrony mechanism",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "thinkingmachines/inkling-2-small",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "The README describes OneForecast, labeled ICML 2025, as a graph-neural-network framework for global and regional Earth-system or weather forecasting. It combines a multi-scale graph structure, densification of target regions, adaptive messaging with dynamic gating units, and a neural nested grid for regional forecasts, with an ocean-atmosphere coupling extension described but not yet released. The repository gives data shapes, training and inference steps, and points to pretrained models and test data on Hugging Face. The provided text does not include numerical benchmark results, so claims of excellent performance, especially for extremes, remain unverified here.",
+ "why_it_matters": "If the approach works as claimed, it could make high-resolution global-to-regional forecasting and ocean-atmosphere prediction more practical than traditional numerical weather prediction for disaster prevention and agricultural planning. For now, the README shows a promising software design and workflow, not the evidence needed to judge whether it changes operational forecasting.",
+ "research_question": "Can one graph-neural-network framework produce accurate global and regional Earth-system forecasts, including extremes and ocean-atmosphere coupling, without the full cost of numerical weather prediction?",
+ "method": "This is a software/model project rather than a reported experiment in the provided text. The README describes a multi-scale graph built from a dynamic-system perspective and multi-grid theory, densification of the target region, adaptive messaging through dynamic gating units, a neural nested grid for regional boundaries, and a causally-coupled ocean-atmosphere strategy. It documents h5 data with key 'fields' shaped [T, C, H, W], multi-node multi-GPU training, 1-step supervised pretraining followed by multi-step fine-tuning, and regional training that requires a pretrained global checkpoint.",
+ "findings": [
+  "The README specifies global h5 tensors with key 'fields' shaped [T, C, H, W] = [1460/1464, 69, 121, 240], and regional tensors with C=69 but H=721, W=1440.",
+  "It states that regional training requires a pretrained global checkpoint and gives an example setting multi_steps_finetune=1, finetune_max_epochs=200, lr=1E-3.",
+  "It describes 1-step supervised pretraining followed by multi-step fine-tuning, with an example 2-step or 3-step finetune for 10 epochs at lr=1E-6.",
+  "It states that the causally-coupled ocean-atmosphere forecasting code will be released only after the expanded version of the paper is accepted.",
+  "The provided text reports no numerical benchmark, ablation, or comparison results; performance claims appear only in the abstract-style description."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "anecdotal",
+  "rationale": "The README contains architecture and usage details plus abstract claims, but no benchmark tables, ablations, or comparisons are shown, so accuracy and extreme-event claims are unverified."
+ },
+ "limitations": [
+  "No quantitative results are included in the provided text, so the claimed performance across scales, lead times, and extremes cannot be checked from this source.",
+  "The ocean-atmosphere component is not yet available, and regional forecasting depends on a pretrained global checkpoint plus multi-node multi-GPU training.",
+  "The README contains two similar abstract variants with different scope and author lists, suggesting the documentation is still in flux."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "The combination of multi-scale graphs, nested regional grids, gated adaptive messaging, and ocean-atmosphere coupling is a meaningful design step, but the README does not demonstrate superiority over existing systems.",
+ "key_claims": [
+  "OneForecast is a global-regional nested Earth-system forecasting framework based on graph neural networks.",
+  "It uses dynamic gating units for adaptive messaging and claims a high-pass filtering property against over-smoothing.",
+  "It proposes a neural nested grid method for high-resolution regional forecasts to reduce boundary information loss.",
+  "The causally-coupled ocean-atmosphere forecasting code is not yet released."
+ ],
+ "concepts": [
+  "graph neural networks",
+  "multi-scale modeling",
+  "nested grids",
+  "over-smoothing",
+  "ocean-atmosphere coupling",
+  "earth system forecasting"
+ ],
+ "techniques": [
+  "graph neural networks",
+  "dynamic gating units",
+  "neural nested grid",
+  "multi-grid theory"
+ ],
+ "fields": [
+  "atmospheric science",
+  "earth system modeling",
+  "machine learning"
+ ],
+ "places": [],
+ "eli5": "This is code for a computer model that tries to predict weather around the world and in smaller regions by passing messages across a map-like network. The README explains how to run it, but it does not show the scorecard proving how accurate it is.",
+ "questions": [
+  "How does OneForecast compare with operational numerical weather prediction and other machine-learning weather models on standard benchmarks?",
+  "Does the causally-coupled ocean-atmosphere version improve forecasts once its code is released?",
+  "How well does it predict extreme events compared with smoother baseline models?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2027-01-01T01:16:16+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 10,
+  "found": 10,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2027-01-01T01:16:16+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "this paper proposes a global-regional nested earth system forecasting framework (OneForecast) based on graph neural networks.",
+    "found": true
+   },
+   {
+    "quote": "We introduce an adaptive messaging mechanism using dynamic gating units to deeply integrate node and edge features, and theoretically prove its high-pass filtering property to mitigate over-smoothing issues.",
+    "found": true
+   },
+   {
+    "quote": "For high-resolution regional forecasts, we propose a neural nested grid method to mitigate boundary information loss.",
+    "found": true
+   },
+   {
+    "quote": "We will release the corrsponding codes after the expanded version of the paper is accepted.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2027-01-01T01:16:16+00:00"
+}

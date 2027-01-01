@@ -1,0 +1,157 @@
+{
+ "id": "d6fccbccc713",
+ "slug": "lingshu-medical-mllm-training-data-staged-3-3-tb-m-d6fccb",
+ "url": "https://huggingface.co/datasets/lingshu-medical-mllm/lingshu_training_data_medical_domain",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2026-06-16",
+ "added": "2027-01-01T01:15:39+00:00",
+ "date": "2027-01-01",
+ "topic": "latent",
+ "found_via": {
+  "query": "training data ecology brain alignment",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "Lingshu medical MLLM training data: staged 3.3 TB medical image-text corpus",
+ "original_title": "lingshu-medical-mllm/lingshu_training_data_medical_domain: Website 🤖 7B Model 🤖 8B Model based on InternVL3 🤖 32B Model MedEvalKit Technical Report Lingshu MCP",
+ "biblio": {
+  "hf": "lingshu-medical-mllm/lingshu_training_data_medical_domain",
+  "hf_kind": "dataset",
+  "owner": "lingshu-medical-mllm",
+  "likes": 12,
+  "downloads": 3219,
+  "license": "mit",
+  "created": "2026-06-16",
+  "pushed": "2026-08-31",
+  "topics": [
+   "medical",
+   "multimodal",
+   "radiology",
+   "pathology",
+   "medical-imaging",
+   "instruction-tuning",
+   "vision-language"
+  ],
+  "papers": {
+   "arxiv": [
+    "2506.07044"
+   ]
+  },
+  "authors": [
+   "lingshu-medical-mllm"
+  ],
+  "makers": [
+   {
+    "login": "lingshu-medical-mllm",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "observed_revision": "bf6bc275be671e5d425945a352ffd232822bd182",
+  "revision_kind": "Hub listing revision",
+  "access": "not gated (Hub metadata)",
+  "description": "Website 🤖 7B Model 🤖 8B Model based on InternVL3 🤖 32B Model MedEvalKit Technical Report Lingshu MCP"
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 8.0,
+ "currency": -0.08,
+ "triage_reason": "Medical MLLM training dataset for research",
+ "taste_p": null,
+ "arm": "latent|training data ecology brain alignment",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "thinkingmachines/inkling-2-small",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "The card describes a released medical-domain training corpus for the Lingshu Medical Multimodal Large Language Model, with general-domain data removed. It is organized into three sequential stages: shallow alignment, deep alignment and instruction tuning, totaling about 3.3 TB. Stage 1 is about 13 GB, Stage 2 about 820 GB in 41 chunks, and Stage 3 about 2.5 TB in 124 chunks. The card reports format, modalities and download options, but no benchmark or clinical evaluation results; it points to a technical report for details.",
+ "why_it_matters": "It matters because open access to the training data behind a medical MLLM can help researchers audit data composition, reproduce training stages and study multimodal medical alignment. If the card's claims hold, it lowers the barrier to building medical vision-language models, but it does not by itself show safety, accuracy or clinical usefulness.",
+ "research_question": "What medical-domain training data and staged training recipe are released for the Lingshu Medical Multimodal Large Language Model?",
+ "method": "This is a dataset release card, not an evaluation paper: it documents the corpus used for multi-stage training of Lingshu and links to an arXiv technical report. The design is a shallow-to-deep progression: Stage 1 freezes the LLM and fine-tunes only the vision encoder and projector; Stage 2 unfreezes all parameters for end-to-end fine-tuning; Stage 3 unlocks all parameters for large-scale end-to-end optimization. Files over 20 GB are split into line-boundary JSONL chunks that can be processed independently or concatenated.",
+ "findings": [
+  "The corpus totals ~3.3 TB, split into Stage 1 at ~13 GB, Stage 2 at ~820 GB across 41 chunks, and Stage 3 at ~2.5 TB across 124 chunks.",
+  "Stage 1 uses coarsely annotated image-caption pairs with short captions and trains only the vision encoder and projector while the LLM is frozen.",
+  "Stage 2 expands modality diversity and caption complexity, unfreezes all parameters, and includes synthetic image-caption pairs generated from medical image classification and segmentation tasks.",
+  "Stage 3 covers instruction formats including image descriptions, question-answer pairs, multiple-choice questions, diagnosis queries, clinical report generation, anatomical structure localization, multi-image reasoning, multi-turn dialogues and chain-of-thought reasoning.",
+  "Covered modalities include X-Ray/Chest X-Ray, CT Scan, MRI, Ultrasound, Histopathology, Dermoscopy, Microscopy, OCT, Fundus Photography and Endoscopy, and some sample modality labels are VLM-predicted and may not be 100% correct."
+ ],
+ "evidence": {
+  "type": "dataset",
+  "strength": "preliminary",
+  "rationale": "A dataset card can verify existence, size, format and stated provenance, but it reports no independent audit or benchmark, so claims about model quality remain unproven here."
+ },
+ "limitations": [
+  "The card itself warns that some modality labels are predicted by a VLM and may not be 100% correct.",
+  "No evaluation, ablation or clinical validation results are reported in the card; performance claims would need the technical report or independent benchmarks.",
+  "The privacy claim is stated but not independently audited in the card, and Stage 2 includes synthetic pairs whose provenance and quality are not quantified here."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Releasing a ~3.3 TB staged medical MLLM training corpus is a substantial openness contribution, but the card shows no new architecture or measured performance gain.",
+ "key_claims": [
+  "The dataset is the medical-domain training data for the Lingshu Medical MLLM, with general-domain data removed.",
+  "Training data are organized as a three-stage shallow-to-deep progression.",
+  "The released corpus totals about 3.3 TB.",
+  "The card states the dataset contains no PII or PHI."
+ ],
+ "concepts": [
+  "multimodal alignment",
+  "instruction tuning",
+  "medical imaging",
+  "vision-language model",
+  "synthetic data"
+ ],
+ "techniques": [
+  "shallow-to-deep training",
+  "end-to-end fine-tuning",
+  "chain-of-thought reasoning",
+  "streaming mode"
+ ],
+ "fields": [
+  "artificial intelligence",
+  "computer vision",
+  "medical informatics"
+ ],
+ "places": [],
+ "eli5": "This is a giant collection of medical pictures and matching text used to teach an AI to understand scans and answer clinical questions. It is like a huge textbook for a medical AI, but the card does not show how well the AI performs.",
+ "questions": [
+  "Which public datasets and repositories were used for each stage, and under what licenses?",
+  "How was the absence of PII/PHI verified, and were the source datasets independently audited?",
+  "How does a model trained on this corpus perform on MedEvalKit or other benchmarks, and does it generalize across hospitals and modalities?"
+ ],
+ "kind": "dataset",
+ "claim_check": {
+  "checked": "2027-01-01T01:15:39+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 14,
+  "found": 14,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2027-01-01T01:15:39+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "This dataset contains the medical-domain training data used in the multi-stage training of the Lingshu Medical Multimodal Large Language Model (MLLM).",
+    "found": true
+   },
+   {
+    "quote": "The training framework follows a \"shallow-to-deep\" progression comprising three sequential stages",
+    "found": true
+   },
+   {
+    "quote": "Total size: ~3.3 TB",
+    "found": false
+   },
+   {
+    "quote": "The dataset contains no personally identifiable information (PII) or protected health information (PHI), and does not compromise or disclose the personal privacy of individual patients.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2027-01-01T01:16:16+00:00"
+}

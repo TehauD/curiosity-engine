@@ -1,0 +1,159 @@
+{
+ "id": "b30b1a7ef36b",
+ "slug": "audiox-model-files-for-text-to-audio-and-music-gen-b30b1a",
+ "url": "https://huggingface.co/AEmotionStudio/audiox-models",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2026-03-13",
+ "added": "2027-01-01T01:01:31+00:00",
+ "date": "2027-01-01",
+ "topic": "sound",
+ "found_via": {
+  "query": "diffusion audio inpainting",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "AudioX model files for text-to-audio and music generation",
+ "original_title": "AEmotionStudio/audiox-models: .safetensors conversions of AudioX-MAF model checkpoints for use with ComfyUI-FFMPEGA. AudioX is a unified anything-to-audio model from ICLR 2026 that supports text-to-audio, text-to-music, video-to-audio, and audio inpainting.",
+ "biblio": {
+  "hf": "AEmotionStudio/audiox-models",
+  "hf_kind": "model",
+  "owner": "AEmotionStudio",
+  "likes": 1,
+  "downloads": 9,
+  "pipeline": "text-to-audio",
+  "license": "cc-by-nc-4.0",
+  "created": "2026-03-13",
+  "pushed": "2026-03-13",
+  "topics": [
+   "diffusion_cond",
+   "audiox",
+   "audio-generation",
+   "music-generation",
+   "text-to-audio",
+   "video-to-audio",
+   "audio-inpainting"
+  ],
+  "papers": {
+   "arxiv": [
+    "2503.10522"
+   ]
+  },
+  "authors": [
+   "AEmotionStudio"
+  ],
+  "makers": [
+   {
+    "login": "AEmotionStudio",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "observed_revision": "9edfe69a6cb523eba3f2c9cd2900160494f92567",
+  "revision_kind": "Hub listing revision",
+  "access": "not gated (Hub metadata)",
+  "description": ".safetensors conversions of AudioX-MAF model checkpoints for use with ComfyUI-FFMPEGA. AudioX is a unified anything-to-audio model from ICLR 2026 that supports text-to-audio, text-to-music, video-to-audio, and audio inpainting."
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 8.0,
+ "currency": -0.5,
+ "triage_reason": "ICLR 2026 anything-to-audio model with multiple modalities",
+ "taste_p": null,
+ "arm": "sound|diffusion audio inpainting",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "thinkingmachines/inkling-2-small",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "AEmotionStudio/audiox-models is a Hugging Face model repository that distributes .safetensors conversions of AudioX-MAF checkpoints for ComfyUI-FFMPEGA. The card describes AudioX as a unified anything-to-audio model from ICLR 2026 supporting text-to-audio, text-to-music, video-to-audio, and audio inpainting. It lists a 5.19 GB full-precision AudioX-MAF DiT model, a 475 MB Synchformer temporal encoder shared with MMAudio, and a 3.3 KB config.json. The card gives sources, automatic download behavior, and reuse of an existing Synchformer file, but no benchmark or evaluation results.",
+ "why_it_matters": "It matters to creators and developers using ComfyUI-FFMPEGA because it lowers setup friction for audio generation and inpainting workflows. If the conversions work as described, users can reuse an existing MMAudio Synchformer instead of downloading a duplicate. It does not by itself establish that AudioX is better or faster than alternatives.",
+ "research_question": "How can AudioX-MAF checkpoints be packaged as safetensors files for ComfyUI-FFMPEGA audio generation workflows?",
+ "method": "This is a model card, not an experiment: it documents .safetensors conversions of AudioX-MAF and Synchformer checkpoints downloaded from original sources and converted by AEmotionStudio for ComfyUI-FFMPEGA. It lists file contents, sizes, sources, installation and reuse behavior, and a linked paper, but reports no benchmark or evaluation results.",
+ "findings": [
+  "The card lists model.safetensors as the AudioX-MAF DiT model in full precision at 5.19 GB.",
+  "The card lists synchformer_state_dict.safetensors as a Synchformer temporal encoder shared with MMAudio at 475 MB.",
+  "The card lists config.json as the model architecture configuration at 3.3 KB.",
+  "The card says the files are automatically downloaded by the generate_music and audio_inpaint skills in ComfyUI-FFMPEGA.",
+  "The shown Hugging Face metadata reports 1 like, 9 downloads last month, creation and last update on 2026-03-13, and a cc-by-nc-4.0 licence."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "anecdotal",
+  "rationale": "A model card with file lists and usage notes, but no reported benchmarks or evaluations."
+ },
+ "limitations": [
+  "The card reports no benchmark, evaluation, or comparison results, so quality and speed claims cannot be checked from this source.",
+  "The files are conversions of external checkpoints, and the card does not provide independent verification of conversion fidelity.",
+  "The licence is cc-by-nc-4.0, which may restrict commercial use."
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "It repackages existing AudioX-MAF and Synchformer checkpoints for a specific ComfyUI workflow rather than presenting a new model or new evidence.",
+ "key_claims": [
+  "The repository provides .safetensors conversions of AudioX-MAF checkpoints for ComfyUI-FFMPEGA.",
+  "AudioX is described as a unified anything-to-audio model from ICLR 2026.",
+  "If the synchformer file is already present, AudioX will reuse it automatically.",
+  "The models are automatically downloaded by ComfyUI-FFMPEGA's generate_music and audio_inpaint skills."
+ ],
+ "concepts": [
+  "text-to-audio",
+  "audio inpainting",
+  "diffusion transformer",
+  "safetensors",
+  "temporal encoder",
+  "model conversion"
+ ],
+ "techniques": [
+  "diffusion transformer",
+  "safetensors",
+  "comfyui-ffmpega",
+  "synchformer"
+ ],
+ "fields": [
+  "audio signal processing",
+  "music technology",
+  "speech and audio synthesis"
+ ],
+ "places": [],
+ "eli5": "This is a set of ready-to-use computer model files that can turn words or videos into sound and music, or fill in missing audio. It is like a toolbox for a music-making app, not a new science experiment with test results.",
+ "questions": [
+  "How well does AudioX perform on standard text-to-audio and video-to-audio benchmarks compared with other models?",
+  "Are the converted safetensors files equivalent to the original checkpoints?",
+  "What are the licensing and commercial-use implications of cc-by-nc-4.0 for downstream ComfyUI-FFMPEGA workflows?"
+ ],
+ "kind": "model",
+ "claim_check": {
+  "checked": "2027-01-01T01:01:31+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 9,
+  "found": 9,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2027-01-01T01:01:31+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "AudioX-MAF model checkpoints for use with ComfyUI-FFMPEGA.",
+    "found": true
+   },
+   {
+    "quote": "AudioX is a unified anything-to-audio model from ICLR 2026 that supports text-to-audio, text-to-music, video-to-audio, and audio inpainting.",
+    "found": true
+   },
+   {
+    "quote": "If you already have it in ComfyUI/models/mmaudio/, AudioX will reuse it automatically — no duplicate download needed.",
+    "found": true
+   },
+   {
+    "quote": "These models are automatically downloaded by the generate_music and audio_inpaint skills in ComfyUI-FFMPEGA.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2027-01-01T01:16:16+00:00"
+}
