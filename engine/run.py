@@ -3303,7 +3303,7 @@ def bench_all(cfg, nim, timeout=75, real_timeout=150, workers=6, minutes=38):
     from .util import extract_json
     avail = list(getattr(nim, "available", []) or [])
     pref = [m for r in ("understand", "triage", "reflect", "second") for m in cfg["models"].get(r) or []]
-    embeds = [m for m in avail if "embed" in m.lower() and "rerank" not in m.lower()]
+    embeds = [m for m in avail if any(w in m.lower() for w in ("embed", "clip")) and "rerank" not in m.lower()]  # nvclip embeds text too
     def chat_ok(m):
         parts = m.lower().split("/")[-1].replace("_", "-").replace(".", "-").split("-")
         return m not in embeds and "rerank" not in m.lower() and not any(a in parts for a in NIM.AVOID)
@@ -3377,9 +3377,17 @@ def bench_all(cfg, nim, timeout=75, real_timeout=150, workers=6, minutes=38):
             return {"model": m, "kind": "embed", "status": "not tried (out of time)"}
         data, secs, err = post("/embeddings", {"model": m, "input": ["Tidal mixing sets the depth of the Atlantic overturning circulation."],
                                                "input_type": "passage", "encoding_format": "float", "truncate": "END"}, timeout)
+        if err and "DEGRADED" not in err and "404" not in err:  # some models (nvclip) take only input and model
+            data, secs, err2 = post("/embeddings", {"model": m, "input": ["Tidal mixing sets the depth of the Atlantic overturning circulation."],
+                                                    "encoding_format": "float"}, timeout)
+            err = err2 and f"{err} | plain request: {err2}"
+            if not err2:
+                data = {**data, "_plain": True}
         row = {"model": m, "kind": "embed", "secs": round(secs, 1)}
         if err:
             return {**row, "status": err}
+        if data.get("_plain"):
+            row["plain"] = True
         try:
             row.update(status="ok", dim=len(data["data"][0]["embedding"]))
         except (KeyError, IndexError, TypeError):
@@ -3394,7 +3402,7 @@ def bench_all(cfg, nim, timeout=75, real_timeout=150, workers=6, minutes=38):
             rows.append(r)
             print(f"bench {r['kind']:5} {r['model']:50} {r.get('secs', 0):6.1f}s  {r['status'][:90]}"
                   + (f"  | real task: {r['real'][:60]} in {r.get('real_secs')}s" if "real" in r else "")
-                  + (f"  | {r['dim']} dims" if "dim" in r else ""), flush=True)
+                  + (f"  | {r['dim']} dims" if "dim" in r else "") + ("  (needs a plain request)" if r.get("plain") else ""), flush=True)
     good_chat = sorted((r for r in rows if r["kind"] == "chat" and r.get("real") == "ok"), key=lambda r: r.get("real_secs", 999))
     good_emb = [r for r in rows if r["kind"] == "embed" and r["status"] == "ok"]
     print("\nanswering chat models, fastest on the real task first:")
