@@ -116,7 +116,7 @@
   "source": "OpenAlex",
   "openalex": "https://openalex.org/W7242543118",
   "matched_by": "arxiv",
-  "checked": "2026-12-12",
+  "checked": "2027-01-02",
   "type": "preprint",
   "year": 2026,
   "status": "preprint",
@@ -138,9 +138,9 @@
   ],
   "authors": [
    {
-    "name": "Min Yan",
-    "openalex": "A5042188582",
-    "orcid": "https://orcid.org/0000-0002-3368-9786",
+    "name": "Maohua Yan",
+    "openalex": "A5170670872",
+    "orcid": null,
     "position": "first",
     "corresponding": false,
     "institutions": [
@@ -169,10 +169,10 @@
    },
    {
     "name": "Zhi X. Chen",
-    "openalex": "A5166161217",
-    "orcid": null,
+    "openalex": "A5075531981",
+    "orcid": "https://orcid.org/0000-0002-1149-1998",
     "position": "last",
-    "corresponding": false,
+    "corresponding": true,
     "institutions": [
      {
       "name": "Peking University",
@@ -187,6 +187,16 @@
    "CN"
   ],
   "field": "Computer Science",
+  "topic_fields": [
+   {
+    "name": "Computer Science",
+    "id": "17"
+   },
+   {
+    "name": "Engineering",
+    "id": "22"
+   }
+  ],
   "subfield": "Computer Graphics and Computer-Aided Design",
   "topic": "3D Shape Modeling and Analysis",
   "citations_by_year": []
@@ -224,5 +234,31 @@
    "result": 0
   },
   "notable": []
+ },
+ "claim_support": {
+  "checked": "2027-01-02T02:15:17+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "At matched physical gain, it preserves the input shape better than the tested baselines on both structural stiffness (Hunyuan3D-2.1) and aerodynamic drag (3DShape2VecSet).",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "It also yields smoother geometry with less erosion of load and support surfaces.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "",
+    "found": false
+   },
+   {
+    "quote": "We apply the same algorithm to car drag optimization with 3DShape2VecSet , following , on 99 held-out cars.",
+    "found": true,
+    "section": "Aerodynamic drag on a different generator"
+   }
+  ]
  }
 }

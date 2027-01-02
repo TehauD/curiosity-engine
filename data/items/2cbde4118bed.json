@@ -1,0 +1,144 @@
+{
+ "id": "2cbde4118bed",
+ "slug": "self-correcting-quantum-memories-stay-stable-under-2cbde4",
+ "url": "https://arxiv.org/abs/2612.50839",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-31",
+ "added": "2027-01-02T01:51:41+00:00",
+ "date": "2027-01-02",
+ "topic": "quantum",
+ "found_via": {
+  "query": "quantum error correction",
+  "question": null
+ },
+ "title": "Self-correcting quantum memories stay stable under small perturbations, down to zero temperature",
+ "original_title": "Uniform stability of self-correcting quantum memories",
+ "biblio": {
+  "authors": [
+   "Arthur S. Morris",
+   "Daniel Malz"
+  ],
+  "arxiv_id": "2612.50839",
+  "primary_category": "quant-ph",
+  "categories": [
+   "quant-ph",
+   "cond-mat.stat-mech",
+   "math-ph"
+  ],
+  "comment": "74+7 pages, 16 figures",
+  "pdf": "https://arxiv.org/pdf/2612.50839v1",
+  "updated": "2026-12-31"
+ },
+ "abstract": "A self-correcting quantum memory is an error-correcting code that passively protects encoded quantum information when coupled to a thermal bath. We show that three such code families, namely the 4D toric code, a class of linearly confined qLDPC codes (including expander hypergraph-product codes and asymptotically good qLDPC codes), and the 3D memory of Balasubramanian, Davydova, and Lin, retain their exponentially long memory times under all sufficiently small perturbations, even those coupling arbitrarily many qubits at arbitrary distances. Our results apply to two types of thermal dynamics: a class of volume-quasilocal Lindblad dynamics, and the exact non-commutative Gibbs sampler of Chen, Kastoryano, and Gilyén. In both cases, the stability bounds hold uniformly down to zero temperature, with all constants independent of the system size, temperature, and perturbation strength. At equilibrium, we further show that the perturbed Gibbs state remains locally indistinguishable from every thermally encoded state, and that its logical and syndrome degrees of freedom remain approximately decoupled. These results demonstrate the robustness of passive quantum information storage beyond exactly solvable Hamiltonians, and provide further evidence that self-correcting quantum memories constitute stable finite-temperature phases of quantum matter.",
+ "read_depth": "full text",
+ "triage_score": 9.0,
+ "currency": 0.5,
+ "triage_reason": "Proves stability results for self-correcting memory code families",
+ "taste_p": null,
+ "arm": "quantum|quantum error correction",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "This is a mathematical physics paper proving that certain 'self-correcting' quantum memories — error-correcting codes whose encoded information is passively protected by a thermal bath, with no active correction running — keep working when the idealised Hamiltonian is slightly disturbed. The authors show the four-dimensional toric code, a broad class of quantum LDPC codes with linear confinement and linear check soundness (including expander hypergraph-product and asymptotically good qLDPC codes), and the three-dimensional recursive memory of Balasubramanian, Davydova and Lin all retain long memory times under perturbations that may act on arbitrarily many qubits at arbitrarily separated locations, provided the perturbation is small in an exponentially weighted norm. The bounds are claimed to be uniform in system size, temperature and perturbation strength, holding down to zero temperature, and they are proved for two models of thermal noise: volume-quasilocal Lindblad dynamics and the exact non-commutative Gibbs sampler of Chen, Kastoryano and Gilyén. The technical core is an equilibrium bound on how heavy the 'unstable' (bad) syndromes become in the perturbed Gibbs state, obtained by a discretised imaginary-time contour expansion, plus a separate low-temperature argument for the Gibbs sampler. The authors frame this as further evidence that self-correcting memories are genuine finite-temperature phases of quantum matter rather than artefacts of exactly solvable models.",
+ "why_it_matters": "Passive memories that resist thermal noise on their own would remove a large part of the overhead of active quantum error correction, which is currently the main obstacle to long computations. Showing that these codes are robust to arbitrary-distance weak perturbations, uniformly down to zero temperature, strengthens the claim that self-correction is a stable physical phase rather than a fragile property of idealised Hamiltonians. It matters mainly to quantum error-correction theorists, quantum many-body physicists, and hardware groups considering codes with geometrically local embeddings.",
+ "research_question": "Do self-correcting quantum memories keep their long thermal memory times when the idealised code Hamiltonian is perturbed by weak, non-local terms, and does this stability hold uniformly at all temperatures?",
+ "method": "Purely theoretical: the authors fix a decoder and a set of 'bad' syndromes for each code family, prove an equilibrium bound on the weights of unstable syndromes in the perturbed Gibbs state using a discretised space-time (imaginary-time) contour expansion over the code's Tanner graph, then extend the Chesi–Loss–Bravyi–Terhal self-correction criterion to perturbed stationary states. For the Gibbs-sampler dynamics they combine spectral-gap stability (via Yin and Lucas) with structural properties of the low-energy band, treating moderate temperatures (β in [β*, β_c]) and low temperatures (β ≥ β_c) by different arguments. The paper is 74+7 pages with 16 figures.",
+ "findings": [
+  "Three code families — the 4D toric code, qLDPC codes with linear confinement and linear check soundness (including expander hypergraph-product and asymptotically good qLDPC codes), and the 3D recursive memory of Balasubramanian, Davydova and Lin — retain long memory times under all sufficiently small perturbations, with no restriction on the size or geometry of the qubit sets the perturbation…",
+  "The stability constants (β*, μ*, ε*, b, c, C) are stated to be independent of system size, temperature and perturbation strength, with the construction requiring β* ≥ 1 and μ* ≥ max{b/2, log 2 + w²}.",
+  "The main technical theorem bounds the weights of unstable ('bad') syndromes in the perturbed Gibbs state, proved via a discretised imaginary-time contour expansion yielding a moment bound of the form Tr(e^{uN_K} ρ_β) ≤ 2e^{|K|} for every set K of checks and fixed u > 0, established at low temperatures for inverse temperatures up to n².",
+  "Memory bounds are derived for two dynamics classes — volume-quasilocal Lindblad dynamics and the Chen–Kastoryano–Gilyén Gibbs sampler — with the sampler case split into a moderate-temperature regime β ∈ [β*, β_c] and a separate low-temperature argument for β ≥ β_c that relies on stable spectral gap and low-energy-band structure.",
+  "At equilibrium the perturbed Gibbs state remains locally indistinguishable from every thermally encoded state, and its logical and syndrome degrees of freedom remain approximately decoupled (Theorem 2.4), a statement the authors stress is independent of the choice of thermal dynamics."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "moderate",
+  "rationale": "The paper is a rigorous mathematical-physics proof with an explicit proof architecture, but the available text gives only theorem statements and proof outlines rather than verifiable derivations, and the results are conditional on stated code hypotheses and on two restricted classes of thermal…"
+ },
+ "limitations": [
+  "The abstract's 'exponentially long memory times' is narrower in the body, which describes the derived result as a 'stretched-exponential lower bound on the memory times'; the contour-expansion moment bound is also stated for inverse temperatures only up to n², so the uniformity claim rests on further arguments not visible in the excerpt.",
+  "The proof for the three-dimensional recursive memory of Balasubramanian, Davydova and Lin is not in this version — the text says it 'will [be included] in an updated version of this manuscript' — even though the abstract lists it among the three established families.",
+  "Results cover only perturbations small in an exponentially weighted norm and only two noise models (volume-quasilocal Lindblad dynamics and the CKG Gibbs sampler); there is no hardware or experimental validation, and the 4D toric code requires four spatial dimensions."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It extends stability results beyond the exactly solvable 4D toric code to broad qLDPC families and to a physically motivated Gibbs-sampler dynamics, uniformly to zero temperature, but it lands in the middle of five concurrent works on closely related questions.",
+ "key_claims": [
+  "Three code families retain long memory times under all sufficiently small perturbations, including those coupling arbitrarily many qubits at arbitrary distances.",
+  "The stability bounds hold uniformly down to zero temperature, with constants independent of system size, temperature and perturbation strength.",
+  "The results cover two thermal dynamics: volume-quasilocal Lindblad dynamics and the exact non-commutative Gibbs sampler of Chen, Kastoryano and Gilyén.",
+  "The proof for the three-dimensional self-correcting memory is deferred to an updated version of the manuscript."
+ ],
+ "concepts": [
+  "quantum error correction",
+  "self-correcting quantum memory",
+  "quantum ldpc codes",
+  "topological order",
+  "thermal stability",
+  "gibbs states",
+  "finite-temperature phases"
+ ],
+ "techniques": [
+  "imaginary-time contour expansion",
+  "lindblad master equation",
+  "stabiliser code formalism",
+  "spectral gap stability"
+ ],
+ "fields": [
+  "quantum information",
+  "mathematical physics",
+  "statistical mechanics"
+ ],
+ "places": [],
+ "eli5": "Some error-correcting codes are like a memory that repairs its own mistakes just by sitting there in the cold, without any computer stepping in to fix things. This paper proves that if you slightly mess with such a memory — even in complicated ways that touch many qubits at once, far apart — it still holds its information for a very long time, right down to almost absolute zero.",
+ "questions": [
+  "Does the stability survive noise models that are genuinely local in space, rather than the volume-quasilocal class and the CKG Gibbs sampler treated here?",
+  "Once the three-dimensional recursive code proof appears, does it yield a memory whose memory times are competitive with active error correction on realistic hardware?",
+  "How large can the perturbation be before self-correction fails — is there a sharp threshold, or only the 'sufficiently small' guarantee proved here?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2027-01-02T01:51:41+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 0,
+  "found": 0,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2027-01-02T01:51:41+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "retain their exponentially long memory times under all sufficiently small perturbations, even those coupling arbitrarily many qubits at arbitrary distances",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "In both cases, the stability bounds hold uniformly down to zero temperature, with all constants independent of the system size, temperature, and perturbation strength.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Our results apply to two types of thermal dynamics: a class of volume-quasilocal Lindblad dynamics, and the exact non-commutative Gibbs sampler of Chen, Kastoryano, and Gilyén.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "Our results apply also to the three-dimensional self-correcting memory of [ BDL26 ], and we will include the proof in an updated version of this manuscript.",
+    "found": false
+   }
+  ]
+ },
+ "vec_wait": "2027-01-02T01:56:31+00:00",
+ "linked_words": "2027-01-02T01:57:15+00:00",
+ "authority": {
+  "found": false,
+  "source": "OpenAlex",
+  "checked": "2027-01-02"
+ }
+}

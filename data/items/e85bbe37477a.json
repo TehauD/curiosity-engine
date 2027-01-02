@@ -133,60 +133,60 @@
  },
  "schema": 2,
  "summary": "The paper identifies a fundamental decoherence channel for spatial quantum superpositions of massive objects that cannot be eliminated by environmental isolation. Internal phonons (sound waves) excited during the splitting process carry which-way information, making the superposition arms orthogonal in the phonon phase space. The authors calculate contrast loss for both small objects (few phonon modes) and large objects (many modes), showing this effect can dominate over blackbody radiation decoherence for certain size and temperature regimes. The limit is argued to be universal, applying to both active and passive splitting methods.",
- "why_it_matters": "Matter-wave interferometry with massive particles is the main route to testing quantum mechanics at macroscopic scales and to probing the quantum-gravity interface, and the usual assumption is that better vacuum and colder environments remove decoherence. If this bound holds, isolation alone is not enough: designers of such experiments must attack force homogeneity, isotopic and chemical purity, pulse shaping, or phononic bandgap materials instead. It also gives a concrete, testable prediction about internal-state excitation during diffraction.",
- "research_question": "Is there a decoherence mechanism for spatial superpositions of massive objects that better isolation from the environment cannot remove — specifically, does exciting the object's own vibrations during the splitting process destroy interference contrast?",
- "method": "Purely theoretical: the object is modelled as a harmonic lattice of atoms (masses m_i, interatomic spring constants K_ij) coupled to a splitting potential α_i U(x), so the force on each atom is F_i = -α_i U'(x). Phonon mode amplitudes are computed in the classical approximation, are proportional to the sign of the applied force, and are summed over modes in two limiting regimes (few modes when cΔt ≫ L, many modes otherwise); the resulting contrast bounds are compared with blackbody-radiation decoherence and drawn as constant-contrast contours in the size–splitting plane.",
+ "why_it_matters": "Matter-wave interferometry with nanoparticles is the main proposed route to testing quantum mechanics at macroscopic scales and to probing the quantum-gravity interface, and it rests on the assumption that isolation removes decoherence. If this bound holds, designers must instead attack force homogeneity, material purity, pulse spectra or phononic bandgaps, which changes what such experiments need to build. It also yields a concrete testable signature: internal excitation of a cold object diffracted by a single slit.",
+ "research_question": "Is there a decoherence mechanism for spatial superpositions of massive objects that better isolation and colder environments cannot remove?",
+ "method": "Analytical theory: the object is modelled generically as a lattice of atoms coupled by spring constants K_ij and driven by a force α_i U'(x) from a splitting field, so no specific material or interaction is assumed. Phonon mode excitation and the resulting orthogonality of the two arms in phonon phase space are computed, the mode sum is evaluated in two limits (few modes vs many modes, separated by whether ω₁Δt ≫ 1), and the resulting contrast bounds are compared with blackbody-radiation decoherence in parameter plots.",
  "findings": [
-  "In the few-mode regime for a sphere, keeping only the two lowest acoustic frequencies (torsional and spheroidal d-waves, with a degeneracy of 10 modes) gives log C ≲ -10 (δF²/F²)(Δx²/λ₁²)|A(ω₁Δt)|²/(ω₁Δt)², where λ₁ is the thermal de Broglie wavelength of a single representative atom.",
-  "In the many-mode regime the contrast loss depends only on the object volume V — independent of shape and of the specific splitting potential — as log C ≲ -(δF²/F²)(3 k_B T m₁ V)/(ħ² π c̄³) ∫dω/π |ã(ω)|², with the frequency integral converting to α Δx²/Δt³ where α = 64, 58.51 and 97.41 for the three pulse profiles considered.",
-  "The relevant frequency scales are set by the object: the fundamental tone ω₁ ~ πc/L falls in the GHz range for objects smaller than a micron and the spectrum cuts off near the Debye frequency of a few THz, while typical splitting pulses last Δt ~ 10–100 μs, putting sub-micron objects in the few-mode regime.",
-  "Constant-contrast (C ≈ 1/e) contours plotted against sphere diameter L and relative splitting Δx/L at a maximum acceleration of 10 g (with 0.1 g and 1 g cases in the appendix) show that blackbody radiation dominates for hot objects, while the phonon bound is more stringent for certain object sizes and splittings.",
-  "In the many-mode limit the contrast loss vanishes only if no splitting force is applied at all (the integral scales as Δx²/Δt³), which the authors read as evidence that the phonon-induced orthogonality is fundamental rather than technical."
+  "In the few-mode regime the contrast bound is log C ≲ -10 (δF²/F²)(Δx²/λ₁²)|A(ω₁Δt)|²/(ω₁Δt)², and for a sphere only the two lowest acoustic frequencies (torsional and spheroidal d-waves, degeneracy 10 modes) contribute significantly.",
+  "In the many-mode regime the bound becomes log C ≲ -(δF²/F²)(3 k_B T m₁ V)/(ħ² π c̄³) ∫dω/π |ã(ω)|², depending only on the object volume V — independent of shape and of the specific splitting potential.",
+  "The frequency integral converts to α Δx²/Δt³ with α = 64, 58.51 and 97.41 for the three pulse profiles considered, and it vanishes only when no splitting force is applied at all.",
+  "The relevant frequency scale ω₁ ~ πc/L lies in the GHz range for objects smaller than a micron, with an upper cutoff near the Debye frequency (a few THz), while typical interferometer force pulses last 10–100 μs.",
+  "Constant-contrast (C ≈ 1/e) contours are plotted versus sphere diameter and relative splitting Δx/L at a maximum acceleration of 10 g (with 0.1 g and 1 g cases in the appendix); for hot objects blackbody-radiation decoherence dominates, but for certain sizes and splittings the phonon bound is more stringent."
  ],
  "evidence": {
   "type": "theory",
   "strength": "moderate",
-  "rationale": "The paper gives explicit closed-form contrast bounds derived from a stated lattice model in two limiting regimes, but reports no experiment or numerical simulation, and the decisive inhomogeneity parameter δF/F is a model input rather than a measured material quantity. (Graded from the engine's earlier notes.)"
+  "rationale": "The paper gives explicit analytic derivations and scaling laws in a deliberately generic model, but reports no experiment or measurement, and the results are upper bounds (log C ≲) whose 'universal' scope is argued rather than proven. (Graded from the engine's earlier notes.)"
  },
  "limitations": [
-  "The size of the effect scales with the relative force inhomogeneity δF/F (variation of the potential gradient and of the atom–potential coupling, i.e. chemical, isotopic and structural purity), which is not computed from first principles, so the bounds are conditional on material and force-profile assumptions.",
-  "The phonon excitation is treated in a classical approximation within a harmonic lattice with a generic spring-constant matrix, and the many-mode result requires extending the frequency integral to infinity, valid only if the acceleration sequence is long enough.",
-  "The universality claim for passive splitting (slits, beam expanders) is argued by analogy — momentum conservation implying recoil and entanglement with the slit, or a Bohmian quantum potential — rather than derived, and the proposed experimental test (a cold, phonon-frozen object diffracted by a slit wider than itself) is suggested, not performed."
+  "All results are bounds derived within a generic harmonic-lattice model using a classical approximation for the phonon modes; no interferometric measurement is presented to confirm any contrast loss.",
+  "The claim of universality for passive splitting (diffraction at a coherence slit) is argued by analogy — momentum conservation implying a recoil force — rather than derived from a full calculation.",
+  "The suggested escapes are not quantified: a homogeneous force needs extreme material purity and defect-free structure, and adiabatic pulses are long enough that blackbody radiation then becomes strong; the paper also notes that for hot objects BBR remains the dominant limit, so the phonon bound is not the binding constraint everywhere."
  ],
  "novelty_level": "notable",
- "novelty_rationale": "It reframes decoherence in massive-object interferometry from an environmental problem to an internal one and derives explicit size, temperature and splitting scaling laws, though it builds on standard decoherence and phonon-coupling ideas.",
+ "novelty_rationale": "It identifies and quantifies a decoherence channel — internal phonons carrying which-way information — that is not removed by environmental isolation, with explicit size and temperature scaling, though as a theoretical argument rather than an observed effect.",
  "key_claims": [
-  "Phonon excitation during splitting carries which-way information and reduces interference contrast, with significant loss once a single mode is driven into orthogonal states.",
-  "This decoherence channel cannot be suppressed by isolating the object from the external environment.",
-  "For sufficiently large objects the phonon-encoded which-way information is in practice impossible to erase, and for certain sizes and splittings the bound is more stringent than blackbody-radiation decoherence.",
-  "The limit is universal: it applies to both active (force-based) and passive (diffraction-based) splitting procedures."
+  "Phonon amplitudes excited during splitting are proportional to the sign of the applied force and therefore encode which-way information.",
+  "The resulting contrast loss cannot be suppressed by isolating the object from its external environment.",
+  "For certain object sizes and splittings the phonon bound on coherent interferometry is more stringent than blackbody-photon decoherence.",
+  "The limit is universal, applying to both active (force-based) and passive (diffraction-based) splitting procedures."
  ],
  "concepts": [
   "decoherence",
   "spatial superposition",
+  "matter-wave interferometry",
   "phonons",
   "which-way information",
-  "matter-wave interferometry",
   "quantum-gravity interface",
   "arrow of time"
  ],
  "techniques": [
-  "harmonic lattice model",
-  "phonon mode sum",
-  "interference contrast bound",
-  "blackbody decoherence comparison"
+  "normal-mode analysis",
+  "fourier pulse spectra",
+  "phase-space analysis",
+  "analytic contrast bounds"
  ],
  "fields": [
+  "quantum physics",
   "quantum foundations",
-  "quantum optics",
-  "nanomechanics"
+  "condensed matter physics"
  ],
  "places": [],
- "eli5": "If you shove a tiny object so it takes two paths at once, the shove also makes the object ring like a bell — and that ringing is a clue about which path it went down, which blurs the interference pattern. The paper says no amount of shielding can hide the ringing, so bigger objects may be harder to split than anyone thought.",
+ "eli5": "If you push a tiny object so it splits into two 'quantum copies', the push also makes the object ring like a bell, and the two copies ring differently. That ringing is a clue to the universe about which copy went which way, so the interference pattern fades — and no amount of cooling or pumping the air out can undo it.",
  "questions": [
-  "Can a cold nanoparticle diffracted by a single slit be used to measure the phonon excitation and confirm the predicted contrast loss?",
-  "How small is δF/F in real materials, and can isotopic purification plus gravity-based splitting push it low enough to make the bound irrelevant?",
-  "Could single-phonon reversal or a phononic bandgap structure actually restore the interference contrast, and at what cost in pulse duration and other decoherence channels?"
+  "Can pulse shaping with spectral zeros, or a phononic bandgap structure, actually recover usable contrast in the small-object regime?",
+  "Would the proposed test — diffracting a cold object, phonons frozen out, through a single slit and detecting internal excitation — show the predicted effect?",
+  "How do these phonon bounds compare with other decoherence channels (residual gas, gravitational or collapse models) across the mass and temperature ranges planned for nanoparticle interferometry?"
  ],
  "kind": "paper",
  "vec": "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p58SpJMUBaUuFriaGSBSoxyfwqAMH1wWk6N8nDcjJJ/2otMjUSCcAW+kCyCdHCGiYSXKoDGkXCgYISig96S4pF2Zl6R4I4GnwiDGH06jBiCbmjahyqW5nTOTi6MknreYr6XRIQ8i4p+2pQckGCevFMei3yJGHNokvJ3opPalPyOrIsilsBkQn38R1o6CHzEdHRz0pZeeDCB8pZKfxqJvqTkiOBt5pbuVthiVpPijgRdKIlSk8ZTFlskl0J9SJ5ETMSYWFISimp7qoxqkpqHtIXeXEKM6o6kjMCbsIvmgTRs7qFMO46AbqbiZ2ydgor6i3ZsupJIklqFfJKWj7qI4IL4kJiMxk5EmSSE+JBai+yQPJWukU6AKoIgSeiC4JBykUSRdp3kdIiMEJbMYLaaHGdSjqp4ZpLmnpQ12JkahN6KzpMakIikUHpMc5BI5IC6iG6G5oSyc+5xiGZImAyPtnXYk3KHiIE+W6polglakYp/THXYkeKJYppgRbqWpFUecVpnKJhqmViFfJE2cRKTcli4U3CEmHJ0O2CiQnCIflyfcHuEXVqQDIgQfTZNYJZcnhyXJpGUdUKcPI3sgGKC3ojGgTqeYmHOb0iT1Ijmd0CDfodagrB+TI9ia96P3GDcifhs2JwcgGaVJp+8d6xuNJbuQFiK/nM2cLp7LHsEa6aIgEvcYepz2ILQfTqBQJV8jTyYcJJOnPqNLFn4VZ6DiH7MU7hyKpjEk2BwxmoQa7CLepMyfS6A/pQMfpKdVIlmkTqX/Ig0ke5zlGtuluCAJpDQdkaU3JIwkfSRXHBek4RpOo/sg/SQZIG4o0qMvpJglVKLgpISgMJpVH3+hMI6HoD2e/59mCy2maqNCkpuQup9JqNWYMKq2o9kg+ZyPpSYnGBU8JLKgIiWAJz6XN59jIM2YDRF9pBsktyUeHzWhlhqioHOgM6fRpTUkYh89HB8kFJx6mSgZxqCmIBCfGCNupDaeNZ5BIDkhMByHpa0goZHdI8MdV6CmnkOhJCjbHaeb8xeQoQUish9VoDMMMKIwmCQe8w3JnIqneZ/JJnMjUSOhmQAduKZfoLGg9aEdjholFadmE1QnfqAQGkmkEaPNlgOcJCh7JLGgYxolIhMjGiSfkrug1pptoQagxqXAopaYhyYYoXsfTKGEITAkeaNZoYYUfBoEo2cgtpeBI+8jFSe9ntuIBhsXmJekyZwYHWEjDia7GdwdU5y4pFggWyPfnW6ji6F7I1WfMae7pI0ewBjMHZmWKaEkH+Si2iABnAcj/qZPJQsTpqbooSsblSBYpEekbZmqg/iZ8Z63IOsb0aF/IsuSLaGEplEec6PmIBYGPyVzkoajZaJ8Ha0i4KHkpfwngh9NILsc4Kd8o0wmw6GNnEmUQyrfpByiQ4qvmUIhKyXpo2EitBx5pDUWlB4bJ30g+COOIDyoAaCgHDYmpA6FHnAigJ4sqAqaDRYUGIogniCcpMWbWqKEGwElsaOBpLEeQiitmrecX6BemuqeryXfmx2g65gXnZenJZ0fpdoeNCM7H6KjJ6GtCDYhpaDUmM8mOyYrJJoi9xNomwkcOSnBng0dCiXBJVul6QiXpLAg4ZrfIb+h1SNYqJQeg6WsodskKiYlpn4ZryJ/nWUkvR6ppcCdUSDWIGIj36XfIOojbo/Bn1ghACYjntYe6qRdnxUVchRqHyUa9ih2oYAdjp5+G7Gcy5e3IdIhBqF6IuufpaC3Hr4keiFqnB8ouiM+nMCl/REZpDegkCUgobkmxh+rn3+lmiP9Ju6kvZ53KUyWQ6PHH7ghY5rGJYafAyMHIIyiRxMsoIwp9aNwIMqjiJ2pHbqeTx25qJYhXRFfpc2e4SRRIPoiVRzOjqSW+6gepZKgtiTBAWOWBBtZG42izByyJQIh+hW0Hy0j7KSiJb+dTKBEGhsnIp/Bo3Qc3SQio4CQiCG5iSKhPpvDGDWmyhIJpECj7KJSJNgi+KhdpdAlaZ0IH1eirJl+JbghsiSNHx2WLyMrqSqjuCSFJOelP6VMHSSlbSIBnAql0iZgHk8eF6VjosOnk6XUGjClUZQxHR6ho6Z5n7EiahuIISkbziThotsgCRoDGE+lQqDcJ6ukiaBrm46kZSDrFyYM2xaaoZck26NdnCqfVRoYpRyaAaCvmOedfKOzJCkjPpx7FT4k8qS7HWKgnyWfH6CkypV6GqCjtiRPopAllpXKJywcVCQ/GQkiEh1NGkQkUaevpJYbXCD6GcqdCCEMJWGkwqKyGb8hGBjOJzGdKSQKFuglG6AiGeOkZiA1GBUdgh1MKdKhL6OZHNmpoiWCIxsilZqvnpykihtup3ckeaEmHBqhuqanJS0h2ahXnPoh9ybWoU6dhKhuma2fLqPnIMsgiiTiJZ2h96L/IJOlO6K9pascfCNZG74cY6Pko8sgjycbFHyjvSUIn4ikXZw4nTMilB3AprcRLyWWJoQR7hhBob6cRiBhpo0bWKWLpCig3B/SIY4kdo61H8GkLqDYDtWl0JkUpQSVBinunn4gPh0GmYUmgKMMoJcSy6KNIbqim5zbm14fJRvGFBAkZiQDoiuVzKBcnrujGqE+JQ+eeiG9I42BgSYYIyGiZqVbJX6jTJw+HnQPxZ+qJtoi+Z1eGremM5/ipeajvBhxpCCfuCe/G6chdCTfndOiz6DymDug9qG+HzadhqUgJUIcuJLDpNkk8KGJpPOg4aIgmcOh+J9MIrgjAqWCkUMf7B0HJkOkkqZOHTQk9h54mqKh7aUvpVqmshyco4ilayPTJR2YkSP+onkgtqQ6k6AiDCjLFyihBSGcH9egjCbqp1Wb+KCkmjqc/ZywpNUhFxY5GoIhCyN/mD4jYCU9HU6lXJZlFDGeq6IJkIEkVJ9rHy8hNaFCIIwc8JScG5Ik8iYEIFKdBaSNp8EhqqGNp2+iu5UrJeocuSPKml8luJyqGdOnl6KNnWUhrR8lHhEYxKLcqGCmN6TBmEshDZkxoJMkuB20moyZ1aN4pumgR6XIpTantiN/pUeesh29IzQjWqMDHl8nJ6DDHdAnISfrI70nzybCIh4cOarJIk0csCYAFtsdyib9kIsgByDrpYupJCRhJygOiqAPppqhdaGhoX6ZZp38JaYglaSapfkUmKEHINefaJNCJIocOBsLHNIgziFBqH2oAZb8p1ihCaC6JtMe5gvjlCUYhKSVIsKgMSK+poSaQ6Q8JBumnqRxJzomlqUPICURCiaXnAqh1yeWoY0h66MhomSdWB2HlcAA+h2rIiAiMp1ioSKd/aSrHxQk6hqcGB0b9Sd3lHAjrJu0Hi2hFqLNpBwdziSeoEohj6PKnQijDKPllC0eURLioTcoEaRaIGIl6hg9Gkeic6IWmYuUkiSGHy6mb5X5IDegqxzNpWylSiEFGK0jsiO0Hlginqcbp3uKrRyAI3UZvh8VJX8gXCFgnRYgjiY/pXch4x5hoZ+eBqhZIhOnq59Opy6k+Ym5HRKmWqALIjGjG6F3HXGjbZ5hpNcVQZ2NmjwY0yTboAMj5h2apd0kBh/rpEYhE6K8pPukZ5tJoIEfeJ70oNOeph4qonui36azpFcd3iaapHqhraTCHwKihA4sJM8UvCCQoAmgoqQAHVqg1qUApOqQfh8bJwekghwjJDWmbSCxJp6aKCExCIqinqAvHbEfVZ6CIbCYjRICGVCo5BVwJEalzqLtmhMbzaSooCIlep7nJsKkoKfpHhgkjxVjpA8iVBygpkImLRYXpasVpB5tJYEkAZ77pDCg0KRGpKgjkaNSIQicDB9NkjoilqWcHZUaF6UZn0OaAaCiIMqk4Z66JB4jpJirkBCc6R5XHcqmYqUyou4nEyd3omMisKTbn5+jXSVCGbSlNiKeGIgfAqUCJiogRqEDIcGfSKCmpuekRKL9nO+dqBeagdaUw5jOH3AjupvjGBMjiiYrH2SjdiHsIXEjzaR4HnciWaClGfUdUSMXIRAZT6KgposfEAcEnzQDpyOsFvWdVp09ps2lmilCoAESbgf6njucnaRppfEnG6TmoTYkX6GGKc+cERvSI1+ZY5+jhjAe9aYOJFMZTaSXoiIl7AiJGBGccJg5JMogkCaWIsceAyBmojGlFR8QlD0iUienCnOkYh5eo2ilkJQIJDafjKL7oNgmZCXaorOdmo3TIkwmRKDGHcsckxhIJA6lxxiTpeeNn6KdmUull6fcG5emNKXSnZIiIRUmHGUcPp2zJOWa/pbFIiAl1ycBo/AlhJ4dmYIjrSY/p6SgDCVToIOcByJAIBokNCFMl2YkU6RtpTgjiBn8nO2csSbRpU8ichpTIKwfLiYsIEEl9BzYoHIdwRlvIdEhtihkIYgjCyJmGwsaKZIaIuij1hwXnzYZcx37IkIhPyViokCibCEDH+IhSqH8oxclsiXWHTEdIJ8QHYWk5BtqJC+d36FonSedm6MhmmgcbpYEJK8U6anRoagoLqbxFVcoLiJcHUCXHiH6C9kNxaWZoswFMJ4oGPSebiT8Fygor50EmZWiHySnpTod7qNGpeogO6RtIKqaESCjHy0cHaVvHVEke6N0IByaGSdJJf0eL6HxDs+cvSLFoLokVx10nxYgHyZLHoOcEKFujx8oayYhoIOWa6hYhSyk5pcwFYWn9aOCn4QiAiK3nSIjEyZ6FMwjqR/pnCgY/BySJNcSR5fKIpukCxcupCYlIhE8lTGOTqOpJLiaxRo4G6qlTyB0Hy6kAyEGIvyblSJoJP4hVolLpSQgxR58ppAguyPQJYCYW6lwpzElXR1QIXmhQJzrnSogspPUnw0ifB25JWYiZB+kJC0pxyMyn86l1SBUItwiWCV7JLAgyCPaIlahPyXkIxgcNpnopFYcv51Zp4WiEaEcpv8kkqAoHSEjE6JyIEkkZqOKInCj1SNHocqgBqfbIpYhx5xwpESWUxT0noYlxSGgmkueUCBol9cfr6GpIQKMACEIH2Cgu5luJc0c1pwAHcClBp8+oZ0iJiBymhCgUCY0I9gYVKLnFDei5yA4GUMc/qIKHu6bS6C/IBAONB0poFkdJxe4o1+Zlp8mJ1kfQyFKpvcYySIMGA0mlZxhqE8mKiSxpCkVDSY+I2MgmaXsHcAa6qKTpFsdvSGSJOOcsB/Pk1Iji6GEmXygLiSIJLUiPiVynFSj2yY0nVikZqYvEXWXUySqqdymtyY0nTOoVaNUJoCZUaRvjwIi2Z9/mj4mdqGSn9+dPKCeIcCeQR/MpJqS0SHCo80ez6QrDVUfEBx0p2CenaRpGUuWSRs/owemiaJQpaogo57ojowmiSXjJREXahk9nWOaU6UZJHgkphlvoy4g4KHLI0kh6520naKlHSJ4o+0l16JtJFgg36ByIs8gDiRwoI8hdij6oR6jPZj9JO2ebSL4Ieuf16buIlYkC51SIdyXDCi0m5QiCh9zHuulvaGgJ8GkEpg9oggRzR5/HlAZrB56HbCjC6fDoIUP7BiIooyh9pqbIkCnQRhJHBCiWqPuF9MmxRoqH6oamJsrHE0mKp5jG5aYyR5BJEmdPpk2FxiloyJNpKCiz5YLJbCYXJjrp1GjsyjCngkkBhWioRWkqx06oTYVJBq/pxImxqP0GJIfF6EpnvueJ6CFG/eYCiYCoFokaRl0JDGZ96MEpN4kJSOCn6gaIaZeIKml6JOZHV+hJSOQmgSh0yUUoNuehqG0pfKWLZ4pIbano6PVo/qcRqR6IE+YZB8Smm8duw3wHfmgJiJ5ocukBpmQnWSjlSIeIVAjxSOkG/qhJqOiI0WZzRLbHUyhNJ0BIBibKaUPJsYgj6V7nPoaoBaenmYZbhnmpWkKkYqHIiQfNCjCntqcXaSVJTaf8iYrH5ghJSPxn/8iYZ+Kp2wVxx7dn+yg0BnQIx+azCVBH0wjEaEIqGWlmxwBIP+a5qWSoyKcthFxn1Sa+SFBHywgcyBuI8MgA6SYjcuegBdImGWliqO6HEWn5SN3Gbqn/qOLHHKk9KAHFokQO55GIuqm4yDnmi6Ygx6KI7gnwiO8FUekwI7gEw6k2yFOHf6XERGnoT8nYqE+FMKiKBxmoQ+jcJzSJeGmKJoYqm6gLqQyofAkrplkDEinwqMjIRcZ8qJ0Hq6h/qEEHIijD6JwKAShKx0GoFYjISHZpRkpSprvoyqYqR2poEwkZCGQJUyj2CKbJpwbLR9mCSmYaSU5Ih2XAaB3FQ8ia6QLo0QiLxt9oPEUgCQUHmikpKMWmMKglRQcJMiZlCQXJjqkAiQxncOF0p5zIY6kJSI1GMUlaZJfJI4MNKFEKGGiCxwLJsOhTyiwHX0cMaQ6Gy2lNaZAGkmkZyeHIbMkS50MIQaX6prRIlchhJg4Hasj8ijEnpUjDx4bI9KifpWKIxElUyG2o1obIhfmI8Ch/aRCJM4d6BgxpTQYdaGXoJukxqSEFUQYZqR9IP0eOaCHDmcnIJnrFXGh+6NypBejFhTbDXOkQ52uINKb6B1GKDkmk5HLoKQntiQ0oesgH5YepJodkx+QJISg/iT3GgClEhZMowYjDQ6NG6aVsx3zG54ohJnonm6eaaCRncum0SGAJWCSBSQKJWUiPRqoIoahgCZIoI2dIJqPHekjzSFmHSgktqMuHs2k7JW3lt2gdpmnmHKcY5zAmDqdq6SpGX+YDCPzEUQoWKWxIPgjqxlnn2qiLKiWnZ0eDJ/Xnaqe8SBjJGGfjqg4m10kk6cJIGqj2qYKpOskJaVlHBUXPSVOkzKjV6QmJMkksZp9IhijJJbSoLmlrqMSoYMWXhwcIGGixZ1UoXecjKIJJdwlXyMKlsCiWye3mU6dUKSPnYUMXKDiKEIlS5KEGw8mHKFPKFUiRqDrHAOi4h0LpCik3w74o8Ck9pKRnqAjcJoMHxadtxzYHwAZraPtiLsXkKQJJFce7aOfj2YhCqX6nMki6ApjIg+nvZV2IhIhspsVoLoimqK3oTug5h32HtsfHyCfH12OAyUipcUlK59mJt+VGKR2oH0jTJs1JAEcD53HlxiSuKGWneCkgRB1Iz0ClCS0IeihdSRIm1Sgrhw1pOEeqxcSpeMcEqWipKOh2SMyJ4woaiVyoDei4SRZoXopN5APIpccwCCTJBMb3ByImOaXa5TSnQGkjCgnpb+ld6WIosqZhaAwFmWUKYsDHLqg4qHKl8GmE51wJIehyaUSpeClZQl6HRifAB4QJQqjDBxokIEknB9WKNklrKT2JX4Q/ZyeHleed5/IHfoa6CQQI5OkKiXxFsIe4CfiH2SZ1qUgni2hPB0oJOceR6Onntah5aT7o6UgI6jfoGSgmp7LoDueKqTpI0sjsaJwni8npiA=",
@@ -221,16 +221,16 @@
   ]
  },
  "linked": "2026-12-21T02:05:39+00:00",
- "deepened": "2027-01-01T06:12:26+00:00",
+ "deepened": "2027-01-02T02:05:07+00:00",
  "claim_support": {
-  "checked": "2027-01-01T06:14:01+00:00",
+  "checked": "2027-01-02T02:14:00+00:00",
   "v": 1,
   "against": "full text",
   "items": [
    {
-    "quote": "Significant contrast reduction may happen, as soon as a single mode is excited by the splitting force into orthogonal states in its phase space.",
+    "quote": "The amplitude of each phonon mode is, in our model, proportional to the sign of the applied force: it thus carries “ Welcher Weg ” information.",
     "found": true,
-    "section": "Conclusion"
+    "section": "Orthogonality of phonon quantum states"
    },
    {
     "quote": "This cannot be suppressed by isolation from the external environment and puts stringent constraints on future spatial superpositions of large objects.",
@@ -238,7 +238,7 @@
     "section": "Conclusion"
    },
    {
-    "quote": "We evaluated the corresponding product over internal modes and found that for sufficiently large objects (see Fig. 4 ), Welcher Weg information encoded in phonons is in practice impossible to erase.",
+    "quote": "The scaling with object size and its internal temperature has been computed and provides, for certain object sizes and splittings, bounds for coherent interferometry that are more stringent than those due to black body photons.",
     "found": true,
     "section": "Conclusion"
    },
@@ -248,13 +248,5 @@
     "section": "Conclusion"
    }
   ]
- },
- "claim_check": {
-  "checked": "2027-01-01T08:54:10+00:00",
-  "v": 3,
-  "against": "full text",
-  "numbers": 8,
-  "found": 8,
-  "missing": []
  }
 }

@@ -1,0 +1,185 @@
+{
+ "id": "f766612fd630",
+ "slug": "the-well-15tb-of-physics-simulation-data-across-16-f76661",
+ "url": "https://github.com/PolymathicAI/the_well",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2024-12-02",
+ "added": "2027-01-02T01:52:37+00:00",
+ "date": "2027-01-02",
+ "topic": "emergence",
+ "found_via": {
+  "query": "chiral active matter",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "The Well: 15TB of physics simulation data across 16 datasets, with a benchmark harness",
+ "original_title": "PolymathicAI/the_well: A 15TB Collection of Physics Simulation Datasets",
+ "biblio": {
+  "github": "PolymathicAI/the_well",
+  "owner": "PolymathicAI",
+  "owner_type": "Organization",
+  "description": "A 15TB Collection of Physics Simulation Datasets",
+  "stars": 4640,
+  "forks": 584,
+  "open_issues": 28,
+  "default_branch": "master",
+  "language": "Jupyter Notebook",
+  "license": "BSD-3-Clause",
+  "created": "2024-12-02",
+  "pushed": "2026-10-19",
+  "homepage": "https://polymathic-ai.org/the_well",
+  "authors": [
+   "PolymathicAI",
+   "mikemccabe210",
+   "LTMeyer",
+   "rubenohana",
+   "MilesCranmer"
+  ],
+  "papers": {
+   "arxiv": [
+    "2412.00568"
+   ]
+  },
+  "observed_revision": "aac88c0b5eb9cbe4b7b2797eaaa550a43706fb44",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "PolymathicAI",
+    "type": "Organization",
+    "role": "owner",
+    "host": "github"
+   },
+   {
+    "login": "mikemccabe210",
+    "type": "User",
+    "role": "contributor",
+    "commits": 369,
+    "host": "github"
+   },
+   {
+    "login": "LTMeyer",
+    "type": "User",
+    "role": "contributor",
+    "commits": 325,
+    "host": "github"
+   },
+   {
+    "login": "rubenohana",
+    "type": "User",
+    "role": "contributor",
+    "commits": 281,
+    "host": "github"
+   },
+   {
+    "login": "MilesCranmer",
+    "type": "User",
+    "role": "contributor",
+    "commits": 69,
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 8.0,
+ "currency": -0.58,
+ "triage_reason": "Physics simulation datasets for complex systems research",
+ "taste_p": null,
+ "arm": "emergence|chiral active matter",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "The Well is a versioned, installable collection of 16 numerical simulation datasets of spatiotemporal physical systems, totalling 15TB, with individual sets ranging from 6.9GB to 5.1TB. The stated domains include biological systems, fluid dynamics, acoustic scattering, and magnetohydrodynamic simulations of extra-galactic fluids and supernova explosions. Alongside the data the repository ships dataset-loading classes, baseline surrogate models (for example a Fourier neural operator trained on an 'active matter' set), and a hydra/Slurm training script so models can be compared across datasets, with model checkpoints hosted on Hugging Face. The README reports no accuracy or timing numbers of its own, and explicitly says the bundled models are simple baselines that should not be treated as state of the art. One dataset, viscoelastic_instability, has been deprecated because of processing errors and replaced by a corrected v2.",
+ "why_it_matters": "Anyone training machine-learning models on physical systems normally has to assemble simulation data themselves, and the README's stated aim is to let datasets be used individually or as one benchmark suite. A single pip-installable interface over 16 heterogeneous physics domains would make cross-system comparison of surrogate models practical for ML researchers and computational scientists. Whether the corpus actually delivers that cannot be judged from this text, since no benchmark results are reported here.",
+ "research_question": "Can a large, shared, uniformly loadable collection of numerical simulations of diverse spatiotemporal physical systems serve as a common testbed for machine-learning models of PDE dynamics?",
+ "method": "A dataset compilation plus benchmark harness: 16 simulation datasets 'drawn from domain scientists and numerical software developers', distributed via a Python package (PyPI or source) with a download command and optional streaming from Hugging Face. Benchmarking is done through a hydra-configured training script that instantiates dataset, model and optimizer classes from YAML files, runnable under Slurm, with baseline architectures implemented in the repository. The README does not describe the underlying solvers, governing equations, resolutions or how each simulation was generated.",
+ "findings": [
+  "The collection holds 16 datasets totalling 15TB, with individual datasets ranging between 6.9GB and 5.1TB each.",
+  "Covered domains are stated to include biological systems, fluid dynamics, acoustic scattering, and magnetohydrodynamic simulations of extra-galactic fluids or supernova explosions.",
+  "The repository provides baseline surrogate models and checkpoints (e.g. an FNO model trained on the active_matter dataset), but the README reports no accuracy, error or speed figures for any of them.",
+  "Most datasets are also hosted on Hugging Face and can be streamed, though the README advises downloading locally for better performance in large training runs.",
+  "The viscoelastic_instability dataset was deprecated for processing errors and remains only for backwards comparison, with a corrected viscoelastic_instability_v2 released."
+ ],
+ "evidence": {
+  "type": "dataset",
+  "strength": "preliminary",
+  "rationale": "The README documents the collection's size, composition and tooling, but reports no benchmark results and gives no account of how the simulations were produced, so its value as a benchmark is asserted rather than shown."
+ },
+ "limitations": [
+  "No evaluation numbers appear in the README; performance comparisons are deferred to the linked paper (arXiv:2412.00568), so nothing here demonstrates that the models learn anything specific.",
+  "Provenance is thin: the text does not name the numerical solvers, physical parameters, grid resolutions or sampling criteria behind the 16 datasets, so physical fidelity and reproducibility cannot be checked from it.",
+  "At least one dataset had to be withdrawn for processing errors, indicating quality-control problems in the data pipeline, and the full 15TB download is a substantial storage barrier that the README itself flags."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Individual simulation datasets exist separately, but bundling 16 heterogeneous physics domains behind one installable loader and a shared benchmark configuration is a genuinely useful consolidation rather than a new method or result.",
+ "key_claims": [
+  "The Well provides 15TB of simulation data across 16 datasets spanning several physics domains.",
+  "Individual datasets range from 6.9GB to 5.1TB.",
+  "The bundled models are simple baselines, not state-of-the-art architectures.",
+  "One dataset was deprecated because of processing errors and reissued as a corrected version."
+ ],
+ "concepts": [
+  "spatiotemporal dynamics",
+  "partial differential equations",
+  "surrogate modelling",
+  "benchmark suite",
+  "active matter",
+  "magnetohydrodynamics"
+ ],
+ "techniques": [
+  "fourier neural operator",
+  "hydra configuration",
+  "slurm",
+  "data streaming"
+ ],
+ "fields": [
+  "computational physics",
+  "machine learning",
+  "fluid dynamics"
+ ],
+ "places": [],
+ "eli5": "Scientists use computers to simulate how things like fluids, plasmas and living tissues move and change over time. The Well gathers 16 of those simulation collections — about 15 trillion bytes in total — into one library so that AI programs can be trained and compared on the same real physics data.",
+ "questions": [
+  "How well do the baseline models actually predict across these 16 systems, and on which domains do they fail?",
+  "Which solvers, resolutions and physical parameters underlie each dataset, and were they chosen to be comparable?",
+  "Does training on the mixed corpus improve generalisation to unseen physical systems compared with training on a single dataset?"
+ ],
+ "kind": "dataset",
+ "claim_check": {
+  "checked": "2027-01-02T01:52:37+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 3,
+  "found": 3,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2027-01-02T01:52:37+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "The Well draws from domain scientists and numerical software developers to provide 15TB of data across 16 datasets covering diverse domains such as biological systems, fluid dynamics, acoustic scattering, as well as magneto-hydrodynamic simulations of extra-galactic fluids or supernova explosions.",
+    "found": true
+   },
+   {
+    "quote": "The Well datasets range between 6.9GB and 5.1TB of data each, for a total of 15TB for the full collection.",
+    "found": true
+   },
+   {
+    "quote": "The model benchmarked in the original paper of the Well have been designed as a a simple baseline. They should not be considered as state-of-the-art.",
+    "found": true
+   },
+   {
+    "quote": "The dataset viscoelastic_instability has been deprecated due to processing errors in the data. It remains available for backwards comparisons.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2027-01-02T01:56:31+00:00",
+ "linked_words": "2027-01-02T01:57:42+00:00"
+}

@@ -131,7 +131,7 @@
   "source": "OpenAlex",
   "openalex": "https://openalex.org/W7242566754",
   "matched_by": "arxiv",
-  "checked": "2026-12-12",
+  "checked": "2027-01-02",
   "type": "preprint",
   "year": 2026,
   "status": "preprint",
@@ -313,8 +313,8 @@
    },
    {
     "name": "Sifei Liu",
-    "openalex": "A5166285247",
-    "orcid": null,
+    "openalex": "A5049815485",
+    "orcid": "https://orcid.org/0000-0002-6011-3686",
     "position": "middle",
     "corresponding": false,
     "institutions": [
@@ -407,6 +407,16 @@
    "US"
   ],
   "field": "Computer Science",
+  "topic_fields": [
+   {
+    "name": "Computer Science",
+    "id": "17"
+   },
+   {
+    "name": "Engineering",
+    "id": "22"
+   }
+  ],
   "subfield": "Computer Vision and Pattern Recognition",
   "topic": "Advanced Vision and Imaging",
   "citations_by_year": []
@@ -443,5 +453,32 @@
    "result": 0
   },
   "notable": []
+ },
+ "claim_support": {
+  "checked": "2027-01-02T02:15:39+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "With GPT-6 Astra, the agent is more accurate than the strongest existing method in 15 of the 16 settings of the table and less accurate on HAMMER, and with Claude Opus 5.5 it is more accurate in all 16.",
+    "found": true,
+    "section": "Main results"
+   },
+   {
+    "quote": "An oracle selecting the best of the three strongest existing methods of Tab. 1 for every sample remains less accurate than the agent on 12 of 15 settings ( Tab. 3 ).",
+    "found": true,
+    "section": "Analysis"
+   },
+   {
+    "quote": "Because agentic inference recovers accurate geometry on hard, in-the-wild inputs where fixed pipelines fail, such as transparent surfaces, severe occlusions, extreme viewpoint changes, and dynamic scenes, it is well suited to generating high-accuracy pseudo-labels offline.",
+    "found": true,
+    "section": "Implications and Future Work"
+   },
+   {
+    "quote": "Beyond improving accuracy, the programs constructed by the agent reveal useful combinations of information and geometric reasoning, suggesting directions for future geometric perception methods.",
+    "found": true,
+    "section": "abstract"
+   }
+  ]
  }
 }
