@@ -1,0 +1,246 @@
+{
+ "id": "8f774d2e1b4a",
+ "slug": "robot-dog-learns-to-walk-in-simulation-and-walks-o-8f774d",
+ "url": "https://doi.org/10.1109/case58245.2025.11163761",
+ "discussion": null,
+ "source": "OpenAlex",
+ "published": "2025-08-17",
+ "added": "2027-01-02T09:47:35+00:00",
+ "date": "2027-01-02",
+ "topic": "latent",
+ "found_via": {
+  "query": "unexpected result reinforcement learning",
+  "question": null,
+  "service": "OpenAlex search"
+ },
+ "title": "Robot dog learns to walk in simulation and walks on real hardware with no fine-tuning",
+ "original_title": "Isaac Sim-to-Real: Reinforcement Learning based Locomotion for Quadrupeds",
+ "biblio": {
+  "authors": [
+   "Jordan Dowdy",
+   "Jean Chagas Vaz"
+  ],
+  "doi": "10.1109/case58245.2025.11163761",
+  "arxiv_id": "2607.18135",
+  "venue": "IEEE International Conference on Automation Science and Engineering (CASE)",
+  "year": 2025,
+  "cited_by": 9,
+  "openalex": "https://openalex.org/W4414432529"
+ },
+ "abstract": "",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": -0.04,
+ "triage_reason": "Sim-to-real transfer for quadruped locomotion is genuinely novel",
+ "taste_p": null,
+ "arm": "wonder|unexpected result reinforcement learning",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W4414432529",
+  "matched_by": "search",
+  "checked": "2027-01-02",
+  "type": "conference-paper",
+  "year": 2025,
+  "status": "published",
+  "venue": "IEEE International Conference on Automation Science and Engineering (CASE)",
+  "venue_type": "conference",
+  "publisher": "Institute of Electrical and Electronics Engineers",
+  "published_doi": "https://doi.org/10.1109/case58245.2025.11163761",
+  "cited_by": 9,
+  "fwci": 1.086,
+  "percentile": 0.82617681,
+  "top1": false,
+  "top10": false,
+  "references": 36,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2607.18135",
+  "institutions": [
+   "University of Louisville"
+  ],
+  "authors": [
+   {
+    "name": "Jordan Dowdy",
+    "openalex": "A5099517731",
+    "orcid": "https://orcid.org/0009-0000-4374-6943",
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "University of Louisville",
+      "openalex": "I142740786",
+      "ror": "https://ror.org/01ckdn478",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Jean Chagas Vaz",
+    "openalex": "A5033596369",
+    "orcid": "https://orcid.org/0000-0002-2934-8209",
+    "position": "last",
+    "corresponding": true,
+    "institutions": [
+     {
+      "name": "University of Louisville",
+      "openalex": "I142740786",
+      "ror": "https://ror.org/01ckdn478",
+      "country": "US"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "US"
+  ],
+  "field": "Computer Science",
+  "topic_fields": [
+   {
+    "name": "Computer Science",
+    "id": "17"
+   },
+   {
+    "name": "Engineering",
+    "id": "22"
+   }
+  ],
+  "subfield": "Artificial Intelligence",
+  "topic": "Reinforcement Learning in Robotics",
+  "citations_by_year": [
+   [
+    2025,
+    1
+   ],
+   [
+    2026,
+    8
+   ]
+  ]
+ },
+ "schema": 2,
+ "summary": "Two authors trained a single reinforcement-learning policy to control all twelve joints of a Unitree Go1 quadruped inside Nvidia's Isaac Sim / Isaac Lab, using heavy domain randomization, a learned actuator model and hand-tuned reward terms, then moved it straight onto the physical robot with no real-world fine-tuning. Training ran 4,000+ simulated robots in parallel on one RTX 3090 for 5,000 PPO iterations, about three hours. On hardware the policy tracked sinusoidal velocity commands about as well as Unitree's own model-based controller (with a small phase lag in both), walked over gravel, sand and slopes, and the authors report linear speeds of 2.0 m/s and turns of 1.8 rad/s, plus visibly better recovery from kicks. The reported results are qualitative and figure-based: no tracking-error numbers, trial counts or ablations appear in the text, and the manufacturer's controller had to be run at reduced command amplitudes because it slipped at higher ones.",
+ "why_it_matters": "It shows that a complete walking controller for a commercial quadruped can be produced in about three hours on a single consumer GPU and run on a small Jetson Nano, with no real-robot data collection at all. For robot builders that lowers the barrier to replacing a manufacturer's built-in gait controller with a learned one. For the wider field it is a concrete data point on how far 'train in simulation, deploy directly' has come, though the paper does not quantify the advantage over the stock controller.",
+ "research_question": "Can a single end-to-end reinforcement-learning policy for whole-body quadruped control be trained purely in simulation and transferred to a physical Unitree Go1 without any real-world fine-tuning?",
+ "method": "The locomotion problem was posed as a Markov decision process and solved with PPO on an actor-critic MLP (512-256-128, ELU activations), with a 12-dimensional joint-position action space scaled by 0.2 around a nominal stance and a 48-dimensional proprioceptive observation vector. Sim-to-real transfer was pursued through domain randomization (foot friction, restitution, body mass, initial joint positions and velocities, plus random pushes of -1.0 to 1.0 m/s every 10-15 s), a terrain curriculum, and a three-layer 64-neuron actuator network fitted to logged joint data. Validation was on the physical Go1: 35-second sinusoidal velocity tracking tests against Unitree's default gait, walking over gravel, sand, inclines and declines, and a kick-disturbance test.",
+ "findings": [
+  "The policy transferred to the physical Unitree Go1 with no real-world fine-tuning and reached linear velocities of 2.0 m/s and angular velocities of 1.8 rad/s.",
+  "Velocity tracking on hardware 'match[ed] or produce[d] similar results' to Unitree's integrated model-based controller, with a small phase lag between commanded and measured velocities in both cases.",
+  "Training used 4,096 parallel simulated environments on a single NVIDIA RTX 3090 for 5,000 PPO iterations, taking approximately 3 hours.",
+  "On hardware, raising the policy loop rate from the 50 Hz it was trained at to 100 Hz visibly improved agility and stability, and the ONNX policy plus state estimation reportedly ran at up to 400 Hz on a Jetson Nano.",
+  "Unitree's default controller became unstable and its feet slipped at higher-frequency, higher-amplitude sinusoidal commands, so the comparison commands had to be reduced in magnitude."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "preliminary",
+  "rationale": "Real-hardware validation is reported, but on a single robot with no tracking-error metrics, trial counts or ablations, and the baseline comparison was run under non-matched command amplitudes."
+ },
+ "limitations": [
+  "The results section is qualitative: performance is judged from figures and phrases like 'match or produce similar results', with no quantitative tracking error, success rate or number of trials given.",
+  "The comparison against Unitree's controller is not under matched conditions, since the built-in controller's velocity limits had to be reduced after it slipped at higher amplitudes.",
+  "Key training settings are incompletely specified in the text (the randomization percentages for friction, restitution, mass and initial state are missing), and only one robot model in one lab setting is tested; the abstract's claim of greater disturbance recovery rests on a kick test where force is only estimated from a velocity plot."
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "The ingredients (PPO, domain randomization, actuator networks, whole-body control) are established in prior work; the contribution is combining them on Nvidia's newer Isaac Sim/Lab toolchain and demonstrating zero-shot transfer on a Go1.",
+ "key_claims": [
+  "A single RL policy trained only in simulation works on the physical Unitree Go1 with no fine-tuning.",
+  "Training required about three hours on one GPU with 4,096 parallel simulated environments.",
+  "Running the policy at 100 Hz on hardware performed better than the 50 Hz it was trained at.",
+  "Unitree's built-in controller slipped and became unstable at higher-amplitude velocity commands."
+ ],
+ "concepts": [
+  "sim-to-real gap",
+  "domain randomization",
+  "whole-body control",
+  "zero-shot transfer",
+  "reward shaping",
+  "legged locomotion"
+ ],
+ "techniques": [
+  "reinforcement learning",
+  "proximal policy optimization",
+  "domain randomization",
+  "actuator network"
+ ],
+ "fields": [
+  "robotics",
+  "machine learning",
+  "control theory"
+ ],
+ "places": [],
+ "eli5": "Researchers taught a robot dog to walk by letting it practise millions of times inside a video-game-style simulator, then turned the same brain on for real without any extra practice. The real robot walked over gravel and slopes, followed speed commands, and got back up after being kicked.",
+ "questions": [
+  "How much of the successful transfer comes from domain randomization versus the learned actuator model? The paper reports no ablation separating them.",
+  "Would the learned policy still match Unitree's controller if the built-in controller were allowed the same command amplitudes it was denied?",
+  "Does the gain from running at 100 Hz instead of the trained 50 Hz hold on other robots, or is it specific to this Go1 and its actuator timing?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2027-01-02T09:47:35+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 16,
+  "found": 15,
+  "missing": [
+   {
+    "field": "summary",
+    "i": 0,
+    "numbers": [
+     "4,000"
+    ]
+   }
+  ]
+ },
+ "claim_support": {
+  "checked": "2027-01-02T09:47:35+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "The proposed RL framework utilizes Nvidia's new set of simulation tools, Isaac Sim, and its companion RL framework, Isaac Lab, for training, achieving a zero-shot sim-to-real policy.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "The NVIDIA RTX 3090 GPU was used to run 4096 environments simultaneously for policy training, utilizing domain randomization techniques during the training process, to ensure a robust policy and overcome the sim-to-real gap.",
+    "found": true,
+    "section": "1 Domain Randomization"
+   },
+   {
+    "quote": "During hardware testing of the trained policy, performance was seen to increase as the loop rate for the policy increased, going from its trained 50 Hz to 100 Hz.",
+    "found": false
+   },
+   {
+    "quote": "however, instabilities in the model-based approach were seen at higher frequencies and amplitude (large accelerations and velocities) for the sinusoidal command velocity, causing the feet to slip.",
+    "found": true,
+    "section": "Results"
+   }
+  ]
+ },
+ "vec_wait": "2027-01-02T09:47:35+00:00",
+ "linked_words": "2027-01-02T09:47:53+00:00",
+ "notices": {
+  "checked": "2027-01-02",
+  "source": "Crossref",
+  "items": []
+ },
+ "cited": {
+  "found": true,
+  "checked": "2027-01-02",
+  "source": "Semantic Scholar",
+  "n": 6,
+  "capped": false,
+  "influential": 0,
+  "intents": {
+   "background": 0,
+   "methodology": 0,
+   "result": 0
+  },
+  "notable": []
+ }
+}
