@@ -1,0 +1,172 @@
+{
+ "id": "87fd92436abe",
+ "slug": "audio8-tts-preview-0-6b-a-small-multilingual-text-87fd92",
+ "url": "https://huggingface.co/Edge0/Audio8-TTS-Preview-0.6b",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2026-07-28",
+ "added": "2027-01-02T21:49:34+00:00",
+ "date": "2027-01-02",
+ "topic": "sound",
+ "found_via": {
+  "query": "neural audio generation",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "Audio8 TTS Preview 0.6B: a small multilingual text-to-speech model with voice cloning",
+ "original_title": "Edge0/Audio8-TTS-Preview-0.6b: Edge0 website A 0.6B-parameter multilingual text-to-speech model with zero-shot voice cloning. Audio8 TTS Preview supports multilingual speech generation and zero-shot voice cloning. This repository contains the complete checkpoint, its 44.1 kHz neural audio codec,…",
+ "biblio": {
+  "hf": "Edge0/Audio8-TTS-Preview-0.6b",
+  "hf_kind": "model",
+  "owner": "Edge0",
+  "likes": 387,
+  "downloads": 2364,
+  "pipeline": "text-to-speech",
+  "library": "transformers",
+  "license": "apache-2.0",
+  "created": "2026-07-28",
+  "pushed": "2026-12-24",
+  "topics": [
+   "arktts",
+   "feature-extraction",
+   "audio",
+   "text-to-speech",
+   "tts",
+   "voice-cloning",
+   "zero-shot",
+   "multilingual"
+  ],
+  "authors": [
+   "Edge0"
+  ],
+  "makers": [
+   {
+    "login": "Edge0",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "observed_revision": "bb62f7fb854fc206ed4cfbbbda953ae3496fa3cd",
+  "revision_kind": "Hub listing revision",
+  "access": "not gated (Hub metadata)",
+  "description": "Edge0 website A 0.6B-parameter multilingual text-to-speech model with zero-shot voice cloning. Audio8 TTS Preview supports multilingual speech generation and zero-shot voice cloning. This repository contains the complete checkpoint, its 44.1 kHz neural audio codec, tokenizer, processor, and…"
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 7.0,
+ "currency": 0.0,
+ "triage_reason": "Multilingual TTS model with voice cloning capability",
+ "taste_p": null,
+ "arm": "sound|neural audio generation",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [
+  {
+   "id": "ba356421a2a1",
+   "relation": "extends",
+   "note": "This adopts DiTAR's two-speed scheme—slow causal LM over patches, fast local diffusion—for a 601M-parameter multilingual voice-cloning model.",
+   "score": 0.158,
+   "via": "words",
+   "second": {
+    "model": "poolside/laguna-xs-2.1",
+    "relation": "extends",
+    "checked": "2027-01-02",
+    "note": "This uses a two-speed autoregressive design similar to DiTAR's autoregressive component for patch-based generation."
+   }
+  }
+ ],
+ "answers": [],
+ "schema": 2,
+ "summary": "This is the model card for Audio8 TTS Preview 0.6B, a text-to-speech system with 601,159,424 parameters (excluding its bundled 44.1 kHz neural audio codec) that generates speech in a limited set of languages and can clone a voice from a short reference clip. It uses a two-speed autoregressive design borrowed from Fish Audio S2 Pro: a 24-layer 'slow' transformer emits one semantic token per audio frame and a 4-layer 'fast' transformer fills in the 10 codec codebooks for that frame. The card reports English word error rate 1.506 and Chinese character error rate 0.950 on Seed-TTS, and a ten-language error-rate table on a 'CV3' multilingual evaluation, positioning the 0.6B model against systems of 1.5B to 8.5B parameters. The tables also show it trailing every listed baseline on speaker similarity (63.2 vs 64.6–75.3 on Seed-TTS English) and losing to Fish S2 Pro on several languages, and the card itself says the mixed-provenance numbers are reference comparisons rather than a matched ranking. It also ships an INT4 ONNX package for CPU use (~1 GiB after loading on a tested Apple M2) and an SGLang Omni adapter for GPU serving.",
+ "why_it_matters": "Text-to-speech quality is usually bought with parameter count, so a 0.6B model that lands in the same error-rate range as 1.5B–8.5B systems would matter to anyone deploying speech on phones, laptops or cheap CPUs. The accompanying INT4 ONNX build and OpenAI-compatible serving adapter are the parts that make that deployment story concrete. Whether the compactness claim survives a matched evaluation is the open question, since the card's own comparison mixes official reports, re-runs and local runs.",
+ "research_question": "Can a compact 0.6B-parameter autoregressive text-to-speech model with a bundled neural codec reach error rates and voice similarity comparable to much larger published TTS systems, including zero-shot voice cloning?",
+ "method": "This is a software/model release rather than a study: the card documents architecture (dual autoregressive transformer plus a 44.1 kHz codec with 10 codebooks of 4,096 entries, ~21.5 frames per second, 2,048-position context), packaging (Transformers remote code, ONNX INT4 CPU build, SGLang Omni GPU adapter) and two benchmark tables. The evaluation compares the released checkpoint against five named systems on Seed-TTS (English WER, Chinese and hard-Chinese CER, speaker similarity) and a ten-language 'CV3' error-rate table. Baseline numbers were taken from official reports via the VoxCPM repository, with Fish S2 Pro re-evaluated and Higgs Audio v2 evaluated locally; no test-set sizes, confidence intervals or human listening tests are described.",
+ "findings": [
+  "The released checkpoint contains 601,159,424 parameters excluding the codec, split as a 24-layer slow autoregressive transformer and a 4-layer fast one (width 896, 14 attention heads, 2 KV heads) over a 44.1 kHz codec with 10 codebooks of 4,096 entries at about 21.5 frames per second.",
+  "On Seed-TTS the card reports English WER 1.506 with speaker similarity 63.2, Chinese CER 0.950 with similarity 73.1, and hard-Chinese CER 11.510 with similarity 68.7 — the lowest English WER in the table, but the lowest speaker similarity of every system listed (baselines range 64.6 to 75.3).",
+  "On the CV3 multilingual table it reports error rates of 3.205 (zh), 3.128 (en), 10.535 (hard-zh), 5.997 (hard-en), 7.205 (ja), 4.223 (ko), 3.447 (de), 3.641 (es), 8.790 (fr) and 4.790 (it), with no Russian value; several are worse than Fish S2 Pro, for example Japanese 7.205 vs 5.139 and Spanish 3.641 vs 2.972.",
+  "The ONNX INT4 build keeps slow and fast autoregressive weights in weight-only INT4 while using FP16 activations, KV caches and codec, and uses about 1 GiB of memory after loading in the tested Apple M2 configuration, with no PyTorch or Transformers dependency after download.",
+  "The card states that baseline values came from official reports via the VoxCPM repository, with Fish S2 Pro re-evaluated and Higgs Audio v2 evaluated locally, so the tables are explicitly reference comparisons rather than a strictly matched ranking."
+ ],
+ "evidence": {
+  "type": "benchmark",
+  "strength": "preliminary",
+  "rationale": "The numbers are self-reported by the model's publisher, drawn from mixed sources with different normalizers and evaluators (as the card itself concedes), and no test-set sizes, variance estimates or human listening tests are given."
+ },
+ "limitations": [
+  "It is a Preview checkpoint with deliberately limited language coverage — only 11 recommended languages, no Chinese dialects, and no Russian value in the multilingual table.",
+  "Benchmark comparability is weak: different normalizers and evaluators across projects make the tables reference comparisons, and the model trails every listed baseline on Seed-TTS speaker similarity despite the 'first tier' framing.",
+  "Voice cloning depends on a reference transcript that matches the audio, and the card warns that long, noisy or mis-transcribed reference clips reduce stability and speaker similarity; misuse for impersonation is flagged as a risk."
+ ],
+ "novelty_level": "incremental",
+ "novelty_rationale": "The dual autoregressive architecture is explicitly inspired by an existing system (Fish Audio S2 Pro), so the contribution is compactness plus deployment packaging rather than a new modelling idea.",
+ "key_claims": [
+  "Audio8 TTS Preview is a 0.6B-parameter multilingual text-to-speech model with zero-shot voice cloning.",
+  "It uses a dual autoregressive architecture inspired by Fish Audio S2 Pro, with a slow transformer emitting semantic tokens and a fast transformer emitting codec codebooks.",
+  "It achieves the best English WER and competitive Chinese CER on Seed-TTS while remaining competitive across the CV3 multilingual evaluation.",
+  "Cross-project benchmark values are reference comparisons rather than a strictly matched ranking."
+ ],
+ "concepts": [
+  "text-to-speech",
+  "zero-shot voice cloning",
+  "neural audio codec",
+  "word error rate",
+  "speaker similarity",
+  "autoregressive token model",
+  "weight quantization"
+ ],
+ "techniques": [
+  "dual autoregressive transformer",
+  "neural audio codec",
+  "weight-only int4 quantization",
+  "onnx runtime"
+ ],
+ "fields": [
+  "speech synthesis",
+  "audio signal processing",
+  "machine learning"
+ ],
+ "places": [],
+ "eli5": "This is a small computer program that reads written text out loud in several languages, and it can copy a person's voice if you give it a short recording of them talking. The makers say it sounds as accurate as much bigger programs, though the copied voices score a bit lower on sounding like the real person.",
+ "questions": [
+  "Does the low speaker-similarity score reflect a real quality gap, or an artefact of comparing scores produced by different evaluators and normalizers?",
+  "How much does INT4 quantization of the autoregressive weights change speech quality relative to the full-precision checkpoint?",
+  "Which 11 languages are actually supported, and how does output quality degrade outside that list?"
+ ],
+ "kind": "model",
+ "claim_check": {
+  "checked": "2027-01-02T21:49:34+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 38,
+  "found": 38,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2027-01-02T21:49:34+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "A 0.6B-parameter multilingual text-to-speech model with zero-shot voice cloning.",
+    "found": true
+   },
+   {
+    "quote": "Audio8 TTS uses a DualAR architecture inspired by Fish Audio S2 Pro. The slow AR transformer predicts one semantic token for each audio frame.",
+    "found": true
+   },
+   {
+    "quote": "In particular, it achieves the best English WER and competitive Chinese CER on Seed-TTS, while remaining competitive across the CV3 multilingual evaluation.",
+    "found": true
+   },
+   {
+    "quote": "Different normalizers and evaluators make cross-project values reference comparisons rather than a strictly matched ranking.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2027-01-02T21:49:34+00:00",
+ "linked_words": "2027-01-02T21:50:11+00:00"
+}

@@ -58,6 +58,20 @@
     "relation": null,
     "checked": "2026-12-28"
    }
+  },
+  {
+   "id": "87fd92436abe",
+   "relation": "extends",
+   "note": "This adopts DiTAR's two-speed scheme—slow causal LM over patches, fast local diffusion—for a 601M-parameter multilingual voice-cloning model.",
+   "score": 0.158,
+   "via": "words",
+   "back": true,
+   "second": {
+    "model": "poolside/laguna-xs-2.1",
+    "relation": "extends",
+    "checked": "2027-01-02",
+    "note": "This uses a two-speed autoregressive design similar to DiTAR's autoregressive component for patch-based generation."
+   }
   }
  ],
  "answers": [],

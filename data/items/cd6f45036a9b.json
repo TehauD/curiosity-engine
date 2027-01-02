@@ -1,0 +1,217 @@
+{
+ "id": "cd6f45036a9b",
+ "slug": "how-much-nonlinearity-do-sequence-models-need-test-cd6f45",
+ "url": "https://arxiv.org/abs/2506.07919",
+ "discussion": null,
+ "source": "OpenAlex",
+ "published": "2026-01-01",
+ "added": "2027-01-02T21:47:02+00:00",
+ "date": "2027-01-02",
+ "topic": "latent",
+ "found_via": {
+  "query": "recurrent network bifurcation analysis eigenvalue crossing unit circle self-sustained rhythmic activity",
+  "question": "q-9d2a9c56",
+  "service": "OpenAlex search"
+ },
+ "title": "How much nonlinearity do sequence models need? Testing almost-linear recurrent networks",
+ "original_title": "Uncovering the Computational Roles of Nonlinearity in Sequence Modeling Using Almost-Linear RNNs",
+ "biblio": {
+  "authors": [
+   "Manuel Brenner",
+   "Georgia Koppe"
+  ],
+  "doi": "10.48550/arxiv.2506.07919",
+  "arxiv_id": "2506.07919",
+  "venue": "Transactions on machine learning research",
+  "year": 2026,
+  "cited_by": 5,
+  "openalex": "https://openalex.org/W4417136618"
+ },
+ "abstract": "",
+ "read_depth": "full text",
+ "triage_score": 7.0,
+ "currency": 0.0,
+ "triage_reason": "RNN nonlinearity and sequence modeling, relevant to computational dynamics",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W4417136618",
+  "matched_by": "search",
+  "checked": "2027-01-02",
+  "type": "article",
+  "year": 2026,
+  "status": "published",
+  "venue": "Transactions on machine learning research",
+  "venue_type": "journal",
+  "publisher": null,
+  "published_doi": "https://doi.org/10.48550/arxiv.2506.07919",
+  "cited_by": 5,
+  "fwci": 3.8761,
+  "percentile": 0.94168344,
+  "top1": false,
+  "top10": true,
+  "references": 71,
+  "retracted": false,
+  "oa_status": "diamond",
+  "oa_url": "https://openreview.net/pdf?id=qI2Vt9P9rl",
+  "institutions": [],
+  "authors": [
+   {
+    "name": "Manuel Brenner",
+    "openalex": "A5013541854",
+    "orcid": "https://orcid.org/0009-0000-6672-4042",
+    "position": "first",
+    "corresponding": false,
+    "institutions": []
+   },
+   {
+    "name": "Georgia Koppe",
+    "openalex": "A5012894482",
+    "orcid": "https://orcid.org/0000-0003-2941-9238",
+    "position": "last",
+    "corresponding": false,
+    "institutions": []
+   }
+  ],
+  "countries": [],
+  "field": "Computer Science",
+  "topic_fields": [
+   {
+    "name": "Computer Science",
+    "id": "17"
+   }
+  ],
+  "subfield": "Artificial Intelligence",
+  "topic": "Neural Networks and Applications",
+  "citations_by_year": [
+   [
+    2026,
+    5
+   ]
+  ]
+ },
+ "schema": 2,
+ "summary": "The paper asks when nonlinear recurrence is genuinely needed for sequence modeling, given that purely linear recurrent models often work well. The authors use Almost-Linear RNNs (AL-RNNs), in which a nonlinearity such as ReLU is applied to only P of the M hidden units, so the network can be tuned step by step between fully linear and fully nonlinear, and its state space splits into linear subregions that can be read off as 'bitcodes'. Across classic benchmarks (copy, addition, sMNIST, Speech Commands, SCAN), an 11-task multi-task suite, and a rodent auditory-cortex dataset, they find that memory is usually carried by slow linear dynamics while a small number of nonlinear units act as switches or gates that route between rules. Sparse nonlinearity made mechanisms easier to identify, helped in low-data multi-task settings (P=1–8 best at 20 samples per task; P=4–16 best at 50), and sometimes outperformed fully nonlinear models, which the authors link to less stable optimisation.",
+ "why_it_matters": "Architect designers currently treat nonlinearity as an all-or-nothing choice, and this work offers a way to locate exactly which parts of a recurrent model need it, which could guide cheaper and more interpretable sequence architectures. For computational neuroscience it offers a model in which candidate mechanisms (gating, rule-based integration, memory-dependent transients) can be read directly out of the dynamics rather than inferred. If the low-data and optimisation-stability results hold up, keeping most units linear would be a practical default rather than a compromise.",
+ "research_question": "When is nonlinear recurrence actually necessary for sequence-to-sequence computation, and what specific mechanisms does it enable that linear dynamics cannot?",
+ "method": "The authors use AL-RNNs, in which a scalar nonlinearity is applied to only the last P of M hidden units and the linear units' self-connections are set to zero, so the model is a composition of linear dynamical systems whose subregions can be labelled by 'bitcodes'; P is then swept to interpolate between linear and nonlinear recurrence. Experiments cover synthetic benchmarks (copy, addition, contextual integration, SCAN), modality-specific integration tasks over text, audio and image sequences using pretrained or hand-built encoders, an 11-task multi-task suite at 20, 50 and 500 samples per task, and joint modelling of behaviour and rodent auditory-cortex activity (PFC-1). Baselines include LSTM and GRU on the performance-oriented benchmarks, plus sparse nonlinearity added to S4 and a…",
+ "findings": [
+  "On two context-dependent tasks (a conditional-integration benchmark and the rodent PFC-1 dataset), linear models failed completely at chance performance, while even a single nonlinear unit reached near-perfect accuracy by routing different task rules into distinct linear subregions.",
+  "In the 11-task multi-task suite (mean across 5 models per setting), sparse nonlinearity with P=1 to P=8 beat both linear and fully nonlinear models at 20 training samples per task, P=4 to P=16 was best at 50 samples per task, and the advantage faded at 500 samples per task where fully nonlinear models could learn task-specific solutions.",
+  "Bitcode similarity (Jensen-Shannon divergence, mean across 5 training runs) showed related tasks sharing subregions at P=2 and P=4 — for example pro variants clustering together and anti variants forming a separate group — and this shared structure disappeared as nonlinearity increased.",
+  "In the addition task with P=2 nonlinear units, the network stayed in a single linear regime except at the two masked input time points, where it crossed quadrant boundaries and then integrated along a path with the same slope but an offset reaching the target after 100 steps (results reported as mean ± std over 10 seeds).",
+  "Only piecewise-linear activations such as ReLU preserved the property that the network operates as a composition of linear dynamical systems; GeLU, tanh and hardtanh were tested but do not have this property."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "The claims rest on many synthetic and one real neural dataset with multiple seeds, baselines and released code, but the text reports few exact performance figures (most numbers sit in figures and appendices) and the authors state their goal is interpretability rather than performance optimisation."
+ },
+ "limitations": [
+  "The authors explicitly say the primary goal is interpretability rather than performance optimisation, which makes direct architectural comparisons 'less straightforward'; headline advantages such as reduced computational cost are asserted without numbers in the text provided.",
+  "Comparisons across modalities are confounded by different encoders (pretrained GloVe for text, 1D convolutions for pixels, spectral features for audio), so differences may reflect the encoder rather than the recurrent dynamics.",
+  "The whole analysis depends on piecewise-linear activations; smooth nonlinearities break the linear-composition property, so the bitcode decomposition and the 'where is nonlinearity needed' logic may not transfer to standard nonlinear RNNs."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "The AL-RNN itself comes from the authors' earlier work (Brenner et al., 2024a), but extending it into a general framework for locating where nonlinearity is functionally required — across benchmarks, multi-task learning and neural data — is a substantive new contribution.",
+ "key_claims": [
+  "Linear models plateau at chance on context-dependent tasks, while a single nonlinear unit reaches near-perfect accuracy.",
+  "With 20 training samples per task across 11 tasks, sparse nonlinearity (P=1–8) outperformed both linear and fully nonlinear models.",
+  "Memory is typically carried by a slow linear mode, with sparse nonlinear switches layered on top for operations.",
+  "Only piecewise-linear activations preserve the property that the network is a composition of linear dynamical systems."
+ ],
+ "concepts": [
+  "sparse nonlinearity",
+  "piecewise linear dynamics",
+  "gating",
+  "working memory",
+  "inductive bias",
+  "multi-task transfer",
+  "bitcode"
+ ],
+ "techniques": [
+  "almost-linear rnn",
+  "state space models",
+  "bitcode analysis",
+  "lstm and gru baselines"
+ ],
+ "fields": [
+  "machine learning",
+  "computational neuroscience",
+  "sequence modeling"
+ ],
+ "places": [],
+ "eli5": "Some sequence-learning networks use 'bendy' math steps that let them switch between different rules, and people assumed you needed lots of them. This paper shows you can keep almost every step straight and simple and make only a handful bendy — the network still works, often better with little data, and you can point to exactly which few steps do the tricky switching.",
+ "questions": [
+  "Does the sparse-nonlinearity advantage survive at much larger scale, with big datasets and big models, where fully nonlinear models had no trouble at 500 samples per task?",
+  "Can the same bitcode-style analysis be applied to already-trained large sequence models to locate where nonlinearity is doing the work?",
+  "The authors note that tailored regularisation or initialisation could in principle remove the optimisation advantage — would it?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2027-01-02T21:47:02+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 13,
+  "found": 13,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2027-01-02T21:47:02+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "In both settings, linear models fail completely, plateauing at chance performance, while introducing even a single nonlinear unit enables near-perfect accuracy (Appx. A.4.5 & A.4.4 ).",
+    "found": true,
+    "section": "Nonlinearity Facilitates Routing in Contextual Integration"
+   },
+   {
+    "quote": "For limited data (20 samples per task), sparse nonlinearity ( P=1 to P=8 ) outperforms both linear and fully nonlinear models by reusing structures tasks.",
+    "found": false
+   },
+   {
+    "quote": "memory itself is often implemented via a slow linear mode, while computational operations are layered on top through sparse nonlinear mechanisms, often realized as discrete switches/gates.",
+    "found": true,
+    "section": "Discussion"
+   },
+   {
+    "quote": "While we also tested other nonlinearities including GeLU, tanh, and hardtanh, only PWL functions like ReLU preserve the property that the system operates as a composition of linear dynamical systems.",
+    "found": true,
+    "section": "Method"
+   }
+  ]
+ },
+ "vec_wait": "2027-01-02T21:49:34+00:00",
+ "linked_words": "2027-01-02T21:50:04+00:00",
+ "cited": {
+  "found": true,
+  "checked": "2027-01-02",
+  "source": "Semantic Scholar",
+  "n": 7,
+  "capped": false,
+  "influential": 1,
+  "intents": {
+   "background": 0,
+   "methodology": 0,
+   "result": 0
+  },
+  "notable": [
+   {
+    "title": "Multitask Interactions in Recurrent Dynamics across 100 Cognitive Tasks",
+    "year": 2026,
+    "url": "https://arxiv.org/abs/2610.33926",
+    "influential": true,
+    "intents": [],
+    "context": "6, mirroring similar findings by Brenner and Koppe, 2026)."
+   }
+  ]
+ }
+}

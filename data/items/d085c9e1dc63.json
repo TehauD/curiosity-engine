@@ -67,7 +67,20 @@
  "pull": null,
  "cvec": null,
  "understand_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
- "links": [],
+ "links": [
+  {
+   "id": "fcd9493266d3",
+   "relation": "analogy",
+   "note": "This applies the same action-conditioned next-state world-model structure to streaming video rather than text environments.",
+   "score": 0.116,
+   "via": "words",
+   "second": {
+    "model": "poolside/laguna-xs-2.1",
+    "relation": null,
+    "checked": "2027-01-02"
+   }
+  }
+ ],
  "answers": [],
  "schema": 2,
  "summary": "ReWorld-5B is a real-time interactive world model that creates 704×1280 streaming video from a start image, a text prompt, and a sequence of keyboard or camera actions. It keeps the scene consistent when the camera leaves a location and later returns, using a bounded KV cache and a pose-indexed landmark bank. GPU memory usage stays constant regardless of rollout length, allowing minute-long out-and-back sequences. The model runs in two operating points: a high-fidelity multi-step mode using EMA weights and a real-time 4-step mode using a rank-128 DMD LoRA, both based on the same Wan2.2-TI2V-5B backbone. Training data includes over 220K pose-annotated clips from eight diverse sources aligned to a common physical action scale.",
@@ -153,5 +166,6 @@
    }
   ]
  },
- "vec_wait": "2026-12-29T18:15:48+00:00"
+ "vec_wait": "2026-12-29T18:15:48+00:00",
+ "linked_words": "2027-01-02T21:57:13+00:00"
 }

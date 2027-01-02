@@ -1,0 +1,168 @@
+{
+ "id": "020c4d642391",
+ "slug": "stepeval-audio-360-a-benchmark-dataset-for-testing-020c4d",
+ "url": "https://huggingface.co/datasets/stepfun-ai/StepEval-Audio-360",
+ "discussion": null,
+ "source": "Hugging Face",
+ "published": "2025-02-14",
+ "added": "2027-01-02T21:48:15+00:00",
+ "date": "2027-01-02",
+ "topic": "sound",
+ "found_via": {
+  "query": "neural audio generation",
+  "question": null,
+  "service": "Hugging Face search"
+ },
+ "title": "StepEval Audio 360: a benchmark dataset for testing AI models on spoken audio tasks",
+ "original_title": "stepfun-ai/StepEval-Audio-360: StepEval Audio 360 is a comprehensive dataset that evaluates the ability of multi-modal large language models (MLLMs) in human-AI audio interaction. This audio benchmark dataset, sourced from professional human annotators, covers a full spectrum of capabilities:…",
+ "biblio": {
+  "hf": "stepfun-ai/StepEval-Audio-360",
+  "hf_kind": "dataset",
+  "owner": "stepfun-ai",
+  "likes": 29,
+  "downloads": 341,
+  "license": "apache-2.0",
+  "created": "2025-02-14",
+  "pushed": "2025-02-18",
+  "papers": {
+   "arxiv": [
+    "2502.11946"
+   ]
+  },
+  "authors": [
+   "stepfun-ai"
+  ],
+  "makers": [
+   {
+    "login": "stepfun-ai",
+    "type": null,
+    "role": "owner",
+    "host": "huggingface"
+   }
+  ],
+  "observed_revision": "a1e5d8f34e5e5bd22073c8e96279832cd1105769",
+  "revision_kind": "Hub listing revision",
+  "access": "not gated (Hub metadata)",
+  "description": "StepEval Audio 360 is a comprehensive dataset that evaluates the ability of multi-modal large language models (MLLMs) in human-AI audio interaction. This audio benchmark dataset, sourced from professional human annotators, covers a full spectrum of capabilities: singing, creativity, role-playing,…"
+ },
+ "abstract": "",
+ "read_depth": "card",
+ "triage_score": 9.0,
+ "currency": -1.63,
+ "triage_reason": "Comprehensive audio benchmark dataset for MLLMs",
+ "taste_p": null,
+ "arm": "sound|neural audio generation",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "StepEval Audio 360 is a released benchmark dataset for testing how well multimodal large language models handle spoken, human-facing audio interaction. The card says it spans nine capability areas — singing, creativity, role-playing, logical reasoning, voice understanding, voice instruction following, gaming, speech emotion control and language ability — with items produced by professional human annotators. Speech coverage is Chinese (including Sichuan dialect and Cantonese), English and Japanese, and each item ships as audio plus a transcription. The card itself reports no scores, baselines or comparisons; it points to the Step-Audio paper (arXiv:2502.11946) and to the related Step-Audio tokenizer, chat and TTS-3B models for context.",
+ "why_it_matters": "Voice assistants are usually judged on speech recognition or single-task benchmarks, so a benchmark that mixes singing, emotion control, role-play and reasoning gives developers and researchers a broader way to ask whether a speech model actually handles conversation. For anyone building or buying voice AI, an openly licensed test set is a shared yardstick — but only if the underlying results and scoring rules are documented, which this card does not show.",
+ "research_question": "How can the ability of multimodal language models to understand and respond to real human audio across many interaction skills be measured in one benchmark?",
+ "method": "This is a dataset/benchmark resource rather than an experiment: audio items were produced with professional human annotators and organised into nine named capability categories, each supplied as audio with a matching transcription. The card documents languages (Chinese with Sichuan and Cantonese dialects, English, Japanese), download/use instructions and an Apache 2.0 licence, and refers to arXiv:2502.11946 for the underlying Step-Audio work; no evaluation protocol, scoring rubric or results are given in the card text.",
+ "findings": [
+  "The card describes coverage of nine named capability areas: singing, creativity, role-playing, logical reasoning, voice understanding, voice instruction following, gaming, speech emotion control and language ability.",
+  "Speech material covers three language settings — Chinese (including Sichuan dialect and Cantonese), English and Japanese — and every item is provided as both audio and transcription.",
+  "Items are stated to come from professional human annotators, but the card gives no counts of items, audio hours, annotators, or any agreement/quality statistics.",
+  "No model scores, baseline comparisons or evaluation results appear in the card; it links instead to the Step-Audio paper and to the Step-Audio-Tokenizer, Step-Audio-Chat and Step-Audio-TTS-3B models.",
+  "The dataset is released under Apache 2.0, was created on 14 February 2025 and last updated 18 February 2025, with 341 downloads recorded in the past month."
+ ],
+ "evidence": {
+  "type": "dataset",
+  "strength": "preliminary",
+  "rationale": "The card documents what the benchmark holds and how it was annotated, but reports no benchmark numbers, scoring procedure or comparisons, so no performance claim can be checked from the text."
+ },
+ "limitations": [
+  "The card reports no evaluation results, so claims that it is 'comprehensive' or covers 'a full spectrum' of audio skills are assertions rather than demonstrated findings.",
+  "Key documentation is missing from the card: dataset size, number of items per category, annotator numbers, scoring rubric, and whether subjective categories such as creativity or role-playing are judged by humans or by models.",
+  "Language coverage is narrow (Chinese dialects, English, Japanese), and the dataset is published alongside one vendor's own Step-Audio model family, so task selection may not be neutral with respect to those models."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Bundling singing, emotion control, role-play and reasoning into one openly licensed speech-interaction benchmark goes beyond single-skill audio tests, though the card gives no evidence of how it compares with existing benchmarks.",
+ "key_claims": [
+  "The dataset is designed to evaluate multimodal large language models in human-AI audio interaction.",
+  "It covers nine capability areas including singing, role-playing, voice instruction following and speech emotion control.",
+  "It contains Chinese (Sichuan dialect and Cantonese), English and Japanese speech with transcriptions.",
+  "It is released under the Apache 2.0 licence."
+ ],
+ "concepts": [
+  "speech benchmark",
+  "multimodal large language models",
+  "spoken dialogue",
+  "speech emotion",
+  "speech synthesis",
+  "human annotation"
+ ],
+ "techniques": [
+  "human annotation",
+  "benchmark evaluation",
+  "speech transcription",
+  "speech tokenizer"
+ ],
+ "fields": [
+  "audio signal processing",
+  "speech technology",
+  "machine learning evaluation"
+ ],
+ "places": [],
+ "eli5": "A team has built a big test made of recorded voices — people talking, singing, acting, and showing different feelings — to check whether AI voice assistants really understand what they hear and answer in the right way. The test is free to download, but the page doesn't show any scores yet.",
+ "questions": [
+  "How many items and how many hours of audio does the benchmark contain, and how are they split across the nine capability areas?",
+  "How are subjective categories such as creativity, role-playing and speech emotion control scored — by human judges, by reference answers, or by another model?",
+  "How do existing speech and multimodal models score on it, and does the task mix favour any particular model family?"
+ ],
+ "kind": "dataset",
+ "claim_check": {
+  "checked": "2027-01-02T21:48:15+00:00",
+  "v": 3,
+  "against": "card",
+  "numbers": 9,
+  "found": 3,
+  "missing": [
+   {
+    "field": "findings",
+    "i": 4,
+    "numbers": [
+     "14",
+     "2025",
+     "18",
+     "341"
+    ]
+   },
+   {
+    "field": "summary",
+    "i": 0,
+    "numbers": [
+     "2502.11946"
+    ]
+   }
+  ]
+ },
+ "claim_support": {
+  "checked": "2027-01-02T21:48:15+00:00",
+  "v": 1,
+  "against": "card",
+  "items": [
+   {
+    "quote": "StepEval Audio 360 is a comprehensive dataset that evaluates the ability of multi-modal large language models (MLLMs) in human-AI audio interaction.",
+    "found": true
+   },
+   {
+    "quote": "This audio benchmark dataset, sourced from professional human annotators, covers a full spectrum of capabilities: singing, creativity, role-playing, logical reasoning, voice understanding, voice instruction following, gaming, speech emotion control, and language ability.",
+    "found": true
+   },
+   {
+    "quote": "StepEval Audio 360 comprises about human voice recorded in different languages and dialects, including Chinese(Szechuan dialect and cantonese), English, and Japanese.",
+    "found": true
+   },
+   {
+    "quote": "This dataset project is licensed under the Apache 2.0 License.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2027-01-02T21:49:34+00:00",
+ "linked_words": "2027-01-02T21:50:04+00:00"
+}
