@@ -45,7 +45,20 @@
  "pull": null,
  "cvec": null,
  "understand_model": "qwen/qwen4-35b-a3b",
- "links": [],
+ "links": [
+  {
+   "id": "16c46645a769",
+   "relation": "extends",
+   "note": "This extends the Othello internal-state test to five text environments, asking whether learned state prediction also helps agents act.",
+   "score": 0.134,
+   "via": "words",
+   "second": {
+    "model": "poolside/laguna-xs-2.1",
+    "relation": null,
+    "checked": "2027-01-02"
+   }
+  }
+ ],
  "answers": [
   "q-b39ddf9f"
  ],
@@ -407,5 +420,6 @@
     "context": "As detailed in Appendix B, thresholds are selected from the Word2World test-set confidence-quality curves in Figure 7, which sweep confidence-retention levels and report Token F1."
    }
   ]
- }
+ },
+ "linked_words": "2027-01-02T17:46:47+00:00"
 }
