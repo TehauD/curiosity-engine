@@ -45,58 +45,59 @@
  ],
  "schema": 2,
  "summary": "The authors build a brain-encoding tool, FactorTopy, that predicts fMRI responses to images from features of pre-trained vision models, and then invert its logic: instead of using networks to explain the brain, they use known brain regions to explain what a network's layers, spatial locations, token scales and channels are doing. The method selects, for each brain voxel, one space, layer, scale and channel factor, with a smoothness constraint so that neighbouring voxels get similar mappings. Applied to CLIP, DINOv2, SAM, MAE, an ImageNet-supervised model and Stable Diffusion on the Natural Scenes Dataset, it shows that training objective changes the layer-to-brain layout, that CLIP's coarse hierarchy tracks the brain's V1→V2/V3→OPA→EBA ordering best, and that CLIP's alignment improves with more data and larger models while other models' degrades. After fine-tuning on two small datasets (50 samples per class), CLIP and MAE kept their hierarchical layout and lost less brain score than SAM and DINOv2, which the authors read as evidence that brain-like hierarchy is associated with less catastrophic forgetting.",
- "why_it_matters": "It offers model developers an external, non-arbitrary reference point for inspecting what a large pre-trained model computes internally, and a way to compare training recipes (supervised, contrastive, self-supervised, diffusion) on the same axis. If the brain-alignment score really does track downstream suitability, it could become a cheap diagnostic for choosing or scaling a backbone before task-specific work. For neuroscience it reverses the usual direction, treating brain data as a benchmark for AI rather than the other way round.",
- "research_question": "Can explicit mappings between brain fMRI responses and the internal features of pre-trained vision models be used to explain, compare and diagnose those models' hierarchy, scaling behaviour and fine-tuning?",
- "method": "The authors train brain encoding models on the Natural Scenes Dataset (7T fMRI while subjects viewed ~10,000 COCO images; they used denoised single-trial data from the first 3 subjects and 27,750 public trials), predicting voxel responses from features of pre-trained ViT-based models (CLIP DC-1B, DINOv2 LVD-142M, SAM SA-1B, MAE IN-1K, an ImageNet-supervised model, Stable Diffusion). Their innovation is a factorized selector that picks, per voxel, one space, layer, scale (class vs local tokens) and channel factor, plus a topological smoothness (Lipschitz-style) constraint so nearby voxels receive similar mappings; voxel colour encodes the argmax layer and brightness a normalised-entropy confidence. Models are compared by per-voxel R² and by root-sum-squared difference to a voxel-wise…",
+ "why_it_matters": "If brain-alignment scores really tracked downstream usefulness, model builders would have an external, non-arbitrary yardstick for inspecting and choosing large pre-trained backbones before doing task-specific work. It also flips the usual relationship, treating human brain data as a benchmark for AI rather than a source of inspiration. For interpretability more broadly it offers a way to compare training recipes (supervised, contrastive, self-supervised, diffusion) on a single axis.",
+ "research_question": "Can a brain-encoding model be inverted so that known functional regions of the human visual brain are used to explain what the layers, spatial positions, token scales and channels of pre-trained deep networks are computing?",
+ "method": "Empirical: a factorised brain-encoding model on the Natural Scenes Dataset (7T fMRI while subjects viewed COCO images; 8 subjects, 3 repetitions of 10,000 images; the authors use the preprocessed single-trial data of the first 3 subjects and 27,750 public trials), where each voxel is assigned one space, layer, scale (class token vs local tokens) and channel factor, with a Lipschitz-style smoothness constraint tying nearby voxels together. Six ViT backbones differing only in training objective and dataset (CLIP DC-1B, DINOv2 LVD-142M, SAM SA-1B, MAE IN-1K, ImageNet-supervised, Stable Diffusion) are compared by per-voxel R² against a per-voxel 'max' model, by a 'hierarchy slope' regression onto a four-level ROI ordering, and by re-running the analysis after fine-tuning on ISIC and EuroSAT…",
  "findings": [
-  "Against a voxel-wise 'max' model whose raw R² was 0.237 (V1), 0.215 (V2V3), 0.097 (OPA), 0.185 (EBA), 0.186 (FFA) and 0.134 (PPA), CLIP's root-sum-squared differences were 0.032, 0.023, 0.011, 0.015, 0.005 and 0.006 — the closest of the models listed to that ceiling.",
-  "SAM was furthest from the max model in the higher regions (0.065 EBA, 0.056 FFA, 0.033 PPA), while DINOv2 (0.033/0.026/0.021 early, 0.013/0.008/0.007 late) and MAE (0.031 V1, 0.025 V2V3, 0.008 OPA) sat between CLIP and SAM.",
-  "Training objective changes the mapping: supervised models delineate the network-to-brain mapping more finely than self-supervised ones, ImageNet and SAM map their last layer to a middle brain region, and Stable Diffusion separates its diffusion time steps more than its UNet encoder or decoder layers.",
-  "Using the hierarchy-slope regression over V1, V2&V3, OPA and EBA, CLIP showed the best layer-to-brain alignment, and scaling with more data and larger model size improved CLIP's alignment while other models' alignment decreased.",
-  "After fine-tuning with 50 samples per class on ISIC and EuroSAT, CLIP and MAE retained a strong hierarchical structure and lost less brain score than SAM and DINOv2, which largely lost their hierarchy; after ISIC fine-tuning, ImageNet/CLIP's last layer aligned with V1, while on EuroSAT V1 stayed with early layers."
+  "Measured as root-sum-squared difference to a per-voxel 'max' model across six ROIs (lower is better), CLIP (DC-1B) came closest: 0.032 (V1), 0.023 (V2/V3), 0.011 (OPA), 0.015 (EBA), 0.005 (FFA), 0.006 (PPA), against the max baseline's 0.237, 0.215, 0.097, 0.185, 0.186, 0.134.",
+  "DINOv2 (LVD-142M) sat close behind CLIP (0.033, 0.026, 0.021, 0.013, 0.008, 0.007), while SAM (SA-1B) diverged most in the higher regions — 0.065 (EBA), 0.056 (FFA), 0.033 (PPA) — and MAE (IN-1K) reported 0.031, 0.025, 0.008 for V1, V2/V3 and OPA in the truncated table.",
+  "A 'hierarchy slope' obtained by regressing each voxel's layer-selector output onto a fixed four-level ordering (V1=0, V2&V3=0.33, OPA=0.66, EBA=1) was best for CLIP, both qualitatively in the maps and quantitatively in the table.",
+  "After fine-tuning on ISIC and EuroSAT with 50 training samples per class (AdamW, lr 3e-5, weight decay 0.01, batch size 4, 3,000 steps), CLIP and MAE retained a hierarchical layout and lost less brain score than SAM and DINOv2; after ISIC fine-tuning CLIP's last layer aligned with V1, while on EuroSAT V1 stayed with early layers.",
+  "Training objective changed the layer-to-brain layout: supervised models gave finer delineation than self-supervised ones, ImageNet and SAM mapped their last layer to a middle brain region, and in Stable Diffusion the diffusion timesteps separated features more than the UNet encoder or decoder layers; mappings also varied by subject (subject 3 had low confidence in early visual cortex, and…"
  ],
  "evidence": {
   "type": "experiment",
-  "strength": "moderate",
-  "rationale": "The comparisons are quantitative and run over multiple models on real 7T fMRI data, but they rest on a single public dataset, only the first 3 of its 8 subjects, raw R² reported without noise-ceiling normalisation, and the fine-tuning/forgetting result comes from two small datasets with 50 samples…"
+  "strength": "preliminary",
+  "rationale": "The encoding comparisons are quantitative and systematic across six backbones, but they rest on one dataset and three subjects, brain scores are reported raw without noise-ceiling normalisation, and the headline inference — that brain score predicts downstream task suitability — is asserted… (Graded from the engine's earlier notes.)"
  },
  "limitations": [
-  "The authors state that NSD is the only publicly available dataset of image-paired fMRI responses, so results cannot be checked on other data, and that the tool is not universally applicable: if a network's computation differs entirely from the brain's, brain-to-network alignment is less informative, since efficiency and generalisation may be achievable in non-brain-like ways.",
-  "The hierarchy-slope measure uses only four coarse brain regions and ignores feedback computation in the brain, and brain scores are reported raw, without dividing by a noise ceiling or averaging repeated trials.",
-  "The claim that a high brain score in a region predicts suitability for a related downstream task is asserted as a key finding but is supported in the text by differences to a 'max' model rather than by a direct downstream benchmark correlation; likewise, 'less catastrophic forgetting' is inferred from retained hierarchy and smaller brain-score drops on two small fine-tuning datasets, not from…"
+  "The authors state that NSD is the only publicly available dataset of image-evoked fMRI of this quality, so all results depend on one dataset, one stimulus set (COCO images) and, as used here, three of eight subjects.",
+  "The claim that a high brain-prediction score in a region indicates suitability for a related downstream task is presented as a key finding but no downstream task results are shown to test it; likewise the fine-tuning result is supported by two small datasets and a table whose numbers are not reproduced in the text.",
+  "The authors note the approach is uninformative for networks whose computation differs entirely from the brain's, so it is not a universal diagnostic; scores are also reported as raw R² without dividing by noise ceiling or averaging repeated trials, and subject-to-subject differences (e.g. a missing FFA region) are large."
  ],
  "novelty_level": "notable",
- "novelty_rationale": "It inverts the usual brain-encoding direction — using known brain organisation to explain network internals — and adds a factorized space/layer/scale/channel selector with a topological smoothness constraint that is presented as plug-and-play for pre-trained models.",
+ "novelty_rationale": "Brain encoding is well established, but inverting it — using known brain regions as a reference frame to read off what a network's layers, space, scales and channels do, and to compare training recipes — is a genuine reframing rather than an incremental tweak.",
  "key_claims": [
-  "FactorTopy is a plug-and-play mapping from any deep network's features onto the brain, across space, layers, scales and channels.",
-  "CLIP's layer-to-brain mapping aligns best with the brain's coarse hierarchical ordering, and its alignment improves with more data and larger models while other models' decreases.",
-  "A network with a high brain prediction score in a given region is better suited to a downstream task related to that region.",
-  "Networks that keep a brain-like hierarchy after fine-tuning on small datasets lose less brain score and re-wire less than those that do not."
+  "FactorTopy is a plug-and-play mapping from any deep network's features onto the brain across space, layers, scales and channels.",
+  "CLIP's layer-to-brain mapping aligns best with the brain's coarse hierarchical ordering.",
+  "CLIP's brain alignment improves with more data and larger models while other models' decreases.",
+  "A network with a high brain prediction score in a given region is better suited to a downstream task related to that region."
  ],
  "concepts": [
   "brain encoding",
+  "representation alignment",
   "model interpretability",
-  "hierarchical representation",
   "catastrophic forgetting",
+  "hierarchical vision",
   "feature selection",
   "scaling behaviour"
  ],
  "techniques": [
-  "fmri",
-  "brain encoding model",
+  "fmri encoding model",
   "vision transformer",
+  "linear regression",
   "fine-tuning"
  ],
  "fields": [
   "machine learning",
-  "computer vision",
-  "computational neuroscience"
+  "computational neuroscience",
+  "computer vision"
  ],
- "eli5": "Scientists recorded which parts of a person's visual brain light up when they look at pictures, then asked the same question of the layers inside AI image models. Where an AI model's inside is laid out like the brain's step-by-step pipeline, it tended to keep working better when it was retrained on a small new task.",
+ "eli5": "Scientists scanned people's brains while they looked at pictures, then built a tool that matches each small patch of brain to the part of an AI image model that best explains that patch. The trick is that instead of using AI to explain brains, they use brains to explain AI — and the model trained on image captions turned out to be organised most like the brain's own visual ladder.",
  "questions": [
-  "Does the brain-alignment score actually predict downstream task performance when tested directly against benchmarks, rather than being inferred from region-wise scores?",
-  "Is brain-like hierarchy causally linked to reduced catastrophic forgetting, or is it a shared by-product of how the model was pre-trained?",
-  "Would the same conclusions hold with more NSD subjects, other fMRI datasets, or architectures whose computation is not visual or not feed-forward?"
+  "Does a high brain-alignment score actually predict downstream task performance, or is that correlation assumed rather than measured?",
+  "How much of the observed layer ordering comes from the smoothness constraint across voxels rather than from the networks themselves?",
+  "Would the same mapping be meaningful for architectures that are not brain-like at all — non-ViT designs, recurrent models, or non-visual domains?"
  ],
  "kind": "paper",
  "vec": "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mSPNmzYj86YEG/egsiRPIUooOChOIF0kFyRgmqKmHabHpsEiTBkcHbEmH54opMmgT6WCH4ugLptzJHgkAiYAo7wiaRm1JAij9ZqRJtERzpu5otKj2iZDnqCcYSgeJJeY5iMtpv6l26NbIgQnGCN5pKievSNtGmUoAaSKnogObqQSoU0n7hDMGw+aZZKcGlOcjqRBpS8hi529ppQlTh2wItQmopd2HrUldqXYpAUn3iCroQubAChFlw0ZIojDHgecyagQmg2lGx7Uo/GlQCTyHg2bsyaVHt6krqH4HTmhuAKOHCKlmimjnZ+ZvKISJioavCYkohSYhBwipsEfVidqHegeCqHaps2eHhYOH5mYUaEIGhker5jiJnkkdI2mHmigax4QIGadLiXaJIgSOp21KSuBOqPNpt0czx+kmF+a/p/BIr0Whp4Aps6WKB4OJrSo4B9AH+Og6599J+mPcaSijuQfPKScqeAoFIv9ocilBx64HG6M2CFZIDOi3yYzIUYke6NdI0ug1KBQocYlNRTQECEoJqZ+IHcRYhqdI/6gyyH7plIeXCVRIa+nP5W8JkwlPiYrHmCiCpktpHyXLCScpzGY7xxgoTkfSCCnp06m+iVjFZamSyWbEegeeChOIbglFaasIpWmYCD0pFyew6M7IXyYvqJspDMfFyjGpB2iC6bEITIlU6S8JHITwiVfog+ayCE3I+edvKW8pNyk4Ayxofkd4yEyIUKjjiCcHOIceCY5pMYhCaSwIiQbqh01HXqKL5tVnhAawRp4IAgV5BuhpWYnjiQGnIKbliadITIkAxwoIiKl0x35HfUeQRuOJiQeTCEfIEUg7htMoYClEaQjIqUkNaSdqAGkFCZnGf+gVyRbpaUml6WqpOGihqe8JdkgJCIZnakaNKCoHZcea6ItmDOjpxVbipelGCW/H2Ef8hqIISSJP529o9eaNpfbGCskFyWZG92mdSYxII2jmSA6FLWobCA5nl+hZpx7oK0cNZ7vnuaXkKP4HcwevxsYqaEUSZ0SnF8iLiejIwIZfqMbniEceqbOE0ah0J8OJcGh5B3Hn9WmkCNhJbIdhCXWnc+jhh91pnynSaWiJnEfXB0fG4slgJ6XJNMRcqNDoOAYD6QynK0aoaN+E6wkTCE/Guoelp6jG50dPyKeouihfB3/pK4c0qN2IvWimSK6JBUlJR36nwmoyKcYolUkciFRIP4elyC2pGmS8qYAo6EeQKChHR6asKbwHjoSeiNKF3aik54XHMigdqcDH1qj0hgfnPoafhyrFhwo/h3qGhIcPSB2GfMi6SQDIfgSzJ9kpAUkrprdmwql+SXXGWwYbJ+hoUuhNiRzpAic46Oen98f5ZpzEzac6aGHImyaTaehI3Ebc6QMFSujIRBSnI2a1pjiI8omJKYLJB6fxqIEqZCLsKF/oZGdB6hHoGQgeBaHnd+aDx3BpPKkKaGgIfwYSKSrolwkX6R6I5AbKCEBoBogSqBQnUAivB1FouKiAyPcpbElFJfjIuGhCwI1pD4LshRQGJKfp5s8DsQl8iAdoZmjX53pGVWXZKQWKDanGKMSnaWot5mPpSsaEZ31Ki6aDhAOp4eUpiXeIj4gfqBqn3eYEiB3HU2kCplQHIGhNJkoFQSSFp7kJeUkbaecpAcidp1oo/mlXJrzHkSd7SRTpGukbqAwljYiIBzXILEZtiJnJcMlN58ZmWsdzJzdF4sjryTtHpUUYhxnoeSgFKQ0o5WgriJdmCwjiqIvJf4lZpy+obaj6KHvkyshHxgUJ5acIp0PDqOeWyVFpc+dmKJsJbMloSOPoQOeKaVwohekuyG7Gdknxpj9IMGJJh9tmE6hpBvOoFilJKYBIKwfliASnHAhkp6iqFUfWZqgnQepXhZ8I34f4iQHHXuWmBzlpruoq6TGIMijZaVgIOygOCVfCrOXgijppjQl4hFIITSkOBorolQoF6jDpKKo3CKYIT6hnBYmH6GdDaMZnjQhMx3/IO0h3SW3mrAFjBpMISkmIKWNm2cglKArI8ahzqD2pDuXnqPfIY8dLZTppCccByaBgLwe/iBAJ2UhISRFHJMboaaGpdQd/CRupIoi9J6Om4Wn5yCXoqAGzBm0JPmkRSKtJEMQlxeynwao3yiXI1qihpk1pMghYiCFnzUjNagcGIGl0iR3o6MiYRv5I5qhHpcQpDAgpKQXGXIdWqK3ojShoZzvnjuk7iTgJD6i8pyfHWIiT6I6pNkdzB5mGVajex73oZIlPyYyJMon7qCMqBume6RCpxQjt6M5mU8lnaCdoTsYuSa4Jm8f4qO8InUlVCM3J+ec+58Ym66d8hZjJ7MlLx54JrEeIqXvnwMhyyVQmvgigCifHGOY6SZ/nA8WHqdwJjMc5Bz6FochHxwOpxAW4ww0pMOjXZRPpHckopWLIpGivJvOo/aQ8BvtGcKFgiGWoQ8lZqd3nFSdOJy3nv0irCAOjfAneZxmpSmjLJxnIjsSlaDRJtyi6KT6nRilJYKZpk6ddKmXHuqjEqCGnssgvSR2IT4iNCSTFx8nCqFIETmk26RtH4ymoqi5GXGg5BkEJOukxqIillMk2qQ3oEwiSKTuEEAk95nJoqUd8ZgkJAwkyZtop32hs6FlJzCWmyYLn4WloyebJGQkvaAGG+skLiYJHukS7KTVpMwFVhu5HsIhr6PYECumWxzyo4wkoiK8FkabeaHzo3AXMyaCGlAmox/cGCigCag/G/MdviQGp2eiuBTIGmymJJ/vIcEgSqPcmJyi/aIuHc6gjyRMoZuS2KZJJqseVR6BHp6iA5OdI6OlFwHCJXGX1CFNpCUnhyCjpnylKSQcIZwiaZ6in+ymFJRSoH2iP579H9GkMxfMpFEi+RpSp8ehzICkpMkWlx+AJWChd5ulqD2hTJlVJmQeX5WQI44j36Y6osuYPyNqmb0j/BiMC18gvB/3ITOnvJ/HG6Sncp5ZIOAjtJx1IX8et6DnJKek7x5LFw0lUKO/nBsmGqFlp/QX2Z/NoZem6KCRGSCZzqGIG22nVqUyJbWgKCZWH3McrZ+MnYEdhZ3nFPWbZiHDljOdzaO5JMCd+J/aJigkECIWGDuSaCQaoZshCCIZjagdbxqDo9Mc1J+7mZ8lNJhMndwi6SW5IPSZ9JzdIFuYt5sckW+htRkXnVWjsKSGoGGReig+Idmkho3uFT+V6CECoyGYRaKMqnWfz5eun8UcdiD0nAuj16H6I6UewiVEKLchwCSnHwsgvSHCIlUZJBnuGEgUwpz4JEqa7KGLFWoowiL7kqMnr6CZmp0mMiAfEMKlrKG9GLkiuSaCGdIj6R4vqYCmNKQDJPwdBB0noM+f6iIRJE0oCoJqjoKby5zZGPWf3Z9pIQQfPSQLH5Em0BytpG8huCFOpLIZ9qSOB38RWKSyI82ggJkapdikkSUpmjsccBj8oC8mGCI+JcEj1J7mIy4kLxzOl0EROyRCnG6lqqC4Jp2eaZl4JKsh/SYPH5QccBhOIA8b8RgMILumCyYgJaGcyqJSpPGdKSTmn/QhKQapnwEkYaabHO2mj6CdlBMWdRv3HFKoxaQ1IXecFZ92oQEld6CtncmiIQwIktCk0qQlJ52a2aQIHSwjhpxaoGOfRaVgnt6ccYGpGKqgViE0otIXWxxFH2gcRZ/hJPSciiKjH3ulBqSdIpSJ7JJGHmka56K1JNsjox1XJLamxh1kJhIVXyMapamjzSCloXWkmKXRJHClwqTsHokgRyRjH0ojTCWTppUZax2SpcEeEKOcnhAe26M5n3yluxU3J6ejTJVKJTmg2ygFoh8eV6QaoVqiYCO/I3EZzqQgnR4YZ6DCD2QcpBzZmW0bhyQMIMWgc6TIJIslsx8+FhGhUCFlGEskKiDoIB8fN6e3n0old6PwojUiH6SMIwKh+qJQkjEjkJ2IJbahzaSsoWkoH6b/nMydEqWlHHIcAqGxI0ikZ6Z6IakmF5R7JNKhlKO6o9CklyBvn9EUIBemIySiFRU1JJCjypvDoE8fVaJKJCqg5B6YJoEh2pNeoX4kWKSPJOCU4aAnnXAdDpn6mt6mOSFGoGMoOCCfJ+0jSZ1JCWAcOyiaJC0S/aQ8I2klkKkfJDChgqEwqEkl/Y3Jp3KdzJ9Wmhili6XilC2c8CcJJQ6fG6P9qLglkKPJp9QmSSeamVWbbZ9Pnredl6QComqShiRGqEWnTwRGIA4hyaQyobukKKPjos0nuZ5uJPgqv54loKyl2x2PIMyccCDXKT8gR6JUpqElmiQPJ/umSp3ioa4d26BEmv6iKR+iogsiGyZAHSqiQR+Ao1qmlR1qp2Sk+BBloacbzqJcIu0VShRVnv8hvyDPnckd0Yr0pdIWlyacJnCfCp26o+AcVp+WG40mkRnaH+El4Bx4kxuOlqILIh2lcCLHIYYm8xwwIGWaxx4xpnagFqT9HC+jF6h4nrchTx/DH/mfq578HaKgUSgiINOjfaUHJiKlmqFYIKikahswICMdSqC+G50l6iVKpb0kn6GBqOKivCOtEaYkIST5pbwkhygVIs+hUB93pfMoFaQWIA+io6J1DnMkoxRKpHonA5QKIV2cmZ4qFkgNaSEoIKead5z9o4oh2SIiJNOZcRwJJ6QcOSbzFh2g1ApVIDWkZacCIIKkMinXkZYi96VfnrimdqEYGCoaaxtLpmud4aSPIacVGZrhoCOVRSSNJekXyKDkGBEf8qBmnIskhx/TI0gdXiR7Ijojb5XTo6mi9qR0oAWi1p0Dos2l/qCdpjqnKoBcqMwfDhzXpy+eCh/hoiyj4ikMHYEklh+NmWGYRCBNoOIl5JNxnWEV3ZYcm8gPiCAHmUYk4KdBFhCj8aTCqLKggJe2JEmhAp7zoGMgqqSHG+SepyC3IFymHyMGqAgdMacGoAOUqqTumGkh9wTBomodvqUHkB8crKO6pKgm2B1uIXWiSiOUHW2kcKE+IsQTbqTCnKsZuKDYGe0eyaM0Ih2eHhynogEo6CCflHYhfB2tJGGgKSNGHhelvKKMn7OgvaPNI4QchqFspKYj/KCSIhqc/JilnRyhOpypo6aYLqJqG08hYR+iIF+mgpGipOYlBCQKIRmX25iVJZ2o7BiApWQihh3dmXWjfpszoyke1KaDm4oKq6VUD5Ug/5jVnMojL6QoKcIgaainkJ6iKSZdoPchWJSBnSMg25gPJceNqSaXI9ygWaCHEMahWCfymUujpKMEHuQlMRsTE/CnyKUsk5Sh4aQaHYmkEiV7oF6o+KOwoHmcHyMxHLsaB5yJHPSgkaGNoxAbpRgHHiGYk6QkG6ohv6AaIXqh9yZLGWuYS6H6HJCg46SalbEjQJ7EpT0h3qVQGQihmSNxozKk1iC8pKAg6aKEIb4WoyYfJ6WoISPrnFugX6U1FnKgIShboMQnSx+NmRokXqQ8IkUBEiQFIC6hKSeZpJsik5bdHg6kpSjam3scOCG7FfSbVSRDJawawyWMIHOkCx/tIfYb2RrkolgcS6aUoNUS7iHPqp+kmhyRojsYtJp/GFAgzCCAndghk6AJn4ykl5sWJg2hW6KSouOjU5x3JMyhNKEoI3Of0CMKn5mmryPdmtijnSJwmycguJd1pvcmtpnTHgQjsiU6Fb+jzRgjpK2hcB1opE8nEKe4JD4hEJrqEYGpW6N0IREMjJ2/o9ugKhMOGbUhZCS2nzmll6GhnRedDCS9o9wevZjUHl+dBqTLIIwp7KS0APOebhypEoYUpRw7IVUe8RkTHz2lJCZZomSee6TOoiYgMZ8UHR4i7yIkoccZNSNPH/EkQ6Ifo7ul0abEnx+aP6RrGUQlJyTqm3sjoJ4lFOKe6B6+l1Uk7KXyJAUhiaTYnTYiGZelpIupHaJhJX8gsRbrpPmeYSPzH8wjcaFZJCEob6OVIl0gQpy1HGyh/xowJOSfeJ/3GoigVZTMoXgkzaF9l/ojGaAsp9IhvJiupXyfviQaJnueQyAflnUduSLRIpudfCY7mIIkTpzznJgUIyPMIDMjUB1zGCGjvSRRpFgj6CDvkJgk7RF3Ijsg5CK9kbMedyLYmTuX4qCWJGckqxginKCiYan/HCmkx557HOCgV58VJnGo6RxYJBEhCKB1HzKk3CQUIQ+kf6IqHSmg4w8JnsGZuR+zpPse3CH3IMqO46j1pTQjOChBmYeeMJYMoDiiUqA3k5uiuJ9tok+X4yM2mTMccKFvGvSgaqX+mbOg6ZdspbOgfaaZpn0gqaQBHS2hQRvchNKZ+iF/oUAdwpZHCqoZ1iRfJrccA6BKpwcWR5xkIoaaTBjOn82k5aJrJMglZqKXo4UdhSPtHWAjiiE0og8piJ72J1IfuBnMnsQjGSQwHnCg7hjlm/IcxaB1IoQlAh9BEgIkLyQVmRuiLyKbJB+kj5XtnC+olp40pIShRyIGFNKdhyDXoIKmiiJtHD2g+R9spkcmcJs/qlEPYKSqoTqlDiSWkb0hRKVAEWUhZp1rpJyg7iIcpAocCR3yn0CijoxfouKhCR0vHEqV+J8EJx2hYyQsnMYc4xQFKYWfHJ/HGumi3iDcIF+gZqRwHIMncJm8nSKkEyORoD8otppmpJseL6CvH8uYlaUSoQ0XVaIkJHenqh3/Hp8dEiUjI0UhCCKlhUuliiD6lyCiOZ4nIVccBJX0ovehDRm8IgSf26DBJxIiaaWAFoyMwyRdmwcpcCAdnEil96AUJ+MeP6Yoo6EhBg8EnwassCLyF9oj5wIUJQomjJkyJDSitCNjqFEes6DBmgKdepm0nk8lxpi9lLchpSQEI8cSj6E7FOGAbaNWo/6kWCGAodMXVw76lJihNyAeoTQj2B2SowUa6aAOpH6jXp6ro+UathZ7JLChBKYeI3QkjKEjoeWkP6LIoNImgBlZHumhWpvnpe4lcR0WHuSh+J3zndeleRnFKNkg9yWoICme1SJbnCGnm6RwqHkk7h0jHmEhRB3Hp9kgEx1lJH4o2Jv2HyglMCOmJq6hG6M1IrSn4CAfoiMbTZtKKIiiDabkn0OWdRlKpHsdHpQbohWk3aATHZSj2qQRIIilDZsPJions6G+GAUkYxxoi80jlicrpZmo/aWepvKeI5wSIZIYYKd5JCMRjyQqIU8gKaSZpP6gHCEToacmFKCtouGYW6KAIWenD5uwnJcicCWZIDOhIp5WpJYithtApriebKUzp1Wl2SQjo8InuI1ZoDoeFZ1eJM4VGaLfJNQfOyXfHm0k/x/GIgkZWaF2ofSYmpx1EX8kxRCRp9gk46JAIfWdsRyromIc3aGgpGwdWhvnIIGh2yT8nZCeNqIvJYUiXyDbIGujNR5SJ5WcWSQtJl6mWSHDpIGcdiXkJdiZNSMomaogRaZzKOUf4iYwpCmhYyecF7oUbKeinmAjLiUJoLCiVKJ9oXUTqKNrIAimzCTfGlglGaDLJIAlVpiuIp2c56HnJg6hmZp+kEmovCX8oEQl16U5E72UsaTWIMem0hbrJJ2ZFaB3GmCRbBceJYKmOxBwpGKnpp7coCAieCMzISWjcCjFm7IbiCYCGC0hBpvMGjwkRCPJIoGdABolnHeg0p4akVubjKSiIN4asaWvJG6YXx8XpNCTapjjntGapR7DI+mkyiSfoUghXyEpl1yd/ZU2o48pNqISJfWehppLIEMYg6ZJIS0mt6U8mqMZeaBSFimg1pw7nH6fOSHQpIulqxgyoDGkS5KxmyUd8qF7l1ohCJ8/pQQfLqNVIQIf1pS9JdicXBcwptEhAiAhJ6Sg45w+HY+YpiZOJA2hR6cGINgj4yAwFa6iVJlgHAmfe59RoSqbBgxtH3qkWyDvnJcb6RsWnjYd0SFaqfsi4yZdnEMml6WSKLKewSLjJPigGaS+mbIn86EiKbghFJbWoBIgD5/6pZAl0pd7IWmk1SBfIY8g0SU+pYaZ8xIros2lnJ/RJD8hNJJ6oySlcyCNI3YfiI/fIUuby5AVpW8dBCEWpEkgah5TIL0fWCTBEBEdGiA+pUadsSGcoz4h9pwqISsfASTPioipBSSWJs4i6SSynOMc4Z77ow6klSAdJYKlth1LqZwctJ96H86euKI6JaYhh5nRmokfyCDmH9IfxqZqJYgYFqSUkW2iZqO4pu0QVxZKHpgXCiBRm7sgkyJPnjGa6AuKIsMaeA5KoiigrR9/oYqllhLPnS0iEJ+fpVwhraVcpVskM409nAMmHCMilEUaFxXypGafnKIsJA2iG57FIKaizR+tojygVaAlHxkm4xZ2JGAdB6aXBmAlL52wJO6ex5PuonSl/aVOpekfqKjZHYWa/SP/oGMVm6d3HnSisCGFphaefYvxIIOm/aAWHjwbGxx1HJeh16RMIcSifaR2GQyk2Z8jJZyhCCIXJdMOcpuMno6o+Z7YGCUVzKQoJAqRKiD2H74lx6VEoUIf4iNZDgwgzCBtptqfKxybItGo/STSoPogRyKJHOSkgaADqO4koRrangqaQiAzJyihLR37n22YkKQso0snCyTSGUKghpwfmmYkFyR0pFOl6yOdHn4XCqE=",
@@ -240,9 +241,9 @@
  },
  "places": [],
  "trace_tries": 1,
- "deepened": "2027-01-02T02:02:40+00:00",
+ "deepened": "2027-01-02T06:05:25+00:00",
  "claim_support": {
-  "checked": "2027-01-02T02:02:40+00:00",
+  "checked": "2027-01-02T06:09:26+00:00",
   "v": 1,
   "against": "full text",
   "items": [
@@ -250,6 +251,11 @@
     "quote": "This mapping method, FactorTopy, is plug-and-play for any deep-network; with it, one can paint a picture of the network onto the brain (literally!).",
     "found": true,
     "section": "abstract"
+   },
+   {
+    "quote": "We found that both qualitatively (Figure 5 ) and quantitatively (Table 2 ), layer-to-brain alignment is best in the CLIP model.",
+    "found": true,
+    "section": "Network Hierarchy and Model Sizes"
    },
    {
     "quote": "when scaling with more data and bigger model size, CLIP shows an improvement in its brain-hierarchical alignment, while others show a decrease.",
@@ -260,20 +266,7 @@
     "quote": "The key finding is that a network with a high prediction score on a specific brain region is better suited for a relevant downstream task.",
     "found": true,
     "section": "Brain Score for Downstream Tasks Prediction"
-   },
-   {
-    "quote": "We found brain-like hierarchically organized network suffer less from catastrophic forgetting after fine-tuned.",
-    "found": true,
-    "section": "abstract"
    }
   ]
- },
- "claim_check": {
-  "checked": "2027-01-02T02:02:40+00:00",
-  "v": 3,
-  "against": "full text",
-  "numbers": 18,
-  "found": 18,
-  "missing": []
  }
 }

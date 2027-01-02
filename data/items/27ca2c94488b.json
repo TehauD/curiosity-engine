@@ -58,7 +58,35 @@
  "pull": null,
  "cvec": null,
  "understand_model": "qwen/qwen4-35b-a3b",
- "links": [],
+ "links": [
+  {
+   "id": "cb48faec20ac",
+   "relation": "supports",
+   "note": "This independently backs the shared-geometry-without-paired-data claim, testing it between text encoders rather than across image and text models.",
+   "score": 0.207,
+   "via": "words",
+   "back": true,
+   "second": {
+    "model": "poolside/laguna-xs-2.1",
+    "relation": "supports",
+    "checked": "2027-01-02",
+    "note": "This independently shows that text embedding spaces share geometry, supporting cross-modal alignment without paired data."
+   }
+  },
+  {
+   "id": "fc33e24e7cca",
+   "relation": "supports",
+   "note": "This independently corroborates [5]'s claim that separately trained models share a geometry, testing it across modalities rather than between two LLMs.",
+   "score": 0.115,
+   "via": "words",
+   "second": {
+    "model": "poolside/laguna-xs-2.1",
+    "relation": "analogy",
+    "checked": "2027-01-02",
+    "note": "This uses affine geometry to align model spaces, analogous to how shared geometry aligns image and text embeddings."
+   }
+  }
+ ],
  "answers": [],
  "schema": 2,
  "summary": "This is the official MIT-licensed Python repository for the paper \"Shared Geometry as a Rosetta Stone: Cross-Modal Alignment Without Paired Data\" (arXiv:2610.09411), which argues that image and text models trained separately share enough geometry to be coarsely aligned without a single paired example. The core method, called Wasserstein Procrustes, estimates one orthogonal map between two disjoint embedding sets after a coarse geometric initialisation, and the README states that parallel runs return exactly the same map as a sequential run. The repo ships a Colab-runnable notebook, one script per paper experiment (each naming the figures and tables it produces), and a coverage check that every figure and table has both a script and a PNG. The described experiments cover 7 vision and 3 language models on MS COCO, Stanford Paragraph Captioning, DCI and DOCCI, plus text encoders on Natural Questions, single-cell PBMC assays, NSD brain responses and 11 further modality pairs, with baselines vec2vec, mini-vec2vec, ASIF, LocalCKA, SUE, STRUCTURE and SOTAlign. The README itself reports no accuracy numbers; every performance statement comes from the abstract of the linked paper.",
@@ -156,5 +184,6 @@
    }
   ]
  },
- "vec_wait": "2026-12-31T13:48:51+00:00"
+ "vec_wait": "2026-12-31T13:48:51+00:00",
+ "linked_words": "2027-01-02T06:01:54+00:00"
 }

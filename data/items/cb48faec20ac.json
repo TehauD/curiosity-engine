@@ -39,7 +39,34 @@
  "pull": null,
  "cvec": null,
  "understand_model": "thinkingmachines/inkling-2-small",
- "links": [],
+ "links": [
+  {
+   "id": "fc33e24e7cca",
+   "relation": "supports",
+   "note": "This corroborates the claim that independently trained models share a compatible geometry, using learned latent translation instead of a closed-form affine map.",
+   "score": 0.107,
+   "via": "words",
+   "second": {
+    "model": "poolside/laguna-xs-2.1",
+    "relation": "supports",
+    "checked": "2027-01-02",
+    "note": "This independently shows that language model embedding spaces share geometry, supporting cross-model alignment without paired data."
+   }
+  },
+  {
+   "id": "27ca2c94488b",
+   "relation": "supports",
+   "note": "This independently backs the shared-geometry-without-paired-data claim, testing it between text encoders rather than across image and text models.",
+   "score": 0.207,
+   "via": "words",
+   "second": {
+    "model": "poolside/laguna-xs-2.1",
+    "relation": "supports",
+    "checked": "2027-01-02",
+    "note": "This independently shows that text embedding spaces share geometry, supporting cross-modal alignment without paired data."
+   }
+  }
+ ],
  "answers": [
   "q-b39ddf9f"
  ],
@@ -313,5 +340,6 @@
     "context": "The Strong Platonic Representation Hypothesis [6] posits that the universal latent structure of representations not only exists but can be harnessed to translate representations from one space to another without any paired data or model access."
    }
   ]
- }
+ },
+ "linked_words": "2027-01-02T06:01:10+00:00"
 }

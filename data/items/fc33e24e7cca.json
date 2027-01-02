@@ -44,7 +44,36 @@
  "pull": null,
  "cvec": null,
  "understand_model": "qwen/qwen4-35b-a3b",
- "links": [],
+ "links": [
+  {
+   "id": "cb48faec20ac",
+   "relation": "supports",
+   "note": "This corroborates the claim that independently trained models share a compatible geometry, using learned latent translation instead of a closed-form affine map.",
+   "score": 0.107,
+   "via": "words",
+   "back": true,
+   "second": {
+    "model": "poolside/laguna-xs-2.1",
+    "relation": "supports",
+    "checked": "2027-01-02",
+    "note": "This independently shows that language model embedding spaces share geometry, supporting cross-model alignment without paired data."
+   }
+  },
+  {
+   "id": "27ca2c94488b",
+   "relation": "supports",
+   "note": "This independently corroborates [5]'s claim that separately trained models share a geometry, testing it across modalities rather than between two LLMs.",
+   "score": 0.115,
+   "via": "words",
+   "back": true,
+   "second": {
+    "model": "poolside/laguna-xs-2.1",
+    "relation": "analogy",
+    "checked": "2027-01-02",
+    "note": "This uses affine geometry to align model spaces, analogous to how shared geometry aligns image and text embeddings."
+   }
+  }
+ ],
  "answers": [
   "q-b39ddf9f"
  ],
