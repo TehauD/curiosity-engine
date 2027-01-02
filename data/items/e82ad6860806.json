@@ -38,7 +38,22 @@
  "pull": null,
  "cvec": null,
  "understand_model": "thinkingmachines/inkling-2-small",
- "links": [],
+ "links": [
+  {
+   "id": "29a2002efc3e",
+   "relation": "supports",
+   "note": "This corroborates the chemostat counterexample in [6], giving empirical phytoplankton evidence that one limiting resource need not exclude competitors.",
+   "score": 0.113,
+   "via": "words",
+   "back": true,
+   "second": {
+    "model": "poolside/laguna-xs-2.1",
+    "relation": "contradicts",
+    "checked": "2027-01-02",
+    "note": "This challenges the R* rule's prediction that one species wins, while [0] shows multiple species can coexist in a chemostat."
+   }
+  }
+ ],
  "answers": [],
  "schema": 2,
  "summary": "A constant-yield chemostat model lets several microbial species compete for one limiting nutrient while fresh medium flows in and culture flows out. A long-standing conjecture said that, with strictly increasing growth functions and species-dependent removal rates, the species with the lowest break-even concentration should exclude the others. The authors disprove this for two species by constructing strictly increasing C^1 growth functions with 0<λ1<λ2<Sin and removal rates d1=2d2, yielding a nonconstant periodic solution where substrate and both populations stay strictly positive. The mechanism is a small-amplitude conservative oscillator whose positive covariance lets species 2 offset losses to dilution and consumption by species 1.",

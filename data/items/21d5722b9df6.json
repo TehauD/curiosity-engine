@@ -1,0 +1,263 @@
+{
+ "id": "21d5722b9df6",
+ "slug": "one-theory-of-how-wide-neural-networks-learn-ntk-a-21d572",
+ "url": "https://doi.org/10.1103/physreve.111.045310",
+ "discussion": null,
+ "source": "OpenAlex",
+ "published": "2025-04-29",
+ "added": "2027-01-02T13:57:31+00:00",
+ "date": "2027-01-02",
+ "topic": "latent",
+ "found_via": {
+  "query": "representational convergence neural networks",
+  "question": "q-b39ddf9f",
+  "service": "OpenAlex search"
+ },
+ "title": "One theory of how wide neural networks learn: NTK and NNGP as two limits",
+ "original_title": "Unified theoretical framework for wide neural network learning dynamics",
+ "biblio": {
+  "authors": [
+   "Yehonatan Avidan",
+   "Qianyi Li",
+   "Haim Sompolinsky"
+  ],
+  "doi": "10.1103/physreve.111.045310",
+  "arxiv_id": "2309.04522",
+  "venue": "Physical review. E",
+  "year": 2025,
+  "cited_by": 19,
+  "openalex": "https://openalex.org/W4409922941"
+ },
+ "abstract": "",
+ "read_depth": "full text",
+ "triage_score": 7.0,
+ "currency": 0.0,
+ "triage_reason": "Comprehensive theoretical framework for neural network learning dynamics",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W4409922941",
+  "matched_by": "search",
+  "checked": "2027-01-02",
+  "type": "article",
+  "year": 2025,
+  "status": "published",
+  "venue": "Physical review. E",
+  "venue_type": "journal",
+  "publisher": "American Physical Society",
+  "published_doi": "https://doi.org/10.1103/physreve.111.045310",
+  "cited_by": 19,
+  "fwci": 2.3018,
+  "percentile": 0.90475365,
+  "top1": false,
+  "top10": true,
+  "references": 59,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2309.04522",
+  "institutions": [
+   "Hebrew University of Jerusalem",
+   "Harvard University"
+  ],
+  "authors": [
+   {
+    "name": "Yehonatan Avidan",
+    "openalex": "A5089502194",
+    "orcid": "https://orcid.org/0009-0001-2586-1160",
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Hebrew University of Jerusalem",
+      "openalex": "I197251160",
+      "ror": "https://ror.org/03qxff017",
+      "country": "IL"
+     }
+    ]
+   },
+   {
+    "name": "Qianyi Li",
+    "openalex": "A5028951070",
+    "orcid": "https://orcid.org/0000-0002-1448-4566",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Harvard University",
+      "openalex": "I136199984",
+      "ror": "https://ror.org/03vek6s52",
+      "country": "US"
+     }
+    ]
+   },
+   {
+    "name": "Haim Sompolinsky",
+    "openalex": "A5073266403",
+    "orcid": "https://orcid.org/0000-0002-0322-0629",
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Harvard University",
+      "openalex": "I136199984",
+      "ror": "https://ror.org/03vek6s52",
+      "country": "US"
+     },
+     {
+      "name": "Hebrew University of Jerusalem",
+      "openalex": "I197251160",
+      "ror": "https://ror.org/03qxff017",
+      "country": "IL"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "IL",
+   "US"
+  ],
+  "field": "Computer Science",
+  "topic_fields": [
+   {
+    "name": "Computer Science",
+    "id": "17"
+   }
+  ],
+  "subfield": "Artificial Intelligence",
+  "topic": "Neural Networks and Applications",
+  "citations_by_year": [
+   [
+    2024,
+    4
+   ],
+   [
+    2025,
+    8
+   ],
+   [
+    2026,
+    7
+   ]
+  ]
+ },
+ "schema": 2,
+ "summary": "This theory paper argues that the two dominant frameworks for infinitely wide networks — the neural tangent kernel (NTK), which assumes linearized gradient descent, and the Bayesian neural-network Gaussian process (NNGP) — are two limits of a single process: gradient descent plus a small amount of noise, modelled as Langevin dynamics at temperature T. The authors derive a time-dependent 'neural dynamical kernel' (NDK) that reduces to the NTK at early times and to the NNGP at equilibrium, and show that learning splits into two phases: a fast, essentially deterministic gradient-driven phase on a timescale of O(1), and a slow diffusive phase on a timescale of O(1/T) in which the weights wander through the space of zero-loss solutions. The two variances that set the theory — σ₀² (weight initialization) and σ² (Bayesian prior) — control the timescales and, for sigmoidal activations, change the dynamics qualitatively, whereas for ReLU they act only as a scaling. The diffusive phase is then used as a model of representational drift in the brain: individual neuron tuning curves randomize over time while population statistics and the input-output function are preserved.",
+ "why_it_matters": "For machine-learning theorists it replaces two competing descriptions of over-parameterized networks with one that covers the whole training trajectory, including the late, poorly understood stage where the network explores its solution space. It also gives concrete, testable statements about how initialization variance and prior variance interact with the choice of nonlinearity, and offers a mathematical account of how a network can keep working while its internal representations churn — a phenomenon seen in recordings from animal cortex.",
+ "research_question": "Can the neural tangent kernel and Bayesian NNGP descriptions of wide neural networks be derived from a single learning dynamics that describes the whole trajectory from initialization to equilibrium?",
+ "method": "Analytical theory: fully connected deep networks with N^{-1/2} weight normalization are trained by Langevin (gradient descent plus small noise) dynamics, recast as a path integral, and evaluated in the limit where hidden layer widths go to infinity while the number of training examples P stays finite, giving a moment generating function for the predictor and closed mean-field equations for its mean and covariance. The mean-field equations are solved analytically only for linear networks and otherwise numerically, with predictions for test bias and ensemble-majority-vote accuracy illustrated on a binary CIFAR-10 task and neuron tuning illustrated on MNIST.",
+ "findings": [
+  "In the infinite-width, finite-data limit the theory yields a time-dependent neural dynamical kernel whose early-time value reproduces the NTK and whose long-time behaviour reproduces the NNGP, so the two known kernels are limits of one object.",
+  "Learning separates into two timescales: a gradient-driven phase at t ~ O(1) where the loss is O(1) and the regularization and noise terms are O(T) (so the dynamics are approximately deterministic and the kernel can be frozen at its t=0 NTK value), followed by a diffusive phase at t ~ O(1/T) whose time dependence enters through exponents with timescale σ²/T.",
+  "In the initial phase the mean predictor converges exponentially as (I − exp(−K_NTK t))Y, whereas in linear networks the NTK and NNGP kernels coincide up to a constant and the mean predictor stays fixed at the NTK equilibrium value to leading order in T.",
+  "For ReLU networks, varying σ and σ₀ acts only as a scaling factor, leaving both the NTK and NNGP equilibria — the start and end points of the diffusive phase — unchanged; for error-function and other sigmoidal activations the variances change the dynamics qualitatively regardless of their ratio, with small variances giving linear-like behaviour and poor generalization and large variances giving…",
+  "Numerical solutions of the mean-field equations for a binary CIFAR-10 task show the diffusive-phase test bias and ensemble-majority-vote accuracy can vary non-monotonically with time, and the drift analysis shows individual neuron tuning curves becoming random over time while population statistics are preserved up to a reordering of neurons."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "moderate",
+  "rationale": "The core claims are analytical derivations in a clearly defined limit plus numerical solutions of the resulting mean-field equations, but there is no empirical validation, the mean-field equations are tractable analytically only for linear networks, and the neuroscience application is illustrative…"
+ },
+ "limitations": [
+  "The exact results hold only for infinitely wide layers with a finite number of training examples and in the small-noise limit T→0; real networks are finite and trained on large datasets, and the extension to SGD's minibatch noise is explicitly left as speculation.",
+  "The diffusive-phase mean-field equations have no analytical solution outside linear networks, so the reported CIFAR-10 curves are numerical solutions of the theory (an ensemble majority vote), not results from actually trained networks.",
+  "The link to representational drift is a model-based analogy: the paper shows that drift plus weak gradient alignment or invariant readouts can preserve function, but does not compare these predictions with neural recordings."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It genuinely merges two previously disparate frameworks into one time-dependent kernel and characterizes a late learning phase that neither framework describes, though it builds directly on established infinite-width and Bayesian machinery rather than opening a new regime.",
+ "key_claims": [
+  "NTK and NNGP are two limits of a single gradient-descent-plus-noise dynamics described by a time-dependent kernel.",
+  "Learning proceeds in two phases with distinct timescales: an O(1) gradient-driven phase and an O(1/T) diffusive phase.",
+  "For ReLU networks the initialization and prior variances only rescale the kernel, leaving the NTK and NNGP equilibria unchanged.",
+  "Diffusive weight drift can leave the network's input-output function intact, offering a model of representational drift."
+ ],
+ "concepts": [
+  "neural tangent kernel",
+  "infinite-width limit",
+  "learning dynamics",
+  "solution space",
+  "representational drift",
+  "generalization",
+  "overparameterization"
+ ],
+ "techniques": [
+  "langevin dynamics",
+  "mean-field theory",
+  "path integral formulation",
+  "kernel methods"
+ ],
+ "fields": [
+  "machine learning theory",
+  "statistical neuroscience",
+  "statistical physics"
+ ],
+ "places": [],
+ "eli5": "A very big network of simple dials learns in two stages: first it slides quickly downhill toward an answer, then the dials jiggle randomly around all the answers that work just as well. This math shows both stages come from one rule, and explains why a system can keep giving the right answer even while every dial keeps changing.",
+ "questions": [
+  "Does the same two-phase picture survive finite network widths, finite training sets, and the noise of stochastic gradient descent rather than an artificially added temperature?",
+  "Can the predicted non-monotonic test accuracy during the diffusive phase be measured in real trained networks, and does the ensemble-majority-vote prediction match single-network performance?",
+  "For which activation functions and tasks does the readout actually use information that is invariant to the drifting weights, as the theory's odd-versus-even nonlinearity argument suggests?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2027-01-02T13:57:31+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 0,
+  "found": 0,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2027-01-02T13:57:31+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "Our work provides a theoretical framework for the complete trajectory of gradient descent learning dynamics in wide deep neural networks in the presence of small noise, unifying the NTK theory and the NNGP theory as two limits of the same underlying process.",
+    "found": true,
+    "section": "Discussion"
+   },
+   {
+    "quote": "During the initial gradient-driven phase, the loss is $\\mathcal{O}\\left(1\\right)$, while the regularization term and the noise are $\\mathcal{O}\\left(T\\right)$.",
+    "found": false
+   },
+   {
+    "quote": "Notably, this indicates that both NTK and NNGP equilibria remain unchanged in ReLU networks regardless of $\\sigma$ and $\\sigma_{0}$.",
+    "found": true,
+    "section": "Numerical Evaluations of the Dynamic Mean Field Equations"
+   },
+   {
+    "quote": "How does the system retain its functionality in the presence of constant reordering of the tuning of individual neurons?",
+    "found": true,
+    "section": "Stability of Computation"
+   }
+  ]
+ },
+ "vec_wait": "2027-01-02T14:02:36+00:00",
+ "linked_words": "2027-01-02T14:07:08+00:00",
+ "notices": {
+  "checked": "2027-01-02",
+  "source": "Crossref",
+  "items": []
+ },
+ "cited": {
+  "found": true,
+  "checked": "2027-01-02",
+  "source": "Semantic Scholar",
+  "n": 8,
+  "capped": false,
+  "influential": 0,
+  "intents": {
+   "background": 0,
+   "methodology": 1,
+   "result": 0
+  },
+  "notable": []
+ }
+}

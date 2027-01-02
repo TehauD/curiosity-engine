@@ -1,0 +1,338 @@
+{
+ "id": "bfbffad67fa7",
+ "slug": "aligning-stacked-nanolayers-to-within-72-picometre-bfbffa",
+ "url": "https://arxiv.org/abs/2612.39203",
+ "discussion": null,
+ "source": "Semantic Scholar",
+ "published": "2026-12-23",
+ "added": "2027-01-02T13:59:09+00:00",
+ "date": "2027-01-02",
+ "topic": "wonder",
+ "found_via": {
+  "query": "like the best of Wildcard",
+  "question": null,
+  "service": "Semantic Scholar recommendations"
+ },
+ "title": "Aligning stacked nanolayers to within 72 picometres using optical information routing",
+ "original_title": "Atomic-scale alignment with optical Fisher information routers",
+ "biblio": {
+  "authors": [
+   "Li-Peng Wan",
+   "Zhuang Ye",
+   "Ben-Quan Wang",
+   "M. Weimar",
+   "Zi-Yang Chen",
+   "Dao-Mu Zhao",
+   "S. Rotter",
+   "Yi-Jie Shen",
+   "Tian-Bao Yu"
+  ],
+  "arxiv_id": "2612.39203",
+  "year": 2026,
+  "cited_by": 0
+ },
+ "abstract": "",
+ "read_depth": "full text",
+ "triage_score": 7.0,
+ "currency": 0.5,
+ "triage_reason": "New alignment method attacks decade-old nanofabrication bottleneck",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "Two nanostructures fabricated separately have to be stacked with an alignment error far smaller than the features themselves, which current optical marker alignment cannot deliver. This work builds a two-layer 'nanomarker': a 100-nm aluminium film patterned with concentric zones that acts like a diffractive lens, and a 200-nm square silicon scatterer placed above it. Simulations and measurements show that the light's energy piles up on the optical axis, but the sensitivity to the layers' relative offset (their Fisher information) is routed into off-axis halo rings where the field changes sign, so the offset can be read out from those rings without any machine learning. Experimentally the method reached an alignment error of 72 pm along x and 81 pm along y on 30-nm scans, against a mechanical stability floor of 16 pm. On a wider 60-nm benchmark scan the same learning-free readout gave a mean absolute error of 349 pm, while four ResNet-18/34 estimators trained on the same data gave 700–3092 pm.",
+ "why_it_matters": "Building three-dimensional nanodevices and stacked chips is limited by how precisely two layers can be lined up, and conventional imaging-marker alignment is typically good only to several nanometres. A non-contact optical method that reads out interlayer offset at the scale of an atom's radius could let fabrication be corrected in closed loop, which matters for nanophotonics, stacked metasurfaces and any device whose behaviour depends on sub-nanometre registry between layers. It also shows that a hand-designed optical structure can beat trained neural networks at a fine-grained estimation task.",
+ "research_question": "How accurately can two independently fabricated nanostructures in a stack be aligned laterally, using light rather than imaging markers?",
+ "method": "The authors designed a bilayer 'nanomarker' — a 100-nm aluminium film with concentric transparent zones following a binary superoscillatory-lens pattern, above a 200-nm square silicon nanoscatterer — and used full-wave simulations to compare the Poynting energy flux with a Fisher-information flux that tracks how the field changes with lateral offset. Experimentally the two layers were stacked on a home-built dual-nanostage (hexapod for the aluminium layer, three-axis piezo scanning for the silicon), illuminated coherently, and imaged with a CMOS camera while the offset was scanned; sensitivity was estimated with a local Fisher-information proxy built from the empirical mean intensity vector and noise covariance rather than the full likelihood. As a comparison, deep convolutional neural…",
+ "findings": [
+  "The bilayer readout achieved hardware-level interlayer alignment with an error of 72 pm along x and 81 pm along y over 30-nm scans, on the order of the Bohr radius, with a mechanical stability floor of 16 pm in Allan deviation.",
+  "Full-wave simulations show the energy flux concentrates near the optical axis while the Fisher-information flux is steered away from those on-axis maxima into oblique pathways, producing off-axis halo rings that carry the alignment information.",
+  "Over a wider 60-nm benchmark scan the learning-free Fisher-information readout gave a mean absolute error of 349 pm, with most positions showing smaller residuals but a few outliers reaching about 1 nm (at 20 nm and 45 nm offsets).",
+  "Four ResNet-18/34 estimators (pretrained and non-pretrained) trained on the same 60-nm scan produced overlay errors of 700 to 3092 pm, and ImageNet pretraining gave no systematic improvement over random initialisation.",
+  "The authors contrast this with conventional marker-based alignment, which they state reaches several nanometres, with interference-pattern fitting at nanometre accuracy and quasi-bound-state schemes resolving only discrete offsets in the tens of nanometres."
+ ],
+ "evidence": {
+  "type": "experiment",
+  "strength": "moderate",
+  "rationale": "It is a real experimental demonstration with supporting simulations and a neural-network baseline, but it rests on one custom bilayer and one measurement geometry, and the headline 72 pm comes from short 30-nm scans while the wider 60-nm benchmark gives a much larger 349 pm mean error."
+ },
+ "limitations": [
+  "The headline 72 pm figure comes from short 30-nm scans; over a wider 60-nm scan the same method's mean absolute error rises to 349 pm with outliers near 1 nm, attributed to higher-order odd-parity deviations and accumulated drift.",
+  "The exact Fisher information is experimentally intractable here, so the analysis relies on a local approximation using an empirical mean vector and noise covariance, and real measurements are governed by non-Poissonian rather than shot noise.",
+  "The router is human-designed for this specific aluminium–silicon bilayer and one axis (the other is assumed equivalent by fourfold symmetry); the claimed extensions to van der Waals heterostructures, 3D chiplets and closed-loop manufacturing are argued, not demonstrated."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Reading interlayer offset from off-axis information-carrying channels rather than the bright, photon-rich region is a genuinely different metrological strategy, and the demonstrated picometre accuracy is far tighter than marker-based alignment, though it is shown in a single material system.",
+ "key_claims": [
+  "Interlayer alignment was measured to 72 pm, on the order of the Bohr radius.",
+  "Alignment information is carried by off-axis optical channels rather than by the bright, energy-rich region of the field.",
+  "On a wider 60-nm scan the learning-free readout is more accurate than trained neural-network estimators.",
+  "The exact Fisher information cannot be evaluated experimentally here, so an approximation was used."
+ ],
+ "concepts": [
+  "fisher information",
+  "interlayer alignment",
+  "optical metrology",
+  "structured light",
+  "information routing",
+  "nanoscale overlay",
+  "shot-noise limit"
+ ],
+ "techniques": [
+  "full-wave simulation",
+  "cmos camera imaging",
+  "piezo nanopositioning",
+  "convolutional neural network baseline"
+ ],
+ "fields": [
+  "nanophotonics",
+  "metrology",
+  "nanofabrication"
+ ],
+ "places": [],
+ "eli5": "If you stack two ultra-thin chips, their tiny patterns must line up almost perfectly — better than one atom wide. The researchers made the bottom layer into a special lens that spreads light into rings, and the way the top piece sits in those rings reveals exactly how far off-centre it is. Reading those rings, they could line the two layers up to about the width of a single atom.",
+ "questions": [
+  "Does the picometre accuracy survive over full wafer-scale areas, longer scan ranges and real device stacks with more than two layers?",
+  "Can the same information-routing idea be built for materials other than aluminium and silicon, for example in van der Waals heterostructures?",
+  "How much of the 72 pm result is set by the optical design versus the mechanical stability of the measurement stage, given the 16 pm Allan-deviation floor?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2027-01-02T13:59:09+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 23,
+  "found": 23,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2027-01-02T13:59:09+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "By capturing this routed Fisher information response, we experimentally achieve hardware-level alignment with an error of 72~pm, on the order of the Bohr radius.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "The overlay is thus read out from the information-rich channels rather than from the energy-rich region that carries most of the photons.",
+    "found": true,
+    "section": "DISCUSSION"
+   },
+   {
+    "quote": "Crucially, this perturbation-bearing, wider-range scan serves as a common challenging benchmark on which the four ResNet estimators yield overlay errors ranging from 700 to 3092 pm (Fig. 4c–e), with substantial dependence on network depth and pretraining strategy.",
+    "found": true,
+    "section": "Direct optical probing of interlayer alignment without data training"
+   },
+   {
+    "quote": "While the flow of FI shows where the field is sensitive to alignment under shot-noise-limited conditions, practical measurements are governed by non-Poissonian optical noise, and evaluating the exact FI thus requires reconstructing the full high-dimensional measurement likelihood, which is experimentally intractable.",
+    "found": false
+   }
+  ]
+ },
+ "vec_wait": "2027-01-02T14:02:36+00:00",
+ "linked_words": "2027-01-02T14:08:47+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7254296125",
+  "matched_by": "arxiv",
+  "checked": "2027-01-02",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 0,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 53,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2612.39203",
+  "institutions": [
+   "Nanchang University",
+   "Nanyang Technological University",
+   "Centre for Disruptive Photonic Technologies",
+   "TU Wien",
+   "Zhejiang University"
+  ],
+  "authors": [
+   {
+    "name": "Lipeng Wan",
+    "openalex": "A5113380969",
+    "orcid": null,
+    "position": "first",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Nanchang University",
+      "openalex": "I141649914",
+      "ror": "https://ror.org/042v6xz23",
+      "country": "CN"
+     }
+    ]
+   },
+   {
+    "name": "Zhuang Ye",
+    "openalex": "A5170826091",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Nanchang University",
+      "openalex": "I141649914",
+      "ror": "https://ror.org/042v6xz23",
+      "country": "CN"
+     }
+    ]
+   },
+   {
+    "name": "Benquan Wang",
+    "openalex": "A5103068330",
+    "orcid": "https://orcid.org/0009-0004-8426-3138",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Nanyang Technological University",
+      "openalex": "I172675005",
+      "ror": "https://ror.org/02e7b5302",
+      "country": "SG"
+     },
+     {
+      "name": "Centre for Disruptive Photonic Technologies",
+      "openalex": "I4405277743",
+      "ror": "https://ror.org/03r8b9b56",
+      "country": "SG"
+     }
+    ]
+   },
+   {
+    "name": "Maximilian Weimar",
+    "openalex": "A5117732360",
+    "orcid": "https://orcid.org/0009-0000-0783-4575",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "TU Wien",
+      "openalex": "I145847075",
+      "ror": "https://ror.org/04d836q62",
+      "country": "AT"
+     }
+    ]
+   },
+   {
+    "name": "Ziyang Chen",
+    "openalex": "A5100324483",
+    "orcid": "https://orcid.org/0000-0002-2467-8372",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Nanchang University",
+      "openalex": "I141649914",
+      "ror": "https://ror.org/042v6xz23",
+      "country": "CN"
+     }
+    ]
+   },
+   {
+    "name": "Daomu Zhao",
+    "openalex": "A5053951310",
+    "orcid": "https://orcid.org/0000-0003-2020-3457",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Zhejiang University",
+      "openalex": "I76130692",
+      "ror": "https://ror.org/00a2xv884",
+      "country": "CN"
+     }
+    ]
+   },
+   {
+    "name": "Stefan Rotter",
+    "openalex": "A5019847457",
+    "orcid": "https://orcid.org/0000-0002-4123-1417",
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "TU Wien",
+      "openalex": "I145847075",
+      "ror": "https://ror.org/04d836q62",
+      "country": "AT"
+     }
+    ]
+   },
+   {
+    "name": "Yijie Shen",
+    "openalex": "A5170797050",
+    "orcid": null,
+    "position": "middle",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Nanyang Technological University",
+      "openalex": "I172675005",
+      "ror": "https://ror.org/02e7b5302",
+      "country": "SG"
+     },
+     {
+      "name": "Centre for Disruptive Photonic Technologies",
+      "openalex": "I4405277743",
+      "ror": "https://ror.org/03r8b9b56",
+      "country": "SG"
+     }
+    ]
+   },
+   {
+    "name": "Tianbao Yu",
+    "openalex": "A5076494848",
+    "orcid": "https://orcid.org/0000-0003-4308-7022",
+    "position": "last",
+    "corresponding": false,
+    "institutions": [
+     {
+      "name": "Nanchang University",
+      "openalex": "I141649914",
+      "ror": "https://ror.org/042v6xz23",
+      "country": "CN"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "CN",
+   "SG",
+   "AT"
+  ],
+  "field": "Engineering",
+  "topic_fields": [
+   {
+    "name": "Engineering",
+    "id": "22"
+   },
+   {
+    "name": "Computer Science",
+    "id": "17"
+   }
+  ],
+  "subfield": "Electrical and Electronic Engineering",
+  "topic": "Advancements in Photolithography Techniques",
+  "citations_by_year": []
+ }
+}

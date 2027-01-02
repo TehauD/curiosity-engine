@@ -1,0 +1,280 @@
+{
+ "id": "ac9d32fdd397",
+ "slug": "competitive-exclusion-in-chemostat-models-with-var-ac9d32",
+ "url": "https://arxiv.org/abs/1005.3611",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2010-05-20",
+ "added": "2027-01-02T13:55:56+00:00",
+ "date": "2027-01-02",
+ "topic": "math",
+ "found_via": {
+  "query": "chemostat competitive exclusion",
+  "question": "q-4ad82cc9"
+ },
+ "title": "Competitive exclusion in chemostat models with variable yields, proved by Lyapunov functions",
+ "original_title": "Competitive exclusion for chemostat equations with variable yields",
+ "biblio": {
+  "authors": [
+   "Tewfik Sari"
+  ],
+  "arxiv_id": "1005.3611",
+  "primary_category": "math.DS",
+  "categories": [
+   "math.DS"
+  ],
+  "pdf": "https://arxiv.org/pdf/1005.3611v2",
+  "updated": "2011-07-28"
+ },
+ "abstract": "In this paper, we study the global dynamics of a chemostat model with a single nutrient and several competing species. Growth rates are not required to be proportional to food uptakes. The model was studied by Fiedler and Hsu [J. Math. Biol. (2009) 59:233-253]. These authors prove the nonexistence of periodic orbits, by means of a multi-dimensional Bendixon-Dulac criterion. Our approach is based on the construction of Lyapunov functions. The Lyapunov functions extend those used by Hsu [SIAM J. Appl. Math. (1978) 34:760-763] and by Wolkowicz and Lu [SIAM J. Appl. Math. (1997) 57:1019-1043] in the case when growth rates are proportional to food uptakes.",
+ "read_depth": "full text",
+ "triage_score": 9.0,
+ "currency": -1.25,
+ "triage_reason": "Directly addresses variable yields, excludes periodic orbits",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [
+  "q-4ad82cc9"
+ ],
+ "schema": 2,
+ "summary": "This mathematics paper proves a Competitive Exclusion Principle for a chemostat model in which several microbial species compete for one nutrient and their growth rates are not tied to their food uptake rates (so the conversion 'yield' can vary with substrate concentration). The model was studied by Fiedler and Hsu (2009), who ruled out periodic orbits with a multi-dimensional Bendixson–Dulac criterion; here the author instead builds Lyapunov functions, extending two classical constant-yield constructions (Hsu 1978 for Monod growth, and Wolkowicz & Lu 1997 for general growth functions) to the variable-yield case. The main results are conditional: global asymptotic stability of a single-species equilibrium is proved under explicit sign conditions on the growth and uptake functions, plus the existence of suitable positive constants in the Lyapunov function. For one species the constructions recover a known theorem as a corollary, and for Monod growth with linear yields the paper derives explicit parameter conditions involving a critical value c_crit(b) defined by the crossing of y = [c(1−b) − 1]^3 and y = 27bc^2.",
+ "why_it_matters": "The competitive exclusion principle — that competitors for a single resource should not coexist — is a cornerstone of microbial ecology, and most rigorous proofs assumed that growth and uptake were proportional (constant yield). Extending the proof to variable yields covers organisms whose conversion efficiency changes with food level, and the Lyapunov route gives a cleaner, more flexible tool than the Bendixson–Dulac argument used previously. Experimentalists working with microbes of known variable yield get a sharper prediction to test.",
+ "research_question": "Can the Competitive Exclusion Principle be proved for a chemostat with one nutrient and N competing species when growth rates are not proportional to food uptake rates (variable yields)?",
+ "method": "Purely analytical: the author constructs Lyapunov functions for the rescaled system (taking D = 1 and S^0 = 1 without loss of generality) and shows their orbital derivatives are negative outside the target equilibrium, yielding global asymptotic stability theorems. Two known constant-yield Lyapunov functions (Wolkowicz–Lu's and Hsu's Monod-case one) are rewritten in the variable-yield notation and their constants re-derived; a further section translates the abstract conditions into explicit parameter inequalities for Monod growth with linear yields.",
+ "findings": [
+  "The paper builds a Lyapunov function V = ∫_{λ1}^{S} f1(σ)/(1−σ) dσ + (1/x1*)∫_{x1*}^{x1} (ξ−x1*)/ξ dξ + Σ α_i x_i, obtained by rescaling the Wolkowicz–Lu constant-yield function, and uses it with positive constants α_i satisfying condition (16) to prove global asymptotic stability of the single-species equilibrium E1*.",
+  "A second construction extends Hsu's Monod-case Lyapunov function to variable yields: Theorem 4.1 gives global asymptotic stability of E1* when λ1 < 1, (S−λ1)f1(S) > 0 for S ≠ λ1, (S−λ1)(P1(S)−P1(λ1)) < 0 for 0 < S < 1, and a further condition on the constants c_i.",
+  "With the normalisation D = 1 and S^0 = 1, the model generically admits only the washout equilibrium E0 = (1,0,…,0) and N single-species equilibria with S = S* and x_i = (1−S*)/p_i(S*), because the conditions f_i(S) = 0 for all i cannot generally be met at the same S.",
+  "For N = 1 the two constructions reduce to a known result (Theorem 2.11 of Arino, Pilyugin and Wolkowicz), since the extra condition (16)/(29) is trivially satisfied in the single-species case.",
+  "For Monod growth with linear yields y_i(S) = Y_i(1 + c_i S), c_i ≥ 0, the paper derives explicit parameter conditions using a critical value c_crit(b) at which y = [c(1−b) − 1]^3 meets y = 27bc^2, and reports from the plotted function that c_crit(b) increases quickly with b."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "moderate",
+  "rationale": "The claims are proved theorems rather than empirical results, but each holds only under stated sign and technical conditions that the author himself notes cannot always be satisfied, and no data or simulations are offered."
+ },
+ "limitations": [
+  "The results are conditional: global stability requires sign conditions (14)–(16) or (27)–(29) on the growth and uptake functions, and the paper explicitly notes that the constants c_i in the Lyapunov function 'cannot be found for all growth functions'.",
+  "There is no experimental or numerical validation in this paper; the author only suggests that experiments similar to Hansen and Hubbell's could be repeated with microorganisms known to have variable yields.",
+  "The abstract's phrase 'global dynamics' is broader than what the supplied sections establish, which are stability theorems for particular equilibria under hypotheses; the supplied text is also an excerpt, so cases such as washout or λ_i ≥ 1 are not visible here."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It transfers two well-established constant-yield Lyapunov constructions to the variable-yield chemostat and offers an alternative to the Bendixson–Dulac argument, but the conclusions remain conditional extensions of known competitive-exclusion results.",
+ "key_claims": [
+  "Growth rates in the model need not be proportional to food uptake rates, so yields can vary with substrate concentration.",
+  "Fiedler and Hsu had proved nonexistence of periodic orbits using a multi-dimensional Bendixson–Dulac criterion; this paper instead uses Lyapunov functions.",
+  "The Lyapunov functions used extend those of Hsu (1978) and Wolkowicz and Lu (1997), which applied when growth is proportional to uptake.",
+  "For Monod growth with linear yields, the applicable parameter region is delimited by a critical value c_crit(b) defined by the intersection of y = [c(1−b) − 1]^3 and y = 27bc^2."
+ ],
+ "concepts": [
+  "competitive exclusion",
+  "chemostat",
+  "lyapunov function",
+  "global asymptotic stability",
+  "break-even concentration",
+  "variable yields",
+  "microbial competition"
+ ],
+ "techniques": [
+  "lyapunov function construction",
+  "bendixson-dulac criterion",
+  "nondimensionalisation",
+  "dynamical systems proof"
+ ],
+ "fields": [
+  "dynamical systems",
+  "mathematical ecology",
+  "theoretical biology"
+ ],
+ "places": [],
+ "eli5": "In a lab flask where microbes share one food supply, this paper proves mathematically that usually only one microbe wins and the rest die out — even in the trickier case where a microbe's efficiency at turning food into new cells changes depending on how much food is around.",
+ "questions": [
+  "How far can the sign conditions (14)–(16) and (27)–(29) be relaxed, and for which growth functions do suitable constants c_i exist?",
+  "Can laboratory experiments with microorganisms of known variable yield distinguish these predictions from constant-yield ones?",
+  "Does a Lyapunov approach extend to cases where coexistence or oscillations are possible, for example with non-monotonic growth responses?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2027-01-02T13:55:56+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 2,
+  "found": 2,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2027-01-02T13:55:56+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "In this paper, we study the global dynamics of a chemostat model with a single nutrient and several competing species. Growth rates are not required to be proportional to food uptakes.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "These authors prove the nonexistence of periodic orbits, by means of a multi-dimensional Bendixon-Dulac criterion. Our approach is based on the construction of Lyapunov functions.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "The Lyapunov functions extend those used by Hsu [SIAM J. Appl. Math. (1978) 34:760-763] and by Wolkowicz and Lu [SIAM J. Appl. Math. (1997) 57:1019-1043] in the case when growth rates are proportional to food uptakes.",
+    "found": true,
+    "section": "abstract"
+   },
+   {
+    "quote": "For each $b<1$ , the functions $y=\\left[c(1-b)-1\\right]^{3}$ (in green) and $y=27bc^{2}$ (in red) intersect for $c=c_{crit}(b)$ .",
+    "found": true,
+    "section": "Monod growth functions and linear yields"
+   }
+  ]
+ },
+ "vec_wait": "2027-01-02T14:02:36+00:00",
+ "linked_words": "2027-01-02T14:07:08+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W2063101586",
+  "matched_by": "arxiv",
+  "checked": "2027-01-02",
+  "type": "article",
+  "year": 2012,
+  "status": "published",
+  "venue": "Acta Applicandae Mathematicae",
+  "venue_type": "journal",
+  "publisher": "Springer Science+Business Media",
+  "published_doi": "https://doi.org/10.1007/s10440-012-9761-8",
+  "cited_by": 34,
+  "fwci": 1.6818,
+  "percentile": 0.79499203,
+  "top1": false,
+  "top10": false,
+  "references": 26,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/1005.3611",
+  "institutions": [
+   "Institut national de recherche en sciences et technologies du numérique",
+   "Institut National de Recherche pour l'Agriculture, l'Alimentation et l'Environnement",
+   "Mathématiques, Informatique et Statistique pour l'Environnement et l'Agronomie",
+   "Technologies & méthodes pour les agricultures de demain"
+  ],
+  "authors": [
+   {
+    "name": "Tewfik Sari",
+    "openalex": "A5054239976",
+    "orcid": "https://orcid.org/0000-0002-6274-7826",
+    "position": "first",
+    "corresponding": true,
+    "institutions": [
+     {
+      "name": "Institut national de recherche en sciences et technologies du numérique",
+      "openalex": "I1326498283",
+      "ror": "https://ror.org/02kvxyf05",
+      "country": "FR"
+     },
+     {
+      "name": "Institut National de Recherche pour l'Agriculture, l'Alimentation et l'Environnement",
+      "openalex": "I4210088668",
+      "ror": "https://ror.org/003vg9w96",
+      "country": "FR"
+     },
+     {
+      "name": "Mathématiques, Informatique et Statistique pour l'Environnement et l'Agronomie",
+      "openalex": "I4210117045",
+      "ror": "https://ror.org/01pd2sz18",
+      "country": "FR"
+     },
+     {
+      "name": "Technologies & méthodes pour les agricultures de demain",
+      "openalex": "I4387153250",
+      "ror": "https://ror.org/00ftatp57",
+      "country": "FR"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "FR"
+  ],
+  "field": "Mathematics",
+  "topic_fields": [
+   {
+    "name": "Mathematics",
+    "id": "26"
+   }
+  ],
+  "subfield": "Applied Mathematics",
+  "topic": "Mathematical and Theoretical Epidemiology and Ecology Models",
+  "citations_by_year": [
+   [
+    2021,
+    2
+   ],
+   [
+    2022,
+    1
+   ],
+   [
+    2023,
+    3
+   ],
+   [
+    2024,
+    1
+   ],
+   [
+    2025,
+    6
+   ],
+   [
+    2026,
+    2
+   ]
+  ]
+ },
+ "notices": {
+  "checked": "2027-01-02",
+  "source": "Crossref",
+  "items": []
+ },
+ "cited": {
+  "found": true,
+  "checked": "2027-01-02",
+  "source": "Semantic Scholar",
+  "n": 27,
+  "capped": false,
+  "influential": 0,
+  "intents": {
+   "background": 6,
+   "methodology": 3,
+   "result": 2
+  },
+  "notable": [
+   {
+    "title": "Étude d'équations de réplication-mutation non locales en dynamique évolutive.",
+    "year": 2019,
+    "url": "https://doi.org/10.70675/273159edz1e02z477ezbfc3z2228a498ad11",
+    "influential": false,
+    "intents": [
+     "result"
+    ],
+    "context": "This result has been later extended or complemented [68, 86, 87, 94, 95]."
+   },
+   {
+    "title": "A new proof of the competitive exclusion principle in the chemostat",
+    "year": 2017,
+    "url": "https://arxiv.org/abs/1711.06928",
+    "influential": false,
+    "intents": [
+     "result"
+    ],
+    "context": "This result has been later extended or complemented [11, 14, 13, 16, 15]."
+   }
+  ]
+ }
+}

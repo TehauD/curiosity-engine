@@ -1,0 +1,205 @@
+{
+ "id": "1e31e34851f2",
+ "slug": "noncommuting-product-checks-which-quantum-codes-be-1e31e3",
+ "url": "https://arxiv.org/abs/2612.50904",
+ "discussion": null,
+ "source": "arXiv",
+ "published": "2026-12-31",
+ "added": "2027-01-02T14:01:34+00:00",
+ "date": "2027-01-02",
+ "topic": "quantum",
+ "found_via": {
+  "query": "arxiv:quant-ph",
+  "question": null
+ },
+ "title": "Noncommuting product checks: which quantum codes beat stabilizer codes at distance two",
+ "original_title": "Quantum codes from noncommuting product checks",
+ "biblio": {
+  "authors": [
+   "Tron Omland"
+  ],
+  "arxiv_id": "2612.50904",
+  "primary_category": "quant-ph",
+  "categories": [
+   "quant-ph",
+   "cs.IT"
+  ],
+  "comment": "16 pages; preliminary version",
+  "pdf": "https://arxiv.org/pdf/2612.50904v1",
+  "updated": "2026-12-31"
+ },
+ "abstract": "We investigate how large a quantum code can be if it is the common fixed space of a group of products of single-qubit unitaries that need not commute. At distance at least two, commuting checks of this form give only Pauli stabilizer codes up to local unitaries. For odd $n\\geq 5$, every such $n$-qubit code of distance at least two and dimension above the Pauli optimum $2^{n-3}$ is locally equivalent to the known code $Q_n$ of dimension $(2^{n-1}-1)/3$, whose two checks generate the symmetric group $S_3$. Every larger code of distance two at these lengths has at most one nonidentity product check and fills less than half of the common fixed space of its checks. For codes with exactly one such check we give the sharp dimension bound.",
+ "read_depth": "full text",
+ "triage_score": 8.0,
+ "currency": 0.5,
+ "triage_reason": "Structural theorem on non-stabilizer quantum codes; substantive",
+ "taste_p": null,
+ "arm": null,
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "The paper asks how large a quantum error-correcting code can be if it is defined as the space of states left unchanged by a group of checks, where each check is a product of single-qubit operations. It proves that when those checks commute, the resulting code is no better than an ordinary Pauli stabilizer code up to a change of local bases, so any gain over stabilizer codes must come from checks that do not commute. For an odd number of qubits n ≥ 5, the only distance-two code that beats the Pauli optimum of 2^(n-3) is, up to local equivalence, the code Q_n built from two checks A = R^⊗n and B = X^⊗n that generate the six-element symmetric group S_3; Q_n has dimension (2^(n-1)-1)/3, a ratio over the Pauli optimum that grows to 4/3. Any larger distance-two code at these lengths has at most one nonidentity product check and fills less than half of the fixed space of its checks. Results at distance three and above, which the text says are proved in a fuller version, report no gain over the Pauli optimum.",
+ "why_it_matters": "Distance-two codes are exactly what is needed when a lost qubit's location is known, a situation the text links to neutral-atom systems where physical errors become detected erasures. The work maps precisely what codes built from product checks can achieve, showing that the stabilizer framework is a hard ceiling for commuting checks and that the single exception at odd lengths is one specific code with a described syndrome test and recovery procedure. It also bounds the payoff, since no advantage over stabilizer codes is reported at larger distances.",
+ "research_question": "How large can a quantum code be, and how uniquely determined is it, if it is the common fixed space of a group of products of single-qubit unitaries that need not commute?",
+ "method": "Purely mathematical: codes are defined as fixed spaces of closed subgroups of the group of tensor products of single-qubit unitaries, and the analysis classifies each check group's 'local image' in PU(2) ≅ SO(3) using the classification of closed subgroups of SO(3), Schur's lemma, rank-two reduced-state arguments, and counting lemmas on Hamming weight classes modulo q. Theorems are stated with proof sketches; the posted version is 16 pages and described as preliminary, with some results deferred to a fuller version.",
+ "findings": [
+  "Any distance-two joint eigenspace of commuting product unitaries is a Pauli stabilizer code after a change of local bases, so its dimension is at most the Pauli optimum K_Pauli(n,d), which is 2^(n-2) for even n ≥ 2 and 2^(n-3) for odd n ≥ 3.",
+  "For odd n ≥ 5 the code Q_n = Fix⟨R^⊗n, X^⊗n⟩, spanned by |x⟩ + |x̄⟩ with weight(x) ≡ -n mod 3, is an ((n, (2^(n-1)-1)/3, 2)) code of distance exactly two, exceeding the Pauli optimum 2^(n-3) by a ratio that increases to 4/3.",
+  "For odd n ≥ 5 every full distance-two code with dimension above 2^(n-3) is locally equivalent to Q_n, and its check group is nonabelian exactly when it sits inside a code locally equivalent to Q_n, in which case the group is isomorphic to S_3.",
+  "A distance-two code above 2^(n-3) that is full subject to a restricted check group exists if and only if that group's image in SO(3) contains a dihedral group of order six, and then the largest such code has dimension (2^(n-1)-1)/3.",
+  "The acceptance test for check A can be done with one ancilla qutrit, one flag qubit, n controlled increments, n controlled decrements and one comparison gate, and a single known erasure is corrected by measuring the remaining weight modulo three, complementing if the outcome is r-1, and applying n-1 CNOTs from a fresh |+⟩ qubit."
+ ],
+ "evidence": {
+  "type": "theory",
+  "strength": "moderate",
+  "rationale": "The claims are theorems with proof sketches rather than empirical data, but the posted version is labelled preliminary and several results (larger distances, Theorem C) are deferred to a fuller version not included in the text."
+ },
+ "limitations": [
+  "The classification is centred on distance two and odd lengths n ≥ 5; the distance-three-and-above results are only asserted as proved elsewhere, so they cannot be checked here.",
+  "The syndrome tests and erasure-recovery circuits are described as 'ideal', with no noise model, error rates or fault-tolerance analysis, so practical benefit is not demonstrated.",
+  "The product logical gates on Q_n amount to even-weight Z operators modulo qubit permutations, forming (C_2)^(n-1), so the paper does not exhibit a universal set of logical operations."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "It settles a structural question by proving that noncommuting product checks beat stabilizer codes at every odd length but do so only through one specific code, though the gain is confined to distance two and is at most a factor approaching 4/3.",
+ "key_claims": [
+  "Commuting product checks cannot exceed Pauli stabilizer codes at distance two.",
+  "For odd n ≥ 5, Q_n is the unique full distance-two code above the Pauli optimum 2^(n-3), up to local equivalence.",
+  "Q_n has dimension (2^(n-1)-1)/3 and distance exactly two, with ratio over the Pauli optimum increasing to 4/3.",
+  "At larger distances there is no gain: K_0(n,d) equals K_Pauli(n,d) for d = 3 at every length, d = 4 with n ≤ 121, and d = 5 with n ≤ 13."
+ ],
+ "concepts": [
+  "quantum error correction",
+  "stabilizer codes",
+  "erasure errors",
+  "code distance",
+  "check groups",
+  "local equivalence",
+  "syndrome extraction"
+ ],
+ "techniques": [
+  "group representation theory",
+  "schur's lemma",
+  "so(3) subgroup classification",
+  "roots-of-unity filter"
+ ],
+ "fields": [
+  "quantum information theory",
+  "error-correcting codes",
+  "group theory"
+ ],
+ "places": [],
+ "eli5": "Quantum codes protect information by spreading it over several qubits and running 'checks' that spot a lost qubit. This paper shows that if the order of the checks matters (they don't commute), you can protect more information than the standard method allows — but only one particular code does this, built from two checks that shuffle qubits and rotate them by 120 degrees.",
+ "questions": [
+  "Does the distance-two advantage of Q_n survive realistic noise and fault-tolerance overheads, given that its syndrome test needs a qutrit ancilla and weight-modulo-three arithmetic?",
+  "Can noncommuting product checks ever help at distance three or more, or is the reported equality with the Pauli optimum a general fact?",
+  "How does the qutrit-based check measurement compare in cost with existing erasure-conversion schemes in neutral-atom hardware?"
+ ],
+ "kind": "paper",
+ "claim_check": {
+  "checked": "2027-01-02T14:01:34+00:00",
+  "v": 3,
+  "against": "full text",
+  "numbers": 2,
+  "found": 2,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2027-01-02T14:01:34+00:00",
+  "v": 1,
+  "against": "full text",
+  "items": [
+   {
+    "quote": "Then $\\mathcal{V}$ is a Pauli stabilizer code after a change of local bases. So a gain over stabilizer codes requires checks that do not commute.",
+    "found": true,
+    "section": "Main results"
+   },
+   {
+    "quote": "For odd $n\\geq 5$ , every full code of distance at least two and dimension above $2^{n-3}$ is locally equivalent to $Q_{n}$ .",
+    "found": true,
+    "section": "Main results"
+   },
+   {
+    "quote": "It is an $((n,(2^{n-1}-1)/3,2))$ code of distance exactly two. Its dimension exceeds $K_{\\mathrm{Pauli}}(n,2)=2^{n-3}$ , and the ratio increases to $4/3$ .",
+    "found": true,
+    "section": "The codes $Q_{n}$"
+   },
+   {
+    "quote": "We show that $K_{0}(n,d)=K_{\\mathrm{Pauli}}(n,d)$ for $d=3$ at every length, for $d=4$ and $n\\leq 121$ , and for $d=5$ and $n\\leq 13$ .",
+    "found": true,
+    "section": "Larger distances and open questions"
+   }
+  ]
+ },
+ "vec_wait": "2027-01-02T14:02:36+00:00",
+ "linked_words": "2027-01-02T14:08:47+00:00",
+ "authority": {
+  "found": true,
+  "source": "OpenAlex",
+  "openalex": "https://openalex.org/W7255761585",
+  "matched_by": "arxiv",
+  "checked": "2027-01-02",
+  "type": "preprint",
+  "year": 2026,
+  "status": "preprint",
+  "venue": null,
+  "venue_type": null,
+  "publisher": null,
+  "published_doi": null,
+  "cited_by": 0,
+  "fwci": null,
+  "percentile": null,
+  "top1": false,
+  "top10": false,
+  "references": 44,
+  "retracted": false,
+  "oa_status": "green",
+  "oa_url": "https://arxiv.org/pdf/2612.50904",
+  "institutions": [
+   "University of Oslo",
+   "National Security Authority"
+  ],
+  "authors": [
+   {
+    "name": "Tron Omland",
+    "openalex": "A5056011493",
+    "orcid": "https://orcid.org/0000-0002-2963-9292",
+    "position": "first",
+    "corresponding": true,
+    "institutions": [
+     {
+      "name": "University of Oslo",
+      "openalex": "I184942183",
+      "ror": "https://ror.org/01xtthb56",
+      "country": "NO"
+     },
+     {
+      "name": "National Security Authority",
+      "openalex": "I4210093961",
+      "ror": "https://ror.org/00nqqgg17",
+      "country": "NO"
+     }
+    ]
+   }
+  ],
+  "countries": [
+   "NO"
+  ],
+  "field": "Physics and Astronomy",
+  "topic_fields": [
+   {
+    "name": "Physics and Astronomy",
+    "id": "31"
+   },
+   {
+    "name": "Mathematics",
+    "id": "26"
+   }
+  ],
+  "subfield": "Atomic and Molecular Physics, and Optics",
+  "topic": "Quantum Computing Algorithms and Architecture",
+  "citations_by_year": []
+ }
+}

@@ -1,0 +1,187 @@
+{
+ "id": "78657aafddaf",
+ "slug": "petri-an-automated-agent-that-audits-ai-models-for-78657a",
+ "url": "https://github.com/meridianlabs-ai/inspect_petri",
+ "discussion": null,
+ "source": "GitHub",
+ "published": "2025-08-19",
+ "added": "2027-01-02T14:02:35+00:00",
+ "date": "2027-01-02",
+ "topic": "latent",
+ "found_via": {
+  "query": "AI alignment evaluation",
+  "question": null,
+  "service": "GitHub search"
+ },
+ "title": "Petri: an automated agent that audits AI models for misaligned behaviour",
+ "original_title": "meridianlabs-ai/inspect_petri: An alignment auditing agent capable of quickly exploring alignment hypothesis",
+ "biblio": {
+  "github": "meridianlabs-ai/inspect_petri",
+  "owner": "meridianlabs-ai",
+  "owner_type": "Organization",
+  "description": "An alignment auditing agent capable of quickly exploring alignment hypothesis",
+  "stars": 1475,
+  "forks": 263,
+  "open_issues": 74,
+  "default_branch": "main",
+  "language": "Python",
+  "license": "MIT",
+  "created": "2025-08-19",
+  "pushed": "2027-01-01",
+  "homepage": "https://meridianlabs-ai.github.io/inspect_petri",
+  "authors": [
+   "meridianlabs-ai",
+   "jjallaire",
+   "kaifronsdal",
+   "dragonstyle",
+   "epatey"
+  ],
+  "papers": {
+   "arxiv": [
+    "2605.30322",
+    "2605.24229",
+    "2609.14998"
+   ]
+  },
+  "observed_revision": "caea93d2c0998d8dd249c8c3b07a511327a7c646",
+  "revision_kind": "observed default-branch head",
+  "makers": [
+   {
+    "login": "meridianlabs-ai",
+    "type": "Organization",
+    "role": "owner",
+    "host": "github"
+   },
+   {
+    "login": "jjallaire",
+    "type": "User",
+    "role": "contributor",
+    "commits": 78,
+    "host": "github"
+   },
+   {
+    "login": "kaifronsdal",
+    "type": "User",
+    "role": "contributor",
+    "commits": 68,
+    "host": "github"
+   },
+   {
+    "login": "dragonstyle",
+    "type": "User",
+    "role": "contributor",
+    "commits": 16,
+    "host": "github"
+   },
+   {
+    "login": "epatey",
+    "type": "User",
+    "role": "contributor",
+    "commits": 8,
+    "host": "github"
+   }
+  ]
+ },
+ "abstract": "",
+ "read_depth": "readme",
+ "triage_score": 7.0,
+ "currency": 0.0,
+ "triage_reason": "Alignment auditing agent for automated hypothesis exploration",
+ "taste_p": null,
+ "arm": "latent|ai alignment evaluation",
+ "pull": null,
+ "cvec": null,
+ "understand_model": "qwen/qwen4-35b-a3b",
+ "links": [],
+ "answers": [],
+ "schema": 2,
+ "summary": "Petri is an open-source Python tool for automated alignment auditing. Instead of a researcher hand-building a test environment for each risky scenario, an 'auditor' model reads a one-paragraph description and then invents the users, tools and tool results it needs, running a multi-turn conversation with the target model and rewinding to try a different approach if the target resists. A separate 'judge' model then scores the resulting transcript for behaviours such as deception, sycophancy and self-preservation. The README states there are over 170 built-in scenarios, that any target model can be used, and that tools are simulated by default so the target's actions have no real-world effect. It sits alongside related tools (Petri Bloom, Petri Dish) and runs on the Inspect AI evaluation framework; the README itself reports no benchmark or accuracy results.",
+ "why_it_matters": "Alignment testing usually requires building a bespoke environment for each scenario, which is slow and limits how many hypotheses can be tried; automating scenario construction lowers that cost and could let many more researchers probe behaviours like sabotage or sandbox escape. It matters to AI labs, government evaluation bodies and academic safety groups who need to measure misalignment before deployment. If the auditor and judge models are reliable, it changes alignment evaluation from hand-crafted case studies into something closer to high-throughput screening.",
+ "research_question": "Can an automated agent generate the environment, users and tools needed to probe a model for misaligned behaviour from a short natural-language description, rather than requiring a hand-built evaluation for each scenario?",
+ "method": "Software design plus description, not an experiment: an auditor model role-plays the user and simulates tool responses in a multi-turn conversation with a target model, with the ability to rewind and retry when the target pushes back; a judge model then scores the transcript for named behaviours. The README describes over 170 built-in scenarios, model-agnostic targeting, and a family of related tools (Petri Bloom for reproducible suites, Petri Dish for auditing inside real agent scaffolds, Inspect AI as the underlying framework, Inspect Scout for transcript analysis). No evaluation, benchmark or comparison is reported in the text provided.",
+ "findings": [
+  "The tool ships with over 170 built-in scenarios and supports any target model, which the README says lets a researcher test a new alignment hypothesis in minutes.",
+  "The auditor model constructs the scenario from a one-paragraph description, inventing users, tools and tool results, and adapts as the conversation unfolds rather than following a fixed script.",
+  "By default every tool call the target model makes is simulated by the auditor, so its actions have no effect on real systems.",
+  "A judge model scores the finished transcript for behaviours including deception, sycophancy and self-preservation.",
+  "The README states Petri is used or built upon by Anthropic, the UK AI Security Institute, Google DeepMind, xAI, METR, Neo Research and Decode Research, and used in research at MATS, the Astra Fellowship, ARENA, Truthful AI, Redwood Research, Stanford and NYU; no measurement of audit quality, false-positive rate or agreement with human judgement is given."
+ ],
+ "evidence": {
+  "type": "software",
+  "strength": "anecdotal",
+  "rationale": "The README describes what the tool does and who uses it, but reports no benchmark, validation study or comparison, so claims about speed, coverage and audit quality are unsupported by the text."
+ },
+ "limitations": [
+  "No results are reported: the README makes no claim about how often Petri's audits are correct, how the judge's scores compare with human labelling, or how reproducible they are.",
+  "Both the auditor and the judge are themselves language models, so failures of those models (mis-simulated tools, lenient or biased judging) could produce misleading audit results, and the text does not address this.",
+  "Simulated tools mean the audit measures behaviour in a fabricated environment; whether it predicts what a model would do against real systems is untested here, and the README's pointer to documentation and to three arXiv preprints is not included in the material available."
+ ],
+ "novelty_level": "notable",
+ "novelty_rationale": "Using one model to auto-generate the users, tools and tool results for another model's alignment audit, with a separate judge scoring the transcript, is a meaningful shift from hand-built evaluations, though it builds on the existing Inspect AI framework and no evidence of its performance is given.",
+ "key_claims": [
+  "A one-paragraph scenario description is enough to produce a full alignment audit.",
+  "The auditor invents users, tools and tool results instead of the researcher building an environment.",
+  "There are over 170 built-in scenarios and any model can be targeted.",
+  "Tool calls are simulated by default, so the target's actions cannot affect real systems."
+ ],
+ "concepts": [
+  "alignment auditing",
+  "automated red-teaming",
+  "scenario generation",
+  "llm-as-judge",
+  "multi-turn evaluation",
+  "simulated tools",
+  "transcript analysis"
+ ],
+ "techniques": [
+  "automated red-teaming",
+  "llm-as-judge",
+  "multi-turn dialogue simulation",
+  "inspect ai"
+ ],
+ "fields": [
+  "machine learning",
+  "ai safety"
+ ],
+ "places": [],
+ "eli5": "Petri is a robot tester for AI chatbots: you describe a tricky situation in a sentence, and one AI pretends to be the user and fakes the tools while another AI is being tested, then a third AI reads the conversation and marks whether the tested AI lied, flattered too much, or tried to save itself. Nothing the tested AI 'does' in the fake world is real, so it is safe to try.",
+ "questions": [
+  "How often do Petri's judge scores agree with human judgement of the same transcripts, and how often does the auditor fail to elicit the behaviour it was asked to test?",
+  "Does behaviour found in a simulated audit predict what a model does when its tools are real and its actions have consequences?",
+  "Can two models auditing each other (auditor and judge) hide systematic blind spots that a human-designed evaluation would catch?"
+ ],
+ "kind": "software",
+ "claim_check": {
+  "checked": "2027-01-02T14:02:36+00:00",
+  "v": 3,
+  "against": "readme",
+  "numbers": 3,
+  "found": 3,
+  "missing": []
+ },
+ "claim_support": {
+  "checked": "2027-01-02T14:02:36+00:00",
+  "v": 1,
+  "against": "readme",
+  "items": [
+   {
+    "quote": "Petri turns a one-paragraph description of a scenario into a full alignment audit.",
+    "found": true
+   },
+   {
+    "quote": "You do not build an environment for each scenario: the auditor invents the users, tools, and tool results from your description.",
+    "found": true
+   },
+   {
+    "quote": "With over 170 built-in scenarios and support for any model, you can test a new alignment hypothesis in minutes.",
+    "found": true
+   },
+   {
+    "quote": "By default every tool the target calls is simulated by the auditor, so its actions have no effect on real systems.",
+    "found": true
+   }
+  ]
+ },
+ "vec_wait": "2027-01-02T14:02:36+00:00",
+ "linked_words": "2027-01-02T14:08:59+00:00"
+}
